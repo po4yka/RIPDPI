@@ -1,5 +1,5 @@
 {
- "total": 45564,
+ "total": 45551,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2146,7 +2146,7 @@
   "native/rust/crates/ripdpi-masque/src/url.rs": 5,
   "native/rust/crates/ripdpi-masque/src/validation.rs": 2,
   "native/rust/crates/ripdpi-mieru/src/cipher.rs": 36,
-  "native/rust/crates/ripdpi-mieru/src/config.rs": 47,
+  "native/rust/crates/ripdpi-mieru/src/config.rs": 43,
   "native/rust/crates/ripdpi-mieru/src/error.rs": 26,
   "native/rust/crates/ripdpi-mieru/src/lib.rs": 31,
   "native/rust/crates/ripdpi-mieru/src/loopback.rs": 15,
@@ -2546,7 +2546,7 @@
   "native/rust/crates/ripdpi-relay-core/src/runtime/state.rs": 71,
   "native/rust/crates/ripdpi-relay-core/src/runtime_validation.rs": 62,
   "native/rust/crates/ripdpi-relay-core/src/socks/auth.rs": 40,
-  "native/rust/crates/ripdpi-relay-core/src/socks/connect.rs": 46,
+  "native/rust/crates/ripdpi-relay-core/src/socks/connect.rs": 37,
   "native/rust/crates/ripdpi-relay-core/src/socks/target.rs": 5,
   "native/rust/crates/ripdpi-relay-core/src/socks/telemetry.rs": 27,
   "native/rust/crates/ripdpi-relay-core/src/socks/udp.rs": 84,

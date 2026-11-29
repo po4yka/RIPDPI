@@ -34,7 +34,6 @@ where
     pub(crate) active_leases: usize,
     created_at: Instant,
     leases_opened: u64,
-    /// Stream bytes moved by leases of this carrier, fed by `MuxStream`.
     bytes: Arc<AtomicU64>,
 }
 
@@ -53,7 +52,6 @@ where
         }
     }
 
-    /// Count one more lease handed out on this carrier and share its byte meter.
     pub(crate) fn reserve_lease(&mut self) -> Arc<AtomicU64> {
         self.active_leases += 1;
         self.leases_opened = self.leases_opened.saturating_add(1);

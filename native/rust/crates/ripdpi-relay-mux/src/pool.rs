@@ -105,9 +105,6 @@ where
         }
     }
 
-    /// Retires the cached carrier now, for example after a stall on one of its
-    /// leases. It gets no new leases, the next open creates a fresh carrier, and
-    /// existing leases drain on the old one. Returns whether a carrier was cached.
     pub fn retire_carrier(&self) -> bool {
         let mut state = self.inner.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         retire_cached_session(&mut state)

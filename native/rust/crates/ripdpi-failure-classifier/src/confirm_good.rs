@@ -7,9 +7,6 @@ use crate::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
 pub const CONFIRM_GOOD_EVIDENCE_WINDOW_MS: u64 = 5 * 60 * 1_000;
 pub const CONFIRM_GOOD_MAX_OBSERVATIONS: usize = 256;
 const REQUIRED_DISTINCT_TARGETS: usize = 2;
-/// A stall after a response counts as "after the threshold" once this many
-/// response bytes moved: the per-connection cut sits near 16 KiB (one full TLS
-/// record), so a flow that froze earlier is ambiguous and does not count.
 const POST_THRESHOLD_STALL_MIN_RESPONSE_BYTES: u64 = 14_336;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

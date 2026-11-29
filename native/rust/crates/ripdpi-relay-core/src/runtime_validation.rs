@@ -177,7 +177,6 @@ fn mieru_mux_stream_limit(config: &ResolvedRelayRuntimeConfig) -> Option<usize> 
     level.is_multiplexed().then(|| level.max_concurrent_streams())
 }
 
-/// Rotation limits of the configured Mieru level, as a pool carrier budget.
 fn mieru_carrier_budget(config: &ResolvedRelayRuntimeConfig) -> CarrierBudget {
     let RelayBackendConfig::Mieru(mieru) = &config.backend else {
         return CarrierBudget::default();

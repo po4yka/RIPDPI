@@ -45,7 +45,6 @@ impl TorRelayBackend {
         self.inner.pool_health()
     }
 
-    /// Tor multiplexes through Arti's own circuits, not a relay-mux carrier.
     #[allow(clippy::unused_self)]
     pub(crate) fn retire_carrier(&self) -> bool {
         false

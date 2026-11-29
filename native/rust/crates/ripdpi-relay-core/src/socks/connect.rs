@@ -20,8 +20,6 @@ use crate::telemetry::TcpConnectObservation;
 const RELAY_IDLE_TIMEOUT_MESSAGE: &str = "relay session exceeded the idle timeout with no traffic";
 const RELAY_STALL_MESSAGE: &str = "relay session stalled with data pending and no progress";
 
-/// Which end of the relay a [`CountingIo`] wraps. The role tells the liveness
-/// watchdog whether a read is a request (client) or a reply (upstream).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum RelayEnd {
     Client,
@@ -315,8 +313,6 @@ where
                     "relay carrier went silent with data pending"
                 );
             }
-            // An idle timeout after a response is a quiet session, not a cut:
-            // only a zero-response timeout or a liveness stall is evidence.
             let silent = transfer.stalled || transfer.upstream_read_bytes == 0;
             if confirm_good_eligible
                 && silent
@@ -463,29 +459,16 @@ pub(crate) struct RelayTransfer {
     pub result: io::Result<()>,
     /// True when the shutdown token ended the transfer gracefully (FIN).
     pub cancelled: bool,
-    /// True when the liveness watchdog ended the transfer: silence with data
-    /// pending, as opposed to an idle session with nothing pending.
     pub stalled: bool,
     pub upstream_read_bytes: u64,
     pub upstream_written_bytes: u64,
 }
 
-/// Why the liveness watchdog ended the relay.
 enum RelayLiveness {
-    /// Nothing moved for a full idle window and nothing was pending.
     Idle,
-    /// Nothing moved for the stall window while data was pending.
     Stalled,
 }
 
-/// Resolve once no relayed byte has moved for the stall window with data
-/// pending, or for the idle window regardless.
-///
-/// The watchdog compares the shared byte total across ticks, so any read or
-/// write in either direction restarts both windows. Ticks are `stall_deadline`
-/// long (or `idle_timeout` when shorter), so detection latency stays below
-/// twice each window; dropping the watchdog loses nothing (it owns only
-/// counters).
 async fn liveness_watchdog(
     progress: Arc<RelayProgress>,
     idle_timeout: Duration,
@@ -514,8 +497,6 @@ async fn liveness_watchdog(
 
 /// Copy bytes bidirectionally between the confirmed SOCKS client and the
 /// upstream stream until either side closes, the shutdown token fires, or no
-/// byte flows for `idle_timeout`, or for `stall_deadline` while data is pending
-/// (a stuck write, or a reply owed on a carrier that was already flowing).
 ///
 /// # Cancel safety
 ///
@@ -727,8 +708,6 @@ mod tests {
     async fn relay_bidirectional_stalls_when_a_write_is_stuck_with_no_progress() {
         let (client, mut client_peer) = tokio::io::duplex(64);
         let (upstream, _upstream_peer) = tokio::io::duplex(64);
-        // The upstream peer never reads, so the relay buffer and both pipes fill
-        // and the writer blocks: data is pending while nothing moves.
         let flood = tokio::spawn(async move {
             let _ = client_peer.write_all(&vec![0_u8; 1 << 20]).await;
         });
@@ -804,7 +783,6 @@ mod tests {
             upstream_peer.write_all(b"server push").await.expect("upstream push");
             let mut push = [0_u8; 11];
             client_peer.read_exact(&mut push).await.expect("client receives push");
-            // Then both sides stay quiet: a keepalive-style idle flow.
             (client_peer, upstream_peer)
         });
         let started = Instant::now();
