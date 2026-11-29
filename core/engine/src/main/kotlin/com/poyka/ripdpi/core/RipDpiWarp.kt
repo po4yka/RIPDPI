@@ -400,13 +400,8 @@ class RipDpiWarp(
     override suspend fun stop() {
         reservations.withExclusiveNonCancellable {
             val activeHandle = handle
-            handle = 0L
-            readinessSignal = null
             if (activeHandle != 0L) {
-                withContext(Dispatchers.IO) {
-                    runCatching { nativeBindings.stop(activeHandle) }
-                    nativeBindings.destroy(activeHandle)
-                }
+                withContext(Dispatchers.IO) { nativeBindings.stop(activeHandle) }
             }
         }
     }

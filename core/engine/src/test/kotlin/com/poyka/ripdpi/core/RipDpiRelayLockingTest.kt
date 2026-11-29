@@ -111,8 +111,8 @@ class RipDpiRelayLockingTest {
 
             assertEquals("running", telemetryJob.await().state)
             stopJob.await()
-            assertEquals(listOf(1L), bindings.destroyedHandles.toList())
             assertEquals(0, startJob.await())
+            assertEquals(listOf(1L), bindings.destroyedHandles.toList())
         }
 
     @Test
@@ -154,8 +154,8 @@ class RipDpiRelayLockingTest {
             telemetryBlocker.complete(Unit)
             assertEquals("running", telemetryA.await().state)
             stopJob.await()
-            assertEquals(listOf(1L), bindings.destroyedHandles.toList())
             assertEquals(0, startJob.await())
+            assertEquals(listOf(1L), bindings.destroyedHandles.toList())
         }
 
     @Test

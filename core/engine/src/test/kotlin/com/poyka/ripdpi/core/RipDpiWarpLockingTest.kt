@@ -92,6 +92,34 @@ class RipDpiWarpLockingTest {
         }
 
     @Test
+    fun stopLeavesHandleOwnedUntilNativeStartReturns() =
+        runTest {
+            val started = CompletableDeferred<Long>()
+            val startBlocker = CompletableDeferred<Unit>()
+            val destroyed = CompletableDeferred<Long>()
+            val bindings =
+                FakeRipDpiWarpBindings().apply {
+                    startedSignal = started
+                    this.startBlocker = startBlocker
+                    destroySignal = destroyed
+                }
+            val warp = RipDpiWarp(bindings)
+            val config = testWarpConfig()
+            val start = async { warp.start(config) }
+            assertEquals(1L, started.await())
+
+            try {
+                warp.stop()
+                assertFalse(destroyed.isCompleted)
+                assertTrue(runCatching { warp.start(config) }.exceptionOrNull() is NativeError.AlreadyRunning)
+            } finally {
+                startBlocker.complete(Unit)
+            }
+            assertEquals(0, start.await())
+            assertEquals(1L, destroyed.await())
+        }
+
+    @Test
     fun telemetryDoesNotBlockStop() =
         runTest {
             val started = CompletableDeferred<Long>()

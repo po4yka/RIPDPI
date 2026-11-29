@@ -1,11 +1,16 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.data.NativeError
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,20 +69,64 @@ class RipDpiAmneziaWgLifecycleTest {
                     override fun destroy(handle: Long) = Unit
                 }
             val awg = RipDpiAmneziaWg(bindings)
-            val config =
-                ResolvedRipDpiAmneziaWgConfig(
-                    enabled = true,
-                    profileId = "profile",
-                    privateKey = "private-key",
-                    peerPublicKey = "peer-public-key",
-                    endpointHost = "example.test",
-                    endpointPort = 443,
-                    interfaceAddressV4 = "10.0.0.2/32",
-                    localSocksHost = "127.0.0.1",
-                    localSocksPort = 1080,
-                )
+            val config = amneziaConfig()
 
             assertEquals(0, awg.start(config))
             assertTrue(runCatching { awg.awaitReady() }.exceptionOrNull() is NativeError.NotRunning)
         }
+
+    @Test
+    fun stopLeavesHandleOwnedUntilNativeStartReturns() =
+        runTest {
+            val started = CompletableDeferred<Unit>()
+            val unblockStart = CompletableDeferred<Unit>()
+            val destroyed = CompletableDeferred<Long>()
+            val awg =
+                RipDpiAmneziaWg(
+                    object : RipDpiAmneziaWgBindings {
+                        override fun create(configJson: String): Long = 1L
+
+                        override fun start(handle: Long): Int {
+                            started.complete(Unit)
+                            runBlocking { withTimeout(10_000L) { unblockStart.await() } }
+                            return 0
+                        }
+
+                        override fun stop(handle: Long) = Unit
+
+                        override fun pollTelemetry(handle: Long): String? = null
+
+                        override fun destroy(handle: Long) {
+                            destroyed.complete(handle)
+                        }
+                    },
+                )
+            val config = amneziaConfig()
+            val start = async { awg.start(config) }
+            started.await()
+
+            try {
+                awg.stop()
+                assertFalse(destroyed.isCompleted)
+                assertTrue(runCatching { awg.start(config) }.exceptionOrNull() is NativeError.AlreadyRunning)
+            } finally {
+                unblockStart.complete(Unit)
+            }
+
+            assertEquals(0, start.await())
+            assertEquals(1L, destroyed.await())
+        }
+
+    private fun amneziaConfig(): ResolvedRipDpiAmneziaWgConfig =
+        ResolvedRipDpiAmneziaWgConfig(
+            enabled = true,
+            profileId = "profile",
+            privateKey = "private-key",
+            peerPublicKey = "peer-public-key",
+            endpointHost = "example.test",
+            endpointPort = 443,
+            interfaceAddressV4 = "10.0.0.2/32",
+            localSocksHost = "127.0.0.1",
+            localSocksPort = 1080,
+        )
 }
