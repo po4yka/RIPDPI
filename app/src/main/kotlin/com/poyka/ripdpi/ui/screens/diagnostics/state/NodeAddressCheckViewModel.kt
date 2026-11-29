@@ -25,7 +25,6 @@ data class NodeAddressCheckUiState(
     val running: Boolean = false,
     val result: NodeAddressCheckResult? = null,
 ) {
-    /** The address in the bundle's form and the port, or null while either is not a valid operator entry. */
     val target: Pair<String, Int>?
         get() {
             val canonical = canonicalNodeAddress(address) ?: return null
@@ -34,7 +33,6 @@ data class NodeAddressCheckUiState(
         }
 }
 
-/** Operator-run check: nothing here starts on its own, and nothing is stored or uploaded. */
 @HiltViewModel
 class NodeAddressCheckViewModel
     @Inject
