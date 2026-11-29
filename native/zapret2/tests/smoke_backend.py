@@ -54,7 +54,9 @@ def check_managed_file_access(binary, app_uid):
         env = {**os.environ, "RIPDPI_NFQWS2_MANAGED": "1"}
 
         def run(*flags):
-            return subprocess.run([str(binary), *flags], env=env, text=True, capture_output=True, timeout=45)
+            return subprocess.run(
+                [str(binary), *flags, "--qnum=23145"], env=env, text=True, capture_output=True, timeout=45,
+            )
 
         uid = f"--uid={app_uid}"
         chdir = f"--chdir={directory}"
