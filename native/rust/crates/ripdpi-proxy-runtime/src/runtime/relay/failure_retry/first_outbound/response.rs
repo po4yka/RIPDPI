@@ -239,7 +239,12 @@ mod tests {
             let result = if frozen {
                 Err(io::Error::new(
                     io::ErrorKind::TimedOut,
-                    crate::runtime::relay::stream_copy::CONNECTION_FREEZE_MARKER,
+                    crate::runtime::relay::stream_copy::RelayFreeze(crate::runtime::failure::RuntimeFreezeStallPoint {
+                        direction: crate::runtime::failure::RuntimeStallDirection::Download,
+                        bytes: response.len() as u64,
+                        tls_records: None,
+                        post_handshake: false,
+                    }),
                 ))
             } else {
                 Ok(session.into_relay_session())

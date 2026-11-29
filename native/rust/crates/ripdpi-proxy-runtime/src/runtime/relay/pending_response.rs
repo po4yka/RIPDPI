@@ -8,6 +8,7 @@ use super::super::routing::emit_failure_classified;
 use super::super::state::RuntimeState;
 use super::first_exchange::{FirstResponse, FirstResponseReader, read_first_response};
 use super::session::{FirstResponseOutcome, RelaySharedSession};
+use super::stream_copy::FreezeDetector;
 
 /// One owner retains the bounded response collector across duplex handoff.
 /// This type has no reconnect operation or replay authority.
@@ -26,6 +27,7 @@ impl PendingFirstResponse {
         upstream: &mut TcpStream,
         client: &mut ClientStream,
         session: &RelaySharedSession,
+        detector: &mut FreezeDetector,
     ) -> io::Result<()> {
         let mut reader = self.reader;
         reader.watch_response_owner(session.clone());
@@ -49,6 +51,7 @@ impl PendingFirstResponse {
                 session.finish_evolution_response(state, has_payload)?;
                 // A client can send its next request as soon as this response is visible.
                 session.finish_first_response(FirstResponseOutcome::Accepted)?;
+                detector.record_bytes(&bytes);
                 client.write_all(&bytes)?;
                 state.note_application_traffic(0, bytes.len() as u64);
                 Ok(())
@@ -57,6 +60,7 @@ impl PendingFirstResponse {
                 session.finish_first_response(FirstResponseOutcome::Neutral)?;
                 session.finish_evolution_response(state, false)?;
                 session.observe_retry_response_payload(&bytes)?;
+                detector.record_bytes(&bytes);
                 client.write_all(&bytes)?;
                 state.note_application_traffic(0, bytes.len() as u64);
                 Ok(())
@@ -75,6 +79,7 @@ impl PendingFirstResponse {
                 }
                 if let Some(bytes) = response_bytes {
                     session.observe_retry_response_payload(&bytes)?;
+                    detector.record_bytes(&bytes);
                     client.write_all(&bytes)?;
                     state.note_application_traffic(0, bytes.len() as u64);
                     return Ok(());

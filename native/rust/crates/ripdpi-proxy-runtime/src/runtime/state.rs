@@ -36,11 +36,12 @@ use super::desync::{
 };
 use super::failure::{
     RuntimeBlockSignal, RuntimeClassifiedFailure, RuntimeDnsTamperingEvidence, RuntimeFailureAction,
-    RuntimeFailureClass, RuntimeFailureStage, RuntimeProbeResult, runtime_block_signal_from_failure,
-    runtime_classify_first_response_closed_before_response, runtime_classify_first_response_partial_tls_timeout,
-    runtime_classify_probe_connect_error, runtime_classify_probe_read_error, runtime_classify_probe_tls_response,
-    runtime_classify_probe_write_error, runtime_classify_quic_probe, runtime_classify_relay_connection_freeze,
-    runtime_classify_response_failure, runtime_classify_strategy_execution_failure, runtime_classify_transport_error,
+    RuntimeFailureClass, RuntimeFailureStage, RuntimeFreezeStallPoint, RuntimeProbeResult,
+    runtime_block_signal_from_failure, runtime_classify_first_response_closed_before_response,
+    runtime_classify_first_response_partial_tls_timeout, runtime_classify_probe_connect_error,
+    runtime_classify_probe_read_error, runtime_classify_probe_tls_response, runtime_classify_probe_write_error,
+    runtime_classify_quic_probe, runtime_classify_relay_connection_freeze, runtime_classify_response_failure,
+    runtime_classify_strategy_execution_failure, runtime_classify_transport_error,
     runtime_classify_warmup_closed_before_response, runtime_classify_warmup_first_response_error,
     runtime_classify_warmup_send_error, runtime_response_requires_dns_tampering_evidence,
     runtime_should_track_strategy_target,
@@ -844,11 +845,15 @@ mod state_coverage_tests {
             Some("example.com".to_string())
         );
         assert_eq!(
-            RuntimeState::classify_relay_connection_freeze(RuntimeRelayTimeouts {
-                freeze_window_ms: 100,
-                freeze_min_bytes: 10,
-                freeze_max_stalls: 2,
-            })
+            RuntimeState::classify_relay_connection_freeze(
+                RuntimeFreezeStallPoint {
+                    direction: crate::runtime::failure::RuntimeStallDirection::Upload,
+                    bytes: 10,
+                    tls_records: None,
+                    post_handshake: false,
+                },
+                RuntimeRelayTimeouts { freeze_window_ms: 100, freeze_min_bytes: 10, freeze_max_stalls: 2 },
+            )
             .class,
             FailureClass::ConnectionFreeze
         );

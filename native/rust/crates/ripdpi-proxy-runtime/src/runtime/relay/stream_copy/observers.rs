@@ -281,7 +281,6 @@ mod tests {
         use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseOutcome};
         use std::io::{Read, Write};
         use std::net::Shutdown;
-        use std::sync::atomic::AtomicBool;
         use std::time::{Duration, Instant};
 
         for neutral_before_eof in [false, true] {
@@ -350,9 +349,8 @@ mod tests {
                 session,
                 Arc::new(Mutex::new(None)),
                 Some(rotation.clone()),
-                Arc::new(AtomicBool::new(false)),
-                super::super::freeze::FreezeDetector::new(0, 0, 0),
-                Arc::new(AtomicBool::new(false)),
+                super::super::copy_halves::RelayHalfSignals::for_test(false),
+                &mut super::super::freeze::FreezeDetector::new(0, 0, 0),
             )
             .expect("real inbound EOF path");
             origin_worker.join().expect("owned origin worker");
@@ -374,7 +372,6 @@ mod tests {
         use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseOutcome};
         use std::io::{Read, Write};
         use std::net::Shutdown;
-        use std::sync::atomic::AtomicBool;
         use std::time::{Duration, Instant};
 
         for mode in 0..3 {
@@ -449,9 +446,8 @@ mod tests {
                 session,
                 Arc::new(Mutex::new(None)),
                 Some(rotation.clone()),
-                Arc::new(AtomicBool::new(false)),
-                super::super::freeze::FreezeDetector::new(0, 0, 0),
-                Arc::new(AtomicBool::new(false)),
+                super::super::copy_halves::RelayHalfSignals::for_test(false),
+                &mut super::super::freeze::FreezeDetector::new(0, 0, 0),
             )
             .expect("real rotating inbound loop");
             origin_worker.join().expect("owned fixture");

@@ -2,12 +2,13 @@ use std::io;
 use std::net::SocketAddr;
 
 use ripdpi_proxy_runtime_adapter::failure::{
-    BlockSignal, BlockSignalObservation, ClassifiedFailure, FailureAction, FailureClass, FailureStage, ProbeResult,
-    block_signal_from_failure, classify_first_response_closed_before_response,
-    classify_first_response_partial_tls_timeout, classify_probe_connect_error, classify_probe_read_error,
-    classify_probe_tls_response, classify_probe_write_error, classify_quic_probe, classify_relay_connection_freeze,
-    classify_strategy_execution_failure, classify_transport_error, classify_warmup_closed_before_response,
-    classify_warmup_first_response_error, classify_warmup_send_error, should_track_strategy_target,
+    BlockSignal, BlockSignalObservation, ClassifiedFailure, FailureAction, FailureClass, FailureStage,
+    FreezeStallPoint, ProbeResult, StallDirection, block_signal_from_failure,
+    classify_first_response_closed_before_response, classify_first_response_partial_tls_timeout,
+    classify_probe_connect_error, classify_probe_read_error, classify_probe_tls_response, classify_probe_write_error,
+    classify_quic_probe, classify_relay_connection_freeze, classify_strategy_execution_failure,
+    classify_transport_error, classify_warmup_closed_before_response, classify_warmup_first_response_error,
+    classify_warmup_send_error, should_track_strategy_target,
 };
 use ripdpi_proxy_runtime_adapter::model::config::RuntimeTimeoutSettings;
 use ripdpi_proxy_runtime_adapter::model::decision::{
@@ -20,6 +21,8 @@ pub(super) type RuntimeBlockSignalObservation = BlockSignalObservation;
 pub(super) type RuntimeFailureAction = FailureAction;
 pub(super) type RuntimeFailureClass = FailureClass;
 pub(super) type RuntimeFailureStage = FailureStage;
+pub(super) type RuntimeFreezeStallPoint = FreezeStallPoint;
+pub(super) type RuntimeStallDirection = StallDirection;
 pub(super) type RuntimeDnsTamperingEvidence<'a> = DnsTamperingEvidence<'a>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -70,8 +73,11 @@ pub(super) fn runtime_classify_first_response_partial_tls_timeout() -> RuntimeCl
     classify_first_response_partial_tls_timeout()
 }
 
-pub(super) fn runtime_classify_relay_connection_freeze(timeouts: RuntimeTimeoutSettings) -> RuntimeClassifiedFailure {
-    classify_relay_connection_freeze(timeouts)
+pub(super) fn runtime_classify_relay_connection_freeze(
+    stall: RuntimeFreezeStallPoint,
+    timeouts: RuntimeTimeoutSettings,
+) -> RuntimeClassifiedFailure {
+    classify_relay_connection_freeze(stall, timeouts)
 }
 
 pub(super) fn runtime_classify_warmup_send_error(source: &io::Error) -> RuntimeClassifiedFailure {

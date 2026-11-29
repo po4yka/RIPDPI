@@ -4,18 +4,21 @@ mod copy_halves;
 mod freeze;
 mod observers;
 
-use copy_halves::{copy_inbound_half, copy_outbound_half};
-use freeze::FreezeDetector;
+use copy_halves::{RelayHalfSignals, copy_inbound_half, copy_outbound_half};
+pub(super) use freeze::FreezeDetector;
 use ripdpi_ws_transport_port::ClientStream;
 
 use crate::sync::{Arc, Mutex};
 use std::io;
 use std::net::{Shutdown, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::thread;
+use std::time::Instant;
+use std::{fmt, thread};
 
+use super::super::failure::RuntimeFreezeStallPoint;
 use super::super::state::RuntimeState;
 use super::super::types::{RuntimeRelayGroupSettings, RuntimeRelayRotationSeed};
+use super::half_close::RelayActivity;
 use super::platform as relay_platform;
 use super::session::RelaySession;
 
@@ -25,7 +28,22 @@ const RELAY_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(6
 /// Unit tests use 1 s so a stalled peer can be shown to end the relay.
 const RELAY_WRITE_STALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(if cfg!(test) { 1 } else { 300 });
 
-pub(super) const CONNECTION_FREEZE_MARKER: &str = "connection freeze detected";
+/// The error of a relay that the freeze detector ended; it carries the stall point.
+#[derive(Debug)]
+pub(super) struct RelayFreeze(pub(super) RuntimeFreezeStallPoint);
+
+impl fmt::Display for RelayFreeze {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "connection freeze detected: {} stalled after {} bytes", self.0.direction.as_str(), self.0.bytes)
+    }
+}
+
+impl std::error::Error for RelayFreeze {}
+
+/// The stall point of a relay error that the freeze detector produced.
+pub(super) fn relay_freeze_point(err: &io::Error) -> Option<RuntimeFreezeStallPoint> {
+    err.get_ref()?.downcast_ref::<RelayFreeze>().map(|freeze| freeze.0)
+}
 
 #[derive(Clone)]
 pub(super) struct RelayStreamSettings {
@@ -76,24 +94,32 @@ pub(super) fn relay_streams(
     let inbound_state = state.clone();
     let outbound_context = RelayOutboundContext { state: outbound_state, group_index };
     let peer_done = Arc::new(AtomicBool::new(false));
-    let freeze_detected = Arc::new(AtomicBool::new(false));
+    let activity = Arc::new(RelayActivity::new(Instant::now()));
+    let freeze = Arc::new(Mutex::new(None));
     let remembered_host = Arc::new(Mutex::new(remembered_host_seed));
     let inbound_host = remembered_host.clone();
     let outbound_host = remembered_host.clone();
     let inbound_rotation = rotation_state.clone();
     let outbound_rotation = rotation_state.clone();
 
-    let freeze_flag = freeze_detected.clone();
+    let inbound_signals =
+        RelayHalfSignals { peer_done: peer_done.clone(), activity: activity.clone(), freeze: freeze.clone() };
     let timeouts = settings.group.timeouts();
     let down_done = peer_done.clone();
     let down = thread::Builder::new()
         .name("ripdpi-dn".into())
         .spawn(move || {
-            let detector =
+            let mut detector =
                 FreezeDetector::new(timeouts.freeze_window_ms, timeouts.freeze_min_bytes, timeouts.freeze_max_stalls);
             let result = (|| {
                 if let Some(pending) = pending_response {
-                    pending.finish(&inbound_state, &mut upstream_reader, &mut client_writer, &inbound_session)?;
+                    pending.finish(
+                        &inbound_state,
+                        &mut upstream_reader,
+                        &mut client_writer,
+                        &inbound_session,
+                        &mut detector,
+                    )?;
                 }
                 copy_inbound_half(
                     &mut upstream_reader,
@@ -102,9 +128,8 @@ pub(super) fn relay_streams(
                     inbound_session,
                     inbound_host,
                     inbound_rotation,
-                    down_done.clone(),
-                    detector,
-                    freeze_flag,
+                    inbound_signals,
+                    &mut detector,
                 )
             })();
             if result.is_err() {
@@ -126,18 +151,20 @@ pub(super) fn relay_streams(
         outbound_host,
         outbound_rotation,
         peer_done.clone(),
+        activity,
     );
     if up_result.is_err() {
         peer_done.store(true, Ordering::Release);
         shutdown_relay_pair(&upstream, &client);
     }
     let down_result = down.join().unwrap_or_else(|_| Err(io::Error::other("downstream thread panicked")));
+    let frozen = *freeze.lock().map_err(|_| io::Error::other("freeze mutex poisoned"))?;
 
     // Ensure both sockets are fully closed regardless of how relay threads exited.
     // The per-direction shutdown in each thread may be skipped on error paths;
     // this guarantees FIN is sent so sockets don't linger in CLOSE_WAIT. A frozen
     // relay sends no FIN to the client: its close becomes an RST.
-    if freeze_detected.load(Ordering::Acquire) {
+    if frozen.is_some() {
         let _ = (upstream.shutdown(Shutdown::Both), client.shutdown(Shutdown::Read));
     } else {
         shutdown_relay_pair(&upstream, &client);
@@ -148,14 +175,15 @@ pub(super) fn relay_streams(
     }
 
     let relay_result = up_result.and(down_result);
-    let frozen = freeze_detected.load(Ordering::Acquire);
-    if relay_result.is_err() || frozen {
+    if relay_result.is_err() || frozen.is_some() {
         session_state.finish_evolution_response(state, false)?;
     }
-    relay_result?;
-    if frozen {
-        return Err(io::Error::new(io::ErrorKind::TimedOut, CONNECTION_FREEZE_MARKER));
+    // A freeze wins over the error the induced shutdown left on the other half: an upload
+    // freeze ends with the blocked upstream write failing.
+    if let Some(stall) = frozen {
+        return Err(io::Error::new(io::ErrorKind::TimedOut, RelayFreeze(stall)));
     }
+    relay_result?;
     let final_state = session_state.snapshot()?;
     if !final_state.permits_success() || !final_state.has_inbound_payload() {
         session_state.finish_evolution_response(state, false)?;
@@ -169,20 +197,34 @@ mod client_cancel_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::runtime::failure::RuntimeStallDirection;
+    use ripdpi_proxy_runtime_adapter::platform::tcp::TcpAckProgress;
     use std::time::{Duration, Instant};
 
     /// A TLS application-data header announcing 16 KiB, so later bytes sit mid-record.
     const MID_RECORD_HEADER: [u8; 5] = [0x17, 0x03, 0x03, 0x40, 0x00];
 
+    fn no_upload() -> Option<TcpAckProgress> {
+        None
+    }
+
+    fn unacked(bytes_acked: u64) -> impl FnOnce() -> Option<TcpAckProgress> {
+        move || Some(TcpAckProgress { bytes_acked, unacked_segments: 3 })
+    }
+
     #[test]
-    fn freeze_detector_ignores_an_idle_stream_at_a_record_boundary() {
+    fn freeze_detector_ignores_an_idle_stream_at_a_small_record_boundary() {
         let start = Instant::now();
         let mut d = FreezeDetector::new(100, 512, 2);
         d.window_start = start;
         d.record_bytes(&[0x17, 0x03, 0x03, 0x00, 0x02, 0xaa, 0xbb]);
 
         for i in 1..=5 {
-            assert!(!d.check(start + Duration::from_millis(100 * i)), "an idle keepalive is not a freeze");
+            assert_eq!(
+                d.check(start + Duration::from_millis(100 * i), no_upload),
+                None,
+                "an idle keepalive is not a freeze"
+            );
         }
         assert_eq!(d.consecutive_stalls, 0);
     }
@@ -190,20 +232,23 @@ mod tests {
     #[test]
     fn freeze_detector_disabled_when_max_stalls_zero() {
         let mut d = FreezeDetector::new(5000, 512, 0);
-        d.record_bytes(&[0; 1]);
+        d.record_bytes(&MID_RECORD_HEADER);
         let far_future = Instant::now() + Duration::from_secs(300);
-        assert!(!d.check(far_future));
+        assert_eq!(d.check(far_future, unacked(0)), None);
     }
 
     #[test]
-    fn freeze_detector_does_not_trigger_before_warm() {
+    fn freeze_detector_ignores_a_stream_that_has_not_started() {
+        let start = Instant::now();
         let mut d = FreezeDetector::new(100, 512, 1);
-        let far_future = Instant::now() + Duration::from_secs(300);
-        assert!(!d.check(far_future));
+        d.window_start = start;
+        for i in 1..=3 {
+            assert_eq!(d.check(start + Duration::from_millis(100 * i), no_upload), None);
+        }
     }
 
     #[test]
-    fn freeze_detector_triggers_after_consecutive_stalls() {
+    fn freeze_detector_triggers_after_consecutive_stalls_inside_a_record() {
         let start = Instant::now();
         let mut d = FreezeDetector::new(100, 512, 3);
         d.window_start = start;
@@ -211,21 +256,43 @@ mod tests {
         d.record_bytes(&[0; 1024]);
 
         // First window: good throughput -- reset
-        assert!(!d.check(start + Duration::from_millis(100)));
+        assert_eq!(d.check(start + Duration::from_millis(100), no_upload), None);
         assert_eq!(d.consecutive_stalls, 0);
 
         // Windows 2-4: only trickle bytes (below 512)
         d.record_bytes(&[0; 10]);
-        assert!(!d.check(start + Duration::from_millis(200)));
+        assert_eq!(d.check(start + Duration::from_millis(200), no_upload), None);
         assert_eq!(d.consecutive_stalls, 1);
 
         d.record_bytes(&[0; 5]);
-        assert!(!d.check(start + Duration::from_millis(300)));
+        assert_eq!(d.check(start + Duration::from_millis(300), no_upload), None);
         assert_eq!(d.consecutive_stalls, 2);
 
         d.record_bytes(&[0; 2]);
-        assert!(d.check(start + Duration::from_millis(400)));
-        assert_eq!(d.consecutive_stalls, 3);
+        let stall = d.check(start + Duration::from_millis(400), no_upload).expect("three stalled windows");
+        assert_eq!(stall.direction, RuntimeStallDirection::Download);
+        assert_eq!(stall.bytes, 5 + 1024 + 10 + 5 + 2);
+        assert_eq!(stall.tls_records, Some(0), "the only record is still incomplete");
+        assert!(!stall.post_handshake, "no server record completed yet");
+    }
+
+    #[test]
+    fn freeze_detector_triggers_at_the_boundary_after_a_full_size_record() {
+        // The measured cut: the client gets one full TLS record, then silence with no RST or FIN.
+        let start = Instant::now();
+        let mut d = FreezeDetector::new(100, 512, 2);
+        d.window_start = start;
+        d.record_bytes(&[0x16, 0x03, 0x03, 0x00, 0x04, 0x02, 0x00, 0x00, 0x00]);
+        d.record_bytes(&MID_RECORD_HEADER);
+        d.record_bytes(&vec![0; 1 << 14]);
+
+        assert_eq!(d.check(start + Duration::from_millis(100), no_upload), None, "the window still moved data");
+        assert_eq!(d.check(start + Duration::from_millis(200), no_upload), None);
+        let stall = d.check(start + Duration::from_millis(300), no_upload).expect("silence after a full record");
+        assert_eq!(stall.direction, RuntimeStallDirection::Download);
+        assert_eq!(stall.bytes, 9 + 5 + 16_384);
+        assert_eq!(stall.tls_records, Some(2));
+        assert!(stall.post_handshake);
     }
 
     #[test]
@@ -236,23 +303,17 @@ mod tests {
         d.record_bytes(&MID_RECORD_HEADER);
         d.record_bytes(&[0; 1024]);
 
-        // Warm-up window passes with good throughput
-        assert!(!d.check(start + Duration::from_millis(100)));
-        assert_eq!(d.consecutive_stalls, 0);
-
-        // First stall window: only 10 bytes
+        assert_eq!(d.check(start + Duration::from_millis(100), no_upload), None);
         d.record_bytes(&[0; 10]);
-        d.check(start + Duration::from_millis(200));
+        d.check(start + Duration::from_millis(200), no_upload);
         assert_eq!(d.consecutive_stalls, 1);
-
-        // Second stall window
         d.record_bytes(&[0; 10]);
-        d.check(start + Duration::from_millis(300));
+        d.check(start + Duration::from_millis(300), no_upload);
         assert_eq!(d.consecutive_stalls, 2);
 
         // Good window -- resets counter
         d.record_bytes(&[0; 600]);
-        assert!(!d.check(start + Duration::from_millis(400)));
+        assert_eq!(d.check(start + Duration::from_millis(400), no_upload), None);
         assert_eq!(d.consecutive_stalls, 0);
     }
 
@@ -261,13 +322,53 @@ mod tests {
         let start = Instant::now();
         let mut d = FreezeDetector::new(5000, 512, 3);
         d.window_start = start;
-        d.record_bytes(&[0; 1024]);
+        d.record_bytes(&MID_RECORD_HEADER);
 
         // Each window: exactly at threshold (512 bytes)
         for i in 1..=10 {
             d.record_bytes(&[0; 512]);
-            assert!(!d.check(start + Duration::from_millis(5000 * i)));
+            assert_eq!(d.check(start + Duration::from_millis(5000 * i), unacked(512 * i)), None);
             assert_eq!(d.consecutive_stalls, 0);
+        }
+    }
+
+    #[test]
+    fn freeze_detector_triggers_on_an_upload_the_peer_never_acknowledges() {
+        let start = Instant::now();
+        let mut d = FreezeDetector::new(100, 512, 2);
+        d.window_start = start;
+        d.record_bytes(&[0x16, 0x03, 0x03, 0x00, 0x01, 0x02]);
+
+        assert_eq!(
+            d.check(start + Duration::from_millis(100), unacked(14_000)),
+            None,
+            "the first sample is the baseline"
+        );
+        assert_eq!(d.check(start + Duration::from_millis(200), unacked(14_000)), None);
+        let stall =
+            d.check(start + Duration::from_millis(300), unacked(14_000)).expect("no acknowledgement for two windows");
+        assert_eq!(stall.direction, RuntimeStallDirection::Upload);
+        assert_eq!(stall.bytes, 14_000);
+        assert_eq!(stall.tls_records, None);
+        assert!(stall.post_handshake);
+    }
+
+    #[test]
+    fn freeze_detector_keeps_an_acknowledged_or_drained_upload() {
+        let start = Instant::now();
+        let mut d = FreezeDetector::new(100, 512, 2);
+        d.window_start = start;
+        let drained = || Some(TcpAckProgress { bytes_acked: 900, unacked_segments: 0 });
+        for i in 1..=5 {
+            // Nothing in flight: a zero-window peer or an idle flow, not a cut.
+            assert_eq!(d.check(start + Duration::from_millis(100 * i), drained), None);
+        }
+        for i in 6..=10 {
+            assert_eq!(
+                d.check(start + Duration::from_millis(100 * i), unacked(900 + 1000 * i)),
+                None,
+                "acknowledgements keep coming"
+            );
         }
     }
 
@@ -300,9 +401,8 @@ mod tests {
                 super::super::session::FirstOutboundSession::new().into_relay_session().into_shared(),
                 Arc::new(Mutex::new(None)),
                 None,
-                peer_done,
-                FreezeDetector::new(5000, 512, 0),
-                Arc::new(AtomicBool::new(false)),
+                RelayHalfSignals { peer_done, ..RelayHalfSignals::for_test(true) },
+                &mut FreezeDetector::new(5000, 512, 0),
             )
         });
 
@@ -334,8 +434,8 @@ mod tests {
         origin.write_all(&[0x17, 0x03, 0x03, 0x40, 0x00]).expect("record header");
         origin.write_all(&[0u8; 100]).expect("partial record body");
         let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
-        let freeze = Arc::new(AtomicBool::new(false));
-        let relay_freeze = freeze.clone();
+        let signals = RelayHalfSignals::for_test(false);
+        let freeze = signals.freeze.clone();
         let started = Instant::now();
         let relay = thread::spawn(move || {
             copy_inbound_half(
@@ -345,9 +445,8 @@ mod tests {
                 super::super::session::FirstOutboundSession::new().into_relay_session().into_shared(),
                 Arc::new(Mutex::new(None)),
                 None,
-                Arc::new(AtomicBool::new(false)),
-                FreezeDetector::new(50, 512, 2),
-                relay_freeze,
+                signals,
+                &mut FreezeDetector::new(50, 512, 2),
             )
         });
 
@@ -357,7 +456,8 @@ mod tests {
         app.read_exact(&mut forwarded).expect("bytes before the freeze reach the client");
         let after = app.read(&mut [0u8; 1]);
 
-        assert!(freeze.load(Ordering::Acquire), "the stalled record must be declared frozen");
+        let stall = freeze.lock().expect("freeze slot").expect("the stalled record must be declared frozen");
+        assert_eq!((stall.direction, stall.bytes), (RuntimeStallDirection::Download, 105));
         assert!(elapsed < Duration::from_secs(2), "the freeze window must be honored, took {elapsed:?}");
         assert!(
             after.as_ref().is_err_and(|err| err.kind() == io::ErrorKind::ConnectionReset),

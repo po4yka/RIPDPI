@@ -3,11 +3,11 @@ use ripdpi_ws_transport_port::ClientStream;
 use std::io;
 use std::net::{SocketAddr, TcpStream};
 
-use super::super::routing::{emit_failure_classified, note_block_signal_for_failure};
+use super::super::routing::{advance_route_for_failure, emit_failure_classified, note_block_signal_for_failure};
 use super::super::state::RuntimeState;
 use super::failure_retry::record_stream_relay_success;
 use super::session::RelaySession;
-use super::stream_copy::{CONNECTION_FREEZE_MARKER, RelayStreamSettings, relay_streams};
+use super::stream_copy::{RelayStreamSettings, relay_freeze_point, relay_streams};
 use crate::runtime::types::{RuntimeConnectionRoute, RuntimeRelayTimeouts};
 
 #[inline(never)]
@@ -67,11 +67,24 @@ pub(super) fn record_relay_result(
         )?;
     }
     if let Err(err) = relay_result
-        && err.to_string().contains(CONNECTION_FREEZE_MARKER)
+        && let Some(stall) = relay_freeze_point(err)
     {
-        let failure = RuntimeState::classify_relay_connection_freeze(context.relay_timeouts);
+        let failure = RuntimeState::classify_relay_connection_freeze(stall, context.relay_timeouts);
         note_block_signal_for_failure(state, context.success_host, &failure, None);
         emit_failure_classified(state, context.target, &failure, context.success_host);
+        // A freeze after the first response revokes nothing that was recorded, so the failure
+        // trains the route cache, keyed on the target, before the next connection picks a group.
+        // Autolearn stays host-only, so this is also the path IP-only flows learn through.
+        advance_route_for_failure(
+            state,
+            context.target,
+            context.route,
+            context.success_host.map(str::to_owned),
+            context.success_payload,
+            &failure,
+            None,
+            None,
+        )?;
     }
     Ok(())
 }
