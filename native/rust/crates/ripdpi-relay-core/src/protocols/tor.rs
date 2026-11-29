@@ -45,6 +45,12 @@ impl TorRelayBackend {
         self.inner.pool_health()
     }
 
+    /// Tor multiplexes through Arti's own circuits, not a relay-mux carrier.
+    #[allow(clippy::unused_self)]
+    pub(crate) fn retire_carrier(&self) -> bool {
+        false
+    }
+
     pub(crate) async fn connect_tcp(&self, target: &RelayTargetAddr) -> io::Result<BoxedIo> {
         let target = tor_target(target)?;
         let stream = self.inner.connect_tcp(&target).await?;
