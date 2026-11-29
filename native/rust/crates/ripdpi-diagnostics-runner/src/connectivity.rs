@@ -24,7 +24,7 @@ use crate::types::SharedState;
 use crate::types::*;
 pub use probes::{
     VolumeLegObservation, VolumeStatus, append_volume_details, apply_volume_verdict, run_tls_volume_leg,
-    volume_leg_applies,
+    volume_leg_applies, volume_leg_for,
 };
 pub use probes::{
     classify_dns_latency_quality, is_dns_injection_suspected, run_circumvention_probe, run_dns_probe,

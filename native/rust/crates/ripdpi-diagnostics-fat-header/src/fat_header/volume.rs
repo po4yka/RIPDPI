@@ -3,9 +3,11 @@ use std::time::{Duration, Instant};
 
 use ripdpi_diagnostics_contracts::util::{active_scan_io_deadline, bounded_scan_io_timeout, with_scan_io_deadline};
 
-use crate::http::{parse_http_response_head, read_http_headers_io};
+use crate::http::{
+    HttpBodyFraming, HttpResponseDecoder, HttpResponseEvent, parse_http_response_head, read_http_headers_io,
+};
 use crate::transport::{ConnectionStream, ProbeStream, run_with_socket_abort_watchdog};
-use crate::util::{MAX_HTTP_BYTES, parse_content_length};
+use crate::util::{MAX_HTTP_BYTES, fat_threshold_reached};
 
 use super::request_io::write_ordinary_head_request;
 use super::status_types::StallEndMode;
@@ -62,6 +64,7 @@ pub struct VolumeLegObservation {
     pub stall_direction: Option<StallDirection>,
     pub stall_end_mode: Option<StallEndMode>,
     pub stall_bytes: usize,
+    pub responses: usize,
     pub ordinary_exchange: Option<bool>,
     pub error: Option<String>,
 }
@@ -75,6 +78,7 @@ impl VolumeLegObservation {
             stall_direction: None,
             stall_end_mode: None,
             stall_bytes: 0,
+            responses: 0,
             ordinary_exchange: None,
             error: Some(reason.into()),
         }
@@ -140,7 +144,12 @@ fn run_bounded_leg(
             answered
         }));
     }
-    if observation.status == VolumeStatus::Verified && observation.ordinary_exchange != Some(true) {
+    let control_passed = observation.ordinary_exchange == Some(true);
+    let stall_confirmed =
+        control_passed && observation.responses >= 1 && fat_threshold_reached(observation.stall_bytes);
+    if (observation.status == VolumeStatus::Verified && !control_passed)
+        || (observation.status == VolumeStatus::Stalled && !stall_confirmed)
+    {
         observation.status = VolumeStatus::NotCovered;
     }
     observation
@@ -160,13 +169,14 @@ fn long_exchange(stream: &mut ConnectionStream, host_header: &str, path: &str) -
         observation.error = Some(err.to_string());
         return observation;
     }
-    let mut counted = CountingStream { stream, written: 0, read: 0 };
+    let mut counted = CountingStream { stream, written: 0, read: 0, responses: 0 };
     let result = upload(&mut counted, host_header, path).and_then(|leg| match leg {
         Leg::Covered => download(&mut counted, host_header, path),
         other => Ok(other),
     });
     observation.upload_bytes = counted.written;
     observation.download_bytes = counted.read;
+    observation.responses = counted.responses;
     match result {
         Ok(Leg::Refused) => observation.status = VolumeStatus::Refused,
         Ok(Leg::Closed) => {}
@@ -248,15 +258,14 @@ fn download(stream: &mut CountingStream<'_>, host_header: &str, path: &str) -> R
             .write_all(request.as_bytes())
             .and_then(|()| stream.flush())
             .map_err(failure(StallDirection::Download))?;
-        let head = read_head(stream).map_err(failure(StallDirection::Download))?;
-        if head.status >= 400 {
+        let end = read_get_response(stream).map_err(failure(StallDirection::Download))?;
+        if end.status >= 400 {
             return Ok(Leg::Refused);
         }
-        let complete = read_body(stream, &head).map_err(failure(StallDirection::Download))?;
         if stream.read > VOLUME_LEG_BYTES {
             return Ok(Leg::Covered);
         }
-        if !complete || head.closes {
+        if !end.complete || end.closes {
             return Ok(Leg::Closed);
         }
     }
@@ -266,53 +275,69 @@ fn download(stream: &mut CountingStream<'_>, host_header: &str, path: &str) -> R
 struct Head {
     status: u16,
     closes: bool,
-    content_length: Option<usize>,
-    chunked: bool,
 }
 
 fn read_head(stream: &mut CountingStream<'_>) -> io::Result<Head> {
     let headers = read_http_headers_io_counted(stream)?;
     let (version, response) =
         parse_http_response_head(&headers).map_err(|error| io::Error::new(ErrorKind::InvalidData, error))?;
-    let mut closes = version == http::Version::HTTP_10;
-    let mut chunked = false;
-    for (name, value) in &response.headers {
-        if name.eq_ignore_ascii_case("connection") {
-            closes |= value.split(',').any(|token| token.trim().eq_ignore_ascii_case("close"));
-        } else if name.eq_ignore_ascii_case("transfer-encoding") {
-            chunked |= value.to_ascii_lowercase().contains("chunked");
-        }
-    }
-    Ok(Head { status: response.status_code, closes, content_length: parse_content_length(&headers), chunked })
+    stream.responses += 1;
+    Ok(Head { status: response.status_code, closes: closes(version, &response.headers) })
 }
 
-fn read_body(stream: &mut CountingStream<'_>, head: &Head) -> io::Result<bool> {
-    if matches!(head.status, 204 | 304) {
-        return Ok(true);
-    }
-    let mut remaining = head.content_length;
-    let mut tail = Vec::new();
-    let mut buffer = [0u8; 4096];
+fn closes(version: http::Version, headers: &std::collections::HashMap<String, String>) -> bool {
+    version == http::Version::HTTP_10
+        || headers.iter().any(|(name, value)| {
+            name.eq_ignore_ascii_case("connection")
+                && value.split(',').any(|token| token.trim().eq_ignore_ascii_case("close"))
+        })
+}
+
+struct ResponseEnd {
+    status: u16,
+    closes: bool,
+    complete: bool,
+}
+
+fn read_get_response(stream: &mut CountingStream<'_>) -> io::Result<ResponseEnd> {
+    let invalid = |error: &'static str| io::Error::new(ErrorKind::InvalidData, error);
+    let mut decoder = HttpResponseDecoder::new("GET", MAX_HTTP_BYTES).map_err(invalid)?;
+    let mut end = None;
+    let mut eof = false;
+    let mut buffer = [0u8; 8192];
     loop {
-        if remaining == Some(0) {
-            return Ok(true);
-        }
-        if stream.read > VOLUME_LEG_BYTES {
-            return Ok(false);
-        }
-        let limit = remaining.map_or(buffer.len(), |left| left.min(buffer.len()));
-        let read = stream.read(&mut buffer[..limit])?;
-        if read == 0 {
-            return if remaining.is_none() && !head.chunked { Ok(false) } else { Err(ErrorKind::UnexpectedEof.into()) };
-        }
-        remaining = remaining.map(|left| left - read);
-        if head.chunked && remaining.is_none() {
-            tail.extend_from_slice(&buffer[..read]);
-            if tail.ends_with(b"0\r\n\r\n") {
-                return Ok(true);
+        let event =
+            decoder.next_event().map_err(|error| if eof { ErrorKind::UnexpectedEof.into() } else { invalid(error) })?;
+        match event {
+            HttpResponseEvent::NeedInput => {
+                if stream.read > VOLUME_LEG_BYTES
+                    && let Some(end) = end.take()
+                {
+                    return Ok(end);
+                }
+                let read = stream.read(&mut buffer[..decoder.input_capacity().min(8192)])?;
+                if read == 0 {
+                    eof = true;
+                    decoder.finish_input();
+                } else {
+                    decoder.feed(&buffer[..read]).map_err(invalid)?;
+                }
             }
-            let keep = tail.len().saturating_sub(5);
-            tail.drain(..keep);
+            HttpResponseEvent::Head(response, framing) => {
+                stream.responses += 1;
+                let closes = framing == HttpBodyFraming::Eof || closes(http::Version::HTTP_11, &response.headers);
+                let head = ResponseEnd { status: response.status_code, closes, complete: false };
+                if head.status >= 400 {
+                    return Ok(head);
+                }
+                end = Some(head);
+            }
+            HttpResponseEvent::Data(_) => {}
+            HttpResponseEvent::Complete => {
+                let mut end = end.ok_or_else(|| io::Error::from(ErrorKind::UnexpectedEof))?;
+                end.complete = true;
+                return Ok(end);
+            }
         }
     }
 }
@@ -327,6 +352,7 @@ struct CountingStream<'a> {
     stream: &'a mut ConnectionStream,
     written: usize,
     read: usize,
+    responses: usize,
 }
 
 impl Read for CountingStream<'_> {
@@ -386,6 +412,13 @@ mod tests {
     }
 
     fn run_against(long: impl FnOnce(&mut TcpStream) + Send + 'static) -> VolumeLegObservation {
+        run_against_with(true, long)
+    }
+
+    fn run_against_with(
+        answer_control: bool,
+        long: impl FnOnce(&mut TcpStream) + Send + 'static,
+    ) -> VolumeLegObservation {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let server = std::thread::spawn(move || {
@@ -394,7 +427,9 @@ mod tests {
             let (mut control, _) = listener.accept().unwrap();
             let request = read_request(&mut control);
             assert!(request.len() < 256, "the control is an ordinary request");
-            control.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").unwrap();
+            if answer_control {
+                control.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").unwrap();
+            }
             drop(stream);
         });
         let mut open = || {
@@ -449,17 +484,68 @@ mod tests {
     }
 
     #[test]
-    fn unanswered_large_request_is_an_upload_stall() {
+    fn unanswered_request_past_the_threshold_is_an_upload_stall() {
         let observation = run_against(|stream| {
-            read_request(stream);
-            stream.write_all(OK_EMPTY).unwrap();
+            for _ in 0..2 {
+                read_request(stream);
+                stream.write_all(OK_EMPTY).unwrap();
+            }
             read_request(stream);
             let _ = stream.read(&mut [0; 1]);
         });
         assert_eq!(observation.status, VolumeStatus::Stalled, "{observation:?}");
         assert_eq!(observation.stall_direction, Some(StallDirection::Upload));
         assert_eq!(observation.stall_end_mode, Some(StallEndMode::Silence));
-        assert!(observation.stall_bytes > 2 * 6 * PAD_LINE_BYTES);
+        assert_eq!(observation.responses, 2);
+        assert!(observation.stall_bytes > 3 * PAD_LINES_PER_REQUEST * PAD_LINE_BYTES);
+    }
+
+    #[test]
+    fn silence_on_the_first_request_or_before_the_threshold_is_not_a_confirmed_stall() {
+        let first = run_against(|stream| {
+            read_request(stream);
+            let _ = stream.read(&mut [0; 1]);
+        });
+        assert_eq!(first.status, VolumeStatus::NotCovered, "{first:?}");
+        assert_eq!(first.responses, 0);
+        assert_eq!(first.stall_end_mode, Some(StallEndMode::Silence));
+
+        let early = run_against(|stream| {
+            read_request(stream);
+            stream.write_all(OK_EMPTY).unwrap();
+            read_request(stream);
+            let _ = stream.read(&mut [0; 1]);
+        });
+        assert_eq!(early.status, VolumeStatus::NotCovered, "{early:?}");
+        assert!(early.stall_bytes < 16 * 1024 - 2 * 1024);
+    }
+
+    #[test]
+    fn a_stall_without_a_passing_control_is_not_covered() {
+        let observation = run_against_with(false, |stream| {
+            answer_uploads(stream);
+            read_request(stream);
+            stream.write_all(&body_response(30_000, 16_384)).unwrap();
+            let _ = stream.read(&mut [0; 1]);
+        });
+        assert_eq!(observation.ordinary_exchange_label(), "failed");
+        assert_eq!(observation.status, VolumeStatus::NotCovered, "{observation:?}");
+        assert_eq!(observation.stall_direction, Some(StallDirection::Download));
+    }
+
+    #[test]
+    fn chunked_bodies_with_extensions_and_trailers_end_at_the_last_chunk() {
+        let observation = run_against(|stream| {
+            answer_uploads(stream);
+            read_request(stream);
+            let chunked = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n\
+                10;ext=1\r\nabcdefghijk0\r\n\r\n\r\n0\r\nX-Trailer: t\r\n\r\n";
+            stream.write_all(chunked).unwrap();
+            assert!(read_request(stream).starts_with(b"GET / HTTP/1.1\r\n"), "the next GET stays in sync");
+            stream.write_all(&body_response(30_000, 30_000)).unwrap();
+        });
+        assert_eq!(observation.status, VolumeStatus::Verified, "{observation:?}");
+        assert_eq!(observation.responses, 4 + 2, "four padded HEADs and two GETs");
     }
 
     #[test]

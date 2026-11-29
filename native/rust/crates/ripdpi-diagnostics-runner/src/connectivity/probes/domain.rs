@@ -19,7 +19,7 @@ use crate::types::{DomainTarget, ProbeDetail, ProbeResult};
 use super::super::report::{append_tls_attempt_details, append_tls_comparison_details, select_tls_report_attempt};
 use super::super::trigger_fuzzing::{append_http_trigger_fuzzing_details, append_tls_trigger_fuzzing_details};
 use super::support::append_route_details;
-use super::volume::{append_volume_details, apply_volume_verdict, run_tls_volume_leg, volume_leg_applies};
+use super::volume::{append_volume_details, apply_volume_verdict, run_tls_volume_leg, volume_leg_for};
 use ripdpi_diagnostics_fat_header::fat_header::VolumeLegObservation;
 
 pub fn run_domain_probe(
@@ -59,14 +59,15 @@ pub fn run_domain_probe_with_key_log(
                 &should_abort,
             )
         },
-        |connect_targets, port| {
+        |connect_targets, port, profile| {
             run_tls_volume_leg(
                 connect_targets,
                 port,
                 transport,
                 &target.host,
                 &target.http_path,
-                &options(TlsClientProfile::Auto),
+                profile,
+                &options(profile),
                 &should_abort,
             )
         },
@@ -95,7 +96,7 @@ fn run_domain_probe_with_tls_probe(
     transport: &TransportConfig,
     cancel: Option<&AtomicBool>,
     mut probe_tls: impl FnMut(&[TargetAddress], u16, TlsClientProfile) -> TlsObservation,
-    mut probe_volume: impl FnMut(&[TargetAddress], u16) -> VolumeLegObservation,
+    mut probe_volume: impl FnMut(&[TargetAddress], u16, TlsClientProfile) -> VolumeLegObservation,
 ) -> Result<ProbeResult, &'static str> {
     let should_abort = || abort_reason(cancel);
     if let Some(reason) = should_abort() {
@@ -146,11 +147,16 @@ fn run_domain_probe_with_tls_probe(
     } else {
         select_tls_report_attempt(outcome, &tls13, &tls12, &tls_ech)
     };
-    let volume =
-        (volume_leg_applies(outcome) && should_abort().is_none()).then(|| match preferred_tls.connected_addr {
-            Some(addr) => probe_volume(&[TargetAddress::Ip(addr.ip())], addr.port()),
-            None => probe_volume(&connect_targets, https_port),
-        });
+    let volume = volume_leg_for(
+        outcome,
+        tls13.status == "tls_ok",
+        tls12.status == "tls_ok",
+        should_abort().is_some(),
+        |profile| match preferred_tls.connected_addr {
+            Some(addr) => probe_volume(&[TargetAddress::Ip(addr.ip())], addr.port(), profile),
+            None => probe_volume(&connect_targets, https_port, profile),
+        },
+    );
     let final_outcome = volume.as_ref().map_or_else(|| outcome.to_string(), |leg| apply_volume_verdict(outcome, leg));
     let tls_signal = match outcome {
         "tls_ech_only" | "tls_retry_only" | "tls_cert_invalid" | "not_run" => outcome,
@@ -364,7 +370,7 @@ mod tests {
                     _ => failure.clone(),
                 }
             },
-            |_, _| super::VolumeLegObservation::not_run("fixture"),
+            |_, _, _| super::VolumeLegObservation::not_run("fixture"),
         )
         .unwrap();
         assert_eq!(attempts, 4);
@@ -424,7 +430,7 @@ mod tests {
                 TlsClientProfile::Tls12Only => tls12.clone(),
                 _ => failed_probe(),
             },
-            |_, _| super::VolumeLegObservation::not_run("fixture"),
+            |_, _, _| super::VolumeLegObservation::not_run("fixture"),
         )
         .unwrap();
         let detail = |key: &str| result.details.iter().find(|detail| detail.key == key).unwrap().value.as_str();
@@ -478,7 +484,7 @@ mod tests {
                 TlsClientProfile::Tls12Only => tls12.clone(),
                 _ => failed_probe(),
             },
-            |_, _| super::VolumeLegObservation::not_run("fixture"),
+            |_, _, _| super::VolumeLegObservation::not_run("fixture"),
         )
         .unwrap();
 
@@ -564,7 +570,7 @@ mod tests {
                     failure_stage: None,
                     ..failed_probe()
                 },
-                |_, _| super::VolumeLegObservation::not_run("fixture"),
+                |_, _, _| super::VolumeLegObservation::not_run("fixture"),
             )
             .unwrap();
             assert!(result.details.iter().any(|detail| detail.key == "httpStatus" && detail.value == "http_ok"));
@@ -613,7 +619,7 @@ mod tests {
                 &super::TransportConfig::Direct { route_experiment: None },
                 None,
                 |_, _, _| ok.clone(),
-                |targets, port| {
+                |targets, port, _| {
                     leg_targets.push((targets.to_vec(), port));
                     volume.clone()
                 },
