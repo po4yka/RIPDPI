@@ -36,6 +36,7 @@ const CELL_RESULT_DEADLINE: Duration = Duration::from_secs(6);
 const RESOLUTION_POLL_INTERVAL: Duration = Duration::from_millis(50);
 const MAX_PENDING_SYSTEM_RESOLUTIONS: usize = 4;
 const LOCAL_WORKER_FAILURE_SIGNAL: &str = "local_worker_failure";
+const WORKER_RESULT_MISSING_SIGNAL: &str = "worker_result_missing";
 /// `bounded_scan_io_timeout` error: the local scan or stage deadline passed, which is not network evidence.
 const SCAN_DEADLINE_SIGNAL: &str = "scan_deadline_exceeded";
 const SCAN_CANCELLED_SIGNAL: &str = "scan_cancelled";
@@ -612,7 +613,7 @@ where
         }
         let outcomes = outcomes
             .into_iter()
-            .map(|outcome| outcome.unwrap_or_else(|| Err("connection_freeze".to_string())))
+            .map(|outcome| outcome.unwrap_or_else(|| Err(WORKER_RESULT_MISSING_SIGNAL.to_string())))
             .collect::<Vec<_>>();
         (outcomes, spawn_failed)
     });
@@ -621,6 +622,9 @@ where
     }
     if outcomes.iter().any(|outcome| matches!(outcome, Err(error) if error == LOCAL_WORKER_FAILURE_SIGNAL)) {
         return skipped_cell(target, cohort_id, profile, parallelism, "local concurrency worker failed");
+    }
+    if outcomes.iter().any(|outcome| matches!(outcome, Err(error) if error == WORKER_RESULT_MISSING_SIGNAL)) {
+        return skipped_cell(target, cohort_id, profile, parallelism, "local concurrency worker did not report");
     }
     if outcomes.iter().any(|outcome| matches!(outcome, Err(error) if error == SCAN_CANCELLED_SIGNAL)) {
         return skipped_cell(target, cohort_id, profile, parallelism, "scan cancelled during cell");
@@ -679,7 +683,7 @@ fn classify_error(error: &str) -> &'static str {
     } else if error.contains("alert") || error.contains("handshake") || error.contains("ssl") {
         "tls_alert"
     } else {
-        "connection_freeze"
+        "unknown"
     }
 }
 
@@ -856,6 +860,15 @@ fn finalize_assessment(runtime: &mut ExecutionRuntime, cells: Vec<MatrixMeasurem
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unrecognised_errors_are_not_reported_as_a_freeze() {
+        assert_eq!(classify_error("connection timed out"), "silent_drop");
+        assert_eq!(classify_error("Connection reset by peer"), "tcp_reset");
+        assert_eq!(classify_error("received fatal alert: HandshakeFailure"), "tls_alert");
+        assert_eq!(classify_error("invalid peer certificate: UnknownIssuer"), "unknown");
+        assert_eq!(classify_error("no route to host"), "unknown");
+    }
     use local_network_fixture::{FixtureConfig, FixtureStack};
 
     fn target() -> crate::types::DomainTarget {

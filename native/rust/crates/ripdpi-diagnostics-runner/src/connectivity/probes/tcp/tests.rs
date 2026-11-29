@@ -1,11 +1,47 @@
-use super::tcp_attention_confidence;
-use crate::connectivity::adapters::fat_header::FatHeaderStatus;
+fn silent_after_first_response(answer_control: bool) -> (u16, std::thread::JoinHandle<()>) {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let handle = std::thread::spawn(move || {
+        let (mut fat, _) = listener.accept().unwrap();
+        crate::test_fixtures::read_until_marker(&mut fat, b"\r\n\r\n");
+        fat.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n").unwrap();
+        let (mut control, _) = listener.accept().unwrap();
+        let request = crate::test_fixtures::read_until_marker(&mut control, b"\r\n\r\n");
+        assert!(request.len() < 256, "the control is an ordinary request");
+        if answer_control {
+            control.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").unwrap();
+        }
+        drop(control);
+        let _ = fat.read(&mut [0; 1]);
+    });
+    (port, handle)
+}
 
 #[test]
-fn tcp_attention_confidence_does_not_infer_an_origin() {
-    assert_eq!(tcp_attention_confidence(&FatHeaderStatus::Reset), "low");
-    assert_eq!(tcp_attention_confidence(&FatHeaderStatus::Inconclusive), "none");
-    assert_eq!(tcp_attention_confidence(&FatHeaderStatus::Success), "none");
+fn silence_after_threshold_is_evidence_and_the_control_confirms_it() {
+    for (answer_control, outcome, confidence, control_after) in
+        [(true, "tcp_16kb_blocked", "confirmed", "true"), (false, "tcp_freeze_after_threshold", "unconfirmed", "false")]
+    {
+        let (port, server) = silent_after_first_response(answer_control);
+        let result = super::run_tcp_probe(
+            &tcp_target(port, None),
+            &[],
+            &super::TransportConfig::Direct { route_experiment: None },
+            None,
+        );
+        server.join().unwrap();
+        let detail = |key| result.details.iter().find(|detail| detail.key == key).unwrap().value.as_str();
+        assert_eq!(result.outcome, outcome, "{result:?}");
+        assert_eq!(detail("tcpAttentionConfidence"), confidence);
+        assert_eq!(detail("stallEndMode"), "silence");
+        assert_eq!(detail("stallPosition"), "after_threshold");
+        assert_eq!(detail("controlBefore"), "true");
+        assert_eq!(detail("controlAfter"), control_after);
+        assert_eq!(detail("bytesAtLastResponse"), "8261");
+        assert!(detail("bytesAtStall").parse::<usize>().unwrap() >= 16 * 1024);
+        assert_eq!(detail("tlsRecordsAtStall"), "");
+    }
 }
 
 fn tcp_target(port: u16, sni: Option<&str>) -> crate::types::TcpTarget {
@@ -82,6 +118,8 @@ fn evidence_clean_close_keeps_bytes_without_a_cutoff_claim() {
     assert_eq!(tcp.rst_timing_ms, None);
     assert_eq!(result.outcome, "inconclusive");
     assert!(result.details.iter().any(|d| d.key == "failureStage" && d.value == "response_read"));
+    assert!(result.details.iter().any(|d| d.key == "stallEndMode" && d.value == "fin"), "{result:?}");
+    assert!(result.details.iter().any(|d| d.key == "controlAfter" && d.value == "not_run"));
 }
 
 #[test]

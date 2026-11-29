@@ -81,7 +81,7 @@ fn server_announced_close_is_not_reported_as_a_16kb_cutoff() {
 
     assert_eq!(server.join().expect("fixture thread"), vec!["127.0.0.1".to_string()]);
     assert_eq!(observation.responses_seen, 1);
-    assert_eq!(classify_fat_header_outcome(&observation.status), "inconclusive");
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::NotRun), "inconclusive");
     assert_eq!(observation.failure_stage, Some("http_response"));
     let reason = observation.error.expect("the close reason reaches the probe detail");
     assert!(reason.contains("announced close") && reason.contains("HTTP 400"), "unexpected reason: {reason}");
@@ -100,7 +100,7 @@ fn error_status_with_close_past_the_threshold_stays_inconclusive() {
     assert_eq!(observation.responses_seen, 3);
     assert!(observation.threshold_covered);
     assert!(crate::util::fat_threshold_reached(observation.bytes_sent), "fixture must pass the threshold");
-    assert_eq!(classify_fat_header_outcome(&observation.status), "inconclusive");
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::NotRun), "inconclusive");
     assert_eq!(observation.failure_stage, Some("http_response"));
     let reason = observation.error.expect("the close reason reaches the probe detail");
     assert!(reason.contains("HTTP 403"), "unexpected reason: {reason}");
@@ -117,7 +117,7 @@ fn error_status_without_close_is_inconclusive() {
 
     server.join().expect("fixture thread");
     assert_eq!(observation.responses_seen, 1);
-    assert_eq!(classify_fat_header_outcome(&observation.status), "inconclusive");
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::NotRun), "inconclusive");
     assert_eq!(observation.failure_stage, Some("http_response"));
     let reason = observation.error.expect("the status reaches the probe detail");
     assert!(reason.contains("HTTP 451") && !reason.contains("closed"), "unexpected reason: {reason}");
@@ -133,7 +133,7 @@ fn unparsed_status_line_is_inconclusive() {
 
     server.join().expect("fixture thread");
     assert_eq!(observation.responses_seen, 0);
-    assert_eq!(classify_fat_header_outcome(&observation.status), "inconclusive");
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::NotRun), "inconclusive");
     assert_eq!(observation.failure_stage, Some("response_read"));
     let reason = observation.error.expect("the reason reaches the probe detail");
     assert!(reason.contains("invalid_framing"), "unexpected reason: {reason}");
@@ -180,7 +180,7 @@ fn malformed_host_authority_is_replaced_before_sending_a_head() {
 }
 
 #[test]
-fn late_read_timeout_stays_a_timeout() {
+fn late_read_timeout_is_a_silent_stall_after_the_threshold() {
     use std::io::{Read, Write};
 
     // Answers the first fat request, then keeps the connection open and never answers again:
@@ -208,7 +208,11 @@ fn late_read_timeout_stays_a_timeout() {
     assert_eq!(observation.responses_seen, 1, "{observation:?}");
     assert_eq!(observation.status, FatHeaderStatus::Timeout, "{observation:?}");
     assert!(observation.bytes_sent >= 16 * 1024);
-    assert_eq!(classify_fat_header_outcome(&observation.status), "tcp_timeout");
+    assert_eq!(observation.stall_end_mode, Some(StallEndMode::Silence));
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::NotRun), "tcp_freeze_after_threshold");
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::AfterFailed), "tcp_freeze_after_threshold");
+    assert_eq!(classify_fat_header_outcome(&observation, StallControl::AfterSucceeded), "tcp_16kb_blocked");
+    assert_eq!(tcp_attention_confidence(&observation, StallControl::NotRun), "unconfirmed");
     assert_eq!(observation.failure_stage, Some("response_read"));
     assert_eq!(observation.rst_timing_ms, None);
     server.join().expect("fixture thread");
@@ -368,4 +372,46 @@ fn refusal_at_the_byte_boundary_does_not_confirm_coverage() {
     assert_eq!(result.http_status, Some(403));
     assert!(!result.threshold_covered);
     assert_eq!(result.status, FatHeaderStatus::Inconclusive);
+}
+
+#[test]
+fn position_and_end_mode_decide_the_class() {
+    let stalled = |mode, bytes_sent, responses_seen, status| FatHeaderObservation {
+        stall_end_mode: Some(mode),
+        bytes_sent,
+        responses_seen,
+        ..FatHeaderObservation::pending(16).failed(status, "response_read", "fixture")
+    };
+    let after = crate::util::FAT_HEADER_THRESHOLD_BYTES;
+    let before = after - 4 * 1024;
+    let confirmed = StallControl::AfterSucceeded;
+    for (observation, expected) in [
+        (stalled(StallEndMode::Silence, before, 1, FatHeaderStatus::Timeout), "tcp_timeout"),
+        (stalled(StallEndMode::Silence, after, 0, FatHeaderStatus::Timeout), "tcp_freeze_after_threshold"),
+        (stalled(StallEndMode::Silence, after, 1, FatHeaderStatus::Timeout), "tcp_16kb_blocked"),
+        (stalled(StallEndMode::Rst, after, 1, FatHeaderStatus::Reset), "tcp_reset"),
+        (stalled(StallEndMode::Fin, after, 1, FatHeaderStatus::Inconclusive), "inconclusive"),
+        (stalled(StallEndMode::HttpRejection, after, 1, FatHeaderStatus::Inconclusive), "inconclusive"),
+    ] {
+        assert_eq!(classify_fat_header_outcome(&observation, confirmed), expected, "{observation:?}");
+    }
+    let reset = stalled(StallEndMode::Rst, after, 1, FatHeaderStatus::Reset);
+    assert_eq!(tcp_attention_confidence(&reset, confirmed), "low");
+    let refused = stalled(StallEndMode::HttpRejection, after, 1, FatHeaderStatus::Inconclusive);
+    assert_eq!(tcp_attention_confidence(&refused, confirmed), "none");
+}
+
+#[test]
+fn ordinary_exchange_reports_whether_a_short_head_is_answered() {
+    let (port, server) = serve_responses(vec![OK_KEEP_ALIVE]);
+    let target = local_target(port, "Fixture");
+    let transport = crate::transport::TransportConfig::Direct { route_experiment: None };
+    assert!(run_ordinary_exchange(&target, &transport, "", "fixture.test", None, None));
+    assert_eq!(server.join().unwrap(), ["fixture.test"]);
+
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let silent = local_target(listener.local_addr().unwrap().port(), "Fixture");
+    let closer = std::thread::spawn(move || drop(listener.accept().unwrap()));
+    assert!(!run_ordinary_exchange(&silent, &transport, "", "fixture.test", None, None));
+    closer.join().unwrap();
 }

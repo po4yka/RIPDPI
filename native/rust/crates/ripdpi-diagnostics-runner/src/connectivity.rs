@@ -23,6 +23,10 @@ pub use crate::probe_context::{ContextDnsResolvers, PolicyApprovedEncryptedDnsEn
 use crate::types::SharedState;
 use crate::types::*;
 pub use probes::{
+    VolumeLegObservation, VolumeStatus, append_volume_details, apply_volume_verdict, run_tls_volume_leg,
+    volume_leg_applies,
+};
+pub use probes::{
     classify_dns_latency_quality, is_dns_injection_suspected, run_circumvention_probe, run_dns_probe,
     run_dns_probe_with_context, run_domain_probe, run_domain_probe_with_key_log, run_quic_probe, run_service_probe,
     run_tcp_probe, run_tcp_probe_with_cancel, run_throughput_probe, run_throughput_probe_with_progress,

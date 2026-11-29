@@ -3,6 +3,23 @@ use crate::types::{Diagnosis, ProbeResult};
 use super::common::{DiagnosisSink, diagnosis_evidence};
 use super::failure_detail_value;
 
+const STALL_EVIDENCE: &[&str] = &[
+    "bytesSent",
+    "responsesSeen",
+    "freezeThresholdBytes",
+    "stallEndMode",
+    "stallPosition",
+    "bytesAtStall",
+    "tlsRecordsAtStall",
+    "bytesAtLastResponse",
+    "thresholdCovered",
+    "rstTimingMs",
+    "controlBefore",
+    "controlAfter",
+    "tcpAttentionConfidence",
+    "lastError",
+];
+
 pub(crate) fn classify_tcp_diagnoses(results: &[ProbeResult], sink: &mut DiagnosisSink) {
     for result in results.iter().filter(|result| result.probe_type == "tcp_fat_header") {
         classify_tcp_result(result, sink);
@@ -23,10 +40,13 @@ fn push_tcp_16kb_cutoff(result: &ProbeResult, sink: &mut DiagnosisSink) {
 
     sink.push(Diagnosis {
         code: "tcp_16kb_cutoff".to_string(),
-        summary: format!("Late-stage TCP cutoff observed for {}", result.target),
+        summary: format!(
+            "Silent stall after the 16 KB threshold, confirmed by control exchanges, for {}",
+            result.target
+        ),
         severity: "negative".to_string(),
         target: Some(result.target.clone()),
-        evidence: diagnosis_evidence(result, &["bytesSent", "responsesSeen", "lastError"]),
+        evidence: diagnosis_evidence(result, STALL_EVIDENCE),
         recommendation: None,
         control_validated: None,
     });
@@ -39,10 +59,10 @@ fn push_connection_freeze(result: &ProbeResult, sink: &mut DiagnosisSink) {
 
     sink.push(Diagnosis {
         code: "connection_freeze_detected".to_string(),
-        summary: format!("Connection froze after data transfer threshold for {}", result.target),
+        summary: format!("Connection went silent after the 16 KB threshold for {}", result.target),
         severity: "negative".to_string(),
         target: Some(result.target.clone()),
-        evidence: diagnosis_evidence(result, &["bytesSent", "responsesSeen", "freezeThresholdBytes", "lastError"]),
+        evidence: diagnosis_evidence(result, STALL_EVIDENCE),
         recommendation: Some(
             "Repeat the transfer with a control endpoint; a stalled transfer alone does not establish its cause."
                 .to_string(),

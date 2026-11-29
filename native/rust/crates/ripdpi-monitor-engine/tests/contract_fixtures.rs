@@ -98,7 +98,17 @@ fn outcome_fixture_tokens(path: &str) -> BTreeSet<String> {
 #[test]
 fn outcome_scanner_covers_delegated_domain_classification() {
     let emitted_tokens = emitted_native_outcome_tokens();
-    for token in ["tls_cert_invalid", "tls_ech_only", "tls_retry_only", "tls_version_split", "unreachable"] {
+    for token in [
+        "tls_cert_invalid",
+        "tls_ech_only",
+        "tls_retry_only",
+        "tls_version_split",
+        "unreachable",
+        "tls_handshake_only",
+        "tls_post_handshake_stall",
+        "tcp_16kb_blocked",
+        "tcp_freeze_after_threshold",
+    ] {
         assert!(emitted_tokens.contains(token), "missing delegated domain outcome: {token}");
     }
 }
@@ -112,15 +122,7 @@ fn native_compatibility_contract_retains_retired_outcomes() {
     assert_eq!(
         compatibility_only,
         BTreeSet::from(
-            [
-                "udp_timeout_transient",
-                "tcp_16kb_blocked",
-                "tcp_freeze_after_threshold",
-                "whitelist_sni_failed",
-                "quic_empty",
-                "quic_response",
-            ]
-            .map(str::to_string)
+            ["udp_timeout_transient", "whitelist_sni_failed", "quic_empty", "quic_response",].map(str::to_string)
         )
     );
 }
@@ -163,6 +165,10 @@ fn emitted_native_outcome_tokens() -> BTreeSet<String> {
             "fn classify_domain_outcome",
         ),
         ("native/rust/crates/ripdpi-diagnostics-runner/src/connectivity/probes/tcp.rs", "fn tcp_probe_outcome"),
+        (
+            "native/rust/crates/ripdpi-diagnostics-runner/src/connectivity/probes/volume.rs",
+            "pub fn apply_volume_verdict",
+        ),
         ("native/rust/crates/ripdpi-diagnostics-runner/src/connectivity/probes/quic.rs", "pub fn run_quic_probe"),
         ("native/rust/crates/ripdpi-diagnostics-runner/src/connectivity/probes/quic.rs", "fn record_reply"),
         ("native/rust/crates/ripdpi-diagnostics-runner/src/connectivity/probes/quic.rs", "fn quic_reply_status"),

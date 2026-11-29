@@ -19,6 +19,8 @@ use crate::types::{DomainTarget, ProbeDetail, ProbeResult};
 use super::super::report::{append_tls_attempt_details, append_tls_comparison_details, select_tls_report_attempt};
 use super::super::trigger_fuzzing::{append_http_trigger_fuzzing_details, append_tls_trigger_fuzzing_details};
 use super::support::append_route_details;
+use super::volume::{append_volume_details, apply_volume_verdict, run_tls_volume_leg, volume_leg_applies};
+use ripdpi_diagnostics_fat_header::fat_header::VolumeLegObservation;
 
 pub fn run_domain_probe(
     target: &DomainTarget,
@@ -37,22 +39,38 @@ pub fn run_domain_probe_with_key_log(
 ) -> ProbeResult {
     let key_log = keylog_path.map(tls_key_log_callback_for_path);
     let should_abort = || abort_reason(cancel);
-    run_domain_probe_with_tls_probe(target, transport, cancel, |connect_targets, port, profile| {
-        let options = ProbeStreamOptions {
-            profile,
-            application_protocol: ApplicationProtocolPolicy::TemplateDefault,
-            certificate_policy: tls_verifier.into(),
-            key_log: key_log.as_ref(),
-        };
-        try_tls_handshake_targets_with_options_and_abort(
-            connect_targets,
-            port,
-            transport,
-            &target.host,
-            &options,
-            &should_abort,
-        )
-    })
+    let options = |profile| ProbeStreamOptions {
+        profile,
+        application_protocol: ApplicationProtocolPolicy::TemplateDefault,
+        certificate_policy: tls_verifier.into(),
+        key_log: key_log.as_ref(),
+    };
+    run_domain_probe_with_tls_probe(
+        target,
+        transport,
+        cancel,
+        |connect_targets, port, profile| {
+            try_tls_handshake_targets_with_options_and_abort(
+                connect_targets,
+                port,
+                transport,
+                &target.host,
+                &options(profile),
+                &should_abort,
+            )
+        },
+        |connect_targets, port| {
+            run_tls_volume_leg(
+                connect_targets,
+                port,
+                transport,
+                &target.host,
+                &target.http_path,
+                &options(TlsClientProfile::Auto),
+                &should_abort,
+            )
+        },
+    )
     .unwrap_or_else(|reason| ProbeResult {
         probe_type: "domain_reachability".to_string(),
         target: target.host.clone(),
@@ -77,6 +95,7 @@ fn run_domain_probe_with_tls_probe(
     transport: &TransportConfig,
     cancel: Option<&AtomicBool>,
     mut probe_tls: impl FnMut(&[TargetAddress], u16, TlsClientProfile) -> TlsObservation,
+    mut probe_volume: impl FnMut(&[TargetAddress], u16) -> VolumeLegObservation,
 ) -> Result<ProbeResult, &'static str> {
     let should_abort = || abort_reason(cancel);
     if let Some(reason) = should_abort() {
@@ -127,6 +146,12 @@ fn run_domain_probe_with_tls_probe(
     } else {
         select_tls_report_attempt(outcome, &tls13, &tls12, &tls_ech)
     };
+    let volume =
+        (volume_leg_applies(outcome) && should_abort().is_none()).then(|| match preferred_tls.connected_addr {
+            Some(addr) => probe_volume(&[TargetAddress::Ip(addr.ip())], addr.port()),
+            None => probe_volume(&connect_targets, https_port),
+        });
+    let final_outcome = volume.as_ref().map_or_else(|| outcome.to_string(), |leg| apply_volume_verdict(outcome, leg));
     let tls_signal = match outcome {
         "tls_ech_only" | "tls_retry_only" | "tls_cert_invalid" | "not_run" => outcome,
         _ => classify_tls_signal(&tls13, &tls12),
@@ -135,7 +160,7 @@ fn run_domain_probe_with_tls_probe(
     let mut result = ProbeResult {
         probe_type: "domain_reachability".to_string(),
         target: target.host.clone(),
-        outcome: outcome.to_string(),
+        outcome: final_outcome,
         details: vec![
             ProbeDetail { key: "tlsReportedAttempt".to_string(), value: selected_prefix.to_string() },
             ProbeDetail { key: "tlsStatus".to_string(), value: preferred_tls.status.clone() },
@@ -178,6 +203,9 @@ fn run_domain_probe_with_tls_probe(
         result.details.push(ProbeDetail { key: "retryOnlySuccess".to_string(), value: retry_success.to_string() });
     }
     append_tls_comparison_details(&mut result.details, outcome, &tls13, &tls12, transport);
+    if let Some(volume) = &volume {
+        append_volume_details(&mut result.details, volume);
+    }
     let connected_addr = preferred_tls.connected_addr;
     if let Some(addr) = connected_addr {
         result.details.push(ProbeDetail { key: "connectedIp".to_string(), value: addr.ip().to_string() });
@@ -336,6 +364,7 @@ mod tests {
                     _ => failure.clone(),
                 }
             },
+            |_, _| super::VolumeLegObservation::not_run("fixture"),
         )
         .unwrap();
         assert_eq!(attempts, 4);
@@ -395,6 +424,7 @@ mod tests {
                 TlsClientProfile::Tls12Only => tls12.clone(),
                 _ => failed_probe(),
             },
+            |_, _| super::VolumeLegObservation::not_run("fixture"),
         )
         .unwrap();
         let detail = |key: &str| result.details.iter().find(|detail| detail.key == key).unwrap().value.as_str();
@@ -448,6 +478,7 @@ mod tests {
                 TlsClientProfile::Tls12Only => tls12.clone(),
                 _ => failed_probe(),
             },
+            |_, _| super::VolumeLegObservation::not_run("fixture"),
         )
         .unwrap();
 
@@ -523,16 +554,84 @@ mod tests {
                 assert!(request.starts_with(b"GET / HTTP/1.1\r\nHost: localhost\r\n"));
                 stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok").unwrap();
             });
-            let result = super::run_domain_probe_with_tls_probe(&target, &transport, None, |_, _, _| TlsObservation {
-                status: "tls_ok".into(),
-                error: None,
-                failure_stage: None,
-                ..failed_probe()
-            })
+            let result = super::run_domain_probe_with_tls_probe(
+                &target,
+                &transport,
+                None,
+                |_, _, _| TlsObservation {
+                    status: "tls_ok".into(),
+                    error: None,
+                    failure_stage: None,
+                    ..failed_probe()
+                },
+                |_, _| super::VolumeLegObservation::not_run("fixture"),
+            )
             .unwrap();
             assert!(result.details.iter().any(|detail| detail.key == "httpStatus" && detail.value == "http_ok"));
             assert!(!result.details.iter().any(|detail| detail.key == "resolved"));
         });
+    }
+
+    #[test]
+    fn handshake_success_is_backed_or_weakened_by_the_volume_leg() {
+        use ripdpi_diagnostics_fat_header::fat_header::{StallDirection, StallEndMode, VolumeStatus};
+        let ok = TlsObservation {
+            status: "tls_ok".into(),
+            error: None,
+            failure_stage: None,
+            connected_addr: Some("127.0.0.2:8443".parse().unwrap()),
+            ..failed_probe()
+        };
+        let leg = |status| super::VolumeLegObservation { status, ..super::VolumeLegObservation::not_run("fixture") };
+        let stalled = super::VolumeLegObservation {
+            stall_direction: Some(StallDirection::Download),
+            stall_end_mode: Some(StallEndMode::Silence),
+            stall_bytes: 16_384,
+            ordinary_exchange: Some(true),
+            ..leg(VolumeStatus::Stalled)
+        };
+        for (volume, outcome) in [
+            (leg(VolumeStatus::Verified), "tls_ok"),
+            (leg(VolumeStatus::NotCovered), "tls_handshake_only"),
+            (leg(VolumeStatus::Refused), "tls_handshake_only"),
+            (stalled, "tls_post_handshake_stall"),
+        ] {
+            let target = DomainTarget {
+                host: "localhost".into(),
+                connect_ip: Some("127.0.0.1".into()),
+                connect_ips: vec![],
+                https_port: Some(9),
+                http_port: Some(9),
+                http_path: "/".into(),
+                is_control: false,
+                control_tier: None,
+                concurrency_probe: None,
+            };
+            let mut leg_targets = Vec::new();
+            let result = super::run_domain_probe_with_tls_probe(
+                &target,
+                &super::TransportConfig::Direct { route_experiment: None },
+                None,
+                |_, _, _| ok.clone(),
+                |targets, port| {
+                    leg_targets.push((targets.to_vec(), port));
+                    volume.clone()
+                },
+            )
+            .unwrap();
+            assert_eq!(result.outcome, outcome, "{result:?}");
+            assert_eq!(leg_targets.len(), 1);
+            assert_eq!(leg_targets[0].1, 8443);
+            let detail = |key: &str| result.details.iter().find(|detail| detail.key == key).map(|d| d.value.as_str());
+            assert_eq!(detail("volumeStatus"), Some(volume.status.as_str()));
+            assert_eq!(detail("tlsStatus"), Some("tls_ok"));
+            if outcome == "tls_post_handshake_stall" {
+                assert_eq!(detail("stallDirection"), Some("download"));
+                assert_eq!(detail("stallEndMode"), Some("silence"));
+                assert_eq!(detail("stallBytes"), Some("16384"));
+                assert_eq!(detail("ordinaryExchange"), Some("ok"));
+            }
+        }
     }
 
     #[test]

@@ -1,10 +1,12 @@
 use crate::connectivity::adapters::fat_header::{
-    FatHeaderObservation, FatHeaderStatus, classify_fat_header_outcome, classify_tcp_block_method, fat_status_label,
-    run_fat_header_attempt_with_key_log,
+    FatHeaderObservation, FatHeaderStatus, StallControl, classify_fat_header_outcome, classify_tcp_block_method,
+    fat_status_label, run_fat_header_attempt_with_key_log, run_ordinary_exchange, silent_after_threshold,
+    tcp_attention_confidence,
 };
 use crate::connectivity::adapters::tls::TlsKeyLogCallback;
 use crate::connectivity::adapters::transport::{TargetAddress, TransportConfig};
 use ripdpi_diagnostics_contracts::util::FAT_HEADER_MAX_ALTERNATES;
+use ripdpi_diagnostics_contracts::util::FAT_HEADER_THRESHOLD_BYTES;
 use ripdpi_diagnostics_tls::tls::make_server_name;
 use rustls::pki_types::ServerName;
 use std::net::IpAddr;
@@ -78,6 +80,15 @@ pub fn run_tcp_probe_with_cancel(
             (port, observation)
         });
 
+    let control = if winner.is_none() && silent_after_threshold(selected) && !stopped() {
+        if run_ordinary_exchange(target, transport, selected_sni, base_host_header, key_log, Some(cancel)) {
+            StallControl::AfterSucceeded
+        } else {
+            StallControl::AfterFailed
+        }
+    } else {
+        StallControl::NotRun
+    };
     let tcp_block_method = classify_tcp_block_method(&selected.status);
 
     let mut details = vec![
@@ -90,7 +101,10 @@ pub fn run_tcp_probe_with_cancel(
         ProbeDetail { key: "lastError".to_string(), value: selected.error.as_deref().unwrap_or("none").to_string() },
         ProbeDetail { key: "probeRetryCount".to_string(), value: probe_retry_count.to_string() },
         ProbeDetail { key: "tcpBlockMethod".to_string(), value: tcp_block_method.to_string() },
-        ProbeDetail { key: "tcpAttentionConfidence".to_string(), value: tcp_attention_confidence(&selected.status) },
+        ProbeDetail {
+            key: "tcpAttentionConfidence".to_string(),
+            value: tcp_attention_confidence(selected, control).to_string(),
+        },
         ProbeDetail {
             key: "tcpAttentionReason".to_string(),
             value: selected.failure_stage.unwrap_or(tcp_block_method).to_string(),
@@ -110,6 +124,27 @@ pub fn run_tcp_probe_with_cancel(
         ProbeDetail { key: "requestsWritten".to_string(), value: selected.requests_written.to_string() },
         ProbeDetail { key: "bytesAtLastResponse".to_string(), value: selected.bytes_at_last_response.to_string() },
         ProbeDetail { key: "thresholdCovered".to_string(), value: selected.threshold_covered.to_string() },
+        ProbeDetail { key: "freezeThresholdBytes".to_string(), value: FAT_HEADER_THRESHOLD_BYTES.to_string() },
+        ProbeDetail {
+            key: "stallEndMode".to_string(),
+            value: selected.stall_end_mode.map_or("none", |mode| mode.as_str()).to_string(),
+        },
+        ProbeDetail { key: "stallPosition".to_string(), value: stall_position(selected).to_string() },
+        ProbeDetail { key: "bytesAtStall".to_string(), value: selected.bytes_sent.to_string() },
+        ProbeDetail {
+            key: "tlsRecordsAtStall".to_string(),
+            value: selected.tls_records_sent.map_or_else(String::new, |records| records.to_string()),
+        },
+        ProbeDetail { key: "controlBefore".to_string(), value: (selected.responses_seen >= 1).to_string() },
+        ProbeDetail {
+            key: "controlAfter".to_string(),
+            value: match control {
+                StallControl::NotRun => "not_run",
+                StallControl::AfterSucceeded => "true",
+                StallControl::AfterFailed => "false",
+            }
+            .to_string(),
+        },
     ]);
     if let Some(status) = selected.http_status {
         details.push(ProbeDetail { key: "httpStatusCode".to_string(), value: status.to_string() });
@@ -132,7 +167,7 @@ pub fn run_tcp_probe_with_cancel(
     ProbeResult {
         probe_type: "tcp_fat_header".to_string(),
         target: format!("{}:{} ({})", target.ip, target.port, target.provider),
-        outcome: tcp_probe_outcome(&selected.status, winner.is_some()).to_string(),
+        outcome: tcp_probe_outcome(selected, control, winner.is_some()).to_string(),
         details,
     }
 }
@@ -141,8 +176,22 @@ fn comparable_sni_failure(observation: &FatHeaderObservation) -> bool {
     matches!(observation.failure_stage, Some("tls_handshake" | "request_write" | "response_read" | "http_response"))
 }
 
-fn tcp_probe_outcome(status: &FatHeaderStatus, alternate_succeeded: bool) -> &'static str {
-    if alternate_succeeded { "whitelist_sni_ok" } else { classify_fat_header_outcome(status) }
+fn tcp_probe_outcome(
+    observation: &FatHeaderObservation,
+    control: StallControl,
+    alternate_succeeded: bool,
+) -> &'static str {
+    if alternate_succeeded { "whitelist_sni_ok" } else { classify_fat_header_outcome(observation, control) }
+}
+
+fn stall_position(observation: &FatHeaderObservation) -> &'static str {
+    match observation.stall_end_mode {
+        None => "none",
+        Some(_) if ripdpi_diagnostics_contracts::util::fat_threshold_reached(observation.bytes_sent) => {
+            "after_threshold"
+        }
+        Some(_) => "before_threshold",
+    }
 }
 
 fn distinct_sni_candidates(target: &TcpTarget, initial: &str, candidates: &[String]) -> Vec<String> {
@@ -191,14 +240,6 @@ fn attempt_detail(sni: &str, attempt: &str, port: u16, observation: &FatHeaderOb
         observation.requests_planned,
         observation.http_status.map_or_else(String::new, |status| status.to_string()),
     )
-}
-
-fn tcp_attention_confidence(status: &FatHeaderStatus) -> String {
-    match status {
-        FatHeaderStatus::Reset | FatHeaderStatus::Timeout | FatHeaderStatus::HandshakeFailed => "low",
-        _ => "none",
-    }
-    .to_string()
 }
 
 #[cfg(test)]
