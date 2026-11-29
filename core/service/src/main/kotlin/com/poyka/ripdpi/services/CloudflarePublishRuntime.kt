@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -266,10 +267,11 @@ class CloudflarePublishRuntime
                 try {
                     publishManager.start(config)
                     publishStarted = true
+                    if (relayStartSignal.isCancelled) return@coroutineScope 0
                     relay = relayFactory.create()
                     relayRuntime = relay
+                    val relayExit = async(start = CoroutineStart.UNDISPATCHED) { relay.start(config) }
                     if (!relayStartSignal.complete(relay)) return@coroutineScope 0
-                    val relayExit = async { relay.start(config) }
                     val helperExit = async { publishManager.waitForUnexpectedExit() }
                     select<Int> {
                         relayExit.onAwait { it }
