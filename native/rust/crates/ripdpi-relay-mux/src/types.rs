@@ -1,17 +1,9 @@
 use std::time::Duration;
 
-/// Limits after which the pool retires its cached carrier: it gets no new
-/// leases, new leases go to a fresh carrier, and existing leases drain on the
-/// old one. Rotating ahead of a suspected per-connection volume or packet
-/// counter on the path keeps one long carrier from freezing every stream on it.
-/// A `None` limit is not enforced; the default enforces none.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct CarrierBudget {
-    /// Stream bytes, both directions, moved over leases of the carrier.
     pub max_bytes: Option<u64>,
-    /// Leases handed out on the carrier over its lifetime.
     pub max_leases: Option<u64>,
-    /// Time since the carrier was created.
     pub max_age: Option<Duration>,
 }
 
@@ -44,7 +36,6 @@ pub struct RelayPoolHealth {
     pub evictions: u64,
     pub idle_timeout: Duration,
     pub backpressure_events: u64,
-    /// Carriers retired by their budget or by [`crate::RelayMux::retire_carrier`].
     pub rotations: u64,
 }
 

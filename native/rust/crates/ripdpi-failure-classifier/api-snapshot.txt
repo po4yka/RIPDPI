@@ -1,4 +1,5 @@
 pub mod ripdpi_failure_classifier
+pub use ripdpi_failure_classifier::TlsRecordCursor
 pub mod ripdpi_failure_classifier::block_detection
 pub enum ripdpi_failure_classifier::block_detection::BlockSignal
 pub ripdpi_failure_classifier::block_detection::BlockSignal::ConnectionFreeze
