@@ -51,7 +51,9 @@ class NodeAddressCheckAttestationTest {
         val golden = Json.parseToJsonElement(contractFile("node-address-check.golden.json").readText()).jsonObject
 
         assertEquals(
-            """{"address":"192.0.2.10","checked_at":"2026-11-27T09:00:00Z","port":443,"probes":{"bulk":"pass","icmp":"no_reply","tcp":"pass","tls":"pass"},"schema_version":2,"vantage":{"network_type":"cellular","side":"filtered"}}""",
+            """{"address":"192.0.2.10","checked_at":"2026-11-27T09:00:00Z","port":443,""" +
+                """"probes":{"bulk":"pass","icmp":"no_reply","tcp":"pass","tls":"pass"},"schema_version":2,""" +
+                """"vantage":{"network_type":"cellular","side":"filtered"}}""",
             canonicalJson(check.record()),
         )
         assertEquals(golden, Json.parseToJsonElement(check.attest(signer)).jsonObject)

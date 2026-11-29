@@ -134,8 +134,8 @@ class NodeAddressProbeTest {
         val outcome = probe(node(Mode.ShortEcho))
 
         assertEquals(NodeProbeStatus.Fail, outcome.bulk)
-        assertEquals(BulkEnd.Fin, outcome.transfer!!.end)
-        assertEquals(16_384, outcome.transfer!!.receivedBytes)
+        assertEquals(BulkEnd.Fin, outcome.transfer?.end)
+        assertEquals(16_384, outcome.transfer?.receivedBytes)
     }
 
     @Test
@@ -143,8 +143,8 @@ class NodeAddressProbeTest {
         val outcome = probe(node(Mode.Silence))
 
         assertEquals(NodeProbeStatus.Fail, outcome.bulk)
-        assertEquals(BulkEnd.Silence, outcome.transfer!!.end)
-        assertEquals(65_536, outcome.transfer!!.sentBytes)
+        assertEquals(BulkEnd.Silence, outcome.transfer?.end)
+        assertEquals(65_536, outcome.transfer?.sentBytes)
     }
 
     @Test

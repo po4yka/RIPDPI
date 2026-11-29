@@ -20,17 +20,18 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 
 internal const val NodeProbeBulkBytes = 65_536
+private const val Sha256Bytes = 32
 private const val BulkPayloadPrefix = "vpn-deploy-payload-v1:"
 
 internal fun nodeProbePayload(size: Int): ByteArray {
     val digest = MessageDigest.getInstance("SHA-256")
-    val out = ByteArrayOutputStream(size + 32)
+    val out = ByteArrayOutputStream(size + Sha256Bytes)
     var counter = 0L
     while (out.size() < size) {
         digest.update(BulkPayloadPrefix.toByteArray(Charsets.US_ASCII))
         digest.update(
             java.nio.ByteBuffer
-                .allocate(8)
+                .allocate(Long.SIZE_BYTES)
                 .putLong(counter++)
                 .array(),
         )
@@ -120,7 +121,8 @@ class NodeAddressProbe(
         val host = if (':' in address) "[$address]" else address
         val head =
             "POST /__throttle_probe?bytes=$NodeProbeBulkBytes HTTP/1.1\r\nHost: $host\r\n" +
-                "Content-Type: application/octet-stream\r\nContent-Length: $NodeProbeBulkBytes\r\nConnection: close\r\n\r\n"
+                "Content-Type: application/octet-stream\r\nContent-Length: $NodeProbeBulkBytes\r\n" +
+                "Connection: close\r\n\r\n"
         var sent = 0
         var received = 0
         return try {
