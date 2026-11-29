@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 class VpnTunnelRuntimeRecoveryTest {
     private val localProxyEndpoint = VpnTunnelRuntimeTest.localProxyEndpoint
@@ -116,6 +117,95 @@ class VpnTunnelRuntimeRecoveryTest {
             runtime.stop()
 
             assertTrue(session.closed)
+        }
+
+    @Test
+    fun stopRetainsFailedBridgeAndTunUntilRetrySucceeds() =
+        runTest {
+            val events = mutableListOf<String>()
+            val bridge = TestTun2SocksBridge(events).apply { stopFailure = IllegalStateException("stop boom") }
+            val session = TestVpnTunnelSession(events = events)
+            val runtime =
+                VpnTunnelRuntime(
+                    vpnHost = TestVpnServiceHost(backgroundScope),
+                    appSettingsRepository = TestAppSettingsRepository(),
+                    proxyGroupRepository = TestProxyGroupRepository(),
+                    tun2SocksBridgeFactory = TestTun2SocksBridgeFactory(bridge),
+                    vpnTunnelSessionProvider =
+                        TestVpnTunnelSessionProvider(
+                            events = events,
+                            session = session,
+                        ),
+                )
+
+            runtime.start(
+                AppSettingsSerializer.defaultValue.activeDnsSettings(),
+                overrideReason = null,
+                logContext = null,
+                localProxyEndpoint = localProxyEndpoint,
+                configurationInput = runtime.captureConfigurationInput(),
+            )
+            val failure = runCatching { runtime.stop() }.exceptionOrNull()
+
+            assertTrue(failure is RuntimeCleanupPendingException)
+            assertEquals(bridge.stopFailure, failure?.cause)
+            assertEquals(1, bridge.stopCount)
+            assertFalse(session.closed)
+            assertTrue(runtime.isRunning)
+            assertFalse(runtime.isForwarding)
+
+            bridge.stopFailure = null
+            runtime.stop()
+
+            assertEquals(2, bridge.stopCount)
+            assertTrue(session.closed)
+            assertFalse(runtime.isRunning)
+        }
+
+    @Test
+    fun failedStartKeepsTunnelWhenBridgeRollbackCannotStopWorker() =
+        runTest {
+            val startupFailure = IOException("bridge could not start")
+            val bridge =
+                TestTun2SocksBridge().apply {
+                    startFailure = startupFailure
+                    stopFailure = IOException("worker is still stopping")
+                }
+            val session = TestVpnTunnelSession()
+            val runtime =
+                VpnTunnelRuntime(
+                    vpnHost = TestVpnServiceHost(backgroundScope),
+                    appSettingsRepository = TestAppSettingsRepository(),
+                    proxyGroupRepository = TestProxyGroupRepository(),
+                    tun2SocksBridgeFactory = TestTun2SocksBridgeFactory(bridge),
+                    vpnTunnelSessionProvider = TestVpnTunnelSessionProvider(session = session),
+                )
+
+            val failure =
+                runCatching {
+                    runtime.start(
+                        AppSettingsSerializer.defaultValue.activeDnsSettings(),
+                        overrideReason = null,
+                        logContext = null,
+                        localProxyEndpoint = localProxyEndpoint,
+                        configurationInput = runtime.captureConfigurationInput(),
+                    )
+                }.exceptionOrNull()
+
+            assertTrue(failure is IOException)
+            assertEquals(startupFailure.message, failure?.message)
+            assertEquals("worker is still stopping", failure?.suppressed?.single()?.message)
+            assertEquals(1, bridge.stopCount)
+            assertTrue(runtime.isRunning)
+            assertFalse(runtime.isForwarding)
+            assertFalse(session.closed)
+
+            bridge.stopFailure = null
+            runtime.stop()
+
+            assertEquals(2, bridge.stopCount)
+            assertTrue(session.closed)
+            assertFalse(runtime.isRunning)
         }
 
     @Test
