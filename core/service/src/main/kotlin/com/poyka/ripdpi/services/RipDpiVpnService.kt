@@ -21,10 +21,8 @@ import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.routing.PackageRoutingRule
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import java.util.Optional
 import java.util.UUID
@@ -287,13 +285,13 @@ class RipDpiVpnService :
         stopRequests.commandDelivered(startId)
         notificationController.refresh()
         val startGeneration = intent.vpnStartGeneration()
-        serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
+        val completeStart: () -> Unit = { startGeneration?.let(serviceIntentArbiter::completeVpnStart) }
+        serviceScope.launchStartCommand(Dispatchers.IO, completeIfUnstarted = completeStart) {
             runCatching {
                 runStartCommand(
                     entryMutex = entryMutex,
                     consumeShellStartHandoff = runtimeCommands::consumeShellStartHandoff,
-                    completeStart = { startGeneration?.let(serviceIntentArbiter::completeVpnStart) },
-                    dispatcher = Dispatchers.IO,
+                    completeStart = completeStart,
                 ) {
                     try {
                         profileMutationCoordinator.recover()
