@@ -8,12 +8,16 @@ import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayKindCloudflareTunnel
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -292,6 +296,38 @@ class CloudflarePublishConcurrencyTest {
             stopJob.join()
 
             assertEquals(2, stopCalls)
+        }
+
+    @Test
+    fun `readiness waiter can attach before start`() =
+        runBlocking {
+            val runtime =
+                CloudflarePublishRuntime(
+                    relayFactory =
+                        object : RipDpiRelayFactory {
+                            override fun create(): RipDpiRelayRuntime =
+                                object : RipDpiRelayRuntime {
+                                    override suspend fun start(config: ResolvedRipDpiRelayConfig): Int =
+                                        awaitCancellation()
+
+                                    override suspend fun awaitReady(timeoutMillis: Long) = Unit
+
+                                    override suspend fun stop() = Unit
+
+                                    override suspend fun pollTelemetry(): NativeRuntimeSnapshot =
+                                        NativeRuntimeSnapshot(source = "relay")
+                                }
+                        },
+                    publishManager = hangingManager(CompletableDeferred(Unit)),
+                )
+            val readiness = async(start = CoroutineStart.UNDISPATCHED) { runtime.awaitReady() }
+            val startJob = launch { runtime.start(cfConfig()) }
+            try {
+                withTimeout(5_000L) { readiness.await() }
+            } finally {
+                readiness.cancel()
+                startJob.cancelAndJoin()
+            }
         }
 
     @Test

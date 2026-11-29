@@ -11,6 +11,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -254,12 +255,12 @@ class CloudflarePublishRuntime
         @Volatile private var relayRuntime: RipDpiRelayRuntime? = null
 
         @Volatile private var activeConfig: ResolvedRipDpiRelayConfig? = null
-        private var relayStartSignal = CompletableDeferred<RipDpiRelayRuntime>()
+        private val relayStartSignal = CompletableDeferred<RipDpiRelayRuntime>()
 
         override suspend fun start(config: ResolvedRipDpiRelayConfig): Int =
             coroutineScope {
+                if (relayStartSignal.isCancelled) return@coroutineScope 0
                 activeConfig = config
-                relayStartSignal = CompletableDeferred()
                 var publishStarted = false
                 var relay: RipDpiRelayRuntime? = null
                 try {
@@ -267,7 +268,7 @@ class CloudflarePublishRuntime
                     publishStarted = true
                     relay = relayFactory.create()
                     relayRuntime = relay
-                    relayStartSignal.complete(relay)
+                    if (!relayStartSignal.complete(relay)) return@coroutineScope 0
                     val relayExit = async { relay.start(config) }
                     val helperExit = async { publishManager.waitForUnexpectedExit() }
                     select<Int> {
@@ -303,6 +304,7 @@ class CloudflarePublishRuntime
         }
 
         override suspend fun stop() {
+            relayStartSignal.cancel(CancellationException("Cloudflare runtime stopped before readiness"))
             withContext(NonCancellable) {
                 try {
                     runCatching { relayRuntime?.stop() }
