@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use ripdpi_desync::TcpSegmentHint;
 
-use crate::TcpActivationState;
 use crate::linux::socket_options::getsockopt_raw;
+use crate::{TcpAckProgress, TcpActivationState};
 
 pub(crate) const TCP_ESTABLISHED: u8 = 1;
 pub(crate) const TCPI_OPT_TIMESTAMPS: u8 = 1;
@@ -171,6 +171,18 @@ pub fn tcp_total_retransmissions<T: AsRawFd>(socket: &T) -> io::Result<Option<u3
         return Ok(None);
     };
     tcp_total_retransmissions_from_info(&info)
+}
+
+pub fn tcp_ack_progress<T: AsRawFd>(socket: &T) -> io::Result<Option<TcpAckProgress>> {
+    let Some(info) = read_tcp_info(socket.as_raw_fd())? else {
+        return Ok(None);
+    };
+    Ok(tcp_ack_progress_from_info(&info))
+}
+
+pub(crate) fn tcp_ack_progress_from_info(info: &LinuxTcpInfo) -> Option<TcpAckProgress> {
+    (info.tcpi_state == TCP_ESTABLISHED)
+        .then_some(TcpAckProgress { bytes_acked: info.tcpi_bytes_acked, unacked_segments: info.tcpi_unacked })
 }
 
 pub(crate) fn tcp_total_retransmissions_from_info(info: &LinuxTcpInfo) -> io::Result<Option<u32>> {

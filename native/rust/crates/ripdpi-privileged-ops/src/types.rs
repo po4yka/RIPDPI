@@ -60,6 +60,15 @@ pub struct TcpPayloadSegment {
     pub end: usize,
 }
 
+/// Send-side acknowledgement progress read from `TCP_INFO`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TcpAckProgress {
+    /// Payload bytes the peer has acknowledged (`tcpi_bytes_acked`).
+    pub bytes_acked: u64,
+    /// Segments sent and not yet acknowledged (`tcpi_unacked`). Zero-window probes are not counted.
+    pub unacked_segments: u32,
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TcpActivationState {
     pub has_timestamp: Option<bool>,

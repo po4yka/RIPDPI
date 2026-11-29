@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use crate::linux::tcp_info::{
     LinuxTcpInfo, TCP_ESTABLISHED, TCPI_OPT_SACK, TCPI_OPT_TIMESTAMPS, TCPI_OPT_USEC_TS, TCPI_OPT_WSCALE,
-    tcp_has_notsent, tcp_total_retransmissions_from_info, wait_tcp_stage_fd,
+    tcp_ack_progress_from_info, tcp_has_notsent, tcp_total_retransmissions_from_info, wait_tcp_stage_fd,
 };
 use crate::linux::tcp_repair::{
     TcpTimestampSnapshot, TcpWindowScaleSnapshot, decode_tcp_repair_options, probe_tcp_repair, sequence_after_payload,
@@ -63,6 +63,17 @@ fn tcp_total_retransmissions_prefers_total_counter_and_falls_back_to_retransmits
     let fallback =
         LinuxTcpInfo { tcpi_state: TCP_ESTABLISHED, tcpi_total_retrans: 0, tcpi_retransmits: 3, ..Default::default() };
     assert_eq!(tcp_total_retransmissions_from_info(&fallback).expect("fallback"), Some(3));
+}
+
+#[test]
+fn tcp_ack_progress_reports_acked_bytes_and_in_flight_segments_only_when_established() {
+    let info =
+        LinuxTcpInfo { tcpi_state: TCP_ESTABLISHED, tcpi_bytes_acked: 16_384, tcpi_unacked: 4, ..Default::default() };
+    assert_eq!(
+        tcp_ack_progress_from_info(&info),
+        Some(crate::TcpAckProgress { bytes_acked: 16_384, unacked_segments: 4 })
+    );
+    assert_eq!(tcp_ack_progress_from_info(&LinuxTcpInfo { tcpi_state: 0, ..info }), None);
 }
 
 #[test]
