@@ -2,11 +2,8 @@
 //!
 //! This crate is a loader/export boundary: it owns `JNI_OnLoad` and the
 //! `Java_*` export symbols, delegating all real work to the sibling adapter
-//! crates. The only `unsafe` in this crate is the Rust 2024
-//! `#[unsafe(no_mangle)]` attribute on each `extern "system"` export (there are
-//! no `unsafe { }` blocks, `unsafe fn` bodies, or `unsafe impl`s); panic
-//! containment lives in `android_support::ffi_boundary` / `catch_unwind` so a
-//! Rust panic never unwinds across the FFI boundary. The lint floor below
+//! crates. `JNI_OnLoad` wraps the raw VM pointer supplied by the JVM, and
+//! `android_support::ffi_boundary` contains panics at the exports. The lint floor below
 //! matches the convention used by `ripdpi-vless` /
 //! `ripdpi-privileged-ops` / `ripdpi-proxy-runtime`: it locks the crate to the
 //! "every `unsafe { }` carries a `// SAFETY:` comment" contract immediately, so
@@ -16,7 +13,7 @@
 
 mod ffi;
 
-use android_support::{JNI_VERSION, init_android_logging};
+use android_support::{JNI_VERSION, ffi_boundary, init_android_logging};
 use jni::JavaVM;
 use jni::sys::jint;
 use std::sync::OnceLock;
@@ -34,16 +31,16 @@ fn jni_on_load_impl() -> jint {
 }
 
 /// # Safety
-/// Called by the JVM when the native library is loaded. Must not unwind across
-/// the FFI boundary -- a panic here would be UB (extern "system" + unwind).
+/// Called by the JVM with its valid, non-null VM pointer. The VM must remain
+/// initialized for the lifetime of the loaded library.
 #[unsafe(no_mangle)]
-#[allow(improper_ctypes_definitions)]
-pub extern "system" fn JNI_OnLoad(vm: JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
-    let _ = JVM.set(vm);
-    match std::panic::catch_unwind(jni_on_load_impl) {
-        Ok(version) => version,
-        Err(_) => jni::sys::JNI_ERR,
-    }
+pub unsafe extern "system" fn JNI_OnLoad(vm: *mut jni::sys::JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
+    ffi_boundary(jni::sys::JNI_ERR, || {
+        // SAFETY: The JVM supplies its initialized VM pointer for the lifetime of the library.
+        let vm = unsafe { JavaVM::from_raw(vm) };
+        let _ = JVM.set(vm);
+        jni_on_load_impl()
+    })
 }
 
 #[cfg(test)]

@@ -29,9 +29,9 @@ Five JNI `cdylib` libraries are loaded into the app process. Each has its own
 
 `JNI_OnLoad` behavior:
 
-- **All five** wrap their body in `std::panic::catch_unwind` and return
-  `jni::sys::JNI_ERR` on panic; on success they return `android_support::JNI_VERSION`
-  (`JNI_VERSION_1_6`).
+- All five receive a raw JVM pointer and run initialization inside
+  `android_support::ffi_boundary`. They return `jni::sys::JNI_ERR` on panic
+  and `android_support::JNI_VERSION` (`JNI_VERSION_1_6`) on success.
 - `libripdpi.so` `JNI_OnLoad` (`ripdpi-android/src/lib.rs`): stores the
   `JavaVM` in a process-static `OnceCell<JavaVM>` (`JVM`), then calls
   `android_support::ignore_sigpipe()`, `init_android_logging("ripdpi-native")`,
@@ -40,7 +40,7 @@ Five JNI `cdylib` libraries are loaded into the app process. Each has its own
 - `libripdpi-tunnel.so`, `libripdpi-warp.so`, and `libripdpi-amneziawg.so` **do not** store the `JavaVM`
   passed to `JNI_OnLoad`; they call `ignore_sigpipe` + `init_android_logging`
   + `install_panic_hook`. `libripdpi-relay.so` routes through
-  `lifecycle::jni_on_load_entry(vm)`.
+  `lifecycle::jni_on_load_entry()`.
 - `RipDpiNativeLoader` is a Kotlin `object`; its `init` block runs
   `System.loadLibrary` exactly once. `RipDpiProxyNativeBindings`,
   `NetworkDiagnosticsNativeBindings`, `StrategyEngineNativeBindings`,
@@ -220,8 +220,7 @@ panics.
   `export_jni!` macro (`src/ffi.rs`) applies this uniformly; `ripdpi-tunnel-android`,
   `ripdpi-warp-android`, and `ripdpi-relay-android` call `ffi_boundary` per
   function.
-- **`JNI_OnLoad`** uses `std::panic::catch_unwind` directly and returns
-  `JNI_ERR` on panic.
+- **`JNI_OnLoad`** uses the same boundary to return `JNI_ERR` on panic.
 - **C callbacks from foreign code** also contain panics — the VPN-protect
   registration entry (`ripdpi-android-vpn-protect-adapter/src/entry.rs`) handles
   `Outcome::Panic` explicitly.

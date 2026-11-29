@@ -42,25 +42,17 @@ pub use entry::{
     jni_read_tun_kernel_identity,
 };
 
-use android_support::{JNI_VERSION, init_android_logging};
-use jni::JavaVM;
+use android_support::{JNI_VERSION, ffi_boundary, init_android_logging};
 use jni::sys::{jint, jlong};
 
-/// # Safety
-/// Called by the JVM when the native library is loaded. Must not unwind across
-/// the FFI boundary -- a panic here would be UB (extern "system" + unwind).
 #[unsafe(no_mangle)]
-#[allow(improper_ctypes_definitions)]
-pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
-    match std::panic::catch_unwind(|| {
+pub extern "system" fn JNI_OnLoad(_vm: *mut jni::sys::JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
+    ffi_boundary(jni::sys::JNI_ERR, || {
         android_support::ignore_sigpipe();
         init_android_logging("ripdpi-tunnel-native");
         android_support::install_panic_hook();
         JNI_VERSION
-    }) {
-        Ok(version) => version,
-        Err(_) => jni::sys::JNI_ERR,
-    }
+    })
 }
 
 pub(crate) fn to_handle(value: jlong) -> Option<u64> {

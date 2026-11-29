@@ -52,9 +52,9 @@ mod telemetry;
 mod vpn_protect;
 
 use android_support::ffi_boundary;
+use jni::EnvUnowned;
 use jni::objects::{JObject, JString};
 use jni::sys::{jint, jlong};
-use jni::{EnvUnowned, JavaVM};
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBindings_jniGenerateKeyPair(
@@ -64,16 +64,9 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBinding
     ffi_boundary(core::ptr::null_mut(), move || keypair::generate_from_jni(env))
 }
 
-/// # Safety
-/// Called once by the JVM at library load. `vm` is a valid `*mut JavaVM` that outlives this call.
-/// Must not unwind across the FFI boundary; panics are caught by `catch_unwind` inside the impl.
 #[unsafe(no_mangle)]
-#[allow(improper_ctypes_definitions)]
-pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
-    match std::panic::catch_unwind(lifecycle::jni_on_load) {
-        Ok(version) => version,
-        Err(_) => jni::sys::JNI_ERR,
-    }
+pub extern "system" fn JNI_OnLoad(_vm: *mut jni::sys::JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
+    ffi_boundary(jni::sys::JNI_ERR, lifecycle::jni_on_load)
 }
 
 #[unsafe(no_mangle)]

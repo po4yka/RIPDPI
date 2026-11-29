@@ -13,7 +13,7 @@ use std::time::Duration;
 use android_support::{JNI_VERSION, clear_relay_events_for_runtime, init_android_logging};
 use jni::objects::JString;
 use jni::sys::{jint, jlong};
-use jni::{EnvUnowned, JavaVM, Outcome};
+use jni::{EnvUnowned, Outcome};
 use tracing::Instrument;
 
 use crate::registry::{insert_session, remove_session, session_from_handle};
@@ -23,17 +23,12 @@ use crate::telemetry::{IDLE_TELEMETRY_JSON, install_quality_observer, serialize_
 /// `JNI_OnLoad` body: mask `SIGPIPE`, install Android logging and the panic
 /// hook, and install the default `rustls` crypto provider. Returns the JNI
 /// version the library targets. Runs once at library load.
-pub(crate) fn jni_on_load_entry(_vm: JavaVM) -> jint {
-    match std::panic::catch_unwind(|| {
-        android_support::ignore_sigpipe();
-        init_android_logging("ripdpi-relay-native");
-        android_support::install_panic_hook();
-        let _ = rustls::crypto::ring::default_provider().install_default();
-        JNI_VERSION
-    }) {
-        Ok(version) => version,
-        Err(_) => jni::sys::JNI_ERR,
-    }
+pub(crate) fn jni_on_load_entry() -> jint {
+    android_support::ignore_sigpipe();
+    init_android_logging("ripdpi-relay-native");
+    android_support::install_panic_hook();
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    JNI_VERSION
 }
 
 /// `jniCreate`: parse `config_json`, build a relay session and register it.
