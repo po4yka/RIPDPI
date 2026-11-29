@@ -123,15 +123,16 @@ impl Nfqws2Backend {
         let result = (|| {
             remove_pidfile(&pidfile)?;
             let mut command = executable.command();
-            command.current_dir(&config.directory).args(args).args([
-                format!("--uid={}", self.uid),
+            let mut chdir = std::ffi::OsString::from("--chdir=");
+            chdir.push(&config.directory);
+            command.current_dir("/").arg(format!("--uid={}", self.uid)).arg(chdir).args(args).args([
                 format!("--qnum={QUEUE}"),
                 "--fwmark=0x40000000".to_owned(),
                 format!("--pidfile={}", pidfile.display()),
                 "--intercept=1".to_owned(),
                 "--debug=0".to_owned(),
             ]);
-            command.env_clear();
+            command.env_clear().env("RIPDPI_NFQWS2_MANAGED", "1");
             if let Some(path) = &config.protect_path {
                 command.env("RIPDPI_PROTECT_PATH", path);
             }
@@ -403,7 +404,7 @@ fn validate_args(args: &[String], base: &Path, directory: &Path) -> io::Result<(
 
 /// Returns the file that nfqws2 reads for a `--blob=name:spec` value, or `None`
 /// for inline `0x` hex. Mirrors nfqws2 `item_name` and `parse_filespec`: the
-/// spec is `file`, `@file` or `+offset@file`, and nfqws2 reads it as root.
+/// spec is `file`, `@file` or `+offset@file`.
 fn blob_file(value: &str) -> Option<&str> {
     let spec = value.split_once(':').map_or("", |(_, spec)| spec);
     if spec.starts_with("0x") {

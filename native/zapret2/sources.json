@@ -450,6 +450,7 @@
     "licenses/zlib-LICENSE.txt": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
     "licenses/zlib-README.txt": "5ba0fa00469b780503932c2967d34b857a15ba2354f4f86d6c747bc6646acb65",
     "patches/android-vpn-protect.patch": "11e6e75bd81a132828e8ece015c2cd936b34044b00ef85307538ba43e263efed",
-    "patches/libnetfilter-ndk29.patch": "4f833eed636e7228820a5abbd3ffb24fa04b63209a24e3fb181612ea90d71982"
+    "patches/libnetfilter-ndk29.patch": "4f833eed636e7228820a5abbd3ffb24fa04b63209a24e3fb181612ea90d71982",
+    "patches/managed-start-app-uid.patch": "70b6815d83266098eb9714431fd77230a10f9614ec0c666c32278f14e989eef1"
   }
 }
