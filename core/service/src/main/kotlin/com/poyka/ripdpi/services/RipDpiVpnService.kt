@@ -441,10 +441,10 @@ class RipDpiVpnService :
             }
         }
 
-    /** Resolve bootstrap hostnames on the explicitly selected underlying network. */
-    @Keep
     override fun isVpnConsentRevoked(): Boolean = permissionRevoked || android.net.VpnService.prepare(this) != null
 
+    /** Resolve bootstrap hostnames on the underlying network for the native VPN callback. */
+    @Keep
     override fun resolveHost(host: String): Array<String> = underlyingNetworkBinder.resolveHost(host)
 
     @android.annotation.SuppressLint("MissingPermission")
