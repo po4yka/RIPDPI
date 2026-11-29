@@ -91,7 +91,11 @@ class FieldFailureStageContractTest {
         val golden = buckets(contract("client-field-report.golden.json"))
         golden.forEach { bucket -> assertTrue("invalid bucket $bucket", bucketStageIsValid(bucket)) }
         assertEquals(
-            listOf(FieldFailureStage.TlsHandshake, FieldFailureStage.QuicHandshake),
+            listOf(
+                FieldFailureStage.TlsHandshake,
+                FieldFailureStage.QuicHandshake,
+                FieldFailureStage.PostHandshakeStall,
+            ),
             golden.mapNotNull { bucket ->
                 bucket["failure_stage"]?.jsonPrimitive?.content?.let(FieldFailureStage::fromWireValue)
             },

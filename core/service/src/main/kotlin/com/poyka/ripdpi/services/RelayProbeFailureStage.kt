@@ -45,16 +45,16 @@ internal fun relayBodyStall(
     receivedBytes: Long,
     expectedBytes: Int,
 ): FieldStall? {
-    if (receivedBytes <= 0 || receivedBytes >= expectedBytes) return null
     val chain = generateSequence<Throwable>(error) { it.cause }.take(MaxCauseDepth).toList()
     val endMode =
         when {
+            receivedBytes <= 0 || receivedBytes >= expectedBytes -> null
             error == null -> FieldStallEndMode.Fin
             chain.any { it is InterruptedIOException } -> FieldStallEndMode.Silence
             chain.any { it is ProtocolException || it is EOFException } -> FieldStallEndMode.Fin
-            else -> return null
+            else -> null
         }
-    return FieldStall(FieldStallDirection.Download, endMode, FieldStallBytesBucket.fromBytes(receivedBytes))
+    return endMode?.let { FieldStall(FieldStallDirection.Download, it, FieldStallBytesBucket.fromBytes(receivedBytes)) }
 }
 
 private fun socksReplyStage(reply: Int): FieldFailureStage =
