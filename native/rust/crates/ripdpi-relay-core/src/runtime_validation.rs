@@ -2,7 +2,7 @@ use std::io;
 use std::net::IpAddr;
 use std::time::Duration;
 
-use ripdpi_relay_mux::{RelayCapabilities, RelayPoolConfig};
+use ripdpi_relay_mux::{CarrierBudget, RelayCapabilities, RelayPoolConfig};
 
 use crate::backend::RelayBackend;
 use crate::config::{RelayBackendConfig, RelayKind, ResolvedRelayRuntimeConfig};
@@ -114,12 +114,14 @@ pub(crate) fn pool_config_for_backend(config: &ResolvedRelayRuntimeConfig) -> Re
             max_active_leases: QUIC_MULTIPLEXED_MAX_ACTIVE_LEASES,
             idle_timeout: QUIC_MULTIPLEXED_IDLE_TIMEOUT,
             max_active_datagram_leases: None,
+            carrier_budget: CarrierBudget::default(),
         },
         RelayKind::CloudflareTunnel | RelayKind::Vless { xhttp: true } | RelayKind::VlessReality { xhttp: true } => {
             RelayPoolConfig {
                 max_active_leases: STREAM_MULTIPLEXED_MAX_ACTIVE_LEASES,
                 idle_timeout: STREAM_MULTIPLEXED_IDLE_TIMEOUT,
                 max_active_datagram_leases: None,
+                carrier_budget: CarrierBudget::default(),
             }
         }
         RelayKind::VlessReality { xhttp: false } if let Some(max_streams) = vless_mux_stream_limit(config) => {
@@ -131,6 +133,7 @@ pub(crate) fn pool_config_for_backend(config: &ResolvedRelayRuntimeConfig) -> Re
                 max_active_leases: max_streams.min(SINGLE_CARRIER_MAX_ACTIVE_LEASES),
                 idle_timeout: STREAM_MULTIPLEXED_IDLE_TIMEOUT,
                 max_active_datagram_leases: Some(SINGLE_CARRIER_MAX_ACTIVE_LEASES),
+                carrier_budget: CarrierBudget::default(),
             }
         }
         RelayKind::Mieru if let Some(max_streams) = mieru_mux_stream_limit(config) => RelayPoolConfig {
@@ -140,6 +143,7 @@ pub(crate) fn pool_config_for_backend(config: &ResolvedRelayRuntimeConfig) -> Re
             max_active_leases: max_streams,
             idle_timeout: SINGLE_CARRIER_IDLE_TIMEOUT,
             max_active_datagram_leases: None,
+            carrier_budget: mieru_carrier_budget(config),
         },
         RelayKind::Vless { xhttp: false }
         | RelayKind::VlessReality { xhttp: false }
@@ -155,6 +159,7 @@ pub(crate) fn pool_config_for_backend(config: &ResolvedRelayRuntimeConfig) -> Re
             max_active_leases: SINGLE_CARRIER_MAX_ACTIVE_LEASES,
             idle_timeout: SINGLE_CARRIER_IDLE_TIMEOUT,
             max_active_datagram_leases: None,
+            carrier_budget: CarrierBudget::default(),
         },
         RelayKind::Unsupported(_) => RelayPoolConfig::default(),
     }
@@ -170,6 +175,21 @@ fn mieru_mux_stream_limit(config: &ResolvedRelayRuntimeConfig) -> Option<usize> 
     };
     let level = ripdpi_relay_tls_transports::MieruMux::parse(&mieru.multiplexing).ok()?;
     level.is_multiplexed().then(|| level.max_concurrent_streams())
+}
+
+/// Rotation limits of the configured Mieru level, as a pool carrier budget.
+fn mieru_carrier_budget(config: &ResolvedRelayRuntimeConfig) -> CarrierBudget {
+    let RelayBackendConfig::Mieru(mieru) = &config.backend else {
+        return CarrierBudget::default();
+    };
+    let rotation = ripdpi_relay_tls_transports::MieruMux::parse(&mieru.multiplexing)
+        .ok()
+        .and_then(ripdpi_relay_tls_transports::MieruMux::carrier_rotation);
+    CarrierBudget {
+        max_bytes: rotation.map(|limit| limit.max_bytes),
+        max_leases: rotation.map(|limit| limit.max_streams),
+        max_age: rotation.map(|limit| limit.max_age),
+    }
 }
 
 fn vless_mux_stream_limit(config: &ResolvedRelayRuntimeConfig) -> Option<usize> {

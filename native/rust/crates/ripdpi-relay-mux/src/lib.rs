@@ -34,7 +34,7 @@ pub use contracts::{RelayCapabilities, RelaySession, RelaySessionFactory};
 pub use error::RelayOpenError;
 pub use pool::RelayMux;
 pub use stream::{MuxLease, MuxStream};
-pub use types::{RelayPoolConfig, RelayPoolHealth};
+pub use types::{CarrierBudget, RelayPoolConfig, RelayPoolHealth};
 pub use wire_mux::{
     DeliverOutcome, GoAwayReason, MuxProtocol, PaddingMode, SingMuxCodecError, SingMuxCommand, SingMuxDecoder,
     SingMuxFrame, StreamIdAllocator, StreamMailbox, YamuxCodecError, YamuxDecoder, YamuxFrame, YamuxFrameType,
