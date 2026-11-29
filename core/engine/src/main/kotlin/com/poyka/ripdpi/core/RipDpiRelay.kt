@@ -298,17 +298,10 @@ class RipDpiRelay(
     }
 
     override suspend fun stop() {
-        // Exclusive: drain in-flight telemetry reservations before the handle
-        // is cleared and the native session is stopped/destroyed.
         reservations.withExclusiveNonCancellable {
             val activeHandle = handle
-            handle = 0L
-            readinessSignal = null
             if (activeHandle != 0L) {
-                withContext(Dispatchers.IO) {
-                    runCatching { nativeBindings.stop(activeHandle) }
-                    nativeBindings.destroy(activeHandle)
-                }
+                withContext(Dispatchers.IO) { nativeBindings.stop(activeHandle) }
             }
         }
     }

@@ -295,10 +295,13 @@ class RipDpiRuntimeLifecycleCleanupTest {
             // The fresh readiness signal completes via the runtime_ready event.
             withContext(Dispatchers.Default) { relay.awaitReady() }
 
-            relay.stop()
-            // FakeRipDpiRelayBindings.stop does not release the start blocker;
-            // unblock the parked native start so the session coroutine ends.
-            startBlocker.complete(Unit)
+            try {
+                relay.stop()
+                assertEquals(1L, bindings.lastDestroyedHandle)
+                assertTrue(runCatching { relay.start(relayConfig()) }.exceptionOrNull() is NativeError.AlreadyRunning)
+            } finally {
+                startBlocker.complete(Unit)
+            }
             assertEquals(0, startJob.await())
             assertEquals(2L, bindings.lastStartedHandle)
             assertEquals(2L, bindings.lastDestroyedHandle)
