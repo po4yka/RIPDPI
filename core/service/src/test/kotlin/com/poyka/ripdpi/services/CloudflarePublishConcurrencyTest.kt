@@ -299,18 +299,23 @@ class CloudflarePublishConcurrencyTest {
         }
 
     @Test
-    fun `readiness waiter can attach before start`() =
+    fun `early readiness waiter sees the inner relay start before it awaits`() =
         runBlocking {
+            val relayStarted = CompletableDeferred<Unit>()
             val runtime =
                 CloudflarePublishRuntime(
                     relayFactory =
                         object : RipDpiRelayFactory {
                             override fun create(): RipDpiRelayRuntime =
                                 object : RipDpiRelayRuntime {
-                                    override suspend fun start(config: ResolvedRipDpiRelayConfig): Int =
+                                    override suspend fun start(config: ResolvedRipDpiRelayConfig): Int {
+                                        relayStarted.complete(Unit)
                                         awaitCancellation()
+                                    }
 
-                                    override suspend fun awaitReady(timeoutMillis: Long) = Unit
+                                    override suspend fun awaitReady(timeoutMillis: Long) {
+                                        assertTrue("inner relay has not entered start", relayStarted.isCompleted)
+                                    }
 
                                     override suspend fun stop() = Unit
 
