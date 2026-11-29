@@ -18,7 +18,9 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.io.IOException
 import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Provider
@@ -294,18 +296,16 @@ class NaiveProxyRuntime
         // Completed once the first subprocess launch passes its readiness probe, or
         // completed exceptionally if that first launch fails. `awaitReady()` blocks on
         // this so the supervisor only reports Connected after the subprocess has bound.
-        @Volatile private var readySignal = CompletableDeferred<Unit>()
+        private val readySignal = CompletableDeferred<Unit>()
 
         @Suppress("detekt.ReturnCount")
         override suspend fun start(config: ResolvedRipDpiRelayConfig): Int {
-            val signal = CompletableDeferred<Unit>()
-            readySignal = signal
             val restartAttempts = ArrayDeque<Long>()
             while (true) {
                 if (stopping) {
                     return 0
                 }
-                if (signal.isCompleted) {
+                if (readySignal.isCompleted) {
                     manager.start(config)
                 } else {
                     try {
@@ -313,10 +313,10 @@ class NaiveProxyRuntime
                     } catch (
                         @Suppress("TooGenericExceptionCaught") readinessError: Exception,
                     ) {
-                        signal.completeExceptionally(readinessError)
+                        readySignal.completeExceptionally(readinessError)
                         throw readinessError
                     }
-                    signal.complete(Unit)
+                    readySignal.complete(Unit)
                 }
                 if (stopping) {
                     // stop() ran before the helper existed and found nothing to kill.
@@ -355,9 +355,8 @@ class NaiveProxyRuntime
         }
 
         override suspend fun awaitReady(timeoutMillis: Long) {
-            // Block until the first subprocess launch passes its readiness probe (set in
-            // `start()`); a readiness failure is rethrown here so the supervisor fails honestly.
-            readySignal.await()
+            withTimeoutOrNull(timeoutMillis) { readySignal.await() }
+                ?: throw IOException("NaiveProxy listener was not ready in time")
         }
 
         override suspend fun stop() {

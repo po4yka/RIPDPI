@@ -83,10 +83,13 @@ class SubprocessRelayReadinessSignalTest {
         private val startFailure: Throwable? = null,
     ) : PluggableTransportManager(context, subprocessManager) {
         val exit = CompletableDeferred<Int>()
+        var startCount = 0
+            private set
 
         private var launched = false
 
         override suspend fun start(config: ResolvedRipDpiRelayConfig) {
+            startCount += 1
             startGate.await()
             startFailure?.let { throw it }
             launched = true
@@ -133,6 +136,59 @@ class SubprocessRelayReadinessSignalTest {
             // start() then blocks on waitForExit(); release it so no coroutine leaks.
             manager.exit.complete(0)
             startJob.join()
+        }
+
+    @Test
+    fun `naive readiness timeout leaves a pending launch able to become ready`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val manager = FakeNaiveProxyManager(subprocessManager(), startGate = gate)
+            val runtime = NaiveProxyRuntime(manager)
+            val result = async { runCatching { runtime.awaitReady(25) } }
+            runCurrent()
+            val startJob = launch { runtime.start(sampleResolvedRelayConfig(kind = RelayKindNaiveProxy)) }
+            runCurrent()
+            advanceTimeBy(25)
+            runCurrent()
+
+            assertTrue("readiness must finish at its caller deadline", result.isCompleted)
+            assertTrue(result.await().exceptionOrNull() is IOException)
+            assertTrue(startJob.isActive)
+
+            val ready = async { runtime.awaitReady() }
+            gate.complete(Unit)
+            runCurrent()
+            assertTrue(ready.isCompleted)
+            ready.await()
+            manager.exit.complete(0)
+            startJob.join()
+        }
+
+    @Test
+    fun `naive and pluggable runtimes cannot replace a stopped readiness signal`() =
+        runTest {
+            val gate = CompletableDeferred(Unit)
+            val naiveManager = FakeNaiveProxyManager(subprocessManager(), startGate = gate)
+            val transportManager = FakePluggableTransportManager(context, subprocessManager(), startGate = gate)
+            val runtimes =
+                listOf(
+                    NaiveProxyRuntime(naiveManager) to RelayKindNaiveProxy,
+                    PluggableTransportRuntime(transportManager) to RelayKindWebTunnel,
+                )
+            for ((runtime, kind) in runtimes) {
+                runtime.stop()
+                val start = async { runtime.start(sampleResolvedRelayConfig(kind = kind)) }
+                runCurrent()
+
+                assertTrue(start.isCompleted)
+                assertEquals(0, start.await())
+                val readiness = async { runCatching { runtime.awaitReady(100) } }
+                runCurrent()
+                assertTrue("stop must cancel readiness immediately", readiness.isCompleted)
+                assertTrue(readiness.await().exceptionOrNull() is CancellationException)
+            }
+            assertEquals(0, naiveManager.startCount)
+            assertEquals(0, transportManager.startCount)
         }
 
     @Test

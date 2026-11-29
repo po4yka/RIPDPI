@@ -309,20 +309,19 @@ class PluggableTransportRuntime
         // Completed once the subprocess launch passes its readiness probe, or completed
         // exceptionally if the launch fails. `awaitReady()` blocks on this so the supervisor
         // only reports Connected after the local SOCKS listener answers a probe.
-        @Volatile private var readySignal = CompletableDeferred<Unit>()
+        private val readySignal = CompletableDeferred<Unit>()
 
         override suspend fun start(config: ResolvedRipDpiRelayConfig): Int {
-            val signal = CompletableDeferred<Unit>()
-            readySignal = signal
+            if (stopping) return 0
             try {
                 manager.start(config)
             } catch (
                 @Suppress("TooGenericExceptionCaught") readinessError: Exception,
             ) {
-                signal.completeExceptionally(readinessError)
+                readySignal.completeExceptionally(readinessError)
                 throw readinessError
             }
-            signal.complete(Unit)
+            readySignal.complete(Unit)
             if (stopping) {
                 // stop() ran before the helper existed and found nothing to kill.
                 manager.stop()
@@ -332,8 +331,6 @@ class PluggableTransportRuntime
         }
 
         override suspend fun awaitReady(timeoutMillis: Long) {
-            // Block until the subprocess launch passes its readiness probe (set in `start()`);
-            // a readiness failure is rethrown here so the supervisor fails honestly.
             withTimeout(timeoutMillis) { readySignal.await() }
         }
 
