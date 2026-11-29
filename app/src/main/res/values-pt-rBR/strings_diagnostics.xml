@@ -2147,4 +2147,12 @@
     <string name="diagnostics_tcp16_byte_coverage">Resposta bem-sucedida após atingir a meta de bytes: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">Gravação da solicitação HEAD</string>
     <string name="diagnostics_tcp16_stage_stopped">Medição interrompida</string>
+    <string name="title_node_address_check">Verificação de endereço de nó</string>
+    <string name="node_check_address">Endereço</string>
+    <string name="node_check_port">Porta</string>
+    <string name="node_check_run">Verificar</string>
+    <string name="node_check_export">Exportar atestação</string>
+    <string name="node_check_public_key">Chave pública</string>
+    <string name="node_check_no_vantage">Desative a VPN e use uma rede móvel, Wi-Fi ou cabeada.</string>
+    <string name="node_check_export_failed">Não foi possível gravar o arquivo de atestação</string>
 </resources>

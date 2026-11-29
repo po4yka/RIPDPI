@@ -2091,4 +2091,12 @@
     <string name="diagnostics_tcp16_byte_coverage">达到目标字节数后收到成功响应：%1$s</string>
     <string name="diagnostics_tcp16_stage_write">写入 HEAD 请求</string>
     <string name="diagnostics_tcp16_stage_stopped">测量已停止</string>
+    <string name="title_node_address_check">节点地址检查</string>
+    <string name="node_check_address">地址</string>
+    <string name="node_check_port">端口</string>
+    <string name="node_check_run">检查</string>
+    <string name="node_check_export">导出证明</string>
+    <string name="node_check_public_key">公钥</string>
+    <string name="node_check_no_vantage">请关闭 VPN，并使用移动网络、Wi-Fi 或有线网络。</string>
+    <string name="node_check_export_failed">无法写入证明文件</string>
 </resources>

@@ -2159,4 +2159,12 @@
     <string name="diagnostics_tcp16_byte_coverage">Successful response after the byte target: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">Writing HEAD request</string>
     <string name="diagnostics_tcp16_stage_stopped">Measurement stopped</string>
+    <string name="title_node_address_check">Node address check</string>
+    <string name="node_check_address">Address</string>
+    <string name="node_check_port">Port</string>
+    <string name="node_check_run">Check</string>
+    <string name="node_check_export">Export attestation</string>
+    <string name="node_check_public_key">Public key</string>
+    <string name="node_check_no_vantage">Turn off the VPN and use a mobile, Wi-Fi or wired network.</string>
+    <string name="node_check_export_failed">Could not write the attestation file</string>
 </resources>

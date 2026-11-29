@@ -114,6 +114,7 @@ data class DiagnosticsScreenActions(
     val onDismissVerification: () -> Unit = {},
     val onOpenOwnedStackBrowser: (String) -> Unit = {},
     val onOpenPcapCaptureList: () -> Unit = {},
+    val onOpenNodeAddressCheck: () -> Unit = {},
     val onOpenPastReplays: () -> Unit = {},
     val onReplayProbe: ((Route.ReplayFailure) -> Unit)? = null,
     val onTogglePcapRecording: () -> Unit = {},
@@ -448,6 +449,7 @@ private fun DiagnosticsToolsPagerPage(
             DiagnosticsToolsNavActions(
                 onOpenDetectionCheck = actions.onOpenDetectionCheck,
                 onOpenPcapCaptureList = actions.onOpenPcapCaptureList,
+                onOpenNodeAddressCheck = actions.onOpenNodeAddressCheck,
                 onOpenPastReplays = actions.onOpenPastReplays,
             ),
         pcapRecording = pcapRecording,

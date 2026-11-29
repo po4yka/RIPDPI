@@ -3374,6 +3374,13 @@ app:network_strategy_memory_helper
 app:network_strategy_memory_inspect_body
 app:network_strategy_memory_inspect_title
 app:network_strategy_memory_section_title
+app:node_check_address
+app:node_check_export
+app:node_check_export_failed
+app:node_check_no_vantage
+app:node_check_port
+app:node_check_public_key
+app:node_check_run
 app:notice_activation_window_reset_message
 app:notice_activation_window_reset_next_start_message
 app:notice_activation_window_reset_next_start_title
@@ -5173,6 +5180,7 @@ app:title_dns_settings
 app:title_domain_bypass_list
 app:title_local_bypass_config
 app:title_mode_editor
+app:title_node_address_check
 app:title_onboarding
 app:title_owned_stack_browser
 app:title_pcap_capture_list

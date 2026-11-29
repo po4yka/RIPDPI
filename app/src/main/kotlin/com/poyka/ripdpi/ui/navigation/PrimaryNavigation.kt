@@ -201,6 +201,7 @@ private fun diagnosticsRouteCallbacks(
         onOpenModeEditor = { navController.navigate(Route.ModeEditor) },
         onOpenOwnedStackBrowser = { url -> navController.navigate(Route.OwnedStackBrowser(initialUrl = url)) },
         onOpenPcapCaptureList = { navController.navigate(Route.PcapCaptureList) },
+        onOpenNodeAddressCheck = { navController.navigate(Route.NodeAddressCheck) },
         onOpenPastReplays = { navController.navigate(Route.ReplayHistory) },
         onReplayProbe = { route -> navController.navigate(route) },
         onInitialSectionHandled = { onDiagnosticsInitialSectionChanged(null) },

@@ -2133,4 +2133,12 @@
     <string name="diagnostics_tcp16_byte_coverage">Erfolgreiche Antwort nach Erreichen der Zielgröße: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">HEAD-Anfrage schreiben</string>
     <string name="diagnostics_tcp16_stage_stopped">Messung gestoppt</string>
+    <string name="title_node_address_check">Knotenadressprüfung</string>
+    <string name="node_check_address">Adresse</string>
+    <string name="node_check_port">Port</string>
+    <string name="node_check_run">Prüfen</string>
+    <string name="node_check_export">Attestierung exportieren</string>
+    <string name="node_check_public_key">Public Key</string>
+    <string name="node_check_no_vantage">VPN ausschalten und ein Mobilfunk-, WLAN- oder Kabelnetz verwenden.</string>
+    <string name="node_check_export_failed">Die Attestierungsdatei konnte nicht geschrieben werden</string>
 </resources>

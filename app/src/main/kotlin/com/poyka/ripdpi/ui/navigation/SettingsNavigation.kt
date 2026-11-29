@@ -16,6 +16,7 @@ import com.poyka.ripdpi.ui.screens.browser.OwnedStackBrowserRoute
 import com.poyka.ripdpi.ui.screens.customization.AppCustomizationRoute
 import com.poyka.ripdpi.ui.screens.detection.DetectionCheckRoute
 import com.poyka.ripdpi.ui.screens.detection.DetectionSettingsRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.NodeAddressCheckRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.PcapCaptureListRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.PcapViewerRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.ReplayHistoryRoute
@@ -168,6 +169,9 @@ private fun NavGraphBuilder.addDetectionSettingsRoutes(
             onBack = { navController.navigateUp() },
             onOpenAdvancedSettings = { navController.navigate(Route.AdvancedSettings) },
         )
+    }
+    composable<Route.NodeAddressCheck> {
+        NodeAddressCheckRoute(onBack = { navController.navigateUp() })
     }
     composable<Route.ReplayHistory> { backStackEntry ->
         ReplayHistoryRoute(

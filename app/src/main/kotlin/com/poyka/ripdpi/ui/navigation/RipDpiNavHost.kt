@@ -479,6 +479,7 @@ private val stableRouteMatchers: List<Pair<String, NavDestination.() -> Boolean>
         Route.DetectionSettings.stableRoute to { hasRoute<Route.DetectionSettings>() },
         Route.PcapViewer().stableRoute to { hasRoute<Route.PcapViewer>() },
         Route.PcapCaptureList.stableRoute to { hasRoute<Route.PcapCaptureList>() },
+        Route.NodeAddressCheck.stableRoute to { hasRoute<Route.NodeAddressCheck>() },
         Route.ReplayHistory.stableRoute to { hasRoute<Route.ReplayHistory>() },
         Route.ReplayFailure().stableRoute to { hasRoute<Route.ReplayFailure>() },
         Route.OwnedStackBrowser().stableRoute to { hasRoute<Route.OwnedStackBrowser>() },
