@@ -512,7 +512,9 @@ class VpnTunnelRuntimeTest {
                     )
                 }.exceptionOrNull()
 
-            assertSame(startupFailure, failure)
+            assertTrue(failure is IOException)
+            assertEquals(startupFailure.message, failure?.message)
+            assertEquals("worker is still stopping", failure?.suppressed?.single()?.message)
             assertEquals(1, bridge.stopCount)
             assertTrue(runtime.isRunning)
             assertFalse(runtime.isForwarding)

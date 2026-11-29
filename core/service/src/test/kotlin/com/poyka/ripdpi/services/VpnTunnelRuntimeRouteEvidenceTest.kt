@@ -120,7 +120,9 @@ class VpnTunnelRuntimeRouteEvidenceTest {
 
             val failure = runCatching { runtime.stop() }.exceptionOrNull()
 
-            assertTrue(failure is IOException)
+            assertTrue(failure is RuntimeCleanupPendingException)
+            assertTrue(failure?.cause is IOException)
+            assertEquals("descriptor close failed", failure?.cause?.message)
             assertTrue(runtime.isRunning)
             assertEquals(VpnRouteLifecycleState.FailClosed, routeReceiptStore.lifecycleReceipt?.state)
             session.beforeClose = null
