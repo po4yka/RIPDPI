@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {"asn": 13335, "family": "cloudflare", "tier": "avoid", "note": "DPI peering at several exchange points; 8-16 KB cut"},
+    {"asn": 16276, "family": "ovh", "tier": "avoid", "note": "2026-11: post-handshake cut after about one TLS record (~16 KiB) observed on one filtered mobile segment; other segments unaffected"},
+    {"asn": 24940, "family": "hetzner", "tier": "avoid", "note": "2026-11: post-handshake cut after about one TLS record (~16 KiB) observed on one filtered mobile segment; other segments unaffected"},
+    {"asn": 14061, "family": "digitalocean", "tier": "avoid", "note": "2026-11: post-handshake cut after about one TLS record (~16 KiB) observed on one filtered mobile segment; other segments unaffected"},
+    {"asn": 20473, "family": "vultr", "tier": "avoid", "note": "2026-11: TCP+TLS handshake completes, then the flow goes silent after about one TLS record (~16 KiB) on one filtered mobile segment; other segments unaffected"},
+    {"asn": 51167, "family": "contabo", "tier": "avoid", "note": "2026-11: TCP+TLS handshake completes, then the flow goes silent after about one TLS record (~16 KiB) on one filtered mobile segment; other segments unaffected"},
+    {"asn": 26383, "family": "justhost", "tier": "avoid", "note": "Frequently flagged as VPN-tenant ranges; high churn"},
+    {"asn": 216071, "family": "vdsina", "tier": "avoid", "note": "Frequently flagged as VPN-tenant ranges; high churn"},
+    {"asn": 202053, "family": "upcloud", "tier": "unmeasured", "note": "2026-11: unmeasured under the post-handshake cut; usable, not claimed safe"},
+    {"asn": 12876, "family": "scaleway", "tier": "unmeasured", "note": "2026-11: unmeasured under the post-handshake cut; usable, not claimed safe"}
+  ]
+}

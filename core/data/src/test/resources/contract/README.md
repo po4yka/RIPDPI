@@ -35,6 +35,7 @@ tests read. They are listed here by purpose:
 | `cascade-leg-probe-config.schema.json` | Schema: operator-side authenticated cascade leg probe configuration |
 | `network-exposure-artifact.schema.json` | Schema: network exposure artifact |
 | `network-exposure-policy.schema.json` | Schema: network exposure policy |
+| `hoster-asn-tiers.json` | Data: hoster ASN placement tiers (`avoid` or `unmeasured`) with the observation behind each entry |
 | `observability-evidence.schema.json` | Schema: observability evidence |
 | `observability-expected-inventory.schema.json` | Schema: observability expected inventory |
 | `observability-expected-inventory.example.json` | Example: observability expected inventory |

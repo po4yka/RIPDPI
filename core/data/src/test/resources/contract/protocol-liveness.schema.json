@@ -13,8 +13,19 @@
   ],
   "properties": {
     "schema_version": { "const": 2 },
-    "probe_url": { "type": "string", "pattern": "^https://" },
-    "expected_status": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "probe_url": {
+      "description": "Operator-owned HTTPS origin path served by scripts/serve-payload-probe.py. Every probe POSTs an exact bulk_bytes body to it and must receive the same number of bytes back: a zero-body check passes during a post-handshake cut, so it is never liveness evidence.",
+      "type": "string",
+      "pattern": "^https://[^/?#]+/__throttle_probe$"
+    },
+    "expected_status": { "const": 200 },
+    "bulk_bytes": {
+      "description": "Exact application bytes sent and received by each probe; several times the first TLS record (16 KiB) so a cut after it fails the probe.",
+      "type": "integer",
+      "minimum": 65536,
+      "maximum": 262144,
+      "default": 131072
+    },
     "probe_timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 60, "default": 15 },
     "degraded_after_ms": { "type": "integer", "minimum": 1, "default": 3000 },
     "stale_after_seconds": { "type": "integer", "minimum": 30, "default": 120 },
