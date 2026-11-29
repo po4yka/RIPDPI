@@ -2,13 +2,21 @@ package com.poyka.ripdpi.services.fieldreport
 
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
+import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket
+import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
+import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
+import com.poyka.ripdpi.serialization.RipDpiJson
 import com.poyka.ripdpi.services.CandidateConfigurationProofs
 import com.poyka.ripdpi.services.CandidateMeasurementStage
 import com.poyka.ripdpi.services.CandidateRelayMeasurement
 import com.poyka.ripdpi.services.sampleResolvedRelayConfig
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -102,7 +110,7 @@ class FieldReportTest {
 
     @Test
     fun `an hour of attempts builds the vendored golden buckets and validates`() {
-        val hour = goldenHour(network)
+        val hour = goldenHour(network, withStall = true)
         assertEquals(epoch("2026-11-19T10:00:00Z"), hour.startEpochMillis)
         val report = requireNotNull(buildFieldReport(hour, "1.4", setOf(reality, hysteria)))
 
@@ -124,7 +132,10 @@ class FieldReportTest {
     }
 
     /** The vendored golden buckets, recorded on [measuredOn], plus a suppressed and a foreign bucket. */
-    private fun goldenHour(measuredOn: FieldReportNetwork): FieldReportHour {
+    private fun goldenHour(
+        measuredOn: FieldReportNetwork,
+        withStall: Boolean = false,
+    ): FieldReportHour {
         // Each latency is an inclusive slot bound, so the slot counts below are the golden histograms.
         val slotLatencies = longArrayOf(50, 100, 250, 500, 1_000, 2_500, 5_000, 5_001)
         var state = FieldReportState()
@@ -135,11 +146,12 @@ class FieldReportTest {
             protocol: String,
             stage: FieldFailureStage?,
             slots: List<Int>,
+            stall: FieldStall? = null,
         ) = slots.forEachIndexed { slot, count ->
             repeat(count) {
                 state =
                     state.record(
-                        FieldReportAttempt(serverRef, protocol, stage, slotLatencies[slot], member),
+                        FieldReportAttempt(serverRef, protocol, stage, slotLatencies[slot], member, stall),
                         measuredOn,
                         lastMilli,
                     )
@@ -148,6 +160,15 @@ class FieldReportTest {
         add(reality, "vless-reality", null, listOf(0, 3, 18, 12, 6, 2, 1, 0))
         add(reality, "vless-reality", FieldFailureStage.TlsHandshake, listOf(0, 0, 0, 0, 1, 2, 1, 3))
         add(hysteria, "hysteria2", FieldFailureStage.QuicHandshake, listOf(0, 0, 0, 0, 0, 0, 0, 5))
+        if (withStall) {
+            add(
+                reality,
+                "vless-reality",
+                FieldFailureStage.PostHandshakeStall,
+                listOf(0, 0, 2, 4, 3, 0, 0, 0),
+                silentStall,
+            )
+        }
         // Suppressed: four attempts. Filtered: an endpoint the target group does not own.
         add(hysteria, "hysteria2", FieldFailureStage.TcpReset, listOf(4, 0, 0, 0, 0, 0, 0, 0))
         add("other-subscription-node", "hysteria2", null, listOf(9, 0, 0, 0, 0, 0, 0, 0))
@@ -158,7 +179,27 @@ class FieldReportTest {
     private fun oneHourWindow(golden: JsonObject): JsonObject =
         JsonObject(
             golden +
-                ("window" to JsonObject(golden.getValue("window").jsonObject + ("duration_hours" to JsonPrimitive(1)))),
+                (
+                    "window" to
+                        JsonObject(
+                            golden.getValue("window").jsonObject + ("duration_hours" to JsonPrimitive(1)),
+                        )
+                ) +
+                (
+                    "buckets" to
+                        JsonArray(
+                            golden
+                                .getValue("buckets")
+                                .jsonArray
+                                .sortedByDescending {
+                                    it.jsonObject
+                                        .getValue(
+                                            "attempts",
+                                        ).jsonPrimitive.content
+                                        .toInt()
+                                },
+                        )
+                ),
         )
 
     private fun negatives(prefix: String): List<String> =
@@ -238,6 +279,174 @@ class FieldReportTest {
         assertEquals(
             FieldFailureStage.Unknown,
             stageOf(CandidateRelayMeasurement.TimedOut(CandidateMeasurementStage.Http)),
+        )
+    }
+
+    private val silentStall =
+        FieldStall(FieldStallDirection.Download, FieldStallEndMode.Silence, FieldStallBytesBucket.From16kTo20k)
+
+    private fun stallAttempt(
+        stage: FieldFailureStage,
+        stall: FieldStall?,
+    ) = FieldReportAttempt(reality, "vless-reality", stage, 100, member, stall)
+
+    @Test
+    fun `a post-handshake stall reports its direction, end mode and bytes bucket and no other bucket does`() {
+        val at = epoch("2026-11-19T10:30:00Z")
+        var state = FieldReportState()
+        repeat(5) { state = state.record(stallAttempt(FieldFailureStage.PostHandshakeStall, silentStall), network, at) }
+        repeat(5) {
+            val fin = silentStall.copy(endMode = FieldStallEndMode.Fin)
+            state = state.record(stallAttempt(FieldFailureStage.PostHandshakeStall, fin), network, at)
+        }
+        repeat(5) { state = state.record(stallAttempt(FieldFailureStage.TlsHandshake, null), network, at) }
+        repeat(5) { state = state.record(stallAttempt(FieldFailureStage.PostHandshakeStall, null), network, at) }
+
+        val report = requireNotNull(buildFieldReport(state.hours.single(), "1.4", setOf(reality)))
+
+        assertEquals(emptyList<String>(), schema.errors(report))
+        assertEquals(
+            2,
+            report
+                .getValue("schema_version")
+                .jsonPrimitive.content
+                .toInt(),
+        )
+        val buckets = report.getValue("buckets").jsonArray.map { it.jsonObject }
+        assertEquals(4, buckets.size)
+
+        fun JsonObject.stallFields() =
+            listOf("stall_direction", "stall_end_mode", "stall_bytes_bucket").map { this[it]?.jsonPrimitive?.content }
+        assertEquals(
+            setOf(
+                listOf("post_handshake_stall", "download", "silence", "16k_to_20k"),
+                listOf("post_handshake_stall", "download", "fin", "16k_to_20k"),
+                listOf("post_handshake_stall", null, null, null),
+                listOf("tls_handshake", null, null, null),
+            ),
+            buckets.map { listOf(it.getValue("failure_stage").jsonPrimitive.content) + it.stallFields() }.toSet(),
+        )
+    }
+
+    @Test
+    fun `the schema rejects stall fields on a bucket that is not a post-handshake stall`() {
+        val at = epoch("2026-11-19T10:30:00Z")
+        var state = FieldReportState()
+        repeat(5) { state = state.record(stallAttempt(FieldFailureStage.TlsHandshake, null), network, at) }
+        val report = requireNotNull(buildFieldReport(state.hours.single(), "1.4", setOf(reality)))
+        val bucket =
+            report
+                .getValue("buckets")
+                .jsonArray
+                .single()
+                .jsonObject
+
+        fun withBucket(extra: Pair<String, String>) =
+            JsonObject(
+                report +
+                    ("buckets" to JsonArray(listOf(JsonObject(bucket + (extra.first to JsonPrimitive(extra.second)))))),
+            )
+
+        assertEquals(emptyList<String>(), schema.errors(report))
+        listOf(
+            "stall_direction" to "download",
+            "stall_end_mode" to "silence",
+            "stall_bytes_bucket" to "ge_64k",
+        ).forEach { assertTrue(it.toString(), schema.errors(withBucket(it)).isNotEmpty()) }
+        val success = JsonObject(bucket - "failure_stage" + ("outcome" to JsonPrimitive("success")))
+        val withSuccess =
+            JsonObject(
+                report +
+                    (
+                        "buckets" to
+                            JsonArray(listOf(JsonObject(success + ("stall_direction" to JsonPrimitive("download")))))
+                    ),
+            )
+        assertTrue(schema.errors(withSuccess).isNotEmpty())
+        val stalled =
+            JsonObject(
+                bucket + ("failure_stage" to JsonPrimitive("post_handshake_stall")) +
+                    ("stall_end_mode" to JsonPrimitive("rst")),
+            )
+        val allowed = JsonObject(report + ("buckets" to JsonArray(listOf(stalled))))
+        assertEquals(emptyList<String>(), schema.errors(allowed))
+        val invalid = JsonObject(stalled + ("stall_end_mode" to JsonPrimitive("stuck")))
+        assertTrue(schema.errors(JsonObject(report + ("buckets" to JsonArray(listOf(invalid))))).isNotEmpty())
+    }
+
+    @Test
+    fun `a stalled measurement carries its stall and a non-stall failure carries none`() {
+        val profile =
+            ProxyProfile.Hysteria2(
+                id = "member",
+                displayName = reality,
+                groupId = "group",
+                server = "198.51.100.7",
+                serverPort = 443,
+                password = "fixture",
+            )
+
+        fun attempt(measured: CandidateRelayMeasurement) = requireNotNull(fieldReportAttempt(profile, measured, 10))
+
+        val stalled =
+            attempt(
+                CandidateRelayMeasurement.TimedOut(
+                    CandidateMeasurementStage.Http,
+                    FieldFailureStage.PostHandshakeStall,
+                    silentStall,
+                ),
+            )
+        assertEquals(FieldFailureStage.PostHandshakeStall, stalled.failureStage)
+        assertEquals(silentStall, stalled.stall)
+        assertEquals(
+            silentStall,
+            attempt(
+                CandidateRelayMeasurement.Failed(
+                    CandidateMeasurementStage.Http,
+                    FieldFailureStage.PostHandshakeStall,
+                    silentStall,
+                ),
+            ).stall,
+        )
+        assertNull(
+            attempt(
+                CandidateRelayMeasurement.Failed(CandidateMeasurementStage.Http, FieldFailureStage.Dns, silentStall),
+            ).stall,
+        )
+        assertNull(attempt(CandidateRelayMeasurement.Failed(CandidateMeasurementStage.Http)).stall)
+    }
+
+    @Test
+    fun `a ledger file without stall fields still decodes and a stall bucket round-trips`() {
+        val old =
+            """{"hours":[{"startEpochMillis":0,"buckets":[{"serverRef":"$reality","protocol":"xhttp",""" +
+                """"histogram":[5,0,0,0,0,0,0,0],"member":{"groupId":"group","memberId":"member"}}]}]}"""
+        val decoded =
+            RipDpiJson
+                .decodeFromString(FieldReportState.serializer(), old)
+                .hours
+                .single()
+                .buckets
+                .single()
+        assertNull(decoded.stallDirection)
+        assertNull(decoded.stallEndMode)
+        assertNull(decoded.stallBytesBucket)
+
+        val state =
+            FieldReportState().record(
+                stallAttempt(FieldFailureStage.PostHandshakeStall, silentStall),
+                network,
+                epoch("2026-11-19T10:30:00Z"),
+            )
+        val text = RipDpiJson.encodeToString(FieldReportState.serializer(), state)
+        assertEquals(state, RipDpiJson.decodeFromString(FieldReportState.serializer(), text))
+        assertEquals(
+            "16k_to_20k",
+            state.hours
+                .single()
+                .buckets
+                .single()
+                .stallBytesBucket,
         )
     }
 

@@ -4,12 +4,19 @@ import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.PayloadProbeControl
+import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
+import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket
+import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
+import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.MessageDigest
@@ -141,6 +148,62 @@ class StrictPayloadSocksTest {
                 assertFalse(evidence.succeeded)
                 assertEquals(1L, evidence.receivedBytes)
                 assertTrue(evidence.timedOut)
+            }
+        }
+
+    @Test
+    fun `a body that goes silent after bytes arrived is a download stall with its bytes bucket`() =
+        runBlocking {
+            val stalled = "HTTP/1.1 200 OK\r\nContent-Length: 32768\r\n\r\n" + "x".repeat(20_000)
+            StrictPayloadSocksFixture(listOf(stalled), stall = true).use { fixture ->
+                val evidence = fixture.httpProbe().probeControl(fixture.endpoint, control(), 500)
+                assertFalse(evidence.succeeded)
+                assertEquals(FieldFailureStage.PostHandshakeStall, evidence.failureStage)
+                assertEquals(
+                    FieldStall(
+                        FieldStallDirection.Download,
+                        FieldStallEndMode.Silence,
+                        FieldStallBytesBucket.From16kTo20k,
+                    ),
+                    evidence.stall,
+                )
+            }
+        }
+
+    @Test
+    fun `a body that ends early after bytes arrived is a download stall that ended with a FIN`() =
+        runBlocking {
+            val fixed = "HTTP/1.1 200 OK\r\nContent-Length: 32768\r\n\r\n" + "x".repeat(20_480)
+            val unframed = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n" + "x".repeat(70_000).take(100)
+            for ((response, bucket) in listOf(
+                fixed to FieldStallBytesBucket.From20kTo64k,
+                unframed to FieldStallBytesBucket.Lt16k,
+            )) {
+                StrictPayloadSocksFixture(listOf(response)).use { fixture ->
+                    val evidence = fixture.httpProbe().probeControl(fixture.endpoint, control(), 3_000)
+                    assertFalse(evidence.succeeded)
+                    assertEquals(FieldFailureStage.PostHandshakeStall, evidence.failureStage)
+                    assertEquals(
+                        FieldStall(FieldStallDirection.Download, FieldStallEndMode.Fin, bucket),
+                        evidence.stall,
+                    )
+                }
+            }
+        }
+
+    @Test
+    fun `failures that are not a stall carry no stall`() =
+        runBlocking {
+            val noBody = "HTTP/1.1 200 OK\r\nContent-Length: 32768\r\n\r\n"
+            val wrongDigest = "HTTP/1.1 200 OK\r\nContent-Length: 32768\r\n\r\n" + "y".repeat(32_768)
+            val rejected = "HTTP/1.1 503 Error\r\nContent-Length: 0\r\n\r\n"
+            for (response in listOf(noBody, wrongDigest, rejected)) {
+                StrictPayloadSocksFixture(listOf(response)).use { fixture ->
+                    val evidence = fixture.httpProbe().probeControl(fixture.endpoint, control(), 3_000)
+                    assertFalse(evidence.succeeded)
+                    assertNull(response, evidence.stall)
+                    assertNotEquals(response, FieldFailureStage.PostHandshakeStall, evidence.failureStage)
+                }
             }
         }
 

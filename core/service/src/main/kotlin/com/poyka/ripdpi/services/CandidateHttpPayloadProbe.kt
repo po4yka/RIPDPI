@@ -4,6 +4,7 @@ import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.ProfileQualityMeasurement
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
 import javax.inject.Inject
 
 /** Uses the canonical cancellable full-body HTTP verifier with the candidate's independent HTTP budget. */
@@ -50,6 +51,7 @@ class CandidateHttpPayloadProbe internal constructor(
             failureStage = result.failureStage,
             timedOut = result.timedOut,
             receivedBytes = result.receivedBytes,
+            stall = result.stall,
         )
     }
 
@@ -59,6 +61,7 @@ class CandidateHttpPayloadProbe internal constructor(
     ): CandidateHttpPayloadEvidence {
         val started = nanoTime()
         var failureStage: FieldFailureStage? = null
+        var stall: FieldStall? = null
         for ((index, control) in policy.probes.withIndex()) {
             val result =
                 if (policy.quality != null) {
@@ -78,15 +81,18 @@ class CandidateHttpPayloadProbe internal constructor(
                         health.succeeded,
                         (nanoTime() - started) / NanosecondsPerMillisecond,
                         failureStage = health.failureStage,
+                        stall = health.stall,
                     )
                 }
             if (result.succeeded) return result
             failureStage = result.failureStage ?: failureStage
+            stall = result.stall ?: stall
         }
         return CandidateHttpPayloadEvidence(
             false,
             (nanoTime() - started) / NanosecondsPerMillisecond,
             failureStage = failureStage,
+            stall = stall,
         )
     }
 }
@@ -100,6 +106,7 @@ data class CandidateHttpPayloadEvidence(
     /** The last attempt failed by timeout rather than by a response or connection error. */
     val timedOut: Boolean = false,
     val receivedBytes: Long? = null,
+    val stall: FieldStall? = null,
 )
 
 private const val CandidateHttpTimeoutMillis = 15_000L

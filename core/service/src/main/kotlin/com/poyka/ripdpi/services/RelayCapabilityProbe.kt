@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.NumericIp
 import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.diagnostics.DnsMessages
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -89,6 +90,7 @@ internal data class RelayTcpProbeResult(
     /** The request hit its call, connect or read timeout. */
     val timedOut: Boolean = false,
     val receivedBytes: Long? = null,
+    val stall: FieldStall? = null,
 ) {
     /** No HTTP response arrived: a connection error or a timeout, which a lossy path can cause once. */
     val transient: Boolean get() = !succeeded && statusCode == null && failure == RelayProbeFailure.TcpConnect
@@ -258,23 +260,32 @@ internal class OkHttpRelayTcpProbe(
 
                                 else -> {
                                     var bodyTimedOut = false
+                                    var bodyError: IOException? = null
                                     val complete =
                                         try {
                                             expectedPayload?.let { control ->
                                                 consumeVerifiedPayload(response, control) { received = it.toLong() }
                                             } ?: consumeBoundedPayload(response)
-                                        } catch (_: java.io.InterruptedIOException) {
+                                        } catch (error: java.io.InterruptedIOException) {
                                             bodyTimedOut = true
+                                            bodyError = error
                                             false
-                                        } catch (_: IOException) {
+                                        } catch (error: IOException) {
+                                            bodyError = error
                                             false
                                         }
+                                    val stall =
+                                        expectedPayload
+                                            ?.takeIf { !complete }
+                                            ?.let { relayBodyStall(bodyError, received, it.expectedBytes) }
                                     RelayTcpProbeResult(
                                         complete,
                                         response.code,
                                         if (complete) null else RelayProbeFailure.TcpConnect,
+                                        failureStage = stall?.let { FieldFailureStage.PostHandshakeStall },
                                         timedOut = bodyTimedOut,
                                         receivedBytes = received.takeIf { counting },
+                                        stall = stall,
                                     )
                                 }
                             }

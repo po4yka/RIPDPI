@@ -248,11 +248,16 @@ class CandidateRelayPayloadProbe internal constructor(
                             CandidateRelayMeasurement.TimedOut(
                                 stage,
                                 result.failureStage ?: runtime.nativeFailureStage(),
+                                result.stall,
                             )
                         }
 
                         !result.succeeded || !job.isActive -> {
-                            CandidateRelayMeasurement.Failed(stage, result.failureStage ?: runtime.nativeFailureStage())
+                            CandidateRelayMeasurement.Failed(
+                                stage,
+                                result.failureStage ?: runtime.nativeFailureStage(),
+                                result.stall,
+                            )
                         }
 
                         else -> {

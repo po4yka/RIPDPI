@@ -2,9 +2,16 @@ package com.poyka.ripdpi.services
 
 import com.poyka.ripdpi.core.LocalSocksConnectRejectedException
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
+import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket
+import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
+import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
+import java.io.EOFException
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
+import java.net.ProtocolException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
@@ -31,6 +38,23 @@ internal fun relayProbeFailureStage(error: IOException): FieldFailureStage {
         chain.any { it is ConnectException || it is NoRouteToHostException } -> FieldFailureStage.TcpConnect
         else -> FieldFailureStage.Unknown
     }
+}
+
+internal fun relayBodyStall(
+    error: IOException?,
+    receivedBytes: Long,
+    expectedBytes: Int,
+): FieldStall? {
+    if (receivedBytes <= 0 || receivedBytes >= expectedBytes) return null
+    val chain = generateSequence<Throwable>(error) { it.cause }.take(MaxCauseDepth).toList()
+    val endMode =
+        when {
+            error == null -> FieldStallEndMode.Fin
+            chain.any { it is InterruptedIOException } -> FieldStallEndMode.Silence
+            chain.any { it is ProtocolException || it is EOFException } -> FieldStallEndMode.Fin
+            else -> return null
+        }
+    return FieldStall(FieldStallDirection.Download, endMode, FieldStallBytesBucket.fromBytes(receivedBytes))
 }
 
 private fun socksReplyStage(reply: Int): FieldFailureStage =

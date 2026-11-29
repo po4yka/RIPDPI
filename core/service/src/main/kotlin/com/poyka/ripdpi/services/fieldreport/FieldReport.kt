@@ -3,6 +3,10 @@ package com.poyka.ripdpi.services.fieldreport
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.diagnostics.ClientFieldReportContractVersion
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
+import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket
+import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
+import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
 import com.poyka.ripdpi.data.subscription.ServerRefPattern
 import com.poyka.ripdpi.services.CandidateMeasurementStage
 import com.poyka.ripdpi.services.CandidateRelayMeasurement
@@ -17,7 +21,7 @@ import kotlinx.serialization.json.putJsonObject
 import java.time.Instant
 
 /*
- * On-device aggregation for the opt-in `client-field-report` v1 contract (vendored under
+ * On-device aggregation for the opt-in `client-field-report` v2 contract (vendored under
  * core/data/src/test/resources/contract/). A report is a positive projection: it is built only from the
  * typed, pattern-checked values below, so no other field of the measurement input can reach it.
  */
@@ -59,6 +63,7 @@ internal data class FieldReportAttempt(
     val failureStage: FieldFailureStage?,
     val latencyMillis: Long,
     val member: FieldReportMember,
+    val stall: FieldStall? = null,
 )
 
 internal const val SourceSim = "sim"
@@ -119,6 +124,9 @@ internal data class FieldReportBucket(
     val failureStage: String? = null,
     val histogram: List<Long>,
     val member: FieldReportMember,
+    val stallDirection: String? = null,
+    val stallEndMode: String? = null,
+    val stallBytesBucket: String? = null,
 ) {
     val attempts: Long get() = histogram.sum()
 }
@@ -178,6 +186,12 @@ internal fun fieldReportAttempt(
             is CandidateRelayMeasurement.TimedOut -> remoteFailure(measured.stage, measured.failureStage, elapsedMillis)
             else -> null
         }
+    val stall =
+        when (measured) {
+            is CandidateRelayMeasurement.Failed -> measured.stall
+            is CandidateRelayMeasurement.TimedOut -> measured.stall
+            else -> null
+        }?.takeIf { outcome?.first == FieldFailureStage.PostHandshakeStall }
     return if (protocol == null || outcome == null) {
         null
     } else {
@@ -187,6 +201,7 @@ internal fun fieldReportAttempt(
             outcome.first,
             outcome.second.coerceAtLeast(0),
             FieldReportMember(profile.groupId, profile.id),
+            stall,
         )
     }
 }
@@ -215,11 +230,23 @@ internal fun FieldReportState.record(
     val existing =
         hour.buckets.firstOrNull {
             it.member == attempt.member && it.serverRef == attempt.serverRef &&
-                it.protocol == attempt.protocol && it.failureStage == stage
+                it.protocol == attempt.protocol && it.failureStage == stage &&
+                it.stallDirection == attempt.stall?.direction?.wireValue &&
+                it.stallEndMode == attempt.stall?.endMode?.wireValue &&
+                it.stallBytesBucket == attempt.stall?.bytesBucket?.wireValue
         }
     val bucket =
         existing
-            ?: FieldReportBucket(attempt.serverRef, attempt.protocol, stage, List(HistogramSize) { 0L }, attempt.member)
+            ?: FieldReportBucket(
+                attempt.serverRef,
+                attempt.protocol,
+                stage,
+                List(HistogramSize) { 0L },
+                attempt.member,
+                attempt.stall?.direction?.wireValue,
+                attempt.stall?.endMode?.wireValue,
+                attempt.stall?.bytesBucket?.wireValue,
+            )
     val counted =
         bucket.copy(
             histogram =
@@ -266,8 +293,20 @@ internal fun FieldReportState.pruned(nowMillis: Long): FieldReportState =
                 }.filterValues { it.isNotEmpty() },
     )
 
+private fun FieldReportBucket.hasValidStall(): Boolean {
+    val present = listOfNotNull(stallDirection, stallEndMode, stallBytesBucket)
+    return present.isEmpty() ||
+        (
+            failureStage == FieldFailureStage.PostHandshakeStall.wireValue &&
+                (stallDirection == null || FieldStallDirection.fromWireValue(stallDirection) != null) &&
+                (stallEndMode == null || FieldStallEndMode.fromWireValue(stallEndMode) != null) &&
+                (stallBytesBucket == null || FieldStallBytesBucket.fromWireValue(stallBytesBucket) != null)
+        )
+}
+
 private fun FieldReportBucket.isReportable(serverRefs: Set<String>): Boolean =
     serverRef in serverRefs &&
+        hasValidStall() &&
         ServerRefPattern.matches(serverRef) &&
         protocol in Protocols &&
         (failureStage == null || FieldFailureStage.fromWireValue(failureStage) != null) &&
@@ -276,7 +315,7 @@ private fun FieldReportBucket.isReportable(serverRefs: Set<String>): Boolean =
         attempts in MinBucketAttempts..MaxBucketAttempts
 
 /**
- * The `client-field-report` v1 report of [hour] for the endpoints [serverRefs], or null when nothing may be sent:
+ * The `client-field-report` v2 report of [hour] for the endpoints [serverRefs], or null when nothing may be sent:
  * every bucket under [MinBucketAttempts] attempts is suppressed, and a report without buckets is never built.
  */
 internal fun buildFieldReport(
@@ -325,6 +364,9 @@ internal fun buildFieldReport(
                     put("protocol", bucket.protocol)
                     put("outcome", if (bucket.failureStage == null) "success" else "failure")
                     bucket.failureStage?.let { put("failure_stage", it) }
+                    bucket.stallDirection?.let { put("stall_direction", it) }
+                    bucket.stallEndMode?.let { put("stall_end_mode", it) }
+                    bucket.stallBytesBucket?.let { put("stall_bytes_bucket", it) }
                     put("attempts", bucket.attempts)
                     putJsonArray("latency_ms_histogram") { bucket.histogram.forEach { add(it) } }
                 }

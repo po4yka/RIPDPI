@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.data.diagnostics
 
-const val ClientFieldReportContractVersion = 1
+const val ClientFieldReportContractVersion = 2
 
 enum class FieldFailureStage(
     val wireValue: String,
@@ -15,6 +15,7 @@ enum class FieldFailureStage(
     ProtocolError("protocol_error"),
     IdleTimeout("idle_timeout"),
     Throttled("throttled"),
+    PostHandshakeStall("post_handshake_stall"),
     Unknown("unknown"),
     ;
 
@@ -22,6 +23,63 @@ enum class FieldFailureStage(
         fun fromWireValue(value: String): FieldFailureStage? = entries.firstOrNull { it.wireValue == value }
     }
 }
+
+enum class FieldStallDirection(
+    val wireValue: String,
+) {
+    Download("download"),
+    Upload("upload"),
+    ;
+
+    companion object {
+        fun fromWireValue(value: String): FieldStallDirection? = entries.firstOrNull { it.wireValue == value }
+    }
+}
+
+enum class FieldStallEndMode(
+    val wireValue: String,
+) {
+    Silence("silence"),
+    Rst("rst"),
+    Fin("fin"),
+    ;
+
+    companion object {
+        fun fromWireValue(value: String): FieldStallEndMode? = entries.firstOrNull { it.wireValue == value }
+    }
+}
+
+enum class FieldStallBytesBucket(
+    val wireValue: String,
+) {
+    Lt16k("lt_16k"),
+    From16kTo20k("16k_to_20k"),
+    From20kTo64k("20k_to_64k"),
+    Ge64k("ge_64k"),
+    ;
+
+    companion object {
+        private const val Bytes16k = 16_384L
+        private const val Bytes20k = 20_480L
+        private const val Bytes64k = 65_536L
+
+        fun fromBytes(bytes: Long): FieldStallBytesBucket =
+            when {
+                bytes < Bytes16k -> Lt16k
+                bytes < Bytes20k -> From16kTo20k
+                bytes < Bytes64k -> From20kTo64k
+                else -> Ge64k
+            }
+
+        fun fromWireValue(value: String): FieldStallBytesBucket? = entries.firstOrNull { it.wireValue == value }
+    }
+}
+
+data class FieldStall(
+    val direction: FieldStallDirection,
+    val endMode: FieldStallEndMode,
+    val bytesBucket: FieldStallBytesBucket,
+)
 
 fun nativeFieldFailureStage(
     failureClass: String,
