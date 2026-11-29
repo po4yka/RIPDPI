@@ -19,6 +19,12 @@ pub(super) fn relay_tcp_total_retransmissions(stream: &TcpStream) -> io::Result<
     relay_platform::tcp_total_retransmissions(stream)
 }
 
+pub(super) fn relay_tcp_ack_progress(
+    stream: &TcpStream,
+) -> Option<ripdpi_proxy_runtime_adapter::platform::tcp::TcpAckProgress> {
+    relay_platform::tcp_ack_progress(stream).ok().flatten()
+}
+
 pub(super) fn detach_drop_sack(stream: &TcpStream) -> io::Result<()> {
     relay_platform::detach_drop_sack(stream)
 }

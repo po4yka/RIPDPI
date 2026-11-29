@@ -135,6 +135,11 @@ pub enum ripdpi_failure_classifier::PatternType
 pub ripdpi_failure_classifier::PatternType::Contains
 pub ripdpi_failure_classifier::PatternType::Full
 pub ripdpi_failure_classifier::PatternType::Prefix
+pub enum ripdpi_failure_classifier::StallDirection
+pub ripdpi_failure_classifier::StallDirection::Download
+pub ripdpi_failure_classifier::StallDirection::Upload
+impl ripdpi_failure_classifier::StallDirection
+pub const fn ripdpi_failure_classifier::StallDirection::as_str(self) -> &'static str
 pub enum ripdpi_failure_classifier::TlsAlertDisposition
 pub ripdpi_failure_classifier::TlsAlertDisposition::Closure
 pub ripdpi_failure_classifier::TlsAlertDisposition::Continued
@@ -225,6 +230,11 @@ pub fn ripdpi_failure_classifier::FailureEvidence::new(impl core::convert::Into<
 pub fn ripdpi_failure_classifier::FailureEvidence::with_tag(self, &str, impl core::convert::Into<alloc::string::String>) -> Self
 pub struct ripdpi_failure_classifier::FailureEvidenceContext
 pub ripdpi_failure_classifier::FailureEvidenceContext::connection_concurrency: core::option::Option<ripdpi_failure_classifier::ConnectionConcurrencyEvidence>
+pub struct ripdpi_failure_classifier::FreezeStallPoint
+pub ripdpi_failure_classifier::FreezeStallPoint::bytes: u64
+pub ripdpi_failure_classifier::FreezeStallPoint::direction: ripdpi_failure_classifier::StallDirection
+pub ripdpi_failure_classifier::FreezeStallPoint::post_handshake: bool
+pub ripdpi_failure_classifier::FreezeStallPoint::tls_records: core::option::Option<u64>
 pub struct ripdpi_failure_classifier::IpBlockSuspectVerdict
 pub ripdpi_failure_classifier::IpBlockSuspectVerdict::arm_gate: ripdpi_failure_classifier::ArmGate
 pub ripdpi_failure_classifier::IpBlockSuspectVerdict::verdict: ripdpi_failure_classifier::IpBlockVerdict
@@ -235,7 +245,7 @@ pub fn ripdpi_failure_classifier::block_signal_from_failure(&ripdpi_failure_clas
 pub fn ripdpi_failure_classifier::block_signal_from_failure_with_context(&ripdpi_failure_classifier::ClassifiedFailure, core::option::Option<u32>, ripdpi_failure_classifier::FailureEvidenceContext) -> core::option::Option<ripdpi_failure_classifier::BlockSignalObservation>
 pub fn ripdpi_failure_classifier::bundled_blockpage_fingerprints() -> &'static [ripdpi_failure_classifier::BlockpageFingerprint]
 pub fn ripdpi_failure_classifier::classify_connection_concurrency_matrix(&[ripdpi_failure_classifier::ConnectionConcurrencyCell], core::option::Option<&str>) -> ripdpi_failure_classifier::ConnectionConcurrencyAssessment
-pub fn ripdpi_failure_classifier::classify_connection_freeze(usize, u32, u32) -> ripdpi_failure_classifier::ClassifiedFailure
+pub fn ripdpi_failure_classifier::classify_connection_freeze(ripdpi_failure_classifier::FreezeStallPoint, u32, u32) -> ripdpi_failure_classifier::ClassifiedFailure
 pub fn ripdpi_failure_classifier::classify_http_blockpage(&[u8]) -> core::option::Option<ripdpi_failure_classifier::ClassifiedFailure>
 pub fn ripdpi_failure_classifier::classify_http_response_block(&[u8]) -> core::option::Option<ripdpi_failure_classifier::ClassifiedFailure>
 pub fn ripdpi_failure_classifier::classify_quic_probe(&str, core::option::Option<&str>) -> core::option::Option<ripdpi_failure_classifier::ClassifiedFailure>

@@ -41,6 +41,6 @@ pub use {
         ConnectionConcurrencyCellStatus, ConnectionConcurrencyEvidence, ConnectionConcurrencyVerdict,
         FailureEvidenceContext, classify_connection_concurrency_matrix,
     },
-    connection_freeze::classify_connection_freeze,
+    connection_freeze::{FreezeStallPoint, StallDirection, classify_connection_freeze},
     dns::confirm_dns_tampering,
 };

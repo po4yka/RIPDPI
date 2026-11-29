@@ -75,9 +75,10 @@ impl RuntimeState {
         extract_payload_host_with(&self.relay_host_extractor, payload)
     }
     pub(in crate::runtime) fn classify_relay_connection_freeze(
+        stall: RuntimeFreezeStallPoint,
         timeouts: RuntimeRelayTimeouts,
     ) -> RuntimeClassifiedFailure {
-        runtime_classify_relay_connection_freeze(timeouts.into_adapter())
+        runtime_classify_relay_connection_freeze(stall, timeouts.into_adapter())
     }
     pub(in crate::runtime) fn relay_timeouts(&self, group_index: usize) -> io::Result<RuntimeRelayTimeouts> {
         self.relay_group(group_index).map(|group| group.timeouts())

@@ -7,9 +7,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use super::super::super::desync::{DesyncSendRequest, OutboundSendError};
+use super::super::super::failure::RuntimeFreezeStallPoint;
 use super::super::super::listeners::close_rejected_client;
 use super::super::super::state::RuntimeState;
-use super::super::half_close::HalfCloseLinger;
+use super::super::half_close::{HalfCloseLinger, RelayActivity, RelayIdleEnd};
 use super::super::platform as relay_platform;
 use super::super::session::{FirstResponseOutcome, RelaySharedSession};
 use super::RELAY_IDLE_TIMEOUT;
@@ -29,6 +30,26 @@ fn retire_local_observation(
     session.finish_evolution_response(state, false)
 }
 
+/// Shared state of one relay that both halves read: whether the other half finished, the
+/// traffic clock for the both-directions idle deadline, and the stall point once the inbound
+/// half declared the relay frozen.
+pub(super) struct RelayHalfSignals {
+    pub(super) peer_done: Arc<AtomicBool>,
+    pub(super) activity: Arc<RelayActivity>,
+    pub(super) freeze: Arc<Mutex<Option<RuntimeFreezeStallPoint>>>,
+}
+
+#[cfg(test)]
+impl RelayHalfSignals {
+    pub(super) fn for_test(peer_done: bool) -> Self {
+        Self {
+            peer_done: Arc::new(AtomicBool::new(peer_done)),
+            activity: Arc::new(RelayActivity::new(Instant::now())),
+            freeze: Arc::new(Mutex::new(None)),
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn copy_inbound_half(
     reader: &mut TcpStream,
@@ -37,9 +58,8 @@ pub(super) fn copy_inbound_half(
     session: RelaySharedSession,
     remembered_host: Arc<Mutex<Option<String>>>,
     rotation: Option<Arc<Mutex<CircularTcpRotationController>>>,
-    peer_done: Arc<AtomicBool>,
-    mut detector: FreezeDetector,
-    freeze_detected: Arc<AtomicBool>,
+    signals: RelayHalfSignals,
+    detector: &mut FreezeDetector,
 ) -> io::Result<()> {
     let (mut buffer, target) = ([0u8; 16_384], reader.peer_addr().ok());
     let mut linger = HalfCloseLinger::default();
@@ -83,16 +103,33 @@ pub(super) fn copy_inbound_half(
                 }
                 state.note_application_traffic(0, n as u64);
                 linger.on_data();
+                let now = Instant::now();
+                signals.activity.touch(now);
                 detector.record_bytes(&buffer[..n]);
-                if detector.check(Instant::now()) {
-                    return abort_frozen_client(writer, &peer_done, &freeze_detected);
+                if let Some(stall) = detector.check(now, || relay_platform::relay_tcp_ack_progress(reader)) {
+                    return abort_frozen_client(reader, writer, &signals, Some(stall));
                 }
             }
             Err(err) if matches!(err.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                if detector.check(Instant::now()) {
-                    return abort_frozen_client(writer, &peer_done, &freeze_detected);
+                let now = Instant::now();
+                let upload = relay_platform::relay_tcp_ack_progress(reader);
+                if let Some(stall) = detector.check(now, || upload) {
+                    return abort_frozen_client(reader, writer, &signals, Some(stall));
                 }
-                if linger.expired(&peer_done, Instant::now()) {
+                let in_flight = detector.download_expected() || upload.is_some_and(|ack| ack.unacked_segments > 0);
+                signals.activity.set_data_in_flight(in_flight);
+                match signals.activity.expired(now) {
+                    Some(RelayIdleEnd::Stalled) => {
+                        retire_local_observation(state, &session, rotation.as_ref())?;
+                        return abort_frozen_client(reader, writer, &signals, None);
+                    }
+                    Some(RelayIdleEnd::Idle) => {
+                        retire_local_observation(state, &session, rotation.as_ref())?;
+                        break;
+                    }
+                    None => {}
+                }
+                if linger.expired(&signals.peer_done, now) {
                     retire_local_observation(state, &session, rotation.as_ref())?;
                     break;
                 }
@@ -111,20 +148,30 @@ pub(super) fn copy_inbound_half(
             }
         }
     }
-    peer_done.store(true, Ordering::Release);
+    signals.peer_done.store(true, Ordering::Release);
     let _ = writer.shutdown(Shutdown::Write);
     let _ = reader.shutdown(Shutdown::Read);
     Ok(())
 }
 
-/// Ends a frozen relay with an RST to the client: a FIN would make a truncated
-/// response look complete. Shutting the read side wakes the outbound half without a FIN;
-/// the zero linger turns the final close into the reset.
-fn abort_frozen_client(writer: &ClientStream, peer_done: &AtomicBool, freeze_detected: &AtomicBool) -> io::Result<()> {
-    freeze_detected.store(true, Ordering::Release);
-    peer_done.store(true, Ordering::Release);
+/// Ends a stalled relay with an RST to the client: a FIN would make a truncated
+/// response look complete. Shutting the client read side wakes the outbound half without a FIN,
+/// and shutting the dead upstream wakes an outbound write that the peer never acknowledges;
+/// the zero linger turns the final close into the reset. A detected freeze records its stall
+/// point for the relay result.
+fn abort_frozen_client(
+    upstream: &TcpStream,
+    writer: &ClientStream,
+    signals: &RelayHalfSignals,
+    stall: Option<RuntimeFreezeStallPoint>,
+) -> io::Result<()> {
+    if let Some(stall) = stall {
+        *signals.freeze.lock().map_err(|_| io::Error::other("freeze mutex poisoned"))? = Some(stall);
+    }
+    signals.peer_done.store(true, Ordering::Release);
     close_rejected_client(writer);
     let _ = writer.shutdown(Shutdown::Read);
+    let _ = upstream.shutdown(Shutdown::Both);
     Ok(())
 }
 
@@ -196,6 +243,7 @@ pub(super) fn flush_outbound_payload(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn copy_outbound_half(
     mut reader: ClientStream,
     mut writer: TcpStream,
@@ -204,6 +252,7 @@ pub(super) fn copy_outbound_half(
     remembered_host: Arc<Mutex<Option<String>>>,
     rotation: Option<Arc<Mutex<CircularTcpRotationController>>>,
     peer_done: Arc<AtomicBool>,
+    activity: Arc<RelayActivity>,
 ) -> io::Result<()> {
     let mut buffer = [0u8; 16_384];
     let mut linger = HalfCloseLinger::default();
@@ -227,9 +276,12 @@ pub(super) fn copy_outbound_half(
                     &buffer[..n],
                 )?;
                 linger.on_data();
+                activity.touch(Instant::now());
             }
             Err(err) if matches!(err.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                if linger.expired(&peer_done, Instant::now()) {
+                // The inbound half ends a stalled relay with a reset; this half closes an idle one.
+                let now = Instant::now();
+                if activity.expired(now).is_some() || linger.expired(&peer_done, now) {
                     break;
                 }
                 continue;

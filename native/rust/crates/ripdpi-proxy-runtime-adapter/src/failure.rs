@@ -95,8 +95,11 @@ pub fn classify_first_response_transport_error(err: &io::Error) -> ClassifiedFai
     classify_transport_error(FailureStage::FirstResponse, err)
 }
 
-pub fn classify_relay_connection_freeze(timeouts: RuntimeTimeoutSettings) -> ClassifiedFailure {
-    classify_connection_freeze(0, timeouts.freeze_max_stalls, timeouts.freeze_window_ms)
+pub fn classify_relay_connection_freeze(
+    stall: FreezeStallPoint,
+    timeouts: RuntimeTimeoutSettings,
+) -> ClassifiedFailure {
+    classify_connection_freeze(stall, timeouts.freeze_max_stalls, timeouts.freeze_window_ms)
 }
 
 fn is_tunnel_infrastructure_dns_target(target: SocketAddr) -> bool {
@@ -134,15 +137,18 @@ mod tests {
     use crate::model::config::RuntimeTimeoutSettings;
 
     #[test]
-    fn relay_connection_freeze_uses_relay_timeout_settings() {
-        let failure = classify_relay_connection_freeze(RuntimeTimeoutSettings {
-            freeze_window_ms: 2500,
-            freeze_max_stalls: 3,
-            ..Default::default()
-        });
+    fn relay_connection_freeze_keeps_the_stall_point_and_relay_timeout_settings() {
+        let failure = classify_relay_connection_freeze(
+            FreezeStallPoint {
+                direction: StallDirection::Download,
+                bytes: 16_413,
+                tls_records: Some(1),
+                post_handshake: true,
+            },
+            RuntimeTimeoutSettings { freeze_window_ms: 2500, freeze_max_stalls: 3, ..Default::default() },
+        );
 
-        assert_eq!(failure.stage, FailureStage::Relay);
-        assert!(failure.evidence.summary.contains("3"));
-        assert!(failure.evidence.summary.contains("2500"));
+        assert_eq!(failure.stage, FailureStage::PostHandshake);
+        assert!(failure.evidence.summary.contains("16413 bytes over 3 stalled windows (2500ms each)"));
     }
 }

@@ -87,7 +87,15 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         } else {
             origin.write_all(&response[3..]).expect("closure remainder");
         }
-        pending.finish(&state, &mut upstream, &mut client, &session).expect("finish neutral closure");
+        pending
+            .finish(
+                &state,
+                &mut upstream,
+                &mut client,
+                &session,
+                &mut crate::runtime::relay::stream_copy::FreezeDetector::new(0, 0, 0),
+            )
+            .expect("finish neutral closure");
         session.finish_evolution_send(&state, Some(neutral_attempt)).unwrap();
         session.finish_first_response(FirstResponseOutcome::Accepted).unwrap();
         session.finish_evolution_response(&state, true).unwrap();
