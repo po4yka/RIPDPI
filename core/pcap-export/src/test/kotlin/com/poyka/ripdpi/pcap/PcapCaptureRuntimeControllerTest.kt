@@ -85,6 +85,30 @@ class PcapCaptureRuntimeControllerTest {
             assertEquals(PcapCaptureRuntimeState.Failed(code = "capture_disabled"), controller.start())
         }
 
+    @Test
+    fun `reset waits for an active writer to stop and removes the capture binding`() =
+        runTest {
+            var stopTimesOut = true
+            val controller =
+                PcapCaptureRuntimeController(
+                    startCapture = { 7L },
+                    stopCapture = {
+                        PcapStopResult(true, emptyList(), failure = "timeout".takeIf { stopTimesOut })
+                    },
+                    monitorScope = backgroundScope,
+                )
+            controller.bindAllowed(FakeTunnelBridge(41L))
+            assertEquals(PcapCaptureRuntimeState.Recording(7L), controller.start())
+
+            assertTrue(runCatching { controller.stopForDataReset() }.isFailure)
+            assertEquals(PcapCaptureRuntimeState.StopFailed(7L, "timeout"), controller.state.value)
+
+            stopTimesOut = false
+            controller.stopForDataReset()
+            assertEquals(PcapCaptureRuntimeState.Idle, controller.state.value)
+            assertEquals(PcapCaptureRuntimeState.Failed(code = "tunnel_unavailable"), controller.start())
+        }
+
     private suspend fun PcapCaptureRuntimeController.bindAllowed(bridge: Tun2SocksBridge) =
         bindTunnel(bridge, MutableStateFlow(true))
 
