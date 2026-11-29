@@ -26,7 +26,8 @@ mod linux;
 
 pub use experimental_tier3::{
     IcmpWrappedUdpRecvFilter, IcmpWrappedUdpRole, IcmpWrappedUdpSpec, ReceivedIcmpWrappedUdp, SynHideMarkerKind,
-    SynHideTcpSpec, recv_icmp_wrapped_udp, send_icmp_wrapped_udp, send_raw_ip_packet, send_syn_hide_tcp,
+    SynHideTcpSpec, inherit_raw_route_mark, recv_icmp_wrapped_udp, send_icmp_wrapped_udp, send_raw_ip_packet,
+    send_syn_hide_tcp,
 };
 pub use fragmentation::{IpFragmentSendError, send_ip_fragmented_tcp, send_ip_fragmented_udp};
 pub use raw_packet::{

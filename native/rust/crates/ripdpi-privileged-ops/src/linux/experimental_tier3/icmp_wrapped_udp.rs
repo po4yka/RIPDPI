@@ -1,6 +1,7 @@
 use std::io;
 use std::mem::MaybeUninit;
 use std::net::{IpAddr, SocketAddr};
+use std::os::fd::BorrowedFd;
 use std::time::{Duration, Instant};
 
 use crate::experimental_tier3::{
@@ -11,10 +12,13 @@ use crate::experimental_tier3::{
 use super::checksum::{checksum_sum, finalize_checksum, icmpv6_checksum};
 use super::raw_socket::{open_icmp_recv_socket, send_icmp_packet, sock_addr_ip};
 
-pub fn send_icmp_wrapped_udp(spec: &IcmpWrappedUdpSpec, protect_path: Option<&str>) -> io::Result<()> {
+pub fn send_icmp_wrapped_udp(
+    spec: &IcmpWrappedUdpSpec,
+    protect: impl FnOnce(BorrowedFd<'_>) -> io::Result<()>,
+) -> io::Result<()> {
     let envelope = encode_icmp_wrapped_udp_envelope(spec)?;
     let packet = build_icmp_echo_packet(spec.peer, spec.icmp_code, spec.ttl, spec.session_id, spec.role, &envelope)?;
-    send_icmp_packet(spec.peer.ip(), spec.ttl, &packet, protect_path)
+    send_icmp_packet(spec.peer.ip(), spec.ttl, &packet, protect)
 }
 
 pub fn recv_icmp_wrapped_udp(

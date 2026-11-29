@@ -9,7 +9,7 @@ pub const MAX_SESSION_NONCE_BYTES: usize = 128;
 /// to gate features they need a known-recent helper for. Deserialization keeps
 /// accepting missing values so clients can report a precise compatibility
 /// error, but privileged operations must not trust an unversioned response.
-pub const PROTOCOL_VERSION: u32 = 4;
+pub const PROTOCOL_VERSION: u32 = 5;
 
 /// Capability-set version stamped by the helper on every response.
 ///
@@ -165,7 +165,7 @@ mod tests {
         assert_eq!(
             encoded,
             concat!(
-                r#"{"protocol_version":4,"command":"v4/send_fake_rst","params":{"default_ttl":64},"#,
+                r#"{"protocol_version":5,"command":"v4/send_fake_rst","params":{"default_ttl":64},"#,
                 r#""session_nonce":"abcdefghijklmnopqrstuvwxyzABCDEF"}"#,
             ),
         );
@@ -180,7 +180,7 @@ mod tests {
             session_nonce: None,
         };
         let encoded = serde_json::to_string(&request).expect("serialize request");
-        assert_eq!(encoded, r#"{"protocol_version":4,"command":"v4/shutdown"}"#);
+        assert_eq!(encoded, r#"{"protocol_version":5,"command":"v4/shutdown"}"#);
     }
 
     #[test]

@@ -1,4 +1,6 @@
-use std::net::{Ipv4Addr, SocketAddr};
+use std::io;
+use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
+use std::os::fd::AsFd;
 use std::os::unix::net::UnixListener;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -58,19 +60,34 @@ fn silent_helper_pauses_injection_until_the_cooldown_ends() {
     // The listener never accepts, so each connect lands in the backlog and is never answered.
     let helper = HelperSocket::bind("silent");
     let client = helper.client(Duration::from_millis(300));
+    let source = UdpSocket::bind("127.0.0.1:0").expect("route-source socket");
+    let prepare = || Ok((&source, false));
+    let prepare_timeout = || -> io::Result<(&UdpSocket, bool)> {
+        Err(io::Error::new(io::ErrorKind::TimedOut, "route preparation timed out"))
+    };
+
+    let error = client.send_raw_ip_packet(TARGET, &PACKET, prepare_timeout).expect_err("preparation timeout");
+    assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+    assert_eq!(helper.drain_connections(), 0);
 
     let started = Instant::now();
-    let error = client.send_raw_ip_packet(TARGET, &PACKET).expect_err("silent helper");
+    let error = client.send_raw_ip_packet(TARGET, &PACKET, prepare).expect_err("silent helper");
     assert!(started.elapsed() < Duration::from_secs(2), "waited {:?}", started.elapsed());
     assert!(!is_injection_paused(&error));
     assert_eq!(helper.drain_connections(), 1, "the unanswered preflight ends the call");
 
-    let error = client.send_raw_ip_packet(TARGET, &PACKET).expect_err("paused");
+    let error = client
+        .send_raw_ip_packet::<UdpSocket>(TARGET, &PACKET, || panic!("paused injection must not prepare its route"))
+        .expect_err("paused");
     assert!(is_injection_paused(&error));
     assert_eq!(helper.drain_connections(), 0, "a paused injection must not connect");
 
     std::thread::sleep(Duration::from_millis(400));
-    let error = client.send_raw_ip_packet(TARGET, &PACKET).expect_err("still silent");
+    let error = client.send_raw_ip_packet(TARGET, &PACKET, prepare_timeout).expect_err("retry preparation timeout");
+    assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+    assert_eq!(helper.drain_connections(), 0);
+
+    let error = client.send_raw_ip_packet(TARGET, &PACKET, prepare).expect_err("still silent");
     assert!(!is_injection_paused(&error));
     assert_eq!(helper.drain_connections(), 1, "one call retries after the cooldown");
 }
@@ -93,12 +110,15 @@ fn slow_helper_fails_injection_but_not_other_commands() {
         }
     });
     let client = helper.client(Duration::from_secs(30));
+    let source = UdpSocket::bind("127.0.0.1:0").expect("route-source socket");
 
-    let error = client.send_raw_ip_packet(TARGET, &PACKET).expect_err("slow helper exceeds the injection bound");
+    let error = client
+        .send_raw_ip_packet(TARGET, &PACKET, || Ok((&source, false)))
+        .expect_err("slow helper exceeds the injection bound");
     assert!(!is_injection_paused(&error));
     client
         .transport
-        .send_command(CMD_SEND_SYN_HIDE_TCP, serde_json::json!({ "ttl": 1 }), None)
+        .send_command(CMD_SEND_SYN_HIDE_TCP, serde_json::json!({ "ttl": 1 }), Some(source.as_fd()))
         .expect("other commands keep the long timeouts");
 
     server.join().expect("helper server");

@@ -128,15 +128,15 @@ pub static COMMAND_DESCRIPTORS: &[CommandDescriptor] = &[
     },
     CommandDescriptor {
         command: CMD_SEND_SYN_HIDE_TCP,
-        params_type: Some("SynHideTcpSpec"),
-        requires_inbound_fd: false,
+        params_type: Some("RoutedSendParams<SynHideTcpSpec>"),
+        requires_inbound_fd: true,
         may_return_outbound_fd: false,
         note: "Experimental (lab_diagnostics_only); helper opens its own raw socket.",
     },
     CommandDescriptor {
         command: CMD_SEND_ICMP_WRAPPED_UDP,
-        params_type: Some("IcmpWrappedUdpSpec"),
-        requires_inbound_fd: false,
+        params_type: Some("RoutedSendParams<IcmpWrappedUdpSpec>"),
+        requires_inbound_fd: true,
         may_return_outbound_fd: false,
         note: "Experimental (lab_diagnostics_only); ICMP-wrapped UDP send.",
     },
@@ -149,10 +149,10 @@ pub static COMMAND_DESCRIPTORS: &[CommandDescriptor] = &[
     },
     CommandDescriptor {
         command: CMD_SEND_RAW_IP_PACKET,
-        params_type: Some("RawIpPacketParams"),
-        requires_inbound_fd: false,
+        params_type: Some("RoutedSendParams<RawIpPacketParams>"),
+        requires_inbound_fd: true,
         may_return_outbound_fd: false,
-        note: "Experimental (lab_diagnostics_only); sends a caller-supplied raw IP packet.",
+        note: "Uses the route mark from the caller's UDP socket for the raw packet.",
     },
     CommandDescriptor {
         command: CMD_START_NFQWS2,
@@ -312,7 +312,7 @@ mod tests {
     /// Commands that exchange a socket fd over `SCM_RIGHTS` (inbound, and for
     /// some also an outbound replacement). Independent oracle for the
     /// fd-metadata tests.
-    const FD_CARRYING_COMMANDS: [&str; 8] = [
+    const FD_CARRYING_COMMANDS: [&str; 11] = [
         CMD_SEND_FAKE_TCP,
         CMD_SEND_FAKE_RST,
         CMD_SEND_FLAGGED_TCP_PAYLOAD,
@@ -321,6 +321,9 @@ mod tests {
         CMD_SEND_ORDERED_TCP_SEGMENTS,
         CMD_SEND_IP_FRAGMENTED_TCP,
         CMD_SEND_IP_FRAGMENTED_UDP,
+        CMD_SEND_SYN_HIDE_TCP,
+        CMD_SEND_ICMP_WRAPPED_UDP,
+        CMD_SEND_RAW_IP_PACKET,
     ];
 
     #[test]

@@ -11,6 +11,7 @@
 
 use std::io;
 use std::net::{IpAddr, SocketAddr};
+use std::os::fd::BorrowedFd;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -111,41 +112,68 @@ pub struct ReceivedIcmpWrappedUdp {
     pub xor_payload: bool,
 }
 
-pub fn send_syn_hide_tcp(spec: SynHideTcpSpec, protect_path: Option<&str>) -> io::Result<()> {
+pub fn send_syn_hide_tcp(
+    spec: SynHideTcpSpec,
+    protect: impl FnOnce(BorrowedFd<'_>) -> io::Result<()>,
+) -> io::Result<()> {
     #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
     {
-        linux::send_syn_hide_tcp(&spec, protect_path)
+        linux::send_syn_hide_tcp(&spec, protect)
     }
 
     #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
     {
-        let _ = (spec, protect_path);
+        let _ = (spec, protect);
         Err(io::Error::from(io::ErrorKind::Unsupported))
     }
 }
 
-pub fn send_icmp_wrapped_udp(spec: &IcmpWrappedUdpSpec, protect_path: Option<&str>) -> io::Result<()> {
+pub fn send_icmp_wrapped_udp(
+    spec: &IcmpWrappedUdpSpec,
+    protect: impl FnOnce(BorrowedFd<'_>) -> io::Result<()>,
+) -> io::Result<()> {
     #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
     {
-        linux::send_icmp_wrapped_udp(spec, protect_path)
+        linux::send_icmp_wrapped_udp(spec, protect)
     }
 
     #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
     {
-        let _ = (spec, protect_path);
+        let _ = (spec, protect);
         Err(io::Error::from(io::ErrorKind::Unsupported))
     }
 }
 
-pub fn send_raw_ip_packet(target: SocketAddr, packet: &[u8], protect_path: Option<&str>) -> io::Result<()> {
+pub fn send_raw_ip_packet(
+    target: SocketAddr,
+    packet: &[u8],
+    protect: impl FnOnce(BorrowedFd<'_>) -> io::Result<()>,
+) -> io::Result<()> {
     #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
     {
-        linux::send_ip_packet(target, packet, protect_path)
+        linux::send_ip_packet(target, packet, protect)
     }
 
     #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
     {
-        let _ = (target, packet, protect_path);
+        let _ = (target, packet, protect);
+        Err(io::Error::from(io::ErrorKind::Unsupported))
+    }
+}
+
+pub fn inherit_raw_route_mark(
+    socket: BorrowedFd<'_>,
+    route_source: BorrowedFd<'_>,
+    require_mark: bool,
+) -> io::Result<()> {
+    #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
+    {
+        linux::inherit_route_mark(socket, route_source, require_mark)
+    }
+
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    {
+        let _ = (socket, route_source, require_mark);
         Err(io::Error::from(io::ErrorKind::Unsupported))
     }
 }

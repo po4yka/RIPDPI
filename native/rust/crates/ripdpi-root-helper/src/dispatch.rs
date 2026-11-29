@@ -123,10 +123,10 @@ pub(crate) fn dispatch_command_with_backend(
         CMD_SEND_ORDERED_TCP_SEGMENTS => tcp_payload::dispatch_send_ordered_tcp_segments(request, received_fd),
         CMD_SEND_IP_FRAGMENTED_TCP => fragmentation::dispatch_send_ip_fragmented_tcp(request, received_fd),
         CMD_SEND_IP_FRAGMENTED_UDP => fragmentation::dispatch_send_ip_fragmented_udp(request, received_fd),
-        CMD_SEND_SYN_HIDE_TCP => experimental::dispatch_send_syn_hide_tcp(request),
-        CMD_SEND_ICMP_WRAPPED_UDP => experimental::dispatch_send_icmp_wrapped_udp(request),
+        CMD_SEND_SYN_HIDE_TCP => experimental::dispatch_send_syn_hide_tcp(request, received_fd),
+        CMD_SEND_ICMP_WRAPPED_UDP => experimental::dispatch_send_icmp_wrapped_udp(request, received_fd),
         CMD_RECV_ICMP_WRAPPED_UDP => experimental::dispatch_recv_icmp_wrapped_udp(request),
-        CMD_SEND_RAW_IP_PACKET => experimental::dispatch_send_raw_ip_packet(request),
+        CMD_SEND_RAW_IP_PACKET => experimental::dispatch_send_raw_ip_packet(request, received_fd),
         CMD_START_NFQWS2 | CMD_STOP_NFQWS2 | CMD_NFQWS2_STATUS => {
             let Some(backend) = backend else {
                 return DispatchOutcome::command(

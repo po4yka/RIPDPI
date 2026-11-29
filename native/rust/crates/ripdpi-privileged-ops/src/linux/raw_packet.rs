@@ -17,7 +17,9 @@ pub(crate) use packet_builder::{
     build_error_to_io, build_tcp_segment_packet, fragment_identification, resolve_raw_ttl,
 };
 #[cfg(feature = "privileged-packets")]
-pub(crate) use raw_socket::{probe_raw_socket, raw_send_target, send_raw_fragments, send_raw_packets_with_delay};
+pub(crate) use raw_socket::{
+    inherit_route_mark, probe_raw_socket, raw_send_target, send_raw_fragments, send_raw_packets_with_delay,
+};
 #[cfg(feature = "privileged-packets")]
 pub use tcp_payload::{send_fake_rst, send_flagged_tcp_payload, send_ordered_tcp_segments, send_seqovl_tcp};
 

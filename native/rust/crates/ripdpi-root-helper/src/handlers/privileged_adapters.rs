@@ -1,6 +1,6 @@
 use std::io;
 use std::net::{IpAddr, SocketAddr};
-use std::os::fd::RawFd;
+use std::os::fd::{BorrowedFd, RawFd};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -9,12 +9,18 @@ use ripdpi_privileged_ops::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpSpec, SynHid
 use ripdpi_root_helper_protocol::{HelperResponse, RawIpPacketParams};
 use tracing::{debug, error};
 
-pub fn handle_send_syn_hide_tcp(params: SynHideTcpSpec) -> (HelperResponse, Option<RawFd>) {
+pub fn handle_send_syn_hide_tcp(
+    params: SynHideTcpSpec,
+    route_source: BorrowedFd<'_>,
+    require_route_mark: bool,
+) -> (HelperResponse, Option<RawFd>) {
     if let Err(reason) = check_syn_hide_source(params.source, params.target, has_local_address) {
         return (HelperResponse::error(reason), None);
     }
     debug!(source = %params.source, target = %params.target, marker = ?params.marker_kind, "send_syn_hide_tcp");
-    match platform::send_syn_hide_tcp(params, None) {
+    match platform::send_syn_hide_tcp(params, |socket| {
+        platform::inherit_raw_route_mark(socket, route_source, require_route_mark)
+    }) {
         Ok(()) => (HelperResponse::success(serde_json::Value::Null), None),
         Err(error) => {
             error!(%error, "send_syn_hide_tcp failed");
@@ -37,7 +43,11 @@ fn check_syn_hide_source(
     Ok(())
 }
 
-pub fn handle_send_icmp_wrapped_udp(params: IcmpWrappedUdpSpec) -> (HelperResponse, Option<RawFd>) {
+pub fn handle_send_icmp_wrapped_udp(
+    params: IcmpWrappedUdpSpec,
+    route_source: BorrowedFd<'_>,
+    require_route_mark: bool,
+) -> (HelperResponse, Option<RawFd>) {
     debug!(
         peer = %params.peer,
         service_port = params.service_port,
@@ -45,7 +55,9 @@ pub fn handle_send_icmp_wrapped_udp(params: IcmpWrappedUdpSpec) -> (HelperRespon
         len = params.payload.len(),
         "send_icmp_wrapped_udp"
     );
-    match platform::send_icmp_wrapped_udp(&params, None) {
+    match platform::send_icmp_wrapped_udp(&params, |socket| {
+        platform::inherit_raw_route_mark(socket, route_source, require_route_mark)
+    }) {
         Ok(()) => (HelperResponse::success(serde_json::Value::Null), None),
         Err(error) => {
             error!(%error, "send_icmp_wrapped_udp failed");
@@ -78,7 +90,11 @@ pub fn handle_recv_icmp_wrapped_udp(mut params: IcmpWrappedUdpRecvFilter) -> (He
     }
 }
 
-pub fn handle_send_raw_ip_packet(params: RawIpPacketParams) -> (HelperResponse, Option<RawFd>) {
+pub fn handle_send_raw_ip_packet(
+    params: RawIpPacketParams,
+    route_source: BorrowedFd<'_>,
+    require_route_mark: bool,
+) -> (HelperResponse, Option<RawFd>) {
     let target: std::net::SocketAddr = match params.target_addr.parse() {
         Ok(addr) => addr,
         Err(error) => return (HelperResponse::error(format!("invalid target_addr: {error}")), None),
@@ -87,7 +103,9 @@ pub fn handle_send_raw_ip_packet(params: RawIpPacketParams) -> (HelperResponse, 
     if let Err(reason) = check_raw_ip_packet(target.ip(), &params.packet, has_local_address) {
         return (HelperResponse::error(format!("raw IP packet refused: {reason}")), None);
     }
-    match platform::send_raw_ip_packet(target, &params.packet, None) {
+    match platform::send_raw_ip_packet(target, &params.packet, |socket| {
+        platform::inherit_raw_route_mark(socket, route_source, require_route_mark)
+    }) {
         Ok(()) => (HelperResponse::success(serde_json::Value::Null), None),
         Err(error) => {
             error!(%error, "send_raw_ip_packet failed");
@@ -207,6 +225,9 @@ fn read_local_addresses() -> io::Result<Vec<IpAddr>> {
 
 #[cfg(test)]
 mod tests {
+    use std::net::UdpSocket;
+    use std::os::fd::AsFd;
+
     use ripdpi_root_helper_protocol::RawIpPacketParams;
 
     use super::{check_syn_hide_source, handle_send_raw_ip_packet};
@@ -234,7 +255,12 @@ mod tests {
     }
 
     fn refusal(target: &str, packet: Vec<u8>) -> Option<String> {
-        let (response, fd) = handle_send_raw_ip_packet(RawIpPacketParams { target_addr: target.to_owned(), packet });
+        let socket = UdpSocket::bind("127.0.0.1:0").expect("route-source socket");
+        let (response, fd) = handle_send_raw_ip_packet(
+            RawIpPacketParams { target_addr: target.to_owned(), packet },
+            socket.as_fd(),
+            false,
+        );
         assert!(fd.is_none());
         assert!(!response.ok, "the helper must not send this packet");
         response.error

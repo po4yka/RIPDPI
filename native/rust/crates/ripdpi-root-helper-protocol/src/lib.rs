@@ -32,8 +32,8 @@ pub use commands::{
 pub use fragment_error::IpFragmentErrorData;
 pub use params::{
     FakeRstParams, FakeTcpParams, FlaggedTcpPayloadParams, IpFragTcpParams, IpFragUdpParams, MultiDisorderParams,
-    Nfqws2Status, OrderedTcpSegmentParams, OrderedTcpSegmentsParams, RawIpPacketParams, SegmentSpec, SeqOvlParams,
-    StartNfqws2Params,
+    Nfqws2Status, OrderedTcpSegmentParams, OrderedTcpSegmentsParams, RawIpPacketParams, RoutedSendParams, SegmentSpec,
+    SeqOvlParams, StartNfqws2Params,
 };
 pub use request_limits::{bulk_tcp_preflight_data, validate_request_with_peer};
 pub use scm_rights::{
