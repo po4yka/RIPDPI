@@ -1,9 +1,11 @@
 package com.poyka.ripdpi.services
 
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +30,7 @@ class ServiceStartCommandTest {
             assertEquals(1, completions)
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `start cancelled before it acquires the mutex completes its generation`() =
         runTest {
@@ -37,11 +40,11 @@ class ServiceStartCommandTest {
             val command =
                 launch(start = CoroutineStart.UNDISPATCHED) {
                     runStartCommand(entryMutex, { false }, { completions++ }, StandardTestDispatcher(testScheduler)) {
-                        handled =
-                            true
+                        handled = true
                     }
                 }
 
+            runCurrent()
             command.cancel()
             command.join()
 
