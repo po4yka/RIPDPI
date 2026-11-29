@@ -66,9 +66,9 @@ impl ripdpi_runtime_platform::root_helper_client::RootHelperClient
 pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::probe_capabilities(&self) -> std::io::error::Result<ripdpi_privileged_ops::types::IpFragmentationCapabilities>
 impl ripdpi_runtime_platform::root_helper_client::RootHelperClient
 pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::recv_icmp_wrapped_udp(&self, ripdpi_privileged_ops::experimental_tier3::IcmpWrappedUdpRecvFilter) -> std::io::error::Result<ripdpi_privileged_ops::experimental_tier3::ReceivedIcmpWrappedUdp>
-pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_icmp_wrapped_udp(&self, &ripdpi_privileged_ops::experimental_tier3::IcmpWrappedUdpSpec) -> std::io::error::Result<()>
-pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_raw_ip_packet(&self, core::net::socket_addr::SocketAddr, &[u8]) -> std::io::error::Result<()>
-pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_syn_hide_tcp(&self, ripdpi_privileged_ops::experimental_tier3::SynHideTcpSpec) -> std::io::error::Result<()>
+pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_icmp_wrapped_udp(&self, &ripdpi_privileged_ops::experimental_tier3::IcmpWrappedUdpSpec, std::os::fd::owned::BorrowedFd<'_>, bool) -> std::io::error::Result<()>
+pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_raw_ip_packet<F: std::os::fd::owned::AsFd>(&self, core::net::socket_addr::SocketAddr, &[u8], impl core::ops::function::FnOnce() -> std::io::error::Result<(F, bool)>) -> std::io::error::Result<()>
+pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_syn_hide_tcp(&self, ripdpi_privileged_ops::experimental_tier3::SynHideTcpSpec, std::os::fd::owned::BorrowedFd<'_>, bool) -> std::io::error::Result<()>
 impl ripdpi_runtime_platform::root_helper_client::RootHelperClient
 pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_fake_rst(&self, std::os::fd::owned::BorrowedFd<'_>, u8, ripdpi_privileged_ops::types::TcpFlagOverrides, core::option::Option<u16>) -> std::io::error::Result<()>
 impl ripdpi_runtime_platform::root_helper_client::RootHelperClient
