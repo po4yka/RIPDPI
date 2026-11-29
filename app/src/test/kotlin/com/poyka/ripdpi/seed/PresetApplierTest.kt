@@ -203,7 +203,7 @@ class PresetApplierTest : BackupRoomTest() {
             fixture.deletePresetGroup()
             fixture.settings.replace(AppSettingsSerializer.defaultValue)
 
-            DefaultUserArtifactResetStore(context).clearAll(AppSettingsSerializer.defaultValue)
+            DefaultUserArtifactResetStore(context).clearAll()
 
             assertEquals(PresetOutcome.Applied, applier(fixture, preset).applyIfFresh())
             assertEquals(listOf("preset-group"), fixture.groups.list().map { it.id })

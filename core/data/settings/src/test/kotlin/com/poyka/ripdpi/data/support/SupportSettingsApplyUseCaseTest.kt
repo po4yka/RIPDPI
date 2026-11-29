@@ -2,19 +2,14 @@ package com.poyka.ripdpi.data.support
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.proto.StrategyTcpStep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Base64
 
 class SupportSettingsApplyUseCaseTest {
     @Test
@@ -124,89 +119,76 @@ class SupportSettingsApplyUseCaseTest {
         }
 
     @Test
-    fun `malformed embedded activation filter is invalid without writing`() =
+    fun `each protected or unsupported operation is rejected atomically`() =
         runTest {
-            val repository = FakeAppSettingsRepository()
-            val useCase = SupportSettingsApplyUseCase(repository)
-            val packageJson =
-                """{"schema":1,"operations":[{"op":"set","path":"settings.group_activation_filter","value":"_w"}]}"""
-
-            assertTrue(useCase.preview(packageJson) is SupportSettingsPreviewResult.Invalid)
-            assertTrue(useCase.apply(packageJson) is SupportSettingsApplyResult.Invalid)
-            assertEquals(AppSettings.getDefaultInstance(), repository.snapshot())
-        }
-
-    @Test
-    fun `repeated strings and message values are supported`() =
-        runTest {
-            val repository = FakeAppSettingsRepository()
-            val useCase = SupportSettingsApplyUseCase(repository)
-            val tcpStep =
-                StrategyTcpStep
+            val original =
+                AppSettings
                     .newBuilder()
-                    .setKind("split")
-                    .setFragmentCount(2)
+                    .setProxyAllowLan(false)
+                    .setAppTheme("light")
                     .build()
-            val packageJson =
-                buildJsonObject {
-                    put("schema", 1)
-                    put(
-                        "operations",
-                        buildJsonArray {
-                            add(
-                                buildJsonObject {
-                                    put("op", "set")
-                                    put("path", "settings.encrypted_dns_bootstrap_ips")
-                                    put("value", buildJsonArray { add(JsonPrimitive("8.8.8.8")) })
-                                },
-                            )
-                            add(
-                                buildJsonObject {
-                                    put("op", "set")
-                                    put("path", "settings.tcp_chain_steps")
-                                    put("value", buildJsonArray { add(JsonPrimitive(base64(tcpStep.toByteArray()))) })
-                                },
-                            )
-                        },
-                    )
-                }.toString()
+            val repository = FakeAppSettingsRepository(original)
+            val useCase = SupportSettingsApplyUseCase(repository)
+            val operations =
+                listOf(
+                    "backup_pin" to JsonPrimitive("").toString(),
+                    "biometric_enabled" to "false",
+                    "encrypted_dns_tls_roots_pem" to JsonPrimitive("").toString(),
+                    "field_report_enabled" to "true",
+                    "root_mode_authorized" to "true",
+                    "detection_diagnostic_tls_keylog_path" to JsonPrimitive("").toString(),
+                    "encrypted_dns_bootstrap_ips" to "[]",
+                    "tcp_chain_steps" to "[]",
+                    "proxy_allow_lan" to "true",
+                )
+            operations.forEach { (path, value) ->
+                val packageJson =
+                    """
+                    {
+                      "schema": 1,
+                      "operations": [
+                        {"op": "set", "path": "settings.app_theme", "value": "dark"},
+                        {"op": "set", "path": "settings.$path", "value": $value}
+                      ]
+                    }
+                    """.trimIndent()
 
-            val result = useCase.apply(packageJson)
-
-            assertTrue(result is SupportSettingsApplyResult.Success)
-            assertEquals(listOf("8.8.8.8"), repository.snapshot().encryptedDnsBootstrapIpsList)
-            assertEquals(
-                "split",
-                repository
-                    .snapshot()
-                    .tcpChainStepsList
-                    .single()
-                    .kind,
-            )
+                assertTrue(path, useCase.preview(packageJson) is SupportSettingsPreviewResult.Invalid)
+                assertTrue(path, useCase.apply(packageJson) is SupportSettingsApplyResult.Invalid)
+                assertEquals(path, original, repository.snapshot())
+            }
         }
 
     @Test
-    fun `registry exposes every generated app settings builder field`() {
-        val expected =
-            AppSettings.Builder::class.java.methods
-                .filter { it.returnType == AppSettings.Builder::class.java }
-                .filter { it.name.startsWith("set") || it.name.startsWith("addAll") }
-                .filterNot { it.name in setOf("setUnknownFields", "setField", "setRepeatedField") }
-                .mapTo(sortedSetOf()) { method ->
-                    val suffix =
-                        if (method.name.startsWith("addAll")) {
-                            method.name.removePrefix("addAll")
-                        } else {
-                            method.name.removePrefix("set")
-                        }
-                    "settings.${suffix.toSnakeCaseForTest()}"
+    fun `support can disable LAN access and preview hides an unrecognized stored theme`() =
+        runTest {
+            val original =
+                AppSettings
+                    .newBuilder()
+                    .setProxyAllowLan(true)
+                    .setAppTheme("private-fixture")
+                    .build()
+            val repository = FakeAppSettingsRepository(original)
+            val useCase = SupportSettingsApplyUseCase(repository)
+            val packageJson =
+                """
+                {
+                  "schema": 1,
+                  "operations": [
+                    {"op": "set", "path": "settings.app_theme", "value": "system"},
+                    {"op": "set", "path": "settings.proxy_allow_lan", "value": false}
+                  ]
                 }
+                """.trimIndent()
 
-        assertTrue(expected.size > 150)
-        assertEquals(expected, SupportSettingsFieldRegistry.supportedPaths.toSortedSet())
-    }
+            val preview = (useCase.preview(packageJson) as SupportSettingsPreviewResult.Ready).preview
 
-    private fun base64(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+            assertEquals("redacted", preview.changes.first().previous)
+            assertTrue(preview.hasSensitiveChanges)
+            assertTrue(useCase.apply(packageJson) is SupportSettingsApplyResult.Success)
+            assertEquals("system", repository.snapshot().appTheme)
+            assertFalse(repository.snapshot().proxyAllowLan)
+        }
 }
 
 private class FakeAppSettingsRepository(
@@ -241,9 +223,3 @@ private class FakeAppSettingsRepository(
         state.value = settings
     }
 }
-
-private fun String.toSnakeCaseForTest(): String =
-    replace(Regex("([a-z0-9])([A-Z])"), "$1_$2")
-        .replace(Regex("([A-Z]+)([A-Z][a-z])"), "$1_$2")
-        .replace('-', '_')
-        .lowercase()

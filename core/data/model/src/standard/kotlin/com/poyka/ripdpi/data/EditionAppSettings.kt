@@ -22,8 +22,6 @@ fun decodeStoredAppSettings(bytes: ByteArray): AppSettings = AppSettings.parseFr
 
 fun encodeStoredAppSettings(settings: AppSettings): ByteArray = settings.toByteArray().withoutLegacyEditionFields()
 
-val sensitiveEditionSettingsPaths: Set<String> = emptySet()
-
 internal fun packetOperationUnavailable(operation: String): String = "$operation is not supported in this build"
 
 private const val LegacyTcpSignatureField = 331

@@ -6,7 +6,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StandardEditionAppSettingsTest {
@@ -31,7 +30,6 @@ class StandardEditionAppSettingsTest {
 
         assertArrayEquals(expected, legacy.withoutDeviceScopedEditionSettings().toByteArray())
         assertArrayEquals(expected, encodeStoredAppSettings(legacy))
-        assertTrue(sensitiveEditionSettingsPaths.isEmpty())
     }
 
     @Test

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.backup
 
 import android.content.Context
-import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.diagnostics.dpich.diagnosticTlsKeylogDirectory
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -10,9 +10,11 @@ import dagger.hilt.components.SingletonComponent
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 
 fun interface UserArtifactResetStore {
-    fun clearAll(settings: AppSettings)
+    fun clearAll()
 }
 
 @Singleton
@@ -21,7 +23,8 @@ class DefaultUserArtifactResetStore
     constructor(
         @param:ApplicationContext private val context: Context,
     ) : UserArtifactResetStore {
-        override fun clearAll(settings: AppSettings) {
+        @OptIn(ExperimentalPathApi::class)
+        override fun clearAll() {
             PreferenceStores.forEach { name ->
                 check(
                     context
@@ -34,15 +37,7 @@ class DefaultUserArtifactResetStore
             RelativeArtifacts.forEach { relativePath ->
                 File(context.filesDir, relativePath).deleteRecursively()
             }
-            deleteConfiguredKeylog(settings.detectionDiagnosticTlsKeylogPath)
-        }
-
-        private fun deleteConfiguredKeylog(path: String) {
-            if (path.isBlank()) return
-            val filesRoot = context.filesDir.canonicalFile
-            val candidate = File(path).canonicalFile
-            if (candidate == filesRoot || !candidate.toPath().startsWith(filesRoot.toPath())) return
-            candidate.deleteRecursively()
+            diagnosticTlsKeylogDirectory(context.filesDir).toPath().deleteRecursively()
         }
 
         private companion object {

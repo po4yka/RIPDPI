@@ -567,7 +567,7 @@ private fun EngineScanRequestWire.withDiagnosticTlsKeylogPath(
             runCatching {
                 TlsKeylogPathValidator(appFilesDir).validate(path)
             }.getOrElse { error ->
-                RequestFactoryLog.w(error) { "Rejected diagnostics TLS keylog path outside app storage" }
+                RequestFactoryLog.w(error) { "Rejected diagnostics TLS keylog path outside the app keylogs directory" }
                 null
             }
         }

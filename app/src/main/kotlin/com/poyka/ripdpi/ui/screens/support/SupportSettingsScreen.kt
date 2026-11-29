@@ -25,6 +25,7 @@ import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.security.SecureWindowEffect
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -45,6 +46,7 @@ fun SupportSettingsRoute(
 
     LifecycleEventEffect(viewModel.appliedEvents) { onApplied() }
 
+    SecureWindowEffect()
     SupportSettingsScreen(
         uiState = uiState,
         onBack = onBack,

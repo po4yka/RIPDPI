@@ -4,6 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.Files
 
 private const val MillisPerSecond = 1_000L
 
@@ -62,21 +63,23 @@ class TlsKeylogWriter(
     }
 }
 
+fun diagnosticTlsKeylogDirectory(appFilesDir: File): File = appFilesDir.canonicalFile.resolve("keylogs")
+
 class TlsKeylogPathValidator(
     private val appFilesDir: File,
-    private val safRoots: List<File> = emptyList(),
 ) {
     fun validate(path: String): String {
-        val candidate = File(path).canonicalFile
-        val allowedRoots = listOf(appFilesDir) + safRoots
-        if (allowedRoots.any { root -> candidate.isUnder(root.canonicalFile) }) {
-            return candidate.absolutePath
-        }
-        throw IllegalArgumentException("TLS keylog path must be inside app storage")
+        val directory = diagnosticTlsKeylogDirectory(appFilesDir)
+        val requested = File(path)
+        val candidate = requested.canonicalFile
+        require(
+            directory.canonicalFile == directory &&
+                !Files.isSymbolicLink(requested.toPath()) &&
+                candidate.parentFile == directory &&
+                (!candidate.exists() || candidate.isFile),
+        ) { "TLS keylog path must name a file in the app keylogs directory" }
+        return candidate.absolutePath
     }
-
-    private fun File.isUnder(root: File): Boolean =
-        generateSequence(this) { file -> file.parentFile }.any { file -> file == root }
 }
 
 data class TlsKeylogFinalizationResult(
