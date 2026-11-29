@@ -543,7 +543,8 @@ internal class VpnTunnelRuntime(
     suspend fun stop() {
         val session = tunSession ?: pendingSession
         val oldSession = retiringSession
-        if (session == null && oldSession == null && tun2SocksBridge == null && retiringBridge == null) return
+        val hasBridge = tun2SocksBridge != null || retiringBridge != null
+        if (session == null && oldSession == null && !hasBridge) return
         appliedNetworkReceiptStore.invalidate()
         forwardingLease.set(null)
         try {
@@ -661,13 +662,6 @@ internal class VpnTunnelRuntime(
         retiringBridge = null
     }
 
-    private suspend fun stopBridgeWorkerIfRunning(bridge: Tun2SocksBridge) {
-        try {
-            bridge.stop()
-        } catch (_: NativeError.NotRunning) {
-        }
-    }
-
     private fun markCurrentRouteFailClosed() {
         (activeRouteLifecycleGeneration ?: pendingRouteLifecycleGeneration)?.let { generation ->
             routeLifecycleReceiptStore.markEnded(generation, VpnRouteLifecycleState.FailClosed)
@@ -719,6 +713,13 @@ internal class VpnTunnelRuntime(
         val forwardingStopped: Boolean,
         val failure: Throwable? = null,
     )
+}
+
+private suspend fun stopBridgeWorkerIfRunning(bridge: Tun2SocksBridge) {
+    try {
+        bridge.stop()
+    } catch (_: NativeError.NotRunning) {
+    }
 }
 
 private suspend fun retireAndStopBridge(
