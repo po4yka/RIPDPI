@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "window": {
     "start_utc": "2026-11-19T10:00:00Z",
     "duration_hours": 6

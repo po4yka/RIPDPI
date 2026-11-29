@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "window": {
     "start_utc": "2026-11-19T10:00:00Z",
     "duration_hours": 6
@@ -63,6 +63,26 @@
         0,
         0,
         5
+      ]
+    },
+    {
+      "server_ref": "p0-reality-upcloud-prod",
+      "protocol": "vless-reality",
+      "outcome": "failure",
+      "failure_stage": "post_handshake_stall",
+      "stall_direction": "download",
+      "stall_end_mode": "silence",
+      "stall_bytes_bucket": "16k_to_20k",
+      "attempts": 9,
+      "latency_ms_histogram": [
+        0,
+        0,
+        2,
+        4,
+        3,
+        0,
+        0,
+        0
       ]
     }
   ]

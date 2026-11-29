@@ -71,6 +71,7 @@ pub ripdpi_diagnostics_contracts::types::EndpointProbeStatus::Ok
 pub enum ripdpi_diagnostics_contracts::types::FieldFailureStage
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::Dns
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::IdleTimeout
+pub ripdpi_diagnostics_contracts::types::FieldFailureStage::PostHandshakeStall
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::ProtocolError
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::ProxyAuth
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::QuicHandshake
@@ -81,7 +82,7 @@ pub ripdpi_diagnostics_contracts::types::FieldFailureStage::Throttled
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::TlsHandshake
 pub ripdpi_diagnostics_contracts::types::FieldFailureStage::Unknown
 impl ripdpi_diagnostics_contracts::types::FieldFailureStage
-pub const ripdpi_diagnostics_contracts::types::FieldFailureStage::ALL: [Self; 11]
+pub const ripdpi_diagnostics_contracts::types::FieldFailureStage::ALL: [Self; 12]
 pub const fn ripdpi_diagnostics_contracts::types::FieldFailureStage::as_str(self) -> &'static str
 pub enum ripdpi_diagnostics_contracts::types::HttpProbeStatus
 pub ripdpi_diagnostics_contracts::types::HttpProbeStatus::Blockpage
@@ -1439,6 +1440,7 @@ pub ripdpi_diagnostics_contracts::EndpointProbeStatus::Ok
 pub enum ripdpi_diagnostics_contracts::FieldFailureStage
 pub ripdpi_diagnostics_contracts::FieldFailureStage::Dns
 pub ripdpi_diagnostics_contracts::FieldFailureStage::IdleTimeout
+pub ripdpi_diagnostics_contracts::FieldFailureStage::PostHandshakeStall
 pub ripdpi_diagnostics_contracts::FieldFailureStage::ProtocolError
 pub ripdpi_diagnostics_contracts::FieldFailureStage::ProxyAuth
 pub ripdpi_diagnostics_contracts::FieldFailureStage::QuicHandshake
@@ -1449,7 +1451,7 @@ pub ripdpi_diagnostics_contracts::FieldFailureStage::Throttled
 pub ripdpi_diagnostics_contracts::FieldFailureStage::TlsHandshake
 pub ripdpi_diagnostics_contracts::FieldFailureStage::Unknown
 impl ripdpi_diagnostics_contracts::types::FieldFailureStage
-pub const ripdpi_diagnostics_contracts::types::FieldFailureStage::ALL: [Self; 11]
+pub const ripdpi_diagnostics_contracts::types::FieldFailureStage::ALL: [Self; 12]
 pub const fn ripdpi_diagnostics_contracts::types::FieldFailureStage::as_str(self) -> &'static str
 pub enum ripdpi_diagnostics_contracts::HttpProbeStatus
 pub ripdpi_diagnostics_contracts::HttpProbeStatus::Blockpage
