@@ -82,7 +82,12 @@ object SupportSettingsFieldRegistry {
                 SupportSettingsFieldErrorReason.UnsupportedOperation,
             )
         }
-        val path = normalizePath(operation.path)
+        val path =
+            normalizePath(operation.path)
+                ?: return SupportSettingsFieldResult.Error(
+                    operation.path,
+                    SupportSettingsFieldErrorReason.UnsupportedPath,
+                )
         val field =
             fields[path]
                 ?: return SupportSettingsFieldResult.Error(
