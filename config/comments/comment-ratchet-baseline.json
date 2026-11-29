@@ -1,5 +1,5 @@
 {
- "total": 45566,
+ "total": 45564,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2424,7 +2424,7 @@
   "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/session_limit_tests.rs": 1,
   "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/stream_copy/client_cancel_tests.rs": 1,
   "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/stream_copy/copy_halves.rs": 2,
-  "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/stream_copy/freeze.rs": 3,
+  "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/stream_copy/freeze.rs": 1,
   "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/stream_copy/mod.rs": 21,
   "native/rust/crates/ripdpi-proxy-runtime/src/runtime/relay/stream_copy/observers.rs": 2,
   "native/rust/crates/ripdpi-proxy-runtime/src/runtime/reprobe.rs": 10,

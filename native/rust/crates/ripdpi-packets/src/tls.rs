@@ -1,4 +1,5 @@
 mod alerts;
+mod cursor;
 mod detect;
 mod edit;
 mod mutation;
@@ -10,6 +11,7 @@ mod records_tests;
 mod tests;
 
 pub use alerts::{TlsAlertPrefix, TlsAlertPrefixStatus, parse_tls_alert_prefix};
+pub use cursor::TlsRecordCursor;
 pub use detect::*;
 pub use mutation::*;
 pub use reassembled::*;

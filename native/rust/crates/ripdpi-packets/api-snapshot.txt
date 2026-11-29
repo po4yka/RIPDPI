@@ -198,6 +198,11 @@ pub ripdpi_packets::TlsMarkerInfo::ext_len_start: usize
 pub ripdpi_packets::TlsMarkerInfo::host_end: usize
 pub ripdpi_packets::TlsMarkerInfo::host_start: usize
 pub ripdpi_packets::TlsMarkerInfo::sni_ext_start: usize
+pub struct ripdpi_packets::TlsRecordCursor
+impl ripdpi_packets::TlsRecordCursor
+pub fn ripdpi_packets::TlsRecordCursor::expects_more(&self) -> bool
+pub fn ripdpi_packets::TlsRecordCursor::observe(&mut self, &[u8])
+pub fn ripdpi_packets::TlsRecordCursor::tls_records(&self) -> core::option::Option<u64>
 pub const ripdpi_packets::DEFAULT_FAKE_HTTP: &[u8]
 pub const ripdpi_packets::DEFAULT_FAKE_QUIC_COMPAT_LEN: usize
 pub const ripdpi_packets::DEFAULT_FAKE_TLS: &[u8]
