@@ -4,6 +4,7 @@ import android.net.LocalServerSocket
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.net.VpnService
+import android.os.Process
 import android.system.Os
 import android.system.OsConstants
 import co.touchlab.kermit.Logger
@@ -127,6 +128,7 @@ internal class VpnProtectSocketServer(
         bindSocket = bound
         bound.bind(LocalSocketAddress(socketPath, LocalSocketAddress.Namespace.FILESYSTEM))
         ownsEndpoint = true
+        Os.chmod(socketPath, OsConstants.S_IRUSR or OsConstants.S_IWUSR)
 
         val fd: FileDescriptor = bound.fileDescriptor
         Os.listen(fd, LISTEN_BACKLOG)
@@ -141,7 +143,7 @@ internal class VpnProtectSocketServer(
                 {
                     runProtectAcceptLoop(
                         isRunning = { running },
-                        accept = { LocalSocketClientSession(server.accept()) },
+                        accept = { acceptProtectSocketPeer(server.accept(), Process.myUid()) },
                         dispatch = ::dispatchClientSession,
                     )
                 },

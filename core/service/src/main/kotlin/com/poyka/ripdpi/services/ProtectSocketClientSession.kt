@@ -2,6 +2,7 @@ package com.poyka.ripdpi.services
 
 import android.net.LocalSocket
 import java.io.FileDescriptor
+import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 
@@ -44,4 +45,19 @@ internal class LocalSocketClientSession(
         runCatching { socket.shutdownInput() }
         socket.close()
     }
+}
+
+internal fun acceptProtectSocketPeer(
+    socket: LocalSocket,
+    appUid: Int,
+): ProtectSocketClientSession? {
+    try {
+        // The managed children run under the app UID, including nfqws2 after its privilege drop.
+        if (socket.peerCredentials.uid == appUid) return LocalSocketClientSession(socket)
+    } catch (e: IOException) {
+        runCatching { socket.close() }
+        throw e
+    }
+    socket.close()
+    return null
 }

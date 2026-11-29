@@ -17,7 +17,7 @@ private const val AcceptRetryMaxDelayMs = 1_000L
  */
 internal fun runProtectAcceptLoop(
     isRunning: () -> Boolean,
-    accept: () -> ProtectSocketClientSession,
+    accept: () -> ProtectSocketClientSession?,
     dispatch: (ProtectSocketClientSession) -> Boolean,
     pause: (Long) -> Unit = Thread::sleep,
 ) {
@@ -26,6 +26,7 @@ internal fun runProtectAcceptLoop(
         try {
             val client = accept()
             retryDelayMs = AcceptRetryInitialDelayMs
+            if (client == null) continue
             if (!dispatch(client)) {
                 acceptLog.w { "protect socket rejected client due to shutdown or back-pressure" }
             }
