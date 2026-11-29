@@ -7,6 +7,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
@@ -35,6 +36,54 @@ class StrategyEngineBindingsTest {
                 arrayOf(StrategyProbeResultDto("fake", "youtube.com", success = true, latencyMs = 80)),
             ),
         )
+    }
+
+    @Test
+    fun processGlobalBindingsReturnAnErrorForInternalNativeFailures() {
+        val regularBindings = FakeStrategyEngineBindings(null, "Invalid configuration", emptyArray())
+        val delegate =
+            object : StrategyEngineBindings by regularBindings {
+                override fun luaLoadScript(
+                    baseDir: String,
+                    path: String,
+                ): String? = throw RuntimeException("Native failure detail")
+
+                override fun luaReloadConfig(): String? = throw RuntimeException("Native failure detail")
+
+                override fun luaValidateScript(path: String): String? = throw RuntimeException("Native failure detail")
+
+                override fun validateStrategyConfigText(configText: String): String? =
+                    throw RuntimeException("Native failure detail")
+
+                override fun injectProbeResults(results: Array<StrategyProbeResultDto>): String? =
+                    throw RuntimeException("Native failure detail")
+            }
+        val bindings = ProcessGlobalStrategyEngineBindings(delegate)
+
+        assertEquals("Native strategy operation failed", bindings.luaLoadScript("/files/lua", "/test.lua"))
+        assertEquals("Native strategy operation failed", bindings.luaReloadConfig())
+        assertEquals("Native strategy operation failed", bindings.luaValidateScript("/test.lua"))
+        assertEquals("Native strategy operation failed", bindings.injectProbeResults(emptyArray()))
+        assertEquals("Native strategy operation failed", bindings.validateStrategyConfigText("invalid"))
+
+        val regularWrappedBindings = ProcessGlobalStrategyEngineBindings(regularBindings)
+        assertEquals("Invalid configuration", regularWrappedBindings.validateStrategyConfigText("invalid"))
+        assertNull(regularWrappedBindings.luaReloadConfig())
+    }
+
+    @Test
+    fun processGlobalBindingsPreserveNonJniExceptions() {
+        val delegate =
+            object : StrategyEngineBindings by FakeStrategyEngineBindings(null, null, emptyArray()) {
+                override fun validateStrategyConfigText(configText: String): String? =
+                    throw IllegalStateException("Invalid caller state")
+            }
+
+        val failure =
+            assertThrows(IllegalStateException::class.java) {
+                ProcessGlobalStrategyEngineBindings(delegate).validateStrategyConfigText("test")
+            }
+        assertEquals("Invalid caller state", failure.message)
     }
 
     @Test

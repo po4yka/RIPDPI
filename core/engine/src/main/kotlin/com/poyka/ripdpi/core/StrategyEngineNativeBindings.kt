@@ -112,19 +112,34 @@ class ProcessGlobalStrategyEngineBindings(
 
     override fun luaLoadedScriptPaths(): Array<String>? = delegate.luaLoadedScriptPaths()
 
-    override fun luaValidateScript(path: String): String? = delegate.luaValidateScript(path)
+    override fun luaValidateScript(path: String): String? =
+        strategyResult {
+            delegate.luaValidateScript(path)
+        }
 
     override fun validateStrategyConfigText(configText: String): String? =
-        delegate.validateStrategyConfigText(configText)
+        strategyResult {
+            delegate.validateStrategyConfigText(configText)
+        }
 
     override fun injectProbeResults(results: Array<StrategyProbeResultDto>): String? =
         withProcessGlobalLuaMutationLock {
             delegate.injectProbeResults(results)
         }
 
-    private fun <T> withProcessGlobalLuaMutationLock(block: () -> T): T =
+    private inline fun withProcessGlobalLuaMutationLock(block: () -> String?): String? =
         strategyEngineProcessGlobalMutationLock.withLock {
+            strategyResult(block)
+        }
+
+    @Suppress("TooGenericExceptionCaught")
+    private inline fun strategyResult(block: () -> String?): String? =
+        try {
             block()
+        } catch (failure: RuntimeException) {
+            // The JNI policy throws this exact type for internal failures.
+            if (failure.javaClass != RuntimeException::class.java) throw failure
+            "Native strategy operation failed"
         }
 }
 

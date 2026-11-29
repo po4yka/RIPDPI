@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use android_support::ffi_boundary;
+use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{JObject, JObjectArray, JString};
 use jni::sys::{jobjectArray, jstring};
 use jni::{Env, EnvUnowned, Outcome};
@@ -41,19 +42,14 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_l
 ) -> jstring {
     ffi_boundary(core::ptr::null_mut(), move || {
         let mut env = env;
-        match env
-            .with_env(|env| -> jni::errors::Result<jstring> {
-                let base_dir = base_dir.mutf8_chars(env)?.to_str().into_owned();
-                let path = path.mutf8_chars(env)?.to_str().into_owned();
-                let result = load_script_in_jail(PathBuf::from(base_dir), PathBuf::from(path))
-                    .map_err(|error| error.to_string());
-                error_to_nullable_jstring(env, result)
-            })
-            .into_outcome()
-        {
-            Outcome::Ok(value) => value,
-            _ => std::ptr::null_mut(),
-        }
+        env.with_env(|env| -> jni::errors::Result<jstring> {
+            let base_dir = base_dir.mutf8_chars(env)?.to_str().into_owned();
+            let path = path.mutf8_chars(env)?.to_str().into_owned();
+            let result =
+                load_script_in_jail(PathBuf::from(base_dir), PathBuf::from(path)).map_err(|error| error.to_string());
+            error_to_nullable_jstring(env, result)
+        })
+        .resolve::<ThrowRuntimeExAndDefault>()
     })
 }
 
@@ -64,16 +60,11 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_l
 ) -> jstring {
     ffi_boundary(core::ptr::null_mut(), move || {
         let mut env = env;
-        match env
-            .with_env(|env| -> jni::errors::Result<jstring> {
-                let result = reload_loaded_scripts().map_err(|error| error.to_string());
-                error_to_nullable_jstring(env, result)
-            })
-            .into_outcome()
-        {
-            Outcome::Ok(value) => value,
-            _ => std::ptr::null_mut(),
-        }
+        env.with_env(|env| -> jni::errors::Result<jstring> {
+            let result = reload_loaded_scripts().map_err(|error| error.to_string());
+            error_to_nullable_jstring(env, result)
+        })
+        .resolve::<ThrowRuntimeExAndDefault>()
     })
 }
 
@@ -141,16 +132,11 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_v
 ) -> jstring {
     ffi_boundary(core::ptr::null_mut(), move || {
         let mut env = env;
-        match env
-            .with_env(move |env| -> jni::errors::Result<jstring> {
-                let config_text = config_text.mutf8_chars(env)?.to_str().into_owned();
-                error_to_nullable_jstring(env, validate_strategy_config_text(&config_text))
-            })
-            .into_outcome()
-        {
-            Outcome::Ok(value) => value,
-            _ => std::ptr::null_mut(),
-        }
+        env.with_env(move |env| -> jni::errors::Result<jstring> {
+            let config_text = config_text.mutf8_chars(env)?.to_str().into_owned();
+            error_to_nullable_jstring(env, validate_strategy_config_text(&config_text))
+        })
+        .resolve::<ThrowRuntimeExAndDefault>()
     })
 }
 
@@ -169,16 +155,11 @@ fn nullable_error_entry(
     path: JString<'_>,
     operation: impl FnOnce(PathBuf) -> Result<(), LuaBridgeError>,
 ) -> jstring {
-    match env
-        .with_env(move |env| -> jni::errors::Result<jstring> {
-            let path = path.mutf8_chars(env)?.to_str().into_owned();
-            error_to_nullable_jstring(env, operation(PathBuf::from(path)).map_err(|error| error.to_string()))
-        })
-        .into_outcome()
-    {
-        Outcome::Ok(value) => value,
-        _ => std::ptr::null_mut(),
-    }
+    env.with_env(move |env| -> jni::errors::Result<jstring> {
+        let path = path.mutf8_chars(env)?.to_str().into_owned();
+        error_to_nullable_jstring(env, operation(PathBuf::from(path)).map_err(|error| error.to_string()))
+    })
+    .resolve::<ThrowRuntimeExAndDefault>()
 }
 
 fn error_to_nullable_jstring(env: &mut Env<'_>, result: Result<(), String>) -> jni::errors::Result<jstring> {
@@ -319,6 +300,37 @@ enum LuaBridgeError {
 mod tests {
     use super::{LuaBridgeError, enforce_jni_jail, resolve_in_jail};
     use std::path::Path;
+
+    #[test]
+    fn strategy_inputs_that_fail_jni_do_not_look_like_success() {
+        use crate::{
+            Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_injectProbeResultsJson,
+            Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_luaValidateScript,
+            Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_validateStrategyConfigText,
+        };
+        use jni::objects::{JObject, JString};
+        use jni::{EnvUnowned, InitArgsBuilder, JNIVersion, JavaVM};
+
+        let args = InitArgsBuilder::new().version(JNIVersion::V1_8).option("-Xcheck:jni").build().expect("JVM args");
+        let vm = JavaVM::new(args).expect("start test JVM");
+        vm.attach_current_thread(|env| {
+            for binding in [
+                Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_luaValidateScript,
+                Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_validateStrategyConfigText,
+                Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_injectProbeResultsJson,
+            ] {
+                // SAFETY: The wrapper stays on this attached thread and in this callback scope.
+                let unowned = unsafe { EnvUnowned::from_raw(env.get_raw()) };
+                let result = binding(unowned, JObject::null(), JString::null());
+                assert!(result.is_null());
+                let exception = env.exception_occurred().expect("JNI error must raise a Java exception");
+                env.exception_clear();
+                assert!(env.is_instance_of(&exception, jni::jni_str!("java/lang/RuntimeException"))?);
+            }
+            Ok::<_, jni::errors::Error>(())
+        })
+        .expect("attach test JNI thread");
+    }
 
     #[test]
     fn accepts_a_target_inside_the_locked_base() {
