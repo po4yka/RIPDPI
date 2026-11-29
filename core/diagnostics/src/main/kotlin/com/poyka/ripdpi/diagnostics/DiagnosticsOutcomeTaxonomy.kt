@@ -215,8 +215,20 @@ private fun bucketDnsIntegrity(
 private fun bucketDomainReachability(outcome: String): DiagnosticsOutcomeBucket =
     when (outcome) {
         "tls_ok" -> DiagnosticsOutcomeBucket.Healthy
-        "tls_version_split", "tls_ech_only", "tls_retry_only", "http_ok" -> DiagnosticsOutcomeBucket.Attention
-        "tls_cert_invalid", "http_blockpage", "unreachable" -> DiagnosticsOutcomeBucket.Failed
+
+        "tls_version_split",
+        "tls_ech_only",
+        "tls_retry_only",
+        "tls_handshake_only",
+        "http_ok",
+        -> DiagnosticsOutcomeBucket.Attention
+
+        "tls_cert_invalid",
+        "tls_post_handshake_stall",
+        "http_blockpage",
+        "unreachable",
+        -> DiagnosticsOutcomeBucket.Failed
+
         else -> legacyBucketForOutcome(outcome)
     }
 
@@ -327,8 +339,8 @@ private fun bucketStrategyHttp(outcome: String): DiagnosticsOutcomeBucket =
 private fun bucketStrategyHttps(outcome: String): DiagnosticsOutcomeBucket =
     when (outcome) {
         "tls_ok" -> DiagnosticsOutcomeBucket.Healthy
-        "tls_version_split", "tls_ech_only" -> DiagnosticsOutcomeBucket.Attention
-        "tls_cert_invalid", "tls_handshake_failed" -> DiagnosticsOutcomeBucket.Failed
+        "tls_version_split", "tls_ech_only", "tls_handshake_only" -> DiagnosticsOutcomeBucket.Attention
+        "tls_cert_invalid", "tls_handshake_failed", "tls_post_handshake_stall" -> DiagnosticsOutcomeBucket.Failed
         else -> legacyBucketForOutcome(outcome)
     }
 

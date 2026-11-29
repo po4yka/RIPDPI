@@ -308,7 +308,23 @@ class Tcp16FatHeaderProbeTest {
         }
 
     @Test(timeout = 10_000)
-    fun silentPeerHasATimeoutOutcome() =
+    fun silenceBeforeTheThresholdStaysATimeout() =
+        runBlocking {
+            MockWebServer().use { server ->
+                repeat(2) { server.enqueue(okHeadResponse()) }
+                server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.Stall).build())
+                server.start()
+
+                val result = probe().runTarget(mockTarget(server), responseTimeHintMs = 25)
+
+                assertEquals(Tcp16Verdict.TIMED_OUT, result.verdict)
+                assertEquals(Tcp16Stage.READ_RESPONSE, result.failedStage)
+                assertEquals(3, server.requestCount)
+            }
+        }
+
+    @Test(timeout = 10_000)
+    fun silenceAfterTheThresholdIsADetectionWithBytesAndEndMode() =
         runBlocking {
             MockWebServer().use { server ->
                 repeat(5) { server.enqueue(okHeadResponse()) }
@@ -317,9 +333,15 @@ class Tcp16FatHeaderProbeTest {
 
                 val result = probe().runTarget(mockTarget(server), responseTimeHintMs = 25)
 
-                assertEquals(Tcp16Verdict.TIMED_OUT, result.verdict)
+                assertEquals(Tcp16Verdict.PADDED_TRAIN_INTERRUPTED, result.verdict)
                 assertEquals(Tcp16Stage.READ_RESPONSE, result.failedStage)
-                assertEquals(6, server.requestCount)
+                assertEquals(Tcp16StallEndMode.SILENCE, result.stallEndMode)
+                val padBytes =
+                    List(6) { server.takeRequest(1, TimeUnit.SECONDS) }
+                        .drop(1)
+                        .sumOf { requireNotNull(it?.headers?.get("X-Pad")).length }
+                assertEquals(padBytes, result.bytesAtStall)
+                assertTrue(requireNotNull(result.bytesAtStall) >= 14_336)
             }
         }
 

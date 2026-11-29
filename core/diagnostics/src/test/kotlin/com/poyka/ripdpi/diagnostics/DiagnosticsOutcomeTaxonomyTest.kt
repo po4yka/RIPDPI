@@ -99,6 +99,19 @@ class DiagnosticsOutcomeTaxonomyTest {
     }
 
     @Test
+    fun `post-handshake TLS outcomes have explicit buckets for domain and strategy probes`() {
+        for (probeType in listOf("domain_reachability", "strategy_https")) {
+            fun bucket(outcome: String) =
+                DiagnosticsOutcomeTaxonomy
+                    .classifyProbeOutcome(probeType = probeType, pathMode = ScanPathMode.RAW_PATH, outcome = outcome)
+                    .bucket
+
+            assertEquals(probeType, DiagnosticsOutcomeBucket.Attention, bucket("tls_handshake_only"))
+            assertEquals(probeType, DiagnosticsOutcomeBucket.Failed, bucket("tls_post_handshake_stall"))
+        }
+    }
+
+    @Test
     fun `fat header attention is marked as probe artifact`() {
         val classification =
             DiagnosticsOutcomeTaxonomy.classifyProbeOutcome(

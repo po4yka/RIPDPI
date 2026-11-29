@@ -186,7 +186,9 @@ class ResolverRecommendationEngineCandidateSelectionTest {
 
     @Test
     fun `compute avoids reset ipv6 bootstrap and names it blocked by DPI`() {
-        for (target in listOf("[2606:4700::1111]:443", "2606:4700::1111", "[2606:4700:0:0:0:0:0:1111]:443")) {
+        val targets = listOf("[2606:4700::1111]:443", "2606:4700::1111", "[2606:4700:0:0:0:0:0:1111]:443")
+        val outcomes = listOf("tcp_reset", "tcp_freeze_after_threshold")
+        for ((target, outcome) in targets.flatMap { target -> outcomes.map { target to it } }) {
             val report =
                 ScanReport(
                     sessionId = "s1",
@@ -197,7 +199,7 @@ class ResolverRecommendationEngineCandidateSelectionTest {
                     summary = "",
                     results =
                         listOf(
-                            ProbeResult(probeType = "tcp_fat_header", target = target, outcome = "tcp_reset"),
+                            ProbeResult(probeType = "tcp_fat_header", target = target, outcome = outcome),
                             dnsIntegrityResult(
                                 outcome = "dns_sinkhole_substitution",
                                 resolverId = DnsProviderCloudflare,

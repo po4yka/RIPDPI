@@ -33,7 +33,7 @@ internal fun ProbeResult.edgeSuccess(): Boolean =
     when (probeType) {
         "strategy_quic" -> outcome == "quic_initial_response"
         "strategy_http" -> outcome == "http_ok" || outcome == "http_redirect"
-        "strategy_https" -> outcome == "tls_ok" || outcome == "tls_version_split" || outcome == "tls_ech_only"
+        "strategy_https" -> outcome in setOf("tls_ok", "tls_version_split", "tls_ech_only", "tls_handshake_only")
         "service_handshake", "service_gateway", "throughput" -> !outcome.contains("unreachable", ignoreCase = true)
         else -> false
     }

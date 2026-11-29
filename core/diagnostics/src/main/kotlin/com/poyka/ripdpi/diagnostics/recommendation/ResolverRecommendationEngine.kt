@@ -20,7 +20,7 @@ private const val MaxBlockedBootstrapDisplay = 3
 private const val ProbeTypeDnsIntegrity = "dns_integrity"
 private const val ProbeTypeTcpFatHeader = "tcp_fat_header"
 
-private val TcpFatHeaderDpiBlockedOutcomes = setOf("tcp_reset", "tcp_16kb_blocked")
+private val TcpFatHeaderDpiBlockedOutcomes = setOf("tcp_reset", "tcp_16kb_blocked", "tcp_freeze_after_threshold")
 private val TcpFatHeaderUnusableOutcomes = TcpFatHeaderDpiBlockedOutcomes + setOf("tcp_timeout", "tls_handshake_failed")
 private const val OutcomeDnsMatch = "dns_match"
 
