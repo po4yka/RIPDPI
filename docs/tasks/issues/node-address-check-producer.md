@@ -2,7 +2,7 @@
 id: DGN-1795868945773730
 title: Sign filtered-side node address checks for deploy admission
 kind: feature
-status: doing
+status: review
 area: diagnostics
 priority: high
 owner: unassigned
@@ -11,8 +11,8 @@ blocked_by: []
 spec_mode: required
 openspec_change: node-address-check-producer
 created: 2026-11-28
-updated: 2026-11-29
-status_detail: "The contract is vendored and pinned (step 1 done; deploy contract-sync passes). The producer is not started: the deploy gate (po4yka/ripdpi-vpn-deploy#OPS-1795704918170150) refuses every RIPDPI bundle path until a signed attestation exists."
+updated: 2026-11-30
+status_detail: Producer, screen and v2 tests are implemented; awaiting PR review and device acceptance. The full app unit suite ran out of test heap locally.
 ---
 
 ## Goal
