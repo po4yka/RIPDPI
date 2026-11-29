@@ -15,13 +15,11 @@ mod nfqws2;
 mod request_deadline_tests;
 #[cfg(test)]
 mod response_tests;
+mod socket_access;
 
-use std::ffi::CString;
 use std::fs;
 use std::io;
 use std::os::fd::{AsFd, AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
-use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::MetadataExt;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -30,9 +28,6 @@ use std::time::{Duration, Instant};
 
 use nix::sys::signal::{self, SigHandler, Signal};
 use tracing::{error, info, warn};
-
-#[cfg(target_os = "android")]
-use std::process::Command;
 
 use ripdpi_root_helper_protocol as protocol;
 use ripdpi_root_helper_protocol::{
@@ -70,11 +65,14 @@ fn main() {
         }
     };
 
-    if let Err(e) = prepare_socket_for_app(&socket_path) {
-        error!(path = %socket_path.display(), %e, "failed to prepare root-helper socket for app access");
-        let _ = fs::remove_file(&socket_path);
-        std::process::exit(1);
-    }
+    let app_uid = match socket_access::prepare(&socket_path) {
+        Ok(uid) => uid,
+        Err(e) => {
+            error!(path = %socket_path.display(), %e, "failed to prepare root-helper socket for app access");
+            let _ = fs::remove_file(&socket_path);
+            std::process::exit(1);
+        }
+    };
     if let Err(e) = listener.set_nonblocking(true) {
         error!(path = %socket_path.display(), %e, "failed to configure root-helper socket");
         let _ = fs::remove_file(&socket_path);
@@ -147,9 +145,9 @@ fn main() {
         }
         match listener.accept() {
             Ok((stream, _addr)) => {
-                if let Err(e) =
+                if let Err(e) = socket_access::authorize_peer(&stream, app_uid).and_then(|()| {
                     handle_connection_with_backend(&stream, &session_nonce, &request_deadline, backend.as_mut())
-                {
+                }) {
                     warn!(%e, "connection handler error");
                 }
             }
@@ -320,43 +318,6 @@ fn send_response(
     protocol::send_response_message(stream, command, &json, reply_fd.as_ref().map(AsFd::as_fd))
 }
 
-fn prepare_socket_for_app(socket_path: &Path) -> io::Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-
-    let parent = socket_path
-        .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "root-helper socket path has no parent"))?;
-    let parent_metadata = fs::metadata(parent)?;
-    chown_socket(socket_path, parent_metadata.uid(), parent_metadata.gid())?;
-    fs::set_permissions(socket_path, fs::Permissions::from_mode(0o600))?;
-    restore_android_label(socket_path);
-    Ok(())
-}
-
-fn chown_socket(socket_path: &Path, uid: u32, gid: u32) -> io::Result<()> {
-    let c_path = CString::new(socket_path.as_os_str().as_bytes()).map_err(|_| {
-        io::Error::new(
-            io::ErrorKind::InvalidInput,
-            format!("root-helper socket path contains NUL byte: {}", socket_path.display()),
-        )
-    })?;
-    // SAFETY: `c_path` is a valid, NUL-terminated filesystem path and the uid/gid values come from `metadata(2)`.
-    let rc = unsafe { libc::chown(c_path.as_ptr(), uid, gid) };
-    if rc == 0 { Ok(()) } else { Err(io::Error::last_os_error()) }
-}
-
-#[cfg(target_os = "android")]
-fn restore_android_label(socket_path: &Path) {
-    match Command::new("/system/bin/restorecon").arg(socket_path).status() {
-        Ok(status) if status.success() => {}
-        Ok(status) => warn!(path = %socket_path.display(), ?status, "restorecon failed for root-helper socket"),
-        Err(e) => warn!(path = %socket_path.display(), %e, "failed to execute restorecon for root-helper socket"),
-    }
-}
-
-#[cfg(not(target_os = "android"))]
-fn restore_android_label(_socket_path: &Path) {}
-
 fn session_nonce_matches(expected: &str, actual: Option<&str>) -> bool {
     let Some(actual) = actual else {
         return false;
@@ -431,8 +392,7 @@ mod tests {
     };
 
     use super::{
-        RUNNING, handle_connection, prepare_socket_for_app, read_session_nonce_file, send_response,
-        session_nonce_matches,
+        RUNNING, handle_connection, read_session_nonce_file, send_response, session_nonce_matches, socket_access,
     };
 
     const TEST_NONCE: &str = "abcdefghijklmnopqrstuvwxyzABCDEF";
@@ -554,10 +514,11 @@ mod tests {
         let socket_path = base_dir.join("root_helper.sock");
         let listener = std::os::unix::net::UnixListener::bind(&socket_path).expect("bind socket");
 
-        prepare_socket_for_app(&socket_path).expect("prepare socket");
+        let owner_uid = socket_access::prepare(&socket_path).expect("prepare socket");
 
         let parent_metadata = fs::metadata(&base_dir).expect("parent metadata");
         let socket_metadata = fs::metadata(&socket_path).expect("socket metadata");
+        assert_eq!(owner_uid, parent_metadata.uid());
         assert_eq!(socket_metadata.uid(), parent_metadata.uid());
         assert_eq!(socket_metadata.gid(), parent_metadata.gid());
         assert_eq!(socket_metadata.permissions().mode() & 0o777, 0o600);
