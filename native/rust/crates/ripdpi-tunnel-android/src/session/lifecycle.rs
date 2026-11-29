@@ -2,7 +2,7 @@ use android_support::{throw_illegal_argument_env, throw_illegal_state_env};
 use jni::Env;
 use jni::sys::jlong;
 
-use std::sync::{Arc, mpsc::sync_channel};
+use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -101,30 +101,36 @@ fn spawn_worker_reaper(
     session: &Arc<TunnelSession>,
     cancel: Arc<CancellationToken>,
     worker: JoinHandle<()>,
-    reap: impl FnOnce(&TunnelSession, &Arc<CancellationToken>, JoinHandle<()>) + Send + 'static,
+    reap: fn(&TunnelSession, &Arc<CancellationToken>, JoinHandle<()>),
 ) {
+    let mut untracked_worker = Some(worker);
+    // Publish the worker before spawning so a stop retry can recover it if spawning fails.
+    {
+        let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let TunnelSessionState::CleanupPending { cancel: pending, worker: pending_worker } = &mut *state
+            && Arc::ptr_eq(pending, &cancel)
+            && pending_worker.is_none()
+        {
+            *pending_worker = untracked_worker.take();
+        }
+    }
     let reaper_session = Arc::clone(session);
-    let reaper_cancel = Arc::clone(&cancel);
-    // Pass the join handle only after spawn succeeds. Otherwise a stop retry must still own it.
-    let (send_worker, receive_worker) = sync_channel(1);
     let spawned = std::thread::Builder::new().name("ripdpi-tunnel-reaper".into()).spawn(move || {
-        if let Ok(worker) = receive_worker.recv() {
-            reap(&reaper_session, &reaper_cancel, worker);
-        }
-    });
-    match spawned {
-        Ok(_) => {
-            let _ = send_worker.send(worker);
-        }
-        Err(err) => {
-            session.telemetry.log_line("worker", "error", &format!("tunnel worker reaper did not start: {err}"));
-            let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let worker = untracked_worker.or_else(|| {
+            let mut state = reaper_session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if let TunnelSessionState::CleanupPending { cancel: pending, worker: pending_worker } = &mut *state
                 && Arc::ptr_eq(pending, &cancel)
             {
-                *pending_worker = Some(worker);
+                return pending_worker.take();
             }
+            None
+        });
+        if let Some(worker) = worker {
+            reap(&reaper_session, &cancel, worker);
         }
+    });
+    if let Err(err) = spawned {
+        session.telemetry.log_line("worker", "error", &format!("tunnel worker reaper did not start: {err}"));
     }
 }
 
