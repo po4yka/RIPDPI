@@ -20,6 +20,12 @@ pub(crate) const TOR_RELAY_CONNECT_DEADLINE: Duration = Duration::from_secs(90 +
 /// directions. Detection latency is bounded by twice the window.
 pub(crate) const RELAY_TCP_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 
+/// Tear down a relayed TCP session after this much silence while data is
+/// pending (a stuck write, or a reply owed on a carrier that was flowing).
+/// Detection latency is bounded by twice the window. Idle sessions with nothing
+/// pending keep the longer `RELAY_TCP_IDLE_TIMEOUT`.
+pub(crate) const RELAY_TCP_STALL_DEADLINE: Duration = Duration::from_secs(30);
+
 /// Tear down a UDP association after this much datagram silence.
 pub(crate) const RELAY_UDP_IDLE_TIMEOUT: Duration = Duration::from_secs(300);
 
@@ -33,6 +39,7 @@ pub(crate) const RELAY_UDP_SEND_DEADLINE: Duration = Duration::from_secs(10);
 pub(crate) struct RelaySessionTimeouts {
     pub connect_deadline: Duration,
     pub tcp_idle: Duration,
+    pub tcp_stall: Duration,
     pub udp_idle: Duration,
     pub udp_send: Duration,
 }
@@ -42,6 +49,7 @@ impl RelaySessionTimeouts {
         Self {
             connect_deadline: RELAY_CONNECT_DEADLINE,
             tcp_idle: RELAY_TCP_IDLE_TIMEOUT,
+            tcp_stall: RELAY_TCP_STALL_DEADLINE,
             udp_idle: RELAY_UDP_IDLE_TIMEOUT,
             udp_send: RELAY_UDP_SEND_DEADLINE,
         }

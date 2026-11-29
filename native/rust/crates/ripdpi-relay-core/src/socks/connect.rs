@@ -2,11 +2,11 @@ use std::io;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::pin::Pin;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
-use ripdpi_failure_classifier::{FailureStage, classify_transport_error};
+use ripdpi_failure_classifier::{FailureStage, TlsRecordCursor, classify_transport_error};
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, ReadBuf, copy_bidirectional};
 use tokio::net::TcpStream;
 use tokio_util::sync::CancellationToken;
@@ -18,14 +18,46 @@ use crate::socks::telemetry::{RelaySessionTimeouts, SocksTelemetry};
 use crate::telemetry::TcpConnectObservation;
 
 const RELAY_IDLE_TIMEOUT_MESSAGE: &str = "relay session exceeded the idle timeout with no traffic";
+const RELAY_STALL_MESSAGE: &str = "relay session stalled with data pending and no progress";
+
+/// Which end of the relay a [`CountingIo`] wraps. The role tells the liveness
+/// watchdog whether a read is a request (client) or a reply (upstream).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RelayEnd {
+    Client,
+    Upstream,
+}
+
+#[derive(Default)]
+struct RelayProgress {
+    bytes: AtomicU64,
+    blocked_upstream_writes: AtomicUsize,
+    blocked_client_writes: AtomicUsize,
+    download_in_flight: AtomicBool,
+}
+
+impl RelayProgress {
+    fn data_pending(&self) -> bool {
+        self.blocked_upstream_writes.load(Ordering::Relaxed) > 0
+            || (self.download_in_flight.load(Ordering::Relaxed)
+                && self.blocked_client_writes.load(Ordering::Relaxed) == 0)
+    }
+
+    fn blocked_writes(&self, end: RelayEnd) -> &AtomicUsize {
+        match end {
+            RelayEnd::Client => &self.blocked_client_writes,
+            RelayEnd::Upstream => &self.blocked_upstream_writes,
+        }
+    }
+}
 
 struct CountingIo<S> {
     inner: S,
     read_bytes: u64,
     written_bytes: u64,
-    /// Shared byte total feeding the relay idle watchdog; `None` when the
-    /// wrapper is used without a watchdog.
-    progress: Option<Arc<AtomicU64>>,
+    progress: Option<(Arc<RelayProgress>, RelayEnd)>,
+    write_blocked: bool,
+    download: TlsRecordCursor,
 }
 
 struct RelayStageGuard {
@@ -61,13 +93,47 @@ impl Drop for RelayStageGuard {
 }
 
 impl<S> CountingIo<S> {
-    fn tracked(inner: S, progress: Arc<AtomicU64>) -> Self {
-        Self { inner, read_bytes: 0, written_bytes: 0, progress: Some(progress) }
+    fn tracked(inner: S, progress: Arc<RelayProgress>, end: RelayEnd) -> Self {
+        Self {
+            inner,
+            read_bytes: 0,
+            written_bytes: 0,
+            progress: Some((progress, end)),
+            write_blocked: false,
+            download: TlsRecordCursor::default(),
+        }
     }
 
-    fn note_progress(&mut self, bytes: u64) {
-        if let Some(progress) = &self.progress {
-            progress.fetch_add(bytes, Ordering::Relaxed);
+    fn note_read(&mut self, bytes: &[u8]) {
+        let Some((progress, end)) = &self.progress else { return };
+        if bytes.is_empty() {
+            return;
+        }
+        progress.bytes.fetch_add(bytes.len() as u64, Ordering::Relaxed);
+        if *end == RelayEnd::Upstream {
+            self.download.observe(bytes);
+            progress.download_in_flight.store(self.download.expects_more(), Ordering::Relaxed);
+        }
+    }
+
+    fn note_written(&self, bytes: u64) {
+        if let Some((progress, _)) = &self.progress {
+            progress.bytes.fetch_add(bytes, Ordering::Relaxed);
+        }
+    }
+
+    fn set_write_blocked(&mut self, blocked: bool) {
+        if self.write_blocked == blocked {
+            return;
+        }
+        self.write_blocked = blocked;
+        if let Some((progress, end)) = &self.progress {
+            let writes = progress.blocked_writes(*end);
+            if blocked {
+                writes.fetch_add(1, Ordering::Relaxed);
+            } else {
+                writes.fetch_sub(1, Ordering::Relaxed);
+            }
         }
     }
 }
@@ -82,7 +148,7 @@ where
             Poll::Ready(Ok(())) => {
                 let advanced = (buf.filled().len() - before) as u64;
                 self.read_bytes = self.read_bytes.saturating_add(advanced);
-                self.note_progress(advanced);
+                self.note_read(&buf.filled()[before..]);
                 Poll::Ready(Ok(()))
             }
             other => other,
@@ -97,11 +163,16 @@ where
     fn poll_write(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &[u8]) -> Poll<io::Result<usize>> {
         match Pin::new(&mut self.inner).poll_write(cx, buf) {
             Poll::Ready(Ok(written)) => {
+                self.set_write_blocked(false);
                 self.written_bytes = self.written_bytes.saturating_add(written as u64);
-                self.note_progress(written as u64);
+                self.note_written(written as u64);
                 Poll::Ready(Ok(written))
             }
-            other => other,
+            Poll::Pending => {
+                self.set_write_blocked(true);
+                Poll::Pending
+            }
+            error @ Poll::Ready(Err(_)) => error,
         }
     }
 
@@ -209,7 +280,7 @@ where
     let mut relay_stage = RelayStageGuard::start(trace_stages, "relay_stream");
     let target_label = target.to_string();
     let is_trojan = matches!(*backend, RelayBackend::Trojan(_));
-    let transfer = relay_bidirectional(client, upstream, timeouts.tcp_idle, cancel).await;
+    let transfer = relay_bidirectional(client, upstream, timeouts.tcp_idle, timeouts.tcp_stall, cancel).await;
     if is_trojan_silent_close(is_trojan, &transfer) {
         tracing::warn!(
             ring = "relay",
@@ -231,7 +302,26 @@ where
             Ok(())
         }
         Err(error) => {
-            if confirm_good_eligible && matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock) {
+            if transfer.stalled {
+                let carrier_retired = backend.retire_carrier();
+                tracing::warn!(
+                    ring = "relay",
+                    subsystem = "relay",
+                    source = "relay",
+                    kind = "relay_carrier_stalled",
+                    carrier_retired,
+                    upstream_written_bytes = transfer.upstream_written_bytes,
+                    upstream_read_bytes = transfer.upstream_read_bytes,
+                    "relay carrier went silent with data pending"
+                );
+            }
+            // An idle timeout after a response is a quiet session, not a cut:
+            // only a zero-response timeout or a liveness stall is evidence.
+            let silent = transfer.stalled || transfer.upstream_read_bytes == 0;
+            if confirm_good_eligible
+                && silent
+                && matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock)
+            {
                 telemetry.record_confirm_good_passive_stall(
                     &target_label,
                     transfer.upstream_written_bytes,
@@ -373,31 +463,59 @@ pub(crate) struct RelayTransfer {
     pub result: io::Result<()>,
     /// True when the shutdown token ended the transfer gracefully (FIN).
     pub cancelled: bool,
+    /// True when the liveness watchdog ended the transfer: silence with data
+    /// pending, as opposed to an idle session with nothing pending.
+    pub stalled: bool,
     pub upstream_read_bytes: u64,
     pub upstream_written_bytes: u64,
 }
 
-/// Resolve once no relayed byte has moved for a full `idle_timeout` window.
+/// Why the liveness watchdog ended the relay.
+enum RelayLiveness {
+    /// Nothing moved for a full idle window and nothing was pending.
+    Idle,
+    /// Nothing moved for the stall window while data was pending.
+    Stalled,
+}
+
+/// Resolve once no relayed byte has moved for the stall window with data
+/// pending, or for the idle window regardless.
 ///
-/// The watchdog compares the shared byte total across sleeps, so any read or
-/// write in either direction restarts the window. Detection latency is bounded
-/// by `2 * idle_timeout`; dropping the watchdog loses nothing (it owns only an
-/// atomic counter).
-async fn idle_watchdog(progress: Arc<AtomicU64>, idle_timeout: Duration) {
-    let mut last_seen = progress.load(Ordering::Relaxed);
+/// The watchdog compares the shared byte total across ticks, so any read or
+/// write in either direction restarts both windows. Ticks are `stall_deadline`
+/// long (or `idle_timeout` when shorter), so detection latency stays below
+/// twice each window; dropping the watchdog loses nothing (it owns only
+/// counters).
+async fn liveness_watchdog(
+    progress: Arc<RelayProgress>,
+    idle_timeout: Duration,
+    stall_deadline: Duration,
+) -> RelayLiveness {
+    let tick = stall_deadline.min(idle_timeout);
+    let mut last_seen = progress.bytes.load(Ordering::Relaxed);
+    let mut quiet = Duration::ZERO;
     loop {
-        tokio::time::sleep(idle_timeout).await;
-        let current = progress.load(Ordering::Relaxed);
-        if current == last_seen {
-            return;
+        tokio::time::sleep(tick).await;
+        let current = progress.bytes.load(Ordering::Relaxed);
+        if current != last_seen {
+            last_seen = current;
+            quiet = Duration::ZERO;
+            continue;
         }
-        last_seen = current;
+        quiet = quiet.saturating_add(tick);
+        if quiet >= idle_timeout {
+            return RelayLiveness::Idle;
+        }
+        if quiet >= stall_deadline && progress.data_pending() {
+            return RelayLiveness::Stalled;
+        }
     }
 }
 
 /// Copy bytes bidirectionally between the confirmed SOCKS client and the
 /// upstream stream until either side closes, the shutdown token fires, or no
-/// byte flows for `idle_timeout`.
+/// byte flows for `idle_timeout`, or for `stall_deadline` while data is pending
+/// (a stuck write, or a reply owed on a carrier that was already flowing).
 ///
 /// # Cancel safety
 ///
@@ -410,16 +528,18 @@ pub(crate) async fn relay_bidirectional<A, B>(
     client: A,
     upstream: B,
     idle_timeout: Duration,
+    stall_deadline: Duration,
     cancel: CancellationToken,
 ) -> RelayTransfer
 where
     A: AsyncRead + AsyncWrite + Unpin + Send,
     B: AsyncRead + AsyncWrite + Unpin + Send,
 {
-    let progress = Arc::new(AtomicU64::new(0));
-    let mut client = CountingIo::tracked(client, Arc::clone(&progress));
-    let mut upstream = CountingIo::tracked(upstream, Arc::clone(&progress));
+    let progress = Arc::new(RelayProgress::default());
+    let mut client = CountingIo::tracked(client, Arc::clone(&progress), RelayEnd::Client);
+    let mut upstream = CountingIo::tracked(upstream, Arc::clone(&progress), RelayEnd::Upstream);
     let mut cancelled = false;
+    let mut stalled = false;
     let result = tokio::select! {
         biased;
         () = cancel.cancelled() => {
@@ -432,13 +552,18 @@ where
             Ok(())
         }
         result = copy_bidirectional(&mut client, &mut upstream) => result.map(|_| ()),
-        () = idle_watchdog(progress, idle_timeout) => {
-            Err(io::Error::new(io::ErrorKind::TimedOut, RELAY_IDLE_TIMEOUT_MESSAGE))
-        }
+        liveness = liveness_watchdog(progress, idle_timeout, stall_deadline) => match liveness {
+            RelayLiveness::Idle => Err(io::Error::new(io::ErrorKind::TimedOut, RELAY_IDLE_TIMEOUT_MESSAGE)),
+            RelayLiveness::Stalled => {
+                stalled = true;
+                Err(io::Error::new(io::ErrorKind::TimedOut, RELAY_STALL_MESSAGE))
+            }
+        },
     };
     RelayTransfer {
         result,
         cancelled,
+        stalled,
         upstream_read_bytes: upstream.read_bytes,
         upstream_written_bytes: upstream.written_bytes,
     }
@@ -485,6 +610,7 @@ mod tests {
         let transfer = |result: io::Result<()>, cancelled, read, written| RelayTransfer {
             result,
             cancelled,
+            stalled: false,
             upstream_read_bytes: read,
             upstream_written_bytes: written,
         };
@@ -499,7 +625,7 @@ mod tests {
     #[tokio::test]
     async fn counting_io_tracks_read_and_written_bytes_independently() {
         let (stream, mut peer) = tokio::io::duplex(64);
-        let mut counted = CountingIo::tracked(stream, Arc::new(AtomicU64::new(0)));
+        let mut counted = CountingIo::tracked(stream, Arc::new(RelayProgress::default()), RelayEnd::Upstream);
 
         peer.write_all(b"response").await.expect("write response fixture");
         let mut response = [0_u8; 8];
@@ -541,7 +667,7 @@ mod tests {
 
         let outcome = tokio::time::timeout(
             Duration::from_secs(2),
-            relay_bidirectional(client, upstream, Duration::from_millis(50), cancel),
+            relay_bidirectional(client, upstream, Duration::from_millis(50), Duration::from_secs(60), cancel),
         )
         .await
         .expect("relay idle watchdog did not fire; transfer hung past the outer guard");
@@ -571,7 +697,7 @@ mod tests {
 
         let outcome = tokio::time::timeout(
             Duration::from_secs(2),
-            relay_bidirectional(client, upstream, Duration::from_millis(50), cancel),
+            relay_bidirectional(client, upstream, Duration::from_millis(50), Duration::from_secs(60), cancel),
         )
         .await
         .expect("transfer must end once both peers close");
@@ -579,6 +705,116 @@ mod tests {
         pump.await.expect("pump task");
         outcome.result.expect("steady traffic must outlive the idle window");
         assert_eq!(140, outcome.upstream_written_bytes, "every forwarded byte must be counted");
+    }
+
+    const IDLE_FAR: Duration = Duration::from_secs(30);
+
+    async fn run_relay(
+        client: tokio::io::DuplexStream,
+        upstream: tokio::io::DuplexStream,
+        idle: Duration,
+        stall: Duration,
+    ) -> RelayTransfer {
+        tokio::time::timeout(
+            Duration::from_secs(5),
+            relay_bidirectional(client, upstream, idle, stall, CancellationToken::new()),
+        )
+        .await
+        .expect("liveness watchdog did not fire; transfer hung past the outer guard")
+    }
+
+    #[tokio::test]
+    async fn relay_bidirectional_stalls_when_a_write_is_stuck_with_no_progress() {
+        let (client, mut client_peer) = tokio::io::duplex(64);
+        let (upstream, _upstream_peer) = tokio::io::duplex(64);
+        // The upstream peer never reads, so the relay buffer and both pipes fill
+        // and the writer blocks: data is pending while nothing moves.
+        let flood = tokio::spawn(async move {
+            let _ = client_peer.write_all(&vec![0_u8; 1 << 20]).await;
+        });
+
+        let outcome = run_relay(client, upstream, IDLE_FAR, Duration::from_millis(40)).await;
+
+        flood.abort();
+        assert!(outcome.stalled, "a stuck write with no progress is a stall");
+        assert_eq!(io::ErrorKind::TimedOut, outcome.result.expect_err("stall must surface").kind());
+    }
+
+    #[tokio::test]
+    async fn relay_bidirectional_stalls_when_the_carrier_stops_inside_a_tls_record() {
+        let (client, mut client_peer) = tokio::io::duplex(1024);
+        let (upstream, mut upstream_peer) = tokio::io::duplex(1024);
+        let peers = tokio::spawn(async move {
+            upstream_peer.write_all(&[0x17, 0x03, 0x03, 0x40, 0x00]).await.expect("record header");
+            upstream_peer.write_all(&[0_u8; 100]).await.expect("partial record body");
+            let mut forwarded = [0_u8; 105];
+            client_peer.read_exact(&mut forwarded).await.expect("client receives the partial record");
+            (client_peer, upstream_peer)
+        });
+
+        let outcome = run_relay(client, upstream, IDLE_FAR, Duration::from_millis(40)).await;
+
+        drop(peers.await.expect("peer task"));
+        assert!(outcome.stalled, "a record cut in the middle is a stall");
+        assert_eq!(105, outcome.upstream_read_bytes);
+    }
+
+    #[tokio::test]
+    async fn relay_bidirectional_long_poll_waiting_for_its_reply_is_not_a_stall() {
+        let (client, mut client_peer) = tokio::io::duplex(1024);
+        let (upstream, mut upstream_peer) = tokio::io::duplex(1024);
+        let peers = tokio::spawn(async move {
+            upstream_peer.write_all(&[0x17, 0x03, 0x03, 0x00, 0x02, 0xaa, 0xbb]).await.expect("upstream reply");
+            let mut reply = [0_u8; 7];
+            client_peer.read_exact(&mut reply).await.expect("client receives reply");
+            client_peer.write_all(b"next request").await.expect("client request");
+            let mut request = [0_u8; 12];
+            upstream_peer.read_exact(&mut request).await.expect("upstream receives request");
+            (client_peer, upstream_peer)
+        });
+        let started = Instant::now();
+
+        let outcome = run_relay(client, upstream, Duration::from_millis(200), Duration::from_millis(40)).await;
+
+        drop(peers.await.expect("peer task"));
+        assert!(!outcome.stalled, "a request that waits for its reply is a long poll, not a stall");
+        assert!(started.elapsed() >= Duration::from_millis(200));
+    }
+
+    #[tokio::test]
+    async fn relay_bidirectional_client_that_stops_reading_is_not_a_stall() {
+        let (client, _client_peer) = tokio::io::duplex(64);
+        let (upstream, mut upstream_peer) = tokio::io::duplex(64);
+        let flood = tokio::spawn(async move {
+            let _ = upstream_peer.write_all(&[0x17, 0x03, 0x03, 0x00, 0x02, 0xaa, 0xbb].repeat(4096)).await;
+            upstream_peer
+        });
+
+        let outcome = run_relay(client, upstream, Duration::from_millis(200), Duration::from_millis(40)).await;
+
+        flood.abort();
+        assert!(!outcome.stalled, "client backpressure is not a cut");
+    }
+
+    #[tokio::test]
+    async fn relay_bidirectional_idle_with_nothing_pending_is_not_a_stall() {
+        let (client, mut client_peer) = tokio::io::duplex(1024);
+        let (upstream, mut upstream_peer) = tokio::io::duplex(1024);
+        let peers = tokio::spawn(async move {
+            upstream_peer.write_all(b"server push").await.expect("upstream push");
+            let mut push = [0_u8; 11];
+            client_peer.read_exact(&mut push).await.expect("client receives push");
+            // Then both sides stay quiet: a keepalive-style idle flow.
+            (client_peer, upstream_peer)
+        });
+        let started = Instant::now();
+
+        let outcome = run_relay(client, upstream, Duration::from_millis(200), Duration::from_millis(40)).await;
+
+        drop(peers.await.expect("peer task"));
+        assert!(!outcome.stalled, "nothing pending must stay an idle timeout");
+        assert!(started.elapsed() >= Duration::from_millis(200), "idle flow must outlive the stall window");
+        assert_eq!(io::ErrorKind::TimedOut, outcome.result.expect_err("idle timeout").kind());
     }
 
     #[tokio::test]
@@ -590,7 +826,7 @@ mod tests {
 
         let outcome = tokio::time::timeout(
             Duration::from_secs(2),
-            relay_bidirectional(client, upstream, Duration::from_secs(60), cancel),
+            relay_bidirectional(client, upstream, Duration::from_secs(60), Duration::from_secs(60), cancel),
         )
         .await
         .expect("cancelled transfer must resolve promptly");
