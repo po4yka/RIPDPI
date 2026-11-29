@@ -1,10 +1,9 @@
 use std::time::{Duration, Instant};
 
 use ripdpi_proxy_runtime_adapter::platform::tcp::TcpAckProgress;
+use ripdpi_proxy_runtime_adapter::protocol_payload::TlsRecordCursor;
 
 use super::super::super::failure::{RuntimeFreezeStallPoint, RuntimeStallDirection};
-
-const FULL_TLS_RECORD_LEN: usize = 1 << 14;
 
 pub(in crate::runtime::relay) struct FreezeDetector {
     pub(super) window_ms: u64,
@@ -16,7 +15,7 @@ pub(in crate::runtime::relay) struct FreezeDetector {
     upload_stalls: u32,
     acked_at_window_start: Option<u64>,
     bytes_total: u64,
-    record: TlsRecordProgress,
+    record: TlsRecordCursor,
 }
 
 impl FreezeDetector {
@@ -31,7 +30,7 @@ impl FreezeDetector {
             upload_stalls: 0,
             acked_at_window_start: None,
             bytes_total: 0,
-            record: TlsRecordProgress::default(),
+            record: TlsRecordCursor::default(),
         }
     }
 
@@ -90,53 +89,5 @@ impl FreezeDetector {
             tls_records: None,
             post_handshake: self.record.tls_records().is_some_and(|records| records > 0),
         })
-    }
-}
-
-/// Tracks the inbound position relative to TLS record boundaries.
-#[derive(Default)]
-struct TlsRecordProgress {
-    header: [u8; 5],
-    header_len: usize,
-    body_left: usize,
-    last_record_len: usize,
-    records: u64,
-    not_tls: bool,
-}
-
-impl TlsRecordProgress {
-    fn observe(&mut self, mut bytes: &[u8]) {
-        while !self.not_tls && !bytes.is_empty() {
-            if self.body_left > 0 {
-                let take = self.body_left.min(bytes.len());
-                self.body_left -= take;
-                bytes = &bytes[take..];
-                if self.body_left == 0 {
-                    self.records += 1;
-                }
-                continue;
-            }
-            self.header[self.header_len] = bytes[0];
-            self.header_len += 1;
-            bytes = &bytes[1..];
-            if self.header_len == self.header.len() {
-                self.header_len = 0;
-                // Record types 20..=23 (RFC 8446 section 5.1) with a 0x03 major version.
-                self.not_tls = !(0x14..=0x17).contains(&self.header[0]) || self.header[1] != 0x03;
-                self.body_left = usize::from(u16::from_be_bytes([self.header[3], self.header[4]]));
-                self.last_record_len = self.body_left;
-                if self.body_left == 0 && !self.not_tls {
-                    self.records += 1;
-                }
-            }
-        }
-    }
-
-    fn expects_more(&self) -> bool {
-        !self.not_tls && (self.header_len > 0 || self.body_left > 0 || self.last_record_len >= FULL_TLS_RECORD_LEN)
-    }
-
-    fn tls_records(&self) -> Option<u64> {
-        (!self.not_tls).then_some(self.records)
     }
 }
