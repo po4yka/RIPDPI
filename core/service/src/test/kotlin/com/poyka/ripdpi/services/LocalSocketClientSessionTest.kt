@@ -1,7 +1,11 @@
 package com.poyka.ripdpi.services
 
+import android.net.Credentials
 import android.net.LocalSocket
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +19,20 @@ import java.net.Socket
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class LocalSocketClientSessionTest {
+    @Test
+    fun `only the app UID may give a descriptor to the protect server`() {
+        val ownSocket = PeerLocalSocket(uid = 10_123)
+        val foreignSocket = PeerLocalSocket(uid = 2_000)
+
+        val accepted = acceptProtectSocketPeer(ownSocket, appUid = 10_123)
+        assertNotNull(accepted)
+        assertFalse(ownSocket.closed)
+        accepted?.close()
+
+        assertNull(acceptProtectSocketPeer(foreignSocket, appUid = 10_123))
+        assertTrue(foreignSocket.closed)
+    }
+
     @Test
     fun `silent clients expire so the next request can use a handler`() {
         val server =
@@ -69,6 +87,21 @@ class LocalSocketClientSessionTest {
                 assertEquals(1, peer.session.readHandshake())
             }
         }
+    }
+}
+
+private class PeerLocalSocket(
+    private val uid: Int,
+) : LocalSocket() {
+    var closed = false
+        private set
+
+    override fun getPeerCredentials() = Credentials(1, uid, uid)
+
+    override fun shutdownInput() = Unit
+
+    override fun close() {
+        closed = true
     }
 }
 
