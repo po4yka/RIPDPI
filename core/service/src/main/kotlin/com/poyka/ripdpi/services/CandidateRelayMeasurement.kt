@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.services
 
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStall
 
 sealed interface CandidateRelayMeasurement {
     data class Succeeded(
@@ -23,11 +24,13 @@ sealed interface CandidateRelayMeasurement {
     data class TimedOut(
         val stage: CandidateMeasurementStage,
         val failureStage: FieldFailureStage? = null,
+        val stall: FieldStall? = null,
     ) : CandidateRelayMeasurement
 
     data class Failed(
         val stage: CandidateMeasurementStage,
         val failureStage: FieldFailureStage? = null,
+        val stall: FieldStall? = null,
     ) : CandidateRelayMeasurement
 
     data object CleanupPending : CandidateRelayMeasurement

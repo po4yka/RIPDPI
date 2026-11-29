@@ -5,6 +5,9 @@ import com.poyka.ripdpi.core.detection.dpi.ProbeStage
 import com.poyka.ripdpi.core.detection.dpi.fieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.ClientFieldReportContractVersion
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket
+import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
+import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
 import com.poyka.ripdpi.data.diagnostics.nativeFieldFailureStage
 import com.poyka.ripdpi.data.failureClassFromNativeCode
 import kotlinx.serialization.json.Json
@@ -31,6 +34,30 @@ class FieldFailureStageContractTest {
             "success" -> stage == null
             else -> false
         }
+    }
+
+    @Test
+    fun `stall values equal the vendored schema enums and bucket on the contract boundaries`() {
+        val properties =
+            contract("client-field-report.schema.json")["\$defs"]!!
+                .jsonObject["bucket"]!!
+                .jsonObject["properties"]!!
+                .jsonObject
+
+        fun schemaValues(name: String) =
+            properties[name]!!.jsonObject["enum"]!!.jsonArray.map { it.jsonPrimitive.content }
+        assertEquals(schemaValues("stall_direction"), FieldStallDirection.entries.map { it.wireValue })
+        assertEquals(schemaValues("stall_end_mode"), FieldStallEndMode.entries.map { it.wireValue })
+        assertEquals(schemaValues("stall_bytes_bucket"), FieldStallBytesBucket.entries.map { it.wireValue })
+        listOf(
+            0L to "lt_16k",
+            16_383L to "lt_16k",
+            16_384L to "16k_to_20k",
+            20_479L to "16k_to_20k",
+            20_480L to "20k_to_64k",
+            65_535L to "20k_to_64k",
+            65_536L to "ge_64k",
+        ).forEach { (bytes, wire) -> assertEquals("$bytes", wire, FieldStallBytesBucket.fromBytes(bytes).wireValue) }
     }
 
     @Test
