@@ -173,7 +173,7 @@ class Tcp16FatHeaderProbe(
             completedPaddingBytes + if (stage == Tcp16Stage.READ_RESPONSE) inFlightPaddingBytes else 0
         val silent = error.isReadSilence()
         val silenceAfterThreshold =
-            silent && stage == Tcp16Stage.READ_RESPONSE && bytesAtStall >= FatThresholdCoveredBytes
+            silent && stage in SilenceStages && bytesAtStall >= FatThresholdCoveredBytes
         val verdict =
             when {
                 error is Tcp16RouteUnavailable -> {
@@ -288,8 +288,12 @@ private fun IOException.isPeerClose(): Boolean =
         .take(MaxFailureCauseDepth)
         .any { it is EOFException || it is SocketException }
 
+private val SilenceStages = setOf(Tcp16Stage.WRITE_REQUEST, Tcp16Stage.READ_RESPONSE)
+
 private fun IOException.isReadSilence(): Boolean =
-    this is SocketTimeoutException || (this is InterruptedIOException && message == "timeout")
+    generateSequence<Throwable>(this) { it.cause }
+        .take(MaxFailureCauseDepth)
+        .any { it is SocketTimeoutException || (it is InterruptedIOException && it.message == "timeout") }
 
 private const val MaxFailureCauseDepth = 4
 

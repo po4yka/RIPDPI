@@ -192,6 +192,30 @@ class StrictPayloadSocksTest {
         }
 
     @Test
+    fun `a later failure without a stall does not pair its stage with an earlier stall`() =
+        runBlocking {
+            val stalled = "HTTP/1.1 200 OK\r\nContent-Length: 32768\r\n\r\n" + "x".repeat(20_000)
+            StrictPayloadSocksFixture(listOf(stalled, ""), stall = true).use { fixture ->
+                val policy =
+                    PayloadFailoverPolicy(
+                        2,
+                        "select",
+                        listOf(control(), control("control-b.example.test")),
+                        60,
+                        1,
+                        2,
+                        2,
+                        120,
+                        900,
+                    )
+                val evidence = fixture.httpProbe().probePayload(fixture.endpoint, policy)
+                assertFalse(evidence.succeeded)
+                assertEquals(FieldFailureStage.PostHandshakeStall, evidence.failureStage)
+                assertEquals(FieldStallEndMode.Silence, evidence.stall?.endMode)
+            }
+        }
+
+    @Test
     fun `failures that are not a stall carry no stall`() =
         runBlocking {
             val noBody = "HTTP/1.1 200 OK\r\nContent-Length: 32768\r\n\r\n"
