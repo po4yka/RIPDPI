@@ -25,27 +25,42 @@ impl InjectionBreaker {
         }
     }
 
-    /// Runs `inject` unless the breaker is open, and opens the breaker when `inject` fails with a timeout or a transport error.
+    /// Prepares and injects only after admission. Only injection failures can open the breaker.
     ///
     /// Every atomic access is `Relaxed`: the deadline is the only state and no other memory is published through it, so no happens-before edge is needed; the modification order of this one location orders the load, the retry `compare_exchange` and the swaps.
-    pub(super) fn call(&self, inject: impl FnOnce() -> io::Result<()>) -> io::Result<()> {
+    pub(super) fn call<T>(
+        &self,
+        prepare: impl FnOnce() -> io::Result<T>,
+        inject: impl FnOnce(T) -> io::Result<()>,
+    ) -> io::Result<()> {
         let open_until = self.open_until_ms.load(Ordering::Relaxed);
-        if open_until != 0 {
+        let retry_deadline = if open_until != 0 {
             let now = self.now_ms();
             if now < open_until {
                 return Err(paused());
             }
+            let deadline = self.deadline(now);
             // Only one caller wins the retry after the cooldown; the others still see an open breaker.
-            if self
-                .open_until_ms
-                .compare_exchange(open_until, self.deadline(now), Ordering::Relaxed, Ordering::Relaxed)
-                .is_err()
+            if self.open_until_ms.compare_exchange(open_until, deadline, Ordering::Relaxed, Ordering::Relaxed).is_err()
             {
                 return Err(paused());
             }
-        }
+            Some(deadline)
+        } else {
+            None
+        };
 
-        let result = inject();
+        let prepared = match prepare() {
+            Ok(prepared) => prepared,
+            Err(error) => {
+                if let Some(deadline) = retry_deadline {
+                    let _ =
+                        self.open_until_ms.compare_exchange(deadline, open_until, Ordering::Relaxed, Ordering::Relaxed);
+                }
+                return Err(error);
+            }
+        };
+        let result = inject(prepared);
         match &result {
             Err(error) if is_transport_failure(error) => {
                 if self.open_until_ms.swap(self.deadline(self.now_ms()), Ordering::Relaxed) == 0 {
@@ -126,10 +141,13 @@ mod tests {
         let breaker = InjectionBreaker::new(Duration::from_millis(100));
         let calls = Cell::new(0);
         let attempt = |result: fn() -> io::Result<()>| {
-            breaker.call(|| {
-                calls.set(calls.get() + 1);
-                result()
-            })
+            breaker.call(
+                || Ok(()),
+                |()| {
+                    calls.set(calls.get() + 1);
+                    result()
+                },
+            )
         };
 
         assert_eq!(attempt(timed_out).expect_err("timeout").kind(), io::ErrorKind::TimedOut);
@@ -155,10 +173,13 @@ mod tests {
         let calls = Cell::new(0);
         for _ in 0..2 {
             let error = breaker
-                .call(|| {
-                    calls.set(calls.get() + 1);
-                    Err(io::Error::other("helper rejected the packet"))
-                })
+                .call(
+                    || Ok(()),
+                    |()| {
+                        calls.set(calls.get() + 1);
+                        Err(io::Error::other("helper rejected the packet"))
+                    },
+                )
                 .expect_err("helper error");
             assert!(!is_injection_paused(&error));
         }

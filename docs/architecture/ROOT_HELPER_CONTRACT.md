@@ -55,7 +55,7 @@ cannot.
   (owner read/write only), and runs `restorecon` so the SELinux label allows
   the app uid to connect (`ripdpi-root-helper/src/main.rs`,
   `prepare_socket_for_app`).
-- **Framing (protocol v4):** each JSON object is prefixed by a 4-byte big-endian
+- **Framing (protocol v5):** each JSON object is prefixed by a 4-byte big-endian
   payload length. Generic control frames and nonbulk requests keep the
   **8192-byte cap** (`MAX_MESSAGE_BYTES`). The `recv_icmp_wrapped_udp` response alone
   permits at most **263164 JSON bytes**: four bytes per u16-sized payload byte
@@ -77,12 +77,13 @@ cannot.
   outgoing response with `PROTOCOL_VERSION` / `CAPABILITY_VERSION` from
   `wire.rs`. Both version fields are `#[serde(skip_serializing_if =
   "Option::is_none")]` and `#[serde(default)]` — a legacy client reads them
-  as `None` at decode. Both ends then require the exact v4 protocol version
+  as `None` at decode. Both ends then require the exact v5 protocol version
   before they trust a response or run an operation. The bundled client and
-  helper binary must match. Protocol v4 carries the TCP fragment request's
-  IPv6 extension profile, including fragmentable destination options and the
-  second fragment's Next Header override. A v3 peer is rejected before a
-  privileged operation, so it cannot silently omit a selected profile.
+  helper binary must match. Protocol v5 requires an inbound Internet UDP
+  descriptor on all three raw send requests. The client applies VPN protection to this
+  socket before transfer. The helper copies its route mark to the raw socket
+  and rejects a zero mark when protection is required. A v4 peer is rejected
+  before a privileged operation.
 - The client connects **per operation**, sends one JSON command plus, for the
   socket-bound commands, the relevant socket file descriptor via **`SCM_RIGHTS`**
   ancillary data. The helper replies with a JSON response and, for
@@ -163,10 +164,10 @@ work** (it is a deliberate, security-reviewed change).
 | `CMD_SEND_ORDERED_TCP_SEGMENTS` | `v4/send_ordered_tcp_segments` | Send explicitly ordered TCP segments | TCP socket fd | optional replacement fd |
 | `CMD_SEND_IP_FRAGMENTED_TCP` | `v4/send_ip_fragmented_tcp` | Send an IP-fragmented TCP packet | TCP socket fd | optional replacement fd |
 | `CMD_SEND_IP_FRAGMENTED_UDP` | `v4/send_ip_fragmented_udp` | Send an IP-fragmented UDP datagram | UDP socket fd | — |
-| `CMD_SEND_SYN_HIDE_TCP` | `v4/send_syn_hide_tcp` | Experimental: SYN-hide TCP probe | — | — |
-| `CMD_SEND_ICMP_WRAPPED_UDP` | `v4/send_icmp_wrapped_udp` | Experimental: UDP wrapped in ICMP | — | — |
+| `CMD_SEND_SYN_HIDE_TCP` | `v4/send_syn_hide_tcp` | Experimental: SYN-hide TCP probe | UDP route source | — |
+| `CMD_SEND_ICMP_WRAPPED_UDP` | `v4/send_icmp_wrapped_udp` | Experimental: UDP wrapped in ICMP | UDP route source | — |
 | `CMD_RECV_ICMP_WRAPPED_UDP` | `v4/recv_icmp_wrapped_udp` | Experimental: receive ICMP-wrapped UDP | — | — |
-| `CMD_SEND_RAW_IP_PACKET` | `v4/send_raw_ip_packet` | Experimental: send a caller-supplied raw IP packet | — | — |
+| `CMD_SEND_RAW_IP_PACKET` | `v4/send_raw_ip_packet` | Send a caller-supplied raw IP packet on the protected route | UDP route source | — |
 | `CMD_START_NFQWS2` | `v4/start_nfqws2` | Start the app's nfqws2 binary as root on queue 49379 and install the private IPv4/IPv6 mangle chains | — | — |
 | `CMD_STOP_NFQWS2` | `v4/stop_nfqws2` | Stop nfqws2 and remove the owned chains | — | — |
 | `CMD_NFQWS2_STATUS` | `v4/nfqws2_status` | Report the nfqws2 state | — | — |

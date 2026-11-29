@@ -66,11 +66,11 @@ pub const CMD_SEND_IP_FRAGMENTED_TCP: &str = "v4/send_ip_fragmented_tcp";
 pub const CMD_SEND_IP_FRAGMENTED_UDP: &str = "v4/send_ip_fragmented_udp";
 
 /// Experimental (`lab_diagnostics_only`): emit a SYN-hide TCP probe to the
-/// target. No fd is passed; the helper opens its own raw socket.
+/// target. The inbound UDP fd supplies the route mark.
 pub const CMD_SEND_SYN_HIDE_TCP: &str = "v4/send_syn_hide_tcp";
 
 /// Experimental (`lab_diagnostics_only`): send a UDP datagram wrapped in an
-/// ICMP packet. No fd is passed.
+/// ICMP packet. The inbound UDP fd supplies the route mark.
 pub const CMD_SEND_ICMP_WRAPPED_UDP: &str = "v4/send_icmp_wrapped_udp";
 
 /// Experimental (`lab_diagnostics_only`): receive an ICMP-wrapped UDP
@@ -78,8 +78,8 @@ pub const CMD_SEND_ICMP_WRAPPED_UDP: &str = "v4/send_icmp_wrapped_udp";
 /// passed.
 pub const CMD_RECV_ICMP_WRAPPED_UDP: &str = "v4/recv_icmp_wrapped_udp";
 
-/// Experimental (`lab_diagnostics_only`): send a caller-supplied raw IP packet
-/// to a target address. No fd is passed.
+/// Send a caller-supplied raw IP packet to a target address. The inbound UDP
+/// fd supplies the route mark, and there is no reply fd.
 pub const CMD_SEND_RAW_IP_PACKET: &str = "v4/send_raw_ip_packet";
 
 /// Start the app-owned foreground nfqws2 backend. No fd is passed.
@@ -159,7 +159,7 @@ mod tests {
     #[test]
     fn command_wire_strings_are_versioned_lowercase_snake_case() {
         for command in ALL_COMMANDS {
-            let operation = command.strip_prefix("v4/").expect("command must be namespaced to protocol v4");
+            let operation = command.strip_prefix("v4/").expect("command must retain its stable v4 namespace");
             assert!(!operation.is_empty(), "command operation must not be empty");
             assert!(
                 operation.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_'),

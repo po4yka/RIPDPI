@@ -2,10 +2,15 @@ use std::io;
 use std::os::fd::RawFd;
 
 use nix::sys::socket::{AddressFamily, SockaddrLike, SockaddrStorage, getpeername, getsockname};
-use ripdpi_root_helper_protocol::CMD_SEND_IP_FRAGMENTED_UDP;
+use ripdpi_root_helper_protocol::{
+    CMD_SEND_ICMP_WRAPPED_UDP, CMD_SEND_IP_FRAGMENTED_UDP, CMD_SEND_RAW_IP_PACKET, CMD_SEND_SYN_HIDE_TCP,
+};
 
 pub(super) fn validate_socket_fd(fd: RawFd, command: &str) -> io::Result<()> {
-    let udp = command == CMD_SEND_IP_FRAGMENTED_UDP;
+    let udp = matches!(
+        command,
+        CMD_SEND_IP_FRAGMENTED_UDP | CMD_SEND_RAW_IP_PACKET | CMD_SEND_SYN_HIDE_TCP | CMD_SEND_ICMP_WRAPPED_UDP
+    );
     let expected_type = if udp { libc::SOCK_DGRAM } else { libc::SOCK_STREAM };
     if socket_option(fd, libc::SO_TYPE)? != expected_type {
         return Err(invalid_socket());

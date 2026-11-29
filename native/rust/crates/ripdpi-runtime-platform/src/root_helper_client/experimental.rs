@@ -1,27 +1,32 @@
 use std::io;
 use std::net::SocketAddr;
+use std::os::fd::{AsFd, BorrowedFd};
 
 use ripdpi_root_helper_protocol::{
     CMD_RECV_ICMP_WRAPPED_UDP, CMD_SEND_ICMP_WRAPPED_UDP, CMD_SEND_RAW_IP_PACKET, CMD_SEND_SYN_HIDE_TCP,
-    RawIpPacketParams,
+    RawIpPacketParams, RoutedSendParams,
 };
 
 use super::RootHelperClient;
 use crate::experimental::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpSpec, ReceivedIcmpWrappedUdp, SynHideTcpSpec};
 
 impl RootHelperClient {
-    pub fn send_syn_hide_tcp(&self, spec: SynHideTcpSpec) -> io::Result<()> {
-        let params = serde_json::to_value(spec)
-            .map_err(|error| io::Error::other(format!("serialize syn hide spec: {error}")))?;
-        let (_resp, _fd) = self.transport.send_command(CMD_SEND_SYN_HIDE_TCP, params, None)?;
-        Ok(())
+    pub fn send_syn_hide_tcp(
+        &self,
+        spec: SynHideTcpSpec,
+        route_source: BorrowedFd<'_>,
+        require_route_mark: bool,
+    ) -> io::Result<()> {
+        self.send_on_route(CMD_SEND_SYN_HIDE_TCP, spec, route_source, require_route_mark)
     }
 
-    pub fn send_icmp_wrapped_udp(&self, spec: &IcmpWrappedUdpSpec) -> io::Result<()> {
-        let params = serde_json::to_value(spec)
-            .map_err(|error| io::Error::other(format!("serialize ICMP-wrapped UDP spec: {error}")))?;
-        let (_resp, _fd) = self.transport.send_command(CMD_SEND_ICMP_WRAPPED_UDP, params, None)?;
-        Ok(())
+    pub fn send_icmp_wrapped_udp(
+        &self,
+        spec: &IcmpWrappedUdpSpec,
+        route_source: BorrowedFd<'_>,
+        require_route_mark: bool,
+    ) -> io::Result<()> {
+        self.send_on_route(CMD_SEND_ICMP_WRAPPED_UDP, spec, route_source, require_route_mark)
     }
 
     pub fn recv_icmp_wrapped_udp(&self, filter: IcmpWrappedUdpRecvFilter) -> io::Result<ReceivedIcmpWrappedUdp> {
@@ -34,14 +39,29 @@ impl RootHelperClient {
     }
 
     /// Sends one raw IP packet through the helper with the short injection timeouts. After a timeout or transport error, calls fail at once with an error [`is_injection_paused`](super::is_injection_paused) accepts until the injection cooldown ends.
-    pub fn send_raw_ip_packet(&self, target: SocketAddr, packet: &[u8]) -> io::Result<()> {
-        self.injection_breaker.call(|| {
-            let params =
-                serde_json::to_value(RawIpPacketParams { target_addr: target.to_string(), packet: packet.to_vec() })
-                    .map_err(|error| io::Error::other(format!("serialize raw IP packet params: {error}")))?;
-            let (_resp, _fd) = self.transport.send_command(CMD_SEND_RAW_IP_PACKET, params, None)?;
-            Ok(())
+    pub fn send_raw_ip_packet<F: AsFd>(
+        &self,
+        target: SocketAddr,
+        packet: &[u8],
+        prepare_route: impl FnOnce() -> io::Result<(F, bool)>,
+    ) -> io::Result<()> {
+        self.injection_breaker.call(prepare_route, |(route_source, require_route_mark)| {
+            let send = RawIpPacketParams { target_addr: target.to_string(), packet: packet.to_vec() };
+            self.send_on_route(CMD_SEND_RAW_IP_PACKET, send, route_source.as_fd(), require_route_mark)
         })
+    }
+
+    fn send_on_route(
+        &self,
+        command: &str,
+        send: impl serde::Serialize,
+        route_source: BorrowedFd<'_>,
+        require_route_mark: bool,
+    ) -> io::Result<()> {
+        let params = serde_json::to_value(RoutedSendParams { send, require_route_mark })
+            .map_err(|error| io::Error::other(format!("serialize raw send params: {error}")))?;
+        let (_response, _fd) = self.transport.send_command(command, params, Some(route_source))?;
+        Ok(())
     }
 }
 
@@ -50,7 +70,7 @@ mod injection_tests;
 
 #[cfg(test)]
 mod tests {
-    use std::net::{Ipv4Addr, SocketAddr};
+    use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
     use std::os::unix::net::UnixListener;
     use std::thread;
 
@@ -72,6 +92,8 @@ mod tests {
         let nonce_path = format!("{}.nonce", socket_path.to_string_lossy());
         std::fs::write(&nonce_path, test_session_nonce()).expect("write nonce");
         let listener = UnixListener::bind(&socket_path).expect("bind helper socket");
+        let source = UdpSocket::bind("127.0.0.1:0").expect("route-source socket");
+        let source_address = source.local_addr().expect("route-source address");
         let server = thread::spawn(move || {
             let (stream, _) = listener.accept().expect("accept protocol preflight");
             let (payload, fd) = recv_message(&stream, "client closed").expect("preflight request");
@@ -87,12 +109,14 @@ mod tests {
 
             let (stream, _) = listener.accept().expect("accept helper client");
             let (payload, fd) = recv_message(&stream, "client closed").expect("request");
-            assert!(fd.is_none());
+            let received_source = UdpSocket::from(fd.expect("route-source descriptor"));
+            assert_eq!(received_source.local_addr().expect("received source address"), source_address);
             let request: HelperRequest = serde_json::from_slice(&payload).expect("request JSON");
             assert_eq!(request.command, CMD_SEND_RAW_IP_PACKET);
             assert_eq!(request.session_nonce.as_deref(), Some(test_session_nonce()));
-            assert_eq!(request.params["target_addr"], "203.0.113.10:443");
-            assert_eq!(request.params["packet"], serde_json::json!([69, 0, 0, 20]));
+            assert_eq!(request.params["send"]["target_addr"], "203.0.113.10:443");
+            assert_eq!(request.params["send"]["packet"], serde_json::json!([69, 0, 0, 20]));
+            assert_eq!(request.params["require_route_mark"], true);
             let response = serde_json::to_vec(
                 &HelperResponse::success(serde_json::Value::Null).with_versions(PROTOCOL_VERSION, CAPABILITY_VERSION),
             )
@@ -102,7 +126,11 @@ mod tests {
 
         let client = RootHelperClient::new(socket_path.to_string_lossy().to_string());
         client
-            .send_raw_ip_packet(SocketAddr::from((Ipv4Addr::new(203, 0, 113, 10), 443)), &[0x45, 0x00, 0x00, 0x14])
+            .send_raw_ip_packet(
+                SocketAddr::from((Ipv4Addr::new(203, 0, 113, 10), 443)),
+                &[0x45, 0x00, 0x00, 0x14],
+                || Ok((source, true)),
+            )
             .expect("send raw IP packet");
 
         server.join().expect("server thread");

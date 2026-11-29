@@ -1,5 +1,6 @@
 use std::io;
 use std::net::SocketAddr;
+use std::os::fd::BorrowedFd;
 
 use etherparse::{Ipv4Header, Ipv6Header, TcpHeader, TcpHeaderSlice};
 
@@ -7,9 +8,12 @@ use crate::experimental_tier3::{SynHideMarkerKind, SynHideTcpSpec};
 
 use super::raw_socket::send_ip_packet;
 
-pub fn send_syn_hide_tcp(spec: &SynHideTcpSpec, protect_path: Option<&str>) -> io::Result<()> {
+pub fn send_syn_hide_tcp(
+    spec: &SynHideTcpSpec,
+    protect: impl FnOnce(BorrowedFd<'_>) -> io::Result<()>,
+) -> io::Result<()> {
     let packet = build_syn_hide_tcp_packet(spec)?;
-    send_ip_packet(spec.target, &packet, protect_path)
+    send_ip_packet(spec.target, &packet, protect)
 }
 
 fn build_syn_hide_tcp_packet(spec: &SynHideTcpSpec) -> io::Result<Vec<u8>> {

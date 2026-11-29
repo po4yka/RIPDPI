@@ -198,12 +198,18 @@ pub struct RawIpPacketParams {
     pub packet: Vec<u8>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoutedSendParams<T> {
+    pub send: T,
+    pub require_route_mark: bool,
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
         FakeRstParams, FakeTcpParams, FlaggedTcpPayloadParams, IpFragTcpParams, IpFragUdpParams, MultiDisorderParams,
-        Nfqws2Status, OrderedTcpSegmentParams, OrderedTcpSegmentsParams, RawIpPacketParams, SegmentSpec, SeqOvlParams,
-        StartNfqws2Params,
+        Nfqws2Status, OrderedTcpSegmentParams, OrderedTcpSegmentsParams, RawIpPacketParams, RoutedSendParams,
+        SegmentSpec, SeqOvlParams, StartNfqws2Params,
     };
 
     /// Round-trip a canonical compact JSON form through `from_str` then
@@ -268,7 +274,9 @@ mod tests {
             r#""ipv6_hop_by_hop":false,"ipv6_dest_opt":false,"ipv6_dest_opt_fragmentable":false,"#,
             r#""ipv6_routing":false,"ipv6_second_frag_next_override":null}"#,
         ));
-        assert_params_json_stable::<RawIpPacketParams>(r#"{"target_addr":"203.0.113.5:443","packet":[1,2,255]}"#);
+        assert_params_json_stable::<RoutedSendParams<RawIpPacketParams>>(
+            r#"{"send":{"target_addr":"203.0.113.5:443","packet":[1,2,255]},"require_route_mark":true}"#,
+        );
     }
 
     #[test]

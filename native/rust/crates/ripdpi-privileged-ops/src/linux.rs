@@ -41,6 +41,8 @@ pub use fd::{original_dst, protect_socket};
 pub use fragmentation::{
     probe_ip_fragmentation_capabilities, send_ip_fragmented_tcp, send_ip_fragmented_udp, send_multi_disorder_tcp,
 };
+#[cfg(feature = "privileged-packets")]
+pub(crate) use raw_packet::inherit_route_mark;
 pub use raw_packet::send_fake_tcp;
 #[cfg(feature = "privileged-packets")]
 pub use raw_packet::{send_fake_rst, send_flagged_tcp_payload, send_ordered_tcp_segments, send_seqovl_tcp};

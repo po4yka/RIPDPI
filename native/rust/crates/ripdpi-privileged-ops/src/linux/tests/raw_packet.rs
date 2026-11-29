@@ -473,12 +473,18 @@ fn raw_sockets_inherit_the_mark_of_the_socket_they_stand_in_for() {
     // An unmarked source copies nothing, so no CAP_NET_ADMIN is needed.
     raw_packet::inherit_socket_mark(&socket, source.as_fd()).expect("unmarked source");
     assert_eq!(get_u32_sockopt(socket.as_raw_fd(), libc::SOL_SOCKET, libc::SO_MARK).expect("read mark"), 0);
+    assert_eq!(
+        raw_packet::inherit_route_mark(socket.as_fd(), source.as_fd(), true)
+            .expect_err("protected route needs a mark")
+            .kind(),
+        io::ErrorKind::PermissionDenied,
+    );
 
     // Setting SO_MARK needs CAP_NET_ADMIN, which the root helper has.
     if set_c_int_sockopt(source.as_raw_fd(), libc::SOL_SOCKET, libc::SO_MARK, 0x0004_1234).is_err() {
         return;
     }
-    raw_packet::inherit_socket_mark(&socket, source.as_fd()).expect("copy the source mark");
+    raw_packet::inherit_route_mark(socket.as_fd(), source.as_fd(), true).expect("copy the protected source mark");
     assert_eq!(get_u32_sockopt(socket.as_raw_fd(), libc::SOL_SOCKET, libc::SO_MARK).expect("read mark"), 0x0004_1234);
 }
 

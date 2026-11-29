@@ -22,7 +22,7 @@ fn tcp_fragment_request_carries_extensions_and_passes_the_live_socket() {
             let (ipc, _) = listener.accept().expect("helper request");
             let (bytes, fd) = recv_message(&ipc, "client closed").expect("request bytes");
             let request: HelperRequest = serde_json::from_slice(&bytes).expect("request JSON");
-            assert_eq!(request.protocol_version, Some(4));
+            assert_eq!(request.protocol_version, Some(PROTOCOL_VERSION));
             if preflight {
                 assert_eq!(request.command, CMD_PROTOCOL_PREFLIGHT);
                 assert!(fd.is_none());

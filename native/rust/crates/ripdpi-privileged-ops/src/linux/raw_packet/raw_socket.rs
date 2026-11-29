@@ -5,7 +5,7 @@
 
 use std::io;
 use std::net::{SocketAddr, SocketAddrV6};
-use std::os::fd::{AsRawFd, BorrowedFd};
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd};
 
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
@@ -102,9 +102,17 @@ where
 /// On Android the mark of an app socket carries its network selection and,
 /// once `VpnService.protect()` ran, the bit that keeps it out of the VPN.
 pub(crate) fn inherit_socket_mark(socket: &Socket, source: BorrowedFd<'_>) -> io::Result<()> {
+    inherit_route_mark(socket.as_fd(), source, false)
+}
+
+pub(crate) fn inherit_route_mark(socket: BorrowedFd<'_>, source: BorrowedFd<'_>, require_mark: bool) -> io::Result<()> {
     let mark = get_u32_sockopt(source.as_raw_fd(), libc::SOL_SOCKET, libc::SO_MARK)?;
     if mark == 0 {
-        return Ok(());
+        return if require_mark {
+            Err(io::Error::new(io::ErrorKind::PermissionDenied, "protected route-source socket has no mark"))
+        } else {
+            Ok(())
+        };
     }
     set_c_int_sockopt(socket.as_raw_fd(), libc::SOL_SOCKET, libc::SO_MARK, mark.cast_signed())
 }
