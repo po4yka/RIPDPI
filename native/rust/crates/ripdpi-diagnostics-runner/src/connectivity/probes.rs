@@ -16,4 +16,4 @@ pub use ripdpi_diagnostics_fat_header::fat_header::{VolumeLegObservation, Volume
 pub use service::{run_circumvention_probe, run_service_probe};
 pub use tcp::{run_tcp_probe, run_tcp_probe_with_cancel};
 pub use throughput::{run_throughput_probe, run_throughput_probe_with_progress};
-pub use volume::{append_volume_details, apply_volume_verdict, run_tls_volume_leg, volume_leg_applies};
+pub use volume::{append_volume_details, apply_volume_verdict, run_tls_volume_leg, volume_leg_applies, volume_leg_for};
