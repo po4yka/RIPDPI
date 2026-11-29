@@ -1,8 +1,8 @@
 //! Offline adapter for a recorded TCP fat-header outcome.
 //!
 //! The scheduled runner writes a series of padded HTTP HEAD requests and
-//! records local writes, final responses, and observed I/O failures. The
-//! legacy cutoff and freeze outcomes are parsed here for stored reports.
+//! records local writes, final responses, and observed I/O failures. Silence
+//! after the byte threshold maps to the cutoff or freeze outcome.
 //! The adapter takes an outcome at construction and does no I/O.
 
 use ripdpi_diagnostics_contracts::ProbeTaskFamily;
@@ -18,10 +18,10 @@ pub enum TcpFatHeaderStatus {
     /// The measurement covered the configured HTTP sequence and byte boundary.
     /// Scheduled `ProbeResult.outcome`: `"tcp_fat_header_ok"`.
     Success,
-    /// Historical classification of a late close or reset.
+    /// Silence after the byte threshold, confirmed by control exchanges.
     /// Scheduled `ProbeResult.outcome`: `"tcp_16kb_blocked"`.
     ThresholdCutoff,
-    /// Historical classification of a late I/O timeout.
+    /// Silence after the byte threshold without that control confirmation.
     /// Scheduled `ProbeResult.outcome`: `"tcp_freeze_after_threshold"`.
     FreezeAfterThreshold,
     /// The connection was torn down with a TCP RST.

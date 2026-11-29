@@ -29,6 +29,11 @@ pub(super) fn write_padded_head_request(
     stream.flush()
 }
 
+pub(super) fn write_ordinary_head_request(stream: &mut ConnectionStream, host_header: &str) -> io::Result<()> {
+    stream.write_all(format!("HEAD / HTTP/1.1\r\nHost: {host_header}\r\nConnection: close\r\n\r\n").as_bytes())?;
+    stream.flush()
+}
+
 /// The parts of a response head the probe acts on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct ResponseHead {

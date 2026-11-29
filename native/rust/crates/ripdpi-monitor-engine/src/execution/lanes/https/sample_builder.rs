@@ -10,6 +10,7 @@ use super::detail_builder::build_https_probe_details;
 use super::observation_collection::collect_https_observations;
 use super::outcome_classification::classify_https_outcome;
 use super::retry_policy::apply_https_retry_policy;
+use super::volume_leg;
 
 pub(super) fn build_https_probe_sample(
     transport: &TransportConfig,
@@ -32,5 +33,13 @@ pub(super) fn build_https_probe_sample(
         &mut details,
     );
 
-    sample_result::build_https_sample(candidate, target, retry.final_outcome, details, observations.latency_ms)
+    let volume = volume_leg::apply(transport, target, options, should_abort, &observations, retry, &mut details);
+    sample_result::build_https_sample(
+        candidate,
+        target,
+        volume.outcome,
+        details,
+        observations.latency_ms,
+        volume.verified,
+    )
 }

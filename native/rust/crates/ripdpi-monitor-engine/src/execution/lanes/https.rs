@@ -3,6 +3,7 @@ mod observation_collection;
 mod outcome_classification;
 mod retry_policy;
 mod sample_builder;
+mod volume_leg;
 
 use crate::candidates::StrategyCandidateSpec;
 use crate::execution::scoring::ProbeSample;

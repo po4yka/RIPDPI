@@ -8,6 +8,25 @@ pub enum FatHeaderStatus {
     HandshakeFailed,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StallEndMode {
+    Silence,
+    Rst,
+    Fin,
+    HttpRejection,
+}
+
+impl StallEndMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Silence => "silence",
+            Self::Rst => "rst",
+            Self::Fin => "fin",
+            Self::HttpRejection => "http_rejection",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct FatHeaderObservation {
     pub status: FatHeaderStatus,
@@ -28,6 +47,8 @@ pub struct FatHeaderObservation {
     pub transport_open_ms: Option<u64>,
     /// Time since the last successful I/O before an observed connection reset.
     pub rst_timing_ms: Option<u64>,
+    pub stall_end_mode: Option<StallEndMode>,
+    pub tls_records_sent: Option<usize>,
 }
 
 impl FatHeaderObservation {
@@ -45,6 +66,8 @@ impl FatHeaderObservation {
             failure_stage: None,
             transport_open_ms: None,
             rst_timing_ms: None,
+            stall_end_mode: None,
+            tls_records_sent: None,
         }
     }
 

@@ -10,8 +10,10 @@ use crate::types::TcpTarget;
 use crate::util::{FAT_HEADER_REQUESTS, FAT_HEADER_THRESHOLD_BYTES, IO_TIMEOUT};
 
 use super::classification::classify_response_io_error;
-use super::request_io::{effective_host_header, read_response_headers, write_padded_head_request};
-use super::status_types::{FatHeaderObservation, FatHeaderStatus};
+use super::request_io::{
+    effective_host_header, read_response_headers, write_ordinary_head_request, write_padded_head_request,
+};
+use super::status_types::{FatHeaderObservation, FatHeaderStatus, StallEndMode};
 use super::timing::ProbeTiming;
 use super::tls_setup::open_fat_header_probe_stream;
 
@@ -64,6 +66,39 @@ pub fn run_fat_header_attempt_with_key_log(
     }
 }
 
+pub fn run_ordinary_exchange(
+    target: &TcpTarget,
+    transport: &TransportConfig,
+    sni: &str,
+    host_header: &str,
+    key_log: Option<&TlsKeyLogCallback>,
+    cancel: Option<&AtomicBool>,
+) -> bool {
+    let Ok(ip) = target.ip.parse::<IpAddr>() else { return false };
+    if stop_reason(cancel).is_some() {
+        return false;
+    }
+    let tls_sni = (!sni.is_empty()).then_some(sni);
+    let Ok(mut probe_result) =
+        open_fat_header_probe_stream(&TargetAddress::Ip(ip), target.port, transport, tls_sni, key_log, &|| {
+            stop_reason(cancel)
+        })
+    else {
+        return false;
+    };
+    let host_header = effective_host_header(target, host_header);
+    let stream = &mut probe_result.stream;
+    let answered = probe_socket(stream).try_clone().and_then(|socket| {
+        run_with_socket_abort_watchdog(socket, &|| cancelled(cancel), || {
+            arm_socket_timeouts(stream)?;
+            write_ordinary_head_request(stream, &host_header)?;
+            read_response_headers(stream).map(|_| true)
+        })
+    });
+    probe_result.stream.shutdown();
+    answered.unwrap_or(false)
+}
+
 fn run_padded_head_sequence(
     mut probe_result: ProbeStreamResult,
     target: &TcpTarget,
@@ -91,6 +126,9 @@ fn padded_head_sequence(
     cancel: Option<&AtomicBool>,
 ) -> FatHeaderObservation {
     let mut timing = ProbeTiming::start();
+    if matches!(stream, ConnectionStream::Tls(_)) {
+        observation.tls_records_sent = Some(0);
+    }
     for index in 0..observation.requests_planned {
         if let Some(reason) = stop_reason(cancel) {
             return observation.failed(FatHeaderStatus::Inconclusive, "administrative_stop", reason);
@@ -98,7 +136,12 @@ fn padded_head_sequence(
         if let Err(err) = arm_socket_timeouts(stream) {
             return io_failed(observation, err, "stream_setup", &timing, cancel);
         }
-        if let Err(err) = write_padded_head_request(stream, index, host_header, &mut observation.bytes_sent) {
+        let before = observation.bytes_sent;
+        let written = write_padded_head_request(stream, index, host_header, &mut observation.bytes_sent);
+        if let Some(records) = observation.tls_records_sent.as_mut() {
+            *records += (observation.bytes_sent - before).div_ceil(TLS_MAX_RECORD_PLAINTEXT);
+        }
+        if let Err(err) = written {
             return io_failed(observation, err, "request_write", &timing, cancel);
         }
         observation.requests_written += 1;
@@ -120,6 +163,7 @@ fn padded_head_sequence(
         }
         if !head.is_success_class() {
             let close = if head.closes { " and announced close" } else { "" };
+            observation.stall_end_mode = Some(StallEndMode::HttpRejection);
             return observation.failed(
                 FatHeaderStatus::Inconclusive,
                 "http_response",
@@ -148,18 +192,25 @@ fn io_failed(
     if let Some(reason) = stop_reason(cancel) {
         return observation.failed(FatHeaderStatus::Inconclusive, "administrative_stop", reason);
     }
-    let status = if stage == "response_read" {
-        classify_response_io_error(err.kind())
-    } else if stage == "request_write" && err.kind() == ErrorKind::ConnectionReset {
-        FatHeaderStatus::Reset
-    } else {
-        FatHeaderStatus::Inconclusive
+    let status = match stage {
+        "response_read" | "request_write" => classify_response_io_error(err.kind()),
+        _ => FatHeaderStatus::Inconclusive,
     };
+    if matches!(stage, "response_read" | "request_write") {
+        observation.stall_end_mode = match (status.clone(), err.kind()) {
+            (FatHeaderStatus::Timeout, _) => Some(StallEndMode::Silence),
+            (FatHeaderStatus::Reset, _) => Some(StallEndMode::Rst),
+            (_, ErrorKind::UnexpectedEof) => Some(StallEndMode::Fin),
+            _ => None,
+        };
+    }
     if status == FatHeaderStatus::Reset {
         observation.rst_timing_ms = Some(timing.elapsed_since_success_ms());
     }
     observation.failed(status, stage, err.to_string())
 }
+
+const TLS_MAX_RECORD_PLAINTEXT: usize = 16 * 1024;
 
 fn probe_socket(stream: &ConnectionStream) -> &ProbeStream {
     match stream {
