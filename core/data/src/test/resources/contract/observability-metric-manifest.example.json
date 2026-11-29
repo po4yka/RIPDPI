@@ -528,6 +528,42 @@
       "alert_use": true
     },
     {
+      "name": "vpn_tcp_stall_collection_success",
+      "owner": "monitoring",
+      "type": "gauge",
+      "unit": "ratio",
+      "labels": [],
+      "max_series": 1,
+      "cadence_seconds": 60,
+      "stale_after_seconds": 180,
+      "alert_use": true
+    },
+    {
+      "name": "vpn_tcp_stall_collected_timestamp_seconds",
+      "owner": "monitoring",
+      "type": "gauge",
+      "unit": "seconds",
+      "labels": [],
+      "max_series": 1,
+      "cadence_seconds": 60,
+      "stale_after_seconds": 180,
+      "alert_use": true
+    },
+    {
+      "name": "vpn_tcp_stalled_connections",
+      "owner": "monitoring",
+      "type": "gauge",
+      "unit": "count",
+      "labels": [
+        "protocol",
+        "state"
+      ],
+      "max_series": 6,
+      "cadence_seconds": 60,
+      "stale_after_seconds": 180,
+      "alert_use": true
+    },
+    {
       "name": "vpn_certificate_collection_success",
       "owner": "observability_agent",
       "type": "gauge",
