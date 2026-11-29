@@ -283,6 +283,22 @@ class PcapCaptureRuntimeController
                 }
             }
 
+        suspend fun stopForDataReset() {
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    val stopped = activeBridge?.let { stopLocked(it) }
+                    check(
+                        stopped !is PcapCaptureRuntimeState.StopFailed,
+                    ) { "Unable to stop PCAP capture for data reset" }
+                    boundTunnel = null
+                    terminalCaptureSetId = null
+                    terminalState = null
+                    ownedReceipts.clear()
+                    mutableState.value = PcapCaptureRuntimeState.Idle
+                }
+            }
+        }
+
         suspend fun stopIfOwned(captureSetId: Long): PcapCaptureRuntimeState? =
             withContext(NonCancellable) {
                 mutex.withLock {
