@@ -359,7 +359,6 @@ fn listen_config(parts: ListenParts) -> ProxyUiListenConfig {
         tcp_fast_open: parts.tcp_fast_open,
         default_ttl: parts.default_ttl,
         custom_ttl: parts.custom_ttl,
-        freeze_detection_enabled: false,
         mixed: false,
         auth_token: None,
     }
@@ -794,7 +793,6 @@ proptest! {
             tcp_fast_open,
             default_ttl: 64,
             custom_ttl: true,
-            freeze_detection_enabled: false,
             mixed: false,
             auth_token,
         };

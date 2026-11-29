@@ -45,7 +45,6 @@ class AppSettingsSectionMapperTest {
                 tcpFastOpen = true,
                 defaultTtl = 64,
                 customTtl = true,
-                freezeDetectionEnabled = true,
                 mixedInboundEnabled = true,
                 proxyAllowLan = true,
                 lanAuthToken = "lan-tok",
@@ -147,7 +146,6 @@ class AppSettingsSectionMapperTest {
             .setMixedInboundEnabled(true)
             .setDefaultTtl(64)
             .setCustomTtl(true)
-            .setFreezeDetectionEnabled(true)
             .setProxyAllowLan(true)
             .setProxyLanAuthToken("lan-tok")
             .setWsTunnelWorkerUrl("https://edge.example.workers.dev/relay")

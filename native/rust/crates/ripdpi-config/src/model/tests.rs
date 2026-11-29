@@ -394,7 +394,7 @@ fn runtime_config_adapter_views_round_trip() {
         connect_timeout_ms: 10_000,
         freeze_window_ms: 5_000,
         freeze_min_bytes: 512,
-        freeze_max_stalls: 0,
+        freeze_max_stalls: 3,
     };
     let process = RuntimeProcessSettings {
         debug: 3,
@@ -658,6 +658,7 @@ fn default_timeout_settings() {
     assert_eq!(ts.connect_timeout_ms, 10_000);
     assert_eq!(ts.freeze_window_ms, 5_000);
     assert_eq!(ts.freeze_min_bytes, 512);
+    assert_eq!(ts.freeze_max_stalls, 3, "freeze detection is on by default");
     assert_eq!(ts.await_interval, 10);
 }
 

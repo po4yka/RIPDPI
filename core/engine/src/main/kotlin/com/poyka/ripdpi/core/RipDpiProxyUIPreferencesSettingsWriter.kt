@@ -37,7 +37,6 @@ private fun AppSettings.Builder.applyListenAndProtocolPreferences(preferences: R
     setTcpFastOpen(listen.tcpFastOpen)
     setDefaultTtl(if (listen.customTtl) listen.defaultTtl else 0)
     setCustomTtl(listen.customTtl)
-    setFreezeDetectionEnabled(listen.freezeDetectionEnabled)
     setNoDomain(!protocols.resolveDomains)
     setDesyncHttp(protocols.desyncHttp)
     setDesyncHttps(protocols.desyncHttps)

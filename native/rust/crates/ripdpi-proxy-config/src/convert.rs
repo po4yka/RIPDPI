@@ -221,7 +221,6 @@ pub fn runtime_config_from_ui(payload: ProxyUiConfig) -> Result<RuntimeConfig, P
     adaptive_runtime_context::finalize_ui_config(
         config,
         groups,
-        &listen,
         &host_autolearn,
         #[cfg(feature = "privileged-packets")]
         root_mode,

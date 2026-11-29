@@ -11,8 +11,6 @@ pub struct ProxyUiListenConfig {
     pub tcp_fast_open: bool,
     pub default_ttl: i32,
     pub custom_ttl: bool,
-    #[serde(default)]
-    pub freeze_detection_enabled: bool,
     /// Mixed inbound: one listener that serves SOCKS5, SOCKS4 *and* HTTP
     /// CONNECT, dispatched by the peeked first byte. Forward-compatible
     /// default keeps older configs (and the byte-prefixed SOCKS path) intact.
@@ -32,7 +30,6 @@ impl Default for ProxyUiListenConfig {
             tcp_fast_open: false,
             default_ttl: 0,
             custom_ttl: false,
-            freeze_detection_enabled: false,
             mixed: false,
             auth_token: None,
         }

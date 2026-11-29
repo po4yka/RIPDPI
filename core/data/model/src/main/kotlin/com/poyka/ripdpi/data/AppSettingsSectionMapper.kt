@@ -40,7 +40,6 @@ private fun AppSettings.proxySection(): ProxySettingsSection =
         tcpFastOpen = tcpFastOpen,
         defaultTtl = defaultTtl,
         customTtl = customTtl,
-        freezeDetectionEnabled = freezeDetectionEnabled,
         mixedInboundEnabled = mixedInboundEnabled,
         proxyAllowLan = proxyAllowLan,
         lanAuthToken = proxyLanAuthToken,

@@ -16,7 +16,6 @@ internal data class NativeListenConfig(
     val tcpFastOpen: Boolean = false,
     val defaultTtl: Int = 0,
     val customTtl: Boolean = false,
-    val freezeDetectionEnabled: Boolean = false,
     val mixed: Boolean = false,
     val authToken: String? = null,
 )
@@ -65,7 +64,6 @@ internal object NetworkSectionCodec {
             tcpFastOpen = value.tcpFastOpen,
             defaultTtl = value.defaultTtl,
             customTtl = value.customTtl,
-            freezeDetectionEnabled = value.freezeDetectionEnabled,
             mixed = value.mixed,
             authToken = value.authToken,
         )
@@ -79,7 +77,6 @@ internal object NetworkSectionCodec {
             tcpFastOpen = value.tcpFastOpen,
             defaultTtl = value.defaultTtl,
             customTtl = value.customTtl,
-            freezeDetectionEnabled = value.freezeDetectionEnabled,
             mixed = value.mixed,
             authToken = value.authToken,
         )

@@ -213,10 +213,5 @@ internal val StrategySettingsSlots: List<StrategySettingsSlot> =
             slot("tcpFastOpen", { it.tcpFastOpen }) { b, s -> b.setTcpFastOpen(s.tcpFastOpen) },
             slot("customTtl", { it.customTtl }) { b, s -> b.setCustomTtl(s.customTtl) },
             slot("defaultTtl", { it.defaultTtl }) { b, s -> b.setDefaultTtl(s.defaultTtl) },
-            slot(
-                "freezeDetectionEnabled",
-                { it.freezeDetectionEnabled },
-                { b, s -> b.setFreezeDetectionEnabled(s.freezeDetectionEnabled) },
-            ),
             slot("noDomain", { it.noDomain }) { b, s -> b.setNoDomain(s.noDomain) },
         )
