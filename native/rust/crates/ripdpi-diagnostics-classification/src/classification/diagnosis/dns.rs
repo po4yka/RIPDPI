@@ -31,13 +31,8 @@ fn classify_dns_tampering_result(
         push_dns_response_anomaly(result, sink);
         push_dns_cname_redirect(result, sink);
         push_dns_record_divergence(result, sink);
-
-        if is_suspected_dns_tampering_outcome(result.outcome.as_str())
-            && failure_detail_value(result, "dnsInjectionSuspected") == Some("true")
-            && !sink.contains_code_for_target("dns_injection_suspected", result.target.as_str())
-        {
-            push_dns_injection_suspected(result, sink);
-        }
+    } else if is_suspected_dns_tampering_outcome(result.outcome.as_str()) {
+        push_dns_injection(result, sink);
     }
 }
 
@@ -216,28 +211,34 @@ fn push_dns_record_divergence(result: &ProbeResult, sink: &mut DiagnosisSink) {
     });
 }
 
-fn push_dns_injection_suspected(result: &ProbeResult, sink: &mut DiagnosisSink) {
-    sink.push(Diagnosis {
-        code: "dns_injection_suspected".to_string(),
-        summary: format!(
-            "UDP and encrypted DNS answers for {} differed; response timing was marked as unusual",
-            result.target
-        ),
-        severity: "negative".to_string(),
-        target: Some(result.target.clone()),
-        evidence: diagnosis_evidence(
-            result,
-            &["udpAddresses", "encryptedAddresses", "udpLatencyMs", "encryptedLatencyMs"],
-        ),
-        recommendation: None,
-        control_validated: None,
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::types::ProbeDetail;
+
+    #[test]
+    fn suspicious_dns_divergence_emits_diagnosis_only_with_injection_evidence() {
+        let result = ProbeResult {
+            probe_type: "dns_integrity".into(),
+            target: "target.example".into(),
+            outcome: "dns_suspicious_divergence".into(),
+            details: Vec::new(),
+        };
+        let mut sink = DiagnosisSink::new();
+        classify_dns_diagnoses(std::slice::from_ref(&result), &BTreeMap::new(), &mut sink);
+        assert!(sink.into_vec().is_empty());
+
+        let result = ProbeResult {
+            details: vec![ProbeDetail { key: "dnsInjectionSuspected".into(), value: "true".into() }],
+            ..result
+        };
+        let mut sink = DiagnosisSink::new();
+        classify_dns_diagnoses(&[result.clone(), result], &BTreeMap::new(), &mut sink);
+        let diagnoses = sink.into_vec();
+        assert_eq!(diagnoses.len(), 1);
+        assert_eq!(diagnoses[0].code, "dns_injection_suspected");
+        assert_eq!(diagnoses[0].target.as_deref(), Some("target.example"));
+    }
 
     #[test]
     fn dns_differences_do_not_claim_record_deletion_or_injection() {

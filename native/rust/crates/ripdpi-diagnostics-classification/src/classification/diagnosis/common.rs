@@ -21,10 +21,6 @@ impl DiagnosisSink {
         }
     }
 
-    pub(crate) fn contains_code_for_target(&self, code: &str, target: &str) -> bool {
-        self.diagnoses.iter().any(|diagnosis| diagnosis.code == code && diagnosis.target.as_deref() == Some(target))
-    }
-
     pub(crate) fn into_vec(self) -> Vec<Diagnosis> {
         self.diagnoses
     }
