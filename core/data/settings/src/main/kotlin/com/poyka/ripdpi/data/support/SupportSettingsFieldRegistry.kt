@@ -82,19 +82,13 @@ object SupportSettingsFieldRegistry {
                 SupportSettingsFieldErrorReason.UnsupportedOperation,
             )
         }
-        val path =
-            normalizePath(operation.path)
-                ?: return SupportSettingsFieldResult.Error(
-                    operation.path,
-                    SupportSettingsFieldErrorReason.UnsupportedPath,
-                )
-        val field =
-            fields[path]
-                ?: return SupportSettingsFieldResult.Error(
-                    operation.path,
-                    SupportSettingsFieldErrorReason.UnsupportedPath,
-                )
-        return field.apply(builder, path, operation.value)
+        val path = normalizePath(operation.path)
+        val field = path?.let(fields::get)
+        return if (path == null || field == null) {
+            SupportSettingsFieldResult.Error(operation.path, SupportSettingsFieldErrorReason.UnsupportedPath)
+        } else {
+            field.apply(builder, path, operation.value)
+        }
     }
 
     private fun normalizePath(path: String): String? {
