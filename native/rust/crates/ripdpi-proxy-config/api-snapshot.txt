@@ -240,7 +240,6 @@ pub ripdpi_proxy_config::ProxyUiListenConfig::auth_token: core::option::Option<a
 pub ripdpi_proxy_config::ProxyUiListenConfig::buffer_size: i32
 pub ripdpi_proxy_config::ProxyUiListenConfig::custom_ttl: bool
 pub ripdpi_proxy_config::ProxyUiListenConfig::default_ttl: i32
-pub ripdpi_proxy_config::ProxyUiListenConfig::freeze_detection_enabled: bool
 pub ripdpi_proxy_config::ProxyUiListenConfig::ip: alloc::string::String
 pub ripdpi_proxy_config::ProxyUiListenConfig::max_connections: i32
 pub ripdpi_proxy_config::ProxyUiListenConfig::mixed: bool

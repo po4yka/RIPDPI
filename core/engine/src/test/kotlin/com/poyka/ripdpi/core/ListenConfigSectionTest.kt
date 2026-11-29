@@ -27,7 +27,6 @@ class ListenConfigSectionTest {
                 .setTcpFastOpen(true)
                 .setCustomTtl(true)
                 .setDefaultTtl(48)
-                .setFreezeDetectionEnabled(true)
                 .build()
 
         val listen = buildListenConfig(settings.toSettingsSections().proxy)
@@ -38,7 +37,6 @@ class ListenConfigSectionTest {
         assertEquals(true, listen.tcpFastOpen)
         assertEquals(true, listen.customTtl)
         assertEquals(48, listen.defaultTtl)
-        assertEquals(true, listen.freezeDetectionEnabled)
         // buffer_size left 0 -> normalized to the built-in default.
         assertEquals(16384, listen.bufferSize)
     }

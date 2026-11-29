@@ -34,7 +34,6 @@ data class ProxySettingsSection(
     val tcpFastOpen: Boolean = false,
     val defaultTtl: Int = 0,
     val customTtl: Boolean = false,
-    val freezeDetectionEnabled: Boolean = false,
     val mixedInboundEnabled: Boolean = false,
     val proxyAllowLan: Boolean = false,
     val lanAuthToken: String = "",

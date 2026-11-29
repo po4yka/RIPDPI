@@ -55,7 +55,6 @@ data class RipDpiListenConfig(
     val tcpFastOpen: Boolean = false,
     val defaultTtl: Int = 0,
     val customTtl: Boolean = false,
-    val freezeDetectionEnabled: Boolean = false,
     val mixed: Boolean = false,
     val authToken: String? = null,
 )

@@ -3,12 +3,11 @@ use std::net::IpAddr;
 use ripdpi_config::{DesyncGroup, RuntimeConfig};
 
 use crate::presets::group_needs_delayed_connect;
-use crate::types::{ProxyConfigError, ProxyUiHostAutolearnConfig, ProxyUiListenConfig};
+use crate::types::{ProxyConfigError, ProxyUiHostAutolearnConfig};
 
 pub(crate) fn finalize_ui_config(
     mut config: RuntimeConfig,
     groups: Vec<DesyncGroup>,
-    listen: &ProxyUiListenConfig,
     host_autolearn: &ProxyUiHostAutolearnConfig,
     #[cfg(feature = "privileged-packets")] root_mode: bool,
     #[cfg(feature = "privileged-packets")] root_helper_socket_path: Option<String>,
@@ -17,9 +16,6 @@ pub(crate) fn finalize_ui_config(
     config.groups = groups;
     // Tor's first SOCKS reply includes its bounded 90-second bootstrap.
     config.timeouts.connect_timeout_ms = if config.network.remote_dns_upstream.is_some() { 120_000 } else { 10_000 };
-    if listen.freeze_detection_enabled {
-        config.timeouts.freeze_max_stalls = 3;
-    }
     config.network.delay_conn = config.groups.iter().any(group_needs_delayed_connect);
     if !matches!(config.network.listen.bind_ip, IpAddr::V6(_)) {
         config.network.ipv6 = false;
@@ -62,7 +58,6 @@ mod tests {
             let result = finalize_ui_config(
                 config,
                 vec![],
-                &ProxyUiListenConfig::default(),
                 &ProxyUiHostAutolearnConfig::default(),
                 #[cfg(feature = "privileged-packets")]
                 false,

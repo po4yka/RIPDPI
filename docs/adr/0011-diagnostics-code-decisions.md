@@ -930,7 +930,7 @@ The flow activates the strategy, runs, and restores in a finally block that also
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/replay/StrategySettingsSlots.kt#StrategySettingsSlot
 
-The list mirrors the strategy sections of applyToSettings. It adds the listen-section fields that change what the replayed connection puts on the wire: TCP Fast Open (SynData chains), the custom and default TTL of real packets, freeze detection (it triggers adaptive fallback), and domain resolution (noDomain). It leaves out on purpose the listen address, port, max connections, and buffer size (the replay must not move the proxy). It also leaves out the relay, WARP, AWG, and ws-tunnel fields (other transports) and the host-autolearn fields (learned state, not strategy). A writer field that is missing from this list is never applied. Add new strategy fields from RipDpiProxyUIPreferencesSettingsWriter here as well.
+The list mirrors the strategy sections of applyToSettings. It adds the listen-section fields that change what the replayed connection puts on the wire: TCP Fast Open (SynData chains), the custom and default TTL of real packets, and domain resolution (noDomain). It leaves out on purpose the listen address, port, max connections, and buffer size (the replay must not move the proxy). It also leaves out the relay, WARP, AWG, and ws-tunnel fields (other transports) and the host-autolearn fields (learned state, not strategy). A writer field that is missing from this list is never applied. Add new strategy fields from RipDpiProxyUIPreferencesSettingsWriter here as well.
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/rkn/RknProbeHeaders.kt#RknProbeHeaders.CHROME_UA_VERSION
 

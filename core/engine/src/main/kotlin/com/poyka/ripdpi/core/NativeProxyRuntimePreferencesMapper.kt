@@ -18,7 +18,6 @@ internal fun buildListenConfig(proxy: ProxySettingsSection): RipDpiListenConfig 
         tcpFastOpen = proxy.tcpFastOpen,
         defaultTtl = if (proxy.customTtl) proxy.defaultTtl else 0,
         customTtl = proxy.customTtl,
-        freezeDetectionEnabled = proxy.freezeDetectionEnabled,
         mixed = proxy.mixedInboundEnabled,
         authToken = if (allowLan) lanToken else null,
     )

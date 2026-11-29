@@ -238,7 +238,7 @@ The in-repo Rust stack currently exposes:
 - retry-stealth pacing with family cooldowns, exponential backoff (300-3000ms), 35% jitter, and cooldown-aware candidate diversification
 - entropy padding (popcount/Shannon/combined modes) to counter GFW and middlebox entropy-based detection
 - auto TTL with adaptive delta, min/max bounds, derived from server SYN-ACK TTL
-- connection freeze detection (`freeze_window_ms`, `freeze_min_bytes`, `freeze_max_stalls`)
+- connection freeze detection, on by default (`freeze_window_ms`, `freeze_min_bytes`, `freeze_max_stalls`): ends a relay whose stream stops inside a TLS record or after a full-size record, or whose upload the peer stops acknowledging
 - TCP option manipulation: `drop_sack`, `strip_timestamps`, `oob_data` (urgent byte), `tlsminor` (TLS version override), `mod_http` (HTTP header bitflags)
 - QUIC fake profiles (`compat_default`, `realistic_initial`), fake host, fake version, low port binding, post-handshake migration
 - per-step activation filters on round, payload size, and stream byte ranges

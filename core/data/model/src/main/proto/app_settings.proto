@@ -255,8 +255,9 @@ message AppSettings {
   int32 entropy_mode = 127;                   // 0=disabled 1=popcount 2=shannon 3=combined
   int32 shannon_entropy_target_permil = 128;  // 0 = disabled, 7920 = target 7.92 bits/byte
 
-  // Connection freeze detection (middlebox degradation mode)
-  bool freeze_detection_enabled = 129;       // Detect throttled/frozen connections
+  // Field 129 was freeze_detection_enabled: freeze detection is always on.
+  reserved 129;
+  reserved "freeze_detection_enabled";
 
   // TCP window size control (wsize)
   int32 wsize_window = 36;                   // TCP window size in bytes (0 = disabled)
