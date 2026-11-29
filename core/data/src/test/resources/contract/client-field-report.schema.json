@@ -2,15 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vpn-deploy/client-field-report.schema.json",
   "title": "RIPDPI anonymous client field report",
-  "description": "Version 1 contract for one opt-in, anonymous, aggregated client field report. A report covers one hour-aligned window and holds per-endpoint outcome buckets. It carries no IP address, device or user identifier, subscription token, hostname or sub-hour timestamp. The network identity is the SIM operator code or the server network hint, never an ASN that the device looked up. The client suppresses every bucket with fewer than 5 attempts. scripts/validate-field-report.py adds one check the schema cannot express: each latency histogram sums to its bucket's attempts.",
+  "description": "Version 2 contract for one opt-in, anonymous, aggregated client field report. A report covers one hour-aligned window and holds per-endpoint outcome buckets. It carries no IP address, device or user identifier, subscription token, hostname or sub-hour timestamp. The network identity is the SIM operator code or the server network hint, never an ASN that the device looked up. The client suppresses every bucket with fewer than 5 attempts. scripts/validate-field-report.py adds one check the schema cannot express: each latency histogram sums to its bucket's attempts. A post_handshake_stall bucket may name the direction that stopped, how the flow ended and a coarse bucket of the application bytes that moved before it stopped; these categorical fields split a bucket further, so each split bucket is still subject to the 5-attempt floor.",
   "$comment": "Canonical source: ripdpi-vpn-deploy/contract/client-field-report.schema.json. Keep the client vendored copy byte-identical. x-contract-version is the cross-repo drift pin.",
-  "x-contract-version": 1,
+  "x-contract-version": 2,
   "x-latency-bounds-ms": [50, 100, 250, 500, 1000, 2500, 5000, "+Inf"],
+  "x-stall-bytes-bounds": [16384, 20480, 65536],
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "window", "client", "network", "buckets"],
   "properties": {
-    "schema_version": { "type": "integer", "const": 1 },
+    "schema_version": { "type": "integer", "const": 2 },
     "window": {
       "type": "object",
       "additionalProperties": false,
@@ -98,8 +99,20 @@
         "protocol": { "enum": ["vless-reality", "xhttp", "hysteria2", "amneziawg", "naiveproxy", "local-desync"] },
         "outcome": { "enum": ["success", "failure"] },
         "failure_stage": {
-          "description": "Present if and only if outcome is failure.",
-          "enum": ["dns", "tcp_connect", "tcp_reset", "tls_handshake", "reality_auth", "quic_handshake", "proxy_auth", "protocol_error", "idle_timeout", "throttled", "unknown"]
+          "description": "Present if and only if outcome is failure. post_handshake_stall is a flow that completed its TCP and TLS (or REALITY) handshake and moved some application bytes, then stopped delivering in one direction within the attempt deadline.",
+          "enum": ["dns", "tcp_connect", "tcp_reset", "tls_handshake", "reality_auth", "quic_handshake", "proxy_auth", "protocol_error", "idle_timeout", "throttled", "post_handshake_stall", "unknown"]
+        },
+        "stall_direction": {
+          "description": "Only with failure_stage post_handshake_stall. download: the client stopped receiving; upload: the client's sent bytes stopped being acknowledged or answered.",
+          "enum": ["download", "upload"]
+        },
+        "stall_end_mode": {
+          "description": "Only with failure_stage post_handshake_stall. silence: no further packet until the deadline; rst: a TCP reset ended the flow; fin: an orderly close ended it before the expected end of the transfer.",
+          "enum": ["silence", "rst", "fin"]
+        },
+        "stall_bytes_bucket": {
+          "description": "Only with failure_stage post_handshake_stall. Application-level bytes that moved in stall_direction before the stall, bucketed at the bounds in x-stall-bytes-bounds: lt_16k is below 16384, 16k_to_20k is 16384 to 20479, 20k_to_64k is 20480 to 65535 and ge_64k is 65536 or more.",
+          "enum": ["lt_16k", "16k_to_20k", "20k_to_64k", "ge_64k"]
         },
         "attempts": {
           "description": "Connection attempts in this bucket. The client suppresses buckets with fewer than 5 attempts.",
@@ -115,12 +128,23 @@
           "items": { "type": "integer", "minimum": 0, "maximum": 1000000 }
         }
       },
-      "if": {
-        "properties": { "outcome": { "const": "failure" } },
-        "required": ["outcome"]
-      },
-      "then": { "required": ["failure_stage"] },
-      "else": { "not": { "required": ["failure_stage"] } }
+      "allOf": [
+        {
+          "if": {
+            "properties": { "outcome": { "const": "failure" } },
+            "required": ["outcome"]
+          },
+          "then": { "required": ["failure_stage"] },
+          "else": { "not": { "required": ["failure_stage"] } }
+        },
+        {
+          "if": {
+            "properties": { "failure_stage": { "const": "post_handshake_stall" } },
+            "required": ["failure_stage"]
+          },
+          "else": { "not": { "anyOf": [{ "required": ["stall_direction"] }, { "required": ["stall_end_mode"] }, { "required": ["stall_bytes_bucket"] }] } }
+        }
+      ]
     }
   }
 }

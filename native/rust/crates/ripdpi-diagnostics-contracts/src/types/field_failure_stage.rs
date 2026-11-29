@@ -1,9 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the vendored `client-field-report` contract (its `x-contract-version`).
-pub const CLIENT_FIELD_REPORT_CONTRACT_VERSION: u32 = 1;
+pub const CLIENT_FIELD_REPORT_CONTRACT_VERSION: u32 = 2;
 
-/// The `failure_stage` of a `client-field-report` v1 bucket. The serialized values are the schema
+/// The `failure_stage` of a `client-field-report` v2 bucket. The serialized values are the schema
 /// enum and equal the Kotlin `FieldFailureStage.wireValue` set.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -18,11 +18,12 @@ pub enum FieldFailureStage {
     ProtocolError,
     IdleTimeout,
     Throttled,
+    PostHandshakeStall,
     Unknown,
 }
 
 impl FieldFailureStage {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Dns,
         Self::TcpConnect,
         Self::TcpReset,
@@ -33,6 +34,7 @@ impl FieldFailureStage {
         Self::ProtocolError,
         Self::IdleTimeout,
         Self::Throttled,
+        Self::PostHandshakeStall,
         Self::Unknown,
     ];
 
@@ -48,6 +50,7 @@ impl FieldFailureStage {
             Self::ProtocolError => "protocol_error",
             Self::IdleTimeout => "idle_timeout",
             Self::Throttled => "throttled",
+            Self::PostHandshakeStall => "post_handshake_stall",
             Self::Unknown => "unknown",
         }
     }
@@ -117,7 +120,14 @@ mod tests {
             .filter_map(|bucket| bucket.get("failure_stage"))
             .map(|stage| serde_json::from_value(stage.clone()).expect("stage"))
             .collect();
-        assert_eq!(stages, vec![FieldFailureStage::TlsHandshake, FieldFailureStage::QuicHandshake]);
+        assert_eq!(
+            stages,
+            vec![
+                FieldFailureStage::TlsHandshake,
+                FieldFailureStage::QuicHandshake,
+                FieldFailureStage::PostHandshakeStall
+            ]
+        );
     }
 
     #[test]

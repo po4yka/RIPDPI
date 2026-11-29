@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vpn-deploy/node-address-check.schema.json",
   "title": "Filtered-side node address check attestation",
-  "description": "Version 1 contract for one signed reachability check of a new node address from one filtered-side vantage. An operator-run producer (the RIPDPI diagnostics address check) connects to the node listener over TCP, completes a TLS handshake, and signs the result. The deployer admits the address into a client bundle only with a fresh passing attestation from a trusted vantage key (scripts/address_admission.py). The signature is Ed25519 over the RFC 8785 canonical JSON of the document without the signature member: keys sorted, no whitespace, UTF-8. All strings are ASCII and all numbers are integers, so Python json.dumps(sort_keys=True, separators=(',', ':')) produces the same bytes. icmp is a hint only and is never admission evidence. contract/node-address-check.golden.json is signed with the test-only Ed25519 seed of 32 bytes of 0x01.",
+  "description": "Version 2 contract for one signed reachability check of a new node address from one filtered-side vantage. An operator-run producer (the RIPDPI diagnostics address check) connects to the node listener over TCP, completes a TLS handshake, moves an exact bulk body in both directions on that connection, and signs the result. The deployer admits the address into a client bundle only with a fresh passing attestation from a trusted vantage key (scripts/address_admission.py). The signature is Ed25519 over the RFC 8785 canonical JSON of the document without the signature member: keys sorted, no whitespace, UTF-8. All strings are ASCII and all numbers are integers, so Python json.dumps(sort_keys=True, separators=(',', ':')) produces the same bytes. icmp is a hint only and is never admission evidence. contract/node-address-check.golden.json is signed with the test-only Ed25519 seed of 32 bytes of 0x01.",
   "$comment": "Canonical source: ripdpi-vpn-deploy/contract/node-address-check.schema.json. Keep the client vendored copy byte-identical. x-contract-version is the cross-repo drift pin.",
-  "x-contract-version": 1,
+  "x-contract-version": 2,
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "address", "port", "checked_at", "vantage", "probes", "signature"],
   "properties": {
-    "schema_version": { "type": "integer", "const": 1 },
+    "schema_version": { "type": "integer", "const": 2 },
     "address": {
       "description": "Node address as an IPv4 dotted quad or a compressed IPv6 literal, as the bundle publishes it.",
       "type": "string",
@@ -32,13 +32,14 @@
       }
     },
     "probes": {
-      "description": "tcp is a connect to address:port. tls is a complete TLS handshake on that connection; it is not_run when tcp did not pass. icmp is an echo hint that the deployer ignores.",
+      "description": "tcp is a connect to address:port. tls is a complete TLS handshake on that connection; it is not_run when tcp did not pass. bulk is a post-handshake transfer on the same connection of an exact body of at least 65536 application bytes from the client and at least 65536 bytes back, so that a cut after the first TLS record (about 16 KiB) in either direction fails it; it is not_run when tls did not pass. Only tcp, tls and bulk all passing admits the address. icmp is an echo hint that the deployer ignores.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["tcp", "tls", "icmp"],
+      "required": ["tcp", "tls", "bulk", "icmp"],
       "properties": {
         "tcp": { "enum": ["pass", "fail", "not_run"] },
         "tls": { "enum": ["pass", "fail", "not_run"] },
+        "bulk": { "enum": ["pass", "fail", "not_run"] },
         "icmp": { "enum": ["reply", "no_reply", "not_run"] }
       }
     },
