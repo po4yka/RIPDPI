@@ -322,12 +322,13 @@ class PluggableTransportRuntime
                 throw readinessError
             }
             readySignal.complete(Unit)
-            if (stopping) {
+            return if (stopping) {
                 // stop() ran before the helper existed and found nothing to kill.
                 manager.stop()
-                return 0
+                0
+            } else {
+                manager.waitForExit()
             }
-            return manager.waitForExit()
         }
 
         override suspend fun awaitReady(timeoutMillis: Long) {
