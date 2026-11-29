@@ -17,6 +17,7 @@ class VerifyJniReadinessMappingTest(unittest.TestCase):
         omitted_test_boundary: str | None = None,
         renamed_test_boundary: str | None = None,
         removed_test_boundary: str | None = None,
+        resolver_mapping: str = "resolveHost",
     ) -> Path:
         temporary = tempfile.NamedTemporaryFile(
             mode="w",
@@ -50,6 +51,11 @@ class VerifyJniReadinessMappingTest(unittest.TestCase):
                     "    1:2:void example.Owner.lambda$0():42 -> onRuntimeReady\n"
                 )
             temporary.write("example.After -> c:\n")
+            temporary.write("com.poyka.ripdpi.services.RipDpiVpnService -> d:\n")
+            temporary.write(
+                "    1:2:java.lang.String[] resolveHost(java.lang.String):42:43"
+                f" -> {resolver_mapping}\n"
+            )
         self.addCleanup(Path(temporary.name).unlink)
         return Path(temporary.name)
 
@@ -76,6 +82,12 @@ class VerifyJniReadinessMappingTest(unittest.TestCase):
     def test_rejects_missing_callback_method(self) -> None:
         with self.assertRaisesRegex(ValueError, "missing preserved onRuntimeReady"):
             verify_jni_readiness_mapping.verify_mapping(self.write_mapping(None))
+
+    def test_rejects_obfuscated_vpn_resolver_callback(self) -> None:
+        with self.assertRaisesRegex(ValueError, "missing preserved VPN JNI callback resolveHost"):
+            verify_jni_readiness_mapping.verify_mapping(
+                self.write_mapping("onRuntimeReady", resolver_mapping="c")
+            )
 
     def test_rejects_missing_release_test_boundary(self) -> None:
         boundary = "dagger.hilt.internal.TestSingletonComponentManager"

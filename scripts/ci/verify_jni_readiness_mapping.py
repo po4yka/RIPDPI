@@ -10,6 +10,7 @@ from pathlib import Path
 
 LISTENER_CLASS = "com.poyka.ripdpi.core.RuntimeReadinessListener"
 CALLBACK_METHOD = "onRuntimeReady"
+VPN_SERVICE_CLASS = "com.poyka.ripdpi.services.RipDpiVpnService"
 CLASS_MAPPING_PATTERN = re.compile(
     rf"^{re.escape(LISTENER_CLASS)} -> ([^:]+):$",
     re.MULTILINE,
@@ -108,6 +109,19 @@ def verify_mapping(mapping_path: Path) -> None:
             f"missing preserved {CALLBACK_METHOD}() output in R8 mapping: "
             f"{mapping_path}"
         )
+
+    service_match = re.search(
+        rf"^{re.escape(VPN_SERVICE_CLASS)} -> [^:]+:\n((?:[ #][^\n]*\n?)*)",
+        source,
+        re.MULTILINE,
+    )
+    if service_match is None or not re.search(
+        r"^    (?:\d+:\d+:)?java\.lang\.String\[\] resolveHost\(java\.lang\.String\)"
+        r"(?::\d+(?::\d+)?)? -> resolveHost$",
+        service_match.group(1),
+        re.MULTILINE,
+    ):
+        raise ValueError(f"missing preserved VPN JNI callback resolveHost(String) in {mapping_path}")
 
 
 def discover_mappings(repo_root: Path) -> list[Path]:
