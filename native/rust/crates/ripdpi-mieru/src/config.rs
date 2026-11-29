@@ -15,16 +15,10 @@ const MAX_MTU: u16 = 1500;
 /// covers every admitted SOCKS session.
 pub const CARRIER_STREAM_LIMIT: usize = 256;
 
-/// Volume limits after which a pooled multiplexed carrier is retired: it takes
-/// no new streams, new streams go to a fresh carrier, and open streams drain.
-/// Mieru rotates underlays by traffic volume; each limit applies on its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CarrierRotation {
-    /// Stream bytes, both directions, moved over the carrier.
     pub max_bytes: u64,
-    /// Streams opened on the carrier over its lifetime.
     pub max_streams: u64,
-    /// Time since the carrier was dialed.
     pub max_age: Duration,
 }
 
@@ -110,8 +104,7 @@ impl MieruMux {
     /// volume (`pkg/protocol/mux.go`). RIPDPI's relay pool caches one carrier per
     /// backend and admits up to [`CARRIER_STREAM_LIMIT`] leases on it, so every
     /// multiplexed level admits that many streams; a lower ceiling would make
-    /// stream N+1 wait forever. `Off` opens a fresh carrier per stream. The
-    /// levels differ in how long a carrier lives: see [`Self::carrier_rotation`].
+    /// stream N+1 wait forever. `Off` opens a fresh carrier per stream.
     #[must_use]
     pub fn max_concurrent_streams(self) -> usize {
         match self {
@@ -120,12 +113,6 @@ impl MieruMux {
         }
     }
 
-    /// When the pool retires a carrier at this level, or `None` for `Off`, which
-    /// never shares one. A higher level multiplexes more, so it keeps a carrier
-    /// longer; every limit stays far below a long-lived single connection, so
-    /// a per-connection volume or packet counter on the path cuts a carrier
-    /// only after it was already replaced. Operator-chosen RIPDPI limits:
-    /// upstream publishes no thresholds for them.
     #[must_use]
     pub fn carrier_rotation(self) -> Option<CarrierRotation> {
         const MIB: u64 = 1024 * 1024;

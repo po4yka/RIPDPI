@@ -14,7 +14,6 @@ where
     state: Arc<Mutex<RelayMuxState<S>>>,
     session: Option<Arc<S>>,
     reusable: bool,
-    /// Byte meter of the carrier this lease runs on.
     bytes: Arc<AtomicU64>,
     _permit: OwnedSemaphorePermit,
 }

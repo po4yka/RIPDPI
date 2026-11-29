@@ -20,10 +20,6 @@ const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 #[cfg(test)]
 const DEFAULT_READ_WRITE_TIMEOUT: Duration = Duration::from_secs(300);
 const RELAY_DRAIN_GRACE: Duration = Duration::from_secs(1);
-/// Tear a relayed flow down after this much silence while data is pending: a
-/// write is stuck, or a carrier that was flowing owes a reply. A flow with
-/// nothing pending keeps the longer read/write timeout. Detection latency is
-/// bounded by twice the window.
 const RELAY_STALL_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// High-level TCP session: connect to SOCKS5 proxy, perform handshake,
@@ -232,17 +228,13 @@ impl TcpSession {
 #[derive(Clone, Copy)]
 enum RelayStop {
     Cancelled,
-    /// Nothing moved for the idle window and nothing was pending.
     Idle,
-    /// Nothing moved for the stall window while data was pending.
     Stalled,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CopyDirection {
-    /// local -> proxy: a request.
     Uplink,
-    /// proxy -> local: a reply.
     Downlink,
 }
 

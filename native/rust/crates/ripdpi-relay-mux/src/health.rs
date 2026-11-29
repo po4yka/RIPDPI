@@ -20,8 +20,6 @@ where
     }
 }
 
-/// Stop leasing the cached carrier. Active leases keep their own `Arc` and
-/// drain; the next open creates a fresh carrier.
 pub(crate) fn retire_cached_session<S>(state: &mut RelayMuxState<S>) -> bool
 where
     S: RelaySession,

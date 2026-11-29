@@ -112,8 +112,6 @@ impl RelayBackend {
         dispatch_pooled_backend!(self, backend => Some(backend.pool_health()), unsupported => _kind => None)
     }
 
-    /// Retire the pooled carrier after a stalled lease on it: new leases dial a
-    /// fresh carrier while existing leases drain. Returns whether one was cached.
     pub(crate) fn retire_carrier(&self) -> bool {
         dispatch_pooled_backend!(self, backend => backend.retire_carrier(), unsupported => _kind => false)
     }
