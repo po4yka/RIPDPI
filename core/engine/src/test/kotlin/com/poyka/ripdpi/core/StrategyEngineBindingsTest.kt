@@ -41,22 +41,21 @@ class StrategyEngineBindingsTest {
     @Test
     fun processGlobalBindingsReturnAnErrorForInternalNativeFailures() {
         val regularBindings = FakeStrategyEngineBindings(null, "Invalid configuration", emptyArray())
+        val nativeFailure = RuntimeException("Native failure detail")
         val delegate =
             object : StrategyEngineBindings by regularBindings {
                 override fun luaLoadScript(
                     baseDir: String,
                     path: String,
-                ): String? = throw RuntimeException("Native failure detail")
+                ): String? = throw nativeFailure
 
-                override fun luaReloadConfig(): String? = throw RuntimeException("Native failure detail")
+                override fun luaReloadConfig(): String? = throw nativeFailure
 
-                override fun luaValidateScript(path: String): String? = throw RuntimeException("Native failure detail")
+                override fun luaValidateScript(path: String): String? = throw nativeFailure
 
-                override fun validateStrategyConfigText(configText: String): String? =
-                    throw RuntimeException("Native failure detail")
+                override fun validateStrategyConfigText(configText: String): String? = throw nativeFailure
 
-                override fun injectProbeResults(results: Array<StrategyProbeResultDto>): String? =
-                    throw RuntimeException("Native failure detail")
+                override fun injectProbeResults(results: Array<StrategyProbeResultDto>): String? = throw nativeFailure
             }
         val bindings = ProcessGlobalStrategyEngineBindings(delegate)
 
@@ -75,8 +74,7 @@ class StrategyEngineBindingsTest {
     fun processGlobalBindingsPreserveNonJniExceptions() {
         val delegate =
             object : StrategyEngineBindings by FakeStrategyEngineBindings(null, null, emptyArray()) {
-                override fun validateStrategyConfigText(configText: String): String? =
-                    throw IllegalStateException("Invalid caller state")
+                override fun validateStrategyConfigText(configText: String): String? = error("Invalid caller state")
             }
 
         val failure =
