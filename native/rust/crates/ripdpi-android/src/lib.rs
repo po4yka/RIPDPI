@@ -2,8 +2,11 @@
 //!
 //! This crate is a loader/export boundary: it owns `JNI_OnLoad` and the
 //! `Java_*` export symbols, delegating all real work to the sibling adapter
-//! crates. `JNI_OnLoad` wraps the raw VM pointer supplied by the JVM, and
-//! `android_support::ffi_boundary` contains panics at the exports. The lint floor below
+//! crates. The JVM passes a raw VM pointer directly to `JNI_OnLoad`.
+//! The loader converts the pointer inside its panic boundary.
+//! The JVM retains ownership of the VM throughout the library lifetime.
+//! `android_support::ffi_boundary` converts a load panic to `JNI_ERR`.
+//! The lint floor below
 //! matches the convention used by `ripdpi-vless` /
 //! `ripdpi-privileged-ops` / `ripdpi-proxy-runtime`: it locks the crate to the
 //! "every `unsafe { }` carries a `// SAFETY:` comment" contract immediately, so

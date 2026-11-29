@@ -355,6 +355,8 @@ class NaiveProxyRuntime
         }
 
         override suspend fun awaitReady(timeoutMillis: Long) {
+            // A waiter can arrive before the subprocess starts.
+            // Its timeout ends the wait without cancelling the launch.
             withTimeoutOrNull(timeoutMillis) { readySignal.await() }
                 ?: throw IOException("NaiveProxy listener was not ready in time")
         }

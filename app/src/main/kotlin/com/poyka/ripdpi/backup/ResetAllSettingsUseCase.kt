@@ -20,6 +20,7 @@ class ResetAllSettingsUseCase
     ) {
         suspend fun reset() =
             withContext(NonCancellable) {
+                // Reset can erase the owned stores even if legacy settings cannot be decoded.
                 resetEventRecorder.recordResetInitiated()
                 profileMutations.runReset {
                     userSessionResetStore.clearAll()

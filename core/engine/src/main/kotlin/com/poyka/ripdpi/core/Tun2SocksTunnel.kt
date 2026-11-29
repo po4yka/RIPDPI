@@ -247,8 +247,9 @@ private object TunForwardingEvidenceNativeBindings {
  * [start] runs [Tun2SocksBindings.create] then [Tun2SocksBindings.start]; if
  * `start` fails (including via cancellation), it attempts the same cleanup
  * as [stop]. Cleanup destroys the session after the worker exits. A failure
- * retains the handle for another [stop] attempt. A second [start] while a handle is live throws
- * `NativeError.AlreadyRunning`; [stop] with no live handle throws
+ * retains the handle for another [stop] attempt.
+ * A second [start] while a handle is live throws `NativeError.AlreadyRunning`.
+ * [stop] with no live handle throws
  * `NativeError.NotRunning`. The TUN fd passed to [start] stays owned by the
  * caller — see [Tun2SocksBindings] § fd ownership.
  *
