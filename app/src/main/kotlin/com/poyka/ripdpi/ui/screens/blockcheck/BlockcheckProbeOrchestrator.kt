@@ -169,6 +169,7 @@ private fun AttemptStatus.toDiagnosis(): BlockLayerDiagnosis? =
         AttemptStatus.TCP16_BAND_TIMEOUT -> BlockLayerDiagnosisMapper.forTlsVersionBlock()
 
         AttemptStatus.OK,
+        AttemptStatus.NOT_COVERED,
         AttemptStatus.REDIR_OK,
         AttemptStatus.FAKE_IP,
         AttemptStatus.ERROR,
