@@ -91,6 +91,7 @@ internal data class DiagnosticsShareActions(
 internal data class DiagnosticsToolsNavActions(
     val onOpenDetectionCheck: () -> Unit = {},
     val onOpenPcapCaptureList: () -> Unit = {},
+    val onOpenNodeAddressCheck: () -> Unit = {},
     val onOpenPastReplays: () -> Unit = {},
 )
 
@@ -152,6 +153,7 @@ internal fun ToolsSection(
             disclosureItem()
         }
         pcapCaptureListItem(navActions.onOpenPcapCaptureList)
+        nodeAddressCheckItem(navActions.onOpenNodeAddressCheck)
         xrayProviderItem(tools.xrayProvider, tools.onRunXrayProviderProbe)
         remoteDeviceAcceptanceItem(
             report = tools.remoteDeviceAcceptance,

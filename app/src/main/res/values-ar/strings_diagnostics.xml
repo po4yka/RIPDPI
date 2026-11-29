@@ -2300,4 +2300,12 @@
     <string name="diagnostics_tcp16_byte_coverage">رد ناجح بعد بلوغ الحجم المستهدف: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">كتابة طلب HEAD</string>
     <string name="diagnostics_tcp16_stage_stopped">توقف القياس</string>
+    <string name="title_node_address_check">فحص عنوان العقدة</string>
+    <string name="node_check_address">العنوان</string>
+    <string name="node_check_port">المنفذ</string>
+    <string name="node_check_run">فحص</string>
+    <string name="node_check_export">تصدير الإقرار</string>
+    <string name="node_check_public_key">المفتاح العام</string>
+    <string name="node_check_no_vantage">أوقف VPN واستخدم شبكة جوال أو Wi-Fi أو شبكة سلكية.</string>
+    <string name="node_check_export_failed">تعذرت كتابة ملف الإقرار</string>
 </resources>

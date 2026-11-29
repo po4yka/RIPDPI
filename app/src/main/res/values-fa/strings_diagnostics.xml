@@ -2133,4 +2133,12 @@
     <string name="diagnostics_tcp16_byte_coverage">پاسخ موفق پس از رسیدن به حجم هدف: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">نوشتن درخواست HEAD</string>
     <string name="diagnostics_tcp16_stage_stopped">اندازه‌گیری متوقف شد</string>
+    <string name="title_node_address_check">بررسی نشانی گره</string>
+    <string name="node_check_address">نشانی</string>
+    <string name="node_check_port">پورت</string>
+    <string name="node_check_run">بررسی</string>
+    <string name="node_check_export">خروجی گرفتن از گواهی</string>
+    <string name="node_check_public_key">کلید عمومی</string>
+    <string name="node_check_no_vantage">VPN را خاموش کنید و از شبکه تلفن همراه، Wi-Fi یا شبکه سیمی استفاده کنید.</string>
+    <string name="node_check_export_failed">فایل گواهی نوشته نشد</string>
 </resources>

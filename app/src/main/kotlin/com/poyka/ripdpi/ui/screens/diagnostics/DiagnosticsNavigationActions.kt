@@ -43,6 +43,7 @@ internal fun DiagnosticsScreenActions.withNavigationCallbacks(
         onDismissVerification = callbacks.onDismissVerification,
         onOpenOwnedStackBrowser = callbacks.onOpenOwnedStackBrowser,
         onOpenPcapCaptureList = callbacks.onOpenPcapCaptureList,
+        onOpenNodeAddressCheck = callbacks.onOpenNodeAddressCheck,
         onOpenPastReplays = callbacks.onOpenPastReplays,
         onReplayProbe = callbacks.onReplayProbe,
         onCancelScan = {

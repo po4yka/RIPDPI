@@ -2149,4 +2149,12 @@
     <string name="diagnostics_tcp16_byte_coverage">Réponse réussie après le volume cible : %1$s</string>
     <string name="diagnostics_tcp16_stage_write">Écriture de la requête HEAD</string>
     <string name="diagnostics_tcp16_stage_stopped">Mesure arrêtée</string>
+    <string name="title_node_address_check">Vérification d’adresse de nœud</string>
+    <string name="node_check_address">Adresse</string>
+    <string name="node_check_port">Port</string>
+    <string name="node_check_run">Vérifier</string>
+    <string name="node_check_export">Exporter l’attestation</string>
+    <string name="node_check_public_key">Clé publique</string>
+    <string name="node_check_no_vantage">Désactivez le VPN et utilisez un réseau mobile, Wi-Fi ou filaire.</string>
+    <string name="node_check_export_failed">Impossible d’écrire le fichier d’attestation</string>
 </resources>

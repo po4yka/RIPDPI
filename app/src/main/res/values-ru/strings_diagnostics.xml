@@ -2204,4 +2204,12 @@
     <string name="diagnostics_tcp16_byte_coverage">Успешный ответ после заданного объёма: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">Запись HEAD-запроса</string>
     <string name="diagnostics_tcp16_stage_stopped">Измерение остановлено</string>
+    <string name="title_node_address_check">Проверка адреса узла</string>
+    <string name="node_check_address">Адрес</string>
+    <string name="node_check_port">Порт</string>
+    <string name="node_check_run">Проверить</string>
+    <string name="node_check_export">Экспортировать аттестацию</string>
+    <string name="node_check_public_key">Публичный ключ</string>
+    <string name="node_check_no_vantage">Отключите VPN и используйте мобильную сеть, Wi-Fi или проводное подключение.</string>
+    <string name="node_check_export_failed">Не удалось записать файл аттестации</string>
 </resources>

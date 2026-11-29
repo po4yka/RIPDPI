@@ -2149,4 +2149,12 @@
     <string name="diagnostics_tcp16_byte_coverage">Respuesta correcta tras alcanzar el objetivo de bytes: %1$s</string>
     <string name="diagnostics_tcp16_stage_write">Escritura de la solicitud HEAD</string>
     <string name="diagnostics_tcp16_stage_stopped">Medición detenida</string>
+    <string name="title_node_address_check">Comprobación de dirección de nodo</string>
+    <string name="node_check_address">Dirección</string>
+    <string name="node_check_port">Puerto</string>
+    <string name="node_check_run">Comprobar</string>
+    <string name="node_check_export">Exportar atestación</string>
+    <string name="node_check_public_key">Clave pública</string>
+    <string name="node_check_no_vantage">Desactiva la VPN y usa una red móvil, Wi-Fi o por cable.</string>
+    <string name="node_check_export_failed">No se pudo escribir el archivo de atestación</string>
 </resources>

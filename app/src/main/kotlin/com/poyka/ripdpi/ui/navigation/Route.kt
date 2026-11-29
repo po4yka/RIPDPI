@@ -305,6 +305,13 @@ sealed class Route {
     }
 
     @Serializable
+    data object NodeAddressCheck : Route() {
+        override val stableRoute = "node_address_check"
+        override val titleRes = R.string.title_node_address_check
+        override val icon: ImageVector? = null
+    }
+
+    @Serializable
     data object ReplayHistory : Route() {
         override val stableRoute = "replay_history"
         override val titleRes = R.string.title_replay_history
@@ -545,6 +552,7 @@ sealed class Route {
                     DetectionSettings,
                     PcapViewer(),
                     PcapCaptureList,
+                    NodeAddressCheck,
                     ReplayHistory,
                     ReplayFailure(),
                     SharedDiagnosticResult(),

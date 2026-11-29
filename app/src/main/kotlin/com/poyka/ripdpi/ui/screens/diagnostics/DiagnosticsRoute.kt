@@ -482,6 +482,7 @@ data class DiagnosticsRouteCallbacks(
     val onOpenModeEditor: () -> Unit = {},
     val onOpenOwnedStackBrowser: (String) -> Unit = {},
     val onOpenPcapCaptureList: () -> Unit = {},
+    val onOpenNodeAddressCheck: () -> Unit = {},
     val onOpenPastReplays: () -> Unit = {},
     val onReplayProbe: (Route.ReplayFailure) -> Unit = {},
     val onInitialSectionHandled: () -> Unit = {},
