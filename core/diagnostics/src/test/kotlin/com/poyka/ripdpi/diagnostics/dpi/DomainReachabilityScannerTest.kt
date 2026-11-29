@@ -201,12 +201,13 @@ class DomainReachabilityScannerTest {
         }
 
     @Test
-    fun defaultAttemptMapsSocketTimeoutInTcp16Band() {
+    fun silenceInsideTheBandOnAKnownLargeObjectIsATcp16Cut() {
         val result =
             DomainReachabilityScanner.classifyException(
                 SocketTimeoutException("read timed out"),
                 ProbeStage.READING_DATA,
                 bytesRead = 16_384,
+                knownObjectBytes = 65_536,
             )
 
         assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, result.status)
@@ -218,14 +219,82 @@ class DomainReachabilityScannerTest {
     fun tcp16BandStartsOneTlsRecordBelowTheThreshold() {
         fun status(bytesRead: Int) =
             DomainReachabilityScanner
-                .classifyException(SocketTimeoutException("read timed out"), ProbeStage.READING_DATA, bytesRead)
-                .status
+                .classifyException(
+                    SocketTimeoutException("read timed out"),
+                    ProbeStage.READING_DATA,
+                    bytesRead,
+                    knownObjectBytes = 65_536,
+                ).status
 
         assertEquals(AttemptStatus.ERROR, status(14_335))
         assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, status(14_336))
         assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, status(20_480))
         assertEquals(AttemptStatus.ERROR, status(20_481))
     }
+
+    @Test
+    fun silenceInsideTheBandNeedsAnObjectKnownToCrossTheThreshold() {
+        fun status(knownObjectBytes: Long?) =
+            DomainReachabilityScanner
+                .classifyException(
+                    SocketTimeoutException("read timed out"),
+                    ProbeStage.READING_DATA,
+                    bytesRead = 16_000,
+                    knownObjectBytes = knownObjectBytes,
+                ).status
+
+        assertEquals("an unannounced size proves nothing", AttemptStatus.ERROR, status(null))
+        assertEquals("the whole object already arrived", AttemptStatus.ERROR, status(16_000))
+        assertEquals("an object below the threshold cannot be cut there", AttemptStatus.ERROR, status(15_000))
+        assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, status(16_384))
+    }
+
+    @Test
+    fun tlsObjectThatStopsAfterOneRecordIsATcp16CutCountingItsHeaders() =
+        runTest {
+            withHttpsServer { server, runner ->
+                // 14 100 body bytes stay below the band; the status line and headers put the cut inside it.
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .body(okio.Buffer().write(ByteArray(65_536)))
+                        .addHeader("X-Padding", "p".repeat(400))
+                        .throttleBody(14_100, 10, TimeUnit.SECONDS)
+                        .build(),
+                )
+
+                val result = runner("cut.example", ReachabilityProbeKind.TLS13, emptySet())
+
+                assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, result.status)
+                assertTrue("bytes at silence include headers: ${result.bytesRead}", result.bytesRead in 14_336..15_000)
+            }
+        }
+
+    @Test
+    fun tlsSmallCompletedObjectIsNotCoveredAndLargeOneIsOk() =
+        runTest {
+            withHttpsServer { server, runner ->
+                server.enqueue(MockResponse.Builder().body("small").build())
+                server.enqueue(MockResponse.Builder().body(okio.Buffer().write(ByteArray(20_000))).build())
+
+                val small = runner("small.example", ReachabilityProbeKind.TLS13, emptySet())
+                val large = runner("large.example", ReachabilityProbeKind.TLS13, emptySet())
+
+                assertEquals(AttemptStatus.NOT_COVERED, small.status)
+                assertEquals(AttemptStatus.OK, large.status)
+            }
+        }
+
+    @Test
+    fun aDomainWithOnlyUncoveredTlsAttemptsIsStillReachable() =
+        runTest {
+            val result =
+                scanner(attempts = { AttemptResult(AttemptStatus.NOT_COVERED, statusCode = 200) })
+                    .scan(listOf("example.com"), stubIps = emptySet())
+                    .single()
+
+            assertEquals(DomainVerdict.OK, result.verdict)
+        }
 
     @Test
     fun defaultAttemptUsesDpiClassifierWithStage() {
@@ -293,7 +362,7 @@ class DomainReachabilityScannerTest {
         }
 
     @Test
-    fun httpStreamThatStallsInsideTheTcp16BandIsReportedAsTcp16() =
+    fun httpHeadStreamThatStallsInsideTheTcp16BandIsNotATcp16Cut() =
         runTest {
             java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress()).use { server ->
                 val serverThread =
@@ -321,7 +390,8 @@ class DomainReachabilityScannerTest {
 
                 val result = runner("stall.example", ReachabilityProbeKind.HTTP, emptySet())
 
-                assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, result.status)
+                // A HEAD response announces no object, so the stall cannot be placed in the band.
+                assertTrue("got ${result.status}", result.status != AttemptStatus.TCP16_BAND_TIMEOUT)
                 serverThread.join()
             }
         }
@@ -428,6 +498,52 @@ class DomainReachabilityScannerTest {
             attemptRunner =
                 { _, kind, _, _ -> attempts(kind) },
         )
+
+    private suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomainReachabilityAttemptRunner) -> Unit) {
+        val host =
+            java.net.InetAddress
+                .getByName("localhost")
+                .canonicalHostName
+        val certificate =
+            okhttp3.tls.HeldCertificate
+                .Builder()
+                .addSubjectAlternativeName(host)
+                .build()
+        val serverCertificates =
+            okhttp3.tls.HandshakeCertificates
+                .Builder()
+                .heldCertificate(certificate)
+                .build()
+        val clientCertificates =
+            okhttp3.tls.HandshakeCertificates
+                .Builder()
+                .addTrustedCertificate(certificate.certificate)
+                .build()
+        MockWebServer().use { server ->
+            server.useHttps(serverCertificates.sslSocketFactory())
+            server.start()
+            val runner =
+                OkHttpDomainReachabilityAttemptRunner(
+                    timeoutMs = 1_500,
+                    endpointResolver =
+                        ReachabilityProbeEndpointResolver { domain, _ ->
+                            ReachabilityProbeEndpoint(
+                                connectHost = server.hostName,
+                                port = server.port,
+                                hostHeader = domain,
+                            )
+                        },
+                    clientBuilder = { configure ->
+                        OkHttpClient
+                            .Builder()
+                            .apply(configure)
+                            .sslSocketFactory(clientCertificates.sslSocketFactory(), clientCertificates.trustManager)
+                            .build()
+                    },
+                )
+            block(server, runner)
+        }
+    }
 
     private fun mockHttpRunner(server: MockWebServer): OkHttpDomainReachabilityAttemptRunner =
         OkHttpDomainReachabilityAttemptRunner(

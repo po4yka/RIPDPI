@@ -45,6 +45,7 @@ private fun AttemptStatus.displayLabel(strings: StringResolver): String =
     strings.getString(
         when (this) {
             AttemptStatus.OK -> R.string.diagnostics_probe_ok
+            AttemptStatus.NOT_COVERED -> R.string.diagnostics_matrix_inconclusive
             AttemptStatus.BLOCKED -> R.string.diagnostics_dpi_suite_blocked
             AttemptStatus.REDIR_OK -> R.string.diagnostics_probe_redirect_ok
             AttemptStatus.REDIR_SUSPICIOUS -> R.string.diagnostics_probe_redirect_suspicious
