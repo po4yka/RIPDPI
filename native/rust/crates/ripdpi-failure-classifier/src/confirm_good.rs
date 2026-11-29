@@ -7,6 +7,10 @@ use crate::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
 pub const CONFIRM_GOOD_EVIDENCE_WINDOW_MS: u64 = 5 * 60 * 1_000;
 pub const CONFIRM_GOOD_MAX_OBSERVATIONS: usize = 256;
 const REQUIRED_DISTINCT_TARGETS: usize = 2;
+/// A stall after a response counts as "after the threshold" once this many
+/// response bytes moved: the per-connection cut sits near 16 KiB (one full TLS
+/// record), so a flow that froze earlier is ambiguous and does not count.
+const POST_THRESHOLD_STALL_MIN_RESPONSE_BYTES: u64 = 14_336;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -48,6 +52,10 @@ pub struct ConfirmGoodFlowObservation {
 }
 
 impl ConfirmGoodFlowObservation {
+    fn is_post_threshold_stall(&self) -> bool {
+        self.application_response_bytes >= POST_THRESHOLD_STALL_MIN_RESPONSE_BYTES
+    }
+
     fn is_qualifying_stall(&self) -> bool {
         let terminal_qualifies = matches!(
             self.terminal_reason,
@@ -59,7 +67,7 @@ impl ConfirmGoodFlowObservation {
             && self.profile_catalog_validated
             && self.reality_handshake_completed
             && self.application_bytes_sent > 0
-            && self.application_response_bytes == 0
+            && (self.application_response_bytes == 0 || self.is_post_threshold_stall())
             && terminal_qualifies
             && !self.network_scope.is_empty()
             && !self.target_digest.is_empty()
@@ -119,7 +127,12 @@ impl ConfirmGoodDpiAccumulator {
             distinct_target_count: distinct_targets.len(),
             catalog_profile_validated: true,
             reality_handshake_confirmed: true,
-            application_response_bytes: 0,
+            application_response_bytes: self
+                .observations
+                .iter()
+                .map(|item| item.application_response_bytes)
+                .max()
+                .unwrap_or_default(),
             quic_control_succeeded: false,
         })
     }
@@ -130,13 +143,15 @@ impl ConfirmGoodDpiAccumulator {
         }
         let mut evidence = self.candidate_evidence(now_ms)?;
         evidence.quic_control_succeeded = true;
+        let post_threshold = self.observations.iter().filter(|item| item.is_post_threshold_stall()).count();
         Some(
             ClassifiedFailure::new(
                 FailureClass::ConfirmGoodDpiSuspected,
                 FailureStage::PostHandshake,
                 FailureAction::PivotTransportFamily,
-                "Reality handshakes completed without application responses while a same-network QUIC control succeeded",
+                "Reality handshakes completed and then went silent while a same-network QUIC control succeeded",
             )
+            .with_tag("postThresholdStalledFlowCount", post_threshold.to_string())
             .with_tag("stalledFlowCount", evidence.stalled_flow_count.to_string())
             .with_tag("distinctTargetCount", evidence.distinct_target_count.to_string())
             .with_tag("preferredTransportFamily", "udp_quic"),
@@ -203,13 +218,27 @@ mod tests {
         ];
         cases[0].profile_catalog_validated = false;
         cases[1].reality_handshake_completed = false;
-        cases[2].application_response_bytes = 1;
+        cases[2].application_response_bytes = POST_THRESHOLD_STALL_MIN_RESPONSE_BYTES - 1;
         cases[3].terminal_reason = ConfirmGoodTerminalReason::UserCancelled;
         cases[4].classic_vless_reality = false;
         for item in cases {
             accumulator.record(item, 1_000);
         }
         assert!(accumulator.candidate_evidence(1_000).is_none());
+    }
+
+    #[test]
+    fn silence_after_the_threshold_counts_and_reports_the_bytes() {
+        let mut accumulator = ConfirmGoodDpiAccumulator::default();
+        let mut first = observation("wifi-a", "target-a", ConfirmGoodFlowSource::Passive);
+        first.application_response_bytes = 16_384;
+        accumulator.record(first, 1_000);
+        accumulator.record(observation("wifi-a", "target-b", ConfirmGoodFlowSource::Passive), 1_000);
+        let evidence = accumulator.candidate_evidence(1_000).expect("zero-byte and post-threshold stalls corroborate");
+        assert_eq!(evidence.stalled_flow_count, 2);
+        assert_eq!(evidence.application_response_bytes, 16_384);
+        let failure = accumulator.classify(1_000, true).expect("classifies with QUIC control");
+        assert!(failure.evidence.tags.iter().any(|tag| tag == "postThresholdStalledFlowCount=1"));
     }
 
     #[test]
