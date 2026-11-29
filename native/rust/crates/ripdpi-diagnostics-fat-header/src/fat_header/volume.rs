@@ -299,11 +299,15 @@ struct ResponseEnd {
     complete: bool,
 }
 
+const HTTP_10_PREFIX: &[u8] = b"HTTP/1.0";
+
 fn read_get_response(stream: &mut CountingStream<'_>) -> io::Result<ResponseEnd> {
     let invalid = |error: &'static str| io::Error::new(ErrorKind::InvalidData, error);
     let mut decoder = HttpResponseDecoder::new("GET", MAX_HTTP_BYTES).map_err(invalid)?;
     let mut end = None;
     let mut eof = false;
+    // The decoder's head omits the HTTP version; an HTTP/1.0 response closes unless it says keep-alive.
+    let mut status_prefix = Vec::with_capacity(HTTP_10_PREFIX.len());
     let mut buffer = [0u8; 8192];
     loop {
         let event =
@@ -320,12 +324,16 @@ fn read_get_response(stream: &mut CountingStream<'_>) -> io::Result<ResponseEnd>
                     eof = true;
                     decoder.finish_input();
                 } else {
+                    let missing = HTTP_10_PREFIX.len() - status_prefix.len();
+                    status_prefix.extend_from_slice(&buffer[..read.min(missing)]);
                     decoder.feed(&buffer[..read]).map_err(invalid)?;
                 }
             }
             HttpResponseEvent::Head(response, framing) => {
                 stream.responses += 1;
-                let closes = framing == HttpBodyFraming::Eof || closes(http::Version::HTTP_11, &response.headers);
+                let version =
+                    if status_prefix == HTTP_10_PREFIX { http::Version::HTTP_10 } else { http::Version::HTTP_11 };
+                let closes = framing == HttpBodyFraming::Eof || closes(version, &response.headers);
                 let head = ResponseEnd { status: response.status_code, closes, complete: false };
                 if head.status >= 400 {
                     return Ok(head);
@@ -546,6 +554,18 @@ mod tests {
         });
         assert_eq!(observation.status, VolumeStatus::Verified, "{observation:?}");
         assert_eq!(observation.responses, 4 + 2, "four padded HEADs and two GETs");
+    }
+
+    #[test]
+    fn an_http_10_get_response_closes_the_leg_instead_of_refusing_it() {
+        let observation = run_against(|stream| {
+            answer_uploads(stream);
+            read_request(stream);
+            stream.write_all(b"HTTP/1.0 200 OK\r\nContent-Length: 4\r\n\r\nbody").unwrap();
+        });
+        assert_eq!(observation.status, VolumeStatus::NotCovered, "{observation:?}");
+        assert_eq!(observation.stall_end_mode, None);
+        assert_eq!(observation.responses, 4 + 1, "four padded HEADs and one GET");
     }
 
     #[test]
