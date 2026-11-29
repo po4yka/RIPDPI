@@ -2,7 +2,8 @@ use android_support::{throw_illegal_argument_env, throw_illegal_state_env};
 use jni::Env;
 use jni::sys::jlong;
 
-use std::sync::Arc;
+use std::sync::{Arc, mpsc::sync_channel};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use tokio_util::sync::CancellationToken;
@@ -38,10 +39,18 @@ pub(crate) fn stop_session(env: &mut Env<'_>, handle: jlong) {
 
     let running = {
         let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        match take_running_tunnel(&mut state) {
+        let running = match &mut *state {
+            TunnelSessionState::Ready => return,
+            TunnelSessionState::CleanupPending { cancel, worker } => worker
+                .take_if(|worker| worker.is_finished())
+                .map(|worker| (Arc::clone(cancel), worker))
+                .ok_or("Tunnel worker cleanup is pending"),
+            _ => take_running_tunnel(&mut state),
+        };
+        match running {
             Ok(running) => {
                 // Unstartable until the worker has released its TUN fd duplicate.
-                *state = TunnelSessionState::CleanupPending { cancel: Arc::clone(&running.0) };
+                *state = TunnelSessionState::CleanupPending { cancel: Arc::clone(&running.0), worker: None };
                 running
             }
             Err(message) => {
@@ -53,7 +62,9 @@ pub(crate) fn stop_session(env: &mut Env<'_>, handle: jlong) {
 
     pcap::pcap_retire_entry(handle);
     session.telemetry.mark_stop_requested();
-    stop_running_tunnel(&session, running, STOP_JOIN_TIMEOUT);
+    if !stop_running_tunnel(&session, running, STOP_JOIN_TIMEOUT) {
+        throw_illegal_state_env(env, "Tunnel worker cleanup is pending");
+    }
 }
 
 /// How long jniStop waits for the worker before handing the join to a background reaper.
@@ -67,7 +78,7 @@ fn stop_running_tunnel(
     session: &Arc<TunnelSession>,
     (cancel, worker): (Arc<CancellationToken>, std::thread::JoinHandle<()>),
     timeout: Duration,
-) {
+) -> bool {
     cancel.cancel();
     let deadline = Instant::now() + timeout;
     while !worker.is_finished() && Instant::now() < deadline {
@@ -75,22 +86,42 @@ fn stop_running_tunnel(
     }
     if worker.is_finished() {
         finish_stopped_worker(session, &cancel, worker);
-        return;
+        return true;
     }
     session.telemetry.log_line("worker", "warn", "tunnel worker still stopping; cleanup continues in background");
-    spawn_worker_reaper(session, move |session| finish_stopped_worker(session, &cancel, worker));
+    spawn_worker_reaper(session, cancel, worker, finish_stopped_worker);
+    false
 }
 
-/// Runs `reap` (a join of a stopped worker) on its own plain thread, never on the session
-/// runtime's blocking pool: after jniDestroy the reaper can hold the last session reference,
-/// and a tokio runtime dropped on one of its own blocking threads waits for ever for that
-/// thread to exit. If the thread cannot start, the worker is detached: it still closes its
-/// TUN fd, and the session stays `CleanupPending`, which can be destroyed but not started.
-fn spawn_worker_reaper(session: &Arc<TunnelSession>, reap: impl FnOnce(&TunnelSession) + Send + 'static) {
+/// Joins on a plain thread because the last session reference may own the Tokio runtime.
+fn spawn_worker_reaper(
+    session: &Arc<TunnelSession>,
+    cancel: Arc<CancellationToken>,
+    worker: JoinHandle<()>,
+    reap: impl FnOnce(&TunnelSession, &Arc<CancellationToken>, JoinHandle<()>) + Send + 'static,
+) {
     let reaper_session = Arc::clone(session);
-    let spawned = std::thread::Builder::new().name("ripdpi-tunnel-reaper".into()).spawn(move || reap(&reaper_session));
-    if let Err(err) = spawned {
-        session.telemetry.log_line("worker", "error", &format!("tunnel worker reaper did not start: {err}"));
+    let reaper_cancel = Arc::clone(&cancel);
+    // Pass the join handle only after spawn succeeds. Otherwise a stop retry must still own it.
+    let (send_worker, receive_worker) = sync_channel(1);
+    let spawned = std::thread::Builder::new().name("ripdpi-tunnel-reaper".into()).spawn(move || {
+        if let Ok(worker) = receive_worker.recv() {
+            reap(&reaper_session, &reaper_cancel, worker);
+        }
+    });
+    match spawned {
+        Ok(_) => {
+            let _ = send_worker.send(worker);
+        }
+        Err(err) => {
+            session.telemetry.log_line("worker", "error", &format!("tunnel worker reaper did not start: {err}"));
+            let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let TunnelSessionState::CleanupPending { cancel: pending, worker: pending_worker } = &mut *state
+                && Arc::ptr_eq(pending, &cancel)
+            {
+                *pending_worker = Some(worker);
+            }
+        }
     }
 }
 
@@ -103,7 +134,7 @@ fn finish_stopped_worker(
         session.telemetry.log_line("worker", "error", "tunnel worker panicked during shutdown");
     }
     let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    if matches!(&*state, TunnelSessionState::CleanupPending { cancel: pending } if Arc::ptr_eq(pending, cancel)) {
+    if matches!(&*state, TunnelSessionState::CleanupPending { cancel: pending, .. } if Arc::ptr_eq(pending, cancel)) {
         *state = TunnelSessionState::Ready;
     }
 }
@@ -146,7 +177,7 @@ mod tests {
             config: Arc::new(config_from_payload(sample_payload()).expect("config")),
             last_error: Arc::new(Mutex::new(None)),
             telemetry: Arc::new(TunnelTelemetryState::new(None)),
-            state: Mutex::new(TunnelSessionState::CleanupPending { cancel: Arc::clone(&cancel) }),
+            state: Mutex::new(TunnelSessionState::CleanupPending { cancel: Arc::clone(&cancel), worker: None }),
         });
         // A worker blocked in a syscall that ignores cancellation.
         let (release, stuck) = mpsc::sync_channel::<()>(1);
@@ -155,7 +186,7 @@ mod tests {
         });
 
         let started = Instant::now();
-        stop_running_tunnel(&session, (Arc::clone(&cancel), worker), Duration::from_millis(50));
+        assert!(!stop_running_tunnel(&session, (Arc::clone(&cancel), worker), Duration::from_millis(50)));
 
         assert!(started.elapsed() < Duration::from_secs(2), "stop blocked for {:?}", started.elapsed());
         assert!(cancel.is_cancelled());
@@ -179,13 +210,13 @@ mod tests {
             config: Arc::new(config_from_payload(sample_payload()).expect("config")),
             last_error: Arc::new(Mutex::new(None)),
             telemetry: Arc::new(TunnelTelemetryState::new(None)),
-            state: Mutex::new(TunnelSessionState::CleanupPending { cancel: Arc::clone(&cancel) }),
+            state: Mutex::new(TunnelSessionState::CleanupPending { cancel: Arc::clone(&cancel), worker: None }),
         });
         let (release, stuck) = mpsc::sync_channel::<()>(1);
         let worker = std::thread::spawn(move || {
             let _ = stuck.recv();
         });
-        stop_running_tunnel(&session, (Arc::clone(&cancel), worker), Duration::from_millis(50));
+        assert!(!stop_running_tunnel(&session, (Arc::clone(&cancel), worker), Duration::from_millis(50)));
         // TunnelSession drops its runtime before its telemetry, so the telemetry outlives a
         // runtime drop that never returns.
         let telemetry = Arc::downgrade(&session.telemetry);

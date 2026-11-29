@@ -14,9 +14,9 @@
 //! worker and joins it. `jniDestroy` retires the session.
 //!
 //! ## Idempotency
-//! None of the lifecycle entries are idempotent: `jniStart` throws
-//! `IllegalStateException` unless `Ready`, `jniStop` throws unless `Running`,
-//! and `jniDestroy` throws if the worker is still running.
+//! `jniStart` throws `IllegalStateException` unless `Ready`. `jniStop`
+//! succeeds in `Ready` so callers can retry cleanup after a worker exits.
+//! `jniDestroy` throws if the worker is still running.
 //!
 //! ## fd ownership
 //! `jniStart` takes the TUN `tun_fd` by value and **dups** it (`adopt_tun_fd`).
@@ -28,7 +28,7 @@
 //!
 //! ## Blocking and errors
 //! `jniStart` returns after the worker completes packet-loop setup and reports
-//! readiness; packet IO remains on that worker. `jniStop` joins a running worker.
+//! readiness. `jniStop` cancels the worker and throws if the bounded join expires.
 //! Failures surface as Java exceptions (`IllegalArgumentException`,
 //! `IllegalStateException`, `IOException`); a contained panic yields the
 //! panic-default sentinel (`0` handle, null `jstring`/`jlongArray`).

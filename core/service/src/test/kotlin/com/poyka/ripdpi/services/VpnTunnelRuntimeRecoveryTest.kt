@@ -222,6 +222,7 @@ class VpnTunnelRuntimeRecoveryTest {
                     "tunnel:stop",
                     "vpn:session-close",
                     "tunnel:start",
+                    "tunnel:stop",
                 ),
                 events,
             )
@@ -287,7 +288,7 @@ class VpnTunnelRuntimeRecoveryTest {
             assertTrue(runtime.isRunning)
             assertTrue(runtime.isForwarding)
             assertEquals(3, bridge.startedConfigs.size)
-            assertEquals(1, bridge.stopCount)
+            assertEquals(2, bridge.stopCount)
         }
 
     @Test

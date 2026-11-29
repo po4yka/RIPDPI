@@ -440,7 +440,7 @@ class VpnTunnelRuntimeTest {
         }
 
     @Test
-    fun stopClosesBridgeAndSessionEvenWhenBridgeStopFails() =
+    fun stopRetainsFailedBridgeAndTunUntilRetrySucceeds() =
         runTest {
             val events = mutableListOf<String>()
             val bridge = TestTun2SocksBridge(events).apply { stopFailure = IllegalStateException("stop boom") }
@@ -467,8 +467,61 @@ class VpnTunnelRuntimeTest {
             )
             val failure = runCatching { runtime.stop() }.exceptionOrNull()
 
-            assertTrue(failure is IllegalStateException)
+            assertTrue(failure is RuntimeCleanupPendingException)
+            assertEquals(bridge.stopFailure, failure?.cause)
             assertEquals(1, bridge.stopCount)
+            assertFalse(session.closed)
+            assertTrue(runtime.isRunning)
+            assertFalse(runtime.isForwarding)
+
+            bridge.stopFailure = null
+            runtime.stop()
+
+            assertEquals(2, bridge.stopCount)
+            assertTrue(session.closed)
+            assertFalse(runtime.isRunning)
+        }
+
+    @Test
+    fun failedStartKeepsTunnelWhenBridgeRollbackCannotStopWorker() =
+        runTest {
+            val startupFailure = IOException("bridge could not start")
+            val bridge =
+                TestTun2SocksBridge().apply {
+                    startFailure = startupFailure
+                    stopFailure = IOException("worker is still stopping")
+                }
+            val session = TestVpnTunnelSession()
+            val runtime =
+                VpnTunnelRuntime(
+                    vpnHost = TestVpnServiceHost(backgroundScope),
+                    appSettingsRepository = TestAppSettingsRepository(),
+                    proxyGroupRepository = TestProxyGroupRepository(),
+                    tun2SocksBridgeFactory = TestTun2SocksBridgeFactory(bridge),
+                    vpnTunnelSessionProvider = TestVpnTunnelSessionProvider(session = session),
+                )
+
+            val failure =
+                runCatching {
+                    runtime.start(
+                        AppSettingsSerializer.defaultValue.activeDnsSettings(),
+                        overrideReason = null,
+                        logContext = null,
+                        localProxyEndpoint = localProxyEndpoint,
+                        configurationInput = runtime.captureConfigurationInput(),
+                    )
+                }.exceptionOrNull()
+
+            assertSame(startupFailure, failure)
+            assertEquals(1, bridge.stopCount)
+            assertTrue(runtime.isRunning)
+            assertFalse(runtime.isForwarding)
+            assertFalse(session.closed)
+
+            bridge.stopFailure = null
+            runtime.stop()
+
+            assertEquals(2, bridge.stopCount)
             assertTrue(session.closed)
             assertFalse(runtime.isRunning)
         }
