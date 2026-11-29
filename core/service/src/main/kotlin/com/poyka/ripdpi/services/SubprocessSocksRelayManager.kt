@@ -11,6 +11,7 @@ import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
@@ -178,9 +179,7 @@ class SubprocessSocksRelayManager
             } catch (
                 @Suppress("TooGenericExceptionCaught") error: Exception,
             ) {
-                withContext(Dispatchers.IO) {
-                    stopInternal()
-                }
+                stop()
                 throw error
             }
         }
@@ -207,7 +206,7 @@ class SubprocessSocksRelayManager
             }
 
         suspend fun stop() {
-            withContext(Dispatchers.IO) {
+            withContext(NonCancellable + Dispatchers.IO) {
                 stopInternal()
             }
         }
