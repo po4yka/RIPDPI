@@ -60,8 +60,7 @@ class CandidateHttpPayloadProbe internal constructor(
         policy: PayloadFailoverPolicy,
     ): CandidateHttpPayloadEvidence {
         val started = nanoTime()
-        var failureStage: FieldFailureStage? = null
-        var stall: FieldStall? = null
+        var named: CandidateHttpPayloadEvidence? = null
         for ((index, control) in policy.probes.withIndex()) {
             val result =
                 if (policy.quality != null) {
@@ -85,14 +84,13 @@ class CandidateHttpPayloadProbe internal constructor(
                     )
                 }
             if (result.succeeded) return result
-            failureStage = result.failureStage ?: failureStage
-            stall = result.stall ?: stall
+            if (result.failureStage != null && (result.stall != null || named?.stall == null)) named = result
         }
         return CandidateHttpPayloadEvidence(
             false,
             (nanoTime() - started) / NanosecondsPerMillisecond,
-            failureStage = failureStage,
-            stall = stall,
+            failureStage = named?.failureStage,
+            stall = named?.stall,
         )
     }
 }

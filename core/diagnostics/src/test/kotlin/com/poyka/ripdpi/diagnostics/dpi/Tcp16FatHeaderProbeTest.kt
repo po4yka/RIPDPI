@@ -16,12 +16,15 @@ import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 import java.net.Proxy
+import java.net.SocketTimeoutException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -320,6 +323,41 @@ class Tcp16FatHeaderProbeTest {
                 assertEquals(Tcp16Verdict.TIMED_OUT, result.verdict)
                 assertEquals(Tcp16Stage.READ_RESPONSE, result.failedStage)
                 assertEquals(3, server.requestCount)
+            }
+        }
+
+    @Test(timeout = 10_000)
+    fun wrappedWriteTimeoutAfterTheThresholdIsASilentStall() =
+        runBlocking {
+            MockWebServer().use { server ->
+                repeat(5) { server.enqueue(okHeadResponse()) }
+                server.start()
+                val delegate = OkHttpTcp16RequestRunner()
+                val runner =
+                    object : Tcp16RequestRunner {
+                        override suspend fun execute(
+                            target: Tcp16Target,
+                            request: Tcp16FatHeaderRequest,
+                            tracker: Tcp16ConnectionTracker,
+                        ): Tcp16FatHeaderResponse {
+                            if (request.requestIndex < 5) return delegate.execute(target, request, tracker)
+                            val call = OkHttpClient().newCall(Request.Builder().url(server.url("/")).build())
+                            tracker.eventListener().requestHeadersStart(call)
+                            throw IOException("write failed", SocketTimeoutException("timeout"))
+                        }
+                    }
+
+                val result =
+                    Tcp16FatHeaderProbe(requestRunner = runner).runTarget(mockTarget(server), responseTimeHintMs = 25)
+
+                assertEquals(Tcp16Verdict.PADDED_TRAIN_INTERRUPTED, result.verdict)
+                assertEquals(Tcp16Stage.WRITE_REQUEST, result.failedStage)
+                assertEquals(Tcp16StallEndMode.SILENCE, result.stallEndMode)
+                val padBytes =
+                    List(5) { server.takeRequest(1, TimeUnit.SECONDS) }
+                        .drop(1)
+                        .sumOf { requireNotNull(it?.headers?.get("X-Pad")).length }
+                assertEquals(padBytes, result.bytesAtStall)
             }
         }
 

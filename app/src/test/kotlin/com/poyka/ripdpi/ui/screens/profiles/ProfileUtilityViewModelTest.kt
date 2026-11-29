@@ -974,6 +974,7 @@ private class Fixture(
                     null,
                     false,
                     null,
+                    null,
                 )
             },
             { httpClockNanos.get() },
