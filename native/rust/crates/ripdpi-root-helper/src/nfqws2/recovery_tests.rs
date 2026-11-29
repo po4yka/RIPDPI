@@ -4,6 +4,7 @@ use super::*;
 
 fn backend(files_dir: PathBuf) -> Nfqws2Backend {
     Nfqws2Backend {
+        files_directory: pidfile::open_directory(&files_dir).expect("open fixture files directory"),
         files_dir,
         uid: 10196,
         active: None,
@@ -13,6 +14,38 @@ fn backend(files_dir: PathBuf) -> Nfqws2Backend {
         cleanup_retry_at: None,
         stale_cleanup: None,
     }
+}
+
+#[test]
+fn pidfile_cleanup_failure_keeps_directory_owned_until_retry() {
+    let directory = std::env::temp_dir().join(format!("nfqws2-pidfile-retry-{}", std::process::id()));
+    let path = directory.join("pidfile");
+    fs::create_dir_all(&path).expect("create fixture directories");
+    let mut backend = backend(directory.clone());
+    backend.active = Some(ActiveBackend {
+        config: ValidatedStart {
+            binary: PathBuf::new(),
+            directory: directory.clone(),
+            args: Vec::new(),
+            owner_pid: 0,
+            owner_start: String::new(),
+            protect_path: None,
+        },
+        child: None,
+        pidfile: PidFile {
+            directory: pidfile::open_directory(&directory).expect("pin fixture"),
+            name: "pidfile".into(),
+        },
+        undo: Vec::new(),
+    });
+    assert!(backend.stop().cleanup_pending, "unlink failure discarded the pinned directory");
+
+    fs::remove_dir(&path).expect("clear unlink blocker");
+    fs::write(&path, "12345\n").expect("write PID fixture");
+    backend.poll();
+    assert!(!backend.status().cleanup_pending);
+    assert!(!path.exists(), "the retry did not remove the PID file");
+    fs::remove_dir(directory).expect("remove fixture directory");
 }
 
 fn firewall(directory: &Path, hold: &str) -> PathBuf {

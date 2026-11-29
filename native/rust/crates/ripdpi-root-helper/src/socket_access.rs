@@ -26,7 +26,6 @@ fn prepare_inode(directory: &fs::File, path: &Path, uid: u32, gid: u32) -> io::R
     let socket =
         fs::File::from(openat(directory, name, OFlag::O_PATH | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC, Mode::empty())?);
     require_socket(&socket.metadata()?)?;
-    // The descriptor pins the inode even if the app replaces its directory entry.
     let descriptor = format!("/proc/self/fd/{}", socket.as_raw_fd());
     std::os::unix::fs::chown(&descriptor, Some(uid), Some(gid))?;
     fs::set_permissions(descriptor, fs::Permissions::from_mode(0o600))
