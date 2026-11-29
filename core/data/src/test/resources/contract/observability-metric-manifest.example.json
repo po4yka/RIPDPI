@@ -855,6 +855,24 @@
       "alert_use": true
     },
     {
+      "name": "vpn_field_report_stalls_total",
+      "owner": "subscription_host",
+      "type": "counter",
+      "unit": null,
+      "labels": [
+        "node",
+        "protocol",
+        "stall_direction",
+        "stall_end_mode",
+        "stall_bytes_bucket",
+        "network"
+      ],
+      "max_series": 512,
+      "cadence_seconds": 60,
+      "stale_after_seconds": 180,
+      "alert_use": true
+    },
+    {
       "name": "vpn_field_report_endpoint_attempts_total",
       "owner": "subscription_host",
       "type": "counter",
