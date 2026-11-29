@@ -4,18 +4,8 @@ use ripdpi_proxy_runtime_adapter::platform::tcp::TcpAckProgress;
 
 use super::super::super::failure::{RuntimeFreezeStallPoint, RuntimeStallDirection};
 
-/// Largest TLS plaintext fragment (RFC 8446 section 5.1). A record at least this long was cut
-/// from a longer stream, so the sender almost always has more data right behind it.
 const FULL_TLS_RECORD_LEN: usize = 1 << 14;
 
-/// Detects a relay that stops making progress while data is still expected.
-///
-/// A window is stalled when fewer than `min_bytes` move in a direction that has data in flight:
-/// - download: the stream rests inside a TLS record, or right after a full-size record;
-/// - upload: the upstream socket has unacknowledged segments and the peer acknowledges nothing new.
-///
-/// An idle keepalive, a long poll, or a peer that closes its receive window rests at a small
-/// record boundary with nothing unacknowledged, so it never counts as stalled.
 pub(in crate::runtime::relay) struct FreezeDetector {
     pub(super) window_ms: u64,
     pub(super) min_bytes: u64,
@@ -54,22 +44,16 @@ impl FreezeDetector {
         (self.is_enabled() && self.window_ms > 0).then(|| Duration::from_millis(self.window_ms))
     }
 
-    /// Records inbound bytes forwarded to the client, including the first response.
     pub(in crate::runtime::relay) fn record_bytes(&mut self, chunk: &[u8]) {
         self.window_bytes += chunk.len() as u64;
         self.bytes_total += chunk.len() as u64;
         self.record.observe(chunk);
     }
 
-    /// True while the inbound stream has data in flight: it rests inside a TLS record or right
-    /// after a full-size one.
     pub(super) fn download_expected(&self) -> bool {
         self.record.expects_more()
     }
 
-    /// Closes the current window once it has elapsed and returns the stall point once either
-    /// direction has stalled for `max_stalls` consecutive windows. `upload` reads the upstream
-    /// socket's acknowledgement state, `None` where the platform cannot; it runs once per window.
     pub(super) fn check(
         &mut self,
         now: Instant,
@@ -86,7 +70,6 @@ impl FreezeDetector {
                 let acked = ack.bytes_acked.saturating_sub(self.acked_at_window_start.unwrap_or(ack.bytes_acked));
                 ack.unacked_segments > 0 && acked < self.min_bytes
             });
-            // The first sample only sets the baseline: an earlier window may have acknowledged data.
             let upload_counted = upload_stalled && self.acked_at_window_start.is_some();
             self.upload_stalls = if upload_counted { self.upload_stalls + 1 } else { 0 };
             self.acked_at_window_start = upload.map(|ack| ack.bytes_acked);
@@ -153,7 +136,6 @@ impl TlsRecordProgress {
         !self.not_tls && (self.header_len > 0 || self.body_left > 0 || self.last_record_len >= FULL_TLS_RECORD_LEN)
     }
 
-    /// Complete TLS records seen, or `None` once the stream proved not to be TLS.
     fn tls_records(&self) -> Option<u64> {
         (!self.not_tls).then_some(self.records)
     }

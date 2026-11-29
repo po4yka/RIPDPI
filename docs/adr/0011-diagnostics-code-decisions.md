@@ -522,6 +522,14 @@ Breadcrumb serialization must not break the crash report.
 
 Keep admission until the detached lookup finishes, also when its caller is cancelled.
 
+### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DomainReachabilityScanner.kt#DomainReachabilityScanner.classifyException
+
+`bytesRead` counts the application bytes received before the failure, with the HTTP status line and headers. The cut lands after about one TLS record of these bytes, so body bytes alone fall below the band. A silent timeout is a TCP16 band cut only when the bytes are inside the band and the server announced an object that crosses the 16384-byte threshold and did not arrive in full. Without an announced size, the probe cannot tell a cut from the end of the object. A read timeout and the call timeout both end a silent stream, so the check accepts `InterruptedIOException`.
+
+### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DomainReachabilityScanner.kt#AttemptStatus.NOT_COVERED
+
+A response that completes below the 16384-byte threshold never reached the band, so it proves nothing about a cut there. It reports `NOT_COVERED` instead of `OK`, and the domain verdict still counts it as reachable. A HEAD response carries no object, so its stall is never a band cut.
+
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DnsHttpResponse.kt#readDnsBody
 
 Inspect the decoded stream. Content-Length can be absent or can describe the encoded body.

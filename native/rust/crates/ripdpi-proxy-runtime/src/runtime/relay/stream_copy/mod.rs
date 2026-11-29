@@ -28,7 +28,6 @@ const RELAY_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(6
 /// Unit tests use 1 s so a stalled peer can be shown to end the relay.
 const RELAY_WRITE_STALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(if cfg!(test) { 1 } else { 300 });
 
-/// The error of a relay that the freeze detector ended; it carries the stall point.
 #[derive(Debug)]
 pub(super) struct RelayFreeze(pub(super) RuntimeFreezeStallPoint);
 
@@ -40,7 +39,6 @@ impl fmt::Display for RelayFreeze {
 
 impl std::error::Error for RelayFreeze {}
 
-/// The stall point of a relay error that the freeze detector produced.
 pub(super) fn relay_freeze_point(err: &io::Error) -> Option<RuntimeFreezeStallPoint> {
     err.get_ref()?.downcast_ref::<RelayFreeze>().map(|freeze| freeze.0)
 }
@@ -178,8 +176,6 @@ pub(super) fn relay_streams(
     if relay_result.is_err() || frozen.is_some() {
         session_state.finish_evolution_response(state, false)?;
     }
-    // A freeze wins over the error the induced shutdown left on the other half: an upload
-    // freeze ends with the blocked upstream write failing.
     if let Some(stall) = frozen {
         return Err(io::Error::new(io::ErrorKind::TimedOut, RelayFreeze(stall)));
     }
@@ -278,7 +274,6 @@ mod tests {
 
     #[test]
     fn freeze_detector_triggers_at_the_boundary_after_a_full_size_record() {
-        // The measured cut: the client gets one full TLS record, then silence with no RST or FIN.
         let start = Instant::now();
         let mut d = FreezeDetector::new(100, 512, 2);
         d.window_start = start;
@@ -360,7 +355,6 @@ mod tests {
         d.window_start = start;
         let drained = || Some(TcpAckProgress { bytes_acked: 900, unacked_segments: 0 });
         for i in 1..=5 {
-            // Nothing in flight: a zero-window peer or an idle flow, not a cut.
             assert_eq!(d.check(start + Duration::from_millis(100 * i), drained), None);
         }
         for i in 6..=10 {

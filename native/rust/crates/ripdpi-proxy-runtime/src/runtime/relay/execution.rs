@@ -72,9 +72,6 @@ pub(super) fn record_relay_result(
         let failure = RuntimeState::classify_relay_connection_freeze(stall, context.relay_timeouts);
         note_block_signal_for_failure(state, context.success_host, &failure, None);
         emit_failure_classified(state, context.target, &failure, context.success_host);
-        // A freeze after the first response revokes nothing that was recorded, so the failure
-        // trains the route cache, keyed on the target, before the next connection picks a group.
-        // Autolearn stays host-only, so this is also the path IP-only flows learn through.
         advance_route_for_failure(
             state,
             context.target,

@@ -48,7 +48,6 @@ enum class DomainVerdict {
 enum class AttemptStatus {
     OK,
 
-    /** The response completed below the TCP16 threshold, so the probe could not see a cut there. */
     NOT_COVERED,
     BLOCKED,
     REDIR_OK,
@@ -276,7 +275,6 @@ class DomainReachabilityScanner(
     companion object {
         private val ServerTlsRejections = setOf(DpiProbeError.TlsBlockVersion, DpiProbeError.TlsAlertHandshake)
 
-        // Silence inside the band on an object known to cross the threshold and not yet complete.
         private fun isTcp16BandCut(
             bytesRead: Int,
             knownObjectBytes: Long?,
@@ -285,20 +283,12 @@ class DomainReachabilityScanner(
             return knownObjectBytes >= Tcp16ThresholdBytes && bytesRead < knownObjectBytes
         }
 
-        /**
-         * Classifies a failed attempt. [bytesRead] counts the application bytes received before the
-         * failure, HTTP headers included, because the cut lands after about one TLS record of them.
-         * [knownObjectBytes] is the full response size when the server announced it. A silent timeout
-         * is a TCP16 band cut only inside the band and only on an object known to cross the threshold.
-         */
-
         fun classifyException(
             error: Throwable,
             stage: ProbeStage,
             bytesRead: Int,
             knownObjectBytes: Long? = null,
         ): AttemptResult {
-            // A read timeout and the call timeout both end a silent stream.
             if (error is InterruptedIOException && isTcp16BandCut(bytesRead, knownObjectBytes)) {
                 return AttemptResult(
                     status = AttemptStatus.TCP16_BAND_TIMEOUT,
@@ -479,7 +469,6 @@ class OkHttpDomainReachabilityAttemptRunner(
         startedAt: Long,
         error: IOException,
     ): AttemptResult =
-        // A HEAD response carries no object, so a stall here is never a TCP16 band cut.
         if (stage == ProbeStage.READING_DATA && response.size() > 0) {
             parsePartialHttpResponse(
                 domain = domain,
@@ -579,13 +568,11 @@ class OkHttpDomainReachabilityAttemptRunner(
             }
         }
 
-    /** Status line, header lines and the blank line, as received on the wire for HTTP/1.1. */
     private fun okhttp3.Response.headerBytes(): Int =
         "HTTP/1.1 $code $message\r\n".length +
             headers.sumOf { (name, value) -> name.length + value.length + HeaderLineOverhead } +
             CrLfBytes
 
-    /** A completed response below the threshold never reached the band, so it proves nothing. */
     private fun AttemptResult.withTcp16Coverage(responseBytes: Int): AttemptResult =
         if (status == AttemptStatus.OK && responseBytes < Tcp16ThresholdBytes) {
             copy(status = AttemptStatus.NOT_COVERED, detail = "response of $responseBytes bytes")
@@ -746,7 +733,6 @@ private const val HttpResponseReadLimit = 64 * 1_024
 private const val Tcp16ThresholdBytes = 16_384
 private const val CrLfBytes = 2
 
-// ": " between name and value plus the line CRLF.
 private const val HeaderLineOverhead = 4
 private const val Tcp16MinBytes = Tcp16ThresholdBytes - 2_048
 private const val Tcp16MaxBytes = 20_480
