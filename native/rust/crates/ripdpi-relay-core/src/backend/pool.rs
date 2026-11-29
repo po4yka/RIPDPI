@@ -43,6 +43,10 @@ where
         self.mux.health()
     }
 
+    pub(crate) fn retire_carrier(&self) -> bool {
+        self.mux.retire_carrier()
+    }
+
     pub(crate) fn quic_migration_snapshot(&self) -> (Option<String>, Option<String>) {
         self.migration.as_ref().map_or((None, None), QuicMigrationTelemetryState::snapshot)
     }

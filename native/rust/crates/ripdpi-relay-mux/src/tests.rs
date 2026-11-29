@@ -4,6 +4,8 @@ mod opening_admission;
 
 mod generations;
 
+mod rotation;
+
 use std::convert::Infallible;
 use std::future::Future;
 use std::sync::Arc;
@@ -14,7 +16,7 @@ use tokio::io::duplex;
 use tokio::sync::Notify;
 use tokio::time::{sleep, timeout};
 
-use crate::{RelayCapabilities, RelayMux, RelayPoolConfig, RelaySession, RelaySessionFactory};
+use crate::{CarrierBudget, RelayCapabilities, RelayMux, RelayPoolConfig, RelaySession, RelaySessionFactory};
 
 #[derive(Clone)]
 struct TestFactory {
@@ -231,6 +233,7 @@ async fn mux_evicts_idle_reusable_session() {
             max_active_leases: 4,
             idle_timeout: Duration::from_millis(5),
             max_active_datagram_leases: None,
+            carrier_budget: CarrierBudget::default(),
         },
     );
 
@@ -250,6 +253,7 @@ async fn mux_records_backpressure_when_limit_is_exhausted() {
             max_active_leases: 1,
             idle_timeout: Duration::from_secs(30),
             max_active_datagram_leases: None,
+            carrier_budget: CarrierBudget::default(),
         },
     );
 
@@ -273,6 +277,7 @@ async fn cancelling_pending_stream_open_releases_lease_accounting() {
             max_active_leases: 1,
             idle_timeout: Duration::from_secs(30),
             max_active_datagram_leases: None,
+            carrier_budget: CarrierBudget::default(),
         },
     );
 
@@ -421,6 +426,7 @@ async fn cancelling_retry_waiting_for_creation_keeps_lease_count_correct() {
             max_active_leases: 1,
             idle_timeout: Duration::from_secs(30),
             max_active_datagram_leases: None,
+            carrier_budget: CarrierBudget::default(),
         },
     );
     drop(mux.open_stream("warm.example:443").await.expect("cache first carrier"));

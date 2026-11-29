@@ -11,7 +11,7 @@ where
     S: RelaySession,
 {
     inner: T,
-    _guard: LeaseGuard<S>,
+    guard: LeaseGuard<S>,
 }
 
 impl<T, S> MuxStream<T, S>
@@ -19,7 +19,7 @@ where
     S: RelaySession,
 {
     pub(crate) fn new(inner: T, guard: LeaseGuard<S>) -> Self {
-        Self { inner, _guard: guard }
+        Self { inner, guard }
     }
 }
 
@@ -54,7 +54,12 @@ where
     S: RelaySession,
 {
     fn poll_read(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &mut ReadBuf<'_>) -> Poll<std::io::Result<()>> {
-        Pin::new(&mut self.inner).poll_read(cx, buf)
+        let before = buf.filled().len();
+        let poll = Pin::new(&mut self.inner).poll_read(cx, buf);
+        if matches!(poll, Poll::Ready(Ok(()))) {
+            self.guard.record_bytes(buf.filled().len().saturating_sub(before));
+        }
+        poll
     }
 }
 
@@ -64,7 +69,11 @@ where
     S: RelaySession,
 {
     fn poll_write(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &[u8]) -> Poll<std::io::Result<usize>> {
-        Pin::new(&mut self.inner).poll_write(cx, buf)
+        let poll = Pin::new(&mut self.inner).poll_write(cx, buf);
+        if let Poll::Ready(Ok(written)) = poll {
+            self.guard.record_bytes(written);
+        }
+        poll
     }
 
     fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {

@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -13,6 +14,8 @@ where
     state: Arc<Mutex<RelayMuxState<S>>>,
     session: Option<Arc<S>>,
     reusable: bool,
+    /// Byte meter of the carrier this lease runs on.
+    bytes: Arc<AtomicU64>,
     _permit: OwnedSemaphorePermit,
 }
 
@@ -24,9 +27,14 @@ where
         state: Arc<Mutex<RelayMuxState<S>>>,
         session: Arc<S>,
         reusable: bool,
+        bytes: Arc<AtomicU64>,
         permit: OwnedSemaphorePermit,
     ) -> Self {
-        Self { state, session: Some(session), reusable, _permit: permit }
+        Self { state, session: Some(session), reusable, bytes, _permit: permit }
+    }
+
+    pub(crate) fn record_bytes(&self, count: usize) {
+        self.bytes.fetch_add(count as u64, Ordering::Relaxed);
     }
 }
 

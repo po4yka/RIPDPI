@@ -1606,6 +1606,27 @@ fn mieru_pool_lease_cap_follows_the_carrier_stream_limit() {
     );
 }
 
+#[test]
+fn mieru_pool_rotates_carriers_per_level_and_off_never_rotates() {
+    let budget_for = |level: &str| {
+        let mut config = sample_config("mieru");
+        let RelayBackendConfig::Mieru(mieru) = &mut config.backend else { unreachable!() };
+        mieru.multiplexing = level.to_string();
+        pool_config_for_backend(&config).carrier_budget
+    };
+    let low = budget_for("low");
+    assert_eq!(Some(16 * 1024 * 1024), low.max_bytes);
+    assert_eq!(Some(64), low.max_leases);
+    assert_eq!(Some(Duration::from_secs(5 * 60)), low.max_age);
+    assert!(budget_for("high").max_bytes > low.max_bytes, "higher levels keep a carrier longer");
+    assert_eq!(ripdpi_relay_mux::CarrierBudget::default(), budget_for("off"));
+    assert_eq!(
+        ripdpi_relay_mux::CarrierBudget::default(),
+        pool_config_for_backend(&sample_config("trojan")).carrier_budget,
+        "only Mieru rotates carriers"
+    );
+}
+
 #[tokio::test]
 async fn only_the_tor_bootstrap_dial_gets_the_long_tor_deadline() {
     // ripdpi-tor bounds the first-connect bootstrap at 90 s inside the backend.

@@ -1,8 +1,9 @@
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
 use tokio::sync::{Mutex as AsyncMutex, OwnedSemaphorePermit, Semaphore, SemaphorePermit};
 
-use crate::health::{invalidate_cached_session, prune_expired_session};
+use crate::health::{invalidate_cached_session, prune_expired_session, retire_cached_session};
 use crate::lease::LeaseGuard;
 use crate::lifecycle::PoolLifecycle;
 use crate::state::{CachedSession, RelayMuxState};
@@ -90,7 +91,7 @@ where
     pub fn health(&self) -> RelayPoolHealth {
         // Recover poison: lease accounting is advisory.
         let mut state = self.inner.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        prune_expired_session(&mut state, self.inner.config.idle_timeout);
+        prune_expired_session(&mut state, &self.inner.config);
         RelayPoolHealth {
             idle_streams: usize::from(
                 self.inner.capabilities.reusable
@@ -100,7 +101,16 @@ where
             evictions: state.evictions,
             idle_timeout: self.inner.config.idle_timeout,
             backpressure_events: state.backpressure_events,
+            rotations: state.rotations,
         }
+    }
+
+    /// Retires the cached carrier now, for example after a stall on one of its
+    /// leases. It gets no new leases, the next open creates a fresh carrier, and
+    /// existing leases drain on the old one. Returns whether a carrier was cached.
+    pub fn retire_carrier(&self) -> bool {
+        let mut state = self.inner.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        retire_cached_session(&mut state)
     }
 
     /// Opens a stream to `target` on the cached carrier, or on a new one.
@@ -268,7 +278,7 @@ where
         }
         state.active_leases += 1;
         drop(state);
-        let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), false, permit);
+        let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), false, Arc::default(), permit);
         Ok((session, false, guard))
     }
 
@@ -289,19 +299,19 @@ where
             }
             state.active_leases += 1;
             drop(state);
-            let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), false, permit);
+            let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), false, Arc::default(), permit);
             return Ok((session, false, guard));
         }
 
-        if let Some(session) = self.reserve_cached_session()? {
-            let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, permit);
+        if let Some((session, bytes)) = self.reserve_cached_session()? {
+            let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, bytes, permit);
             return Ok((session, true, guard));
         }
 
         // Cancellation releases the singleflight gate and the admission permit.
         let _creation_guard = self.inner.session_creation.lock().await;
-        if let Some(session) = self.reserve_cached_session()? {
-            let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, permit);
+        if let Some((session, bytes)) = self.reserve_cached_session()? {
+            let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, bytes, permit);
             return Ok((session, true, guard));
         }
         let created = self.inner.factory.create_session().await?;
@@ -309,19 +319,20 @@ where
         if self.inner.lifecycle.is_closed() {
             return Err(RelayOpenError::Closed);
         }
-        prune_expired_session(&mut state, self.inner.config.idle_timeout);
+        prune_expired_session(&mut state, &self.inner.config);
         let from_cache = state.cached_session.is_some();
         let cached = state.cached_session.get_or_insert_with(|| CachedSession::new(created));
         let session = Arc::clone(&cached.session);
-        cached.active_leases += 1;
+        let bytes = cached.reserve_lease();
         state.active_leases += 1;
-        let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, permit);
+        let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, bytes, permit);
         Ok((session, from_cache, guard))
     }
 
-    fn reserve_cached_session(&self) -> Result<Option<Arc<F::Session>>, RelayOpenError<F::Error>> {
+    #[allow(clippy::type_complexity)]
+    fn reserve_cached_session(&self) -> Result<Option<(Arc<F::Session>, Arc<AtomicU64>)>, RelayOpenError<F::Error>> {
         let mut state = self.inner.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        prune_expired_session(&mut state, self.inner.config.idle_timeout);
+        prune_expired_session(&mut state, &self.inner.config);
         if self.inner.lifecycle.is_closed() {
             return Err(RelayOpenError::Closed);
         }
@@ -329,9 +340,9 @@ where
             return Ok(None);
         };
         let session = Arc::clone(&cached.session);
-        cached.active_leases += 1;
+        let bytes = cached.reserve_lease();
         state.active_leases += 1;
-        Ok(Some(session))
+        Ok(Some((session, bytes)))
     }
 
     fn invalidate_failed_open(&self, session: Option<&Arc<F::Session>>) {
