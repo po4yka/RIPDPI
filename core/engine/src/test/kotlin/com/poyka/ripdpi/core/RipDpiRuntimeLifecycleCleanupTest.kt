@@ -295,6 +295,8 @@ class RipDpiRuntimeLifecycleCleanupTest {
             // The fresh readiness signal completes via the runtime_ready event.
             withContext(Dispatchers.Default) { relay.awaitReady() }
 
+            // The fake stop only signals the session. The test must release
+            // the start barrier even when an assertion fails.
             try {
                 relay.stop()
                 assertEquals(1L, bindings.lastDestroyedHandle)

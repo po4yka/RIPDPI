@@ -298,6 +298,8 @@ class RipDpiRelay(
     }
 
     override suspend fun stop() {
+        // Drain in-flight reservations before signalling native stop.
+        // The active start still owns the handle and its destruction.
         reservations.withExclusiveNonCancellable {
             val activeHandle = handle
             if (activeHandle != 0L) {

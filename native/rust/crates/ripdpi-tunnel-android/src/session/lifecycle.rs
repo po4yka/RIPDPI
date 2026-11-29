@@ -94,6 +94,9 @@ fn stop_running_tunnel(
 }
 
 /// Joins on a plain thread because the last session reference may own the Tokio runtime.
+/// A Tokio runtime waits for its blocking pool during shutdown.
+/// A reaper in that pool would wait for itself to return.
+/// The completed join confirms the worker has released its TUN descriptor.
 fn spawn_worker_reaper(
     session: &Arc<TunnelSession>,
     cancel: Arc<CancellationToken>,

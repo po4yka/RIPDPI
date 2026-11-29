@@ -331,6 +331,8 @@ class PluggableTransportRuntime
         }
 
         override suspend fun awaitReady(timeoutMillis: Long) {
+            // A waiter can arrive before the subprocess starts.
+            // The per-runtime signal preserves either readiness or the launch error.
             withTimeout(timeoutMillis) { readySignal.await() }
         }
 

@@ -27,6 +27,7 @@ pub(crate) enum TunnelSessionState {
     },
     /// A cancelled worker still owns its TUN fd. The reaper normally joins it.
     /// If the reaper cannot start, this state keeps the handle for a stop retry.
+    /// `worker` is empty while the reaper owns the handle.
     CleanupPending {
         cancel: Arc<CancellationToken>,
         worker: Option<JoinHandle<()>>,
