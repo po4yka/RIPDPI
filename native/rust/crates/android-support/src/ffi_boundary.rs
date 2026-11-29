@@ -7,7 +7,7 @@
 //!
 //! `install_panic_hook` (see `logging.rs`) is responsible for *logging* the
 //! panic via `log::error!` — it fires before `catch_unwind` returns control,
-//! so this helper does not emit its own log line and never sees the payload.
+//! and the helper guards the payload destructor separately. No shared state escapes that guard.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -24,7 +24,12 @@ where
 {
     match catch_unwind(AssertUnwindSafe(f)) {
         Ok(value) => value,
-        Err(_payload) => default_on_panic,
+        Err(payload) => {
+            if let Err(secondary) = catch_unwind(AssertUnwindSafe(|| drop(payload))) {
+                let _secondary = std::mem::ManuallyDrop::new(secondary);
+            }
+            default_on_panic
+        }
     }
 }
 
@@ -72,6 +77,30 @@ mod tests {
         let _silent = SilentPanicHook::install();
         let result = ffi_boundary(-1_i32, || panic!("simulated FFI panic"));
         assert_eq!(result, -1);
+    }
+
+    #[test]
+    fn normally_destructible_panic_payload_releases_its_resources() {
+        let _silent = SilentPanicHook::install();
+        let resource = std::sync::Arc::new(());
+        let payload = std::sync::Arc::clone(&resource);
+
+        assert_eq!(ffi_boundary(-1, || std::panic::panic_any(payload)), -1);
+        assert_eq!(std::sync::Arc::strong_count(&resource), 1);
+    }
+
+    #[test]
+    fn panic_payload_drop_cannot_unwind_into_caller() {
+        struct PanicsOnDrop;
+
+        impl Drop for PanicsOnDrop {
+            fn drop(&mut self) {
+                panic!("panic payload destructor");
+            }
+        }
+
+        let _silent = SilentPanicHook::install();
+        assert_eq!(ffi_boundary(-1, || std::panic::panic_any(PanicsOnDrop)), -1);
     }
 
     #[test]

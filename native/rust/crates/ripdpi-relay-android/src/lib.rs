@@ -47,9 +47,9 @@ mod telemetry;
 mod vpn_protect;
 
 use android_support::ffi_boundary;
+use jni::EnvUnowned;
 use jni::objects::{JObject, JObjectArray, JString};
 use jni::sys::{jint, jlong};
-use jni::{EnvUnowned, JavaVM};
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiSshHostKeyNativeBindings_jniProbeHostKey(
@@ -64,17 +64,9 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiSshHostKeyNativeBindings
     ffi_boundary(6, move || ssh_probe::probe_entry(env, address, port, timeout_millis, controller, output))
 }
 
-/// # Safety
-/// Called once by the JVM at library load; `vm` is a valid `*mut JavaVM` that outlives this call.
-/// The function must not panic across the FFI boundary; panic-hook installation and signal masking
-/// are handled inside the `catch_unwind` wrapper.
 #[unsafe(no_mangle)]
-#[allow(improper_ctypes_definitions)]
-pub extern "system" fn JNI_OnLoad(vm: JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
-    match std::panic::catch_unwind(|| lifecycle::jni_on_load_entry(vm)) {
-        Ok(version) => version,
-        Err(_) => jni::sys::JNI_ERR,
-    }
+pub extern "system" fn JNI_OnLoad(_vm: *mut jni::sys::JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
+    ffi_boundary(jni::sys::JNI_ERR, lifecycle::jni_on_load_entry)
 }
 
 #[unsafe(no_mangle)]
