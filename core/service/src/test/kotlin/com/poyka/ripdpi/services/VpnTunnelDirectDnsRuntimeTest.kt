@@ -142,7 +142,14 @@ class VpnTunnelDirectDnsRuntimeTest {
 
             assertTrue(failure is IllegalStateException)
             assertEquals(
-                listOf("dns:prepare", "vpn:establish", "dns:commit:41", "tunnel:start", "dns:failclosed:41"),
+                listOf(
+                    "dns:prepare",
+                    "vpn:establish",
+                    "dns:commit:41",
+                    "tunnel:start",
+                    "tunnel:stop",
+                    "dns:failclosed:41",
+                ),
                 events,
             )
         }
@@ -257,6 +264,7 @@ class VpnTunnelDirectDnsRuntimeTest {
                     "vpn:session-close",
                     "dns:commit:2",
                     "tunnel:start",
+                    "tunnel:stop",
                     "dns:failclosed:2",
                 ),
                 events,
