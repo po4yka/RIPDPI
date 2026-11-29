@@ -1,5 +1,5 @@
 use std::io;
-use std::net::IpAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::os::fd::RawFd;
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -10,6 +10,9 @@ use ripdpi_root_helper_protocol::{HelperResponse, RawIpPacketParams};
 use tracing::{debug, error};
 
 pub fn handle_send_syn_hide_tcp(params: SynHideTcpSpec) -> (HelperResponse, Option<RawFd>) {
+    if let Err(reason) = check_syn_hide_source(params.source, params.target, has_local_address) {
+        return (HelperResponse::error(reason), None);
+    }
     debug!(source = %params.source, target = %params.target, marker = ?params.marker_kind, "send_syn_hide_tcp");
     match platform::send_syn_hide_tcp(params, None) {
         Ok(()) => (HelperResponse::success(serde_json::Value::Null), None),
@@ -18,6 +21,20 @@ pub fn handle_send_syn_hide_tcp(params: SynHideTcpSpec) -> (HelperResponse, Opti
             (HelperResponse::error(error.to_string()), None)
         }
     }
+}
+
+fn check_syn_hide_source(
+    source: SocketAddr,
+    target: SocketAddr,
+    has_local: impl Fn(&[IpAddr]) -> bool,
+) -> Result<(), &'static str> {
+    if source.is_ipv4() != target.is_ipv4() {
+        return Err("SYN-Hide source and target address families differ");
+    }
+    if !has_local(&[source.ip()]) {
+        return Err("SYN-Hide source address does not belong to a local interface");
+    }
+    Ok(())
 }
 
 pub fn handle_send_icmp_wrapped_udp(params: IcmpWrappedUdpSpec) -> (HelperResponse, Option<RawFd>) {
@@ -192,7 +209,18 @@ fn read_local_addresses() -> io::Result<Vec<IpAddr>> {
 mod tests {
     use ripdpi_root_helper_protocol::RawIpPacketParams;
 
-    use super::handle_send_raw_ip_packet;
+    use super::{check_syn_hide_source, handle_send_raw_ip_packet};
+
+    #[test]
+    fn syn_hide_requires_a_local_source_of_the_target_family() {
+        let source = "192.0.2.1:10000".parse::<std::net::SocketAddr>().expect("source");
+        let target = "192.0.2.2:443".parse().expect("IPv4 target");
+        let ipv6_target = "[2001:db8::1]:443".parse().expect("IPv6 target");
+
+        assert!(check_syn_hide_source(source, target, |addresses| addresses == [source.ip()]).is_ok());
+        assert!(check_syn_hide_source(source, target, |_| false).is_err());
+        assert!(check_syn_hide_source(source, ipv6_target, |_| true).is_err());
+    }
 
     fn ipv4_packet(source: [u8; 4], destination: [u8; 4], total_length: u16) -> Vec<u8> {
         let mut packet = vec![0u8; 28];
