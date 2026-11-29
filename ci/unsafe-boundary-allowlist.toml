@@ -332,15 +332,6 @@ review_date = "2026-11-15"
 # syscall result with a small, locally documented unsafe block.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/ripdpi-geo/src/mapped_file.rs"
-pattern = "slice::from_raw_parts"
-reason = "Read-only view over an mmap region owned by `MappedFile`"
-preconditions = "The pointer was returned by mmap with `self.len` bytes; the returned slice's lifetime is tied to `&self`, which Drop munmaps exactly once"
-enforcement = "RAII: `MappedFile` is the sole owner of the mapping; the slice borrows `&self`"
-owner = "geo"
-review_date = "2026-11-15"
-
-[[entries]]
 file = "native/rust/crates/ripdpi-privileged-ops/src/linux/experimental_tier3/icmp_wrapped_udp.rs"
 pattern = "slice::from_raw_parts"
 reason = "Materialize the `received`-prefixed window of an `[MaybeUninit<u8>; 8192]` after `recv_from` reports `received` bytes"
@@ -368,15 +359,6 @@ review_date = "2026-11-15"
 # is enforced by the type system per `docs/rust-soundness-policy.md`
 # § "Compile-fail enforcement".
 # ---------------------------------------------------------------------------
-[[entries]]
-file = "native/rust/crates/ripdpi-geo/src/mapped_file.rs"
-pattern = "unsafe impl Send/Sync"
-reason = "MappedFile owns a MAP_PRIVATE read-only mmap; only observable op is `as_slice` returning `&[u8]`"
-preconditions = "Read-only mapping; no interior mutability; single owner; Drop munmaps exactly once"
-enforcement = "Type design (no public Copy/Clone, private NonNull/len fields); compile-fail const block at line 26-32 locks the Send+Sync claim"
-owner = "geo"
-review_date = "2026-11-15"
-
 [[entries]]
 file = "native/rust/crates/android-support/src/handles.rs"
 pattern = "raw usize handle in public fn"

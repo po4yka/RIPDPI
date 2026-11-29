@@ -37,10 +37,7 @@
 #                        sound across refactors.
 #   review_date          ISO date for the next mandatory re-review.
 #
-# As of 2026-05-17 the workspace has 3 known production hits of
-# `from_raw_parts*` (icmp_wrapped_udp.rs, mapped_file.rs,
-# reality_hook.rs); these are listed below with full justifications
-# from the audit pass for issues 47/48.
+# Entries below document the production raw slice conversions that remain.
 
 [[entries]]
 file = "native/rust/crates/ripdpi-privileged-ops/src/linux/experimental_tier3/icmp_wrapped_udp.rs"
@@ -73,40 +70,6 @@ smaller than the buffer; `&buf[..received]` would also work and is
 the preferred fix in a follow-up refactor. Tracked separately.
 """
 owner = "transport-team"
-review_date = "2026-11-17"
-
-[[entries]]
-file = "native/rust/crates/ripdpi-geo/src/mapped_file.rs"
-pattern = "from_raw_parts"
-line = 86
-reason = "Constructs `&[u8]` view over an mmap'd file region."
-soundness_argument = """
-Pointer = `self.ptr.as_ptr()` -- `self.ptr` is the `NonNull<u8>`
-returned by `mmap`; valid for `self.len` bytes by the mmap contract;
-released only in `MappedFile::drop` which is exclusive over `&mut
-self`.
-
-Alignment = `u8` requires alignment 1; trivially satisfied. Page
-alignment from the kernel exceeds this.
-
-Initialization = mmap of a file maps file bytes as initialized
-memory; reading any byte not in a hole returns the file content.
-
-Length overflow = `self.len` is set by the constructor from
-`std::fs::metadata().len()` cast through `usize::try_from`; out-of-
-range files are rejected at construction.
-
-Lifetime owner = `&self` of the `MappedFile`; HRTB compile-fail
-assertion at line 102-103 prevents lifetime extension.
-
-Aliasing = `from_raw_parts` (not `_mut`) returns a `&[u8]`; mmap
-read-only mode prevents external mutation.
-
-Why not safe alternative = `memmap2::Mmap` would also work; the
-direct mmap is used to avoid the dep. The HRTB compile-fail
-assertion is the load-bearing safety check.
-"""
-owner = "geo-team"
 review_date = "2026-11-17"
 
 [[entries]]
