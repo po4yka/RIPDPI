@@ -123,6 +123,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     implementation(libs.androidx.security.crypto)
+    implementation(libs.tink.android)
     ksp(libs.androidx.hilt.compiler)
 
     testFixturesImplementation(project(":core:engine"))

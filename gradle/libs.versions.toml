@@ -66,6 +66,7 @@ profileinstaller = "1.4.1"
 work = "2.12.0"
 androidx-hilt = "1.4.0"
 security-crypto = "1.1.0"
+tink = "1.8.0"
 brotli = "0.1.2"
 zstd-jni = "1.5.7-28"
 camerax = "1.7.0"
@@ -197,6 +198,7 @@ androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "androidx-hilt" }
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "androidx-hilt" }
 androidx-security-crypto = { module = "androidx.security:security-crypto-ktx", version.ref = "security-crypto" }
+tink-android = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
 brotli-dec = { module = "org.brotli:dec", version.ref = "brotli" }
 zstd-jni = { module = "com.github.luben:zstd-jni", version.ref = "zstd-jni" }
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
