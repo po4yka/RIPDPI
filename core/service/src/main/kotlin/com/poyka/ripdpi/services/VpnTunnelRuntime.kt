@@ -548,7 +548,9 @@ internal class VpnTunnelRuntime(
         forwardingLease.set(null)
         try {
             stopOwnedBridge()
-        } catch (error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             markCurrentRouteFailClosed()
             throw RuntimeCleanupPendingException(error)
         }
