@@ -28,26 +28,41 @@ internal object DiagnosticsShareSummaryBuilder {
         json: Json,
         projector: DiagnosticsSummaryProjector = DiagnosticsSummaryProjector(),
     ): ShareSummary {
+        val redactor = DiagnosticsArchiveRedactor(json)
         val requestedSessionId = sessionId
         val selectedSession = resolveSelectedSession(requestedSessionId, scanRecordStore)
         if (requestedSessionId != null && selectedSession == null) {
-            return missingSessionSummary(requestedSessionId)
+            return missingSessionSummary(redactDiagnosticsArchiveText(requestedSessionId))
         }
         val selectedResults =
-            selectedSession?.id?.let { id -> scanRecordStore.getProbeResults(id) }.orEmpty()
-        val latestSnapshotModel = loadLatestSnapshotModel(selectedSession, artifactReadStore, artifactQueryStore, json)
-        val latestContextModel = loadLatestContextModel(selectedSession, artifactReadStore, artifactQueryStore, json)
-        val latestTelemetry = loadLatestTelemetry(selectedSession, artifactReadStore)
-        val latestWarnings = loadLatestWarnings(selectedSession, artifactReadStore, artifactQueryStore)
+            selectedSession
+                ?.id
+                ?.let { id -> scanRecordStore.getProbeResults(id) }
+                .orEmpty()
+                .map(redactor::redact)
+        val latestSnapshotModel =
+            loadLatestSnapshotModel(selectedSession, artifactReadStore, artifactQueryStore, json)?.let(redactor::redact)
+        val latestContextModel =
+            loadLatestContextModel(selectedSession, artifactReadStore, artifactQueryStore, json)?.let(redactor::redact)
+        val latestTelemetry = loadLatestTelemetry(selectedSession, artifactReadStore)?.redactForArchive()
+        val latestWarnings =
+            loadLatestWarnings(
+                selectedSession,
+                artifactReadStore,
+                artifactQueryStore,
+            ).map(redactor::redact)
         val selectedReport =
             selectedSession
                 ?.reportJson
                 ?.let { reportJson ->
-                    runCatching { json.decodeStoredEngineScanReportWire(reportJson).toSessionProjection() }.getOrNull()
+                    runCatching {
+                        redactor.redact(json.decodeStoredEngineScanReportWire(reportJson))?.toSessionProjection()
+                    }.getOrNull()
                 }
+        val safeSession = redactor.redactSession(selectedSession)
         val summaryProjection =
             projector.project(
-                session = selectedSession,
+                session = safeSession,
                 report = selectedReport,
                 latestSnapshotModel = latestSnapshotModel,
                 latestContextModel = latestContextModel,
@@ -56,7 +71,7 @@ internal object DiagnosticsShareSummaryBuilder {
                 warnings = latestWarnings,
             )
         val title =
-            selectedSession?.let { "RIPDPI diagnostics ${it.id.take(SessionIdPrefixLength)}" }
+            safeSession?.let { "RIPDPI diagnostics ${it.id.take(SessionIdPrefixLength)}" }
                 ?: "RIPDPI diagnostics summary"
         val body =
             DiagnosticsSummaryTextRenderer.render(
@@ -64,12 +79,12 @@ internal object DiagnosticsShareSummaryBuilder {
                 preludeLines =
                     listOf(
                         "RIPDPI diagnostics summary",
-                        "session=${selectedSession?.id ?: "latest-live"}",
+                        "session=${safeSession?.id ?: "latest-live"}",
                     ),
             )
         return ShareSummary(
             title = title,
-            body = body.trim(),
+            body = redactDiagnosticsArchiveText(body.trim()),
             compactMetrics =
                 listOfNotNull(
                     selectedSession?.pathMode?.let { SummaryMetric(label = "Path", value = it) },

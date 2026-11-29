@@ -7,6 +7,7 @@ import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,11 +26,17 @@ class DiagnosticsShareWarningSummaryTest {
                     summary = "Warnings",
                 )
             stores.sessionsState.value = listOf(session)
-            seedWarningBehindInformation(stores, session.id, "older failure evidence", "WARN")
+            seedWarningBehindInformation(
+                stores,
+                session.id,
+                "older failure evidence Authorization: Bearer fictitious-credential",
+                "WARN",
+            )
 
             val summary = shareService(stores).buildShareSummary(session.id)
 
             assertTrue(summary.body.contains("dns: older failure evidence"))
+            assertFalse(summary.body.contains("fictitious-credential"))
         }
 
     @Test
