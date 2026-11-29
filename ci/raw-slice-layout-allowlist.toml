@@ -45,7 +45,7 @@
 [[entries]]
 file = "native/rust/crates/ripdpi-privileged-ops/src/linux/experimental_tier3/icmp_wrapped_udp.rs"
 pattern = "from_raw_parts"
-line = 64
+line = 68
 reason = "Constructs `&[u8]` view over the bytes a `recv_from` syscall initialized."
 soundness_argument = """
 Pointer = `buf.as_ptr().cast::<u8>()` -- `buf` is a heap
