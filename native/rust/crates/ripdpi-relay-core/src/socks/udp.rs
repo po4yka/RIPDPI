@@ -582,6 +582,7 @@ mod tests {
             timeouts: RelaySessionTimeouts {
                 connect_deadline: Duration::from_secs(30),
                 tcp_idle: Duration::from_secs(300),
+                tcp_stall: Duration::from_secs(30),
                 udp_idle,
                 udp_send: Duration::from_millis(200),
             },
