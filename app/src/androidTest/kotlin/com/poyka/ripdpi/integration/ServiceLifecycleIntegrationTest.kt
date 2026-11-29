@@ -693,10 +693,12 @@ class ServiceLifecycleIntegrationTest {
     }
 
     @Test
-    fun vpnServiceTunnelStopFailureStillClosesSessionAndHalts() {
+    fun vpnServiceTunnelStopFailureRetainsTunUntilStopRetry() {
         runBlocking {
             startService(RipDpiVpnService::class.java)
             awaitStatus(AppStatus.Running, Mode.VPN)
+            val policy = awaitActivePolicy(Mode.VPN)
+            val session = IntegrationTestOverrides.vpnTunnelSessionProvider.session
 
             IntegrationTestOverrides.tun2SocksBridgeFactory.bridge.faults.enqueue(
                 FaultSpec(
@@ -707,11 +709,24 @@ class ServiceLifecycleIntegrationTest {
             )
 
             stopService()
+            assertEquals(FailureReason.NativeError("Runtime cleanup is incomplete"), awaitFailure(Sender.VPN).reason)
             awaitStatus(AppStatus.Halted, Mode.VPN)
 
-            assertTrue(IntegrationTestOverrides.vpnTunnelSessionProvider.session.isClosed)
-            assertEquals(1, IntegrationTestOverrides.tun2SocksBridgeFactory.bridge.stopCount)
+            assertFalse(session.isClosed)
+            assertEquals(policy, activeConnectionPolicyStore.current(Mode.VPN))
+            assertEquals(1, IntegrationTestOverrides.orderSnapshot().count { it == "tunnel:stop" })
             assertEquals(1, IntegrationTestOverrides.proxyFactory.lastRuntime.stopCount)
+
+            stopService()
+            awaitVpnSessionClosed()
+            awaitClearedActivePolicy(Mode.VPN)
+
+            assertEquals(2, IntegrationTestOverrides.orderSnapshot().count { it == "tunnel:stop" })
+            assertEquals(1, IntegrationTestOverrides.proxyFactory.lastRuntime.stopCount)
+            assertContainsSubsequence(
+                IntegrationTestOverrides.orderSnapshot(),
+                listOf("tunnel:stop", "proxy:stop", "tunnel:stop", "vpn:session-close"),
+            )
         }
     }
 
