@@ -25,11 +25,17 @@ where
     match catch_unwind(AssertUnwindSafe(f)) {
         Ok(value) => value,
         Err(payload) => {
-            if let Err(secondary) = catch_unwind(AssertUnwindSafe(|| drop(payload))) {
-                let _secondary = std::mem::ManuallyDrop::new(secondary);
-            }
+            drop_panic_payload(payload);
             default_on_panic
         }
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn drop_panic_payload(payload: Box<dyn std::any::Any + Send>) {
+    if let Err(secondary) = catch_unwind(AssertUnwindSafe(|| drop(payload))) {
+        let _secondary = std::mem::ManuallyDrop::new(secondary);
     }
 }
 
