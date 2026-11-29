@@ -215,6 +215,19 @@ class DomainReachabilityScannerTest {
     }
 
     @Test
+    fun tcp16BandStartsOneTlsRecordBelowTheThreshold() {
+        fun status(bytesRead: Int) =
+            DomainReachabilityScanner
+                .classifyException(SocketTimeoutException("read timed out"), ProbeStage.READING_DATA, bytesRead)
+                .status
+
+        assertEquals(AttemptStatus.ERROR, status(14_335))
+        assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, status(14_336))
+        assertEquals(AttemptStatus.TCP16_BAND_TIMEOUT, status(20_480))
+        assertEquals(AttemptStatus.ERROR, status(20_481))
+    }
+
+    @Test
     fun defaultAttemptUsesDpiClassifierWithStage() {
         val result =
             DomainReachabilityScanner.classifyException(

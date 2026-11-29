@@ -123,7 +123,7 @@ class Tcp16FatHeaderProbe(
                     requestRunner.execute(target, request, tracker)
                 } catch (error: IOException) {
                     currentCoroutineContext().ensureActive()
-                    end = tracker.failure(error, completedPaddingBytes)
+                    end = tracker.failure(error, completedPaddingBytes, padding?.length ?: 0)
                     break
                 }
             currentCoroutineContext().ensureActive()
@@ -167,7 +167,13 @@ class Tcp16FatHeaderProbe(
     private fun Tcp16ConnectionTracker.failure(
         error: IOException,
         completedPaddingBytes: Int,
+        inFlightPaddingBytes: Int,
     ): Tcp16TrainEnd {
+        val bytesAtStall =
+            completedPaddingBytes + if (stage == Tcp16Stage.READ_RESPONSE) inFlightPaddingBytes else 0
+        val silent = error.isReadSilence()
+        val silenceAfterThreshold =
+            silent && stage == Tcp16Stage.READ_RESPONSE && bytesAtStall >= FatThresholdCoveredBytes
         val verdict =
             when {
                 error is Tcp16RouteUnavailable -> {
@@ -178,7 +184,11 @@ class Tcp16FatHeaderProbe(
                     Tcp16Verdict.INVALID_RECONNECTED
                 }
 
-                error is SocketTimeoutException || (error is InterruptedIOException && error.message == "timeout") -> {
+                silenceAfterThreshold -> {
+                    Tcp16Verdict.PADDED_TRAIN_INTERRUPTED
+                }
+
+                silent -> {
                     Tcp16Verdict.TIMED_OUT
                 }
 
@@ -195,7 +205,8 @@ class Tcp16FatHeaderProbe(
                     Tcp16Verdict.ERROR
                 }
             }
-        return Tcp16TrainEnd(verdict, error.tcp16ErrorLabel(), stage)
+        val endMode = Tcp16StallEndMode.SILENCE.takeIf { silent }
+        return Tcp16TrainEnd(verdict, error.tcp16ErrorLabel(), stage, bytesAtStall.takeIf { silent }, endMode)
     }
 
     private fun Tcp16Target.result(
@@ -231,12 +242,15 @@ class Tcp16FatHeaderProbe(
             transport = transport,
             tlsServerName = tlsServerName,
             httpAuthority = httpAuthority,
+            bytesAtStall = end.bytesAtStall,
+            stallEndMode = end.stallEndMode,
         )
 
     companion object {
         private const val RequestCount = 16
         private const val PaddingBytes = 4 * 1024
         private const val LateStageCutoffBytes = 8 * 1_024
+        private const val FatThresholdCoveredBytes = 16_384 - 2_048
         private const val DefaultConcurrency = 15
         private const val MinimumResponseHintMs = 25L
         private const val DefaultTimeoutBaseMs = 500L
@@ -258,6 +272,8 @@ private data class Tcp16TrainEnd(
     val verdict: Tcp16Verdict,
     val detail: String? = null,
     val stage: Tcp16Stage? = null,
+    val bytesAtStall: Int? = null,
+    val stallEndMode: Tcp16StallEndMode? = null,
 )
 
 private fun List<Long>.averageMillis(): Long? =
@@ -271,6 +287,9 @@ private fun IOException.isPeerClose(): Boolean =
     generateSequence<Throwable>(this) { it.cause }
         .take(MaxFailureCauseDepth)
         .any { it is EOFException || it is SocketException }
+
+private fun IOException.isReadSilence(): Boolean =
+    this is SocketTimeoutException || (this is InterruptedIOException && message == "timeout")
 
 private const val MaxFailureCauseDepth = 4
 

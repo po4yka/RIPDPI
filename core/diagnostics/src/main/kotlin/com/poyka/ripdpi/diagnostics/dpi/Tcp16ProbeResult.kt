@@ -23,6 +23,10 @@ enum class Tcp16Stage {
     READ_RESPONSE,
 }
 
+enum class Tcp16StallEndMode {
+    SILENCE,
+}
+
 data class Tcp16ProbeResult(
     val targetId: String,
     val asn: String,
@@ -42,6 +46,8 @@ data class Tcp16ProbeResult(
     val transport: Tcp16Transport? = Tcp16Transport.forDefaultPort(port),
     val tlsServerName: String? = null,
     val httpAuthority: String? = null,
+    val bytesAtStall: Int? = null,
+    val stallEndMode: Tcp16StallEndMode? = null,
 ) {
     val canCompareSni: Boolean
         get() =
