@@ -17,12 +17,11 @@ pub(super) fn defer_failed_tunnel_start_cleanup(
     message: String,
 ) {
     cancel.cancel();
-    let cleanup_cancel = Arc::clone(&cancel);
     let matched_start_generation = {
         let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if matches!(&*state, TunnelSessionState::Starting { cancel: state_cancel } if Arc::ptr_eq(state_cancel, &cancel))
         {
-            *state = TunnelSessionState::CleanupPending { cancel };
+            *state = TunnelSessionState::CleanupPending { cancel: Arc::clone(&cancel), worker: None };
             true
         } else {
             false
@@ -39,12 +38,12 @@ pub(super) fn defer_failed_tunnel_start_cleanup(
     // The startup JNI call must honor its readiness deadline even if fallible
     // setup is blocked in a syscall, so a background reaper owns the join until
     // the worker releases its TUN-fd duplicate.
-    super::spawn_worker_reaper(session, move |cleanup_session| {
+    super::spawn_worker_reaper(session, cancel, worker, |cleanup_session, cleanup_cancel, worker| {
         if worker.join().is_err() {
             cleanup_session.telemetry.log_line("worker", "error", "tunnel worker panicked during startup cleanup");
         }
         let mut state = cleanup_session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        if matches!(&*state, TunnelSessionState::CleanupPending { cancel } if Arc::ptr_eq(cancel, &cleanup_cancel)) {
+        if matches!(&*state, TunnelSessionState::CleanupPending { cancel, .. } if Arc::ptr_eq(cancel, cleanup_cancel)) {
             *state = TunnelSessionState::Ready;
         }
     });
@@ -117,7 +116,7 @@ mod tests {
         {
             let state = session.state.lock().expect("state lock");
             assert!(matches!(*state, TunnelSessionState::CleanupPending { .. }));
-            assert!(ensure_tunnel_destroyable(&state).is_ok(), "cleanup-owned session must be removable");
+            assert!(ensure_tunnel_destroyable(&state).is_err(), "a live worker still owns the TUN fd");
         }
         release_sender.send(()).expect("release worker");
 

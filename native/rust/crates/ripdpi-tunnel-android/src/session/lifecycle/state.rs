@@ -31,9 +31,9 @@ pub(crate) fn take_running_tunnel(
             cancel.cancel();
             Err("Tunnel session is still starting; cancellation requested")
         }
-        TunnelSessionState::CleanupPending { cancel } => {
+        TunnelSessionState::CleanupPending { cancel, .. } => {
             cancel.cancel();
-            Err("Tunnel session is still starting; cancellation requested")
+            Err("Tunnel worker cleanup is pending")
         }
         TunnelSessionState::Ready => Err("Tunnel session is not running"),
         TunnelSessionState::Destroyed => Err("Tunnel session has been destroyed"),
@@ -44,7 +44,7 @@ pub(crate) fn ensure_tunnel_destroyable(state: &TunnelSessionState) -> Result<()
     match state {
         TunnelSessionState::Ready => Ok(()),
         TunnelSessionState::Starting { .. } => Err("Cannot destroy a starting tunnel session"),
-        TunnelSessionState::CleanupPending { .. } => Ok(()),
+        TunnelSessionState::CleanupPending { .. } => Err("Tunnel worker cleanup is pending"),
         TunnelSessionState::Running { .. } => Err("Cannot destroy a running tunnel session"),
         TunnelSessionState::Destroyed => Err("Tunnel session has already been destroyed"),
     }

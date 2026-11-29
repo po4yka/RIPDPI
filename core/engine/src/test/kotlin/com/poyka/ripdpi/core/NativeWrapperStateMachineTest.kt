@@ -446,7 +446,7 @@ class NativeWrapperStateMachineTest {
                         try {
                             val error = runCatching { tunnel.stop() }.exceptionOrNull()
                             assertTrue(error is IOException)
-                            TunnelCommandResult(TunnelState.IDLE, destroyIncrements = 1)
+                            TunnelCommandResult(state)
                         } finally {
                             bindings.stopFailure = null
                         }

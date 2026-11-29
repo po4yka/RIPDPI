@@ -94,7 +94,7 @@ interface Tun2SocksBindings {
         tunFd: Int,
     )
 
-    /** Cancels the tunnel worker and **blocks** until it joins; throws `IllegalStateException` if not `Running`. */
+    /** Cancels the worker. A stopped worker is safe to stop again. Throws if the bounded wait expires. */
     fun stop(handle: Long)
 
     fun getStats(handle: Long): LongArray
@@ -245,10 +245,9 @@ private object TunForwardingEvidenceNativeBindings {
  * stats/telemetry calls run concurrently while lifecycle mutations drain them
  * before destroying the native session.
  * [start] runs [Tun2SocksBindings.create] then [Tun2SocksBindings.start]; if
- * `start` fails (including via cancellation) it `destroy`s the freshly created
- * handle so no orphan session is left in the native registry. [stop] always
- * pairs `stop` with `destroy` in a `finally` chain, so callers never invoke
- * `destroy` directly. A second [start] while a handle is live throws
+ * `start` fails (including via cancellation), it attempts the same cleanup
+ * as [stop]. Cleanup destroys the session after the worker exits. A failure
+ * retains the handle for another [stop] attempt. A second [start] while a handle is live throws
  * `NativeError.AlreadyRunning`; [stop] with no live handle throws
  * `NativeError.NotRunning`. The TUN fd passed to [start] stays owned by the
  * caller — see [Tun2SocksBindings] § fd ownership.
@@ -317,20 +316,9 @@ class Tun2SocksTunnel(
                 currentCoroutineContext().ensureActive()
             } catch (error: Exception) {
                 withContext(NonCancellable) {
-                    if (flowAttributionToken != 0L) {
-                        runCatching {
-                            withContext(Dispatchers.IO) {
-                                nativeBindings.unregisterFlowAttribution(flowAttributionToken)
-                            }
-                        }
-                        flowAttributionToken = 0L
-                    }
-                    if (startAttempted) {
-                        runCatching { withContext(Dispatchers.IO) { nativeBindings.stop(createdHandle) } }
-                    }
-                    runCatching { withContext(Dispatchers.IO) { nativeBindings.destroy(createdHandle) } }
+                    runCatching { releaseSession(createdHandle, stopWorker = startAttempted) }
+                        .onFailure(error::addSuppressed)
                 }
-                handle = 0L
                 throw error
             }
         }
@@ -341,34 +329,29 @@ class Tun2SocksTunnel(
             if (handle == 0L) {
                 throw NativeError.NotRunning("Tunnel")
             }
+            releaseSession(handle, stopWorker = true)
+        }
+    }
 
-            val currentHandle = handle
-            val attributionToken = flowAttributionToken
-            try {
-                try {
-                    if (attributionToken != 0L) {
-                        try {
-                            withContext(Dispatchers.IO) {
-                                nativeBindings.unregisterFlowAttribution(attributionToken)
-                            }
-                        } finally {
-                            flowAttributionToken = 0L
-                        }
-                    }
-                } finally {
-                    withContext(Dispatchers.IO) {
-                        nativeBindings.stop(currentHandle)
-                    }
-                }
-            } finally {
-                try {
-                    withContext(Dispatchers.IO) {
-                        nativeBindings.destroy(currentHandle)
-                    }
-                } finally {
-                    handle = 0L
-                }
-            }
+    private suspend fun releaseSession(
+        currentHandle: Long,
+        stopWorker: Boolean,
+    ) {
+        val attributionToken = flowAttributionToken
+        flowAttributionToken = 0L
+        withContext(Dispatchers.IO) {
+            val attributionFailure =
+                runCatching {
+                    if (attributionToken != 0L) nativeBindings.unregisterFlowAttribution(attributionToken)
+                }.exceptionOrNull()
+            runCatching {
+                if (stopWorker) nativeBindings.stop(currentHandle)
+                nativeBindings.destroy(currentHandle)
+                handle = 0L
+            }.onFailure { cleanupFailure ->
+                attributionFailure?.let(cleanupFailure::addSuppressed)
+            }.getOrThrow()
+            attributionFailure?.let { throw it }
         }
     }
 

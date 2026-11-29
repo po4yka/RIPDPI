@@ -25,11 +25,11 @@ pub(crate) enum TunnelSessionState {
     Starting {
         cancel: Arc<CancellationToken>,
     },
-    /// Startup timed out or failed before readiness. The worker join is owned
-    /// by a runtime reaper, so JNI teardown remains bounded while its TUN-fd
-    /// duplicate is still closed exactly once by the worker.
+    /// A cancelled worker still owns its TUN fd. The reaper normally joins it.
+    /// If the reaper cannot start, this state keeps the handle for a stop retry.
     CleanupPending {
         cancel: Arc<CancellationToken>,
+        worker: Option<JoinHandle<()>>,
     },
     Running {
         cancel: Arc<CancellationToken>,

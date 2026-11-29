@@ -9,15 +9,18 @@ import com.poyka.ripdpi.core.TunForwardingEvidence
 import com.poyka.ripdpi.core.TunKernelIdentityNativeBindings
 import com.poyka.ripdpi.data.ActiveDnsSettings
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.data.VpnRouteLifecycleState
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.util.concurrent.atomic.AtomicReference
@@ -216,7 +219,7 @@ internal class VpnTunnelRuntime(
         // Closing it here would remove that barrier before Failed is published.
         pendingSession = pendingTunnel.session
         pendingRouteLifecycleGeneration = pendingTunnel.lifecycleGeneration
-        startBridge(pendingTunnel, retainFailedBridge = false, recovery = false)
+        startBridge(pendingTunnel, recovery = false)
     }
 
     /**
@@ -292,7 +295,7 @@ internal class VpnTunnelRuntime(
             vpnHost.finishDirectDnsUnderlay(pendingTunnel.directDnsPrepareToken, DirectDnsUnderlayAction.FailClosed)
             throw error
         }
-        startBridge(pendingTunnel, retainFailedBridge = true, recovery = recovery)
+        startBridge(pendingTunnel, recovery = recovery)
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -423,11 +426,10 @@ internal class VpnTunnelRuntime(
     @Suppress("TooGenericExceptionCaught")
     private suspend fun startBridge(
         pendingTunnel: PendingTunnel,
-        retainFailedBridge: Boolean,
         recovery: Boolean,
     ) {
         var createdBridge: Tun2SocksBridge? = null
-        var startSucceeded = false
+        var startAttempted = false
         try {
             val tunnelBridge = tun2SocksBridgeFactory.create()
             createdBridge = tunnelBridge
@@ -440,9 +442,9 @@ internal class VpnTunnelRuntime(
                 )
             vpnHost.finishDirectDnsUnderlay(pendingTunnel.directDnsPrepareToken, DirectDnsUnderlayAction.Commit)
             withTimeout(NativeTunnelStartTimeoutMillis) {
+                startAttempted = true
                 tunnelBridge.start(pendingTunnel.config, pendingTunnel.session.tunFd, attributionCallback)
             }
-            startSucceeded = true
             publishBridgeReady(pendingTunnel, tunnelBridge, recovery)
             consumedConfigurationInput = pendingTunnel.configurationInput
             consumedForceTunnelDns = pendingTunnel.forceTunnelDns
@@ -458,8 +460,8 @@ internal class VpnTunnelRuntime(
         } catch (error: Exception) {
             val rollback =
                 createdBridge
-                    ?.takeIf { startSucceeded }
-                    ?.let { rollbackStartedBridge(it) }
+                    ?.takeIf { startAttempted }
+                    ?.let { withContext(NonCancellable) { rollbackStartedBridge(it) } }
                     ?: BridgeRollbackResult(forwardingStopped = true)
             if (rollback.forwardingStopped) {
                 routeLifecycleReceiptStore.markEnded(
@@ -467,12 +469,15 @@ internal class VpnTunnelRuntime(
                     VpnRouteLifecycleState.FailClosed,
                 )
             }
+            if (!rollback.forwardingStopped && pendingSession === pendingTunnel.session) {
+                tunSession = pendingTunnel.session
+                activeRouteLifecycleGeneration = pendingTunnel.lifecycleGeneration
+                pendingSession = null
+                pendingRouteLifecycleGeneration = null
+            }
             rollback.failure?.let(error::addSuppressed)
             flowAttributionBridge?.deactivateUidPolicy()
             vpnHost.finishDirectDnsUnderlay(pendingTunnel.directDnsPrepareToken, DirectDnsUnderlayAction.FailClosed)
-            if (retainFailedBridge && startSucceeded && !rollback.forwardingStopped) {
-                retiringBridge = createdBridge
-            }
             throw error
         }
     }
@@ -492,7 +497,7 @@ internal class VpnTunnelRuntime(
         var forwardingStopped = false
         val bridgeStopFailure =
             runCatching {
-                tunnelBridge.stop()
+                stopBridgeWorkerIfRunning(tunnelBridge)
                 forwardingStopped = true
                 retiringBridge = null
             }.exceptionOrNull()
@@ -538,18 +543,15 @@ internal class VpnTunnelRuntime(
     suspend fun stop() {
         val session = tunSession ?: pendingSession
         val oldSession = retiringSession
-        if (session == null && oldSession == null) return
+        if (session == null && oldSession == null && tun2SocksBridge == null && retiringBridge == null) return
         appliedNetworkReceiptStore.invalidate()
-        val activeBridge = tun2SocksBridge
-        val inactiveBridge = retiringBridge
-
         forwardingLease.set(null)
-        var stopFailure =
-            runCatching {
-                stopBridges(activeBridge, inactiveBridge, pcapCaptureRuntimeController)
-            }.exceptionOrNull()
-        tun2SocksBridge = null
-        retiringBridge = null
+        try {
+            stopOwnedBridge()
+        } catch (error: Exception) {
+            markCurrentRouteFailClosed()
+            throw RuntimeCleanupPendingException(error)
+        }
         val sessionCloseFailure = session?.let { runCatching { it.close() }.exceptionOrNull() }
         if (sessionCloseFailure == null) {
             if (tunSession === session) {
@@ -566,19 +568,13 @@ internal class VpnTunnelRuntime(
                 ?.takeUnless { it === session }
                 ?.let { runCatching { it.close() }.exceptionOrNull() }
         if (oldSessionCloseFailure == null && retiringSession === oldSession) retiringSession = null
-        sessionCloseFailure?.let { failure ->
-            stopFailure = stopFailure.combineCleanupFailure(failure)
-        }
-        oldSessionCloseFailure?.let { failure ->
-            stopFailure = stopFailure.combineCleanupFailure(failure)
-        }
-        if (sessionCloseFailure != null || oldSessionCloseFailure != null) {
-            (activeRouteLifecycleGeneration ?: pendingRouteLifecycleGeneration)?.let { generation ->
-                routeLifecycleReceiptStore.markEnded(generation, VpnRouteLifecycleState.FailClosed)
-            }
-        }
         flowAttributionBridge?.deactivateUidPolicy()
-        stopFailure?.let { throw it }
+        val stopFailure =
+            oldSessionCloseFailure?.let { sessionCloseFailure.combineCleanupFailure(it) } ?: sessionCloseFailure
+        if (stopFailure != null) {
+            markCurrentRouteFailClosed()
+            throw RuntimeCleanupPendingException(stopFailure)
+        }
     }
 
     suspend fun pollTelemetry(): RuntimeTelemetryOutcome {
@@ -638,44 +634,42 @@ internal class VpnTunnelRuntime(
     }
 
     /** Stops native forwarding while deliberately retaining the installed TUN. */
-    @Suppress("TooGenericExceptionCaught")
     suspend fun retainFailClosedBarrier(): Boolean {
         val session = tunSession ?: pendingSession ?: return false
-        val activeBridge = tun2SocksBridge
-        val inactiveBridge = retiringBridge
-        val bridges =
-            buildList {
-                activeBridge?.let(::add)
-                if (inactiveBridge !== activeBridge) inactiveBridge?.let(::add)
-            }
         forwardingLease.set(null)
         appliedNetworkReceiptStore.invalidate()
-        (activeRouteLifecycleGeneration ?: pendingRouteLifecycleGeneration)?.let(
-            { generation ->
-                routeLifecycleReceiptStore.markEnded(generation, VpnRouteLifecycleState.FailClosed)
-            },
-        )
-        tun2SocksBridge = null
-        retiringBridge = null
-
-        var stopFailure: Throwable? = null
-        for (bridge in bridges) {
-            try {
-                pcapCaptureRuntimeController?.retireTunnel(bridge)
-                bridge.stop()
-            } catch (error: Exception) {
-                retiringBridge = bridge
-                if (stopFailure == null) {
-                    stopFailure = error
-                } else {
-                    stopFailure.addSuppressed(error)
-                }
-            }
-        }
-        stopFailure?.let { throw it }
+        markCurrentRouteFailClosed()
+        stopOwnedBridge()
         flowAttributionBridge?.deactivateUidPolicy()
         tunSession = session
         return !isForwarding
+    }
+
+    private suspend fun stopOwnedBridge() {
+        val active = tun2SocksBridge
+        val retiring = retiringBridge
+        check(active == null || retiring == null || active === retiring) {
+            "VPN tunnel has multiple bridges pending retirement"
+        }
+        val bridge = active ?: retiring ?: return
+        retiringBridge = bridge
+        tun2SocksBridge = null
+        pcapCaptureRuntimeController?.retireTunnel(bridge)
+        stopBridgeWorkerIfRunning(bridge)
+        retiringBridge = null
+    }
+
+    private suspend fun stopBridgeWorkerIfRunning(bridge: Tun2SocksBridge) {
+        try {
+            bridge.stop()
+        } catch (_: NativeError.NotRunning) {
+        }
+    }
+
+    private fun markCurrentRouteFailClosed() {
+        (activeRouteLifecycleGeneration ?: pendingRouteLifecycleGeneration)?.let { generation ->
+            routeLifecycleReceiptStore.markEnded(generation, VpnRouteLifecycleState.FailClosed)
+        }
     }
 
     suspend fun pollForwardingEvidence(): TunForwardingEvidence? {
@@ -723,18 +717,6 @@ internal class VpnTunnelRuntime(
         val forwardingStopped: Boolean,
         val failure: Throwable? = null,
     )
-}
-
-private suspend fun stopBridges(
-    activeBridge: Tun2SocksBridge?,
-    inactiveBridge: Tun2SocksBridge?,
-    pcapCaptureRuntimeController: PcapCaptureRuntimeController?,
-) {
-    try {
-        retireAndStopBridge(activeBridge, pcapCaptureRuntimeController)
-    } finally {
-        if (inactiveBridge !== activeBridge) retireAndStopBridge(inactiveBridge, pcapCaptureRuntimeController)
-    }
 }
 
 private suspend fun retireAndStopBridge(

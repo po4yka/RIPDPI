@@ -212,6 +212,32 @@ class Tun2SocksTunnelTest {
         }
 
     @Test
+    fun failedStartKeepsNativeHandleWhenWorkerCleanupIsPending() =
+        runTest {
+            val bindings =
+                FakeTun2SocksBindings().apply {
+                    startFailure = IOException("native readiness failed")
+                    stopFailure = IllegalStateException("worker is still stopping")
+                }
+            val tunnel = Tun2SocksTunnel(bindings)
+            val config = Tun2SocksConfig(socks5Port = 1080)
+
+            val error = runCatching { tunnel.start(config, tunFd = 42) }.exceptionOrNull()
+
+            assertTrue(error is IOException)
+            assertTrue(bindings.destroyedHandles.isEmpty())
+            assertTrue(
+                runCatching { tunnel.start(config, tunFd = 42) }.exceptionOrNull() is NativeError.AlreadyRunning,
+            )
+
+            bindings.stopFailure = null
+            tunnel.stop()
+
+            assertEquals(listOf(1L, 1L), bindings.stoppedHandles)
+            assertEquals(listOf(1L), bindings.destroyedHandles)
+        }
+
+    @Test
     fun repeatedStartStopDoesNotReuseStaleHandle() =
         runTest {
             val bindings = FakeTun2SocksBindings()
