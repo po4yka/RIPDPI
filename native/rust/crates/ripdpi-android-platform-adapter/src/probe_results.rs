@@ -1,20 +1,16 @@
+use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::JString;
 use jni::sys::jstring;
-use jni::{Env, EnvUnowned, Outcome};
+use jni::{Env, EnvUnowned};
 use ripdpi_runtime_strategy::strategy_evolver::{ProbeResult, apply_global_probe_results};
 
 pub fn inject_entry(mut env: EnvUnowned<'_>, results_json: JString<'_>) -> jstring {
-    match env
-        .with_env(|env| -> jni::errors::Result<jstring> {
-            let payload = results_json.mutf8_chars(env)?.to_str().into_owned();
-            let result = inject_probe_results_json(&payload).map_err(|error| error.to_string());
-            error_to_nullable_jstring(env, result)
-        })
-        .into_outcome()
-    {
-        Outcome::Ok(value) => value,
-        _ => std::ptr::null_mut(),
-    }
+    env.with_env(|env| -> jni::errors::Result<jstring> {
+        let payload = results_json.mutf8_chars(env)?.to_str().into_owned();
+        let result = inject_probe_results_json(&payload).map_err(|error| error.to_string());
+        error_to_nullable_jstring(env, result)
+    })
+    .resolve::<ThrowRuntimeExAndDefault>()
 }
 
 fn inject_probe_results_json(payload: &str) -> Result<(), serde_json::Error> {
