@@ -19,11 +19,9 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 
-/** Bytes of the bulk body in each direction. The contract requires at least this many, so a cut after the first TLS record fails. */
 internal const val NodeProbeBulkBytes = 65_536
 private const val BulkPayloadPrefix = "vpn-deploy-payload-v1:"
 
-/** The canonical body of the node's `/__throttle_probe` origin: SHA-256 counter blocks, cut to [size]. */
 internal fun nodeProbePayload(size: Int): ByteArray {
     val digest = MessageDigest.getInstance("SHA-256")
     val out = ByteArrayOutputStream(size + 32)
@@ -41,12 +39,6 @@ internal fun nodeProbePayload(size: Int): ByteArray {
     return out.toByteArray().copyOf(size)
 }
 
-/**
- * Runs the three admission stages against one node listener on a single connection: TCP connect, TLS handshake,
- * then [NodeProbeBulkBytes] each way over HTTP on that TLS session. The listener is an operator-owned node whose
- * certificate cannot name an IP literal, so the handshake does not validate it; the body is public and carries
- * no secret.
- */
 class NodeAddressProbe(
     private val connectTimeoutMs: Int = 5_000,
     private val readTimeoutMs: Int = 10_000,
@@ -78,7 +70,6 @@ class NodeAddressProbe(
                         )
                 tls.use {
                     val expired = AtomicBoolean(false)
-                    // A blocked write has no timeout of its own: closing the socket at the deadline ends it.
                     val watchdog =
                         launch {
                             delay(bulkDeadlineMs)

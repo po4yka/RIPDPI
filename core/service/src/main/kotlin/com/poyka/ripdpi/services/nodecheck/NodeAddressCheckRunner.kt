@@ -21,11 +21,6 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * One Ed25519 identity per device. Ed25519 is a Keystore algorithm only from API 33 and the app supports API 27,
- * so the 32-byte seed lives in app-private storage sealed by a non-exportable AES-GCM key from [wrapKey]. The seed
- * is never shown or exported; a lost wrapping key makes the file unreadable and mints a new identity.
- */
 class NodeCheckKeys(
     private val file: File,
     private val wrapKey: () -> SecretKey,
@@ -100,7 +95,6 @@ sealed interface NodeAddressCheckResult {
         val document: String,
     ) : NodeAddressCheckResult
 
-    /** The check ran on a VPN or an unknown network, so it is not a filtered-side measurement. */
     data object NoVantage : NodeAddressCheckResult
 }
 

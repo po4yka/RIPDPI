@@ -109,7 +109,6 @@ class NodeAddressProbeTest {
 
     @Test
     fun `the canonical payload equals the deploy payload function output`() {
-        // Expected values come from scripts/payload_probe_content.py payload() in the deploy repository.
         assertEquals(
             "1bb4fa938857bfbac078268561283ae8ea1e6ee189b018356764fd9390991bfcc5135d0ffdc96a2c",
             nodeProbePayload(40).joinToString("") { "%02x".format(it) },

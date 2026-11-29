@@ -11,7 +11,6 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Base64
 
-/** Contract version of `node-address-check.schema.json`, vendored from the deploy repository. */
 internal const val NodeAddressCheckSchemaVersion = 2
 
 enum class NodeProbeStatus(
@@ -40,12 +39,10 @@ enum class NodeNetworkType(
 
 enum class BulkEnd { Complete, Silence, Rst, Fin }
 
-/** Local evidence for a bulk stage. It never reaches the attestation, which carries the stage verdict only. */
 data class BulkTransfer(
     val sentBytes: Int,
     val receivedBytes: Int,
     val end: BulkEnd,
-    /** The status line, length and body matched the canonical echo byte for byte. */
     val exact: Boolean = false,
 )
 
@@ -71,7 +68,6 @@ data class NodeAddressCheck(
 )
 
 interface NodeCheckSigner {
-    /** Raw 32-byte Ed25519 public key. */
     val publicKey: ByteArray
 
     fun sign(message: ByteArray): ByteArray
@@ -89,7 +85,6 @@ class SeedNodeCheckSigner(
 
 fun NodeCheckSigner.publicKeyBase64(): String = Base64.getEncoder().encodeToString(publicKey)
 
-/** The unsigned record: every member the schema requires and nothing else. */
 internal fun NodeAddressCheck.record(): JsonObject =
     JsonObject(
         mapOf(
@@ -113,7 +108,6 @@ internal fun NodeAddressCheck.record(): JsonObject =
         ),
     )
 
-/** Keys sorted, no whitespace. Every string is ASCII and every number an integer, so this equals RFC 8785 output. */
 internal fun canonicalJson(element: JsonElement): String =
     when (element) {
         is JsonObject -> {
@@ -131,7 +125,6 @@ internal fun canonicalJson(element: JsonElement): String =
         }
     }
 
-/** Signs the canonical record and returns the attestation document. */
 fun NodeAddressCheck.attest(signer: NodeCheckSigner): String {
     val record = record()
     val signature = signer.sign(canonicalJson(record).toByteArray(Charsets.UTF_8))
@@ -151,10 +144,6 @@ fun NodeAddressCheck.attest(signer: NodeCheckSigner): String {
     ).toString()
 }
 
-/**
- * The bundle's address form: an IPv4 dotted quad or a compressed lowercase IPv6 literal (RFC 5952).
- * Returns null for anything else, including host names, so no input is resolved through DNS.
- */
 fun canonicalNodeAddress(input: String): String? {
     val text = input.trim()
     val v4 = text.matches(Regex("""\d{1,3}(\.\d{1,3}){3}""")) && text.split('.').all { it.toInt() <= 255 }
