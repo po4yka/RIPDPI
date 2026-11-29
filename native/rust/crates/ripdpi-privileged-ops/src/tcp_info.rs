@@ -4,7 +4,7 @@ use std::os::fd::AsRawFd;
 
 use ripdpi_desync::TcpSegmentHint;
 
-use crate::types::TcpActivationState;
+use crate::types::{TcpAckProgress, TcpActivationState};
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn tcp_segment_hint(stream: &TcpStream) -> io::Result<Option<TcpSegmentHint>> {
@@ -43,5 +43,15 @@ pub fn tcp_total_retransmissions<T: AsRawFd>(socket: &T) -> io::Result<Option<u3
 
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub fn tcp_total_retransmissions<T: AsRawFd>(_socket: &T) -> io::Result<Option<u32>> {
+    Ok(None)
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub fn tcp_ack_progress<T: AsRawFd>(socket: &T) -> io::Result<Option<TcpAckProgress>> {
+    crate::linux::tcp_ack_progress(socket)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub fn tcp_ack_progress<T: AsRawFd>(_socket: &T) -> io::Result<Option<TcpAckProgress>> {
     Ok(None)
 }

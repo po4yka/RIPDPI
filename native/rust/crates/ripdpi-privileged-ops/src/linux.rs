@@ -53,7 +53,8 @@ pub use socket_options::{
     read_chunk_with_ttl, set_rcvbuf, set_tcp_window_clamp, try_set_stream_ttl_with_outcome,
 };
 pub use tcp_info::{
-    tcp_activation_state, tcp_round_trip_time_ms, tcp_segment_hint, tcp_total_retransmissions, wait_tcp_stage,
+    tcp_ack_progress, tcp_activation_state, tcp_round_trip_time_ms, tcp_segment_hint, tcp_total_retransmissions,
+    wait_tcp_stage,
 };
 
 #[cfg(test)]

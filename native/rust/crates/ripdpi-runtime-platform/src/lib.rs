@@ -101,6 +101,6 @@ mod tests;
 // at `pub(crate)` only — the public surface exposes them through the facade
 // modules (`raw_packet`, `tcp`) that actually use them.
 pub(crate) use ripdpi_privileged_ops::{
-    FakeTcpOptions, IpFragmentationCapabilities, OrderedTcpSegment, TcpActivationState, TcpFlagOverrides,
-    TcpPayloadSegment, TcpStageWait,
+    FakeTcpOptions, IpFragmentationCapabilities, OrderedTcpSegment, TcpAckProgress, TcpActivationState,
+    TcpFlagOverrides, TcpPayloadSegment, TcpStageWait,
 };

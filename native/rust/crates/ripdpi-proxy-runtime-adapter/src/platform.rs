@@ -13,6 +13,10 @@ pub mod relay {
     pub fn detach_drop_sack(stream: &TcpStream) -> io::Result<()> {
         ripdpi_runtime_platform::socket::detach_drop_sack(stream)
     }
+
+    pub fn tcp_ack_progress(stream: &TcpStream) -> io::Result<Option<ripdpi_runtime_platform::tcp::TcpAckProgress>> {
+        ripdpi_runtime_platform::tcp::tcp_ack_progress(stream)
+    }
 }
 
 pub mod connect {

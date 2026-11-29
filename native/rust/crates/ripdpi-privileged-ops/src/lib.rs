@@ -38,12 +38,14 @@ pub use socket_options::{
     attach_drop_sack, attach_strip_timestamps, bind_udp_low_port, detach_drop_sack, enable_tcp_fastopen_connect,
     get_rcvbuf, get_tcp_window_clamp, original_dst, set_rcvbuf, set_tcp_md5sig, set_tcp_window_clamp, wait_tcp_stage,
 };
-pub use tcp_info::{tcp_activation_state, tcp_round_trip_time_ms, tcp_segment_hint, tcp_total_retransmissions};
+pub use tcp_info::{
+    tcp_ack_progress, tcp_activation_state, tcp_round_trip_time_ms, tcp_segment_hint, tcp_total_retransmissions,
+};
 pub use tcp_repair::swap_replacement_fd;
 pub use ttl::{enable_recv_ttl, read_chunk_with_ttl, try_set_stream_ttl_with_outcome};
 pub use types::{
-    FakeTcpOptions, IpFragmentationCapabilities, OrderedTcpSegment, TcpActivationState, TcpFlagOverrides,
-    TcpPayloadSegment, TcpSendProgressError, TcpStageWait,
+    FakeTcpOptions, IpFragmentationCapabilities, OrderedTcpSegment, TcpAckProgress, TcpActivationState,
+    TcpFlagOverrides, TcpPayloadSegment, TcpSendProgressError, TcpStageWait,
 };
 pub use {
     capabilities::{detect_default_ttl, probe_ip_fragmentation_capabilities},

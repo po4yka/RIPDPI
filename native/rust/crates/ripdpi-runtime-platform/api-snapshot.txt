@@ -97,10 +97,12 @@ pub fn ripdpi_runtime_platform::socket::set_tcp_md5sig(&std::net::tcp::TcpStream
 pub fn ripdpi_runtime_platform::socket::set_tcp_window_clamp(&std::net::tcp::TcpStream, u32) -> std::io::error::Result<()>
 pub fn ripdpi_runtime_platform::socket::wait_tcp_stage(&std::net::tcp::TcpStream, bool, core::time::Duration) -> std::io::error::Result<()>
 pub mod ripdpi_runtime_platform::tcp
+pub use ripdpi_runtime_platform::tcp::TcpAckProgress
 pub use ripdpi_runtime_platform::tcp::TcpActivationState
 pub use ripdpi_runtime_platform::tcp::TcpStageWait
 pub fn ripdpi_runtime_platform::tcp::seqovl_supported() -> bool
 pub const fn ripdpi_runtime_platform::tcp::supports_fake_retransmit() -> bool
+pub fn ripdpi_runtime_platform::tcp::tcp_ack_progress<T: std::os::fd::raw::AsRawFd>(&T) -> std::io::error::Result<core::option::Option<ripdpi_privileged_ops::types::TcpAckProgress>>
 pub fn ripdpi_runtime_platform::tcp::tcp_activation_state(&std::net::tcp::TcpStream) -> std::io::error::Result<core::option::Option<ripdpi_privileged_ops::types::TcpActivationState>>
 pub fn ripdpi_runtime_platform::tcp::tcp_round_trip_time_ms(&std::net::tcp::TcpStream) -> std::io::error::Result<core::option::Option<u64>>
 pub fn ripdpi_runtime_platform::tcp::tcp_segment_hint(&std::net::tcp::TcpStream) -> std::io::error::Result<core::option::Option<ripdpi_desync::types::TcpSegmentHint>>
