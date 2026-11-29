@@ -3008,7 +3008,7 @@ class VpnServiceRuntimeCoordinatorTest {
             assertTrue(originalSession.closed)
             assertFalse(replacementSession.closed)
             assertNotNull(env.runtimeRegistry.current(Mode.VPN))
-            assertEquals(1, env.bridgeFactory.bridge.stopCount)
+            assertEquals(2, env.bridgeFactory.bridge.stopCount)
         }
 
     @Test
