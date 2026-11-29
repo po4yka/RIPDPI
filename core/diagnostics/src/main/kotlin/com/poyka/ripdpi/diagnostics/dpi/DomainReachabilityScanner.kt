@@ -276,26 +276,30 @@ class DomainReachabilityScanner(
     companion object {
         private val ServerTlsRejections = setOf(DpiProbeError.TlsBlockVersion, DpiProbeError.TlsAlertHandshake)
 
+        // Silence inside the band on an object known to cross the threshold and not yet complete.
+        private fun isTcp16BandCut(
+            bytesRead: Int,
+            knownObjectBytes: Long?,
+        ): Boolean {
+            if (knownObjectBytes == null || bytesRead !in Tcp16MinBytes..Tcp16MaxBytes) return false
+            return knownObjectBytes >= Tcp16ThresholdBytes && bytesRead < knownObjectBytes
+        }
+
         /**
          * Classifies a failed attempt. [bytesRead] counts the application bytes received before the
          * failure, HTTP headers included, because the cut lands after about one TLS record of them.
          * [knownObjectBytes] is the full response size when the server announced it. A silent timeout
          * is a TCP16 band cut only inside the band and only on an object known to cross the threshold.
          */
+
         fun classifyException(
             error: Throwable,
             stage: ProbeStage,
             bytesRead: Int,
             knownObjectBytes: Long? = null,
         ): AttemptResult {
-            val crossesThreshold = knownObjectBytes != null && knownObjectBytes >= Tcp16ThresholdBytes
-            val cutBeforeEnd = knownObjectBytes != null && bytesRead < knownObjectBytes
             // A read timeout and the call timeout both end a silent stream.
-            if (error is InterruptedIOException &&
-                bytesRead in Tcp16MinBytes..Tcp16MaxBytes &&
-                crossesThreshold &&
-                cutBeforeEnd
-            ) {
+            if (error is InterruptedIOException && isTcp16BandCut(bytesRead, knownObjectBytes)) {
                 return AttemptResult(
                     status = AttemptStatus.TCP16_BAND_TIMEOUT,
                     detail = "TCP16 band timeout after $bytesRead bytes",
