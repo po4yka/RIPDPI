@@ -7,7 +7,8 @@ The audit uses source revision `0e231daa6b`. The release, device, and hosted gat
 - Use the JVM ABI at initialization and preserve existing Java method signatures.
 - Use explicit import admission, one diagnostic redaction policy, and owned reset targets.
 - Keep native and subprocess cleanup under the existing owner until completion.
-- Use kernel peer credentials before dispatch. Reuse the current VPN protection mechanism in privileged operations.
+- Use kernel peer credentials before dispatch. Transfer a protected route descriptor to the helper under private protocol v5. Preserve the raw send circuit breaker before socket work.
+- Enter the app UID before the managed backend reads profile files. Use a pinned directory for helper-owned PID file checks and cleanup.
 - Keep each implemented correction in a separate commit.
 
 ## Ownership

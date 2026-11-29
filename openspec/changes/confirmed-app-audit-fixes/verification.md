@@ -3,13 +3,13 @@ task_id: AND-1795939460486188
 change: confirmed-app-audit-fixes
 commit_sha:
 local: required
-local_evidence: Owning regression checks and combined source checks are required.
+local_evidence: Nine R8 mapping checker tests, an initial 74-test root helper suite, nine native TUN lifecycle tests, 339 JNI and diagnostics Rust tests, and managed Linux file-access smoke passed. Local Gradle runs reached dependency and checkout failures. Combined source checks and remaining owning regressions are required.
 remote_ci: required
 remote_ci_evidence: Required pull request and main checks are pending.
 device: required
 device_evidence: Android callback, socket, and lifecycle checks are pending.
 artifact: required
-artifact_evidence: Release mapping and native library build are pending.
+artifact_evidence: The patched managed backend built for Android arm64. The release mapping and release JNI artifacts are pending.
 deployment: not_applicable
 deployment_evidence: This change does not deploy a service.
 ---

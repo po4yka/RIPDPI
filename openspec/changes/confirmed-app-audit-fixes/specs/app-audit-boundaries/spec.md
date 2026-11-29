@@ -49,3 +49,8 @@ Local protection requests MUST come from an authorized peer. Privileged outbound
 
 - **WHEN** a local peer fails admission or a privileged send cannot establish required VPN protection
 - **THEN** the operation fails before it handles client descriptors or sends packets
+
+#### Scenario: The helper starts the managed backend
+
+- **WHEN** the managed backend opens profile files or the helper checks its PID file
+- **THEN** the backend accesses profile files under the app identity, and the helper uses its pinned directory and a bounded regular-file read for the PID file

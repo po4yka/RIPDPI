@@ -137,7 +137,6 @@ class ProcessGlobalStrategyEngineBindings(
         try {
             block()
         } catch (failure: RuntimeException) {
-            // The JNI policy throws this exact type for internal failures.
             if (failure.javaClass != RuntimeException::class.java) throw failure
             "Native strategy operation failed"
         }
