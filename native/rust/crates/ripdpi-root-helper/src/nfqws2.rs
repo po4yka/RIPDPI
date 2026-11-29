@@ -11,8 +11,11 @@ use nix::sys::signal::{Signal, kill};
 use nix::unistd::Pid;
 use ripdpi_root_helper_protocol::{Nfqws2Status, StartNfqws2Params};
 
+mod pidfile;
 mod stale;
 mod trusted_assets;
+
+use pidfile::PidFile;
 
 const QUEUE: u16 = 49379;
 const BYPASS_MARK: &str = "0x40000000/0x40000000";
@@ -43,12 +46,13 @@ struct FirewallCommand {
 struct ActiveBackend {
     config: ValidatedStart,
     child: Option<Child>,
-    pidfile: PathBuf,
+    pidfile: PidFile,
     undo: Vec<FirewallCommand>,
 }
 
 pub(crate) struct Nfqws2Backend {
     files_dir: PathBuf,
+    files_directory: fs::File,
     uid: u32,
     active: Option<ActiveBackend>,
     last_error: Option<String>,
@@ -61,12 +65,14 @@ pub(crate) struct Nfqws2Backend {
 impl Nfqws2Backend {
     pub(crate) fn new(files_dir: &Path) -> io::Result<Self> {
         let files_dir = fs::canonicalize(files_dir)?;
-        let metadata = fs::metadata(&files_dir)?;
+        let files_directory = pidfile::open_directory(&files_dir)?;
+        let metadata = files_directory.metadata()?;
         if metadata.uid() == 0 || metadata.mode() & 0o002 != 0 {
             return Err(invalid("nfqws2 needs a private non-root app directory"));
         }
         Ok(Self {
             files_dir,
+            files_directory,
             uid: metadata.uid(),
             active: None,
             last_error: None,
@@ -87,8 +93,8 @@ impl Nfqws2Backend {
         if self.stale_cleanup.is_some() {
             return self.status();
         }
-        let config = match self.validate(params) {
-            Ok(config) => config,
+        let (config, working_directory) = match self.validate(params) {
+            Ok(validated) => validated,
             Err(error) => {
                 let mut status = self.status();
                 status.capability_error = Some(error.to_string());
@@ -119,16 +125,17 @@ impl Nfqws2Backend {
             return self.status();
         }
         self.last_error = None;
-        let pidfile = config.directory.join(format!(".nfqws2-{}.pid", std::process::id()));
+        let pidfile = PidFile { directory: working_directory, name: format!(".nfqws2-{}.pid", std::process::id()) };
         let result = (|| {
-            remove_pidfile(&pidfile)?;
+            pidfile.remove()?;
             let mut command = executable.command();
             let mut chdir = std::ffi::OsString::from("--chdir=");
             chdir.push(&config.directory);
-            command.current_dir("/").arg(format!("--uid={}", self.uid)).arg(chdir).args(args).args([
+            let mut pidfile_arg = std::ffi::OsString::from("--pidfile=");
+            pidfile_arg.push(config.directory.join(&pidfile.name));
+            command.current_dir("/").arg(format!("--uid={}", self.uid)).arg(chdir).args(args).arg(pidfile_arg).args([
                 format!("--qnum={QUEUE}"),
                 "--fwmark=0x40000000".to_owned(),
-                format!("--pidfile={}", pidfile.display()),
                 "--intercept=1".to_owned(),
                 "--debug=0".to_owned(),
             ]);
@@ -179,10 +186,14 @@ impl Nfqws2Backend {
             self.last_error = Some(format!("nfqws2 child cleanup failed: {error}"));
             active.child = Some(child);
         }
-        if let Err(error) = remove_pidfile(&active.pidfile) {
-            self.last_error = Some(format!("nfqws2 pidfile cleanup failed: {error}"));
-        }
-        if !active.undo.is_empty() || active.child.is_some() {
+        let pidfile_cleanup_pending = match active.pidfile.remove() {
+            Ok(()) => false,
+            Err(error) => {
+                self.last_error = Some(format!("nfqws2 pidfile cleanup failed: {error}"));
+                true
+            }
+        };
+        if pidfile_cleanup_pending || !active.undo.is_empty() || active.child.is_some() {
             self.active = Some(active);
         }
         self.status()
@@ -268,16 +279,18 @@ impl Nfqws2Backend {
         }
     }
 
-    fn validate(&self, params: StartNfqws2Params) -> io::Result<ValidatedStart> {
+    fn validate(&self, params: StartNfqws2Params) -> io::Result<(ValidatedStart, fs::File)> {
         let binary = private_path(&self.files_dir, Path::new(&params.binary_path))?;
         let directory = private_path(&self.files_dir, Path::new(&params.working_directory))?;
         let binary_metadata = fs::metadata(&binary)?;
-        let directory_metadata = fs::metadata(&directory)?;
+        let relative =
+            directory.strip_prefix(&self.files_dir).map_err(|_| invalid("nfqws2 working directory escaped"))?;
+        let working_directory = pidfile::open_beneath(&self.files_directory, relative)?;
+        let directory_metadata = working_directory.metadata()?;
         if !binary_metadata.is_file()
             || binary_metadata.mode() & 0o111 == 0
             || binary_metadata.uid() != self.uid
             || binary_metadata.mode() & 0o022 != 0
-            || !directory_metadata.is_dir()
             || directory_metadata.uid() != self.uid
             || directory_metadata.mode() & 0o002 != 0
         {
@@ -296,14 +309,17 @@ impl Nfqws2Backend {
                 Ok(path)
             })
             .transpose()?;
-        Ok(ValidatedStart {
-            binary,
-            directory,
-            args: params.args,
-            owner_pid: params.owner_pid,
-            owner_start,
-            protect_path,
-        })
+        Ok((
+            ValidatedStart {
+                binary,
+                directory,
+                args: params.args,
+                owner_pid: params.owner_pid,
+                owner_start,
+                protect_path,
+            },
+            working_directory,
+        ))
     }
 }
 
@@ -478,21 +494,13 @@ fn await_ready(active: &mut ActiveBackend, uid: u32) -> io::Result<()> {
         if let Some(status) = child.try_wait()? {
             return Err(io::Error::other(format!("nfqws2 exited before queue readiness: {status}")));
         }
-        if fs::read_to_string(&active.pidfile).ok().and_then(|pid| pid.trim().parse::<u32>().ok()) == Some(child.id()) {
+        if active.pidfile.read(uid) == Some(child.id()) {
             return Ok(());
         }
         if started.elapsed() >= READY_TIMEOUT {
             return Err(io::Error::new(io::ErrorKind::TimedOut, "nfqws2 queue readiness timed out"));
         }
         std::thread::sleep(Duration::from_millis(25));
-    }
-}
-
-fn remove_pidfile(pidfile: &Path) -> io::Result<()> {
-    match fs::remove_file(pidfile) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error),
     }
 }
 
@@ -976,9 +984,13 @@ mod tests {
     }
 
     fn backend_with_child(child: Child) -> Nfqws2Backend {
-        let pidfile = std::env::temp_dir().join(format!("nfqws2-child-test-{}-{}.pid", std::process::id(), child.id()));
+        let pidfile = PidFile {
+            directory: pidfile::open_directory(&std::env::temp_dir()).expect("open fixture directory"),
+            name: format!("nfqws2-child-test-{}-{}.pid", std::process::id(), child.id()),
+        };
         Nfqws2Backend {
             files_dir: std::env::temp_dir(),
+            files_directory: pidfile::open_directory(&std::env::temp_dir()).expect("open fixture directory"),
             uid: 10234,
             last_error: None,
             shutdown_requested: false,
@@ -1020,6 +1032,7 @@ mod tests {
 
         let mut backend = backend_with_child(sleeping_child());
         backend.files_dir = directory.clone();
+        backend.files_directory = pidfile::open_directory(&directory).expect("open fixture files directory");
         backend.uid = fs::metadata(&directory).expect("owner metadata").uid();
         let active = backend.active.as_mut().expect("running backend");
         active.config.owner_pid = owner_pid;
@@ -1115,7 +1128,10 @@ mod tests {
                 protect_path: None,
             },
             child: None,
-            pidfile: dir.join("nfqws2.pid"),
+            pidfile: PidFile {
+                directory: pidfile::open_directory(&dir).expect("open fixture directory"),
+                name: "nfqws2.pid".to_owned(),
+            },
             undo: vec![FirewallCommand {
                 program: script,
                 args: ["-t", "mangle", "-D", "OUTPUT"].map(str::to_owned).to_vec(),
