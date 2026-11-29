@@ -169,7 +169,8 @@ class DiagnosticsDetailAndShareServicesTest {
             assertFalse(summary.body.contains("profile: "))
             assertTrue(summary.title.startsWith("RIPDPI diagnostics"))
             assertTrue(summary.body.contains("summary=Blocked DNS"))
-            assertTrue(summary.body.contains("dns:blocked.example=dns_blocked"))
+            assertTrue(summary.body.contains("dns:redacted=dns_blocked"))
+            assertFalse(summary.body.contains("blocked.example"))
             assertTrue(summary.body.contains("classifierVersion=ru_ooni_v1"))
             assertTrue(summary.body.contains("Diagnoses:"))
             assertTrue(summary.body.contains("dns_tampering=DNS answers were substituted"))
@@ -274,11 +275,12 @@ class DiagnosticsDetailAndShareServicesTest {
 
             val summary = shareService.buildShareSummary(session.id)
 
-            assertTrue(summary.body.contains("domain_reachability:blocked.example:tlsProfile=chrome_stable"))
-            assertTrue(summary.body.contains("domain_reachability:blocked.example:tlsMode=Android template fallback"))
+            assertFalse(summary.body.contains("blocked.example"))
+            assertTrue(summary.body.contains("domain_reachability:redacted:tlsProfile=chrome_stable"))
+            assertTrue(summary.body.contains("domain_reachability:redacted:tlsMode=Android template fallback"))
             assertTrue(
                 summary.body.contains(
-                    "domain_reachability:blocked.example:tlsFallbackReason=android_okhttp_fingerprint_template",
+                    "domain_reachability:redacted:tlsFallbackReason=android_okhttp_fingerprint_template",
                 ),
             )
         }
@@ -434,6 +436,9 @@ class DiagnosticsDetailAndShareServicesTest {
             assertTrue(summary.body.contains("session=${selectedSession.id}"))
             assertTrue(summary.body.contains("txBytes=64"))
             assertFalse(summary.body.contains("txBytes=999"))
+            assertFalse(summary.body.contains("private-network-correlation"))
+            assertFalse(summary.body.contains("resolver.example"))
+            assertFalse(summary.body.contains("fictitious-credential"))
             assertTrue(summary.body.contains("dns: selected warning"))
             assertFalse(summary.body.contains("proxy: newer warning"))
         }
@@ -532,7 +537,20 @@ class DiagnosticsDetailAndShareServicesTest {
         stores.telemetryState.value =
             listOf(
                 telemetrySample("telemetry-new", newerSessionId, "cellular", "198.51.100.9", 9, 999, 10, 1111, 30),
-                telemetrySample("telemetry-selected", selectedSessionId, "wifi", "198.51.100.8", 1, 64, 2, 128, 22),
+                telemetrySample(
+                    "telemetry-selected",
+                    selectedSessionId,
+                    "wifi",
+                    "198.51.100.8",
+                    1,
+                    64,
+                    2,
+                    128,
+                    22,
+                ).copy(
+                    telemetryNetworkFingerprintHash = "private-network-correlation",
+                    resolverEndpoint = "https://resolver.example/dns-query?token=fictitious-credential",
+                ),
             )
         stores.nativeEventsState.value =
             listOf(
