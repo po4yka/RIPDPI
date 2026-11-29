@@ -30,9 +30,6 @@ fn retire_local_observation(
     session.finish_evolution_response(state, false)
 }
 
-/// Shared state of one relay that both halves read: whether the other half finished, the
-/// traffic clock for the both-directions idle deadline, and the stall point once the inbound
-/// half declared the relay frozen.
 pub(super) struct RelayHalfSignals {
     pub(super) peer_done: Arc<AtomicBool>,
     pub(super) activity: Arc<RelayActivity>,
@@ -154,11 +151,6 @@ pub(super) fn copy_inbound_half(
     Ok(())
 }
 
-/// Ends a stalled relay with an RST to the client: a FIN would make a truncated
-/// response look complete. Shutting the client read side wakes the outbound half without a FIN,
-/// and shutting the dead upstream wakes an outbound write that the peer never acknowledges;
-/// the zero linger turns the final close into the reset. A detected freeze records its stall
-/// point for the relay result.
 fn abort_frozen_client(
     upstream: &TcpStream,
     writer: &ClientStream,
@@ -279,7 +271,6 @@ pub(super) fn copy_outbound_half(
                 activity.touch(Instant::now());
             }
             Err(err) if matches!(err.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                // The inbound half ends a stalled relay with a reset; this half closes an idle one.
                 let now = Instant::now();
                 if activity.expired(now).is_some() || linger.expired(&peer_done, now) {
                     break;

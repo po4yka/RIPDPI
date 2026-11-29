@@ -1,11 +1,8 @@
 use crate::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
 
-/// The relay direction that stopped making progress.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StallDirection {
-    /// Server to client.
     Download,
-    /// Client to server.
     Upload,
 }
 
@@ -18,22 +15,14 @@ impl StallDirection {
     }
 }
 
-/// Where a relay froze: the stalled direction, the application bytes that moved in it, and, for a
-/// TLS stream, the complete TLS records that moved in it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FreezeStallPoint {
     pub direction: StallDirection,
     pub bytes: u64,
-    /// `None` when the stalled direction does not carry TLS records.
     pub tls_records: Option<u64>,
-    /// The server had already completed TLS records, so the stall came after the handshake.
     pub post_handshake: bool,
 }
 
-/// Classifies a relay that went silent (no data, no RST, no FIN) while data was expected.
-///
-/// A stall after the TLS handshake reports `FailureStage::PostHandshake`; any other stall reports
-/// `FailureStage::Relay`.
 pub fn classify_connection_freeze(stall: FreezeStallPoint, stall_windows: u32, window_ms: u32) -> ClassifiedFailure {
     let stage = if stall.post_handshake { FailureStage::PostHandshake } else { FailureStage::Relay };
     let direction = stall.direction.as_str();

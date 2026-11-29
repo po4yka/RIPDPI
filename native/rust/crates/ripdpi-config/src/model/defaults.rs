@@ -97,7 +97,6 @@ impl Default for RuntimeTimeoutSettings {
             timeout_count_limit: 0,
             timeout_bytes_limit: 0,
             wait_send: false,
-            // Three stalled 5 s windows end a relay that stops while data is in flight.
             freeze_max_stalls: 3,
         }
     }

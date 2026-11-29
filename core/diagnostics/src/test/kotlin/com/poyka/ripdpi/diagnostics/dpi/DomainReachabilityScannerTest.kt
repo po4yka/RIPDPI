@@ -253,7 +253,6 @@ class DomainReachabilityScannerTest {
     fun tlsObjectThatStopsAfterOneRecordIsATcp16CutCountingItsHeaders() =
         runTest {
             withHttpsServer { server, runner ->
-                // 14 100 body bytes stay below the band; the status line and headers put the cut inside it.
                 server.enqueue(
                     MockResponse
                         .Builder()
@@ -390,7 +389,6 @@ class DomainReachabilityScannerTest {
 
                 val result = runner("stall.example", ReachabilityProbeKind.HTTP, emptySet())
 
-                // A HEAD response announces no object, so the stall cannot be placed in the band.
                 assertTrue("got ${result.status}", result.status != AttemptStatus.TCP16_BAND_TIMEOUT)
                 serverThread.join()
             }
