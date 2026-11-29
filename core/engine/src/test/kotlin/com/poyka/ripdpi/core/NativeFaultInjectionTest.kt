@@ -84,7 +84,7 @@ class NativeFaultInjectionTest {
         }
 
     @Test
-    fun `tunnel stop failure still clears handle and destroys session`() =
+    fun `tunnel stop failure retains the native session until retry succeeds`() =
         runTest {
             val bindings = FakeTun2SocksBindings()
             val tunnel = Tun2SocksTunnel(bindings)
@@ -101,8 +101,12 @@ class NativeFaultInjectionTest {
             val error = runCatching { tunnel.stop() }.exceptionOrNull()
 
             assertTrue(error is IOException)
-            assertEquals(0L, currentHandle(tunnel))
-            assertEquals(1, bindings.destroyedHandles.size)
+            assertTrue(bindings.destroyedHandles.isEmpty())
+
+            tunnel.stop()
+
+            assertEquals(listOf(1L, 1L), bindings.stoppedHandles)
+            assertEquals(listOf(1L), bindings.destroyedHandles)
         }
 
     @Test
