@@ -1,6 +1,6 @@
 ## Purpose
 
-Define the observable completion contract for Sign filtered-side node address checks for deploy admission. An operator runs a diagnostics address check from a device in the filtered network and exports one signed attestation in the deploy contract node-address-check version 1, so the deployer can admit a new node address into RIPDPI bundles.
+Define the observable completion contract for Sign filtered-side node address checks for deploy admission. An operator runs a diagnostics address check from a device in the filtered network and exports one signed attestation in the deploy contract node-address-check version 2, so the deployer can admit a new node address into RIPDPI bundles.
 
 ## ADDED Requirements
 
@@ -13,18 +13,18 @@ The RIPDPI implementation MUST satisfy this portfolio criterion: The two node-ad
 - **WHEN** the linked change is exercised under the conditions defined by the portfolio task
 - **THEN** the observed result MUST demonstrate that the two node-address-check contract files are vendored byte-for-byte, vendored-deploy-contracts.sha256 is updated, and the deploy contract-sync job passes
 
-### Requirement: REQ-DGN-1795868945773730-002 — A diagnostics action runs a TCP connect and a TLS handshake to an operator-en...
+### Requirement: REQ-DGN-1795868945773730-002 — A diagnostics action runs a TCP connect, a TLS handshake and a bulk transfer ...
 
-The RIPDPI implementation MUST satisfy this portfolio criterion: A diagnostics action runs a TCP connect and a TLS handshake to an operator-entered address and port and records each probe result by stage, with ICMP recorded only as a hint.
+The RIPDPI implementation MUST satisfy this portfolio criterion: A diagnostics action runs a TCP connect, a TLS handshake and a bulk transfer of an exact 65536-byte body in each direction on that connection to an operator-entered address and port and records each probe result by stage, with ICMP recorded only as a hint.
 
 #### Scenario: Verify criterion 2
 
 - **WHEN** the linked change is exercised under the conditions defined by the portfolio task
 - **THEN** the observed result MUST demonstrate that a diagnostics action runs a TCP connect and a TLS handshake to an operator-entered address and port and records each probe result by stage, with ICMP recorded only as a hint
 
-### Requirement: REQ-DGN-1795868945773730-003 — The app generates one Ed25519 key per device in Android Keystore or an equiva...
+### Requirement: REQ-DGN-1795868945773730-003 — The app generates one Ed25519 key per device, keeps its seed sealed by a non-...
 
-The RIPDPI implementation MUST satisfy this portfolio criterion: The app generates one Ed25519 key per device in Android Keystore or an equivalent hardware-backed store, shows the public key for the operator trust file, and never exports the private key.
+The RIPDPI implementation MUST satisfy this portfolio criterion: The app generates one Ed25519 key per device, keeps its seed sealed by a non-exportable Android Keystore key, shows the public key for the operator trust file, and never exports the private key.
 
 #### Scenario: Verify criterion 3
 
