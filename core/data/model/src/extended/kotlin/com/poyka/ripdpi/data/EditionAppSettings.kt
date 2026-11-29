@@ -28,8 +28,6 @@ fun decodeStoredAppSettings(bytes: ByteArray): AppSettings =
 fun encodeStoredAppSettings(settings: AppSettings): ByteArray =
     settings.toByteArray().withoutSettingsFields(LegacyPacketBackendField)
 
-val sensitiveEditionSettingsPaths: Set<String> = setOf("settings.root_mode_authorized")
-
 internal fun packetOperationUnavailable(operation: String): String = "$operation requires root mode"
 
 private const val TcpSignatureBackupKey = "fakeMd5Sig"

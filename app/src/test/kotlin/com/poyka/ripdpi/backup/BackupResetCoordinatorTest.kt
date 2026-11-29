@@ -183,7 +183,6 @@ class BackupResetCoordinatorTest : BackupRoomTest() {
         val useCase =
             ResetAllSettingsUseCase(
                 resetEventRecorder = FakeResetEventRecorder(),
-                settingsRepository = fixture.settings,
                 profileMutations = fixture.coordinator,
                 userSessionResetStore = UserSessionResetStore { },
                 diagnosticsHistoryResetStore = FakeDiagnosticsHistoryResetStore(),

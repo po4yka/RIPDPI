@@ -408,7 +408,7 @@ class DiagnosticsScanRequestFactoryTest {
     fun `prepare scan includes validated diagnostics tls keylog path when debug export is enabled`() =
         runTest {
             val context = TestContext()
-            val keylogPath = File(context.filesDir, "diagnostics/tls.keys")
+            val keylogPath = File(context.filesDir, "keylogs/tls.keys")
             val settings =
                 defaultDiagnosticsAppSettings()
                     .toBuilder()
@@ -426,7 +426,7 @@ class DiagnosticsScanRequestFactoryTest {
     fun `prepare scan omits diagnostics tls keylog path while privacy mode is enabled`() =
         runTest {
             val context = TestContext()
-            val keylogPath = File(context.filesDir, "diagnostics/tls.keys")
+            val keylogPath = File(context.filesDir, "keylogs/tls.keys")
             val settings =
                 defaultDiagnosticsAppSettings()
                     .toBuilder()

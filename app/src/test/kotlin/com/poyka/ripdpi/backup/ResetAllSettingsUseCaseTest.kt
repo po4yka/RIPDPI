@@ -58,7 +58,6 @@ class ResetAllSettingsUseCaseTest : BackupRoomTest() {
         caches: CacheDirectoryCleaner = caches {},
     ) = ResetAllSettingsUseCase(
         recorder,
-        fixture.settings,
         fixture.coordinator,
         session,
         diagnostics,
@@ -67,12 +66,11 @@ class ResetAllSettingsUseCaseTest : BackupRoomTest() {
     )
 
     @Test
-    fun `reset clears canonical data before ancillary stores and preserves previous settings for artifact cleanup`() =
+    fun `reset clears canonical data before ancillary stores`() =
         runTest {
             val fixture = seededFixture()
             val recorder = FakeResetEventRecorder()
             val phases = mutableListOf<String>()
-            var artifactPort: Int? = null
             useCase(
                 fixture,
                 recorder,
@@ -92,16 +90,11 @@ class ResetAllSettingsUseCaseTest : BackupRoomTest() {
                         phases += "session"
                     },
                 diagnostics = diagnostics { phases += "diagnostics" },
-                artifacts =
-                    UserArtifactResetStore {
-                        artifactPort = it.proxyPort
-                        phases += "artifacts"
-                    },
+                artifacts = UserArtifactResetStore { phases += "artifacts" },
                 caches = caches { phases += "caches" },
             ).reset()
 
             assertEquals(listOf("session", "diagnostics", "artifacts", "caches"), phases)
-            assertEquals(4242, artifactPort)
         }
 
     @Test

@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.backup
 
 import android.util.Log
-import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryResetStore
 import kotlinx.coroutines.NonCancellable
@@ -14,7 +12,6 @@ class ResetAllSettingsUseCase
     @Inject
     constructor(
         private val resetEventRecorder: ResetEventRecorder,
-        private val settingsRepository: AppSettingsRepository,
         private val profileMutations: ProfileMutationCoordinator,
         private val userSessionResetStore: UserSessionResetStore,
         private val diagnosticsHistoryResetStore: DiagnosticsHistoryResetStore,
@@ -23,15 +20,11 @@ class ResetAllSettingsUseCase
     ) {
         suspend fun reset() =
             withContext(NonCancellable) {
-                // An explicit reset must also work when legacy settings cannot be imported.
-                val settingsBeforeReset =
-                    runCatching { settingsRepository.snapshot() }
-                        .getOrDefault(AppSettingsSerializer.defaultValue)
                 resetEventRecorder.recordResetInitiated()
                 profileMutations.runReset {
                     userSessionResetStore.clearAll()
                     diagnosticsHistoryResetStore.clearRuntimeHistory()
-                    userArtifactResetStore.clearAll(settingsBeforeReset)
+                    userArtifactResetStore.clearAll()
                     cacheDirectoryCleaner.clearCaches()
                 }
                 Log.i("ResetAllSettings", "Reset complete: all user stores wiped; restart pending")

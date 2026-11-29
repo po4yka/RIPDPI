@@ -2,8 +2,8 @@ package com.poyka.ripdpi.backup
 
 import android.content.Context
 import android.content.ContextWrapper
-import com.poyka.ripdpi.proto.AppSettings
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,7 +30,7 @@ class UserArtifactResetStoreTest {
             listOf("pin_lockout", "app_lock", "detection_check_prefs", "backup_share_prefs", "preset_state")
         try {
             val keylog =
-                context.filesDir.resolve("diagnostics/tls.keys").apply {
+                context.filesDir.resolve("keylogs/tls.keys").apply {
                     parentFile?.mkdirs()
                     writeText("secret")
                 }
@@ -53,15 +53,14 @@ class UserArtifactResetStoreTest {
                     .commit()
             }
 
-            DefaultUserArtifactResetStore(context).clearAll(
-                AppSettings
-                    .getDefaultInstance()
-                    .toBuilder()
-                    .setDetectionDiagnosticTlsKeylogPath(
-                        keylog.absolutePath,
-                    ).build(),
-            )
+            val unrelated = context.filesDir.resolve("keep.txt").apply { writeText("unrelated") }
+            val rotated = context.filesDir.resolve("keylogs/tls.keys.123").apply { writeText("rotated") }
+            Files.createSymbolicLink(context.filesDir.resolve("keylogs/link").toPath(), unrelated.toPath())
 
+            DefaultUserArtifactResetStore(context).clearAll()
+
+            assertTrue(unrelated.isFile)
+            assertFalse(rotated.exists())
             assertFalse(keylog.exists())
             listOf("probe_result_cache.json", "crash-reports", "logs", "native_panics").forEach { path ->
                 assertFalse(context.filesDir.resolve(path).exists())

@@ -12,7 +12,7 @@ class DiagnosticsTlsKeylogPathTest {
     @Test
     fun effectiveDiagnosticTlsKeylogPathReturnsValidatedPathWhenDebugIsEnabled() {
         val filesDir = createTempDirectory().toFile()
-        val keylogPath = filesDir.resolve("diagnostics/tls.keys")
+        val keylogPath = filesDir.resolve("keylogs/tls.keys")
         val settings =
             AppSettingsSerializer.defaultValue
                 .toBuilder()
@@ -55,7 +55,7 @@ class DiagnosticsTlsKeylogPathTest {
                 settings.effectiveDiagnosticTlsKeylogPath(filesDir)
             }.exceptionOrNull()
 
-        assertEquals("TLS keylog path must be inside app storage", error?.message)
+        assertEquals("TLS keylog path must name a file in the app keylogs directory", error?.message)
     }
 
     private val File.canonicalPath: String get() = canonicalFile.absolutePath

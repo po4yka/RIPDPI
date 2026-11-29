@@ -45,16 +45,16 @@ Fields:
 
 ## Setting coverage
 
-The registry is generated at runtime from `AppSettings.Builder` setters and repeated-field `addAll*` methods, excluding protobuf internals such as `setUnknownFields`. This means every top-level `AppSettings` field with a generated builder setter for that build is addressable as `settings.<snake_case_field_name>`, and new settings become support-link addressable automatically when the protobuf builder exposes them.
+Only these fields are available in support links.
 
-Supported value shapes:
+| Setting | Accepted values |
+| --- | --- |
+| `settings.app_theme` | `"system"`, `"light"`, or `"dark"` |
+| `settings.proxy_port` | Port from 1 to 65535, or 0 for the default |
+| `settings.tcp_fast_open` | `true` or `false` |
+| `settings.proxy_allow_lan` | `false`. The preview flags this change. |
 
-- Boolean, integer, long, double, and string settings use ordinary JSON primitives.
-- Repeated string settings use JSON arrays of strings.
-- `StrategyTcpStep`, `StrategyUdpStep`, and other protobuf-message settings use unpadded URL-safe Base64 of the serialized protobuf bytes.
-- Repeated TCP/UDP strategy chains use arrays of those encoded protobuf-message strings.
-
-Sensitive paths are flagged in the preview when they are explicitly listed or when the normalized path contains `token`, `credential`, `password`, `private_key`, or `keylog`. The explicit sensitive list currently includes `settings.proxy_allow_lan`, `settings.relay_dns_over_tunnel_enabled`, `settings.community_comparison_enabled`, `settings.detection_diagnostic_tls_keylog_path`, and `settings.ws_tunnel_allow_insecure_sni`.
+Edit other settings in the app. The preview hides stored values outside the accepted theme list.
 
 For root authorization in F-Droid and GitHub, use the **Root mode** screen. It checks access with the device root manager.
 
@@ -79,4 +79,4 @@ Focused tests:
 - `./gradlew :core:data:settings:testDebugUnitTest --tests 'com.poyka.ripdpi.data.support.*'`
 - `./gradlew :app:testGithubDebugUnitTest --tests com.poyka.ripdpi.activities.MainActivityShellControllerTest --tests com.poyka.ripdpi.ui.navigation.RipDpiNavHostLogicTest`
 
-The registry coverage test asserts that every generated top-level `AppSettings.Builder` setter has a support path. Keep that test as the guardrail when adding or removing settings.
+The registry tests check that the app rejects changes to protected settings and applies a permitted package only after each operation passes validation.
