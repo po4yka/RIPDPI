@@ -44,8 +44,6 @@ fun NodeAddressCheckScreen(
 ) {
     val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val spacing = RipDpiThemeTokens.spacing
-    val colors = RipDpiThemeTokens.colors
-    val type = RipDpiThemeTokens.type
     RipDpiScreenScaffold(
         scrollBehavior = topBarScrollBehavior,
         modifier = modifier.ripDpiTestTag(RipDpiTestTags.screen(Route.NodeAddressCheck)),
@@ -95,52 +93,68 @@ fun NodeAddressCheckScreen(
                     loading = state.running,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                when (val result = state.result) {
-                    is NodeAddressCheckResult.Attested -> {
-                        val probes = result.check.outcome
-                        RipDpiCard {
-                            listOf(
-                                "tcp" to probes.tcp.wire,
-                                "tls" to probes.tls.wire,
-                                "bulk" to probes.bulk.wire,
-                                "icmp" to probes.icmp.wire,
-                            ).forEach { (stage, value) ->
-                                Text(text = "$stage  $value", style = type.monoValue, color = colors.foreground)
-                            }
-                        }
-                        RipDpiButton(
-                            text = stringResource(R.string.node_check_export),
-                            onClick = onExport,
-                            variant = RipDpiButtonVariant.Outline,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                NodeCheckResult(result = state.result, onExport = onExport)
+                NodeCheckPublicKey(publicKey = state.publicKey)
+            }
+        }
+    }
+}
 
-                    NodeAddressCheckResult.NoVantage -> {
-                        Text(
-                            text = stringResource(R.string.node_check_no_vantage),
-                            style = type.secondaryBody,
-                            color = colors.destructive,
-                        )
-                    }
-
-                    null -> {
-                        Unit
-                    }
-                }
-                if (state.publicKey.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                        Text(
-                            text = stringResource(R.string.node_check_public_key),
-                            style = type.smallLabel,
-                            color = colors.mutedForeground,
-                        )
-                        SelectionContainer {
-                            Text(text = state.publicKey, style = type.monoValue, color = colors.foreground)
-                        }
-                    }
+@Composable
+private fun NodeCheckResult(
+    result: NodeAddressCheckResult?,
+    onExport: () -> Unit,
+) {
+    val colors = RipDpiThemeTokens.colors
+    val type = RipDpiThemeTokens.type
+    when (result) {
+        is NodeAddressCheckResult.Attested -> {
+            val probes = result.check.outcome
+            RipDpiCard {
+                listOf(
+                    "tcp" to probes.tcp.wire,
+                    "tls" to probes.tls.wire,
+                    "bulk" to probes.bulk.wire,
+                    "icmp" to probes.icmp.wire,
+                ).forEach { (stage, value) ->
+                    Text(text = "$stage  $value", style = type.monoValue, color = colors.foreground)
                 }
             }
+            RipDpiButton(
+                text = stringResource(R.string.node_check_export),
+                onClick = onExport,
+                variant = RipDpiButtonVariant.Outline,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        NodeAddressCheckResult.NoVantage -> {
+            Text(
+                text = stringResource(R.string.node_check_no_vantage),
+                style = type.secondaryBody,
+                color = colors.destructive,
+            )
+        }
+
+        null -> {
+            Unit
+        }
+    }
+}
+
+@Composable
+private fun NodeCheckPublicKey(publicKey: String) {
+    if (publicKey.isEmpty()) return
+    val colors = RipDpiThemeTokens.colors
+    val type = RipDpiThemeTokens.type
+    Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs)) {
+        Text(
+            text = stringResource(R.string.node_check_public_key),
+            style = type.smallLabel,
+            color = colors.mutedForeground,
+        )
+        SelectionContainer {
+            Text(text = publicKey, style = type.monoValue, color = colors.foreground)
         }
     }
 }

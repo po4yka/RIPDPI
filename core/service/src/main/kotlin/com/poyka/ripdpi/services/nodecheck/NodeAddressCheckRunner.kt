@@ -62,6 +62,7 @@ class NodeCheckKeys(
 }
 
 private const val WrapKeyAlias = "ripdpi_node_check_wrap"
+private const val WrapKeyBits = 256
 
 internal fun androidKeystoreWrapKey(): SecretKey {
     val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -71,7 +72,7 @@ internal fun androidKeystoreWrapKey(): SecretKey {
             .Builder(WrapKeyAlias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-            .setKeySize(256)
+            .setKeySize(WrapKeyBits)
             .build()
     return KeyGenerator
         .getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")

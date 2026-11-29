@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.net.Inet4Address
 import java.net.InetAddress
+import java.nio.ByteBuffer
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Base64
@@ -144,9 +145,15 @@ fun NodeAddressCheck.attest(signer: NodeCheckSigner): String {
     ).toString()
 }
 
+private const val MaxIpv4Octet = 255
+private const val Ipv6Groups = 8
+private const val HexRadix = 16
+private const val MinCompressedRun = 2
+private const val GroupMask = 0xffff
+
 fun canonicalNodeAddress(input: String): String? {
     val text = input.trim()
-    val v4 = text.matches(Regex("""\d{1,3}(\.\d{1,3}){3}""")) && text.split('.').all { it.toInt() <= 255 }
+    val v4 = text.matches(Regex("""\d{1,3}(\.\d{1,3}){3}""")) && text.split('.').all { it.toInt() <= MaxIpv4Octet }
     val v6 = text.contains(':') && text.matches(Regex("""[0-9a-fA-F:.]+"""))
     val parsed = if (v4 || v6) runCatching { InetAddress.getByName(text) }.getOrNull() else null
     return when {
@@ -157,21 +164,22 @@ fun canonicalNodeAddress(input: String): String? {
 }
 
 private fun compressIpv6(bytes: ByteArray): String {
-    val groups = IntArray(8) { ((bytes[it * 2].toInt() and 0xff) shl 8) or (bytes[it * 2 + 1].toInt() and 0xff) }
+    val shorts = ByteBuffer.wrap(bytes).asShortBuffer()
+    val groups = IntArray(Ipv6Groups) { shorts.get(it).toInt() and GroupMask }
     var bestStart = -1
     var bestLength = 0
     var start = 0
-    while (start < 8) {
+    while (start < Ipv6Groups) {
         var end = start
-        while (end < 8 && groups[end] == 0) end++
+        while (end < Ipv6Groups && groups[end] == 0) end++
         if (end - start > bestLength) {
             bestStart = start
             bestLength = end - start
         }
         start = maxOf(end, start + 1)
     }
-    if (bestLength < 2) return groups.joinToString(":") { it.toString(16) }
-    val head = groups.take(bestStart).joinToString(":") { it.toString(16) }
-    val tail = groups.drop(bestStart + bestLength).joinToString(":") { it.toString(16) }
+    if (bestLength < MinCompressedRun) return groups.joinToString(":") { it.toString(HexRadix) }
+    val head = groups.take(bestStart).joinToString(":") { it.toString(HexRadix) }
+    val tail = groups.drop(bestStart + bestLength).joinToString(":") { it.toString(HexRadix) }
     return "$head::$tail"
 }
