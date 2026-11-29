@@ -52,7 +52,6 @@ internal fun acceptProtectSocketPeer(
     appUid: Int,
 ): ProtectSocketClientSession? {
     try {
-        // The managed children run under the app UID, including nfqws2 after its privilege drop.
         if (socket.peerCredentials.uid == appUid) return LocalSocketClientSession(socket)
     } catch (e: IOException) {
         runCatching { socket.close() }
