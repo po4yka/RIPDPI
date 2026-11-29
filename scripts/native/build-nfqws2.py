@@ -129,6 +129,7 @@ def build_one(args, source, manifest, abi):
     env = os.environ.copy()
     for key in ("SDKROOT", "MACOSX_DEPLOYMENT_TARGET", "ARCHFLAGS", "CFLAGS", "CPPFLAGS", "LDFLAGS"):
         env.pop(key, None)
+    run(["patch", "--batch", "-p1", "-i", source / "patches/managed-start-app-uid.patch"], work / "nfq2", env)
     cflags = ["-Os", "-fPIC", "-ffunction-sections", "-fdata-sections", f"-ffile-prefix-map={work}=/nfqws2"]
     ldflags = ["-Wl,--gc-sections", "-Wl,--build-id=sha1", "-pie"]
     if args.platform == "android":

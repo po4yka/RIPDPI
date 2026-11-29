@@ -1,0 +1,25 @@
+--- a/nfqws.c
++++ b/nfqws.c
+@@ -2270 +2270,10 @@
+-	if (argc < 2) exithelp();
++#ifdef __linux__
++	const bool ripdpi_managed = getenv("RIPDPI_NFQWS2_MANAGED") != NULL;
++	if (ripdpi_managed && (argc < 2 || strncmp(argv[1], "--uid=", 6)))
++	{
++		DLOG_ERR("managed startup requires the app UID first\n");
++		return 1;
++	}
++#endif
++
++	if (argc < 2) exithelp();
+@@ -2480 +2489,9 @@
+-			params.droproot = true;
++			params.droproot = true;
++#ifdef __linux__
++			if (ripdpi_managed)
++			{
++				if (!params.uid || !droproot(params.uid, NULL, params.gid, params.gid_count) || !dropcaps())
++					exit_clean(1);
++				params.droproot = false;
++			}
++#endif

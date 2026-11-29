@@ -8,8 +8,8 @@ The existing in-process Lua sandbox has separate assets and dependencies.
 `sources.json` locks the upstream C headers and sources, all six Lua libraries,
 payload files, dependency archives, integration patches, bridge, and license
 notices with SHA256. The upstream source is unchanged. The build applies the
-upstream Android netfilter patch, the NDK IPv4 helper patch, and the Android
-VPN protection patch only in its private output directory.
+managed startup patch, the upstream Android netfilter patch, the NDK IPv4
+helper patch, and the Android VPN protection patch to its private copy.
 
 Dependencies are static PUC Lua 5.5.1, zlib 1.4, libmnl 1.0.5,
 libnfnetlink 1.0.2, and libnetfilter_queue 1.0.5. The checked archives contain
@@ -123,7 +123,9 @@ packet strategies do not run before nfqws2.
 The helper intercepts app-owned underlay sockets. It owns queue 49379, private
 IPv4/IPv6 mangle chains, the reinjection mark, child UID, and pidfile. The
 command cannot override those controls or daemonize the child. File arguments
-must resolve within the app's private files directory. This explicit root mode
+must resolve within the app's private files directory. The managed backend
+drops to the app UID before it changes directory or opens user files. It keeps
+only the network capabilities required for interception. This explicit root mode
 runs upstream Lua with its upstream file and module behavior. Use trusted Lua
 scripts. The non-root payload planner keeps its existing sandbox and limits.
 
