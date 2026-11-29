@@ -1,4 +1,5 @@
 use crate::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
+pub use ripdpi_packets::TlsRecordCursor;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StallDirection {

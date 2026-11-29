@@ -1,7 +1,9 @@
+use ripdpi_packets::TlsRecordCursor;
 use std::future::Future;
 use std::io;
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpSocket, UnixStream};
@@ -18,6 +20,11 @@ const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 #[cfg(test)]
 const DEFAULT_READ_WRITE_TIMEOUT: Duration = Duration::from_secs(300);
 const RELAY_DRAIN_GRACE: Duration = Duration::from_secs(1);
+/// Tear a relayed flow down after this much silence while data is pending: a
+/// write is stuck, or a carrier that was flowing owes a reply. A flow with
+/// nothing pending keeps the longer read/write timeout. Detection latency is
+/// bounded by twice the window.
+const RELAY_STALL_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// High-level TCP session: connect to SOCKS5 proxy, perform handshake,
 /// issue CONNECT to the target, then bidirectionally relay bytes until
@@ -37,6 +44,7 @@ pub struct TcpSession {
     stats: Option<Arc<Stats>>,
     connect_timeout: Duration,
     read_write_timeout: Duration,
+    stall_timeout: Duration,
 }
 
 impl TcpSession {
@@ -50,6 +58,7 @@ impl TcpSession {
             stats: None,
             connect_timeout: DEFAULT_CONNECT_TIMEOUT,
             read_write_timeout: DEFAULT_READ_WRITE_TIMEOUT,
+            stall_timeout: RELAY_STALL_TIMEOUT,
         }
     }
 
@@ -75,7 +84,16 @@ impl TcpSession {
         read_write_timeout: Duration,
         stats: Arc<Stats>,
     ) -> Self {
-        Self { proxy_addr, auth, target, protect_path, stats: Some(stats), connect_timeout, read_write_timeout }
+        Self {
+            proxy_addr,
+            auth,
+            target,
+            protect_path,
+            stats: Some(stats),
+            connect_timeout,
+            read_write_timeout,
+            stall_timeout: RELAY_STALL_TIMEOUT,
+        }
     }
 
     /// Run the session to completion.
@@ -198,7 +216,7 @@ impl TcpSession {
             _ = cancel.cancelled() => return Ok(()),
         }
         debug!("tcp session SOCKS5 CONNECT complete");
-        let result = splice_with_idle_timeout(local, proxy, self.read_write_timeout, cancel).await;
+        let result = splice_with_idle_timeout(local, proxy, self.read_write_timeout, self.stall_timeout, cancel).await;
         match &result {
             Ok((forward, backward)) => {
                 debug!(forward_bytes = *forward, backward_bytes = *backward, "tcp session relay completed");
@@ -214,7 +232,40 @@ impl TcpSession {
 #[derive(Clone, Copy)]
 enum RelayStop {
     Cancelled,
+    /// Nothing moved for the idle window and nothing was pending.
     Idle,
+    /// Nothing moved for the stall window while data was pending.
+    Stalled,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CopyDirection {
+    /// local -> proxy: a request.
+    Uplink,
+    /// proxy -> local: a reply.
+    Downlink,
+}
+
+#[derive(Default)]
+struct RelayLiveness {
+    uplink_writes_in_flight: AtomicUsize,
+    downlink_writes_in_flight: AtomicUsize,
+    download_in_flight: AtomicBool,
+}
+
+impl RelayLiveness {
+    fn data_pending(&self) -> bool {
+        self.uplink_writes_in_flight.load(Ordering::Relaxed) > 0
+            || (self.download_in_flight.load(Ordering::Relaxed)
+                && self.downlink_writes_in_flight.load(Ordering::Relaxed) == 0)
+    }
+
+    fn writes_in_flight(&self, direction: CopyDirection) -> &AtomicUsize {
+        match direction {
+            CopyDirection::Uplink => &self.uplink_writes_in_flight,
+            CopyDirection::Downlink => &self.downlink_writes_in_flight,
+        }
+    }
 }
 
 /// # Cancel safety
@@ -230,12 +281,14 @@ async fn splice_with_idle_timeout<L, P>(
     local: &mut L,
     proxy: &mut P,
     idle_timeout: Duration,
+    stall_timeout: Duration,
     cancel: CancellationToken,
 ) -> io::Result<(u64, u64)>
 where
     L: AsyncRead + AsyncWrite + Unpin,
     P: AsyncRead + AsyncWrite + Unpin,
 {
+    let liveness = Arc::new(RelayLiveness::default());
     let (mut local_read, mut local_write) = tokio::io::split(local);
     let (mut proxy_read, mut proxy_write) = tokio::io::split(proxy);
     let (activity, activity_rx) = tokio::sync::watch::channel(0u64);
@@ -244,9 +297,21 @@ where
     let forward_cancel = transfer_cancel.clone();
     let backward_cancel = transfer_cancel.clone();
     let forward_activity = activity.clone();
+    let forward_liveness = Arc::clone(&liveness);
+    let backward_liveness = Arc::clone(&liveness);
     let transfer = async move {
-        let forward = copy_with_activity(&mut local_read, &mut proxy_write, forward_activity, forward_cancel);
-        let backward = copy_with_activity(&mut proxy_read, &mut local_write, activity, backward_cancel);
+        let forward = copy_with_activity(
+            &mut local_read,
+            &mut proxy_write,
+            (forward_activity, forward_liveness, CopyDirection::Uplink),
+            forward_cancel,
+        );
+        let backward = copy_with_activity(
+            &mut proxy_read,
+            &mut local_write,
+            (activity, backward_liveness, CopyDirection::Downlink),
+            backward_cancel,
+        );
         tokio::pin!(forward);
         tokio::pin!(backward);
 
@@ -274,7 +339,7 @@ where
     let stop = tokio::select! {
         biased;
         result = &mut transfer => return result,
-        stop = wait_for_relay_stop(cancel, activity_rx, idle_timeout) => stop,
+        stop = wait_for_relay_stop(cancel, activity_rx, &liveness, idle_timeout, stall_timeout) => stop,
     };
 
     transfer_cancel.cancel();
@@ -288,6 +353,10 @@ where
             Ok(Err(err)) => Err(err),
             Ok(Ok(_)) | Err(_) => Err(timed_out("TCP relay idle")),
         },
+        RelayStop::Stalled => match drained {
+            Ok(Err(err)) => Err(err),
+            Ok(Ok(_)) | Err(_) => Err(timed_out("TCP relay stalled with data pending")),
+        },
     }
 }
 
@@ -295,19 +364,33 @@ where
 ///
 /// Cancel-safe: `CancellationToken::cancelled`, `watch::Receiver::changed`, and
 /// the timer are individually cancel-safe. The only mutable state is the local
-/// watch cursor, which may be discarded together with this supervisor.
+/// watch cursor and quiet-time total, which may be discarded together with this
+/// supervisor.
 async fn wait_for_relay_stop(
     cancel: CancellationToken,
     mut activity_rx: tokio::sync::watch::Receiver<u64>,
+    liveness: &RelayLiveness,
     idle_timeout: Duration,
+    stall_timeout: Duration,
 ) -> RelayStop {
+    let tick = stall_timeout.min(idle_timeout);
+    let mut quiet = Duration::ZERO;
     loop {
         tokio::select! {
             biased;
             () = cancel.cancelled() => return RelayStop::Cancelled,
-            changed = tokio::time::timeout(idle_timeout, activity_rx.changed()) => match changed {
-                Ok(Ok(())) => {}
-                Ok(Err(_)) | Err(_) => return RelayStop::Idle,
+            changed = tokio::time::timeout(tick, activity_rx.changed()) => match changed {
+                Ok(Ok(())) => quiet = Duration::ZERO,
+                Ok(Err(_)) => return RelayStop::Idle,
+                Err(_) => {
+                    quiet = quiet.saturating_add(tick);
+                    if quiet >= idle_timeout {
+                        return RelayStop::Idle;
+                    }
+                    if quiet >= stall_timeout && liveness.data_pending() {
+                        return RelayStop::Stalled;
+                    }
+                }
             },
         }
     }
@@ -324,7 +407,7 @@ async fn wait_for_relay_stop(
 async fn copy_with_activity<R, W>(
     reader: &mut R,
     writer: &mut W,
-    activity: tokio::sync::watch::Sender<u64>,
+    (activity, liveness, direction): (tokio::sync::watch::Sender<u64>, Arc<RelayLiveness>, CopyDirection),
     cancel: CancellationToken,
 ) -> io::Result<u64>
 where
@@ -333,6 +416,7 @@ where
 {
     let mut copied = 0u64;
     let mut buffer = [0u8; 16 * 1024];
+    let mut download = TlsRecordCursor::default();
     loop {
         let read = tokio::select! {
             biased;
@@ -347,9 +431,17 @@ where
             return Ok(copied);
         }
         activity.send_modify(|sequence| *sequence = sequence.wrapping_add(1));
+        if direction == CopyDirection::Downlink {
+            download.observe(&buffer[..read]);
+            liveness.download_in_flight.store(download.expects_more(), Ordering::Relaxed);
+        }
         let mut written = 0;
+        let writes = liveness.writes_in_flight(direction);
         while written < read {
-            let count = writer.write(&buffer[written..read]).await?;
+            writes.fetch_add(1, Ordering::Relaxed);
+            let result = writer.write(&buffer[written..read]).await;
+            writes.fetch_sub(1, Ordering::Relaxed);
+            let count = result?;
             if count == 0 {
                 return Err(io::Error::new(io::ErrorKind::WriteZero, "TCP relay write returned zero"));
             }
@@ -802,10 +894,15 @@ mod tests {
         proxy_peer.shutdown().await.expect("close reverse direction");
         local_peer.write_all(&vec![0x6b; CHUNK]).await.expect("queue relay chunk");
 
-        let result =
-            splice_with_idle_timeout(&mut local, &mut proxy, Duration::from_millis(25), CancellationToken::new())
-                .await
-                .expect_err("stalled drain must preserve the idle timeout failure");
+        let result = splice_with_idle_timeout(
+            &mut local,
+            &mut proxy,
+            Duration::from_millis(25),
+            Duration::from_secs(60),
+            CancellationToken::new(),
+        )
+        .await
+        .expect_err("stalled drain must preserve the idle timeout failure");
 
         assert_eq!(result.kind(), io::ErrorKind::TimedOut);
     }
@@ -978,7 +1075,13 @@ mod tests {
 
         let result = timeout(
             Duration::from_secs(1),
-            splice_with_idle_timeout(&mut local, &mut proxy, Duration::from_millis(25), CancellationToken::new()),
+            splice_with_idle_timeout(
+                &mut local,
+                &mut proxy,
+                Duration::from_millis(25),
+                Duration::from_secs(60),
+                CancellationToken::new(),
+            ),
         )
         .await
         .expect("splice must enforce its own idle deadline")
@@ -992,7 +1095,14 @@ mod tests {
         let (mut local, mut local_peer) = tokio::io::duplex(128);
         let (mut proxy, mut proxy_peer) = tokio::io::duplex(128);
         let splice = tokio::spawn(async move {
-            splice_with_idle_timeout(&mut local, &mut proxy, Duration::from_millis(75), CancellationToken::new()).await
+            splice_with_idle_timeout(
+                &mut local,
+                &mut proxy,
+                Duration::from_millis(75),
+                Duration::from_secs(60),
+                CancellationToken::new(),
+            )
+            .await
         });
 
         for byte in 0..4u8 {
@@ -1006,6 +1116,111 @@ mod tests {
         drop(proxy_peer);
 
         splice.await.expect("join active splice").expect("one-way activity must keep the session alive");
+    }
+
+    const TEST_IDLE: Duration = Duration::from_secs(300);
+    const TEST_STALL: Duration = Duration::from_secs(30);
+
+    #[tokio::test(start_paused = true)]
+    async fn tcp_splice_stalls_when_the_proxy_stops_inside_a_tls_record() {
+        let (mut local, mut local_peer) = tokio::io::duplex(64 * 1024);
+        let (mut proxy, mut proxy_peer) = tokio::io::duplex(64 * 1024);
+        let started = tokio::time::Instant::now();
+        let peers = tokio::spawn(async move {
+            proxy_peer.write_all(&[0x17, 0x03, 0x03, 0x40, 0x00]).await.expect("record header");
+            proxy_peer.write_all(&[0u8; 100]).await.expect("partial record body");
+            let mut forwarded = [0u8; 105];
+            local_peer.read_exact(&mut forwarded).await.expect("local receives the partial record");
+            (local_peer, proxy_peer)
+        });
+
+        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
+            .await
+            .expect_err("a record cut in the middle must stall");
+
+        drop(peers.await.expect("peer task"));
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert!(error.to_string().contains("stalled"), "stall must be distinguishable from idle: {error}");
+        assert!(started.elapsed() >= TEST_STALL && started.elapsed() < TEST_IDLE);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn tcp_splice_keeps_a_long_poll_that_waits_for_its_reply() {
+        let (mut local, mut local_peer) = tokio::io::duplex(128);
+        let (mut proxy, mut proxy_peer) = tokio::io::duplex(128);
+        let started = tokio::time::Instant::now();
+        let peers = tokio::spawn(async move {
+            proxy_peer.write_all(&[0x17, 0x03, 0x03, 0x00, 0x02, 0xaa, 0xbb]).await.expect("proxy reply");
+            let mut reply = [0u8; 7];
+            local_peer.read_exact(&mut reply).await.expect("local receives reply");
+            local_peer.write_all(b"request").await.expect("local request");
+            let mut request = [0u8; 7];
+            proxy_peer.read_exact(&mut request).await.expect("proxy receives request");
+            (local_peer, proxy_peer)
+        });
+
+        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
+            .await
+            .expect_err("a long poll ends only at the idle timeout");
+
+        drop(peers.await.expect("peer task"));
+        assert!(error.to_string().contains("idle"), "{error}");
+        assert!(started.elapsed() >= TEST_IDLE, "a request that waits for its reply is not a stall");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn tcp_splice_keeps_a_local_app_that_stops_reading() {
+        let (mut local, _local_peer) = tokio::io::duplex(128);
+        let (mut proxy, mut proxy_peer) = tokio::io::duplex(128);
+        let started = tokio::time::Instant::now();
+        let flood = tokio::spawn(async move {
+            let _ = proxy_peer.write_all(&[0x17, 0x03, 0x03, 0x00, 0x02, 0xaa, 0xbb].repeat(4096)).await;
+            proxy_peer
+        });
+
+        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
+            .await
+            .expect_err("a blocked local write ends only at the idle timeout");
+
+        flood.abort();
+        assert!(started.elapsed() >= TEST_IDLE, "local backpressure is not a cut: {error}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn tcp_splice_stalls_when_a_write_is_stuck() {
+        let (mut local, mut local_peer) = tokio::io::duplex(128);
+        let (mut proxy, _proxy_peer) = tokio::io::duplex(128);
+        let flood = tokio::spawn(async move {
+            let _ = local_peer.write_all(&vec![0u8; 1 << 20]).await;
+        });
+
+        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
+            .await
+            .expect_err("a stuck write must stall");
+
+        flood.abort();
+        assert!(error.to_string().contains("stalled"), "stall must be distinguishable from idle: {error}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn tcp_splice_keeps_an_idle_flow_with_nothing_pending_until_the_idle_timeout() {
+        let (mut local, mut local_peer) = tokio::io::duplex(128);
+        let (mut proxy, mut proxy_peer) = tokio::io::duplex(128);
+        let started = tokio::time::Instant::now();
+        let peers = tokio::spawn(async move {
+            proxy_peer.write_all(b"push").await.expect("proxy push");
+            let mut push = [0u8; 4];
+            local_peer.read_exact(&mut push).await.expect("local receives push");
+            (local_peer, proxy_peer)
+        });
+
+        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
+            .await
+            .expect_err("idle flow must end at the idle timeout");
+
+        drop(peers.await.expect("peer task"));
+        assert!(error.to_string().contains("idle"), "{error}");
+        assert!(started.elapsed() >= TEST_IDLE, "nothing pending must not be killed at the stall window");
     }
 
     #[test]
