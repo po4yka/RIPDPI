@@ -1,31 +1,48 @@
 package com.poyka.ripdpi.services
 
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+
+internal fun CoroutineScope.launchStartCommand(
+    dispatcher: CoroutineDispatcher,
+    completeIfUnstarted: () -> Unit,
+    handle: suspend () -> Unit,
+): Job {
+    val started = AtomicBoolean()
+    val command =
+        launch(dispatcher) {
+            started.set(true)
+            handle()
+        }
+    command.invokeOnCompletion {
+        if (!started.get()) completeIfUnstarted()
+    }
+    return command
+}
 
 /**
  * Handles one start command under [entryMutex]. [completeStart] runs unless [consumeShellStartHandoff], read under the
  * mutex, reports that the shell took the start over; it also runs when the command is cancelled while it waits for the
- * mutex or before it is dispatched. The caller must enter this function before dispatching.
+ * mutex. The launch completion handler covers cancellation before the command starts.
  */
 internal suspend fun runStartCommand(
     entryMutex: Mutex,
     consumeShellStartHandoff: () -> Boolean,
     completeStart: () -> Unit,
-    dispatcher: CoroutineDispatcher,
     handle: suspend () -> Unit,
 ) {
     var handedOff = false
     try {
-        withContext(dispatcher) {
-            entryMutex.withLock {
-                try {
-                    handle()
-                } finally {
-                    handedOff = consumeShellStartHandoff()
-                }
+        entryMutex.withLock {
+            try {
+                handle()
+            } finally {
+                handedOff = consumeShellStartHandoff()
             }
         }
     } finally {

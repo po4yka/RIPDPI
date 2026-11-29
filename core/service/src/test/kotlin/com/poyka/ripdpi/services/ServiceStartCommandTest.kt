@@ -1,11 +1,9 @@
 package com.poyka.ripdpi.services
 
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,8 +17,8 @@ class ServiceStartCommandTest {
             var completions = 0
             var handled = false
             val command =
-                launch(start = CoroutineStart.UNDISPATCHED) {
-                    runStartCommand(Mutex(), { false }, { completions++ }, dispatcher) { handled = true }
+                launchStartCommand(dispatcher, completeIfUnstarted = { completions++ }) {
+                    runStartCommand(Mutex(), { false }, { completions++ }) { handled = true }
                 }
 
             command.cancel()
@@ -30,7 +28,6 @@ class ServiceStartCommandTest {
             assertEquals(1, completions)
         }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `start cancelled before it acquires the mutex completes its generation`() =
         runTest {
@@ -39,12 +36,9 @@ class ServiceStartCommandTest {
             var handled = false
             val command =
                 launch(start = CoroutineStart.UNDISPATCHED) {
-                    runStartCommand(entryMutex, { false }, { completions++ }, StandardTestDispatcher(testScheduler)) {
-                        handled = true
-                    }
+                    runStartCommand(entryMutex, { false }, { completions++ }) { handled = true }
                 }
 
-            runCurrent()
             command.cancel()
             command.join()
 
@@ -57,7 +51,7 @@ class ServiceStartCommandTest {
         runTest {
             var completions = 0
 
-            runStartCommand(Mutex(), { true }, { completions++ }, StandardTestDispatcher(testScheduler)) {}
+            runStartCommand(Mutex(), { true }, { completions++ }) {}
 
             assertEquals(0, completions)
         }
@@ -68,9 +62,7 @@ class ServiceStartCommandTest {
             var completions = 0
 
             runCatching {
-                runStartCommand(Mutex(), {
-                    false
-                }, { completions++ }, StandardTestDispatcher(testScheduler)) { error("recovery failed") }
+                runStartCommand(Mutex(), { false }, { completions++ }) { error("recovery failed") }
             }
 
             assertEquals(1, completions)
