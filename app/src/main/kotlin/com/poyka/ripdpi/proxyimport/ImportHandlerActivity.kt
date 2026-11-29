@@ -191,9 +191,11 @@ class ImportHandlerActivity : Activity() {
      * providers would make RIPDPI read its private files for the sender (confused deputy).
      */
     private fun isForeignContentUri(uri: Uri): Boolean {
-        val authority = uri.authority ?: return false
-        val owner = packageManager.resolveContentProvider(authority, 0)?.packageName
-        return uri.scheme == ContentResolver.SCHEME_CONTENT && owner != packageName
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
+        val authority = uri.authority?.takeIf { it.isNotBlank() && it == uri.encodedAuthority } ?: return false
+        if ('@' in authority || ':' in authority) return false
+        val owner = packageManager.resolveContentProvider(authority, 0)?.packageName ?: return false
+        return owner != packageName
     }
 
     /** Cancelling the Activity also cancels its bounded import operation. */

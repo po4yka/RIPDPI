@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.proxyimport
 
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ProviderInfo
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
@@ -32,6 +34,15 @@ class ImportHandlerActivityTest {
     fun `destroying the activity cancels a stalled provider without a late launch`() {
         val provider = StalledImportProvider()
         val uri = provider.register("destroyed-import")
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        org.robolectric.Shadows.shadowOf(context.packageManager).addOrUpdateProvider(
+            ProviderInfo().apply {
+                authority = uri.authority
+                packageName = "com.example.documents"
+                name = "com.example.documents.TestProvider"
+                exported = true
+            },
+        )
         val intent =
             Intent(
                 Intent.ACTION_SEND,
@@ -186,6 +197,28 @@ class ImportHandlerActivityTest {
         assertEquals(null, shadowOf(controller.get()).nextStartedActivity)
         assertTrue(controller.get().isFinishing)
         controller.destroy()
+    }
+
+    @Test
+    fun `shared content with an unresolved provider owner is refused`() {
+        val provider = StalledImportProvider()
+        val uri = provider.register("unresolved-import")
+        val intent =
+            Intent(
+                Intent.ACTION_SEND,
+                null,
+                ApplicationProvider.getApplicationContext(),
+                ImportHandlerActivity::class.java,
+            ).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+        val controller = Robolectric.buildActivity(ImportHandlerActivity::class.java, intent).create()
+        try {
+            assertTrue(controller.get().isFinishing)
+            assertNull(shadowOf(controller.get()).nextStartedActivity)
+            assertEquals(1L, provider.entered.count)
+        } finally {
+            provider.release()
+            controller.destroy()
+        }
     }
 
     @Test
