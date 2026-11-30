@@ -312,6 +312,7 @@ ci-gates:
     python3 scripts/ci/check_shipped_asset_secrets.py
     python3 scripts/ci/check_file_loc_limits.py
     python3 scripts/ci/check_comment_ratchet.py
+    python3 scripts/ci/check_structure.py --check
     python3 scripts/ci/check_native_hotspot_budgets.py
     python3 scripts/ci/check_cross_language_runtime_contracts.py
     python3 scripts/ci/check_vendored_deploy_contracts.py

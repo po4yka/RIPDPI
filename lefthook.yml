@@ -56,6 +56,10 @@ pre-commit:
       glob: "*.{kt,rs,toml}"
       run: python3 scripts/ci/check_architecture_health.py --staged
 
+    structure:
+      glob: "{*.{kt,rs},config/static/structure-enforced-scopes.txt,scripts/ci/check_structure.py}"
+      run: python3 scripts/ci/check_structure.py --check
+
     cargo-deny:
       glob: "{native/rust/Cargo*.toml,native/rust/deny.toml}"
       run: command -v cargo-deny >/dev/null || exit 0; bash scripts/ci/cargo-guarded.sh cargo deny --locked --manifest-path native/rust/Cargo.toml check advisories bans licenses sources

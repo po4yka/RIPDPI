@@ -326,6 +326,9 @@ jobs:
             python3 scripts/ci/check_comment_ratchet.py --against FETCH_HEAD
           fi
 
+      - name: Run structure gate
+        run: python3 scripts/ci/check_structure.py --check
+
       - name: Run native architecture contract tests
         run: python3 scripts/ci/test_native_architecture_contracts.py
 
@@ -362,6 +365,7 @@ jobs:
             scripts.tests.test_check_comment_ratchet \
             scripts.tests.test_check_file_loc_limits \
             scripts.tests.test_check_runtime_crate_boundaries \
+            scripts.tests.test_check_structure \
             scripts.tests.test_e2e_vpn_deploy_uri_summary \
             scripts.tests.test_extract_pluggable_transport_artifact \
             scripts.tests.test_generate_update_metadata \
@@ -389,6 +393,7 @@ jobs:
           path: |
             build/reports/architecture/
             build/reports/file-loc-limits/
+            build/reports/structure/
           retention-days: 7
 
   # Enforces the machine-readable release-gate policies under quality/release-gates/:
