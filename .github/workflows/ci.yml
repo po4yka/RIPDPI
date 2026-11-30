@@ -1956,6 +1956,46 @@ jobs:
           python3 scripts/ci/test_rust_api_snapshots.py
           python3 scripts/ci/check_rust_api_snapshots.py
 
+  structure-semantic:
+    needs: [change-routing, ci-preflight]
+    if: >-
+      !cancelled() &&
+      needs.ci-preflight.result == 'success' &&
+      github.event_name != 'schedule' &&
+      (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
+    name: Semantic structure report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Keep in sync with native/rust/rust-toolchain.toml
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: "1.100.0"
+          components: rust-src, rust-analyzer
+
+      - name: Run semantic structure check tests
+        run: python3 -m unittest scripts.tests.test_check_structure_semantic
+
+      # Report mode: the index build must not block CI until a scope is enforced.
+      - name: Report semantic structure findings
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          RIPDPI_STRUCTURE_WORK_DIR: ${{ runner.temp }}/structure-semantic
+        run: python3 scripts/ci/check_structure_semantic.py
+
+      - name: Upload semantic structure report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: structure-semantic-report
+          path: build/reports/structure/
+          retention-days: 7
+
   gradle-static-analysis:
     needs: change-routing
     if: github.event_name != 'schedule' && (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_android_ci == 'true')
@@ -3844,6 +3884,7 @@ jobs:
       - rust-network-e2e
       - rust-fuzz-smoke
       - runtime-api-snapshot
+      - structure-semantic
       - gradle-static-analysis
       - relay-interoperability
       - cli-packet-smoke

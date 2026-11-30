@@ -112,9 +112,10 @@ class Violation:
     title: str
     members: list[str]
     edges: list[Edge] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
     def message(self) -> str:
-        lines = [self.title]
+        lines = [self.title, *(f"  {note}" for note in self.notes)]
         lines += [f"  {e.source} -> {e.target}  {e.path}:{e.line}  {e.text}" for e in self.edges]
         return "\n".join(lines)
 
@@ -199,27 +200,38 @@ def strongly_connected(edges) -> list[list[str]]:
     index: dict[str, int] = {}
     low: dict[str, int] = {}
     stack: list[str] = []
+    stacked: set[str] = set()
     groups: list[list[str]] = []
 
-    def visit(node: str) -> None:
+    def enter(node: str) -> tuple:
         index[node] = low[node] = len(index)
         stack.append(node)
-        for following in sorted(graph[node]):
-            if following not in index:
-                visit(following)
-                low[node] = min(low[node], low[following])
-            elif following in stack:
-                low[node] = min(low[node], index[following])
-        if low[node] == index[node]:
-            cut = stack.index(node)
-            group = stack[cut:]
-            del stack[cut:]
-            if len(group) > 1:
-                groups.append(sorted(group))
+        stacked.add(node)
+        return node, iter(sorted(graph[node]))
 
-    for node in sorted(graph):
-        if node not in index:
-            visit(node)
+    for start in sorted(graph):
+        if start in index:
+            continue
+        path = [enter(start)]
+        while path:
+            node, following = path[-1]
+            deeper = next((found for found in following if found not in index or found in stacked), None)
+            if deeper is not None and deeper not in index:
+                path.append(enter(deeper))
+                continue
+            if deeper is not None:
+                low[node] = min(low[node], index[deeper])
+                continue
+            path.pop()
+            if path:
+                low[path[-1][0]] = min(low[path[-1][0]], low[node])
+            if low[node] == index[node]:
+                cut = stack.index(node)
+                group = stack[cut:]
+                del stack[cut:]
+                stacked.difference_update(group)
+                if len(group) > 1:
+                    groups.append(sorted(group))
     return sorted(groups)
 
 
@@ -687,7 +699,11 @@ def load_scopes(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
     return scopes, errors
 
 
-def build_report(files: list[str], violations: list[Violation], scopes: list[str]) -> dict:
+def top_area(path: str) -> str:
+    return next(root for root in ROOTS if under(path, (root,)))
+
+
+def build_report(files: list[str], violations: list[Violation], scopes: list[str], checks, area, notes=()) -> dict:
     owners = unit_directories(files)
 
     def unit(path: str) -> str:
@@ -702,26 +718,25 @@ def build_report(files: list[str], violations: list[Violation], scopes: list[str
         counts: dict[str, Counter] = defaultdict(Counter)
         for violation in violations:
             counts[key(violation)][violation.check] += 1
-        return {name: {check: counts[name][check] for check in CHECKS} for name in sorted(counts)}
-
-    def area(violation: Violation) -> str:
-        return next(root for root in ROOTS if under(violation.path, (root,)))
+        return {name: {check: counts[name][check] for check in checks} for name in sorted(counts)}
 
     return {
-        "max_directory_members": MAX_MEMBERS,
+        "checks": list(checks),
         "enforced_scopes": scopes,
-        "totals": count(lambda violation: "total").get("total", dict.fromkeys(CHECKS, 0)),
-        "areas": count(area),
+        "notes": list(notes),
+        "totals": count(lambda violation: "total").get("total", dict.fromkeys(checks, 0)),
+        "areas": count(lambda violation: area(violation.path)),
         "scopes": count(lambda violation: unit(violation.path)),
         "violations": [
             {
                 "check": violation.check,
-                "area": area(violation),
+                "area": area(violation.path),
                 "scope": unit(violation.path),
                 "path": violation.path,
                 "enforced": under(violation.path, scopes),
                 "title": violation.title,
                 "members": violation.members,
+                "notes": violation.notes,
                 "edges": [vars(edge) for edge in violation.edges],
             }
             for violation in violations
@@ -729,38 +744,79 @@ def build_report(files: list[str], violations: list[Violation], scopes: list[str
     }
 
 
-def table(header: str, rows: dict[str, dict[str, int]]) -> list[str]:
-    lines = [f"| {header} | {' | '.join(CHECKS)} |", f"| --- | {' | '.join('---:' for _ in CHECKS)} |"]
-    lines += [f"| `{name}` | {' | '.join(str(counts[check]) for check in CHECKS)} |" for name, counts in rows.items()]
+def table(header: str, rows: dict[str, dict[str, int]], checks: list[str]) -> list[str]:
+    lines = [f"| {header} | {' | '.join(checks)} |", f"| --- | {' | '.join('---:' for _ in checks)} |"]
+    lines += [f"| `{name}` | {' | '.join(str(counts[check]) for check in checks)} |" for name, counts in rows.items()]
     return lines
 
 
-def markdown(report: dict) -> str:
+def markdown(report: dict, title: str) -> str:
+    checks = report["checks"]
     enforced = ", ".join(f"`{scope}`" for scope in report["enforced_scopes"]) or "none"
     lines = [
-        "# Structure report",
+        f"# {title}",
         "",
-        f"Directory limit: {report['max_directory_members']} members. Enforced scopes: {enforced}.",
+        f"Enforced scopes: {enforced}.",
         "",
+        *(f"- {note}" for note in report["notes"]),
+        *([""] if report["notes"] else []),
         "## Counts by area",
         "",
-        *table("Area", {"total": report["totals"], **report["areas"]}),
+        *table("Area", {"total": report["totals"], **report["areas"]}, checks),
         "",
         "## Counts by scope",
         "",
-        *table("Scope", report["scopes"]),
+        *table("Scope", report["scopes"], checks),
     ]
-    for check in CHECKS:
+    for check in checks:
         lines += ["", f"## {check}", ""]
         for violation in report["violations"]:
             if violation["check"] != check:
                 continue
             lines.append(f"- {'ENFORCED ' if violation['enforced'] else ''}{violation['title']}")
+            lines += [f"  - {note}" for note in violation["notes"]]
             lines += [
                 f"  - `{edge['source']} -> {edge['target']}` {edge['path']}:{edge['line']} `{edge['text']}`"
                 for edge in violation["edges"]
             ]
     return "\n".join(lines) + "\n"
+
+
+def emit(
+    root: Path,
+    name: str,
+    title: str,
+    files: list[str],
+    violations: list[Violation],
+    checks,
+    area,
+    check,
+    notes=(),
+    errors=(),
+) -> int:
+    """Write build/reports/structure/<name>.{json,md}, print the counts, and return the exit code."""
+    scopes, scope_errors = load_scopes(root, files)
+    scope_errors = [*scope_errors, *errors]
+    report = build_report(files, violations, scopes, checks, area, notes)
+    out = root / REPORT_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (out / f"{name}.md").write_text(markdown(report, title), encoding="utf-8")
+
+    width = max([len("total"), *(len(row) for row in (*report["areas"], *report["scopes"]))])
+    for header, rows in (("area", {"total": report["totals"], **report["areas"]}), ("scope", report["scopes"])):
+        print(f"{header:{width}}  {'  '.join(checks)}")
+        for row, counts in rows.items():
+            print(f"{row:{width}}  {'  '.join(f'{counts[c]:>{len(c)}}' for c in checks)}")
+    print(f"reports: {REPORT_DIR}/{name}.json, {REPORT_DIR}/{name}.md")
+
+    failures = [violation for violation in violations if under(violation.path, scopes)]
+    for line in [*scope_errors, *(violation.message() for violation in failures)]:
+        print(line, file=sys.stderr)
+    if check and (scope_errors or failures):
+        print(f"{name}: {len(failures)} violation(s) in enforced scopes", file=sys.stderr)
+        return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -773,27 +829,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = build_parser().parse_args(argv)
     files = list_files(root)
     violations = wide_directories(files) + rust_cycles(root, files) + kotlin_cycles(root, files)
-    scopes, scope_errors = load_scopes(root, files)
-    report = build_report(files, violations, scopes)
-    out = root / REPORT_DIR
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "structure.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    (out / "structure.md").write_text(markdown(report), encoding="utf-8")
-
-    width = max([len("total"), *(len(name) for name in (*report["areas"], *report["scopes"]))])
-    for header, rows in (("area", {"total": report["totals"], **report["areas"]}), ("scope", report["scopes"])):
-        print(f"{header:{width}}  {'  '.join(CHECKS)}")
-        for name, counts in rows.items():
-            print(f"{name:{width}}  {'  '.join(f'{counts[check]:>{len(check)}}' for check in CHECKS)}")
-    print(f"reports: {REPORT_DIR}/structure.json, {REPORT_DIR}/structure.md")
-
-    failures = [violation for violation in violations if under(violation.path, scopes)]
-    for line in [*scope_errors, *(violation.message() for violation in failures)]:
-        print(line, file=sys.stderr)
-    if args.check and (scope_errors or failures):
-        print(f"structure: {len(failures)} violation(s) in enforced scopes", file=sys.stderr)
-        return 1
-    return 0
+    return emit(root, "structure", "Structure report", files, violations, CHECKS, top_area, args.check)
 
 
 if __name__ == "__main__":

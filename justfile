@@ -324,6 +324,12 @@ ci-gates:
     bash scripts/ci/check-translation-export.sh
     python3 scripts/ci/check_rust_api_snapshots.py
 
+# Report tangles, shallow modules, and field leaks of the Rust workspace. Builds a
+# rust-analyzer index outside the repository (about 5 minutes and 7 GB of memory).
+[group('ci')]
+structure-semantic:
+    python3 scripts/ci/check_structure_semantic.py
+
 # Run GitHub Actions locally via act
 [group('ci')]
 ci-local:
