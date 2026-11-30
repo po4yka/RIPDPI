@@ -26,7 +26,7 @@
 //! (`[6..38]` of the ClientHello body) and the X25519 key_share
 //! private key from BoringSSL via the patched accessor. The seal
 //! itself is delegated to
-//! [`crate::reality_seal::seal_session_id_with_auth_key`]. The callback
+//! [`crate::reality::seal::seal_session_id_with_auth_key`]. The callback
 //! keeps the derived AuthKey in the state, so that
 //! [`RealityHookGuard::take_auth_key`] can authenticate the server
 //! certificate after the handshake.
@@ -43,7 +43,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use zeroize::Zeroizing;
 
-use crate::reality_seal::{SESSION_ID_LEN, SESSION_ID_OFFSET, derive_auth_key, seal_session_id_with_auth_key};
+use crate::reality::seal::{SESSION_ID_LEN, SESSION_ID_OFFSET, derive_auth_key, seal_session_id_with_auth_key};
 
 /// TLS handshake message type of a ClientHello.
 const HANDSHAKE_TYPE_CLIENT_HELLO: u8 = 0x01;
@@ -448,7 +448,7 @@ fn reality_client_hello_cb_inner(ssl: *mut SslHandle, msg: *mut u8, msg_len: usi
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::reality_seal::{build_session_id_plaintext, derive_auth_key, seal_session_id};
+    use crate::reality::seal::{build_session_id_plaintext, derive_auth_key, seal_session_id};
     use boring::ssl::{SslConnector, SslMethod, SslVerifyMode};
     use foreign_types_shared::ForeignType;
     use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
@@ -458,7 +458,7 @@ mod tests {
     use std::time::Duration;
     use x25519_dalek::{PublicKey, StaticSecret};
 
-    const BORING_HOOK_VECTOR: &str = include_str!("../tests/reality_hook_vector.json");
+    const BORING_HOOK_VECTOR: &str = include_str!("../../tests/reality_hook_vector.json");
     const REALITY_HOOK_FIXED_NOW_SECS: u32 = 1_700_000_000;
     const REALITY_HOOK_SHORT_ID: &[u8] = &[0xAB, 0xCD];
 

@@ -1,9 +1,9 @@
 //! Reality TLS handshake driver.
 //!
-//! The session_id sealing crypto lives in [`crate::reality_seal`]
+//! The session_id sealing crypto lives in [`seal`]
 //! (audit findings C1 + C2). The bridge between BoringSSL's
 //! ClientHello assembly and that crypto primitive lives in
-//! [`crate::reality_hook`] (audit finding H1 — the vendored
+//! [`hook`] (audit finding H1 — the vendored
 //! BoringSSL patch). This module just composes those two halves into
 //! a TLS connect entry point.
 
@@ -18,8 +18,13 @@ use tokio::net::TcpStream;
 use tokio_boring::SslStream;
 
 use crate::config::VlessRealityConfig;
-use crate::reality_hook::{SslHandle, install_reality_client_hello_hook};
 use crate::vision::{XtlsDirectRead, XtlsDirectWrite};
+
+mod hook;
+mod seal;
+mod server_auth;
+
+use hook::{SslHandle, install_reality_client_hello_hook};
 
 /// Owns a resource and the guard that keeps the resource's callback state
 /// alive. Rust drops fields in declaration order, so `resource` is always
@@ -129,7 +134,7 @@ impl<S: AsyncWrite + Unpin> AsyncWrite for RealityRecordStream<S> {
 /// A Reality TLS stream that keeps its BoringSSL ClientHello callback state
 /// alive for the complete lifetime of the underlying `SSL` object.
 pub struct RealityTlsStream<S> {
-    owned: DropOrdered<SslStream<RealityRecordStream<S>>, crate::reality_hook::RealityHookGuard>,
+    owned: DropOrdered<SslStream<RealityRecordStream<S>>, hook::RealityHookGuard>,
 }
 
 impl<S> AsyncRead for RealityTlsStream<S>
@@ -201,7 +206,7 @@ where
 /// server presents a temporary certificate. Authentication runs in both
 /// directions: the sealed session_id that the patched BoringSSL callback
 /// writes into the ClientHello authenticates the client, and the
-/// post-handshake check in `reality_server_auth` authenticates the
+/// post-handshake check in `server_auth` authenticates the
 /// server (Ed25519 leaf signed with `HMAC-SHA512(AuthKey, pubkey)`).
 ///
 /// # Errors
@@ -340,7 +345,7 @@ where
     // REALITY servers present a temporary certificate, not the cover
     // site's chain, so X.509 chain validation is off here. The server is
     // authenticated after the handshake instead: see step 5 and
-    // `reality_server_auth`.
+    // `server_auth`.
     builder.set_verify(SslVerifyMode::NONE);
 
     let connector = builder.build();
@@ -373,7 +378,7 @@ where
     //    HelloRetryRequest cannot ask for a new X25519 share, so a
     //    second invocation fails) and patches the 32-byte session_id
     //    slot with the AES-256-GCM seal computed by
-    //    [`reality_seal::seal_session_id_with_auth_key`]. The guard's lifetime
+    //    [`seal::seal_session_id_with_auth_key`]. The guard's lifetime
     //    is tied to the returned RealityTlsStream; the box it owns is
     //    reclaimed only after the SSL object is destroyed.
     //
@@ -424,10 +429,7 @@ where
         .guard
         .take_auth_key()
         .ok_or_else(|| io::Error::other("Reality AuthKey is unavailable after a successful client_hello_cb"))?;
-    crate::reality_server_auth::verify_reality_server_certificate(
-        tls_stream.ssl().peer_certificate().as_deref(),
-        &auth_key,
-    )?;
+    server_auth::verify_reality_server_certificate(tls_stream.ssl().peer_certificate().as_deref(), &auth_key)?;
 
     // Xray REALITY omits ALPN and detects HTTP/2 from the authenticated stream's preface.
     if require_h2 && tls_stream.ssl().selected_alpn_protocol().is_some_and(|protocol| protocol != b"h2") {
@@ -452,8 +454,8 @@ mod tests {
     mod server_name;
     mod vision_lifecycle;
 
+    use super::seal::derive_auth_key;
     use super::{DropOrdered, RealityRecordStream, connect_reality_tls};
-    use crate::reality_seal::derive_auth_key;
     use base64::Engine;
     use boring::ssl::{ClientHello, ExtensionType, SelectCertError, Ssl, SslContext, SslMethod, SslVersion};
     use ring::hmac;

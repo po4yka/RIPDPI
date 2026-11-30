@@ -42,8 +42,8 @@ REALITY `83f621788ca88b83179810b12baa7ae518aacb83`. This permits compatible
 server min/max version checks; it does not claim complete Xray feature parity.
 The full protocol pin and supported scope remain in `SPEC_VERSION.md`.
 
-The vendored BoringSSL hook surface is declared in `reality_hook.rs`;
-`reality_seal.rs` owns the HKDF/AES-GCM sealing logic. The exact BoringSSL pin
+The vendored BoringSSL hook surface is declared in `reality/hook.rs`;
+`reality/seal.rs` owns the HKDF/AES-GCM sealing logic. The exact BoringSSL pin
 lives in `native/rust/Cargo.toml`; `tests/reality_hook_vector.json` and
 `scripts/ci/check_reality_boring_vector.py` are the executable compatibility
 oracles.

@@ -20,7 +20,7 @@
 //!
 //! This module is the crypto primitive only. The live handshake path
 //! extracts the TLS 1.3 client `key_share` X25519 private key through
-//! [`crate::reality_hook`], the H1 BoringSSL hook described in
+//! [`crate::reality::hook`], the H1 BoringSSL hook described in
 //! `docs/design/reality-boringssl-patch.md`.
 
 use std::io;

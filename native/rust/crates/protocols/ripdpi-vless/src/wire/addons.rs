@@ -1,4 +1,4 @@
-use crate::wire::DecodeError;
+use super::DecodeError;
 
 /// Decode the current Flow without applying configuration aliases.
 pub(crate) fn decode_flow(mut bytes: &[u8]) -> Result<&str, DecodeError> {

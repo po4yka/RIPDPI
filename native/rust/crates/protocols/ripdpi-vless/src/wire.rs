@@ -6,8 +6,11 @@ use std::task::{Context, Poll, ready};
 use thiserror::Error;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, ReadBuf};
 
-use crate::addons::decode_flow;
 use crate::vision::{XtlsDirectRead, XtlsDirectWrite};
+
+mod addons;
+
+use addons::decode_flow;
 
 const RESPONSE_VERSION: u8 = 0x00;
 
