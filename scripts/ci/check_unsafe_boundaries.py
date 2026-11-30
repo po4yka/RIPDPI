@@ -922,7 +922,7 @@ def find_cast_deref_type_pun(text: str) -> list[int]:
 # for FFI consumption, which requires the matching `extern "<abi>"`.
 #
 # Issue #24 audit confirmed every workspace `#[no_mangle]` is
-# correctly paired (`reality_hook.rs:90/109/123` — all
+# correctly paired (`reality/hook.rs:90/109/123` — all
 # `extern "C"`). This proximity detector locks the workspace at that
 # baseline.
 NO_MANGLE_RE = re.compile(r"^[ \t]*#\s*\[\s*no_mangle\s*\]", re.MULTILINE)

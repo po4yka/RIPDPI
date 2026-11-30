@@ -486,7 +486,7 @@ owner = "strategy-trait"
 review_date = "2026-11-15"
 
 # ---------------------------------------------------------------------------
-# `ripdpi-vless/src/reality_hook.rs` — Rust glue for the BoringSSL Reality
+# `ripdpi-vless/src/reality/hook.rs` — Rust glue for the BoringSSL Reality
 # `client_hello_cb` patch (H1) described in
 # `docs/design/reality-boringssl-patch.md`. The five entries below cover
 # every unsafe-boundary pattern this module triggers; each is intrinsic
@@ -497,7 +497,7 @@ review_date = "2026-11-15"
 # per the module-level doc-comment contract.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = 'extern "C" fn'
 reason = "BoringSSL `client_hello_cb` ABI: a function-pointer type alias and the callback definition itself, invoked by patched BoringSSL during `ssl_add_client_hello`"
 preconditions = "Invoked by BoringSSL with a valid `*mut SslHandle`, a `*mut u8` plus length pair pointing into the in-flight ClientHello body, and the `arg` pointer that was set via `SSL_CTX_set_client_hello_cb`. The Rust side null-checks all three arguments before any dereference and `catch_unwind`s every panic so it never unwinds across the C ABI"
@@ -506,7 +506,7 @@ owner = "vless"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "Box::from_raw"
 reason = "RAII reclamation of the `Box<RealityCallbackState>` leaked into `SSL_CTX_set_client_hello_cb` during install; production occurrence in `Drop for RealityHookGuard`, test occurrence reclaims a leaked Box at end of unit test"
 preconditions = "Pointer was produced by exactly one `Box::into_raw` call in `install_reality_client_hello_hook` (or in test setup), has not been freed since, and is reachable only through the guard (or local test scope). Module-level contract: callers must drop the guard before the SSL object so no callback invocation can fire after Drop runs"
@@ -515,7 +515,7 @@ owner = "vless"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "unsafe impl Send/Sync"
 reason = "`unsafe impl Send for RealityHookGuard` — the guard holds a `*mut RealityCallbackState` that BoringSSL accesses from whichever thread runs the handshake. `Sync` is intentionally NOT implemented"
 preconditions = "`RealityCallbackState` contains only `[u8; 32]`, `Vec<u8>`, and `AtomicBool` — all `Send + Sync`. The raw pointer is owned exclusively by the guard for its lifetime; the C callback dereferences it through `arg` only between `install_reality_client_hello_hook` and the guard's Drop. No safe Rust code ever sees the pointer"
@@ -524,7 +524,7 @@ owner = "vless"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "raw pointer in public fn"
 reason = "`install_reality_client_hello_hook(ssl: *mut SslHandle, ...)` — the entry point that wires the Reality callback into a BoringSSL `SSL` object"
 preconditions = "Function is already `unsafe fn` and documents the contract in a `# Safety` section: `ssl` must be a valid `*mut SSL` from boring's safe API (`ssl.as_ptr()`); the `SSL_CTX` backing `ssl` must not have any other `client_hello_cb` installed (the patch holds only one callback slot per CTX)"
@@ -533,7 +533,7 @@ owner = "vless"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "slice::from_raw_parts"
 reason = "`std::slice::from_raw_parts_mut(msg, msg_len)` inside the BoringSSL callback materialises a `&mut [u8]` over the in-flight ClientHello body so the Reality seal can rewrite bytes `[SESSION_ID_OFFSET..SESSION_ID_OFFSET + SESSION_ID_LEN]` in place"
 preconditions = "BoringSSL contract (patch H1) guarantees `msg` points to a valid byte buffer of `msg_len` bytes for the duration of the callback; both are null-checked before the call. Caller validates `msg_len >= SESSION_ID_OFFSET + SESSION_ID_LEN` immediately above the slice creation"
@@ -551,7 +551,7 @@ review_date = "2026-11-15"
 # `from_raw` (or with guard drop) before the test scope exits.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "Box::into_raw"
 reason = "Production leak in `install_reality_client_hello_hook` (matched by the `Box::from_raw` in `Drop for RealityHookGuard`); test-mode constructions of `RealityHookGuard` for unit tests, each reclaimed by guard drop or an explicit `Box::from_raw`"
 preconditions = "Same `RealityCallbackState` type on both sides of the round-trip; global allocator (no custom `Allocator`); pointer never offset between `into_raw` and `from_raw`; `RealityHookGuard` is `!Copy + !Clone` so exactly one owner exists; module-level doc-comment contract requires the guard to outlive the SSL object so no callback can fire after Drop"
@@ -633,7 +633,7 @@ owner = "privileged-ops"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "ptr::write_bytes"
 reason = "`std::ptr::write_bytes(out, 0, 32)` inside the `miri_stubs::SSL_handshake_get_x25519_private_key` stub, which simulates the BoringSSL accessor under Miri (`--features miri-stubs`). Writes 32 zero bytes to the caller-provided out buffer to satisfy the success branch of the Reality client_hello callback so the install/drop dance can be exercised end-to-end under Miri without linking BoringSSL"
 preconditions = "Stub is gated behind `#[cfg(feature = \"miri-stubs\")]`; only compiled in the Miri CI run. The `out: *mut u8` parameter inherits the same safety contract as the real BoringSSL signature — caller must guarantee 32 writable bytes (32-byte stack buffer in the production caller `reality_client_hello_cb_inner`). Element type is `u8`; zero is trivially a valid `u8`. The destination is exclusive (a local stack buffer in the caller, never aliased) and the bounds (32) match the caller's allocation"
@@ -659,7 +659,7 @@ owner = "privileged-ops"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "cast then deref (type pun)"
 reason = "`&*arg.cast::<RealityCallbackState>().cast_const()` recovers the Rust state pointer from the BoringSSL callback's `arg: *mut c_void` parameter. `arg` was originally `Box::into_raw(Box::new(RealityCallbackState { ... }))` (allowlisted under issue #15) so the pointer's provenance is a valid `RealityCallbackState`"
 preconditions = "The `arg` pointer was set by `install_reality_client_hello_hook` via `SSL_CTX_set_client_hello_cb(ctx, reality_client_hello_cb, state_ptr.cast::<c_void>())` where `state_ptr: *mut RealityCallbackState`. The `RealityHookGuard` keeps the `Box<RealityCallbackState>` alive for the SSL object's lifetime (verified by issue #15 ownership audit + Miri test under `--features miri-stubs`). The reference is consumed by the next few lines (atomic store on `failed`/`success`) before any code path can drop the Box"

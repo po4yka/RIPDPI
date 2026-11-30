@@ -20,7 +20,7 @@ cargo +nightly miri setup >/dev/null
 # unsafe-buffer initialisation idioms are exercised against the
 # strict-provenance borrow-stacked machine. The `miri-stubs` feature
 # (ripdpi-vless) additionally substitutes the three BoringSSL FFI calls
-# in reality_hook.rs with Miri-friendly stubs, so the Box::into_raw /
+# in reality/hook.rs with Miri-friendly stubs, so the Box::into_raw /
 # RealityHookGuard drop / extern "C" callback panic-trap dance is also
 # exercised under Miri (issue #15 / #18 production code path).
 cargo +nightly miri test --locked -p soundness-canaries
@@ -30,7 +30,7 @@ cargo +nightly miri test --locked -p soundness-canaries
 # Exercises `install_reality_client_hello_hook` → `Box::into_raw`
 # → simulated callback dispatch → `RealityHookGuard::Drop` →
 # `Box::from_raw` round-trip against strict-provenance.
-cargo +nightly miri test --locked -p ripdpi-vless --features miri-stubs reality_hook
+cargo +nightly miri test --locked -p ripdpi-vless --features miri-stubs reality::hook
 
 # Issue #21 zero-init validity regression: `ripdpi-privileged-ops`
 # holds the workspace's only `ptr::write_bytes` site (mmap_region.rs)

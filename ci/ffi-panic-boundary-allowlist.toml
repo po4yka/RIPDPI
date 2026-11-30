@@ -51,7 +51,7 @@ owner = "runtime-platform"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 function = "SSL_handshake_get_x25519_private_key"
 reason = """\
 Stub gated by `#[cfg(feature = \"miri-stubs\")]`. Body is \
@@ -63,7 +63,7 @@ owner = "tls"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 function = "SSL_CTX_set_client_hello_cb"
 reason = """\
 Stub gated by `#[cfg(feature = \"miri-stubs\")]`. Body is empty (records the \
@@ -74,7 +74,7 @@ owner = "tls"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 function = "SSL_get_SSL_CTX"
 reason = """\
 Stub gated by `#[cfg(feature = \"miri-stubs\")]`. Body returns \

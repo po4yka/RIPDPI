@@ -1,1 +1,4 @@
 native/rust/crates/diagnostics
+native/rust/crates/helpers
+native/rust/crates/protocols
+native/rust/crates/relay

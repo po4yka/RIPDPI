@@ -73,7 +73,7 @@ owner = "transport-team"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "from_raw_parts_mut"
 line = 386
 reason = "Constructs `&mut [u8]` view over a buffer BoringSSL passes through a callback."
