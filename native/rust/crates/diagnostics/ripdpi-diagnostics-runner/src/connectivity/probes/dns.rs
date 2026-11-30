@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::connectivity::adapters::dns::{
-    resolve_via_encrypted_dns_with_observations, resolve_via_udp_with_observations,
+    classify_udp_dns_error, resolve_via_encrypted_dns_with_observations, resolve_via_udp_with_observations,
 };
 use crate::connectivity::adapters::dns_oracle::{DnsOracleConfig, DnsOracleResponse, evaluate_dns_oracles};
 use crate::connectivity::adapters::transport::TransportConfig;
@@ -17,8 +17,7 @@ mod details;
 mod evidence;
 mod response_analysis;
 
-pub(crate) use classification::classify_dns_probe_outcome;
-use classification::{append_dns_classifier_details, oracle_result_for_probe};
+use classification::{append_dns_classifier_details, classify_dns_probe_outcome, oracle_result_for_probe};
 use details::{DnsProbeDetailInputs, append_injection_profile_details, build_dns_probe_details};
 use evidence::encrypted_response_evidence;
 use response_analysis::{append_record_comparison_details, append_udp_response_analysis};
@@ -214,13 +213,23 @@ pub fn run_dns_probe_with_context(
             &mut result.details,
             target,
             context.transport(),
-            path_mode,
             result.outcome.as_str(),
-            &encrypted_result,
+            &|variant, attempts| classify_fuzz_variant(variant, attempts, &encrypted_result, path_mode, &expected),
         );
     }
 
     result
+}
+
+fn classify_fuzz_variant(
+    variant_result: &Result<Vec<String>, String>,
+    attempts: usize,
+    encrypted_result: &Result<Vec<String>, String>,
+    path_mode: &ScanPathMode,
+    expected: &BTreeSet<String>,
+) -> String {
+    let error_kind = variant_result.as_ref().err().map(|error| classify_udp_dns_error(error));
+    classify_dns_probe_outcome(variant_result, encrypted_result, path_mode, expected, error_kind, attempts, false)
 }
 
 fn should_run_dns_trigger_fuzzing(outcome: &str) -> bool {
@@ -241,7 +250,10 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+    use std::collections::BTreeSet;
+
     use super::classify_dns_latency_quality;
+    use super::classify_fuzz_variant;
     use super::run_dns_probe_with_context;
     use crate::connectivity::adapters::transport::direct_transport;
     use crate::probe_context::ProbeExecutionContext;
@@ -319,5 +331,23 @@ mod tests {
     fn dns_latency_quality_not_injected_below_threshold() {
         // UDP 10ms, encrypted 99ms => ratio 9.9 => "fast" (below 20x)
         assert_eq!(classify_dns_latency_quality("10", "99"), "fast");
+    }
+
+    fn classify_variant(variant: Result<Vec<String>, String>) -> String {
+        classify_fuzz_variant(
+            &variant,
+            1,
+            &Ok(vec!["104.16.132.229".to_string()]),
+            &ScanPathMode::RawPath,
+            &BTreeSet::new(),
+        )
+    }
+
+    #[test]
+    fn variant_outcomes_use_the_baseline_vocabulary() {
+        assert_eq!(classify_variant(Ok(vec!["104.16.132.230".to_string()])), "dns_match");
+        assert_eq!(classify_variant(Ok(vec!["172.67.1.1".to_string()])), "dns_compatible_divergence");
+        assert_eq!(classify_variant(Err("Resource temporarily unavailable: timed out".to_string())), "dns_unavailable");
+        assert_eq!(classify_variant(Err("dns_nxdomain".to_string())), "dns_nxdomain_mismatch");
     }
 }

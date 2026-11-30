@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-runner
 
-**Role:** scan runner. **Layer:** L6 — diagnostics / monitor.
+**Role:** scan runner.
 
 ## Responsibility
 

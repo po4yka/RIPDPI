@@ -160,8 +160,8 @@ pub(super) fn append_injection_profile_details(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::connectivity::adapters::dns::build_fallback_encrypted_dns_endpoints;
     use crate::connectivity::adapters::dns_oracle::DnsOracleTrust;
+    use ripdpi_diagnostics_dns::dns::build_fallback_encrypted_dns_endpoints;
 
     #[test]
     fn selected_fallback_owns_its_reported_endpoint_metadata() {

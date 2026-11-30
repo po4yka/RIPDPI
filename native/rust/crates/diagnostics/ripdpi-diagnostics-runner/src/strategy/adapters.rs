@@ -1,8 +1,5 @@
 pub(crate) mod candidates {
-    pub use ripdpi_diagnostics_candidates::candidates::{
-        StrategyProbeBaseline, strategy_probe_encrypted_dns_context, strategy_probe_encrypted_dns_endpoint,
-        strategy_probe_encrypted_dns_label,
-    };
+    pub use ripdpi_diagnostics_candidates::candidates::{StrategyProbeBaseline, strategy_probe_encrypted_dns_label};
 }
 
 pub(crate) mod dns {

@@ -1,11 +1,12 @@
 use ripdpi_dns_resolver::EncryptedDnsEndpoint;
 use ripdpi_proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
 
-use crate::connectivity::adapters::dns::{build_fallback_encrypted_dns_endpoints, encrypted_dns_endpoint_for_target};
-use crate::connectivity::adapters::transport::TransportConfig;
-use crate::strategy::adapters::candidates::{
+use ripdpi_diagnostics_candidates::candidates::{
     strategy_probe_encrypted_dns_context, strategy_probe_encrypted_dns_endpoint,
 };
+use ripdpi_diagnostics_dns::dns::{build_fallback_encrypted_dns_endpoints, encrypted_dns_endpoint_for_target};
+use ripdpi_diagnostics_transport::transport::TransportConfig;
+
 use crate::types::DnsTarget;
 
 #[derive(Debug, Clone)]

@@ -181,11 +181,11 @@ fn emitted_native_outcome_tokens() -> BTreeSet<String> {
         ),
         ("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/probes/quic.rs", "fn record_reply"),
         (
-            "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/probes/quic.rs",
+            "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/endpoint/quic_endpoint.rs",
             "fn quic_reply_status",
         ),
         (
-            "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/probes/quic.rs",
+            "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/endpoint/quic_endpoint.rs",
             "fn transport_outcome",
         ),
         (
