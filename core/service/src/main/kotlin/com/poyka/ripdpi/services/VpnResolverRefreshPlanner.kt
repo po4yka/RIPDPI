@@ -2,6 +2,8 @@ package com.poyka.ripdpi.services
 
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ResolverOverrideStore
+import com.poyka.ripdpi.data.TemporaryResolverOverride
+import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,3 +55,27 @@ internal class VpnResolverRefreshPlanner
             )
         }
     }
+
+internal data class ResolverRefreshPlan(
+    val resolution: EffectiveDnsResolution,
+    val signature: String,
+    val requiresTunnelRebuild: Boolean,
+    val requiresRuntimeRecompose: Boolean = false,
+    val connectionPolicy: ConnectionPolicyResolution? = null,
+    val packetBackend: DeferredPacketBackend? = null,
+)
+
+internal fun planResolverRefresh(
+    settings: AppSettings,
+    override: TemporaryResolverOverride?,
+    currentSignature: String?,
+    tunnelRunning: Boolean,
+): ResolverRefreshPlan {
+    val resolution = resolveEffectiveDns(settings, override)
+    val signature = dnsSignature(resolution.activeDns, resolution.override?.reason)
+    return ResolverRefreshPlan(
+        resolution = resolution,
+        signature = signature,
+        requiresTunnelRebuild = tunnelRunning && currentSignature != signature,
+    )
+}

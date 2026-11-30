@@ -2,23 +2,15 @@ package com.poyka.ripdpi.services
 
 import android.content.Context
 import android.content.Intent
-import android.net.VpnService
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import javax.inject.Inject
@@ -141,11 +133,6 @@ sealed interface StartupFallbackDispatchResult {
         val continuationLease: StartupFallbackLease,
     ) : StartupFallbackDispatchResult
 }
-
-private data class UserIntentStartupFallbackLease(
-    val generation: Long,
-    val snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-) : StartupFallbackLease
 
 internal const val hardKillSwitchRefreshBroadcastAction =
     "com.poyka.ripdpi.action.REFRESH_HARD_KILL_SWITCH"
@@ -381,267 +368,12 @@ class ContextCompatForegroundServiceStarter
         }
     }
 
-@Singleton
-class DefaultServiceController private constructor(
-    private val context: Context,
-    private val serviceStateStore: ServiceStateStore,
-    private val serviceIntentArbiter: ServiceIntentArbiter,
-    private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
-    private val appSettings: com.poyka.ripdpi.data.AppSettingsRepository,
-    private val profileRecovery: com.poyka.ripdpi.data.ProfileMutationRecoveryAccess,
-    runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
-    private val dispatch: ServiceControllerDispatch,
-) : ServiceController,
-    ServiceUserCommands by PreparedServiceUserCommands(
-        dispatch,
-        profileRecovery,
-        pauseAuthority,
-        serviceIntentArbiter,
-        runtimeResumeIntentTracker,
-    ),
-    VpnTransportActivationController,
-    StartupFallbackController,
-    RunningReconnectDispatch {
-    @Inject
-    constructor(
-        @ApplicationContext context: Context,
-        serviceStateStore: ServiceStateStore,
-        serviceAutomationController: Optional<ServiceAutomationController>,
-        foregroundServiceStarter: ForegroundServiceStarter,
-        bootSessionStateStore: BootSessionStateStore,
-        runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
-        serviceIntentArbiter: ServiceIntentArbiter,
-        pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
-        appSettings: com.poyka.ripdpi.data.AppSettingsRepository,
-        profileRecovery: com.poyka.ripdpi.data.ProfileMutationRecoveryAccess,
-    ) : this(
-        context,
-        serviceStateStore,
-        serviceIntentArbiter,
-        pauseAuthority,
-        appSettings,
-        profileRecovery,
-        runtimeResumeIntentTracker,
-        ServiceControllerDispatch(
-            context,
-            serviceStateStore,
-            serviceAutomationController,
-            foregroundServiceStarter,
-            bootSessionStateStore,
-            runtimeResumeIntentTracker,
-            serviceIntentArbiter,
-            pauseAuthority,
-        ),
-    )
-
-    override suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            profileRecovery.readRecovered { pauseAuthority.snapshotAuthority() }
-        }
-
-    override suspend fun authorizeBootPolicyStart(
-        mode: Mode,
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): com.poyka.ripdpi.data.RuntimeActivationReceipt? =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            profileRecovery.readRecovered {
-                if (!appSettings.snapshot().startOnBoot || preflight(mode) is ServiceStartPreflightResult.Rejected) {
-                    null
-                } else {
-                    serviceIntentArbiter.recovery { pauseAuthority.authorizeBootPolicyStart(mode, expected) }
-                }
-            }
-        }
-
-    override fun startBootPolicy(
-        mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
-    ): ServiceStartResult =
-        dispatch.start(
-            mode,
-            bootRecoveryStartAction,
-            dispatchLease = serviceIntentArbiter.dispatchExplicit(receipt),
-            expectedDurableReference = receipt.authority,
-        )
-
-    override fun preflight(mode: Mode): ServiceStartPreflightResult =
-        if (mode == Mode.VPN && VpnService.prepare(context) != null) {
-            ServiceStartPreflightResult.Rejected(ServiceStartRejectionReason.VpnConsentMissing)
-        } else {
-            ServiceStartPreflightResult.Allowed
-        }
-
-    override fun stopIfCurrent(lease: ServiceDispatchLease): Boolean {
-        if (!serviceIntentArbiter.isCurrent(lease)) return false
-        dispatch.stop(stopAction, lease, lease.durable.authority, pauseAuthority.snapshotAuthority())
-        return true
-    }
-
-    override fun startIfCurrent(
-        mode: Mode,
-        lease: ServiceDispatchLease,
-    ): ServiceStartResult? {
-        if (!serviceIntentArbiter.isCurrent(lease)) return null
-        return dispatch.start(mode, startAction, dispatchLease = lease)
-    }
-
-    private fun dispatchRecoveryStart(
-        mode: Mode,
-        action: String,
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): ServiceStartResult =
-        pauseAuthority.authorizeRecovery(mode, expected)?.let { receipt ->
-            serviceIntentArbiter.dispatchExplicit(receipt)?.let { lease ->
-                dispatch.start(mode, action, dispatchLease = lease, expectedDurableReference = receipt.authority)
-            }
-        } ?: ServiceStartResult.Rejected(mode, ServiceStartRejectionReason.Superseded)
-
-    override fun startForBootRecovery(
-        mode: Mode,
-        broadcastAction: String,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): ServiceStartResult =
-        dispatchRecoveryStart(
-            mode,
-            if (broadcastAction == Intent.ACTION_BOOT_COMPLETED) {
-                bootRecoveryStartAction
-            } else {
-                packageReplacedRecoveryStartAction
-            },
-            expected = reference,
-        )
-
-    override fun startVpnTransport(
-        requestId: Long,
-        expectedTarget: TransportFailoverTarget,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
-    ): ServiceStartResult {
-        val lease =
-            serviceIntentArbiter.dispatchExplicit(receipt)
-                ?: return ServiceStartResult.Rejected(Mode.VPN, ServiceStartRejectionReason.Superseded)
-        return dispatch.start(Mode.VPN, transportActivationStartAction, requestId, expectedTarget, lease)
-    }
-
-    override fun startForProcessDeathRecovery(
-        mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): ServiceStartResult = dispatchRecoveryStart(mode, processDeathRecoveryStartAction, reference)
-
-    override fun startForDiagnostics(
-        mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): ServiceStartResult = dispatchRecoveryStart(mode, diagnosticsStartAction, reference)
-
-    override fun restartVpnForTransportFailover(
-        requestId: Long,
-        expectedTarget: TransportFailoverTarget,
-        reference: com.poyka.ripdpi.data.PauseAuthorityRef,
-    ): ServiceStartResult =
-        dispatch.start(
-            mode = Mode.VPN,
-            action = transportFailoverRestartAction,
-            transportFailoverRequestId = requestId,
-            transportFailoverTarget = expectedTarget,
-            expectedDurableReference = reference,
-        )
-
-    override fun captureStartupFallbackLease(): StartupFallbackLease =
-        serviceIntentArbiter.serialize {
-            UserIntentStartupFallbackLease(
-                serviceIntentArbiter.captureExplicitUserIntentGeneration(),
-                pauseAuthority.snapshotAuthority(),
-            )
-        }
-
-    override suspend fun startVpnForStartupFallback(lease: StartupFallbackLease): StartupFallbackDispatchResult {
-        val captured = lease as? UserIntentStartupFallbackLease ?: return StartupFallbackDispatchResult.Superseded
-        val prepared =
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                profileRecovery.readRecovered {
-                    serviceIntentArbiter.runIfExplicitUserIntentCurrent(captured.generation) {
-                        pauseAuthority.authorizeStartupFallback(captured.snapshot)?.let { receipt ->
-                            serviceIntentArbiter.dispatchExplicit(receipt)?.let { dispatchLease ->
-                                dispatchLease to
-                                    UserIntentStartupFallbackLease(
-                                        dispatchLease.processGeneration,
-                                        pauseAuthority.snapshotAuthority(),
-                                    )
-                            }
-                        }
-                    }
-                }
-            }
-        return if (prepared == null) {
-            StartupFallbackDispatchResult.Superseded
-        } else {
-            StartupFallbackDispatchResult.Dispatched(
-                dispatch.start(Mode.VPN, startupFallbackStartAction, dispatchLease = prepared.first),
-                prepared.second,
-            )
-        }
-    }
-
-    override fun stopForDiagnostics(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
-        if (pauseAuthority.snapshotAuthority() == reference) {
-            dispatch.stop(diagnosticsStopAction, null, reference.reference, expectedSnapshot = reference)
-        }
-    }
-
-    override fun stopForDiagnosticsCompensation(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
-        if (pauseAuthority.snapshotAuthority() == reference) {
-            dispatch.stop(diagnosticsCompensatingStopAction, null, reference.reference, expectedSnapshot = reference)
-        }
-    }
-
-    override fun refreshHardKillSwitchState() {
-        val (status, mode) = serviceStateStore.status.value
-        if (status != AppStatus.Running || mode != Mode.VPN) {
-            return
-        }
-        context.sendBroadcast(
-            Intent(hardKillSwitchRefreshBroadcastAction).setPackage(context.packageName),
-        )
-    }
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class ServiceControllerModule {
-    @Binds
-    @Singleton
-    abstract fun bindRunningReconnectDispatch(controller: DefaultServiceController): RunningReconnectDispatch
-
-    @Binds
-    @Singleton
-    abstract fun bindVpnTransportActivationController(
-        serviceController: DefaultServiceController,
-    ): VpnTransportActivationController
-
-    @Binds
-    @Singleton
-    abstract fun bindServiceController(serviceController: DefaultServiceController): ServiceController
-
-    @Binds
-    @Singleton
-    abstract fun bindStartupFallbackController(serviceController: DefaultServiceController): StartupFallbackController
-}
-
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ForegroundServiceStarterModule {
     @Binds
     @Singleton
     abstract fun bindForegroundServiceStarter(starter: ContextCompatForegroundServiceStarter): ForegroundServiceStarter
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-internal abstract class DiagnosticsRuntimeCoordinatorModule {
-    @Binds
-    @Singleton
-    abstract fun bindDiagnosticsRuntimeCoordinator(
-        coordinator: DefaultDiagnosticsRuntimeCoordinator,
-    ): DiagnosticsRuntimeCoordinator
 }
 
 data class ServiceDispatchLease(

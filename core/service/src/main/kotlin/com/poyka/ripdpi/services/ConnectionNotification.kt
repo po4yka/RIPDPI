@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.text.format.Formatter
@@ -18,16 +17,8 @@ import com.poyka.ripdpi.core.service.R
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.Sender
-import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 /** Identity of the one foreground notification that each service owns. */
 internal enum class ConnectionNotificationTarget(
@@ -167,25 +158,6 @@ internal fun connectionTrafficText(
     )
 }
 
-/**
- * Failures outlive the telemetry loop, which is already cancelled when a failed service stays alive.
- * This reads telemetry because `ServiceStateStore.events` delivers each failure once, to the UI.
- */
-internal fun CoroutineScope.observeConnectionFailures(
-    store: ServiceStateStore,
-    sender: Sender,
-    controller: ForegroundNotificationController,
-) {
-    launch {
-        store.telemetry
-            .map { it.lastFailureAt.takeIf { _ -> it.lastFailureSender == sender } }
-            .distinctUntilChanged()
-            .drop(1)
-            .filterNotNull()
-            .collect { controller.onConnectionFailed() }
-    }
-}
-
 internal fun Service.startConnectionForeground(
     notificationId: Int,
     notification: Notification,
@@ -249,31 +221,3 @@ internal fun openAppPendingIntent(context: Context): PendingIntent =
         context.packageManager.getLaunchIntentForPackage(context.packageName),
         PendingIntent.FLAG_IMMUTABLE,
     )
-
-fun createConnectionNotification(
-    context: Context,
-    channelId: String,
-    title: String,
-    content: String?,
-    service: Class<*>,
-    startedAt: Long? = null,
-    showStopAction: Boolean = true,
-): Notification =
-    connectionNotificationBuilder(context, channelId)
-        .setContentTitle(title)
-        .setContentText(content)
-        .apply {
-            if (startedAt != null) setWhen(startedAt).setShowWhen(true).setUsesChronometer(true)
-            if (showStopAction) {
-                addAction(
-                    R.drawable.ic_notification,
-                    ContextCompat.getString(context, R.string.notification_stop),
-                    PendingIntent.getService(
-                        context,
-                        0,
-                        Intent(context, service).setAction(notificationStopAction),
-                        PendingIntent.FLAG_IMMUTABLE,
-                    ),
-                )
-            }
-        }.build()

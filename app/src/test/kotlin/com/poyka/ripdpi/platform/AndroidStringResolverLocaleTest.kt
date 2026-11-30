@@ -321,7 +321,7 @@ class AndroidStringResolverLocaleTest {
         )
         val deadlineMillis = 48_600_000L
         val startPausedForeground =
-            Class.forName("com.poyka.ripdpi.services.PausedForegroundNotificationKt").getDeclaredMethod(
+            Class.forName("com.poyka.ripdpi.services.ForegroundNotificationControllerKt").getDeclaredMethod(
                 "startPausedForeground",
                 Service::class.java,
                 com.poyka.ripdpi.data.PauseIntent::class.java,

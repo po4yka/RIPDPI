@@ -6,6 +6,7 @@ import android.net.VpnService
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
 import com.poyka.ripdpi.data.startAction
@@ -281,6 +282,29 @@ internal class ServiceControllerDispatch(
         } catch (e: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException extends IllegalStateException on API 31+
             Logger.w(e, tag = LogTags.SERVICE) { "Foreground service start blocked" }
+        }
+    }
+}
+
+/** Sticky restart needs a current Running record; an Always-on start falls back to a stored-profile policy start. */
+internal fun createStickyRecoveryCommand(
+    context: android.content.Context,
+    authority: PauseIntentAuthority,
+    arbiter: ServiceIntentArbiter,
+    mode: Mode,
+    alwaysOn: Boolean = false,
+): Intent? {
+    val expected = authority.snapshotAuthority()
+    val recovery = authority.authorizeRecovery(mode, expected)
+    val policyStart = if (alwaysOn && recovery == null) authority.authorizeBootPolicyStart(mode, expected) else null
+    val receipt = recovery ?: policyStart ?: return null
+    return arbiter.dispatchExplicit(receipt)?.let { lease ->
+        val service = if (mode == Mode.VPN) RipDpiVpnService::class.java else RipDpiProxyService::class.java
+        Intent(context, service).apply {
+            action = if (recovery != null) processDeathRecoveryStartAction else android.net.VpnService.SERVICE_INTERFACE
+            stampRuntimeActivation(receipt)
+            putExtra(durableIntentGenerationExtra, receipt.authority.generation)
+            putExtra(explicitUserIntentGenerationExtra, lease.processGeneration)
         }
     }
 }

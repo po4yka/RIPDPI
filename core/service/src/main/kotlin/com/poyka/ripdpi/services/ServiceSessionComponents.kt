@@ -16,23 +16,6 @@ import javax.inject.Scope
 import javax.inject.Singleton
 import kotlin.annotation.AnnotationRetention.RUNTIME
 
-@Scope
-@Retention(RUNTIME)
-internal annotation class ServiceSessionScope
-
-@ServiceSessionScope
-@DefineComponent(parent = SingletonComponent::class)
-internal interface ProxyServiceSessionComponent
-
-@DefineComponent.Builder
-internal interface ProxyServiceSessionComponentBuilder {
-    fun host(
-        @BindsInstance host: ServiceCoordinatorHost,
-    ): ProxyServiceSessionComponentBuilder
-
-    fun build(): ProxyServiceSessionComponent
-}
-
 @EntryPoint
 @InstallIn(ProxyServiceSessionComponent::class)
 internal interface ProxyServiceSessionEntryPoint {
@@ -40,10 +23,6 @@ internal interface ProxyServiceSessionEntryPoint {
 
     fun coordinator(): ProxyServiceRuntimeCoordinator
 }
-
-@ServiceSessionScope
-@DefineComponent(parent = SingletonComponent::class)
-internal interface VpnServiceSessionComponent
 
 @DefineComponent.Builder
 internal interface VpnServiceSessionComponentBuilder {

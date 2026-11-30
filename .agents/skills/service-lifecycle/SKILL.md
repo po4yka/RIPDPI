@@ -35,10 +35,10 @@ ServiceController.start(mode)
 
 | Component | Location | Role |
 |-----------|----------|------|
-| `ServiceController` / `DefaultServiceController` | `core/service/.../ServiceManager.kt` | App entry point for start/stop |
+| `ServiceController` / `DefaultServiceController` | `core/service/.../ServiceManager.kt` (contract), `core/service/.../DefaultServiceController.kt` | App entry point for start/stop |
 | `RipDpiVpnService` | `core/service/.../RipDpiVpnService.kt` | Android VPN service shell |
 | `RipDpiProxyService` | `core/service/.../RipDpiProxyService.kt` | Android foreground proxy service shell |
-| `BaseServiceRuntimeCoordinator` | `core/service/.../ServiceRuntimeCoordinator.kt` | Shared mutex, lifecycle state machine, stop/start/handover flow |
+| `BaseServiceRuntimeCoordinator` | `core/service/.../BaseServiceRuntimeCoordinator.kt` | Shared mutex, lifecycle state machine, stop/start/handover flow |
 | `ProxyServiceRuntimeCoordinator` | `core/service/.../ProxyServiceRuntimeCoordinator.kt` | Proxy-mode runtime orchestration |
 | `VpnServiceRuntimeCoordinator` | `core/service/.../VpnServiceRuntimeCoordinator.kt` | VPN-mode proxy+tunnel orchestration, resolver refresh, DNS failover |
 | `ServiceStatusReporter` | `core/service/.../ServiceStatusReporter.kt` | Maps runtime changes into UI-facing status/events/telemetry |

@@ -128,12 +128,12 @@ class RipDpiVpnServiceConfigTest {
         assertEquals("/data/user/0/com.poyka.ripdpi/files/root_helper.sock", config.packetBackendSocketPath)
         assertNull(config.mapdnsAddress)
         assertTrue(
-            RipDpiVpnService.vpnTunnelRoutePlan(ipv6Enabled = true).addresses.any {
+            vpnTunnelRoutePlan(ipv6Enabled = true).addresses.any {
                 it.address == "fd00::1" && it.prefixLength == 128
             },
         )
         assertTrue(
-            RipDpiVpnService.vpnTunnelRoutePlan(ipv6Enabled = true).routes.any {
+            vpnTunnelRoutePlan(ipv6Enabled = true).routes.any {
                 it.address == "::" && it.prefixLength == 0
             },
         )
@@ -212,7 +212,7 @@ class RipDpiVpnServiceConfigTest {
         assertTrue(config.resolverFallbackActive == true)
         assertEquals("dns_probe_failed", config.resolverFallbackReason)
         assertEquals(TestRotatedLocalProxyAuth, config.password)
-        val routePlan = RipDpiVpnService.vpnTunnelRoutePlan(ipv6Enabled = false)
+        val routePlan = vpnTunnelRoutePlan(ipv6Enabled = false)
         assertTrue(routePlan.addresses.none { it.address.contains(":") })
         assertTrue(routePlan.routes.none { it.address == "::" })
     }
@@ -356,7 +356,7 @@ class RipDpiVpnServiceConfigTest {
 
     @Test
     fun vpnTunnelRoutePlanKeepsIpv4DefaultsWhenIpv6IsDisabled() {
-        val routePlan = RipDpiVpnService.vpnTunnelRoutePlan(ipv6Enabled = false)
+        val routePlan = vpnTunnelRoutePlan(ipv6Enabled = false)
 
         assertEquals(listOf(VpnTunnelRouteEntry("10.10.10.10", 32)), routePlan.addresses)
         assertEquals(listOf(VpnTunnelRouteEntry("0.0.0.0", 0)), routePlan.routes)
@@ -364,7 +364,7 @@ class RipDpiVpnServiceConfigTest {
 
     @Test
     fun vpnTunnelRoutePlanAddsIpv6AddressAndDefaultRouteWhenIpv6IsEnabled() {
-        val routePlan = RipDpiVpnService.vpnTunnelRoutePlan(ipv6Enabled = true)
+        val routePlan = vpnTunnelRoutePlan(ipv6Enabled = true)
 
         assertEquals(
             listOf(

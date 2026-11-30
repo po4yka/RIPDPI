@@ -124,10 +124,11 @@ class RipDpiVpnService :
     private val shellDelegate = ShellDelegateSlot(ServiceShellDelegate::onRevoke)
     private lateinit var notificationController: ForegroundNotificationController
     private lateinit var recoveryUserUnlockReceiver: RecoveryUserUnlockReceiverLifecycle
-    internal val recoveryServiceInstanceId: String = UUID.randomUUID().toString()
+    override val recoveryServiceInstanceId: String = UUID.randomUUID().toString()
 
     @Volatile
-    internal var activeRecoveryGeneration: String? = null
+    override var activeRecoveryGeneration: String? = null
+        internal set
     internal lateinit var underlyingNetworkBinder: VpnUnderlyingNetworkBinder
 
     @Inject
@@ -737,11 +738,6 @@ class RipDpiVpnService :
     companion object {
         internal val teardown = ServiceInstanceTeardown()
 
-        private const val TunnelIpv4PrefixLen = 32
-        private const val TunnelIpv6PrefixLen = 128
-        private const val TUNNEL_IPV4_ADDRESS = "10.10.10.10"
-        private const val TUNNEL_IPV6_ADDRESS = "fd00::1"
-
         /** Loopback hosts/addresses excluded from the advertised HTTP proxy. */
         internal val httpProxyExclusionList: List<String> = listOf("localhost", "127.0.0.1", "::1")
 
@@ -753,24 +749,6 @@ class RipDpiVpnService :
         @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.Q)
         internal fun buildHttpProxyInfo(port: Int): android.net.ProxyInfo =
             android.net.ProxyInfo.buildDirectProxy("127.0.0.1", port, httpProxyExclusionList)
-
-        internal fun vpnTunnelRoutePlan(ipv6Enabled: Boolean): VpnTunnelRoutePlan =
-            VpnTunnelRoutePlan(
-                addresses =
-                    buildList {
-                        add(VpnTunnelRouteEntry(TUNNEL_IPV4_ADDRESS, TunnelIpv4PrefixLen))
-                        if (ipv6Enabled) {
-                            add(VpnTunnelRouteEntry(TUNNEL_IPV6_ADDRESS, TunnelIpv6PrefixLen))
-                        }
-                    },
-                routes =
-                    buildList {
-                        add(VpnTunnelRouteEntry("0.0.0.0", 0))
-                        if (ipv6Enabled) {
-                            add(VpnTunnelRouteEntry("::", 0))
-                        }
-                    },
-            )
     }
 }
 
@@ -803,16 +781,6 @@ internal fun Intent?.decodeTransportFailoverCommand(): DecodedTransportFailoverC
         }
     return DecodedTransportFailoverCommand(requestId, target)
 }
-
-internal data class VpnTunnelRouteEntry(
-    val address: String,
-    val prefixLength: Int,
-)
-
-internal data class VpnTunnelRoutePlan(
-    val addresses: List<VpnTunnelRouteEntry>,
-    val routes: List<VpnTunnelRouteEntry>,
-)
 
 private fun android.net.VpnService.Builder.applyTunnelRoutePlan(plan: VpnTunnelRoutePlan) {
     plan.addresses.forEach { address ->

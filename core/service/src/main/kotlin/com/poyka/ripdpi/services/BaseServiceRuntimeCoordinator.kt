@@ -8,12 +8,10 @@ import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.ServiceStatus
-import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.services.selector.SelectorRuntimeLifecycleListener
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -22,54 +20,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.atomic.AtomicLong
-
-internal interface ServiceCoordinatorHost {
-    val serviceScope: CoroutineScope
-
-    fun updateNotification(
-        tunnelStats: TunnelStats,
-        interactive: Boolean,
-    )
-
-    fun requestStopSelf(stopSelfStartId: Int?)
-
-    /** A failure stop: the service stops only if no session or pause remains once every queued command has run. */
-    fun requestStopAfterQueuedCommands()
-}
-
-internal interface VpnCoordinatorHost :
-    ServiceCoordinatorHost,
-    VpnTunnelBuilderHost {
-    /** True when the system no longer holds this app's VPN consent. */
-    fun isVpnConsentRevoked(): Boolean = true
-
-    fun resolveHost(host: String): Array<String> =
-        throw java.net.UnknownHostException("VPN underlay resolver unavailable")
-
-    fun prepareDirectDnsUnderlay(
-        candidates: List<String>,
-        leaseGeneration: Long?,
-    ): Long = 0L
-
-    fun finishDirectDnsUnderlay(
-        token: Long,
-        action: DirectDnsUnderlayAction,
-    ): Boolean = false
-}
-
-enum class DirectDnsUnderlayAction {
-    Commit,
-    Abort,
-    FailClosed,
-}
-
-internal interface HandoverAwareSession {
-    var pendingNetworkHandoverClass: String?
-    var networkHandoverState: String?
-    var lastSuccessfulHandoverFingerprintHash: String?
-    var lastSuccessfulHandoverPhysicalSignature: String?
-    var lastSuccessfulHandoverAt: Long
-}
 
 /**
  * Abstract per-mode runtime orchestrator — owns runtime state, connection-

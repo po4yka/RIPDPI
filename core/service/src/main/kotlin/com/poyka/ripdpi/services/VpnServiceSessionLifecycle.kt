@@ -1,10 +1,5 @@
 package com.poyka.ripdpi.services
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.Mode
@@ -12,8 +7,6 @@ import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.service.runtime.vpn.VpnServiceRuntimeCoordinator
 import dagger.hilt.EntryPoints
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Provider
 
@@ -246,59 +239,6 @@ internal suspend fun recoverProfileMutationsAndAwaitUnderlayThenStart(
 }
 
 internal const val RecoveryUnderlayTimeoutMs = 3_000L
-
-internal interface HardKillSwitchRefreshLifecycle : AutoCloseable {
-    fun start()
-}
-
-internal class HardKillSwitchRefreshBroadcastLifecycle(
-    context: Context,
-    private val ownerScope: CoroutineScope,
-    private val onRefreshState: () -> Unit,
-    private val onRefreshNotification: () -> Unit,
-) : HardKillSwitchRefreshLifecycle {
-    private val context = context.applicationContext
-
-    @Volatile
-    private var receiver: BroadcastReceiver? = null
-
-    @Synchronized
-    override fun start() {
-        if (receiver != null) {
-            return
-        }
-        val candidate =
-            object : BroadcastReceiver() {
-                override fun onReceive(
-                    context: Context?,
-                    intent: Intent?,
-                ) {
-                    if (!ownerScope.isActive || receiver !== this) return
-                    if (
-                        intent?.action == hardKillSwitchRefreshBroadcastAction &&
-                        intent.`package` == this@HardKillSwitchRefreshBroadcastLifecycle.context.packageName
-                    ) {
-                        onRefreshState()
-                        onRefreshNotification()
-                    }
-                }
-            }
-        ContextCompat.registerReceiver(
-            context,
-            candidate,
-            IntentFilter(hardKillSwitchRefreshBroadcastAction),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-        receiver = candidate
-    }
-
-    @Synchronized
-    override fun close() {
-        val registeredReceiver = receiver ?: return
-        context.unregisterReceiver(registeredReceiver)
-        receiver = null
-    }
-}
 
 /**
  * Protect-path advertise ordering seam (session start).

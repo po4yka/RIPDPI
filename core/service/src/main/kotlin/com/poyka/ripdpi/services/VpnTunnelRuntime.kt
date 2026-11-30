@@ -6,7 +6,6 @@ import com.poyka.ripdpi.core.Tun2SocksBridge
 import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.TunForwardingEvidence
-import com.poyka.ripdpi.core.TunKernelIdentityNativeBindings
 import com.poyka.ripdpi.data.ActiveDnsSettings
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.NativeError
@@ -27,12 +26,6 @@ import java.util.concurrent.atomic.AtomicReference
 
 private const val NativeTunnelStartTimeoutMillis = 6_000L
 
-internal data class VpnTunnelRuntimeCallbacks(
-    val afterForwardingLeaseAcquired: suspend () -> Unit = {},
-    val onTunnelReady: () -> Unit = {},
-    val onTunnelTelemetry: (com.poyka.ripdpi.data.NativeRuntimeSnapshot) -> Unit = {},
-)
-
 internal class VpnRouteForwardingEvidenceSink(
     val generation: Long,
     private val receiptStore: VpnRouteLifecycleReceiptStore,
@@ -45,20 +38,6 @@ internal class VpnRouteForwardingEvidenceSink(
         receiptStore.recordForwardingOutcome(generation, outcome, terminal, revision)
     }
 }
-
-internal data class VpnTunnelRuntimeEnvironment(
-    val protectPath: String? = null,
-    val proxySocketDirectory: File? = null,
-    /**
-     * Absolute `<filesDir>/lua` directory the native TUN egress strategy loader
-     * jails `lua`-step `script_paths` to. `null` falls back to the process CWD.
-     */
-    val luaScriptBaseDir: String? = null,
-    val packetBackendSocketPathProvider: () -> String? = { null },
-    val geositeDbPath: String? = null,
-    val tunIdentityReader: (Int) -> PrivateTunIdentity? =
-        TunKernelIdentityReader(TunKernelIdentityNativeBindings())::read,
-)
 
 internal class VpnTunnelRuntime(
     private val vpnHost: VpnCoordinatorHost,
@@ -755,3 +734,7 @@ private fun Throwable?.combineCleanupFailure(additionalFailure: Throwable): Thro
 
 private fun AppSettings.withProfileInterface(profile: VpnProfileInterface?): AppSettings =
     profile?.let { toBuilder().setIpv6Enable(it.ipv6Enabled).build() } ?: this
+
+internal fun VpnTunnelRuntime.dnsOnlyConfigurationInput(
+    requested: VpnTunnelConfigurationInput,
+): VpnTunnelConfigurationInput = consumedConfiguration.withRequestedDns(requested)

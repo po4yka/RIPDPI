@@ -15,8 +15,6 @@ import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
 
-internal const val RelayKindGoogleAppsScript = "google_apps_script"
-
 /**
  * Google Apps Script-backed relay runtime.
  *
@@ -76,10 +74,6 @@ internal class GoogleAppsScriptRelayRuntime
             relayRuntime?.pollTelemetry()
                 ?: error("Google Apps Script relay runtime is not active")
     }
-
-internal interface GoogleAppsScriptRelayRuntimeFactory {
-    fun create(): RipDpiRelayRuntime
-}
 
 @Singleton
 internal class DefaultGoogleAppsScriptRelayRuntimeFactory

@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.services
 
-import android.os.ParcelFileDescriptor
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module
@@ -8,23 +7,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
-
-interface VpnTunnelSession {
-    val tunFd: Int
-
-    fun close()
-}
-
-internal class ParcelFileDescriptorVpnTunnelSession(
-    private val descriptor: ParcelFileDescriptor,
-) : VpnTunnelSession {
-    override val tunFd: Int
-        get() = descriptor.fd
-
-    override fun close() {
-        descriptor.close()
-    }
-}
 
 interface VpnTunnelSessionProvider {
     suspend fun establish(

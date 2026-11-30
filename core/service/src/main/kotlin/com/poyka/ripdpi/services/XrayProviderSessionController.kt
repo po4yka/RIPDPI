@@ -12,11 +12,9 @@ import com.poyka.ripdpi.data.XrayConfigValidator
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.VpnProviderState
 import com.poyka.ripdpi.data.xray.XrayConfigValidationFinding
-import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProviderConfig
 import com.poyka.ripdpi.data.xray.XrayProviderProbeCoordinator
 import com.poyka.ripdpi.data.xray.XrayProviderProbeReport
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -389,9 +387,3 @@ internal class XrayProviderSessionController(
     val providerState: VpnProviderState
         get() = orchestrator.xrayState
 }
-
-/** Secret-bearing snapshot read atomically after journal recovery; never log its profile. */
-internal class XraySelectedProfile(
-    val selection: XrayProviderSelectionRecord,
-    val profile: XrayProfile?,
-)

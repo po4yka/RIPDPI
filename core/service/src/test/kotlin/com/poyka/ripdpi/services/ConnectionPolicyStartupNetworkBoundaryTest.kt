@@ -80,6 +80,7 @@ class ConnectionPolicyStartupNetworkBoundaryTest {
         val initialPolicySources =
             listOf(
                 "ConnectionPolicyResolver.kt",
+                "DefaultConnectionPolicyResolver.kt",
                 "ConnectionPolicyDnsSelector.kt",
                 "ConnectionPolicyRuntimeContextAssembler.kt",
                 "ConnectionPolicySignatureBuilder.kt",

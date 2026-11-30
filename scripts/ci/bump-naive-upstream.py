@@ -26,7 +26,7 @@ from typing import Callable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
 DEFAULT_MANIFEST = REPO_ROOT / "native/naiveproxy-upstream/sources.json"
-DEFAULT_KOTLIN = REPO_ROOT / "core/service/src/main/kotlin/com/poyka/ripdpi/services/NaiveUpstreamLauncher.kt"
+DEFAULT_KOTLIN = REPO_ROOT / "core/service/src/main/kotlin/com/poyka/ripdpi/services/NaiveUpstreamVersionProbe.kt"
 API = "https://api.github.com"
 ABIS = ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 TAG_PATTERN = re.compile(r"^v(\d+\.\d+\.\d+\.\d+)-(\d+)$")

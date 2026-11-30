@@ -31,7 +31,6 @@ import com.poyka.ripdpi.services.ProxyRuntimeSupervisor
 import com.poyka.ripdpi.services.ProxyRuntimeSupervisorFactory
 import com.poyka.ripdpi.services.RelayRuntimeNetworkMode
 import com.poyka.ripdpi.services.RemoteDeviceRecoveryReceiptCollector
-import com.poyka.ripdpi.services.RipDpiVpnService
 import com.poyka.ripdpi.services.RuntimeConfigurationIdentityFactory
 import com.poyka.ripdpi.services.RuntimeConfigurationLifecycle
 import com.poyka.ripdpi.services.ServiceSessionScope
@@ -128,13 +127,8 @@ internal object VpnServiceSessionModule {
             routeLifecycleReceiptStore = routeLifecycleReceiptStore,
             pcapCaptureRuntimeController = pcapCaptureRuntimeController,
             ownPackageName = vpnService.packageName,
-            recoveryServiceInstanceId =
-                (vpnService as? com.poyka.ripdpi.services.RipDpiVpnService)
-                    ?.recoveryServiceInstanceId,
-            recoveryGenerationProvider = {
-                (vpnService as? com.poyka.ripdpi.services.RipDpiVpnService)
-                    ?.activeRecoveryGeneration
-            },
+            recoveryServiceInstanceId = host.recoveryServiceInstanceId,
+            recoveryGenerationProvider = { host.activeRecoveryGeneration },
             geositeDbPath = resolveGeoDatabasePaths(vpnService).geositeDbPath,
             proxySocketDirectory = vpnService.filesDir,
         )
@@ -314,7 +308,7 @@ internal object VpnServiceSessionModule {
     fun provideXrayProviderSessionController(
         configurationIdentities: RuntimeConfigurationIdentityFactory,
         profileMutations: ProfileMutationCoordinator,
-        vpnService: VpnService,
+        host: VpnCoordinatorHost,
         selectionStore: XrayProviderSelectionStore,
         profileStore: DurableXrayProfileStore,
         xrayRuntimeOwner: XrayRuntimeOwner,
@@ -362,10 +356,7 @@ internal object VpnServiceSessionModule {
                             kotlinx.coroutines.withTimeoutOrNull(XrayBootstrapTimeoutMillis) {
                                 xrayRuntimeOwner
                                     .resolveEndpoint {
-                                        (vpnService as RipDpiVpnService)
-                                            .resolveHost(
-                                                hostname,
-                                            ).toList()
+                                        host.resolveHost(hostname).toList()
                                     }.await()
                             } ?: error("Xray relay bootstrap timed out")
                         },

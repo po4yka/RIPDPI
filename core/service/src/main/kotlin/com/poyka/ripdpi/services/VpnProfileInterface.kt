@@ -21,7 +21,7 @@ internal fun VpnProfileInterface.routePlan(fallbackDns: String = ""): VpnTunnelR
     if (routed.isEmpty()) {
         rejectProfile("AmneziaWG AllowedIPs route no address family that the profile configures")
     }
-    val basePlan = RipDpiVpnService.vpnTunnelRoutePlan(ipv6Enabled)
+    val basePlan = vpnTunnelRoutePlan(ipv6Enabled)
     return basePlan.copy(
         // Android allows a family that has a TUN address; without a route for it, that traffic
         // would leave on the underlying network. Leave the address out so Android blocks the family.

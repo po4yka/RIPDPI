@@ -2,13 +2,28 @@ package com.poyka.ripdpi.services
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
+import android.content.Intent
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import co.touchlab.kermit.Logger
+import com.poyka.ripdpi.core.service.R
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.PauseIntent
+import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.Sender
+import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.util.Date
 
 /**
  * One owner for the foreground notification of a VPN or proxy service.
@@ -149,4 +164,92 @@ internal class ForegroundNotificationController(
     private companion object {
         const val StoppingHoldMillis = 30_000L
     }
+}
+
+/**
+ * Failures outlive the telemetry loop, which is already cancelled when a failed service stays alive.
+ * This reads telemetry because `ServiceStateStore.events` delivers each failure once, to the UI.
+ */
+internal fun CoroutineScope.observeConnectionFailures(
+    store: ServiceStateStore,
+    sender: Sender,
+    controller: ForegroundNotificationController,
+) {
+    launch {
+        store.telemetry
+            .map { it.lastFailureAt.takeIf { _ -> it.lastFailureSender == sender } }
+            .distinctUntilChanged()
+            .drop(1)
+            .filterNotNull()
+            .collect { controller.onConnectionFailed() }
+    }
+}
+
+fun createConnectionNotification(
+    context: Context,
+    channelId: String,
+    title: String,
+    content: String?,
+    service: Class<*>,
+    startedAt: Long? = null,
+    showStopAction: Boolean = true,
+): Notification =
+    connectionNotificationBuilder(context, channelId)
+        .setContentTitle(title)
+        .setContentText(content)
+        .apply {
+            if (startedAt != null) setWhen(startedAt).setShowWhen(true).setUsesChronometer(true)
+            if (showStopAction) {
+                addAction(
+                    R.drawable.ic_notification,
+                    ContextCompat.getString(context, R.string.notification_stop),
+                    PendingIntent.getService(
+                        context,
+                        0,
+                        Intent(context, service).setAction(notificationStopAction),
+                        PendingIntent.FLAG_IMMUTABLE,
+                    ),
+                )
+            }
+        }.build()
+
+internal fun startPausedForeground(
+    service: Service,
+    intent: PauseIntent,
+    channel: String,
+    notificationId: Int,
+) {
+    val localizedContext = ContextCompat.getContextForLanguage(service)
+    val deadline =
+        android.text.format.DateFormat
+            .getTimeFormat(localizedContext)
+            .format(Date(intent.deadlineWallMillis))
+    val content =
+        localizedContext.getString(
+            when (intent.phase) {
+                PausePhase.Paused -> R.string.pause_notification_until
+                PausePhase.CleanupPending, PausePhase.Releasing -> R.string.pause_notification_cleanup
+                PausePhase.Resuming -> R.string.pause_notification_resuming
+                PausePhase.Deferred -> R.string.pause_notification_deferred
+            },
+            deadline,
+        )
+    val notification =
+        connectionNotificationBuilder(service, channel)
+            .setContentTitle(localizedContext.getString(R.string.pause_notification_title))
+            .setContentText(content)
+            .apply {
+                if (intent.phase == PausePhase.Paused || intent.phase == PausePhase.Deferred) {
+                    addAction(
+                        R.drawable.ic_notification,
+                        localizedContext.getString(R.string.pause_notification_resume),
+                        TimedPauseController.pendingIntent(service, intent, TimedPauseController.PauseResumeAction),
+                    )
+                }
+            }.addAction(
+                R.drawable.ic_notification,
+                localizedContext.getString(R.string.notification_stop),
+                TimedPauseController.pendingIntent(service, intent, TimedPauseController.PauseStopAction),
+            ).build()
+    service.startConnectionForeground(notificationId, notification)
 }

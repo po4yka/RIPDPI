@@ -16,8 +16,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal val RuntimeCleanupIncompleteFailure = FailureReason.NativeError("Runtime cleanup is incomplete")
-
 internal class ServiceRuntimeStartStopOrchestrator<TSession>(
     private val dependencies: ServiceRuntimeStartStopDependencies<TSession>,
     private val callbacks: ServiceRuntimeStartStopCallbacks<TSession>,
@@ -345,10 +343,6 @@ private sealed interface TerminalTelemetryCaptureOutcome {
     ) : TerminalTelemetryCaptureOutcome
 }
 
-internal const val TerminalTelemetryCaptureAttempts = 2
-internal const val TerminalTelemetryAttemptTimeoutMillis = 2_000L
-internal const val TerminalTelemetryRetryDelayMillis = 50L
-
 internal class ServiceRuntimeStartStopDependencies<TSession>(
     val mode: Mode,
     val serviceLabel: () -> String,
@@ -377,12 +371,6 @@ internal class ServiceRuntimeStartStopCallbacks<TSession>(
     val statusHooks: ServiceRuntimeStatusHooks,
 ) where TSession : ServiceRuntimeSession, TSession : HandoverAwareSession
 
-/** Evaluated under the lifecycle mutex before any teardown side effect. */
-internal class RuntimeStopGuard(
-    val isCurrent: () -> Boolean,
-    val failureReason: FailureReason? = null,
-)
-
 private fun ExplicitUserStartGuard.ensureCurrentStart() {
     if (!isCurrent()) throw CancellationException("Start intent superseded")
 }
@@ -393,7 +381,3 @@ internal class RuntimeStartEvidencePublication<TSession>(
     val complete: (TSession, ConnectionPolicyResolution, RuntimeStartEvidence) -> Unit,
     val publishCaptured: (TSession, () -> Unit) -> Boolean,
 )
-
-internal enum class RuntimeStopDisposition { StopService, RetainPausedShell }
-
-enum class RuntimeStopOutcome { FullyReleased, Superseded, CleanupPending }

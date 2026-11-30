@@ -11,8 +11,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.io.IOException
-import kotlin.coroutines.AbstractCoroutineContextElement
-import kotlin.coroutines.CoroutineContext
 
 internal interface PacketBackendRuntime {
     val socketPath: String?
@@ -94,11 +92,4 @@ internal fun PacketBackendRuntime.monitorSession(
         Logger.w(error) { "Packet backend became unavailable" }
         onUnavailable()
     }
-}
-
-/** Holds packet preparation until the reload's policy and session are accepted. */
-internal class DeferredPacketBackend : AbstractCoroutineContextElement(Key) {
-    companion object Key : CoroutineContext.Key<DeferredPacketBackend>
-
-    var prepare: suspend (ConnectionPolicyResolution) -> ConnectionPolicyResolution = { it }
 }

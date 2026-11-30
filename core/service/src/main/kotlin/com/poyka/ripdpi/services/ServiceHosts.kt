@@ -32,3 +32,27 @@ interface VpnTunnelBuilderHost {
         installedPackages: Set<String>,
     ): VpnAppRoutingPlan
 }
+
+internal interface VpnCoordinatorHost :
+    ServiceCoordinatorHost,
+    VpnTunnelBuilderHost {
+    val recoveryServiceInstanceId: String? get() = null
+
+    val activeRecoveryGeneration: String? get() = null
+
+    /** True when the system no longer holds this app's VPN consent. */
+    fun isVpnConsentRevoked(): Boolean = true
+
+    fun resolveHost(host: String): Array<String> =
+        throw java.net.UnknownHostException("VPN underlay resolver unavailable")
+
+    fun prepareDirectDnsUnderlay(
+        candidates: List<String>,
+        leaseGeneration: Long?,
+    ): Long = 0L
+
+    fun finishDirectDnsUnderlay(
+        token: Long,
+        action: DirectDnsUnderlayAction,
+    ): Boolean = false
+}

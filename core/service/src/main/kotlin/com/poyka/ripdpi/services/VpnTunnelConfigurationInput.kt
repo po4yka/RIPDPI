@@ -18,7 +18,3 @@ internal class VpnTunnelConfigurationInput(
 
     override fun toString(): String = "VpnTunnelConfigurationInput([REDACTED])"
 }
-
-internal fun VpnTunnelRuntime.dnsOnlyConfigurationInput(
-    requested: VpnTunnelConfigurationInput,
-): VpnTunnelConfigurationInput = consumedConfiguration.withRequestedDns(requested)

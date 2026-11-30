@@ -15,9 +15,6 @@ import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindCloudflareTunnel
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
-import com.poyka.ripdpi.data.RelayKindObfs4
-import com.poyka.ripdpi.data.RelayKindSnowflake
-import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
@@ -554,13 +551,6 @@ internal open class UpstreamRelaySupervisorFactory
                 networkMode = networkMode,
             )
     }
-
-internal fun Map<String, Boolean>.isEnabled(flagId: String): Boolean = this[flagId] == true
-
-internal fun isPluggableTransportRelay(kind: String): Boolean =
-    kind == RelayKindSnowflake ||
-        kind == RelayKindWebTunnel ||
-        kind == RelayKindObfs4
 
 internal class StaticMasquePrivacyPassProvider(
     private val available: Boolean = false,
