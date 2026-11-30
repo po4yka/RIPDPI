@@ -60,5 +60,4 @@ pub(crate) fn build_udp_port_unreachable(packet: &[u8]) -> Vec<u8> {
 }
 
 #[cfg(test)]
-#[path = "icmp_tests.rs"]
 mod tests;

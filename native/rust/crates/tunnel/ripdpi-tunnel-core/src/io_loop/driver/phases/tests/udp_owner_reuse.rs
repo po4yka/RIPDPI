@@ -4,8 +4,8 @@ use ripdpi_flow_app_attribution::{
     take_pending_request,
 };
 
-use super::super::super::udp_assoc::UdpEvent;
 use super::*;
+use crate::io_loop::udp_assoc::UdpEvent;
 
 fn request(port: u16, remote_port: u16) -> FlowResolveRequest {
     FlowResolveRequest {

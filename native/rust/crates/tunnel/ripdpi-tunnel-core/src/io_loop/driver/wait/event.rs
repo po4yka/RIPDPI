@@ -1,9 +1,9 @@
 use tracing::info;
 
-use super::super::state::LoopState;
-use super::super::udp_assoc::handle_udp_event;
 use super::drain::handle_dns_wait_response;
 use super::{WaitEvent, WaitOutcome};
+use crate::io_loop::state::LoopState;
+use crate::io_loop::udp_assoc::handle_udp_event;
 
 pub(in crate::io_loop) fn handle_wait_event(state: &mut LoopState, event: WaitEvent) -> WaitOutcome {
     match event {

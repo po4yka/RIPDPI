@@ -8,16 +8,18 @@ use crate::classify::{classify_ip_packet_with_parse_status, is_dns_query, is_pub
 use crate::dns::dns_query_name;
 use crate::uid_policy::{PROTO_TCP, PROTO_UDP, Verdict};
 
-use super::defrag::Reassembly;
-use super::dns_intercept::{resolve_mapped_destination, route_dns_packet, sync_direct_dns_mapping_generation};
-use super::packet::{
+use crate::io_loop::dns_intercept::{resolve_mapped_destination, route_dns_packet, sync_direct_dns_mapping_generation};
+use crate::io_loop::packet::defrag::Reassembly;
+use crate::io_loop::packet::{
     Ipv6OptionDisposition, TcpFlowKey, build_ipv6_option_error, build_tcp_reset, ipv6_option_disposition,
     is_injected_rst, normalize_ipv6_tcp_packet, tcp_packet_endpoints,
 };
-use super::state::pending_uid::{pin_packet_mapping, unpin_packet_mapping};
-use super::state::{LoopState, PendingUidRetainOutcome};
-use super::tcp_accept::ensure_pending_listen_for_syn;
-use super::udp_assoc::{forward_udp_payload, release_unowned_udp_attribution, retire_obsolete_udp_registration};
+use crate::io_loop::state::pending_uid::{pin_packet_mapping, unpin_packet_mapping};
+use crate::io_loop::state::{LoopState, PendingUidRetainOutcome};
+use crate::io_loop::tcp_accept::ensure_pending_listen_for_syn;
+use crate::io_loop::udp_assoc::{
+    forward_udp_payload, release_unowned_udp_attribution, retire_obsolete_udp_registration,
+};
 
 const STUN_HEADER_LEN: usize = 20;
 const STUN_MAGIC_COOKIE: [u8; 4] = 0x2112_A442_u32.to_be_bytes();
@@ -341,7 +343,12 @@ fn retire_denied_tcp_flow(state: &mut LoopState, key: TcpFlowKey) {
         })
     });
     if let Some(handle) = handle {
-        super::bridge::remove_session(handle, &mut state.sessions, &mut state.socket_set, &mut state.dns_cache);
+        crate::io_loop::bridge::remove_session(
+            handle,
+            &mut state.sessions,
+            &mut state.socket_set,
+            &mut state.dns_cache,
+        );
     }
 }
 
@@ -395,7 +402,7 @@ fn is_stun_datagram(payload: &[u8]) -> bool {
 }
 
 pub(in crate::io_loop) fn retry_pending_uid_packets(state: &mut LoopState) {
-    let attempts = state.pending_uid_packets.len().min(super::IO_PHASE_WORK_BUDGET);
+    let attempts = state.pending_uid_packets.len().min(crate::io_loop::IO_PHASE_WORK_BUDGET);
     for _ in 0..attempts {
         let Some(packet) = state.pending_uid_packets.pop_front() else {
             break;

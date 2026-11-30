@@ -1,5 +1,5 @@
-use super::super::super::udp_assoc::UdpEvent;
 use super::*;
+use crate::io_loop::udp_assoc::UdpEvent;
 use crate::session::ProxyUpstream;
 
 /// # Cancel safety:
@@ -9,7 +9,7 @@ async fn queued_error_state(port: u16) -> (LoopState, SocketAddr, u64, Vec<u8>) 
     let mut state = test_loop_state(Box::new(RecordingEgressHandler::new(false, Arc::new(Mutex::new(Vec::new())))));
     state.runtime.proxy_sockaddr = ProxyUpstream::Tcp(listener.local_addr().unwrap());
     let config = ripdpi_tunnel_config::TunnelConfig { ipv4: Some("10.0.0.1/24".into()), ..Default::default() };
-    state.runtime.udp_error_originator = super::super::super::udp_errors::UdpErrorOriginator::new(&config);
+    state.runtime.udp_error_originator = crate::io_loop::udp_assoc::UdpErrorOriginator::new(&config);
     let mut packet = Vec::new();
     etherparse::PacketBuilder::ipv4([10, 0, 0, 2], [203, 0, 113, 9], 37)
         .udp(port, 443)
@@ -69,7 +69,7 @@ async fn reassembled_udp_never_supplies_a_fabricated_original_quote() {
     let mut state = test_loop_state(Box::new(RecordingEgressHandler::new(false, Arc::new(Mutex::new(Vec::new())))));
     state.runtime.proxy_sockaddr = ProxyUpstream::Tcp(listener.local_addr().unwrap());
     let config = ripdpi_tunnel_config::TunnelConfig { ipv4: Some("10.0.0.1/24".into()), ..Default::default() };
-    state.runtime.udp_error_originator = super::super::super::udp_errors::UdpErrorOriginator::new(&config);
+    state.runtime.udp_error_originator = crate::io_loop::udp_assoc::UdpErrorOriginator::new(&config);
     let mut packet = Vec::new();
     etherparse::PacketBuilder::ipv4([10, 0, 0, 2], [203, 0, 113, 9], 37)
         .udp(src.port(), 443)

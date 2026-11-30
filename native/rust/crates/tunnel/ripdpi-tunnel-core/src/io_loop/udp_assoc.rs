@@ -1,6 +1,7 @@
 mod association_removal;
 mod association_state;
 mod destination_expiry;
+mod error_originator;
 mod event_handling;
 mod eviction;
 mod forwarding;
@@ -9,6 +10,7 @@ mod worker;
 
 pub(super) use association_state::UdpAssociations;
 pub(super) use destination_expiry::expire_udp_destinations;
+pub(super) use error_originator::UdpErrorOriginator;
 pub(super) use event_handling::{UdpEvent, handle_udp_event};
 pub(super) use eviction::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
 pub(super) use forwarding::{forward_udp_payload, retire_obsolete_udp_registration};
@@ -16,12 +18,6 @@ pub(super) use shutdown::{drain_udp_association_tasks, take_udp_association_task
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-mod capacity_tests;
-
-#[cfg(test)]
-mod destination_lifetime_tests;
 
 /// Release an observation only when it is not owned by a live association.
 pub(crate) fn release_unowned_udp_attribution(
@@ -33,6 +29,3 @@ pub(crate) fn release_unowned_udp_attribution(
         ripdpi_flow_app_attribution::evict_flow_if_current(registration_id);
     }
 }
-
-#[cfg(test)]
-mod control_lifetime_tests;

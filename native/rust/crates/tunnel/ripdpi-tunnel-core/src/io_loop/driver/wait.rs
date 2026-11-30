@@ -4,23 +4,23 @@ use std::time::Duration;
 use crate::device::PacketFd;
 use smoltcp::time::Instant;
 
-use super::DEFAULT_POLL_DELAY_MS;
-use super::dns_intercept::DnsResponse;
-use super::state::LoopState;
-use super::udp_assoc::UdpEvent;
+use crate::io_loop::DEFAULT_POLL_DELAY_MS;
+use crate::io_loop::dns_intercept::DnsResponse;
+use crate::io_loop::state::LoopState;
+use crate::io_loop::udp_assoc::UdpEvent;
 
 mod drain;
 mod event;
 
 use drain::{drain_udp_events, recv_dns_response};
-pub(super) use event::handle_wait_event;
+pub(in crate::io_loop) use event::handle_wait_event;
 
 pub(in crate::io_loop) enum WaitOutcome {
     Continue,
     Cancelled,
 }
 
-pub(super) enum WaitEvent {
+pub(in crate::io_loop) enum WaitEvent {
     TunReadable,
     PollTimer,
     BridgeReady,

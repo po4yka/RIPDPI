@@ -1,6 +1,6 @@
-use super::association_state::{OutboundDatagram, UdpAssociation};
-use super::event_handling::UdpEvent;
-use super::worker::spawn_udp_association;
+use crate::io_loop::udp_assoc::association_state::{OutboundDatagram, UdpAssociation};
+use crate::io_loop::udp_assoc::event_handling::UdpEvent;
+use crate::io_loop::udp_assoc::worker::spawn_udp_association;
 use crate::session::ProxyUpstream;
 use crate::session::udp::UdpMemoryBudget;
 use crate::session::{Auth, TargetAddr};

@@ -19,28 +19,19 @@ use ripdpi_tunnel_config::Config;
 use crate::{ActiveSessions, Stats, TunDevice};
 
 mod bridge;
-mod defrag;
 pub(crate) mod dns_intercept;
+mod driver;
 mod packet;
-mod phases;
-mod retransmit;
-mod routing;
-mod setup;
-mod setup_dns;
 mod state;
-mod state_shutdown;
 mod task_shutdown;
 mod tcp_accept;
 #[cfg(test)]
 mod test_isolation;
 mod udp_assoc;
-mod udp_errors;
-mod wait;
 
 use self::bridge::enqueue_tun_packet;
+use self::driver::{WaitOutcome, phases, setup_io_loop, wait_for_next_event};
 use self::packet::build_udp_response;
-use self::setup::setup_io_loop;
-use self::wait::{WaitOutcome, wait_for_next_event};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

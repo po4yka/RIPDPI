@@ -11,8 +11,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::device::PacketFd;
 use crate::io_loop::IO_PHASE_WORK_BUDGET;
-use crate::io_loop::setup::setup_io_loop;
-use crate::io_loop::wait::wait_for_next_event;
+use crate::io_loop::driver::{setup_io_loop, wait_for_next_event};
 use crate::{ActiveSessions, Stats, TunDevice};
 
 use super::super::pump_active_sessions;
@@ -75,7 +74,7 @@ async fn pending_uid_udp_fixture() {
         tokio::time::timeout(Duration::from_millis(100), wait_for_next_event(&tun, &mut state, false)).await.is_err(),
         "an empty UID queue must leave the long TCP timer unchanged"
     );
-    crate::io_loop::routing::route_tun_packet(&packet, &mut state);
+    crate::io_loop::driver::phases::route_tun_packet(&packet, &mut state);
     assert_eq!(state.pending_uid_packets.len(), 1);
     let job = ripdpi_flow_app_attribution::take_pending_request(request).expect("UID lookup");
     assert!(
@@ -106,7 +105,7 @@ async fn pending_uid_udp_fixture() {
         let (size, _) = relay.recv_from(&mut frame).await.expect("forwarded datagram");
         frame[..size].to_vec()
     });
-    crate::io_loop::phases::retry_pending_udp_admission(&mut state);
+    crate::io_loop::driver::phases::retry_pending_udp_admission(&mut state);
     assert!(state.pending_uid_packets.is_empty());
     let wire = tokio::time::timeout(Duration::from_secs(2), &mut peer).await;
     if wire.is_err() {
@@ -227,7 +226,7 @@ async fn check_native_ingress(admit_after_poll: bool) {
         server_seq.wrapping_add(1),
         payload,
     ));
-    crate::io_loop::phases::poll_smoltcp(&mut state);
+    crate::io_loop::driver::phases::poll_smoltcp(&mut state);
     assert!(state.socket_set.get::<TcpSocket>(target).can_recv());
     if admit_after_poll {
         state.sessions.insert(target, entry.take().expect("admission after native poll"));

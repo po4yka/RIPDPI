@@ -8,12 +8,12 @@ use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 
-use super::destination_expiry::expire_udp_destinations_at;
-use super::event_handling::{UdpEvent, handle_udp_event};
-use super::forward_udp_payload;
-use super::shutdown::shutdown_udp_associations;
-use super::worker::spawn_udp_association;
 use crate::dns::DnsCache;
+use crate::io_loop::udp_assoc::destination_expiry::expire_udp_destinations_at;
+use crate::io_loop::udp_assoc::event_handling::{UdpEvent, handle_udp_event};
+use crate::io_loop::udp_assoc::forward_udp_payload;
+use crate::io_loop::udp_assoc::shutdown::shutdown_udp_associations;
+use crate::io_loop::udp_assoc::worker::spawn_udp_association;
 use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 use crate::{Stats, TunDevice};
@@ -148,7 +148,7 @@ async fn mapping_stays_leased_until_its_last_live_destination_expires() {
     for (port, last) in [(443, 100), (8443, 150)] {
         let dst = SocketAddr::new(Ipv4Addr::from(ip).into(), port);
         let target = SocketAddr::new(resolved.ip(), port);
-        let destination = Arc::new(super::association_state::UdpDestination::new(
+        let destination = Arc::new(crate::io_loop::udp_assoc::association_state::UdpDestination::new(
             crate::session::TargetAddr::ResolvedDomain("shared.example".into(), target),
             target,
             dst,

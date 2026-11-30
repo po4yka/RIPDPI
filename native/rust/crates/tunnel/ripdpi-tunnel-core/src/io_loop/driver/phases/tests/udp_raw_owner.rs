@@ -9,8 +9,8 @@ use ripdpi_flow_app_attribution::{
 };
 use ripdpi_tunnel_intercept::egress::{RawTunPacketInjector, TunEgressInterceptor};
 
-use super::super::super::udp_assoc::UdpEvent;
 use super::*;
+use crate::io_loop::udp_assoc::UdpEvent;
 
 struct PureDropScript(std::path::PathBuf);
 

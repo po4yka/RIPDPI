@@ -11,8 +11,8 @@ use crate::dns::SplitDnsPolicy;
 use crate::session::{Auth, ProxyUpstream};
 use crate::uid_policy::UidFlowPolicy;
 
-use super::super::dns_intercept::MapDnsRuntime;
-use super::super::state::LoopRuntime;
+use crate::io_loop::dns_intercept::MapDnsRuntime;
+use crate::io_loop::state::LoopRuntime;
 
 pub(super) fn build_loop_runtime(
     config: &Config,
@@ -47,7 +47,7 @@ pub(super) fn build_loop_runtime(
         webrtc_protection_enabled: config.misc.webrtc_protection_enabled,
         uid_policy,
         uid_policy_allow_icmp: config.misc.uid_policy_allow_icmp,
-        udp_error_originator: super::super::udp_errors::UdpErrorOriginator::new(&config.tunnel),
+        udp_error_originator: crate::io_loop::udp_assoc::UdpErrorOriginator::new(&config.tunnel),
         tun_ingress_interceptor: TunIngressInterceptor::new(
             SynAckStrategy::from_yaml(config.misc.strategy_chain_yaml.as_deref()),
             RawSynAckPacketInjector::new(config.misc.protect_path.clone()),

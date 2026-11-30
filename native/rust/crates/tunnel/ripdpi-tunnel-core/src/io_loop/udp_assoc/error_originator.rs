@@ -5,9 +5,9 @@ use ipnet::{IpNet, Ipv4Net, Ipv6Net};
 use ripdpi_packets::ip::parse_cidr;
 use ripdpi_tunnel_config::TunnelConfig;
 
-use super::packet::{UdpErrorQuote, UdpErrorReason};
+use crate::io_loop::packet::{UdpErrorQuote, UdpErrorReason};
 
-pub(super) struct UdpErrorOriginator {
+pub(in crate::io_loop) struct UdpErrorOriginator {
     ipv4: Option<Ipv4Net>,
     ipv6: Option<Ipv6Net>,
     tokens: f64,
@@ -15,7 +15,7 @@ pub(super) struct UdpErrorOriginator {
 }
 
 impl UdpErrorOriginator {
-    pub(super) fn new(config: &TunnelConfig) -> Self {
+    pub(in crate::io_loop) fn new(config: &TunnelConfig) -> Self {
         Self {
             ipv4: config.ipv4.as_deref().and_then(|value| match parse_cidr(value, Some((24, 128))).ok()? {
                 IpNet::V4(net) => Some(net),
@@ -30,12 +30,12 @@ impl UdpErrorOriginator {
         }
     }
 
-    pub(super) fn capture(&self, packet: &[u8]) -> Option<Vec<u8>> {
+    pub(in crate::io_loop) fn capture(&self, packet: &[u8]) -> Option<Vec<u8>> {
         let quote = UdpErrorQuote::capture(packet)?;
         quote.build(self.local_for(quote.source(), quote.destination())?, UdpErrorReason::LocalForwardingFailure)
     }
 
-    pub(super) fn can_originate(&self, source: IpAddr, destination: IpAddr) -> bool {
+    pub(in crate::io_loop) fn can_originate(&self, source: IpAddr, destination: IpAddr) -> bool {
         self.local_for(source, destination).is_some()
     }
 
@@ -53,7 +53,7 @@ impl UdpErrorOriginator {
         }
     }
 
-    pub(super) fn allow(&mut self, now: Instant) -> bool {
+    pub(in crate::io_loop) fn allow(&mut self, now: Instant) -> bool {
         self.tokens = (self.tokens + now.saturating_duration_since(self.updated).as_secs_f64() * 10.0).min(10.0);
         self.updated = now;
         if self.tokens < 1.0 {

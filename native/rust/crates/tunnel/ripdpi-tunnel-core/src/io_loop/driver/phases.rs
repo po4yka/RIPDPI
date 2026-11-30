@@ -5,15 +5,18 @@ use smoltcp::iface::PollResult;
 use smoltcp::time::Instant;
 use tracing::warn;
 
-use super::bridge::{TunFlushOutcome, flush_device_tx_queue, pump_active_sessions};
-use super::dns_intercept::drain_dns_responses;
-use super::routing::{retry_pending_uid_packets, route_tun_packet};
-use super::state::LoopState;
-use super::tcp_accept::{reconcile_pending_listeners, spawn_new_tcp_sessions};
-use super::{IO_PHASE_WORK_BUDGET, LOSS_EMIT_INTERVAL};
+use crate::io_loop::bridge::{TunFlushOutcome, flush_device_tx_queue, pump_active_sessions};
+use crate::io_loop::dns_intercept::drain_dns_responses;
+use crate::io_loop::state::LoopState;
+use crate::io_loop::tcp_accept::{reconcile_pending_listeners, spawn_new_tcp_sessions};
+use crate::io_loop::{IO_PHASE_WORK_BUDGET, LOSS_EMIT_INTERVAL};
 
 mod housekeeping;
-pub(super) use housekeeping::gc_pending_listens;
+mod routing;
+
+pub(in crate::io_loop) use housekeeping::gc_pending_listens;
+use routing::retry_pending_uid_packets;
+pub(in crate::io_loop) use routing::route_tun_packet;
 
 /// Keep one busy TUN producer from monopolising the single-owner io loop. The
 /// cap matches the existing maximum TUN write batch, keeping packet work
@@ -23,7 +26,10 @@ pub(super) use housekeeping::gc_pending_listens;
 ///
 /// cancel-safe: this function has no suspension point and finishes routing
 /// each packet before it returns.
-pub(super) fn drain_tun(state: &mut LoopState, mut recv: impl FnMut(&mut [u8]) -> io::Result<usize>) -> io::Result<()> {
+pub(in crate::io_loop) fn drain_tun(
+    state: &mut LoopState,
+    mut recv: impl FnMut(&mut [u8]) -> io::Result<usize>,
+) -> io::Result<()> {
     let mut tun_read_buf = std::mem::take(&mut state.tun_read_buf);
     let result = (|| {
         for _ in 0..IO_PHASE_WORK_BUDGET {
@@ -179,14 +185,14 @@ mod tests {
     use ripdpi_tunnel_intercept::egress::TunEgressPacketHandler;
     use ripdpi_tunnel_intercept::ingress::{RawSynAckPacketInjector, TunIngressInterceptor};
 
-    use super::super::packet::{build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, tcp_seq_ack};
-    use super::super::retransmit::RetransmitTracker;
-    use super::super::state::{
+    use super::*;
+    use crate::io_loop::driver::wait::{WaitEvent, WaitOutcome, handle_wait_event};
+    use crate::io_loop::packet::retransmit::RetransmitTracker;
+    use crate::io_loop::packet::{build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, tcp_seq_ack};
+    use crate::io_loop::state::{
         LoopRuntime, LoopState, PENDING_UID_CAPACITY, PENDING_UID_POOL_CAPACITY, PendingUidPackets,
     };
-    use super::super::udp_assoc::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
-    use super::super::wait::{WaitEvent, WaitOutcome, handle_wait_event};
-    use super::*;
+    use crate::io_loop::udp_assoc::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
 
     mod checksum_validation;
     mod ipv6_extensions;
@@ -725,7 +731,7 @@ mod tests {
         state.iface.set_any_ip(true);
 
         let syn = build_ipv4_tcp_syn_packet(client_ip, target_ip, client_port, target_port);
-        super::super::tcp_accept::ensure_pending_listen_for_syn(
+        crate::io_loop::tcp_accept::ensure_pending_listen_for_syn(
             &syn,
             &mut state.pending_listens,
             &mut state.socket_set,
@@ -911,7 +917,7 @@ mod tests {
                 webrtc_protection_enabled: false,
                 uid_policy: crate::uid_policy::UidFlowPolicy::disarmed(),
                 uid_policy_allow_icmp: false,
-                udp_error_originator: super::super::udp_errors::UdpErrorOriginator::new(
+                udp_error_originator: crate::io_loop::udp_assoc::UdpErrorOriginator::new(
                     &ripdpi_tunnel_config::TunnelConfig::default(),
                 ),
                 tun_ingress_interceptor: TunIngressInterceptor::new(None, RawSynAckPacketInjector::new(None)),
@@ -939,7 +945,7 @@ mod tests {
             tun_read_buf: vec![0u8; 1500],
             retransmit_tracker: RetransmitTracker::new(),
             last_loss_emit_iteration: 0,
-            ip_defrag: super::super::defrag::IpDefrag::default(),
+            ip_defrag: crate::io_loop::packet::defrag::IpDefrag::default(),
         }
     }
 
@@ -997,7 +1003,7 @@ mod tests {
         let synthetic_net = u32::from(Ipv4Addr::new(198, 18, 0, 0));
         let synthetic_mask = u32::from(Ipv4Addr::new(255, 254, 0, 0));
         state.runtime.mapdns_classify = Some((synthetic_net, synthetic_mask, 53));
-        state.runtime.mapdns_runtime = Some(super::super::dns_intercept::MapDnsRuntime {
+        state.runtime.mapdns_runtime = Some(crate::io_loop::dns_intercept::MapDnsRuntime {
             intercept_addr: "198.18.0.10:53".parse().expect("intercept endpoint"),
             synthetic_net,
             synthetic_mask,

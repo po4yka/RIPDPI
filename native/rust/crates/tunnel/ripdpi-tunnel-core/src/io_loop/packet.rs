@@ -1,7 +1,9 @@
+pub(in crate::io_loop) mod defrag;
 mod endpoint;
 mod ipv6_options;
 mod ipv6_tcp;
 mod parse;
+pub(in crate::io_loop) mod retransmit;
 mod tcp_flags;
 mod tcp_reset;
 mod udp_response;

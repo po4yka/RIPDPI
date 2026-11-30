@@ -9,11 +9,11 @@ use std::time::Duration;
 use lru::LruCache;
 use tokio_util::sync::CancellationToken;
 
-use super::association_state::{UDP_ATTRIBUTION_ID_CAPACITY, UdpAssociation, now_millis};
-use super::forward_udp_payload;
-use super::shutdown::shutdown_udp_associations;
 use crate::Stats;
 use crate::dns::DnsCache;
+use crate::io_loop::udp_assoc::association_state::{UDP_ATTRIBUTION_ID_CAPACITY, UdpAssociation, now_millis};
+use crate::io_loop::udp_assoc::forward_udp_payload;
+use crate::io_loop::udp_assoc::shutdown::shutdown_udp_associations;
 use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 

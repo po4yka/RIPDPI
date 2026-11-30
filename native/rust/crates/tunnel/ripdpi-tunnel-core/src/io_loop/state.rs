@@ -14,7 +14,7 @@ use crate::{ActiveSessions, Stats, TunDevice};
 
 use super::dns_intercept::{DnsRequest, DnsResponse};
 use super::packet::TcpFlowKey;
-use super::retransmit::RetransmitTracker;
+use super::packet::retransmit::RetransmitTracker;
 use super::udp_assoc::{UdpAssociations, UdpEvent, UdpEvictionEntry};
 
 pub(super) mod pending_uid;
@@ -51,5 +51,5 @@ pub(in crate::io_loop) struct LoopState {
     pub(in crate::io_loop) tun_read_buf: Vec<u8>,
     pub(in crate::io_loop) retransmit_tracker: RetransmitTracker,
     pub(in crate::io_loop) last_loss_emit_iteration: u32,
-    pub(in crate::io_loop) ip_defrag: super::defrag::IpDefrag,
+    pub(in crate::io_loop) ip_defrag: super::packet::defrag::IpDefrag,
 }

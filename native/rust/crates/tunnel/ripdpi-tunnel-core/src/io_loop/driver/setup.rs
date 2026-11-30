@@ -15,13 +15,14 @@ use crate::session::ProxyUpstream;
 use crate::session::udp::UdpMemoryBudget;
 use crate::{ActiveSessions, Stats, TunDevice};
 
-use super::dns_intercept::{parse_dns_cache, parse_mapdns_runtime};
-use super::retransmit::RetransmitTracker;
-use super::setup_dns::{build_dns_worker, configure_resolver_fallback};
-use super::state::{LoopState, PendingUidPackets};
-use super::tcp_accept::make_auth;
-use super::udp_assoc::UDP_EVICTION_HEAP_CAPACITY;
+use crate::io_loop::dns_intercept::{parse_dns_cache, parse_mapdns_runtime};
+use crate::io_loop::packet::retransmit::RetransmitTracker;
+use crate::io_loop::state::{LoopState, PendingUidPackets};
+use crate::io_loop::tcp_accept::make_auth;
+use crate::io_loop::udp_assoc::UDP_EVICTION_HEAP_CAPACITY;
+use dns::{build_dns_worker, configure_resolver_fallback};
 
+mod dns;
 mod runtime;
 
 use runtime::build_loop_runtime;
@@ -89,6 +90,6 @@ pub(in crate::io_loop) fn setup_io_loop(
         tun_read_buf: vec![0u8; mtu + 64],
         retransmit_tracker: RetransmitTracker::new(),
         last_loss_emit_iteration: 0,
-        ip_defrag: super::defrag::IpDefrag::default(),
+        ip_defrag: crate::io_loop::packet::defrag::IpDefrag::default(),
     })
 }

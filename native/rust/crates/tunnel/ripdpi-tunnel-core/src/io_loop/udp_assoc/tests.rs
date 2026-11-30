@@ -970,4 +970,7 @@ fn record_quic_sni_leaves_stats_unchanged_for_non_quic_datagram() {
     assert!(snapshot.last_host.is_none(), "non-QUIC datagram should not set last_host");
 }
 
+mod capacity;
+mod control_lifetime;
+mod destination_lifetime;
 mod remote_errors;

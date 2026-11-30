@@ -1,5 +1,5 @@
-use super::state::LoopState;
-use super::udp_assoc::{drain_udp_association_tasks, take_udp_association_tasks};
+use crate::io_loop::state::LoopState;
+use crate::io_loop::udp_assoc::{drain_udp_association_tasks, take_udp_association_tasks};
 
 impl LoopState {
     /// # Cancel safety:
@@ -8,7 +8,11 @@ impl LoopState {
         self.pending_uid_packets.clear(&mut self.dns_cache);
         let udp_tasks = take_udp_association_tasks(&mut self.udp_associations, &mut self.dns_cache);
         tokio::join!(
-            super::bridge::shutdown_active_sessions(&mut self.sessions, &mut self.socket_set, &mut self.dns_cache),
+            crate::io_loop::bridge::shutdown_active_sessions(
+                &mut self.sessions,
+                &mut self.socket_set,
+                &mut self.dns_cache
+            ),
             drain_udp_association_tasks(udp_tasks),
         );
     }

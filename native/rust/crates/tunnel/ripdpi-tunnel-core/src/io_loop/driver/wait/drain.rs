@@ -1,7 +1,7 @@
-use super::super::IO_PHASE_WORK_BUDGET;
-use super::super::dns_intercept::{DnsResponse, handle_dns_response};
-use super::super::state::LoopState;
-use super::super::udp_assoc::handle_udp_event;
+use crate::io_loop::IO_PHASE_WORK_BUDGET;
+use crate::io_loop::dns_intercept::{DnsResponse, handle_dns_response};
+use crate::io_loop::state::LoopState;
+use crate::io_loop::udp_assoc::handle_udp_event;
 
 pub(super) fn drain_udp_events(state: &mut LoopState) {
     drain_ready_with_budget(
