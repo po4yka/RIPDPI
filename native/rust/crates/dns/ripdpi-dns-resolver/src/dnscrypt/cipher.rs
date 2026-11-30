@@ -33,8 +33,8 @@ impl DnsCryptCipher {
         client_sk: &CryptoSecretKey,
     ) -> Result<Self, EncryptedDnsError> {
         match es_version {
-            DNSCRYPT_ES_VERSION_XSALSA => Ok(Self::XSalsa(nacl_box(resolver_pk, client_sk))),
-            DNSCRYPT_ES_VERSION_XCHACHA => Ok(Self::XChaCha(nacl_box(resolver_pk, client_sk))),
+            DNSCRYPT_ES_VERSION_XSALSA => nacl_box(resolver_pk, client_sk).map(Self::XSalsa),
+            DNSCRYPT_ES_VERSION_XCHACHA => nacl_box(resolver_pk, client_sk).map(Self::XChaCha),
             other => Err(EncryptedDnsError::DnsCryptCertificate(format!("unsupported es_version {other}"))),
         }
     }
@@ -57,10 +57,13 @@ impl DnsCryptCipher {
 fn nacl_box<C: Kdf + KeyInit + KeySizeUser<KeySize = U32>>(
     public_key: &CryptoPublicKey,
     secret_key: &CryptoSecretKey,
-) -> C {
+) -> Result<C, EncryptedDnsError> {
     let shared = secret_key.diffie_hellman(public_key);
+    if !shared.was_contributory() {
+        return Err(EncryptedDnsError::DnsCryptCertificate("low-order resolver public key".to_string()));
+    }
     let key = Zeroizing::new(C::kdf(shared.as_bytes().into(), &GenericArray::default()));
-    C::new(&*key)
+    Ok(C::new(&*key))
 }
 
 #[cfg(test)]
@@ -113,5 +116,18 @@ mod tests {
     #[test]
     fn xchacha_box_matches_libsodium_vector() {
         assert_vector(DNSCRYPT_ES_VERSION_XCHACHA, XCHACHA_CIPHERTEXT);
+    }
+
+    #[test]
+    fn low_order_resolver_key_is_rejected() {
+        let mut one = [0u8; 32];
+        one[0] = 1;
+        let secret = CryptoSecretKey::from(bytes::<32>(ALICE_SECRET));
+        for low_order in [[0u8; 32], one] {
+            for es_version in [DNSCRYPT_ES_VERSION_XSALSA, DNSCRYPT_ES_VERSION_XCHACHA] {
+                let result = DnsCryptCipher::new(es_version, &CryptoPublicKey::from(low_order), &secret);
+                assert!(matches!(result, Err(EncryptedDnsError::DnsCryptCertificate(_))));
+            }
+        }
     }
 }
