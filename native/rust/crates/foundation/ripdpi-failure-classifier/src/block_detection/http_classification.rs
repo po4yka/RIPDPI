@@ -1,56 +1,10 @@
 use crate::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
 
+use super::block_message::match_body_keyword;
 use super::fingerprint_catalog::bundled_blockpage_fingerprints;
 use super::http_parse::parse_http_response;
 use super::response_fingerprint::match_blockpage_response;
 
-/// Explicit third-party block messages that count as a blockpage when no CSV
-/// fingerprint matches. Generic words such as "blocked", "forbidden" or
-/// "access denied" also appear on origin authorization, WAF and error pages,
-/// so they are not evidence. Checked case-insensitively.
-const EXPLICIT_BLOCKPAGE_MESSAGES: &[&str] = &[
-    "this site has been blocked",
-    "this website has been blocked",
-    "this page has been blocked",
-    "blocked by the government",
-    "blocked by your internet service provider",
-    "blocked by your isp",
-    "blocked by your provider",
-    "blocked by your network",
-];
-/// Large pages from legitimate sites may quote a block message in normal content.
-const MAX_EXPLICIT_BLOCKPAGE_BODY: usize = 8192;
-/// Words that name a site in an "<site> is blocked" sentence.
-const BLOCKED_SUBJECTS_EN: &[&str] = &["site", "website", "webpage", "page", "resource", "url", "domain"];
-/// Russian stems for the same subjects; Russian has no copula ("Доступ к ресурсу ограничен").
-const BLOCKED_SUBJECT_STEMS_RU: &[&str] = &["сайт", "ресурс", "страниц", "доступ"];
-const LINKING_WORDS: &[&str] = &[
-    "is",
-    "are",
-    "was",
-    "has",
-    "have",
-    "been",
-    "currently",
-    "temporarily",
-    "permanently",
-    "был",
-    "была",
-    "было",
-    "временно",
-];
-const BLOCK_VERBS: &[&str] = &[
-    "blocked",
-    "restricted",
-    "denied",
-    "censored",
-    "заблокирован",
-    "заблокирована",
-    "заблокировано",
-    "ограничен",
-    "ограничена",
-    "ограничено",
-];
 /// Location host fragments that name an ISP block or warning stub, such as `blocked.isp.example`
 /// or `lawfilter.isp.example`.
 const BLOCK_STUB_HOST_FRAGMENTS: &[&str] = &["block", "filter", "warning"];
@@ -173,31 +127,4 @@ fn match_redirect_block(headers: &[(String, String)]) -> Option<String> {
     let host_hit = host.split('.').any(|label| BLOCK_STUB_HOST_FRAGMENTS.iter().any(|word| label.contains(word)));
     let path_hit = path.split(|c: char| !c.is_alphanumeric()).any(|word| BLOCK_STUB_PATH_WORDS.contains(&word));
     (host_hit || path_hit).then(|| "redirect_block_url".to_string())
-}
-
-/// Match an explicit third-party block message in the response body (case-insensitive): a known
-/// sentence, or a site subject followed by a block verb ("the requested resource is blocked",
-/// "Доступ к ресурсу ограничен"). A bare "blocked" or "forbidden" is not evidence.
-pub(crate) fn match_body_keyword(body: &[u8]) -> Option<String> {
-    if body.len() > MAX_EXPLICIT_BLOCKPAGE_BODY {
-        return None;
-    }
-    let body_lower = String::from_utf8_lossy(body).to_lowercase();
-    (EXPLICIT_BLOCKPAGE_MESSAGES.iter().any(|message| body_lower.contains(message))
-        || states_site_is_blocked(&body_lower))
-    .then(|| "explicit_blockpage_message".to_string())
-}
-
-fn states_site_is_blocked(text: &str) -> bool {
-    let words: Vec<&str> = text.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()).collect();
-    words.iter().enumerate().any(|(index, word)| {
-        let english = BLOCKED_SUBJECTS_EN.contains(word);
-        if !english && !BLOCKED_SUBJECT_STEMS_RU.iter().any(|stem| word.starts_with(stem)) {
-            return false;
-        }
-        let after = &words[index + 1..];
-        let gap = after.iter().take(3).take_while(|word| LINKING_WORDS.contains(word)).count();
-        // English needs a linking verb, so a label such as "This page: blocked." is not a sentence.
-        (!english || gap > 0) && after.get(gap).is_some_and(|word| BLOCK_VERBS.contains(word))
-    })
 }

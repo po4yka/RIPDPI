@@ -1,5 +1,5 @@
+use super::block_message::match_body_keyword;
 use super::fingerprint_catalog::{BlockpageFingerprint, FingerprintLocation, PatternType};
-use super::http_classification::match_body_keyword;
 
 pub fn match_blockpage_response(
     headers: &[(String, String)],
