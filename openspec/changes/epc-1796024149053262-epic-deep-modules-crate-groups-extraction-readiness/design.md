@@ -63,7 +63,7 @@ The ideas come from the MIT-licensed `deslop-please` linter. The repository impl
 ### Implementation
 
 - Structural gates are Python scripts in `scripts/ci` with tests in `scripts/tests`, as the other gates.
-- The Rust semantic gates read a `rust-analyzer scip` index. `rust-analyzer` is a pinned toolchain component. Step A verifies that the index separates a write from a read and gives the enclosing item. If it does not, step A reports the gap before a parser is written.
+- The Rust semantic gates read a `rust-analyzer scip` index. `rust-analyzer` is a pinned toolchain component. Step A verified the index: it gives references, enclosing items, and method calls, which is sufficient for `tangle` and `shallow-module`. It has no read or write role, so `field-leak` also reads the source tokens at each occurrence. The gate indexes the workspace one time for each run.
 - Kotlin has `wide-directory` and `module-cycle` first. `field-leak` and `tangle` for Kotlin wait until the Rust gates are proven.
 - Each gate has fixture variants: the same violation hidden by a moved `impl`, a re-export, a getter, or a new subdirectory. The gate must fail on each variant.
 
@@ -91,7 +91,7 @@ A gate starts in report mode. One file lists the enforced scopes (a group or a G
 
 ## Risks / Trade-offs
 
-- The scip index may not carry write access or enclosing items. Step A verifies this first; the fallback is a `syn` parser limited to the three semantic gates.
+- The scip index has no read or write role. `field-leak` needs a token reader on top of the index; `syn` is the fallback if the token reader is too weak.
 - A wide directory can be "fixed" with empty subdirectories. Each session writes the before and after structure first, and review rejects a move that hides a violation.
 - Each Rust worktree needs its own build directory of several gigabytes. The integrator checks free disk space before a wave starts and limits the number of sessions that build at one time.
 - The cycle counts are lower bounds. The real gate can find more.

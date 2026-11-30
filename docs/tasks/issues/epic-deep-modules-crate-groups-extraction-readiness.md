@@ -49,6 +49,13 @@ The design, the group table, the gate definitions, and the rollout rule are in t
 - [ ] `REQ-STRUCT-JNI-THIN`, `REQ-STRUCT-PLATFORM-PORT`: enforced.
 - [ ] `REQ-STRUCT-BEHAVIOR`: JNI contract tests, golden contracts, and device smoke pass on the final tree.
 
+## Wave 0 results (2026-11-30)
+
+- Step A (`f4651d2f35`, `4949c31564`): `scripts/ci/check_structure.py` in report mode, 54 tests. Counts at `62b6612a08`: 101 wide directories (39 Rust, 32 `app`, 30 `core`) and 71 sibling cycles (63 Rust in 34 crates, 8 Kotlin). The gate does not catch a cycle that is hidden by moving one module below its sibling.
+- scip verdict: the `rust-analyzer` index has no read or write role. It is sufficient for `tangle` and `shallow-module`. `field-leak` also needs the source tokens at each occurrence. One whole-workspace index takes about 280 s and 6.8 GB of memory, so the gate must index one time for each run.
+- Step B (`14ee4ec018`): `ripdpi-ech-dns` depends only on `ripdpi-dns-resolver` and `ripdpi-tls-profiles`. No production edge goes from the network groups to the engine groups.
+- Step D (no commit): 96 of 99 probed crates pass `cargo check` for `aarch64-apple-ios`. `ripdpi-tor`, `ripdpi-relay-tls-transports`, and `ripdpi-relay-core` are blocked only by the third-party crate `sysinfo` 0.38.4, which arrives through `tor-memquota`. Test binaries link when `IPHONEOS_DEPLOYMENT_TARGET` is set for Rust and the C builds. Nothing was run on a device or a simulator. No workspace crate has an iOS `cfg` branch; iOS gets the non-Linux fallbacks, and the socket-protection fallback reports success without an action.
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
