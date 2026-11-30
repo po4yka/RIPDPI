@@ -11,8 +11,8 @@ use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use tokio::time::{Instant, timeout_at};
 use url::{Position, Url};
 
-use super::http1_exchange::{connect_doh_tls, exchange_binary_post_over_stream, http_error};
 use super::http1_response::read_doh_response;
+use super::http1_stream::{connect_doh_tls, exchange_binary_post_over_stream, http_error};
 use crate::resolver::EncryptedDnsResolver;
 use crate::transport::{DOH_H2_KEEP_ALIVE_INTERVAL, DOH_H2_KEEP_ALIVE_TIMEOUT};
 use crate::types::EncryptedDnsError;

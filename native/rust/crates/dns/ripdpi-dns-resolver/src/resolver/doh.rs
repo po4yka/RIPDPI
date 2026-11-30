@@ -2,6 +2,7 @@ mod h2_exchange;
 mod http1_exchange;
 mod http1_request;
 mod http1_response;
+mod http1_stream;
 mod request_exchange;
 
 #[cfg(test)]

@@ -23,7 +23,7 @@ resolver returns `EncryptedDnsError::Request` if you try.
 ## Architecture
 
 The crate (`native/rust/crates/dns/ripdpi-dns-resolver`) is organized by concern, one
-top-level `<name>.rs` module file plus a `<name>/` directory of submodules for
+`<name>/` directory with a `mod.rs` and its submodules for
 each area. List the current layout rather than trusting a snapshot:
 
 ```bash
@@ -32,18 +32,18 @@ find native/rust/crates/dns/ripdpi-dns-resolver/src -name '*.rs' | sort
 
 At a high level:
 
-- `pool.rs` + `pool/{builder,exchange,fallback_order,health_updates,ranking,tests}.rs`
+- `pool/{mod,builder,exchange,fallback_order,health_updates,ranking,tests}.rs`
   -- `ResolverPool`/`ResolverPoolBuilder`, the LRU fallback cache, and health-based rotation.
-- `resolver.rs` + `resolver/{connection,dispatch,dnscrypt_transport,doh,doq,doq_tests,dot,state,tcp}.rs`
+- `resolver/{mod,connection,dispatch,dnscrypt_transport,doh,dot,state,tcp}.rs` + `resolver/doq/{mod,errors}.rs`
   -- `EncryptedDnsResolver`, protocol dispatch (`dispatch.rs`), and per-protocol exchange logic;
   `resolver/doh/` further splits the manual HTTP/1.1 DoH path into request/response/chunked-body helpers.
-- `health.rs` + `health/{oracle_policy,registry,score,snapshot,tests}.rs` -- `HealthRegistry`, EWMA scoring.
-- `transport.rs` + `transport/{client,framing,normalize,util,wire}.rs` -- shared TLS config, endpoint
+- `health/{mod,oracle_policy,registry,score,snapshot,tests}.rs` -- `HealthRegistry`, EWMA scoring.
+- `transport/{mod,client,framing,normalize,util,wire}.rs` -- shared TLS config, endpoint
   normalization (`normalize.rs`), DNS wire helpers, and `extract_ip_answers()`.
-- `dnscrypt.rs` + `dnscrypt/{certificate,cipher,framing,identity,padding}.rs` -- DNSCrypt crypto.
-- `doh_pipeline.rs` + `doh_pipeline/{builder,cache,https_bindings,ip_candidates,lookup,types}.rs` --
+- `dnscrypt/{mod,certificate,cipher,framing,identity,padding}.rs` -- DNSCrypt crypto.
+- `doh_pipeline/{mod,builder,cache,https_bindings,ip_candidates,lookup,types}.rs` --
   higher-level DoH batch-lookup pipeline (`DohResolverPipeline`) used by the diagnostics/oracle side.
-- `https_service_binding.rs` + `https_service_binding/{cursor,dto,ech,records}.rs` -- HTTPS/SVCB record
+- `https_service_binding/{mod,cursor,dto,ech,records}.rs` -- HTTPS/SVCB record
   parsing (used by ODoH config discovery and ECH).
 - `odoh.rs` -- ODoH client-side config resolution and HPKE query/response handling (no submodule split yet).
 - `types/` -- `EncryptedDnsProtocol`, `EncryptedDnsEndpoint`, `EncryptedDnsError`, `EncryptedDnsConnectHooks`,
@@ -57,14 +57,14 @@ exponentially weighted moving averages (EWMA).
 
 **Score model** (`health/score.rs:HealthScore`):
 - `ewma_success_rate`: decays toward 0.5 (neutral prior) with configurable
-  half-life (default 60s via `DEFAULT_HEALTH_HALF_LIFE` in pool.rs)
+  half-life (default 60s via `DEFAULT_HEALTH_HALF_LIFE` in `pool/builder.rs`)
 - `ewma_latency_ms`: decays toward 200ms initial prior
 - Composite: `success_rate * 0.7 + (1 - latency/2000) * 0.3`
 
 **How scores influence pool selection** (`pool/ranking.rs:try_order()`):
 1. `HealthRegistry::rank_indices()` sorts endpoints by composite score (best first)
 2. Cold-start override: if the top-ranked endpoint has zero observations, the
-   `fallback_cache` field (an `LruCache` in `pool.rs`) promotes the most recently
+   `fallback_cache` field (an `LruCache` in `pool/mod.rs`) promotes the most recently
    successful endpoint to rank 0
 3. Round-robin injection: every N-th call, the rotation counter promotes a
    non-top-2 endpoint to position 1, preventing starvation of lower-ranked
@@ -85,7 +85,7 @@ all accumulated health data.
 ## DNSCrypt specifics
 
 DNSCrypt uses its own crypto layer instead of TLS. The crypto implementation
-lives in `dnscrypt.rs`/`dnscrypt/`, and the exchange logic in
+lives in `dnscrypt/`, and the exchange logic in
 `resolver/dnscrypt_transport.rs:exchange_dnscrypt()`.
 
 **Certificate lifecycle** (`fetch_dnscrypt_certificate()` / `current_dnscrypt_certificate()`):
@@ -125,7 +125,7 @@ Implementation lives in `src/odoh.rs` (no submodule split) and uses the
 **Config discovery** (`OdohConfigSource`): `Bundled` and `CustomBytes` variants
 carry pre-fetched config bytes with a retrieval time and TTL; `HttpsSvcb`
 parses the target's HTTPS/SVCB record (key `32769`, `ODOHCONFIG_SVCB_KEY`) via
-`parse_https_service_bindings()` from `https_service_binding.rs`. `HttpsSvcb`
+`parse_https_service_bindings()` from `https_service_binding/`. `HttpsSvcb`
 config lookup carries an `OdohConfigLookupSecurity` tag and **must** be
 `EncryptedDns`; a `PlainDns` tag returns `OdohError::PlaintextConfigLookup`
 before use, so ODoH config material is never trusted from a plaintext lookup.
@@ -217,9 +217,9 @@ layout has moved further since):
 
 2. **transport/normalize.rs**: Add a normalization branch in
    `normalize_endpoint()` to validate required fields and fill defaults. If
-   the protocol needs TLS, reuse `build_client_config()` from `transport.rs`.
+   the protocol needs TLS, reuse `build_client_config()` from `transport/`.
 
-3. **resolver/dispatch.rs** + **resolver.rs**: Add an `exchange_dox()` method
+3. **resolver/dispatch.rs** + **resolver/mod.rs**: Add an `exchange_dox()` method
    on `EncryptedDnsResolver` and wire it into the protocol dispatch match. If
    the protocol uses connection reuse, add a variant to `PooledConnection` and
    implement `take_dox_session()` / `connect_dox_session()` following the
@@ -230,7 +230,7 @@ layout has moved further since):
 4. **lib.rs**: No changes needed unless you add new public types -- the
    protocol enum variant propagates through existing re-exports.
 
-5. **pool.rs**: No changes needed -- `ResolverPool` is protocol-agnostic. It
+5. **pool/mod.rs**: No changes needed -- `ResolverPool` is protocol-agnostic. It
    delegates to `EncryptedDnsResolver::exchange_with_metadata()`.
 
 6. **tests/**: Add integration tests following the existing patterns in
@@ -250,7 +250,7 @@ layout has moved further since):
 **Unit tests** (inline in each module, plus dedicated `<module>/tests.rs` files
 for `health/` and `pool/`):
 - `health/tests.rs`: fake clock (`advancing_fake_clock()`) for deterministic EWMA testing
-- `dnscrypt.rs`: Ed25519 keypair generation for certificate round-trip tests
+- `dnscrypt/mod.rs`: Ed25519 keypair generation for certificate round-trip tests
 - `pool/tests.rs`: manual fallback cache seeding to test cold-start behavior
 
 **Mock resolvers**: Tests create `EncryptedDnsResolver::with_extra_tls_roots()`

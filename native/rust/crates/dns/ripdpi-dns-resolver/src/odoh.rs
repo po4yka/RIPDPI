@@ -6,7 +6,6 @@ use odoh_rs::{
 use thiserror::Error;
 
 pub const ODOH_MESSAGE_MEDIA_TYPE: &str = "application/oblivious-dns-message";
-pub(crate) const ODOHCONFIG_SVCB_KEY: u16 = 32769;
 /// Tolerated device clock skew; a larger future timestamp would extend the config lifetime.
 const ODOH_CONFIG_CLOCK_SKEW_SECS: u64 = 300;
 

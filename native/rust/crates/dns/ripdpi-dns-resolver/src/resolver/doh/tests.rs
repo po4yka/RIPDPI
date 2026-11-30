@@ -3,7 +3,7 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use url::Url;
 
-use super::http1_exchange::exchange_binary_post_over_stream;
+use super::http1_stream::exchange_binary_post_over_stream;
 use super::{MAX_DOH_HEADER_BYTES, MAX_DOH_RESPONSE_BYTES};
 use crate::transport::DNS_MESSAGE_MEDIA_TYPE;
 use crate::types::EncryptedDnsError;

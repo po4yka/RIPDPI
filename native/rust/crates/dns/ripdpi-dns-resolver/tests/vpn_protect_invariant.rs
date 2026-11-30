@@ -29,7 +29,7 @@ const SENTINEL: &str = "// allow: hook-gated fallback";
 /// The exhaustive set of production files permitted to hold a bare fallback site,
 /// expressed as paths relative to `src/`. Adding a bare site anywhere else — or
 /// removing the sentinel from one of these — fails the test.
-const EXPECTED_FALLBACK_FILES: &[&str] = &["resolver/tcp/tokio_connect.rs", "resolver/doq.rs"];
+const EXPECTED_FALLBACK_FILES: &[&str] = &["resolver/tcp/tokio_connect.rs", "resolver/doq/mod.rs"];
 
 #[test]
 fn resolver_socket_sites_are_hook_gated() {

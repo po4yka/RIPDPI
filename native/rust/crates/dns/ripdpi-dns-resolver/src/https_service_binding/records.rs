@@ -5,7 +5,6 @@ use hickory_proto::serialize::binary::{BinDecodable, BinDecoder, DecodeError};
 
 use super::dto::{HttpsRr, HttpsRrRecordType, HttpsServiceSelection, HttpsSvcbParseError};
 use super::ech::parse_ech_config_list;
-use crate::odoh::ODOHCONFIG_SVCB_KEY;
 
 pub fn parse_https_service_bindings(packet: &[u8]) -> Result<Vec<HttpsRr>, HttpsSvcbParseError> {
     let (message, malformed) = parse_checked_message(packet)?;
@@ -109,6 +108,7 @@ fn reject_malformed(malformed: &[MalformedRr]) -> Result<(), HttpsSvcbParseError
 
 const RR_TYPE_SVCB: u16 = 64;
 const RR_TYPE_HTTPS: u16 = 65;
+const ODOHCONFIG_SVCB_KEY: u16 = 32769;
 
 /// Walks the raw packet and lists the SVCB or HTTPS RRs whose `port` is not 2
 /// octets or whose `ipv4hint` or `ipv6hint` list is empty or not whole

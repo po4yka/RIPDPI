@@ -3,15 +3,14 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use rustls::ClientConfig;
 use tokio::time::{Instant as Deadline, timeout};
 
 use super::EncryptedDnsResolver;
-use super::state::{DoqState, build_doq_endpoint_for_endpoint};
 use crate::types::{
     DoqErrorKind, EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsError, EncryptedDnsTransport,
 };
 
-#[path = "doq_errors.rs"]
 mod errors;
 use errors::{connection_error, read_error, read_exact_error, write_error};
 
@@ -19,6 +18,15 @@ use errors::{connection_error, read_error, read_exact_error, write_error};
 /// Short, so a recovered upstream is retried soon, but long enough to cover a queued burst.
 const DOQ_CONNECT_FAILURE_BACKOFF: Duration = Duration::from_secs(2);
 const DOQ_REQUEST_CANCELLED: quinn::VarInt = quinn::VarInt::from_u32(3);
+const DOQ_STREAM_RECEIVE_WINDOW: u32 = 2 + 65_535;
+
+#[derive(Debug)]
+pub(crate) struct DoqState {
+    pub(crate) runtime: tokio::runtime::Id,
+    pub(crate) endpoint: quinn::Endpoint,
+    pub(crate) connection: Option<quinn::Connection>,
+    pub(crate) connect_failed_at: Option<tokio::time::Instant>,
+}
 
 struct DoqQueryStreams {
     send: quinn::SendStream,
@@ -259,7 +267,31 @@ fn has_edns_tcp_keepalive(message: &[u8]) -> bool {
         .is_some_and(|edns| edns.option(hickory_proto::rr::rdata::opt::EdnsCode::Keepalive).is_some())
 }
 
-pub(super) fn build_doq_endpoint(
+fn build_doq_endpoint_for_endpoint(
+    endpoint: &EncryptedDnsEndpoint,
+    connect_hooks: &EncryptedDnsConnectHooks,
+    dot_tls_config: &ClientConfig,
+) -> Result<quinn::Endpoint, EncryptedDnsError> {
+    let mut doq_tls = dot_tls_config.clone();
+    doq_tls.alpn_protocols = vec![b"doq".to_vec()];
+    let mut client_config = quinn::ClientConfig::new(Arc::new(
+        quinn::crypto::rustls::QuicClientConfig::try_from(doq_tls)
+            .map_err(|err| DoqErrorKind::Setup.error(format!("DoQ TLS config: {err}")))?,
+    ));
+    let mut transport = quinn::TransportConfig::default();
+    transport.pad_to_mtu(true);
+    transport.max_concurrent_bidi_streams(0u32.into());
+    transport.max_concurrent_uni_streams(0u32.into());
+    transport.stream_receive_window(DOQ_STREAM_RECEIVE_WINDOW.into());
+    transport.receive_window((DOQ_STREAM_RECEIVE_WINDOW * 16).into());
+    client_config.transport_config(Arc::new(transport));
+    let mut endpoint = build_doq_endpoint(endpoint, connect_hooks)
+        .map_err(|err| DoqErrorKind::Setup.error(format!("DoQ endpoint: {err}")))?;
+    endpoint.set_default_client_config(client_config);
+    Ok(endpoint)
+}
+
+fn build_doq_endpoint(
     endpoint: &EncryptedDnsEndpoint,
     connect_hooks: &EncryptedDnsConnectHooks,
 ) -> io::Result<quinn::Endpoint> {
@@ -370,5 +402,5 @@ mod tests {
 }
 
 #[cfg(test)]
-#[path = "../tests/doq_wire.rs"]
+#[path = "../../tests/doq_wire.rs"]
 mod wire_tests;
