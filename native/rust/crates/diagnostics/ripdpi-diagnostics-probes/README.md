@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-probes
 
-**Role:** probe-task execution. **Layer:** L6 — diagnostics / monitor.
+**Role:** probe-task execution.
 
 ## Responsibility
 

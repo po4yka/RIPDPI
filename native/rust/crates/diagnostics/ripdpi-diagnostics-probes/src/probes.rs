@@ -1,41 +1,22 @@
 //! Concrete diagnostics probe implementations.
 
-#[path = "circumvention_reachability.rs"]
-pub mod circumvention_reachability;
-#[path = "dns_integrity.rs"]
-pub mod dns_integrity;
-#[path = "dns_tampering.rs"]
-pub mod dns_tampering;
-#[path = "doh_json_survey.rs"]
-pub mod doh_json_survey;
-#[path = "doh_survey.rs"]
-pub mod doh_survey;
-#[path = "domain_reachability.rs"]
-pub mod domain_reachability;
-#[path = "ech_handshake.rs"]
-pub mod ech_handshake;
-#[path = "hickory_rustls_ech_driver.rs"]
-pub mod hickory_rustls_ech_driver;
-#[path = "http_injection.rs"]
-pub mod http_injection;
-#[path = "http_response_block.rs"]
-pub mod http_response_block;
-#[path = "ip_block_suspect.rs"]
-pub mod ip_block_suspect;
-#[path = "mtproto_reachability.rs"]
-pub mod mtproto_reachability;
-#[path = "network_environment.rs"]
+mod captured;
+mod dns;
+mod ech;
+mod offline;
+mod reachability;
+
 pub mod network_environment;
-#[path = "quic_probe.rs"]
-pub mod quic_probe;
-#[path = "service_reachability.rs"]
-pub mod service_reachability;
-#[path = "tcp_fat_header.rs"]
 pub mod tcp_fat_header;
-#[path = "throughput.rs"]
 pub mod throughput;
-#[path = "tls_alert.rs"]
-pub mod tls_alert;
+
+pub use captured::{http3, ip_family, pmtu, quic_version_matrix, selective_availability, tls_hop_comparison};
+pub use dns::{dns_integrity, dns_tampering, doh_json_survey, doh_survey};
+pub use ech::{ech_handshake, hickory_rustls_ech_driver};
+pub use offline::{http_injection, http_response_block, quic_probe, tls_alert};
+pub use reachability::{
+    circumvention_reachability, domain_reachability, ip_block_suspect, mtproto_reachability, service_reachability,
+};
 
 pub use circumvention_reachability::CircumventionReachabilityProbe;
 pub use dns_integrity::DnsIntegrityProbe;
@@ -55,20 +36,3 @@ pub use service_reachability::ServiceReachabilityProbe;
 pub use tcp_fat_header::TcpFatHeaderProbe;
 pub use throughput::ThroughputProbe;
 pub use tls_alert::TlsAlertOfflineProbe;
-
-#[path = "selective_availability.rs"]
-pub mod selective_availability;
-
-#[path = "ip_family.rs"]
-pub mod ip_family;
-
-#[path = "http3.rs"]
-pub mod http3;
-#[path = "pmtu.rs"]
-pub mod pmtu;
-
-#[path = "tls_hop_comparison.rs"]
-pub mod tls_hop_comparison;
-
-#[path = "quic_version_matrix.rs"]
-pub mod quic_version_matrix;

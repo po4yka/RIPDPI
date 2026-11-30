@@ -7,7 +7,7 @@
   "layers": [
     {
       "id": "probe_impl",
-      "path": "native/rust/crates/diagnostics/ripdpi-diagnostics-probes/src/network_environment.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-diagnostics-probes/src/probes/network_environment.rs",
       "marker": "pub const NETWORK_ENVIRONMENT_PROBE_ID: &str = \"network_environment\"",
       "fixHint": "Define `pub const <PROBE>_PROBE_ID: &str = \"<wire id>\";` in the probe module and implement the Probe trait."
     },

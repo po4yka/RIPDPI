@@ -130,9 +130,9 @@ fn native_compatibility_contract_retains_retired_outcomes() {
 fn compatible_native_outcome_tokens() -> BTreeSet<String> {
     let repo = repo_root();
     let mut tokens = BTreeSet::new();
-    for path in ["dns_integrity.rs", "tcp_fat_header.rs"] {
+    for path in ["dns/dns_integrity.rs", "tcp_fat_header.rs"] {
         tokens.extend(quoted_outcome_tokens(&function_body(
-            &repo.join("native/rust/crates/diagnostics/ripdpi-diagnostics-probes/src").join(path),
+            &repo.join("native/rust/crates/diagnostics/ripdpi-diagnostics-probes/src/probes").join(path),
             "pub fn scheduled_outcome",
         )));
     }

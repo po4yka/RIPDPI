@@ -11,7 +11,6 @@
 //!   ECH status is read from [`rustls::client::EchStatus`] after the
 //!   handshake completes and mapped to [`EchHandshakeOutcome`].
 
-#[path = "hickory_rustls_ech_driver/dns.rs"]
 mod dns;
 
 use std::sync::Arc;
@@ -24,7 +23,7 @@ use rustls::crypto::aws_lc_rs::hpke::ALL_SUPPORTED_SUITES;
 use rustls::pki_types::{EchConfigListBytes, ServerName};
 use tokio_rustls::TlsConnector;
 
-use crate::probes::ech_handshake::{EchHandshakeDriver, EchHandshakeOutcome};
+use super::ech_handshake::{EchHandshakeDriver, EchHandshakeOutcome};
 
 /// Real ECH handshake driver using `hickory-resolver` for HTTPS RR lookup
 /// and `rustls` 0.23 + `tokio-rustls` for the TLS handshake.
@@ -213,9 +212,7 @@ fn ech_client_config(configs: Vec<u8>) -> Result<Arc<rustls::ClientConfig>, Stri
 }
 
 #[cfg(test)]
-#[path = "hickory_rustls_ech_driver/dns_tests.rs"]
 mod dns_tests;
 
 #[cfg(test)]
-#[path = "hickory_rustls_ech_driver/tls_tests.rs"]
 mod tls_tests;
