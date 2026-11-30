@@ -20,6 +20,7 @@ targets = [
 ignore = [
     { id = "RUSTSEC-2023-0071", reason = "rsa enters via Arti 0.47.0 -> tor-key-forge -> ssh-key-fork-arti (rsa 0.9.10) and russh 0.65.0 (rsa 0.10.0-rc.18); RIPDPI exposes no RSA private-key service and SSH publickey auth signs the session transcript hash, not attacker-chosen plaintext. No safe upgrade exists on either path." },
     { id = "RUSTSEC-2026-0542", reason = "humantime (unmaintained, no vulnerability) enters only via Arti 0.48.0, the latest release, through arti-client, tor-config, tor-circmgr, tor-dirmgr and other tor crates plus humantime-serde. It parses and formats durations in Tor config and directory code. Upstream tracks the migration in tpo/core/arti#2882 and ignores the same advisory." },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 has no patched 4.x release; it enters via crypto_box 0.9.1 and x25519-dalek 2.0.1 (vendored boringtun). The AVX-512 backend on 4.x needs a nightly compiler and runtime AVX-512 selection on x86_64; RIPDPI builds with the pinned stable toolchain. The 5.x copy is upgraded to the patched 5.1.0." },
 ]
 
 # Known RC-crypto exposure -- tracked, documentation only (no advisory ID to ignore).
