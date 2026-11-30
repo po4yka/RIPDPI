@@ -1,4 +1,5 @@
 mod confirm_good;
+pub(crate) mod defaults;
 mod execution_plan;
 mod field_failure_stage;
 mod observation;

@@ -1,10 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use crate::types::scan::TransportFailureKind;
+use crate::types::scan::{TransportFailureKind, transport_failure_none};
 
-use super::defaults::{
-    endpoint_probe_status_not_run, http_probe_status_not_run, quic_probe_status_not_run, transport_failure_none,
-};
+use super::http::http_probe_status_not_run;
+use super::quic::quic_probe_status_not_run;
 use super::{HttpProbeStatus, QuicProbeStatus};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -44,4 +43,8 @@ pub struct CircumventionObservationFact {
     pub handshake_status: EndpointProbeStatus,
     #[serde(default = "transport_failure_none")]
     pub handshake_failure: TransportFailureKind,
+}
+
+fn endpoint_probe_status_not_run() -> EndpointProbeStatus {
+    EndpointProbeStatus::NotRun
 }

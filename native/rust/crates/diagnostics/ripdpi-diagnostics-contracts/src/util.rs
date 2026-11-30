@@ -1,6 +1,5 @@
 mod constants;
 mod deadline;
-mod defaults;
 mod dns_helpers;
 mod http_helpers;
 mod outcome_policy;
@@ -9,6 +8,12 @@ mod scheduling;
 mod tests;
 mod time;
 
+pub use crate::types::defaults::{
+    default_diagnosis_severity, default_diagnostic_profile_family, default_http_path, default_quic_port,
+    default_scan_kind, default_strategy_probe_suite, default_telegram_dc_port, default_telegram_stall_timeout_ms,
+    default_telegram_total_timeout_ms, default_telegram_upload_size, default_throughput_runs,
+    default_throughput_window_bytes,
+};
 pub use constants::{
     CONNECT_TIMEOUT, DEFAULT_DNS_SERVER, FAT_HEADER_MAX_ALTERNATES, FAT_HEADER_MAX_REQUESTS, FAT_HEADER_REQUESTS,
     FAT_HEADER_THRESHOLD_BYTES, HTTP_FAKE_PROFILE_CLOUDFLARE_GET, IO_TIMEOUT, MAX_HTTP_BYTES,
@@ -17,12 +22,6 @@ pub use constants::{
     TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR, UDP_FAKE_PROFILE_DNS_QUERY,
 };
 pub use deadline::{active_scan_io_deadline, bounded_scan_io_timeout, with_scan_io_deadline};
-pub use defaults::{
-    default_diagnosis_severity, default_diagnostic_profile_family, default_http_path, default_quic_port,
-    default_scan_kind, default_strategy_probe_suite, default_telegram_dc_port, default_telegram_stall_timeout_ms,
-    default_telegram_total_timeout_ms, default_telegram_upload_size, default_throughput_runs,
-    default_throughput_window_bytes,
-};
 pub use dns_helpers::{
     DEFAULT_DOH_JSON_RESOLVERS, DnsAnswerOverlap, DohJsonResponse, classify_dns_answer_overlap,
     encode_doh_json_query_name, format_result_set, format_socket_result, ip_set, ipv4_prefix_24, ipv6_prefix_48,

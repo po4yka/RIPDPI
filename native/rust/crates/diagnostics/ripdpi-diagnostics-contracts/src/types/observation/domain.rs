@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use crate::types::scan::TransportFailureKind;
+use crate::types::scan::{TransportFailureKind, transport_failure_none};
 
-use super::defaults::{http_probe_status_not_run, tls_probe_status_not_run, transport_failure_none};
+use super::http::http_probe_status_not_run;
+use super::tls::tls_probe_status_not_run;
 use super::{HttpProbeStatus, TlsProbeStatus};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

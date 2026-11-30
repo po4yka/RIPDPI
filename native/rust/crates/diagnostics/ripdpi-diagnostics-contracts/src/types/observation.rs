@@ -1,6 +1,5 @@
 mod aggregate;
 mod connection_concurrency;
-mod defaults;
 mod dns;
 mod domain;
 mod endpoint;

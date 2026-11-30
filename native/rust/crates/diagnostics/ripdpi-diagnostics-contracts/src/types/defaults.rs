@@ -1,6 +1,7 @@
-use crate::types::{DiagnosticProfileFamily, ScanKind};
+use super::{DiagnosticProfileFamily, ScanKind};
 
-use super::constants::STRATEGY_PROBE_SUITE_QUICK_V1;
+pub const STRATEGY_PROBE_SUITE_QUICK_V1: &str = "quick_v1";
+pub const STRATEGY_PROBE_SUITE_FULL_MATRIX_V1: &str = "full_matrix_v1";
 
 pub fn default_http_path() -> String {
     "/".to_string()

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::defaults::*;
 use super::strategy::StrategyProbeTargetSelection;
-use crate::util::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

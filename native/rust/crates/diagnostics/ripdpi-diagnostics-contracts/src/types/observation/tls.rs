@@ -10,3 +10,7 @@ pub enum TlsProbeStatus {
     Interrupted,
     NotRun,
 }
+
+pub(super) fn tls_probe_status_not_run() -> TlsProbeStatus {
+    TlsProbeStatus::NotRun
+}

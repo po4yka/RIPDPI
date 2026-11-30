@@ -128,6 +128,10 @@ pub struct NativeSessionEvent {
     pub subsystem: Option<String>,
 }
 
+pub(super) fn transport_failure_none() -> TransportFailureKind {
+    TransportFailureKind::None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

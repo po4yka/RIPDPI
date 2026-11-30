@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-contracts
 
-**Role:** contract. **Layer:** L2 — contracts / config.
+**Role:** contract.
 
 ## Responsibility
 

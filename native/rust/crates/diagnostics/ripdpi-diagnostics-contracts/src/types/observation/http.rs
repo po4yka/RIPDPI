@@ -8,3 +8,7 @@ pub enum HttpProbeStatus {
     Unreachable,
     NotRun,
 }
+
+pub(super) fn http_probe_status_not_run() -> HttpProbeStatus {
+    HttpProbeStatus::NotRun
+}

@@ -1,7 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use super::defaults::{telegram_transfer_status_unknown, telegram_ws_tunnel_status_unknown};
-
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum TelegramVerdict {
@@ -102,4 +100,12 @@ pub struct TelegramObservationFact {
     pub ws_tunnel_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ws_tunnel_peer: Option<String>,
+}
+
+fn telegram_transfer_status_unknown() -> TelegramTransferStatus {
+    TelegramTransferStatus::Unknown
+}
+
+fn telegram_ws_tunnel_status_unknown() -> TelegramWsTunnelStatus {
+    TelegramWsTunnelStatus::Unknown
 }

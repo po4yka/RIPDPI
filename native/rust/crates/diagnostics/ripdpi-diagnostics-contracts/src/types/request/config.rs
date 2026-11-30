@@ -1,12 +1,12 @@
 use ripdpi_proxy_config::NetworkSnapshot;
 use serde::{Deserialize, Serialize};
 
+use crate::types::defaults::{default_diagnostic_profile_family, default_scan_kind};
 use crate::types::{
     CircumventionTarget, ConfirmGoodDpiEvidence, DiagnosticProfileFamily, DnsTarget, DomainTarget, ProbeTask,
     QuicTarget, ScanKind, ScanPathMode, ServiceTarget, StrategyProbeRequest, TcpTarget, TelegramTarget,
     ThroughputTarget,
 };
-use crate::util::{default_diagnostic_profile_family, default_scan_kind};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
