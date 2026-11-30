@@ -37,6 +37,7 @@ fun NodeAddressCheckScreen(
     state: NodeAddressCheckUiState,
     onAddressChanged: (String) -> Unit,
     onPortChanged: (String) -> Unit,
+    onServerNameChanged: (String) -> Unit,
     onRun: () -> Unit,
     onExport: () -> Unit,
     onBack: () -> Unit,
@@ -84,6 +85,16 @@ fun NodeAddressCheckScreen(
                     behavior =
                         RipDpiTextFieldBehavior(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        ),
+                )
+                RipDpiTextField(
+                    value = state.serverName,
+                    onValueChange = onServerNameChanged,
+                    modifier = Modifier.fillMaxWidth(),
+                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_server_name)),
+                    behavior =
+                        RipDpiTextFieldBehavior(
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         ),
                 )
                 RipDpiButton(

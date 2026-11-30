@@ -2136,6 +2136,7 @@
     <string name="title_node_address_check">بررسی نشانی گره</string>
     <string name="node_check_address">نشانی</string>
     <string name="node_check_port">پورت</string>
+    <string name="node_check_server_name">نام سرور</string>
     <string name="node_check_run">بررسی</string>
     <string name="node_check_export">خروجی گرفتن از گواهی</string>
     <string name="node_check_public_key">کلید عمومی</string>

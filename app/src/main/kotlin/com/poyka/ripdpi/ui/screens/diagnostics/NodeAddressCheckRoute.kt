@@ -49,6 +49,7 @@ fun NodeAddressCheckRoute(
         state = state,
         onAddressChanged = viewModel::onAddressChanged,
         onPortChanged = viewModel::onPortChanged,
+        onServerNameChanged = viewModel::onServerNameChanged,
         onRun = viewModel::run,
         onExport = { launcher.launch(AttestationFileName) },
         onBack = onBack,

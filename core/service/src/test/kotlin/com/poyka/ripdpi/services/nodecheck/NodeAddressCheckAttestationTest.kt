@@ -160,4 +160,19 @@ class NodeAddressCheckAttestationTest {
         assertNull(canonicalNodeAddress("::ffff:192.0.2.1"))
         assertNull(canonicalNodeAddress("2001:db8::zz"))
     }
+
+    @Test
+    fun `a server name is a dns host name that the certificate can be checked against`() {
+        assertEquals("node.example.org", canonicalNodeServerName(" Node.Example.ORG. "))
+        assertEquals("a-1.b2.example", canonicalNodeServerName("a-1.b2.example"))
+        assertNull(canonicalNodeServerName(""))
+        assertNull(canonicalNodeServerName("localhost"))
+        assertNull(canonicalNodeServerName("192.0.2.10"))
+        assertNull(canonicalNodeServerName("2001:db8::1"))
+        assertNull(canonicalNodeServerName("-bad.example.org"))
+        assertNull(canonicalNodeServerName("bad-.example.org"))
+        assertNull(canonicalNodeServerName("a..example.org"))
+        assertNull(canonicalNodeServerName("node example.org"))
+        assertNull(canonicalNodeServerName("${"a".repeat(64)}.example.org"))
+    }
 }

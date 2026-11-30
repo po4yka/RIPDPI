@@ -2152,6 +2152,7 @@
     <string name="title_node_address_check">Vérification d’adresse de nœud</string>
     <string name="node_check_address">Adresse</string>
     <string name="node_check_port">Port</string>
+    <string name="node_check_server_name">Nom du serveur</string>
     <string name="node_check_run">Vérifier</string>
     <string name="node_check_export">Exporter l’attestation</string>
     <string name="node_check_public_key">Clé publique</string>

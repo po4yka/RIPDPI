@@ -12,12 +12,10 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.security.MessageDigest
-import java.security.SecureRandom
-import java.security.cert.X509Certificate
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
-import javax.net.ssl.X509TrustManager
 
 internal const val NodeProbeBulkBytes = 65_536
 private const val Sha256Bytes = 32
@@ -45,10 +43,12 @@ class NodeAddressProbe(
     private val readTimeoutMs: Int = 10_000,
     private val icmpTimeoutMs: Int = 2_000,
     private val bulkDeadlineMs: Long = 20_000,
+    private val tlsContext: SSLContext = SSLContext.getDefault(),
 ) {
     suspend fun run(
         address: String,
         port: Int,
+        serverName: String,
     ): NodeProbeOutcome =
         withContext(Dispatchers.IO) {
             val icmp = icmpHint(address)
@@ -62,7 +62,7 @@ class NodeAddressProbe(
             plain.use {
                 plain.soTimeout = readTimeoutMs
                 val tls =
-                    handshake(plain, address, port)
+                    handshake(plain, serverName, port)
                         ?: return@withContext failed(
                             NodeProbeStatus.Pass,
                             NodeProbeStatus.Fail,
@@ -77,7 +77,7 @@ class NodeAddressProbe(
                             expired.set(true)
                             tls.close()
                         }
-                    val transfer = bulk(tls, address, expired)
+                    val transfer = bulk(tls, serverName, expired)
                     watchdog.cancel()
                     val status = if (transfer.exact) NodeProbeStatus.Pass else NodeProbeStatus.Fail
                     NodeProbeOutcome(NodeProbeStatus.Pass, NodeProbeStatus.Pass, status, icmp, transfer)
@@ -99,10 +99,15 @@ class NodeAddressProbe(
 
     private fun handshake(
         plain: Socket,
-        address: String,
+        serverName: String,
         port: Int,
     ): SSLSocket? {
-        val socket = trustAnyServer.socketFactory.createSocket(plain, address, port, true) as SSLSocket
+        val socket = tlsContext.socketFactory.createSocket(plain, serverName, port, true) as SSLSocket
+        socket.sslParameters =
+            socket.sslParameters.apply {
+                endpointIdentificationAlgorithm = "HTTPS"
+                serverNames = listOf(SNIHostName(serverName))
+            }
         return try {
             socket.startHandshake()
             socket
@@ -114,13 +119,12 @@ class NodeAddressProbe(
 
     private fun bulk(
         socket: SSLSocket,
-        address: String,
+        serverName: String,
         expired: AtomicBoolean,
     ): BulkTransfer {
         val body = nodeProbePayload(NodeProbeBulkBytes)
-        val host = if (':' in address) "[$address]" else address
         val head =
-            "POST /__throttle_probe?bytes=$NodeProbeBulkBytes HTTP/1.1\r\nHost: $host\r\n" +
+            "POST /__throttle_probe?bytes=$NodeProbeBulkBytes HTTP/1.1\r\nHost: $serverName\r\n" +
                 "Content-Type: application/octet-stream\r\nContent-Length: $NodeProbeBulkBytes\r\n" +
                 "Connection: close\r\n\r\n"
         var sent = 0
@@ -172,28 +176,5 @@ class NodeAddressProbe(
 
     private companion object {
         const val MaxHeaderLine = 8_192
-
-        val trustAnyServer: SSLContext =
-            SSLContext.getInstance("TLS").apply {
-                init(
-                    null,
-                    arrayOf(
-                        object : X509TrustManager {
-                            override fun checkClientTrusted(
-                                chain: Array<out X509Certificate>?,
-                                authType: String?,
-                            ) = Unit
-
-                            override fun checkServerTrusted(
-                                chain: Array<out X509Certificate>?,
-                                authType: String?,
-                            ) = Unit
-
-                            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-                        },
-                    ),
-                    SecureRandom(),
-                )
-            }
     }
 }

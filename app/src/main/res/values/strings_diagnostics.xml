@@ -2162,6 +2162,7 @@
     <string name="title_node_address_check">Node address check</string>
     <string name="node_check_address">Address</string>
     <string name="node_check_port">Port</string>
+    <string name="node_check_server_name">Server name</string>
     <string name="node_check_run">Check</string>
     <string name="node_check_export">Export attestation</string>
     <string name="node_check_public_key">Public key</string>

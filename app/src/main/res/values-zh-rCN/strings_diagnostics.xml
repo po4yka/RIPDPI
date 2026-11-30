@@ -2094,6 +2094,7 @@
     <string name="title_node_address_check">节点地址检查</string>
     <string name="node_check_address">地址</string>
     <string name="node_check_port">端口</string>
+    <string name="node_check_server_name">服务器名称</string>
     <string name="node_check_run">检查</string>
     <string name="node_check_export">导出证明</string>
     <string name="node_check_public_key">公钥</string>

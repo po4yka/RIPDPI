@@ -2152,6 +2152,7 @@
     <string name="title_node_address_check">Comprobación de dirección de nodo</string>
     <string name="node_check_address">Dirección</string>
     <string name="node_check_port">Puerto</string>
+    <string name="node_check_server_name">Nombre del servidor</string>
     <string name="node_check_run">Comprobar</string>
     <string name="node_check_export">Exportar atestación</string>
     <string name="node_check_public_key">Clave pública</string>

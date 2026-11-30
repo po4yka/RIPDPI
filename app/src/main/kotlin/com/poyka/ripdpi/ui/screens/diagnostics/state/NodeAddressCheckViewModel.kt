@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.services.nodecheck.NodeAddressCheckResult
 import com.poyka.ripdpi.services.nodecheck.NodeAddressCheckRunner
 import com.poyka.ripdpi.services.nodecheck.canonicalNodeAddress
+import com.poyka.ripdpi.services.nodecheck.canonicalNodeServerName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,18 +19,26 @@ import javax.inject.Inject
 private const val MaxPort = 65_535
 private const val MaxPortDigits = 5
 
+data class NodeAddressCheckTarget(
+    val address: String,
+    val port: Int,
+    val serverName: String,
+)
+
 data class NodeAddressCheckUiState(
     val address: String = "",
     val port: String = "443",
+    val serverName: String = "",
     val publicKey: String = "",
     val running: Boolean = false,
     val result: NodeAddressCheckResult? = null,
 ) {
-    val target: Pair<String, Int>?
+    val target: NodeAddressCheckTarget?
         get() {
             val canonical = canonicalNodeAddress(address) ?: return null
             val number = port.toIntOrNull()?.takeIf { it in 1..MaxPort } ?: return null
-            return canonical to number
+            val name = canonicalNodeServerName(serverName) ?: return null
+            return NodeAddressCheckTarget(canonical, number, name)
         }
 }
 
@@ -54,12 +63,14 @@ class NodeAddressCheckViewModel
         fun onPortChanged(value: String) =
             mutableState.update { it.copy(port = value.filter(Char::isDigit).take(MaxPortDigits), result = null) }
 
+        fun onServerNameChanged(value: String) = mutableState.update { it.copy(serverName = value, result = null) }
+
         fun run() {
-            val (address, port) = state.value.target ?: return
+            val (address, port, serverName) = state.value.target ?: return
             if (state.value.running) return
             mutableState.update { it.copy(running = true, result = null) }
             viewModelScope.launch {
-                val result = runner.run(address, port)
+                val result = runner.run(address, port, serverName)
                 mutableState.update { it.copy(running = false, result = result) }
             }
         }
