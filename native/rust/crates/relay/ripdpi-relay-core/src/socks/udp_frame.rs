@@ -1,7 +1,7 @@
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
-use crate::socks::target::RelayTargetAddr;
+use crate::target::RelayTargetAddr;
 
 pub fn encode_udp_frame(target: &RelayTargetAddr, payload: &[u8]) -> io::Result<Vec<u8>> {
     let mut frame = Vec::with_capacity(payload.len() + 32);
@@ -85,8 +85,8 @@ pub fn decode_udp_frame(frame: &[u8]) -> io::Result<(RelayTargetAddr, &[u8])> {
 
 #[cfg(test)]
 mod tests {
-    use crate::socks::target::RelayTargetAddr;
     use crate::socks::udp_frame::{decode_udp_frame, encode_udp_frame};
+    use crate::target::RelayTargetAddr;
 
     #[test]
     fn socks5_udp_domain_roundtrip() {

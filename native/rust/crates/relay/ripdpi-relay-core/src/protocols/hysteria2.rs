@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use ripdpi_relay_mux::{RelayCapabilities, RelaySession, RelaySessionFactory};
 
-use crate::backend::builder::builders::to_io_error;
+use crate::error::to_io_error;
 use crate::telemetry::{QuicMigrationTelemetryState, sync_quic_migration_state};
 
 #[derive(Clone)]

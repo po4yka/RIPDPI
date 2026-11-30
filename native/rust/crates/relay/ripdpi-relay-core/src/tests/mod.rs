@@ -25,7 +25,7 @@ mod udp_profile_gate;
 mod wire_contract;
 
 use crate::backend::RelayBackend;
-use crate::backend::builder::build_backend;
+use crate::backend_build::build_backend;
 use crate::config::{
     AnyTlsRelayConfig, ChainRelayConfig, CloudflareTunnelRelayConfig, CommonRelayConfig, Hysteria2RelayConfig,
     MasqueRelayConfig, MieruRelayConfig, NaiveProxyRelayConfig, RelayBackendConfig, ResolvedChainRelayHopConfig,
@@ -37,7 +37,7 @@ use crate::runtime_validation::{
     describe_upstream, planned_backend_capabilities, pool_config_for_backend, validate_finalmask_config,
     validate_runtime_config,
 };
-use crate::{runtime::RelayRuntime, socks::RelayTargetAddr};
+use crate::{runtime::RelayRuntime, target::RelayTargetAddr};
 use backend_fixture_tests::relay_backend_kind_id;
 
 pub(crate) fn sample_config(kind: &str) -> ResolvedRelayRuntimeConfig {
@@ -1568,7 +1568,7 @@ fn vless_mux_pool_gives_xudp_its_own_lease_budget() {
     let pool = pool_config_for_backend(&config);
 
     assert_eq!(8, pool.max_active_leases);
-    assert_eq!(Some(crate::runtime::MAX_CONCURRENT_SOCKS_SESSIONS), pool.max_active_datagram_leases);
+    assert_eq!(Some(crate::runtime_validation::MAX_CONCURRENT_SOCKS_SESSIONS), pool.max_active_datagram_leases);
 }
 
 #[test]
@@ -1576,7 +1576,7 @@ fn single_carrier_pools_admit_every_admitted_socks_session() {
     for kind in ["vless_reality", "mieru", "ssh", "chain_relay", "shadowtls_v3", "trojan", "shadowsocks", "tor"] {
         let pool = pool_config_for_backend(&sample_config(kind));
         assert!(
-            pool.max_active_leases >= crate::runtime::MAX_CONCURRENT_SOCKS_SESSIONS,
+            pool.max_active_leases >= crate::runtime_validation::MAX_CONCURRENT_SOCKS_SESSIONS,
             "{kind}: a lease cap of {} below SOCKS admission queues live connections behind idle ones",
             pool.max_active_leases
         );
@@ -1593,7 +1593,7 @@ fn mieru_pool_lease_cap_follows_the_carrier_stream_limit() {
         let pool = pool_config_for_backend(&config);
         assert_eq!(level.max_concurrent_streams(), pool.max_active_leases, "{level:?}");
         assert!(
-            pool.max_active_leases >= crate::runtime::MAX_CONCURRENT_SOCKS_SESSIONS,
+            pool.max_active_leases >= crate::runtime_validation::MAX_CONCURRENT_SOCKS_SESSIONS,
             "{level:?}: a carrier below SOCKS admission would block a lease forever"
         );
     }
@@ -1601,7 +1601,7 @@ fn mieru_pool_lease_cap_follows_the_carrier_stream_limit() {
     let RelayBackendConfig::Mieru(mieru) = &mut off.backend else { unreachable!() };
     mieru.multiplexing = "off".to_string();
     assert!(
-        pool_config_for_backend(&off).max_active_leases >= crate::runtime::MAX_CONCURRENT_SOCKS_SESSIONS,
+        pool_config_for_backend(&off).max_active_leases >= crate::runtime_validation::MAX_CONCURRENT_SOCKS_SESSIONS,
         "off opens one carrier per lease"
     );
 }
@@ -1637,10 +1637,10 @@ async fn only_the_tor_bootstrap_dial_gets_the_long_tor_deadline() {
 
     assert_eq!(Duration::from_secs(30), connect_deadline, "dials after the Tor bootstrap keep this bound");
     assert!(
-        tor.dial_deadline(connect_deadline) > tor_bootstrap_bound,
+        tor.dial_deadline(connect_deadline, crate::socks::TOR_RELAY_CONNECT_DEADLINE) > tor_bootstrap_bound,
         "the dial deadline would cancel a slow Tor bootstrap"
     );
-    assert_eq!(connect_deadline, trojan.dial_deadline(connect_deadline));
+    assert_eq!(connect_deadline, trojan.dial_deadline(connect_deadline, crate::socks::TOR_RELAY_CONNECT_DEADLINE));
 }
 
 mod bounded_xhttp;

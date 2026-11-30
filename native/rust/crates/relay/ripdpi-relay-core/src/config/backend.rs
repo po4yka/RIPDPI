@@ -14,7 +14,6 @@ mod ssh;
 mod tor;
 mod trojan;
 mod tuic;
-mod unsupported;
 mod vless;
 
 pub use anytls::AnyTlsRelayConfig;
@@ -31,8 +30,12 @@ pub use ssh::SshRelayConfig;
 pub use tor::{TorPluggableTransportConfig, TorRelayConfig};
 pub use trojan::TrojanRelayConfig;
 pub use tuic::TuicRelayConfig;
-pub use unsupported::UnsupportedRelayConfig;
 pub use vless::{VlessRealityRelayConfig, VlessRelayConfig};
+
+#[derive(Debug, Clone)]
+pub struct UnsupportedRelayConfig {
+    pub kind: String,
+}
 
 #[derive(Debug, Clone)]
 pub enum RelayBackendConfig {

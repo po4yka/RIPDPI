@@ -3,7 +3,6 @@
 **Responsibility:** the shared relay backend — orchestration, the relay-session
 abstraction, the connection pool, the capability surface, and the SOCKS bridge
 that fronts the transports.
-**Layer:** L7 — relay transports.
 
 Relay-core ties the concrete transport crates together: it owns the
 `RelaySession` abstraction (including `open_datagram` for datagram-capable
@@ -69,6 +68,15 @@ table against every `RelayKind`. Finalmask support, pool tuning, chain-relay
 upstream description, and the NaiveProxy subprocess fallback are intentionally
 **excluded** from the descriptor — they vary with a transport sub-mode (VLESS
 Reality's `xhttp`) or are backend-specific, not keyed by the `relay_kind` string alone.
+
+## Design notes
+
+- `error::to_io_error` keeps the `io::ErrorKind` of an `io::Error` found in the
+  source chain. An error that shows a timeout only in its display text (a quinn
+  connection error) becomes `TimedOut`. The XUDP idle-timeout check and the
+  relay termination classification read that kind.
+- `runtime_validation::MAX_CONCURRENT_SOCKS_SESSIONS` bounds the accepted client
+  sockets and the tracked tasks for the full SOCKS session lifetime.
 
 ---
 See [`NATIVE_RUST.md`](../../../../../docs/architecture/NATIVE_RUST.md),

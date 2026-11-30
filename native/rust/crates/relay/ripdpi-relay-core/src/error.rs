@@ -43,3 +43,17 @@ pub(crate) fn relay_failure_class(error: &io::Error) -> Option<FailureClass> {
         current = inner.source();
     }
 }
+
+pub(crate) fn to_io_error<E: std::error::Error + 'static>(error: E) -> io::Error {
+    let mut current: Option<&(dyn std::error::Error + 'static)> = Some(&error);
+    while let Some(err) = current {
+        if let Some(io_error) = err.downcast_ref::<io::Error>() {
+            return io::Error::new(io_error.kind(), error.to_string());
+        }
+        current = err.source();
+    }
+    if error.to_string().to_lowercase().contains("timed out") {
+        return io::Error::new(io::ErrorKind::TimedOut, error.to_string());
+    }
+    io::Error::other(error.to_string())
+}

@@ -100,7 +100,7 @@ mod tests {
         use std::time::Duration;
 
         use crate::config::ResolvedChainRelayHopConfig;
-        use crate::socks::RelayTargetAddr;
+        use crate::target::RelayTargetAddr;
 
         let probe = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("reserve closed entry port");
         let closed_entry_port = probe.local_addr().expect("entry address").port();

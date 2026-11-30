@@ -4,7 +4,6 @@
 //! enforced by `scripts/ci/check_file_loc_limits.py`.
 
 use super::*;
-use crate::socks::UdpCarrier;
 use std::time::Duration;
 
 /// Cross-stack: VLESS-over-xHTTP-over-Reality, single stream. Drives the real
@@ -104,8 +103,8 @@ async fn cross_stack_xudp_over_xhttp_over_reality_reaches_two_targets() {
     validate_runtime_config(&config, &backend).expect("XUDP-enabled xHTTP should validate");
     let mut udp = backend.open_udp_session().await.expect("open XUDP over xHTTP");
     for (target, payload) in targets.iter().zip([b"first xhttp xudp".as_slice(), b"second destination".as_slice()]) {
-        UdpCarrier::send_to(&mut udp, target, payload).await.expect("send XUDP datagram");
-        let (source, echoed) = tokio::time::timeout(Duration::from_secs(5), UdpCarrier::recv_from(&mut udp))
+        udp.send_to(target, payload).await.expect("send XUDP datagram");
+        let (source, echoed) = tokio::time::timeout(Duration::from_secs(5), udp.recv_from())
             .await
             .expect("XUDP reply deadline")
             .expect("receive XUDP datagram");

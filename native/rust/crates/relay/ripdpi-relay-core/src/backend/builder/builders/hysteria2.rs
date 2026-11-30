@@ -1,9 +1,10 @@
 use std::io;
 
 use crate::backend::builder::BuildContext;
-use crate::backend::builder::builders::common::{salamander_key, to_io_error};
+use crate::backend::builder::builders::common::salamander_key;
 use crate::backend::{PooledRelayBackend, RelayBackend};
 use crate::config::{RelayBackendConfig, ResolvedRelayRuntimeConfig};
+use crate::error::to_io_error;
 use crate::protocols::Hysteria2SessionFactory;
 
 pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext) -> io::Result<RelayBackend> {

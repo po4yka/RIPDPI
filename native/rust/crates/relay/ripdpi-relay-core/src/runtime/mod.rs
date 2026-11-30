@@ -13,19 +13,16 @@ use tokio::net::TcpListener;
 use ripdpi_xhttp::XhttpSocketProtector;
 
 use crate::backend::RelayBackend;
-use crate::backend::builder::{build_backend, build_backend_with_socket_protector};
+use crate::backend_build::{build_backend, build_backend_with_socket_protector};
 use crate::config::ResolvedRelayRuntimeConfig;
 use crate::runtime::events::{emit_runtime_ready, emit_runtime_stopped};
 use crate::runtime::listener::run_accept_loop;
 use crate::runtime::state::{RuntimeState, SessionDrainOutcome};
-use crate::runtime_validation::validate_runtime_config;
+use crate::runtime_validation::{MAX_CONCURRENT_SOCKS_SESSIONS, validate_runtime_config};
 use crate::socks::SocksTelemetry;
 use crate::telemetry::{RelayTelemetry, TcpConnectObservation};
 
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(100);
-
-/// Bounds accepted client sockets and tracked tasks for the full SOCKS session lifetime.
-pub(crate) const MAX_CONCURRENT_SOCKS_SESSIONS: usize = 256;
 
 /// Bounded grace window for draining in-flight SOCKS5 sessions on shutdown.
 /// Matches the 5 s used by `ripdpi-tunnel-core`'s UDP-association shutdown so

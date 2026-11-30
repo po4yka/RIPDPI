@@ -5,9 +5,9 @@ use local_network_fixture::Hysteria2Loopback;
 
 use super::sample_config;
 use crate::backend::RelayBackend;
-use crate::backend::builder::build_backend;
+use crate::backend_build::build_backend;
 use crate::config::RelayBackendConfig;
-use crate::socks::RelayTargetAddr;
+use crate::target::RelayTargetAddr;
 
 async fn backend_for(fixture: &Hysteria2Loopback) -> RelayBackend {
     let mut config = sample_config("hysteria2");

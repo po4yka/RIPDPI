@@ -6,12 +6,9 @@ use ripdpi_relay_mux::{
 use tokio::io::{AsyncRead, AsyncWrite};
 
 use crate::backend::udp::RelayUdpSession;
-use crate::socks::RelayTargetAddr;
+use crate::protocols::BoxedIo;
+use crate::target::RelayTargetAddr;
 use crate::telemetry::QuicMigrationTelemetryState;
-
-pub(crate) trait AsyncIo: AsyncRead + AsyncWrite + Unpin + Send {}
-impl<T> AsyncIo for T where T: AsyncRead + AsyncWrite + Unpin + Send {}
-pub(crate) type BoxedIo = Box<dyn AsyncIo>;
 
 pub(crate) struct PooledRelayBackend<F>
 where

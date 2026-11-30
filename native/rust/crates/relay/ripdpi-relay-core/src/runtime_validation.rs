@@ -90,6 +90,8 @@ pub(crate) fn planned_backend_fallback_mode(config: &ResolvedRelayRuntimeConfig)
     }
 }
 
+pub(crate) const MAX_CONCURRENT_SOCKS_SESSIONS: usize = 256;
+
 /// Pool tiers by transport family. Kept out of the transport descriptor
 /// (README) because sub-modes share a kind yet need different budgets; the
 /// tiers below are the single source for those budgets.
@@ -105,7 +107,7 @@ const STREAM_MULTIPLEXED_IDLE_TIMEOUT: Duration = Duration::from_secs(20);
 /// Every other kind opens one carrier per lease. SOCKS admission already bounds
 /// the carriers and their fds; a smaller lease cap would make new connections
 /// wait behind idle long-lived ones until the connect deadline expires.
-const SINGLE_CARRIER_MAX_ACTIVE_LEASES: usize = crate::runtime::MAX_CONCURRENT_SOCKS_SESSIONS;
+const SINGLE_CARRIER_MAX_ACTIVE_LEASES: usize = MAX_CONCURRENT_SOCKS_SESSIONS;
 const SINGLE_CARRIER_IDLE_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub(crate) fn pool_config_for_backend(config: &ResolvedRelayRuntimeConfig) -> RelayPoolConfig {

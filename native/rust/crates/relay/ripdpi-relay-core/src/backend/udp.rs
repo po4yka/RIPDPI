@@ -2,13 +2,12 @@ use std::io;
 
 use ripdpi_relay_mux::MuxLease;
 
-use crate::backend::builder::builders::to_io_error;
+use crate::error::to_io_error;
 use crate::protocols::{
     AnyTlsSession, AnyTlsUdpSession, Hysteria2Session, MasqueSession, ShadowsocksSession, ShadowsocksUdpSession,
     TrojanSession, TrojanUdpSession, TuicSession,
 };
-use crate::socks::RelayTargetAddr;
-use crate::socks::UdpCarrier;
+use crate::target::RelayTargetAddr;
 use crate::telemetry::{QuicMigrationTelemetryState, sync_quic_migration_state};
 
 pub(crate) enum RelayUdpSession {
@@ -31,8 +30,8 @@ pub(crate) enum RelayUdpSession {
     VlessXhttp(MuxLease<ripdpi_vless::VlessXudpSession, crate::protocols::XhttpSession>),
 }
 
-impl UdpCarrier for RelayUdpSession {
-    fn queue_high_water_mark(&self) -> usize {
+impl RelayUdpSession {
+    pub(crate) fn queue_high_water_mark(&self) -> usize {
         match self {
             Self::VlessReality(session) => session.get_ref().queue_high_water_mark(),
             Self::VlessXhttp(session) => session.get_ref().queue_high_water_mark(),
@@ -40,7 +39,7 @@ impl UdpCarrier for RelayUdpSession {
         }
     }
 
-    async fn prepare(&mut self, target: &RelayTargetAddr) -> io::Result<()> {
+    pub(crate) async fn prepare(&mut self, target: &RelayTargetAddr) -> io::Result<()> {
         match self {
             Self::Masque { session, migration } => {
                 let result = session.get_mut().ensure_flow(&target.to_connect_target()).await;
@@ -51,7 +50,7 @@ impl UdpCarrier for RelayUdpSession {
         }
     }
 
-    async fn send_to(&mut self, target: &RelayTargetAddr, payload: &[u8]) -> io::Result<()> {
+    pub(crate) async fn send_to(&mut self, target: &RelayTargetAddr, payload: &[u8]) -> io::Result<()> {
         match self {
             Self::Hysteria2 { session, migration } => {
                 let result =
@@ -77,7 +76,7 @@ impl UdpCarrier for RelayUdpSession {
         }
     }
 
-    async fn recv_from(&mut self) -> io::Result<(RelayTargetAddr, Vec<u8>)> {
+    pub(crate) async fn recv_from(&mut self) -> io::Result<(RelayTargetAddr, Vec<u8>)> {
         match self {
             Self::Hysteria2 { session, migration } => {
                 let (address, payload) = session.get_mut().recv_from().await.map_err(to_io_error)?;

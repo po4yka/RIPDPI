@@ -13,9 +13,9 @@ use crate::backend::RelayBackend;
 use crate::config::LocalSocksAuth;
 use crate::socks::connect::handle_connect;
 use crate::socks::reply::write_reply;
-use crate::socks::target::RelayTargetAddr;
 use crate::socks::telemetry::{SocksSessionConfig, SocksTelemetry};
 use crate::socks::udp::handle_udp_associate;
+use crate::target::RelayTargetAddr;
 
 const SOCKS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 const SOCKS_HANDSHAKE_TIMEOUT_MESSAGE: &str = "relay SOCKS handshake timed out";
@@ -289,8 +289,8 @@ mod tests {
     use super::{PreReplyNegotiation, negotiate_method, negotiate_request};
     use crate::backend::RelayBackend;
     use crate::config::LocalSocksAuth;
-    use crate::socks::target::RelayTargetAddr;
     use crate::socks::telemetry::{RelaySessionTimeouts, SocksSessionConfig, SocksTelemetry};
+    use crate::target::RelayTargetAddr;
 
     #[tokio::test]
     async fn stalled_pre_reply_negotiation_times_out() {

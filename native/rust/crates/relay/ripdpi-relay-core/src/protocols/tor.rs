@@ -3,8 +3,8 @@ use std::path::PathBuf;
 
 use ripdpi_relay_mux::{RelayCapabilities, RelayPoolHealth};
 
-use crate::backend::BoxedIo;
-use crate::socks::RelayTargetAddr;
+use crate::protocols::BoxedIo;
+use crate::target::RelayTargetAddr;
 
 pub(crate) struct TorRelayBackend {
     inner: ripdpi_relay_tls_transports::TorRelayBackend,

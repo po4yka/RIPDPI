@@ -6,16 +6,16 @@ use std::io;
 
 use ripdpi_relay_mux::{RelayCapabilities, RelayPoolHealth};
 
-use crate::backend::udp::RelayUdpSession;
 use crate::protocols::{
-    AnyTlsSessionFactory, ChainRelaySessionFactory, Hysteria2SessionFactory, MasqueSessionFactory, MieruSessionFactory,
-    ShadowTlsSessionFactory, ShadowsocksSessionFactory, SnellSessionFactory, SshSessionFactory, TorRelayBackend,
-    TrojanSessionFactory, TuicSessionFactory, VlessRealitySessionFactory, XhttpSessionFactory,
+    AnyTlsSessionFactory, BoxedIo, ChainRelaySessionFactory, Hysteria2SessionFactory, MasqueSessionFactory,
+    MieruSessionFactory, ShadowTlsSessionFactory, ShadowsocksSessionFactory, SnellSessionFactory, SshSessionFactory,
+    TorRelayBackend, TrojanSessionFactory, TuicSessionFactory, VlessRealitySessionFactory, XhttpSessionFactory,
 };
-use crate::socks::RelayTargetAddr;
+use crate::target::RelayTargetAddr;
 use crate::telemetry::{ChainHopTelemetrySnapshot, ChainHopTelemetryState};
 
-pub(crate) use pool::{BoxedIo, PooledRelayBackend};
+pub(crate) use pool::PooledRelayBackend;
+pub(crate) use udp::RelayUdpSession;
 
 macro_rules! dispatch_pooled_backend {
     ($self:expr_2021, $backend:ident => $expr:expr_2021, unsupported => $kind:ident => $unsupported:expr_2021) => {
@@ -69,11 +69,13 @@ pub(crate) enum RelayBackend {
 impl RelayBackend {
     /// The bound for one dial. A Tor dial that must bootstrap the circuit first
     /// gets the longer Tor bound; every later dial keeps `connect_deadline`.
-    pub(crate) fn dial_deadline(&self, connect_deadline: std::time::Duration) -> std::time::Duration {
+    pub(crate) fn dial_deadline(
+        &self,
+        connect_deadline: std::time::Duration,
+        tor_bootstrap_deadline: std::time::Duration,
+    ) -> std::time::Duration {
         match self {
-            Self::Tor(backend) if !backend.is_bootstrapped() => {
-                connect_deadline.max(crate::socks::TOR_RELAY_CONNECT_DEADLINE)
-            }
+            Self::Tor(backend) if !backend.is_bootstrapped() => connect_deadline.max(tor_bootstrap_deadline),
             _ => connect_deadline,
         }
     }
@@ -216,10 +218,10 @@ impl RelayBackend {
 mod tests {
     #[test]
     fn chain_hop_snapshot_rejects_wildcard_arm() {
-        let source = include_str!("backend.rs");
+        let source = include_str!("mod.rs");
         let method = source
             .split_once("pub(crate) fn chain_hop_snapshot")
-            .expect("chain_hop_snapshot must remain in backend.rs")
+            .expect("chain_hop_snapshot must remain in backend/mod.rs")
             .1
             .split_once("pub(crate) async fn connect_tcp")
             .expect("connect_tcp must follow chain_hop_snapshot")

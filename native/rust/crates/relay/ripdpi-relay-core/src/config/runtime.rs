@@ -79,21 +79,3 @@ impl std::fmt::Debug for LocalSocksAuth {
         formatter.write_str(crate::config::REDACTED_CREDENTIALS)
     }
 }
-
-/// Wire representation of the runtime-owned socket-protection policy.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum SocketProtection {
-    #[default]
-    Inactive,
-    VpnRequired,
-}
-
-impl From<SocketProtection> for ripdpi_relay_tls_transports::SocketProtectionPolicy {
-    fn from(value: SocketProtection) -> Self {
-        match value {
-            SocketProtection::Inactive => Self::Inactive,
-            SocketProtection::VpnRequired => Self::VpnRequired,
-        }
-    }
-}

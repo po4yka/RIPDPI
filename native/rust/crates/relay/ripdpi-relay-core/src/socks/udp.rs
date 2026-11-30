@@ -9,11 +9,11 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::net::{TcpStream, UdpSocket};
 use tokio_util::sync::CancellationToken;
 
-use crate::backend::RelayBackend;
+use crate::backend::{RelayBackend, RelayUdpSession};
 use crate::socks::reply::write_reply;
-use crate::socks::target::RelayTargetAddr;
 use crate::socks::telemetry::{SocksSessionConfig, SocksTelemetry};
 use crate::socks::{decode_udp_frame, encode_udp_frame};
+use crate::target::RelayTargetAddr;
 
 const UDP_BUFFER_SIZE: usize = 65_536;
 
@@ -57,6 +57,24 @@ pub(crate) trait UdpCarrier: Send {
 
     fn queue_high_water_mark(&self) -> usize {
         0
+    }
+}
+
+impl UdpCarrier for RelayUdpSession {
+    fn prepare(&mut self, target: &RelayTargetAddr) -> impl Future<Output = io::Result<()>> + Send {
+        RelayUdpSession::prepare(self, target)
+    }
+
+    fn send_to(&mut self, target: &RelayTargetAddr, payload: &[u8]) -> impl Future<Output = io::Result<()>> + Send {
+        RelayUdpSession::send_to(self, target, payload)
+    }
+
+    fn recv_from(&mut self) -> impl Future<Output = io::Result<(RelayTargetAddr, Vec<u8>)>> + Send {
+        RelayUdpSession::recv_from(self)
+    }
+
+    fn queue_high_water_mark(&self) -> usize {
+        RelayUdpSession::queue_high_water_mark(self)
     }
 }
 

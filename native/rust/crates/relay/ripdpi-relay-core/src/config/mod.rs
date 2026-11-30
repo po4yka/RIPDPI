@@ -31,8 +31,8 @@ pub use backend::{
     UnsupportedRelayConfig, VlessRealityRelayConfig, VlessRelayConfig,
 };
 pub use finalmask::ResolvedRelayFinalmaskConfig;
-pub use flat::SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION;
 pub(crate) use flat::*;
+pub use flat::{SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION, SocketProtection};
 pub(crate) use kind::*;
-pub use runtime::{CommonRelayConfig, LocalSocksAuth, ResolvedRelayRuntimeConfig, SocketProtection};
+pub use runtime::{CommonRelayConfig, LocalSocksAuth, ResolvedRelayRuntimeConfig};
 pub use shadowtls_inner::ResolvedShadowTlsInnerRelayConfig;

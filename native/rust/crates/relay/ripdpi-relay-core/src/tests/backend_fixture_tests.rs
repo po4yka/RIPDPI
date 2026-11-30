@@ -1,8 +1,6 @@
 use super::*;
 use std::sync::Arc;
 
-use crate::socks::UdpCarrier;
-
 /// # Cancel safety:
 /// cancel-safe: these lazy backends open no carrier and own no running tasks.
 #[tokio::test]

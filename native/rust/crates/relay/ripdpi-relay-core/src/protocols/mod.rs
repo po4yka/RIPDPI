@@ -1,3 +1,5 @@
+use tokio::io::{AsyncRead, AsyncWrite};
+
 mod chain;
 mod hysteria2;
 mod masque;
@@ -6,6 +8,10 @@ mod tor;
 mod tuic;
 mod vless;
 mod xhttp;
+
+pub(crate) trait AsyncIo: AsyncRead + AsyncWrite + Unpin + Send {}
+impl<T> AsyncIo for T where T: AsyncRead + AsyncWrite + Unpin + Send {}
+pub(crate) type BoxedIo = Box<dyn AsyncIo>;
 
 pub(crate) use chain::{ChainHopConnector, ChainRelaySessionFactory};
 pub(crate) use hysteria2::{Hysteria2Session, Hysteria2SessionFactory};

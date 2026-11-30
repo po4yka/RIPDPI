@@ -16,7 +16,7 @@
 //! plus its builder — rather than parallel edits to a descriptor list and a
 //! separate builder list. `runtime_validation` resolves the generic capability
 //! decisions through the descriptor (`planned_backend_capabilities`, the
-//! outbound-bind-IP gate); `backend::builder::build_backend` resolves the
+//! outbound-bind-IP gate); `backend_build::build_backend` resolves the
 //! in-process factory through the builder. A `relay_kind` with no registration
 //! (`"off"`, an unknown kind, or any kind that resolves to the `Unsupported`
 //! catch-all) yields `None`, which callers map to the historical permissive /
@@ -86,9 +86,9 @@ pub(crate) struct RelayTransportRegistration {
 ///
 /// `runtime_validation` resolves `planned_backend_capabilities`, the
 /// outbound-bind-IP gate, and `planned_backend_fallback_mode` through this
-/// table; `backend::builder::build_backend` resolves the in-process factory
+/// table; `backend_build::build_backend` resolves the in-process factory
 /// through it. The `relay_transport_registry_*` and
-/// `relay_planned_*_are_pinned_for_every_kind` tests in `tests.rs` pin it
+/// `relay_planned_*_are_pinned_for_every_kind` tests in `tests/` pin it
 /// against every `RelayKind`.
 pub(crate) static RELAY_TRANSPORT_REGISTRATIONS: &[RelayTransportRegistration] = &[
     RelayTransportRegistration {

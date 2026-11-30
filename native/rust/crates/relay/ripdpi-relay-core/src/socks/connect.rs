@@ -13,8 +13,8 @@ use tokio_util::sync::CancellationToken;
 
 use crate::backend::RelayBackend;
 use crate::socks::reply::write_reply;
-use crate::socks::target::RelayTargetAddr;
-use crate::socks::telemetry::{RelaySessionTimeouts, SocksTelemetry};
+use crate::socks::telemetry::{RelaySessionTimeouts, SocksTelemetry, TOR_RELAY_CONNECT_DEADLINE};
+use crate::target::RelayTargetAddr;
 use crate::telemetry::TcpConnectObservation;
 
 const RELAY_IDLE_TIMEOUT_MESSAGE: &str = "relay session exceeded the idle timeout with no traffic";
@@ -236,7 +236,7 @@ where
         () = cancel.cancelled() => return Ok(()),
         result = with_deadline(
             backend.connect_tcp(&target),
-            backend.dial_deadline(timeouts.connect_deadline),
+            backend.dial_deadline(timeouts.connect_deadline, TOR_RELAY_CONNECT_DEADLINE),
             "relay upstream connect timed out",
         ) => result,
     };

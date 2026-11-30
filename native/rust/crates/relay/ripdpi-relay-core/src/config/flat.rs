@@ -367,6 +367,23 @@ pub(crate) struct FlatResolvedRelayRuntimeConfig {
     pub ssh_strict_host_key: bool,
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SocketProtection {
+    #[default]
+    Inactive,
+    VpnRequired,
+}
+
+impl From<SocketProtection> for ripdpi_relay_tls_transports::SocketProtectionPolicy {
+    fn from(value: SocketProtection) -> Self {
+        match value {
+            SocketProtection::Inactive => Self::Inactive,
+            SocketProtection::VpnRequired => Self::VpnRequired,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::{Value, json};
