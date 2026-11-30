@@ -297,7 +297,7 @@ Use `--mode diagnostics` for a lab reachability smoke without requiring an activ
 
 ## Manual TLS Session-Cap Probe
 
-`test-lab/tls/probe-session-cap.sh` is a manual host probe. No workflow runs it. It opens `RIPDPI_TLS_PROBE_COUNT` (default 5) concurrent TLS sessions to one endpoint, holds them open together, and checks that all sessions connect and that the count stays at or under the per-exit-IP cap (`DEFAULT_EXIT_IP_SESSION_CAP = 8` in `native/rust/crates/ripdpi-session-limit/src/lib.rs`). The default endpoint is the lab Caddy TLS server at `127.0.0.1:8443`. If the endpoint is unreachable, the probe skips with exit 0.
+`test-lab/tls/probe-session-cap.sh` is a manual host probe. No workflow runs it. It opens `RIPDPI_TLS_PROBE_COUNT` (default 5) concurrent TLS sessions to one endpoint, holds them open together, and checks that all sessions connect and that the count stays at or under the per-exit-IP cap (`DEFAULT_EXIT_IP_SESSION_CAP = 8` in `native/rust/crates/foundation/ripdpi-session-limit/src/lib.rs`). The default endpoint is the lab Caddy TLS server at `127.0.0.1:8443`. If the endpoint is unreachable, the probe skips with exit 0.
 
 ```bash
 ./test-lab/tls/probe-session-cap.sh [host:port]

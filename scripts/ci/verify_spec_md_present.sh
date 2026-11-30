@@ -19,7 +19,7 @@ CRATES_ROOT="${ROOT}/native/rust/crates"
 
 fail=0
 for c in "${CRATES[@]}"; do
-  f="${CRATES_ROOT}/${c}/SPEC.md"
+  f="$(echo "${CRATES_ROOT}"/*/"${c}"/SPEC.md)"
   if [ ! -f "$f" ]; then
     echo "  - ${c}: missing SPEC.md"
     fail=1

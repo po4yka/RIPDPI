@@ -41,9 +41,9 @@ if [ "${1:-}" = "diff" ]; then
   printf '%q ' "$@" >>"$GIT_STUB_LOG"
   printf '\n' >>"$GIT_STUB_LOG"
   cat <<'DIFF'
-diff --git a/crates/ripdpi-desync/src/lib.rs b/crates/ripdpi-desync/src/lib.rs
---- a/crates/ripdpi-desync/src/lib.rs
-+++ b/crates/ripdpi-desync/src/lib.rs
+diff --git a/crates/dpi/ripdpi-desync/src/lib.rs b/crates/dpi/ripdpi-desync/src/lib.rs
+--- a/crates/dpi/ripdpi-desync/src/lib.rs
++++ b/crates/dpi/ripdpi-desync/src/lib.rs
 @@ -1 +1 @@
 -pub fn sample() -> bool { false }
 +pub fn sample() -> bool { true }

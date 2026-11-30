@@ -59,7 +59,7 @@ internal enum class RelayFinalmaskSupport {
  * platform a new relay kind is added through.
  *
  * This is the Kotlin-side mirror of the Rust `RelayTransportDescriptor` table
- * in `native/rust/crates/ripdpi-relay-core/src/transport_descriptor.rs`. The
+ * in `native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs`. The
  * generic capability fields ([tcp], [udp], [reusable], [supportsOutboundBindIp])
  * carry the same values as the matching Rust descriptor row for every kind that
  * has a native Rust backend; `RelayKindDescriptorDriftTest` pins that alignment.

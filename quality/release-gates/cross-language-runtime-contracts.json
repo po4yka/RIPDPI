@@ -15,16 +15,16 @@
         "Native FailureClass or FailureStage variant, or native failure-stage mapping changes"
       ],
       "sourcePaths": [
-        "native/rust/crates/ripdpi-diagnostics-contracts/src/types/strategy.rs",
-        "native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs",
-        "native/rust/crates/ripdpi-diagnostics-contracts/src/wire/tests.rs",
-        "native/rust/crates/ripdpi-monitor-engine/tests/contract_fixtures.rs",
+        "native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/types/strategy.rs",
+        "native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs",
+        "native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire/tests.rs",
+        "native/rust/crates/diagnostics/ripdpi-monitor-engine/tests/contract_fixtures.rs",
         "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/contract/engine/EngineContract.kt",
         "core/diagnostics/src/test/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsEngineSchemaValidationTest.kt",
         "core/diagnostics/src/testExtended/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsWireContractTest.kt",
         "core/diagnostics/src/test/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsContractGovernanceTest.kt",
-        "native/rust/crates/ripdpi-diagnostics-contracts/src/types/field_failure_stage.rs",
-        "native/rust/crates/ripdpi-diagnostics-classification/src/classification/field_failure_stage.rs",
+        "native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/types/field_failure_stage.rs",
+        "native/rust/crates/diagnostics/ripdpi-diagnostics-classification/src/classification/field_failure_stage.rs",
         "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/FieldFailureStage.kt",
         "core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/dpi/DpiFieldFailureStage.kt",
         "core/diagnostics/src/test/kotlin/com/poyka/ripdpi/diagnostics/FieldFailureStageContractTest.kt"
@@ -49,12 +49,12 @@
       "gateTests": [
         {
           "id": "rust-diagnostics-contract-fixtures",
-          "path": "native/rust/crates/ripdpi-monitor-engine/tests/contract_fixtures.rs",
+          "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/tests/contract_fixtures.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-monitor-engine --test contract_fixtures"
         },
         {
           "id": "rust-diagnostics-schema-contract",
-          "path": "native/rust/crates/ripdpi-diagnostics-contracts/src/wire/tests.rs",
+          "path": "native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire/tests.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-diagnostics-contracts --lib"
         },
         {
@@ -74,7 +74,7 @@
         },
         {
           "id": "rust-field-failure-stage-mapping",
-          "path": "native/rust/crates/ripdpi-diagnostics-classification/src/classification/field_failure_stage.rs",
+          "path": "native/rust/crates/diagnostics/ripdpi-diagnostics-classification/src/classification/field_failure_stage.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-diagnostics-classification --lib field_failure_stage"
         },
         {
@@ -108,10 +108,10 @@
         "core/data/settings/src/test/kotlin/com/poyka/ripdpi/data/AppSettingsSerializerUnknownFieldTest.kt",
         "core/data/src/test/kotlin/com/poyka/ripdpi/data/AppSettingsJsonTest.kt",
         "core/data/model/src/test/kotlin/com/poyka/ripdpi/data/ProxySettingFeatureContractTest.kt",
-        "native/rust/crates/feature-contract-harness/tests/proxy_setting.rs"
+        "native/rust/crates/dev/feature-contract-harness/tests/proxy_setting.rs"
       ],
       "fixturePaths": [
-        "native/rust/crates/feature-contract-harness/manifests/proxy_setting/proxy_listen_port.json"
+        "native/rust/crates/dev/feature-contract-harness/manifests/proxy_setting/proxy_listen_port.json"
       ],
       "gateTests": [
         {
@@ -131,7 +131,7 @@
         },
         {
           "id": "rust-proxy-setting-feature-contract",
-          "path": "native/rust/crates/feature-contract-harness/tests/proxy_setting.rs",
+          "path": "native/rust/crates/dev/feature-contract-harness/tests/proxy_setting.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p feature-contract-harness proxy_setting"
         }
       ],
@@ -163,19 +163,19 @@
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeConfigSchemaVersionTest.kt",
         "core/engine/src/testExtended/kotlin/com/poyka/ripdpi/core/ConfigContractRoundTripTest.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeConfigContractSnapshotTest.kt",
-        "native/rust/crates/ripdpi-proxy-config/src/lib.rs",
-        "native/rust/crates/ripdpi-tunnel-config/src/raw.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/config/payload.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/config/validation.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/config/split_dns.rs",
-        "native/rust/crates/ripdpi-tunnel-config/src/split_dns.rs",
-        "native/rust/crates/ripdpi-tunnel-core/src/split_dns.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/config/tests.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/session/jni_tests.rs",
-        "native/rust/crates/ripdpi-relay-core/src/config/flat.rs",
-        "native/rust/crates/ripdpi-proxy-config/tests/round_trip.rs",
+        "native/rust/crates/dpi/ripdpi-proxy-config/src/lib.rs",
+        "native/rust/crates/tunnel/ripdpi-tunnel-config/src/raw.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/config/payload.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/config/validation.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/config/split_dns.rs",
+        "native/rust/crates/tunnel/ripdpi-tunnel-config/src/split_dns.rs",
+        "native/rust/crates/tunnel/ripdpi-tunnel-core/src/split_dns.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/config/tests.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/session/jni_tests.rs",
+        "native/rust/crates/relay/ripdpi-relay-core/src/config/flat.rs",
+        "native/rust/crates/dpi/ripdpi-proxy-config/tests/round_trip.rs",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/RelayNativeWireExportTest.kt",
-        "native/rust/crates/ripdpi-relay-android/src/kotlin_contract_tests.rs",
+        "native/rust/crates/android/ripdpi-relay-android/src/kotlin_contract_tests.rs",
         "scripts/tests/run-relay-config-contract.py"
       ],
       "fixturePaths": [
@@ -202,27 +202,27 @@
         },
         {
           "id": "rust-proxy-config-round-trip",
-          "path": "native/rust/crates/ripdpi-proxy-config/tests/round_trip.rs",
+          "path": "native/rust/crates/dpi/ripdpi-proxy-config/tests/round_trip.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-proxy-config --test round_trip"
         },
         {
           "id": "rust-tunnel-config-schema",
-          "path": "native/rust/crates/ripdpi-tunnel-config/src/tests.rs",
+          "path": "native/rust/crates/tunnel/ripdpi-tunnel-config/src/tests.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-tunnel-config --lib"
         },
         {
           "id": "rust-tunnel-android-config-schema",
-          "path": "native/rust/crates/ripdpi-tunnel-android/src/config/tests.rs",
+          "path": "native/rust/crates/android/ripdpi-tunnel-android/src/config/tests.rs",
           "command": "cargo test --locked --offline --manifest-path native/rust/Cargo.toml -p ripdpi-tunnel-android config::tests::tunnel_json_requires_current_schema_version"
         },
         {
           "id": "rust-tunnel-android-jni-schema",
-          "path": "native/rust/crates/ripdpi-tunnel-android/src/session/jni_tests.rs",
+          "path": "native/rust/crates/android/ripdpi-tunnel-android/src/session/jni_tests.rs",
           "command": "cargo test --locked --offline --manifest-path native/rust/Cargo.toml -p ripdpi-tunnel-android session::jni_tests::exported_jni_requires_current_tunnel_schema_version"
         },
         {
           "id": "rust-relay-config-schema",
-          "path": "native/rust/crates/ripdpi-relay-core/src/config/flat.rs",
+          "path": "native/rust/crates/relay/ripdpi-relay-core/src/config/flat.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-relay-core --lib"
         },
         {
@@ -258,8 +258,8 @@
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/EngineApiContractBindingTest.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeBinaryContractTest.kt",
-        "native/rust/crates/ripdpi-android/src/lib.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/lib.rs",
+        "native/rust/crates/android/ripdpi-android/src/lib.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/lib.rs",
         "scripts/ci/check_ffi_panic_boundary.py",
         "scripts/ci/check_unsafe_boundaries.py",
         "scripts/ci/check_native_architecture_contracts.py"
@@ -310,11 +310,11 @@
         "Service or diagnostics archive telemetry export field changes"
       ],
       "sourcePaths": [
-        "native/rust/crates/ripdpi-android-telemetry-adapter/src/types.rs",
-        "native/rust/crates/ripdpi-tunnel-android/src/telemetry/types.rs",
-        "native/rust/crates/ripdpi-relay-android/src/telemetry.rs",
-        "native/rust/crates/ripdpi-warp-android/src/telemetry.rs",
-        "native/rust/crates/ripdpi-amneziawg-android/src/telemetry.rs",
+        "native/rust/crates/android/ripdpi-android-telemetry-adapter/src/types.rs",
+        "native/rust/crates/android/ripdpi-tunnel-android/src/telemetry/types.rs",
+        "native/rust/crates/android/ripdpi-relay-android/src/telemetry.rs",
+        "native/rust/crates/android/ripdpi-warp-android/src/telemetry.rs",
+        "native/rust/crates/android/ripdpi-amneziawg-android/src/telemetry.rs",
         "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeRuntimeSnapshot.kt",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/NativeRuntimeTelemetryCodec.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeRuntimeTelemetryCodecTest.kt",
@@ -332,14 +332,14 @@
         "core/engine/src/test/resources/golden/proxy_running_second_poll.json",
         "core/engine/src/test/resources/golden/proxy_running_telegram_ws_events.json",
         "core/engine/src/test/resources/golden/tunnel_ready.json",
-        "native/rust/crates/ripdpi-android-telemetry-adapter/tests/golden/proxy_idle.json",
-        "native/rust/crates/ripdpi-android-telemetry-adapter/tests/golden/proxy_running_degraded_first_poll.json",
-        "native/rust/crates/ripdpi-android-telemetry-adapter/tests/golden/proxy_running_degraded_second_poll.json",
-        "native/rust/crates/ripdpi-android-telemetry-adapter/tests/golden/proxy_stopped.json",
-        "native/rust/crates/ripdpi-tunnel-android/tests/golden/tunnel_ready.json",
-        "native/rust/crates/ripdpi-tunnel-android/tests/golden/tunnel_running_degraded_first_poll.json",
-        "native/rust/crates/ripdpi-tunnel-android/tests/golden/tunnel_running_degraded_second_poll.json",
-        "native/rust/crates/ripdpi-tunnel-android/tests/golden/tunnel_stopped.json"
+        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_idle.json",
+        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_running_degraded_first_poll.json",
+        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_running_degraded_second_poll.json",
+        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_stopped.json",
+        "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_ready.json",
+        "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_running_degraded_first_poll.json",
+        "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_running_degraded_second_poll.json",
+        "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_stopped.json"
       ],
       "gateTests": [
         {
@@ -359,17 +359,17 @@
         },
         {
           "id": "rust-android-telemetry-contracts",
-          "path": "native/rust/crates/ripdpi-android-telemetry-adapter/src/tests.rs",
+          "path": "native/rust/crates/android/ripdpi-android-telemetry-adapter/src/tests.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-android-telemetry-adapter"
         },
         {
           "id": "rust-tunnel-telemetry-contracts",
-          "path": "native/rust/crates/ripdpi-tunnel-android/src/telemetry/tests.rs",
+          "path": "native/rust/crates/android/ripdpi-tunnel-android/src/telemetry/tests.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-tunnel-android telemetry"
         },
         {
           "id": "rust-auxiliary-telemetry-contracts",
-          "path": "native/rust/crates/ripdpi-amneziawg-android/src/telemetry.rs",
+          "path": "native/rust/crates/android/ripdpi-amneziawg-android/src/telemetry.rs",
           "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-relay-android -p ripdpi-warp-android -p ripdpi-amneziawg-android --lib"
         }
       ],

@@ -25,7 +25,7 @@ set -euo pipefail
 LIB="${1:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-BASELINE="${2:-${REPO_ROOT}/native/rust/crates/ripdpi-android/jni-symbols.baseline}"
+BASELINE="${2:-${REPO_ROOT}/native/rust/crates/android/ripdpi-android/jni-symbols.baseline}"
 
 if [[ -z "${LIB}" ]]; then
     echo "error: usage: $0 <path-to-library.so> [<path-to-baseline>]" >&2

@@ -13,7 +13,7 @@ An academic preprint dated 2026-11-23 reports that shaping a proxy so that its t
 
 ## Inventory
 
-The table lists every relay kind in `native/rust/crates/ripdpi-relay-core/src/transport_descriptor.rs` and the Kotlin-only pluggable transports. "Inner TLS" means that a user HTTPS session appears as a nested TLS handshake inside the transport's own outer TLS or QUIC-TLS session. Exposure is a design-level estimate from the mechanisms present in code, not a measurement.
+The table lists every relay kind in `native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs` and the Kotlin-only pluggable transports. "Inner TLS" means that a user HTTPS session appears as a nested TLS handshake inside the transport's own outer TLS or QUIC-TLS session. Exposure is a design-level estimate from the mechanisms present in code, not a measurement.
 
 | Transport | Outer layer | Inner TLS inside outer TLS | Mitigations in code | Estimated exposure |
 | --- | --- | --- | --- | --- |

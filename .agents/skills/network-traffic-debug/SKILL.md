@@ -186,7 +186,7 @@ android_support::set_android_log_scope_level("network-debug", LevelFilter::Trace
 android_support::clear_android_log_scope_level("network-debug");
 ```
 
-`set_android_log_scope_level` is defined in `native/rust/crates/android-support/src/logging.rs` and re-exported from `lib.rs`; it keeps the most verbose active scope as the global log level.
+`set_android_log_scope_level` is defined in `native/rust/crates/android/android-support/src/logging.rs` and re-exported from `lib.rs`; it keeps the most verbose active scope as the global log level.
 
 ### Logcat Filtering for Network Issues
 

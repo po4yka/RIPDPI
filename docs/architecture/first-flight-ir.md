@@ -1,6 +1,6 @@
 # First-Flight IR
 
-The first-flight intermediate representation is the semantic model shared by TLS ClientHello shaping and QUIC Initial shaping. It lives in `native/rust/crates/ripdpi-desync/src/first_flight_ir.rs`.
+The first-flight intermediate representation is the semantic model shared by TLS ClientHello shaping and QUIC Initial shaping. It lives in `native/rust/crates/dpi/ripdpi-desync/src/first_flight_ir.rs`.
 
 ## Boundary
 

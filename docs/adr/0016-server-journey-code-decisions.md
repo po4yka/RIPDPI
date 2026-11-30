@@ -46,21 +46,21 @@ The default profile name comes from the cohort id. The cohort id is server-coord
 
 The generated public key is not a secret. The copy action uses the plain clipboard and not the sensitive clip.
 
-### native/rust/crates/ripdpi-android-telemetry-adapter/src/observer.rs#ProxyTelemetryObserver
+### native/rust/crates/android/ripdpi-android-telemetry-adapter/src/observer.rs#ProxyTelemetryObserver
 
 A DNS sinkhole answers with the unspecified address, and the kernel dials it as loopback. A loopback target refuses for every group. Its advance is not evidence about the route, so it does not count as a route change.
 
 The route change counter is read for display only. It needs no happens-before edge, so `Ordering::Relaxed` is correct.
 
-### native/rust/crates/ripdpi-android-telemetry-adapter/src/tests.rs#tests
+### native/rust/crates/android/ripdpi-android-telemetry-adapter/src/tests.rs#tests
 
 A DNS sinkhole answers 0.0.0.0, which the kernel dials as 127.0.0.1. The refused dial advances the route at start-up. The test covers this case.
 
-### native/rust/crates/ripdpi-warp-core/src/amneziawg_runtime.rs#AmneziaWgRuntime
+### native/rust/crates/wireguard/ripdpi-warp-core/src/amneziawg_runtime.rs#AmneziaWgRuntime
 
 The tunnel is published for telemetry only after the last early return in startup. A failed start must not leave a tunnel visible to readers.
 
-### native/rust/crates/ripdpi-warp-core/src/wireguard/tunnel.rs#WireGuardTunnel
+### native/rust/crates/wireguard/ripdpi-warp-core/src/wireguard/tunnel.rs#WireGuardTunnel
 
 The handshake round trip is a telemetry read. It orders nothing else, so `Ordering::Relaxed` is enough for the load. The writer stores the value before it signals readiness, so a reader woken by readiness sees the round trip.
 

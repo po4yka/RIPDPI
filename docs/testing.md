@@ -796,7 +796,7 @@ This section is the human-curated companion to the feature-test checklist. It re
 
 Findings from earlier audits that were still open at the start of 2026-Q2 and have since landed. Re-verify before re-investigating.
 
-- **B-1** -- "Unbounded retry loop in `connect_target_with_route`." Bounded in `native/rust/crates/ripdpi-proxy-runtime/src/runtime/routing/retry.rs` by `state.max_route_retries()`, default 8. Covered by `max_route_retries_default_is_eight` and `max_route_retries_is_customizable` unit tests in the same file.
+- **B-1** -- "Unbounded retry loop in `connect_target_with_route`." Bounded in `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/retry.rs` by `state.max_route_retries()`, default 8. Covered by `max_route_retries_default_is_eight` and `max_route_retries_is_customizable` unit tests in the same file.
 - **C-1** -- "Dual adaptive systems (`adaptive_tuning` + `strategy_evolver`) uncoordinated." Resolved via a documented priority chain in `ripdpi-runtime-strategy/src/strategy_evolver.rs` and `ripdpi-runtime-adaptive/src/adaptive_tuning.rs`: evolver hints override per-flow adaptive hints when the evolver is enabled, otherwise per-flow cycling drives the dimensions.
 - **E-1** -- "`adaptive_tuning.rs` has no dedicated unit tests." `#[cfg(test)] mod tests;` is declared and the module covers candidate cycling and dimension-order shuffling.
 - **VPN/DNS-leak instrumentation matrix** -- landed as JVM coverage under `core/service/src/test/kotlin/com/poyka/ripdpi/services/`: Historical: the leak-detector classes and `services/leak/*` tests were removed with the dead leak-detection cluster. Current coverage of DNS policy and VPN lifecycle lives in the other tests under that directory.

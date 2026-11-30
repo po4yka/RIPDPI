@@ -1,5 +1,5 @@
 sagernet/sing-snell (https://github.com/SagerNet/sing-snell), commit bc5a12ac736f235b2de2926ecd2791cc925e6b8c.
-native/rust/crates/ripdpi-snell is a Rust port of its snell and snellv4 packages.
+native/rust/crates/protocols/ripdpi-snell is a Rust port of its snell and snellv4 packages.
 
 Copyright (C) 2022 by nekohasekai <contact-sagernet@sekai.icu>
 

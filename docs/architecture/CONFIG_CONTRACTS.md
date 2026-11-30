@@ -29,9 +29,9 @@ Native JSON codec  (Kotlin authoritative)
   core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt
                        ▼   native config JSON (string over JNI)
 Rust deserialization → RuntimeConfig
-  native/rust/crates/ripdpi-proxy-config  (src/convert/, src/types/, src/presets/)
-  native/rust/crates/ripdpi-config        (src/model/, src/model/defaults.rs)
-  native/rust/crates/ripdpi-tunnel-config
+  native/rust/crates/dpi/ripdpi-proxy-config  (src/convert/, src/types/, src/presets/)
+  native/rust/crates/dpi/ripdpi-config        (src/model/, src/model/defaults.rs)
+  native/rust/crates/tunnel/ripdpi-tunnel-config
 ```
 
 | Contract | Owner file(s) |
@@ -40,13 +40,13 @@ Rust deserialization → RuntimeConfig
 | Protobuf ↔ Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt`; defaults in `core/data/settings/.../DefaultStrategyChains.kt` |
 | Native config JSON | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyJsonCodec.kt` + the seven `core/engine/.../core/codec/*SectionCodec.kt` |
 | Settings → native mappers | `core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt` |
-| Rust runtime config | `native/rust/crates/ripdpi-proxy-config`, `native/rust/crates/ripdpi-config` |
-| Tunnel config | `native/rust/crates/ripdpi-tunnel-config` |
+| Rust runtime config | `native/rust/crates/dpi/ripdpi-proxy-config`, `native/rust/crates/dpi/ripdpi-config` |
+| Tunnel config | `native/rust/crates/tunnel/ripdpi-tunnel-config` |
 | Resolved WARP runtime/probe JSON | `core/engine-api/.../core/RipDpiWarpRuntime.kt`, `core/engine/.../core/RipDpiWarp.kt`, and `ripdpi-warp-core/src/config.rs` |
-| Strategy-pack config | `native/rust/crates/ripdpi-strategy-config/src/lib.rs` |
-| Diagnostics wire contract | `native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs` |
-| Root-helper IPC protocol | `native/rust/crates/ripdpi-root-helper-protocol/src/commands.rs` |
-| Telemetry payloads | `native/rust/crates/ripdpi-telemetry`, event ring `native/rust/crates/android-support/src/events.rs` |
+| Strategy-pack config | `native/rust/crates/dpi/ripdpi-strategy-config/src/lib.rs` |
+| Diagnostics wire contract | `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs` |
+| Root-helper IPC protocol | `native/rust/crates/platform/ripdpi-root-helper-protocol/src/commands.rs` |
+| Telemetry payloads | `native/rust/crates/runtime/ripdpi-telemetry`, event ring `native/rust/crates/android/android-support/src/events.rs` |
 | Support settings deep-link packages | `core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/*`, [`docs/support-settings-deep-links.md`](../support-settings-deep-links.md) |
 
 Resolved WARP runtime and probe JSON uses `socketProtection` values `inactive`
@@ -597,7 +597,7 @@ is a `kind` string), but unknown executable kinds remain rejected (§5).
   Kotlin `DiagnosticsEngineSchemaVersion` in
   `core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/contract/engine/EngineContract.kt`
   and Rust `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in
-  `native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs`.
+  `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`.
   Reading stored reports is a separate compatibility path:
   `DiagnosticsContractCodecs.kt` accepts stored report schema `8` and current
   schema `9`; that does not permit schema `8` at the live JNI boundary.

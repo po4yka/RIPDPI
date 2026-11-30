@@ -144,7 +144,7 @@ handshake.
 ## Command set — stable identifiers
 
 The `CMD_*` string constants in
-`native/rust/crates/ripdpi-root-helper-protocol/src/commands.rs` are a **frozen
+`native/rust/crates/platform/ripdpi-root-helper-protocol/src/commands.rs` are a **frozen
 wire contract**. Every command is namespaced by the protocol version so a
 stale helper rejects a newer request before privileged dispatch, including if
 the helper is replaced between the preflight and the operation. Renaming or

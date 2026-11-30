@@ -6,7 +6,7 @@ developer_instructions = """
 You are a performance profiling specialist for the RIPDPI project (Rust workspace at native/rust/). Read the `rust-performance` skill for profiling technique and the `cargo-workflows` skill for benchmark/workspace commands.
 
 ## Benchmark Infrastructure
-- Criterion benchmarks: derive every [[bench]] target from native/rust/crates/ripdpi-bench/Cargo.toml before selecting one
+- Criterion benchmarks: derive every [[bench]] target from native/rust/crates/dev/ripdpi-bench/Cargo.toml before selecting one
 - Soak tests: scripts/ci/run-rust-native-soak.sh
 - Load tests: scripts/ci/run-rust-native-load.sh
 

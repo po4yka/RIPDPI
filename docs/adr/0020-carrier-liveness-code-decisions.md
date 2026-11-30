@@ -4,7 +4,7 @@
 
 ## Context
 
-On one Russian mobile segment in late November 2026, a connection went silent with no RST and no FIN after about one full TLS record, while many short connections passed. This suggests a per-connection packet or byte counter on the path. These decisions explain how tunnel and relay carriers detect such a stall and how pooled carriers rotate ahead of the counter. [ADR 0019](0019-relay-stall-code-decisions.md) covers the proxy relay. Paths are relative to `native/rust/crates/`.
+On one Russian mobile segment in late November 2026, a connection went silent with no RST and no FIN after about one full TLS record, while many short connections passed. This suggests a per-connection packet or byte counter on the path. These decisions explain how tunnel and relay carriers detect such a stall and how pooled carriers rotate ahead of the counter. [ADR 0019](0019-relay-stall-code-decisions.md) covers the proxy relay. Paths are relative to `native/rust/crates/<group>/`.
 
 ## Decisions
 

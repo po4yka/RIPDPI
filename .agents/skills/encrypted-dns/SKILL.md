@@ -22,12 +22,12 @@ resolver returns `EncryptedDnsError::Request` if you try.
 
 ## Architecture
 
-The crate (`native/rust/crates/ripdpi-dns-resolver`) is organized by concern, one
+The crate (`native/rust/crates/dns/ripdpi-dns-resolver`) is organized by concern, one
 top-level `<name>.rs` module file plus a `<name>/` directory of submodules for
 each area. List the current layout rather than trusting a snapshot:
 
 ```bash
-find native/rust/crates/ripdpi-dns-resolver/src -name '*.rs' | sort
+find native/rust/crates/dns/ripdpi-dns-resolver/src -name '*.rs' | sort
 ```
 
 At a high level:
@@ -156,7 +156,7 @@ over the hooked TCP stream (`exchange_doh_manually()`) instead of reqwest.
 The diagnostics runner uses encrypted DNS as a ground-truth oracle to
 detect DNS tampering by the ISP/middlebox.
 
-**Detection flow** (`native/rust/crates/ripdpi-diagnostics-runner/src/strategy.rs:detect_strategy_probe_dns_tampering()`):
+**Detection flow** (`native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy.rs:detect_strategy_probe_dns_tampering()`):
 1. For each target domain, resolve via system DNS (`resolve_addresses()`)
 2. Resolve the same domain via encrypted DNS (`resolve_via_encrypted_dns()`)
 3. Compare results:

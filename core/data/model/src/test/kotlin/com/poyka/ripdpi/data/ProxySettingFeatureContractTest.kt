@@ -10,14 +10,14 @@ import java.io.File
 
 /**
  * Kotlin half of the cross-layer feature-contract harness for proxy
- * settings. Mirrors `native/rust/crates/feature-contract-harness/tests/
+ * settings. Mirrors `native/rust/crates/dev/feature-contract-harness/tests/
  * proxy_setting.rs`: it loads the same JSON manifests and asserts each
  * declared layer file still contains its marker substring.
  *
  * Failure messages name the file the contributor forgot, plus the full
  * shotgun-surgery checklist from the manifest. The harness's authoring
  * workflow is documented in
- * `native/rust/crates/feature-contract-harness/README.md`.
+ * `native/rust/crates/dev/feature-contract-harness/README.md`.
  */
 class ProxySettingFeatureContractTest {
     @Test
@@ -78,7 +78,7 @@ internal fun loadFamilyManifests(
     repoRoot: File,
     family: String,
 ): List<Pair<File, FeatureManifest>> {
-    val dir = File(repoRoot, "native/rust/crates/feature-contract-harness/manifests/$family")
+    val dir = File(repoRoot, "native/rust/crates/dev/feature-contract-harness/manifests/$family")
     assertTrue(
         "manifest directory missing: ${dir.absolutePath} — the Rust harness is the source of truth, " +
             "Kotlin reads the same files",

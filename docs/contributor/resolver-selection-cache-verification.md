@@ -62,6 +62,6 @@ logged.
 
 ## Links
 
-- `native/rust/crates/ripdpi-ws-bootstrap/src/policy.rs` — selection + events.
-- `native/rust/crates/ripdpi-runtime-dns-cache/src/resolver_mapping_cache.rs` — cache + TTL.
+- `native/rust/crates/runtime/ripdpi-ws-bootstrap/src/policy.rs` — selection + events.
+- `native/rust/crates/runtime/ripdpi-runtime-dns-cache/src/resolver_mapping_cache.rs` — cache + TTL.
 - `docs/contributor/dns-measurement-consent.md` — adjacent DNS privacy posture.

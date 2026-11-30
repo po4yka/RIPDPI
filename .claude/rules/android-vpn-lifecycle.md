@@ -6,10 +6,10 @@ paths:
   - "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/permissions/**/*.kt"
   - "core/service/**/*.kt"
   - "core/engine/**/*.kt"
-  - "native/rust/crates/ripdpi-*-android/**/*.rs"
-  - "native/rust/crates/ripdpi-android/**/*.rs"
-  - "native/rust/crates/ripdpi-android-*/**/*.rs"
-  - "native/rust/crates/ripdpi-tunnel-*/**/*.rs"
+  - "native/rust/crates/android/ripdpi-*-android/**/*.rs"
+  - "native/rust/crates/android/ripdpi-android/**/*.rs"
+  - "native/rust/crates/android/ripdpi-android-*/**/*.rs"
+  - "native/rust/crates/*/ripdpi-tunnel-*/**/*.rs"
 ---
 
 ## Android VPN Service lifecycle invariants

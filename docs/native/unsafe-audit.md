@@ -50,11 +50,11 @@ unsafe { /* ... */ }
 
 Audit these first:
 
-- `native/rust/crates/ripdpi-privileged-ops/src/linux/`
+- `native/rust/crates/platform/ripdpi-privileged-ops/src/linux/`
 - JNI bridge code in `core/engine/src/main/kotlin/.../RipDpiProxy.kt`
 - JNI/platform wrappers around socket protection, telemetry handles, and lifecycle state
-- `native/rust/crates/ripdpi-runtime-platform/src/`
-- `native/rust/crates/ripdpi-root-helper/*`
+- `native/rust/crates/platform/ripdpi-runtime-platform/src/`
+- `native/rust/crates/helpers/ripdpi-root-helper/*`
 
 Why these first:
 

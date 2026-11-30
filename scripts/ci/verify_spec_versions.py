@@ -38,7 +38,7 @@ REQUIRED_FIELDS = [
 
 def check_crate(crate: str) -> list[str]:
     failures: list[str] = []
-    path = CRATES_ROOT / crate / "SPEC_VERSION.md"
+    path = next(CRATES_ROOT.glob(f"*/{crate}"), CRATES_ROOT / crate) / "SPEC_VERSION.md"
     if not path.exists():
         failures.append(f"{crate}: missing SPEC_VERSION.md at {path.relative_to(REPO_ROOT)}")
         return failures

@@ -31,7 +31,7 @@ Cross-boundary contract docs:
 
 **Config contract:** Kotlin is authoritative for user-facing strategy models, defaults, validation, and JSON serialization. Rust consumes the JSON produced by Kotlin. Owners: the `StrategyChain*.kt` files in `core/data/model` and `RipDpiProxyJsonCodec.kt`.
 
-**Diagnosis classification:** Rust produces the final blocking verdict because packet, TLS, DNS, and timing evidence is collected in the native monitor. Kotlin maps the result to UI and persistence without re-classifying. Owner: `native/rust/crates/ripdpi-diagnostics-classification/src/classification/diagnosis.rs`.
+**Diagnosis classification:** Rust produces the final blocking verdict because packet, TLS, DNS, and timing evidence is collected in the native monitor. Kotlin maps the result to UI and persistence without re-classifying. Owner: `native/rust/crates/diagnostics/ripdpi-diagnostics-classification/src/classification/diagnosis.rs`.
 
 **Service lifecycle:** abstract `BaseServiceRuntimeCoordinator` owns shared sequencing, restart/backoff, and stop/start orchestration. `ProxyServiceRuntimeCoordinator` and `VpnServiceRuntimeCoordinator` provide mode-specific orchestration through concrete subclasses and composed collaborators.
 
@@ -57,7 +57,7 @@ Cross-boundary contract docs:
 
 **Offline learner:** UCB1 remains the production scorer. Rarity penalties, attempt budgets, shared-priors transport, and environment segregation are opt-in or supporting pieces.
 
-**Shared priors:** Bundles are fail-secure: parser, manifest verification, public key, and manifest/priors URLs must all validate before data reaches the evolver. No key or URL is committed. The owner must supply the ed25519 public key and the two bundle URLs at build time (`sharedPriors.publicKey` Gradle property, `local.properties`, or `RIPDPI_SHARED_PRIORS_PUB_KEY`). See [`ripdpi-shared-priors`](../../native/rust/crates/ripdpi-shared-priors/README.md#provisioning-owner).
+**Shared priors:** Bundles are fail-secure: parser, manifest verification, public key, and manifest/priors URLs must all validate before data reaches the evolver. No key or URL is committed. The owner must supply the ed25519 public key and the two bundle URLs at build time (`sharedPriors.publicKey` Gradle property, `local.properties`, or `RIPDPI_SHARED_PRIORS_PUB_KEY`). See [`ripdpi-shared-priors`](../../native/rust/crates/dpi/ripdpi-shared-priors/README.md#provisioning-owner).
 
 **Environment calibration:** Android environment detection is wired for bandit key segregation. Per-family emulator-to-field calibration factors remain a research spike.
 

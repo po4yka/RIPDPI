@@ -13,7 +13,7 @@ Full documentation: `docs/testing.md` (Golden contracts section).
 
 | Layer | Location | Examples |
 |-------|----------|----------|
-| Rust | `native/rust/crates/{crate}/tests/golden/` | android-support, ripdpi-android, ripdpi-tunnel-android, ripdpi-monitor-engine |
+| Rust | `native/rust/crates/{group}/{crate}/tests/golden/` | android-support, ripdpi-android, ripdpi-tunnel-android, ripdpi-monitor-engine |
 | JVM | `core/{module}/src/test/resources/golden/` | engine, service, diagnostics |
 | Android instrumentation | `app/src/androidTest/assets/golden/` | Copies of JVM fixtures for on-device smoke tests |
 
@@ -33,9 +33,9 @@ This section is the only bless procedure in the repository; other skills, agents
 | Fixture family | Location | Narrow bless command |
 |------|-----------------|---------------|
 | Roborazzi screenshots | `app/src/test/screenshots/` | `./gradlew :app:recordRoborazziGithubDebug -Pripdpi.skipNativeBuild=true -Pripdpi.includeRoborazziUnitTests=true --tests '<FQN>'`. Pixels match CI only when recorded on `ubuntu-latest`; commit only the PNGs of tests that fail verify. |
-| Rust telemetry/logging | `native/rust/crates/{crate}/tests/golden/` | `RIPDPI_BLESS_GOLDENS=1 cargo test --locked -p {crate} --manifest-path native/rust/Cargo.toml` |
+| Rust telemetry/logging | `native/rust/crates/{group}/{crate}/tests/golden/` | `RIPDPI_BLESS_GOLDENS=1 cargo test --locked -p {crate} --manifest-path native/rust/Cargo.toml` |
 | JVM telemetry/logging | `core/{module}/src/test/resources/golden/` | `RIPDPI_BLESS_GOLDENS=1 ./gradlew :{module}:testDebugUnitTest --tests "*.{TestClass}"` |
-| Rust contract_fixtures | `native/rust/crates/{crate}/tests/contract_fixtures/` | `RIPDPI_BLESS_GOLDENS=1 cargo test --locked --manifest-path native/rust/Cargo.toml -p {crate}` |
+| Rust contract_fixtures | `native/rust/crates/{group}/{crate}/tests/contract_fixtures/` | `RIPDPI_BLESS_GOLDENS=1 cargo test --locked --manifest-path native/rust/Cargo.toml -p {crate}` |
 | Wire contract (shared) | Read through `GoldenContractSupport.readSharedFixture()` | `RIPDPI_BLESS_GOLDENS=1 ./gradlew :core:engine:testExtendedDebugUnitTest --tests "*.{TestClass}"` |
 | Android instrumentation | `app/src/androidTest/assets/golden/` | Copied from JVM fixtures by `scripts/tests/bless-telemetry-goldens.sh` |
 
@@ -223,6 +223,6 @@ If the new golden is needed for Android instrumentation tests:
 ## See Also
 
 - `docs/testing.md` -- Full test stack documentation including golden contracts section
-- `native/rust/crates/golden-test-support/src/lib.rs` -- Rust support library source
+- `native/rust/crates/dev/golden-test-support/src/lib.rs` -- Rust support library source
 - `core/engine/src/test/kotlin/.../GoldenContractSupport.kt` -- Kotlin support library source
 - `scripts/tests/bless-telemetry-goldens.sh` -- Blessing script

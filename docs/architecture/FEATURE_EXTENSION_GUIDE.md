@@ -56,10 +56,10 @@ these breaks something downstream:
 | Proto | `core/data/model/src/main/proto/app_settings.proto` — `StrategyTcpStep` / `StrategyUdpStep` (new *per-step parameter* only; a new step *kind* is a free-form string and needs no proto field) |
 | Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/StrategyChain{Model,Protobuf,Parser,Validation,Dsl}.kt`; defaults in `core/data/settings/.../DefaultStrategyChains.kt` |
 | Kotlin → native | `core/engine/.../core/RipDpiProxyJsonCodec.kt` and `core/engine/.../core/codec/ChainsCodec.kt` (TCP/UDP), `FakePacketCodec.kt`; preference mappers `NativeProxyDesyncPreferencesMapper.kt` / `NativeProxyQuicPreferencesMapper.kt` |
-| Rust config model | `native/rust/crates/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
-| Rust planning | `native/rust/crates/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
-| Rust execution | `native/rust/crates/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
-| TLS profiles | `native/rust/crates/ripdpi-tls-profiles` (for a `tls_fake_profile` / `tls_fingerprint_profile` catalog entry) |
+| Rust config model | `native/rust/crates/dpi/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
+| Rust planning | `native/rust/crates/dpi/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
+| Rust execution | `native/rust/crates/dpi/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
+| TLS profiles | `native/rust/crates/foundation/ripdpi-tls-profiles` (for a `tls_fake_profile` / `tls_fingerprint_profile` catalog entry) |
 
 ### Current extension path
 
@@ -181,7 +181,7 @@ approximation or be inert when root is unavailable. `multidisorder` is
 | Kotlin bridge | `core/engine/.../core/RipDpiRelay.kt`; `RipDpiProxyUIRelayNormalization.kt`, `NativeProxyRelayPreferencesMapper.kt`, `codec/RelaySectionCodec.kt` |
 | Rust transport | a crate under `native/rust/crates/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new L7 crate) wired into `ripdpi-relay-core` |
 | Rust config | `ripdpi-proxy-config` carries the relay runtime config to the Rust boundary |
-| Artifact | `libripdpi-relay.so` is built from `crates/ripdpi-relay-android` (a JNI cdylib — **not** linked into `libripdpi.so`) |
+| Artifact | `libripdpi-relay.so` is built from `crates/android/ripdpi-relay-android` (a JNI cdylib — **not** linked into `libripdpi.so`) |
 
 ### Current extension path
 
@@ -279,7 +279,7 @@ still function with no relay configured (proxy/VPN modes work standalone).
 
 | Side | Location |
 |------|----------|
-| Rust contracts | `native/rust/crates/ripdpi-diagnostics-contracts` — `types/` (`scan.rs`, `request.rs`, `observation.rs`) and `wire/` (`request_wire.rs`, `report_wire.rs`, `progress_wire.rs`); `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `wire.rs` |
+| Rust contracts | `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts` — `types/` (`scan.rs`, `request.rs`, `observation.rs`) and `wire/` (`request_wire.rs`, `report_wire.rs`, `progress_wire.rs`); `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `wire.rs` |
 | Rust probe | a probe crate under `ripdpi-diagnostics-*` (e.g. `-http`, `-tls`, `-dns`, `-transport`); aggregated by `ripdpi-diagnostics-runner` |
 | Rust engine | `ripdpi-monitor-engine` (`src/contracts.rs`, `src/wire.rs`); lane wiring in `ripdpi-monitor-lane-adapter` |
 | Kotlin | `:core:diagnostics`, `:core:diagnostics-data`; bridge `core/engine/.../core/NetworkDiagnostics.kt` |
@@ -480,7 +480,7 @@ when `root_mode_authorized` is off or root is unavailable.
 
 | Side | Location |
 |------|----------|
-| Rust | `native/rust/crates/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/` — `snapshot.rs`, `state.rs`, `registration.rs`, counters/histograms) |
+| Rust | `native/rust/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/` — `snapshot.rs`, `state.rs`, `registration.rs`, counters/histograms) |
 | Rust emitters | the runtime crate that observes the event (`ripdpi-proxy-runtime`, `ripdpi-tunnel-core`/`ripdpi-tunnel-android`, `ripdpi-monitor-engine`) |
 | Kotlin consumer | `:core:service` telemetry coordinators — `ProxyTelemetryCoordinator.kt`, `VpnTelemetryCoordinator.kt`, `VpnTelemetrySnapshot.kt`, `ServiceTelemetryLoopCoordinator.kt` |
 
@@ -535,10 +535,10 @@ Not root-related.
 
 | Side | Location |
 |------|----------|
-| Protocol | `native/rust/crates/ripdpi-root-helper-protocol` — `commands.rs` (the `CMD_*` string constants), `params.rs`, `wire.rs`, `scm_rights.rs` |
-| Helper binary | `native/rust/crates/ripdpi-root-helper` — `src/dispatch.rs` + `dispatch/`, `src/handlers.rs` + `handlers/`, `src/main.rs` |
-| Privileged impl | `native/rust/crates/ripdpi-privileged-ops` — the raw-socket / `TCP_REPAIR` / fragmentation primitives |
-| Runtime dispatch | `native/rust/crates/ripdpi-runtime-platform` — `root_helper.rs`, `root_helper_client.rs`, `fake_send/root_helper_dispatch.rs`, and the relevant op module (`raw_packet.rs`, `ip_fragmentation/`, …) |
+| Protocol | `native/rust/crates/platform/ripdpi-root-helper-protocol` — `commands.rs` (the `CMD_*` string constants), `params.rs`, `wire.rs`, `scm_rights.rs` |
+| Helper binary | `native/rust/crates/helpers/ripdpi-root-helper` — `src/dispatch.rs` + `dispatch/`, `src/handlers.rs` + `handlers/`, `src/main.rs` |
+| Privileged impl | `native/rust/crates/platform/ripdpi-privileged-ops` — the raw-socket / `TCP_REPAIR` / fragmentation primitives |
+| Runtime dispatch | `native/rust/crates/platform/ripdpi-runtime-platform` — `root_helper.rs`, `root_helper_client.rs`, `fake_send/root_helper_dispatch.rs`, and the relevant op module (`raw_packet.rs`, `ip_fragmentation/`, …) |
 | Kotlin lifecycle | `core/service/.../services/RootHelperManager.kt` (extract/start/stop), `RootDetector.kt` (root test) |
 
 ### Current extension path
@@ -605,7 +605,7 @@ Any feature that lands in one of the five descriptor / section platforms
 covered by this guide — proxy setting (§5), relay transport (§2), strategy
 step (§1), diagnostics probe (§3), root-helper command (§7) — should also
 add or update a manifest in
-[`native/rust/crates/feature-contract-harness/manifests/`](../../native/rust/crates/feature-contract-harness/manifests/).
+[`native/rust/crates/dev/feature-contract-harness/manifests/`](../../native/rust/crates/dev/feature-contract-harness/manifests/).
 
 The harness is a thin test layer over JSON manifests. Each manifest declares
 the cross-layer surface for one feature (proto field, settings section
@@ -623,7 +623,7 @@ per-layer fix hint, and the full shotgun-surgery checklist.
 | Adding a 6th cross-layer platform | Extend `KNOWN_FAMILIES` in `feature-contract-harness/src/lib.rs`, add a new family test under `tests/`, and add at least one manifest. |
 
 The manifest schema and authoring workflow live in the crate's
-[`README.md`](../../native/rust/crates/feature-contract-harness/README.md).
+[`README.md`](../../native/rust/crates/dev/feature-contract-harness/README.md).
 
 ### What it does NOT replace
 

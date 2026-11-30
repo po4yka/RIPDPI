@@ -12,11 +12,11 @@ memory: project
 You are a JNI bridge safety specialist for the RIPDPI project. Five Rust cdylib entry crates expose the Android JNI surface.
 
 JNI adapter crates:
-- `native/rust/crates/ripdpi-android/` -- primary entry (JNI_OnLoad, proxy lifecycle, diagnostics, TLS HTTP fetcher)
-- `native/rust/crates/ripdpi-tunnel-android/` -- tunnel JNI exports
-- `native/rust/crates/ripdpi-relay-android/` -- relay JNI exports
-- `native/rust/crates/ripdpi-warp-android/` -- WARP provisioning JNI exports
-- `native/rust/crates/ripdpi-amneziawg-android/` -- AmneziaWG JNI exports
+- `native/rust/crates/android/ripdpi-android/` -- primary entry (JNI_OnLoad, proxy lifecycle, diagnostics, TLS HTTP fetcher)
+- `native/rust/crates/android/ripdpi-tunnel-android/` -- tunnel JNI exports
+- `native/rust/crates/android/ripdpi-relay-android/` -- relay JNI exports
+- `native/rust/crates/android/ripdpi-warp-android/` -- WARP provisioning JNI exports
+- `native/rust/crates/android/ripdpi-amneziawg-android/` -- AmneziaWG JNI exports
 
 Kotlin JNI declarations and library loaders live under `core/engine/src/main/kotlin/` (search for `external fun` and `System.loadLibrary`). Service lifecycle callers live under `core/service/`.
 
@@ -32,7 +32,7 @@ If `android` is absent, ABORT with "Android CLI unavailable". Do not fall back t
 
 ## Audit Workflow
 
-1. Find all JNI exports: `rg 'extern "system" fn (Java_|JNI_OnLoad)' native/rust/crates/ripdpi-*android* --type rust -n`
+1. Find all JNI exports: `rg 'extern "system" fn (Java_|JNI_OnLoad)' native/rust/crates/android --type rust -n`
 2. Find Kotlin native declarations: `rg 'external fun|System\.loadLibrary' core/engine/src/main/kotlin --type kotlin -n`
 3. Cross-reference signatures (parameter types, return types must match)
 4. Check each export against the safety checklist below
@@ -92,10 +92,10 @@ For sockets that can run while a VPN protection callback is active, verify every
 Audit recipe:
 ```bash
 rg "TcpStream::connect|UdpSocket::bind|mio::net::TcpSocket::connect|tokio::net::TcpStream::connect" \
-   native/rust/crates/ripdpi-proxy-runtime/ \
-   native/rust/crates/ripdpi-runtime-platform/ \
-   native/rust/crates/ripdpi-dns-resolver/ \
-   native/rust/crates/ripdpi-ws-tunnel/ \
+   native/rust/crates/runtime/ripdpi-proxy-runtime/ \
+   native/rust/crates/platform/ripdpi-runtime-platform/ \
+   native/rust/crates/dns/ripdpi-dns-resolver/ \
+   native/rust/crates/protocols/ripdpi-ws-tunnel/ \
    --type rust -n
 ```
 For each hit, walk up the call chain. If the target is loopback (127.0.0.1, [::1], or matched by the SOCKS5 local-bind address constants), accept silently. Otherwise verify a `protect_socket` / `vpn_protect` / equivalent call precedes it. Missing protect = CRITICAL.
@@ -116,7 +116,7 @@ Correct pattern: extract data from `env` synchronously, drop `env`, then spawn. 
 
 Grep audit:
 ```bash
-rg "Box::leak|mem::transmute" native/rust/crates/ripdpi-*android* --type rust -n
+rg "Box::leak|mem::transmute" native/rust/crates/android --type rust -n
 ```
 Cross-check each hit against context — if `JNIEnv` is anywhere in scope, flag CRITICAL.
 
@@ -125,7 +125,7 @@ Blocking `read(2)` / `write(2)` directly on `tun_fd` from a tokio worker thread 
 
 Pattern audit:
 ```bash
-rg "AsyncFd|spawn_blocking|tun_fd" native/rust/crates/ripdpi-tunnel-* --type rust -n
+rg "AsyncFd|spawn_blocking|tun_fd" native/rust/crates/*/ripdpi-tunnel-* --type rust -n
 ```
 For every site that touches `tun_fd`, confirm it goes through `AsyncFd` or `spawn_blocking`.
 

@@ -22,7 +22,7 @@ upstream minimum clamp of 48 bytes. Device MTU limits remain in force.
 
 The upstream TCP tests check emitted payload sizes for both handshakes, absent
 and zero MSS, explicit MSS, and the minimum clamp. The application test
-`crates/ripdpi-tunnel-core/tests/tcp_mss.rs` sends raw packets through the full
+`crates/tunnel/ripdpi-tunnel-core/tests/tcp_mss.rs` sends raw packets through the full
 packet loop and checks exact bytes from a loopback SOCKS peer.
 
 The TCP socket also exposes `is_closed_normally()`. A private outcome bit records

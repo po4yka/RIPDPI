@@ -162,7 +162,7 @@ remainder, then start bidirectional relay.
 
 **Packet framing:** the gateway handles one MTProto transport packet per WS
 frame, so the seed remainder and every uplink read go through `PacketSplitter`
-(`native/rust/crates/ripdpi-ws-tunnel/src/relay/packet_split.rs`): it follows the obfuscated2 keystream and the
+(`native/rust/crates/protocols/ripdpi-ws-tunnel/src/relay/packet_split.rs`): it follows the obfuscated2 keystream and the
 abridged or intermediate length headers and sends each complete packet as its
 own frame (bytes stay encrypted). A seed that is not obfuscated2, or a declared
 length above 2 MiB, passes bytes through unsplit.
@@ -201,7 +201,7 @@ escalation (`ripdpi-android-telemetry-adapter/src/{observer,adaptive}.rs`); runt
 ## 10. Updating Telegram DC Ranges
 
 1. Edit `dc_from_ip()` (IPv4) or `dc_from_ipv6()` (IPv6) in
-   `native/rust/crates/ripdpi-ws-transport-port/src/dc.rs`
+   `native/rust/crates/foundation/ripdpi-ws-transport-port/src/dc.rs`
 2. Add `(octet0, octet1) => match o[2] { ... }` arms (IPv4) or a new supernet
    comparison against `ip.segments()` (IPv6)
 3. Add boundary tests (first and last IP/supernet in range)

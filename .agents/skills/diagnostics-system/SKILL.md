@@ -9,14 +9,14 @@ description: 'Reference for the diagnostics pipeline (ripdpi-monitor-engine/ripd
 
 The diagnostics system is a two-tier pipeline:
 
-- **Rust engine** (`native/rust/crates/ripdpi-monitor-engine/` plus the `ripdpi-diagnostics-*` crates) -- executes network probes in a background thread, producing a `ScanReport` with structured `ProbeResult` and `ProbeObservation` values.
+- **Rust engine** (`native/rust/crates/diagnostics/ripdpi-monitor-engine/` plus the `ripdpi-diagnostics-*` crates) -- executes network probes in a background thread, producing a `ScanReport` with structured `ProbeResult` and `ProbeObservation` values.
 - **Kotlin orchestration** (`core/diagnostics/`) -- manages lifecycle, catalog
   loading, JNI bridge, report enrichment, persistence, and policy application.
 
 The Rust engine is stateless per scan; the Kotlin layer owns state, scheduling,
 and cross-scan coordination (remembered network policies, resolver overrides).
 
-Telemetry primitives live in `native/rust/crates/ripdpi-telemetry/` and provide
+Telemetry primitives live in `native/rust/crates/runtime/ripdpi-telemetry/` and provide
 `LatencyHistogram` and `LatencyDistributions` for in-process latency recording.
 
 ## 2. Scan Types
@@ -157,7 +157,7 @@ only triggers once several connections open at once (a class of
 concurrency-based throttling or blocking a single-connection probe cannot
 see). Produces a `ConnectionConcurrencyAssessment` per target via
 `classify_connection_concurrency_matrix()`. See
-`native/rust/crates/ripdpi-monitor-engine/src/engine/runners/strategy/connection_concurrency.rs`.
+`native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/connection_concurrency.rs`.
 
 ### Stage timeouts
 
@@ -305,12 +305,12 @@ mirror each other (`EngineScanRequestWire`, `EngineProgressWire`,
 `references/wire-protocol.md` for the full type table and field-level detail.
 
 The schema version constant is defined once, in the `ripdpi-diagnostics-contracts`
-crate (`native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs`,
+crate (`native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`,
 `DIAGNOSTICS_ENGINE_SCHEMA_VERSION`); `ripdpi-monitor-engine`'s own `wire.rs`
 only re-exports it. Kotlin mirrors it as `DiagnosticsEngineSchemaVersion`
 (`contract/engine/EngineContract.kt`). Both must be equal; this is enforced
 by contract tests. Re-verify the current value with
-`grep -n DIAGNOSTICS_ENGINE_SCHEMA_VERSION native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs`
+`grep -n DIAGNOSTICS_ENGINE_SCHEMA_VERSION native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`
 rather than trusting a copied number -- it is 9 as of this writing and has
 moved before.
 

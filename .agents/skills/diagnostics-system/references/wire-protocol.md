@@ -7,13 +7,13 @@ mirrored in Kotlin:
 
 | Location | Constant | Language |
 |----------|----------|----------|
-| `native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs` | `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` -- the canonical definition | Rust |
-| `native/rust/crates/ripdpi-monitor-engine/src/wire.rs` | Re-export of the `ripdpi-diagnostics-contracts` constant; does not redefine it | Rust |
+| `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs` | `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` -- the canonical definition | Rust |
+| `native/rust/crates/diagnostics/ripdpi-monitor-engine/src/wire.rs` | Re-export of the `ripdpi-diagnostics-contracts` constant; does not redefine it | Rust |
 | `core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/contract/engine/EngineContract.kt` | `DiagnosticsEngineSchemaVersion` | Kotlin |
 
 These must always be equal, and the current value is current-only:
 missing, older, and future versions are rejected. Read the current value
-with `grep -n DIAGNOSTICS_ENGINE_SCHEMA_VERSION native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs`
+with `grep -n DIAGNOSTICS_ENGINE_SCHEMA_VERSION native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`
 rather than trusting a hardcoded number in this file -- it is `9` as of
 this writing and has changed before. The contract governance test
 `DiagnosticsContractGovernanceTest::engine schema version matches rust contract constant`
@@ -173,7 +173,7 @@ Retrieved by Kotlin via `MonitorSession::take_report_json()`.
 
 ### Rust contract tests
 
-`native/rust/crates/ripdpi-monitor-engine/tests/contract_fixtures.rs`:
+`native/rust/crates/diagnostics/ripdpi-monitor-engine/tests/contract_fixtures.rs`:
 - `shared_contract_fixtures_decode_successfully` -- all fixtures deserialize
 - `engine_schema_version_matches_kotlin_contract_constant` -- reads Kotlin source
 - `outcome_fixture_covers_emitted_native_outcome_tokens` -- scans Rust probe

@@ -1,8 +1,8 @@
 # Chain Step Catalog
 
 Complete reference for all `TcpChainStepKind` and `UdpChainStepKind` variants.
-Defined under `native/rust/crates/ripdpi-config/src/model/`, planned in
-`native/rust/crates/ripdpi-desync/src/plan_tcp.rs` and `plan_udp.rs`.
+Defined under `native/rust/crates/dpi/ripdpi-config/src/model/`, planned in
+`native/rust/crates/dpi/ripdpi-desync/src/plan_tcp.rs` and `plan_udp.rs`.
 
 ## TCP chain steps (`TcpChainStepKind`)
 
@@ -410,7 +410,7 @@ packet. `ripdpi-packets::tamper_quic_initial_split_sni()` implements the
 same split concept as a standalone byte-tampering function and remains
 covered by its own unit tests, but the current planner path does not call
 it directly -- verify with `grep -rn tamper_quic_initial_split_sni
-native/rust/crates/ripdpi-desync` before assuming it is still wired in.
+native/rust/crates/dpi/ripdpi-desync` before assuming it is still wired in.
 
 **Config fields**: `count`.
 

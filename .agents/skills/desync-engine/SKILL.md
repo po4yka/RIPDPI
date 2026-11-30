@@ -35,7 +35,7 @@ The desync engine is a three-layer pipeline:
 
 ### Layer 1: Configuration model (`ripdpi-config`)
 
-Files: `native/rust/crates/ripdpi-config/src/model/` (start at `mod.rs`; group and runtime settings are split by domain)
+Files: `native/rust/crates/dpi/ripdpi-config/src/model/` (start at `mod.rs`; group and runtime settings are split by domain)
 
 Defines the data model: `DesyncGroup`, `DesyncGroupActionSettings`,
 `TcpChainStep`, `TcpChainStepKind`, `UdpChainStep`, `UdpChainStepKind`,
@@ -54,12 +54,12 @@ Key relationships:
 ### Layer 2: Planning (`ripdpi-desync`)
 
 Files:
-- `native/rust/crates/ripdpi-desync/src/plan_tcp.rs` -- `plan_tcp()`
-- `native/rust/crates/ripdpi-desync/src/plan_udp.rs` -- `plan_udp()`
-- `native/rust/crates/ripdpi-desync/src/offset.rs` -- `resolve_offset()`, `gen_offset()`
-- `native/rust/crates/ripdpi-desync/src/fake.rs` -- `build_fake_packet()`, `build_hostfake_bytes()`
-- `native/rust/crates/ripdpi-desync/src/tls_prelude.rs` -- `apply_tls_prelude_steps()`
-- `native/rust/crates/ripdpi-desync/src/types.rs` -- `DesyncAction`, `DesyncPlan`, `PlannedStep`
+- `native/rust/crates/dpi/ripdpi-desync/src/plan_tcp.rs` -- `plan_tcp()`
+- `native/rust/crates/dpi/ripdpi-desync/src/plan_udp.rs` -- `plan_udp()`
+- `native/rust/crates/dpi/ripdpi-desync/src/offset.rs` -- `resolve_offset()`, `gen_offset()`
+- `native/rust/crates/dpi/ripdpi-desync/src/fake.rs` -- `build_fake_packet()`, `build_hostfake_bytes()`
+- `native/rust/crates/dpi/ripdpi-desync/src/tls_prelude.rs` -- `apply_tls_prelude_steps()`
+- `native/rust/crates/dpi/ripdpi-desync/src/types.rs` -- `DesyncAction`, `DesyncPlan`, `PlannedStep`
 
 The planner takes a `DesyncGroup` + raw payload + `ActivationContext` and
 produces a `DesyncPlan` containing a `Vec<DesyncAction>`. No I/O happens here
@@ -68,9 +68,9 @@ produces a `DesyncPlan` containing a `Vec<DesyncAction>`. No I/O happens here
 ### Layer 3: Execution (`ripdpi-desync-runtime` via proxy runtime adapters)
 
 Files:
-- `native/rust/crates/ripdpi-desync-runtime/src/tcp.rs`
-- `native/rust/crates/ripdpi-desync-runtime/src/tcp_plan/`
-- `native/rust/crates/ripdpi-proxy-runtime/src/runtime/desync.rs`
+- `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp.rs`
+- `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp_plan/`
+- `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/desync.rs`
 
 The proxy runtime builds the runtime desync context and delegates TCP execution to `ripdpi-desync-runtime`, which takes the `DesyncPlan` and executes `DesyncAction` variants against a real `TcpStream`, calling platform-specific socket operations (TTL, MD5 sig, window clamp, IP fragmentation).
 
@@ -134,7 +134,7 @@ Step-by-step flow when a TCP payload is sent through `send_with_group()`:
 | `SynData` | Same segment plan as `Split`; for a direct group the upstream socket requests TCP Fast Open, so the first chunk rides the SYN only when a TFO cookie for the server is cached | Linux/Android only; not a raw fake SYN; replay-safe payloads only (TLS ClientHello, `GET`/`HEAD`/`OPTIONS`); first tcp send step, at most once; one retry without TFO |
 | `FakeRst` | Injects a fake TCP RST at the wire layer before writing the real chunk | Root/raw-socket only (`RootedProduction` emitter tier); Kotlin validation rejects it without root mode; config conversion drops it |
 
-This table is generated from `TcpChainStepKind` (`native/rust/crates/ripdpi-config/src/model/tcp.rs`). See `references/chain-step-catalog.md` for the full catalog with config fields; when a variant is added or removed, regenerate both tables from the enum in the same change rather than hand-editing one.
+This table is generated from `TcpChainStepKind` (`native/rust/crates/dpi/ripdpi-config/src/model/tcp.rs`). See `references/chain-step-catalog.md` for the full catalog with config fields; when a variant is added or removed, regenerate both tables from the enum in the same change rather than hand-editing one.
 
 ## Strategy probe candidates
 
@@ -198,7 +198,7 @@ Initial packets. The chain uses `UdpChainStepKind` variants, built by
 | `QuicMultiInitialRealistic` | Sends 2+ Initials with browser-realistic per-index padding and profile variation, mimicking Chrome's multi-datagram Initial behavior | NonRootProduction |
 | `IpFrag2Udp` | IP-layer fragmentation of the UDP datagram (round 1 only, QUIC traffic only) | RootedProduction |
 
-This table is generated from `UdpChainStepKind` (`native/rust/crates/ripdpi-config/src/model/udp.rs`) and the builders under `native/rust/crates/ripdpi-desync/src/plan_udp/packet_family/`. See `references/chain-step-catalog.md` for config fields and `native/rust/crates/ripdpi-desync/docs/spikes/zapret-quic-desync-taxonomy-2026-05-16.md` for the zapret-primitive mapping each variant implements.
+This table is generated from `UdpChainStepKind` (`native/rust/crates/dpi/ripdpi-config/src/model/udp.rs`) and the builders under `native/rust/crates/dpi/ripdpi-desync/src/plan_udp/packet_family/`. See `references/chain-step-catalog.md` for config fields and `native/rust/crates/dpi/ripdpi-desync/docs/spikes/zapret-quic-desync-taxonomy-2026-05-16.md` for the zapret-primitive mapping each variant implements.
 
 All UDP fake/decoy packets are sent at low TTL (default 8) so they expire before reaching the destination, except `IpFrag2Udp` which relies on IP-layer fragmentation instead of TTL expiry.
 
@@ -276,39 +276,39 @@ No-op when not registered; zero overhead on the hot path.
 End-to-end walkthrough for adding a hypothetical "TcpReorder" step:
 
 ### 1. Add config variant
-In the relevant file under `native/rust/crates/ripdpi-config/src/model/`:
+In the relevant file under `native/rust/crates/dpi/ripdpi-config/src/model/`:
 - Add `TcpReorder` to the `TcpChainStepKind` enum.
 - Implement `as_mode()` mapping (or return `None` if no legacy mode).
 - Add any new fields to `TcpChainStep` if needed.
 - Update `is_tls_prelude()` to return `false`.
 
 ### 2. Add parsing support
-In `native/rust/crates/ripdpi-config/src/parse/` (the CLI/config parser):
+In `native/rust/crates/dpi/ripdpi-config/src/parse/` (the CLI/config parser):
 - Add parsing for the new step kind string (e.g., "tcpreorder").
 - Wire it into `TcpChainStep` construction.
 
 ### 3. Implement planning
-In `native/rust/crates/ripdpi-desync/src/plan_tcp.rs`:
+In `native/rust/crates/dpi/ripdpi-desync/src/plan_tcp.rs`:
 - Add a `TcpChainStepKind::TcpReorder => { ... }` arm in the `match step.kind`
   block inside `plan_tcp()`.
 - Generate the appropriate `DesyncAction` sequence. If it needs a new action
   type, add a variant to `DesyncAction` in `types.rs`.
 
 ### 4. Implement execution
-In `native/rust/crates/ripdpi-desync-runtime/src/tcp.rs` and `native/rust/crates/ripdpi-desync-runtime/src/tcp_plan/`:
+In `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp.rs` and `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp_plan/`:
 - Add handling for any new `DesyncAction` variant in the TCP lowering/execution path.
 - If the step needs special multi-disorder-style execution, add a handler in the `tcp_plan` module and update the special-plan decision logic.
 - Update `primary_tcp_strategy_family()` in the proxy-runtime state/config layer if the new step needs a user-visible strategy-family label.
 
 ### 5. Add tests
-In `native/rust/crates/ripdpi-desync/src/tests/` -- add plan-level tests.
-In `native/rust/crates/ripdpi-desync-runtime/src/tcp/tests/` or the relevant proxy-runtime adapter tests -- add execution tests
+In `native/rust/crates/dpi/ripdpi-desync/src/tests/` -- add plan-level tests.
+In `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp/tests/` or the relevant proxy-runtime adapter tests -- add execution tests
 if the new action involves socket operations.
 
 ### 6. Update adaptive layer (if applicable)
 If the new technique has tunable parameters, add fields to
 `AdaptivePlannerHints` and wire them through the strategy evolution system
-in `native/rust/crates/ripdpi-proxy-runtime/src/runtime/adaptive/`.
+in `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/adaptive/`.
 
 ## Common pitfalls
 
@@ -368,7 +368,7 @@ resolve, it returns `DesyncError`. Configure at least 2 offset points.
 
 ### Shipped
 
-`UdpChainStepKind` carries ten non-fragmentation variants (see "UDP desync" above), six of which are the direct product of the 2026-05-16 zapret-primitive mapping spike (`native/rust/crates/ripdpi-desync/docs/spikes/zapret-quic-desync-taxonomy-2026-05-16.md`): `QuicCryptoSplit`, `QuicPaddingLadder`, `QuicCidChurn`, `QuicPacketNumberGap`, `QuicVersionNegotiationDecoy`, `QuicMultiInitialRealistic`. That spike found RIPDPI already covers every QUIC/UDP desync primitive that has shipped in zapret (bol-van/zapret); read it before adding another UDP arm to confirm it is not already covered under a different name.
+`UdpChainStepKind` carries ten non-fragmentation variants (see "UDP desync" above), six of which are the direct product of the 2026-05-16 zapret-primitive mapping spike (`native/rust/crates/dpi/ripdpi-desync/docs/spikes/zapret-quic-desync-taxonomy-2026-05-16.md`): `QuicCryptoSplit`, `QuicPaddingLadder`, `QuicCidChurn`, `QuicPacketNumberGap`, `QuicVersionNegotiationDecoy`, `QuicMultiInitialRealistic`. That spike found RIPDPI already covers every QUIC/UDP desync primitive that has shipped in zapret (bol-van/zapret); read it before adding another UDP arm to confirm it is not already covered under a different name.
 
 The spike also names two gaps neither RIPDPI nor zapret has shipped yet (see the spike's "Recommendation" section for full detail):
 
@@ -378,7 +378,7 @@ The spike also names two gaps neither RIPDPI nor zapret has shipped yet (see the
 ### Aspirational (not implemented; verify before citing as current)
 
 - **quinn `pad_to_mtu`**: `quinn` 0.11.x merged [PR #2274](https://github.com/quinn-rs/quinn/pull/2274) (June 2025) adding a `pad_to_mtu` transport config flag that pads every application-data QUIC packet to the path MTU, defeating size-based flow fingerprinting. Confirmed absent from this codebase (`grep -rn pad_to_mtu native/rust/` returns nothing). If adopted, the QUIC-carrying crates (`ripdpi-hysteria2`, `ripdpi-masque`, `ripdpi-tuic`, and the optional QUIC probe path in `ripdpi-diagnostics-runner`) would need to expose it as a `QuicFakeProfile` variant or per-session toggle.
-- **`QuicFakeProfile::VersionPolicy`**: a proposed field to avoid advertising a QUIC version the censor flags, motivated by USENIX Security 2025 GFW-QUIC-censorship research ([net4people/bbs#505](https://github.com/net4people/bbs/issues/505)) on SNI fingerprinting, Initial size/shape profiling, and version-negotiation probing. `QuicFakeProfile` currently has only `Disabled`, `CompatDefault`, `RealisticInitial` (`native/rust/crates/ripdpi-config/src/model/group.rs`) — confirmed no `VersionPolicy` variant exists.
+- **`QuicFakeProfile::VersionPolicy`**: a proposed field to avoid advertising a QUIC version the censor flags, motivated by USENIX Security 2025 GFW-QUIC-censorship research ([net4people/bbs#505](https://github.com/net4people/bbs/issues/505)) on SNI fingerprinting, Initial size/shape profiling, and version-negotiation probing. `QuicFakeProfile` currently has only `Disabled`, `CompatDefault`, `RealisticInitial` (`native/rust/crates/dpi/ripdpi-config/src/model/group.rs`) — confirmed no `VersionPolicy` variant exists.
 
 ### No uTLS in Rust yet
 

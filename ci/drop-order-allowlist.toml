@@ -34,14 +34,14 @@
 #
 
 [[entries]]
-file = "native/rust/crates/ripdpi-shadowtls/src/loopback.rs"
+file = "native/rust/crates/protocols/ripdpi-shadowtls/src/loopback.rs"
 type_name = "ShadowTlsLoopback"
 reason = "explicit shutdown method: Drop sends the oneshot stop signal from its body; dropping the JoinHandle afterwards only detaches the accept task, so field order does not matter."
 owner = "ripdpi-shadowtls"
 review_date = "2027-05-26"
 
 [[entries]]
-file = "native/rust/crates/ripdpi-shadowtls/src/loopback.rs"
+file = "native/rust/crates/protocols/ripdpi-shadowtls/src/loopback.rs"
 type_name = "ShadowTlsV2RejectLoopback"
 reason = "explicit shutdown method: Drop sends the oneshot stop signal from its body; dropping the JoinHandle afterwards only detaches the accept task, so field order does not matter."
 owner = "ripdpi-shadowtls"

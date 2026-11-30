@@ -3,9 +3,9 @@ name: RIPDPI CodeQL config
 # Test code holds fixture credentials and keys on purpose. Alerts inside
 # #[cfg(test)] modules cannot be excluded by path.
 paths-ignore:
-  - native/rust/crates/*/tests
-  - native/rust/crates/*/benches
-  - native/rust/crates/local-network-fixture
+  - native/rust/crates/*/*/tests
+  - native/rust/crates/*/*/benches
+  - native/rust/crates/dev/local-network-fixture
 
 query-filters:
   # Flags every zero-initialized buffer that later receives RNG or KDF output;

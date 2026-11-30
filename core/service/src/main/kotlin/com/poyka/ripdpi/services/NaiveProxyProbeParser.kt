@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
  * helper launch.
  *
  * Pairs with the Rust side in
- * `native/rust/crates/ripdpi-naiveproxy/src/main.rs::render_probe_line`.
+ * `native/rust/crates/helpers/ripdpi-naiveproxy/src/main.rs::render_probe_line`.
  */
 @Serializable
 data class NaiveProxyProbe(

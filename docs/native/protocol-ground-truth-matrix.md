@@ -192,7 +192,7 @@ The remaining extended-outbound relays carry the full config parse/validate, typ
 |---|---|---|---|---|
 | Ordered chain of 2–4 hops over the flat wire (schema v10) | `CONFIG_CONTRACTS.md` | **full (wire)** | `core/engine-api/.../RelayNativeConfig.kt` (`RelayNativeConfigSchemaVersion = 10`, `RelayChainMinHops=2`/`RelayChainMaxHops=4`); validation `RelaySectionsDto.kt`; Rust `config/flat.rs` (`SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION = 10`) | Schema `10` is current-only; older and future versions fail closed. |
 | Per-hop bind/protect; entry-only outbound bind | `CONFIG_CONTRACTS.md` | **full** | `ripdpi-relay-core` chain backend/builder (entry hop carries the outbound bind IP; later hops tunnel `connect_over` the prior stream) | none verified-contradictory. |
-| QUIC-only kinds rejected at non-entry positions | `CONFIG_CONTRACTS.md` | **full** | explicit standalone rule `reject_quic_non_entry()` at `native/rust/crates/ripdpi-relay-core/src/backend/builder/builders/chain_relay.rs:114`, called for Hysteria2 (`:98`) and TUIC (`:102`) before connector construction; test `chain_relay_rejects_quic_kind_as_non_entry_hop` (`relay-core src/tests.rs:643`) | none — confirmed explicit. |
+| QUIC-only kinds rejected at non-entry positions | `CONFIG_CONTRACTS.md` | **full** | explicit standalone rule `reject_quic_non_entry()` at `native/rust/crates/relay/ripdpi-relay-core/src/backend/builder/builders/chain_relay.rs:114`, called for Hysteria2 (`:98`) and TUIC (`:102`) before connector construction; test `chain_relay_rejects_quic_kind_as_non_entry_hop` (`relay-core src/tests.rs:643`) | none — confirmed explicit. |
 
 ---
 

@@ -579,10 +579,10 @@ jobs:
           while read -r library crate; do
             bash .github/scripts/check-jni-symbols.sh \
               "$RUNNER_TEMP/native-shard/jniLibs-${{ matrix.abi.name }}/lib${library}.so" \
-              "native/rust/crates/${crate}/jni-symbols.baseline"
+              "native/rust/crates/android/${crate}/jni-symbols.baseline"
             bash .github/scripts/check-jni-symbols.sh \
               "$RUNNER_TEMP/native-shard/playJniLibs-${{ matrix.abi.name }}/lib${library}.so" \
-              "native/rust/crates/${crate}/jni-symbols.baseline"
+              "native/rust/crates/android/${crate}/jni-symbols.baseline"
           done <<'EOF'
           ripdpi ripdpi-android
           ripdpi-tunnel ripdpi-tunnel-android
@@ -1975,7 +1975,7 @@ jobs:
           # JNI inventories are checked against built ELF exports in rust-native-packaging.
           # These exact benchmark code paths do not contain expected-result baselines.
           if printf '%s\n' "$changed_paths" | grep -E 'baseline' |
-            grep -Ev '^native/rust/crates/(ripdpi-android|ripdpi-tunnel-android|ripdpi-relay-android|ripdpi-warp-android|ripdpi-amneziawg-android)/jni-symbols\.baseline$' |
+            grep -Ev '^native/rust/crates/android/(ripdpi-android|ripdpi-tunnel-android|ripdpi-relay-android|ripdpi-warp-android|ripdpi-amneziawg-android)/jni-symbols\.baseline$' |
             grep -Fxv -e 'baselineprofile/build.gradle.kts' \
               -e 'baselineprofile/src/benchmark/kotlin/com/poyka/ripdpi/performance/ComposeStylesBenchmark.kt' \
               -e 'baselineprofile/src/main/kotlin/com/poyka/ripdpi/baselineprofile/StartupBenchmark.kt'; then

@@ -72,7 +72,7 @@ class ArchitectureHealthTest(unittest.TestCase):
     def test_dependency_hub_and_discouraged_edges_are_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo = Path(temp_dir)
-            manifest = repo / "native/rust/crates/ripdpi-proxy-runtime/Cargo.toml"
+            manifest = repo / "native/rust/crates/runtime/ripdpi-proxy-runtime/Cargo.toml"
             self._write(
                 manifest,
                 """
@@ -112,7 +112,7 @@ ripdpi-j = { path = "../ripdpi-j" }
         with tempfile.TemporaryDirectory() as temp_dir:
             repo = Path(temp_dir)
             self._write(
-                repo / "native/rust/crates/ripdpi-monitor-engine/Cargo.toml",
+                repo / "native/rust/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml",
                 """
 [package]
 name = "ripdpi-monitor-engine"
@@ -134,7 +134,7 @@ ripdpi-diagnostics-tls = { path = "../ripdpi-diagnostics-tls" }
     def test_native_composition_caps_count_production_dependencies_only(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo = Path(temp_dir)
-            manifest = repo / "native/rust/crates/ripdpi-runtime-services/Cargo.toml"
+            manifest = repo / "native/rust/crates/runtime/ripdpi-runtime-services/Cargo.toml"
             base_manifest = """
 [package]
 name = "ripdpi-runtime-services"
@@ -176,7 +176,7 @@ local-network-fixture = { path = "../local-network-fixture" }
     def test_tunnel_core_is_guarded_as_dependency_hub(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo = Path(temp_dir)
-            manifest = repo / "native/rust/crates/ripdpi-tunnel-core/Cargo.toml"
+            manifest = repo / "native/rust/crates/tunnel/ripdpi-tunnel-core/Cargo.toml"
             base_manifest = """
 [package]
 name = "ripdpi-tunnel-core"
@@ -211,7 +211,7 @@ ripdpi-m = { path = "../ripdpi-m" }
         self.assertTrue(
             any(
                 indicator.rule == "dependency-hub"
-                and indicator.path == "native/rust/crates/ripdpi-tunnel-core/Cargo.toml"
+                and indicator.path == "native/rust/crates/tunnel/ripdpi-tunnel-core/Cargo.toml"
                 and indicator.metric_value == 14
                 and indicator.limit == 13
                 for indicator in over_limit
@@ -409,7 +409,7 @@ pub fn route_packet() {
             for dependency in sorted(dependencies)
         )
         self._write(
-            repo / f"native/rust/crates/{crate}/Cargo.toml",
+            repo / f"native/rust/crates/group/{crate}/Cargo.toml",
             f"""
 [package]
 name = "{crate}"

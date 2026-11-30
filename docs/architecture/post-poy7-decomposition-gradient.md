@@ -51,7 +51,7 @@ Chose option 1: the four commits implement a single architectural shape (decompo
 
 1. **JNI surface preserved (verified).** The set of `pub extern "system" fn Java_com_poyka_ripdpi_core_*` symbols is byte-identical between baseline `e530ed0a` and `HEAD` (8 explicit exports plus the macro-generated `ffi.rs` set, `JNI_OnLoad` from `lib.rs`). No symbol added, no symbol dropped. The `jni.rs → entry.rs` rename inside `ripdpi-android-fetch-adapter` and `ripdpi-android-vpn-protect-adapter` is module-internal and does not change exported names. Confirmed by:
 
-       git -c core.fsmonitor=false grep -n 'pub extern "system" fn Java_' e530ed0a -- 'native/rust/crates/ripdpi-android*'
+       git -c core.fsmonitor=false grep -n 'pub extern "system" fn Java_' e530ed0a -- 'native/rust/crates/android/ripdpi-android*'
 
    diffed against the same expression at `HEAD`.
 
@@ -99,6 +99,6 @@ This ADR does not run those commands; they are required of the Senior engineer w
 
 ## Follow-Up Tasks
 
-- **FU-1 (completed).** The JNI symbol-diff guard now lives in `.github/workflows/jni-symbol-diff.yml`, uses `.github/scripts/check-jni-symbols.sh`, and compares `libripdpi.so` with `native/rust/crates/ripdpi-android/jni-symbols.baseline`.
+- **FU-1 (completed).** The JNI symbol-diff guard now lives in `.github/workflows/jni-symbol-diff.yml`, uses `.github/scripts/check-jni-symbols.sh`, and compares `libripdpi.so` with `native/rust/crates/android/ripdpi-android/jni-symbols.baseline`.
 - **FU-2.** Enforce the "no JNI exports in adapter crates" policy at review time. Any PR that adds a `pub extern "system" fn Java_…` outside `ripdpi-android/` MUST be blocked.
 - **FU-3.** When the next non-trivial change lands in `ripdpi-runtime-adaptive`, consider whether `ripdpi-proxy-runtime`'s policy-consuming surface can be narrowed to the new module paths (`morph_policy`, `strategy_context::*`) rather than the full crate. This would let other consumers depend on policy without pulling proxy-runtime's runtime types.

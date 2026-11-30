@@ -9,7 +9,7 @@ import org.junit.Test
 /**
  * TDD coverage for the NaiveProxy `--probe` JSON line parser.
  *
- * The native helper at `native/rust/crates/ripdpi-naiveproxy/src/main.rs`
+ * The native helper at `native/rust/crates/helpers/ripdpi-naiveproxy/src/main.rs`
  * emits a single `RIPDPI-PROBE { ... }` line on `--probe` exit carrying
  * `schema_version`, `helper_version`, and `features`. These tests pin only the
  * parser and schema-range helper. The production manager does not currently

@@ -15,19 +15,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
 CRATES_ROOT = Path("native/rust/crates")
 ADAPTER_FILES = (
-    Path("native/rust/crates/ripdpi-android-proxy-adapter/src/lib.rs"),
-    Path("native/rust/crates/ripdpi-android-diagnostics-adapter/src/lib.rs"),
-    Path("native/rust/crates/ripdpi-tunnel-android/src/session.rs"),
+    Path("native/rust/crates/android/ripdpi-android-proxy-adapter/src/lib.rs"),
+    Path("native/rust/crates/android/ripdpi-android-diagnostics-adapter/src/lib.rs"),
+    Path("native/rust/crates/android/ripdpi-tunnel-android/src/session.rs"),
 )
-CONFIG_ROOT = Path("native/rust/crates/ripdpi-config/src")
+CONFIG_ROOT = Path("native/rust/crates/dpi/ripdpi-config/src")
 CONFIG_PARSE_ROOT = CONFIG_ROOT / "parse"
 CONFIG_MODEL_PATH = CONFIG_ROOT / "model" / "mod.rs"
-RUNTIME_DECISION_PORTS_PATH = Path("native/rust/crates/ripdpi-runtime-decision-ports/src/lib.rs")
-RUNTIME_DECISION_PORTS_CARGO_PATH = Path("native/rust/crates/ripdpi-runtime-decision-ports/Cargo.toml")
-MONITOR_ENGINE_CARGO_PATH = Path("native/rust/crates/ripdpi-monitor-engine/Cargo.toml")
+RUNTIME_DECISION_PORTS_PATH = Path("native/rust/crates/runtime/ripdpi-runtime-decision-ports/src/lib.rs")
+RUNTIME_DECISION_PORTS_CARGO_PATH = Path("native/rust/crates/runtime/ripdpi-runtime-decision-ports/Cargo.toml")
+MONITOR_ENGINE_CARGO_PATH = Path("native/rust/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml")
 DIAGNOSTICS_RUNNER_ADAPTER_FILES = (
-    Path("native/rust/crates/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
-    Path("native/rust/crates/ripdpi-diagnostics-runner/src/strategy/adapters.rs"),
+    Path("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
+    Path("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy/adapters.rs"),
 )
 PARSE_OWNED_FN_PREFIXES = ("parse_", "normalize_")
 PARSE_OWNED_FN_NAMES = {"data_from_str", "file_or_inline_bytes"}
@@ -264,7 +264,7 @@ def manifest_production_dependencies(manifest: Path, workspace_crates: set[str])
 
 
 def production_dependency_graph(repo_root: Path) -> tuple[dict[str, set[str]], dict[str, Path]]:
-    manifests = sorted((repo_root / CRATES_ROOT).glob("*/Cargo.toml"))
+    manifests = sorted((repo_root / CRATES_ROOT).glob("*/*/Cargo.toml"))
     manifest_paths = {crate_name(manifest): manifest.relative_to(repo_root) for manifest in manifests}
     workspace_crates = set(manifest_paths)
     graph = {

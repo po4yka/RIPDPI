@@ -12,7 +12,7 @@ Key pieces:
 
 - `core/service/src/main/kotlin/com/poyka/ripdpi/services/NaiveProxyManager.kt`
 - `core/service/src/main/kotlin/com/poyka/ripdpi/services/SubprocessSocksRelayManager.kt`
-- `native/rust/crates/ripdpi-naiveproxy/src/main.rs`
+- `native/rust/crates/helpers/ripdpi-naiveproxy/src/main.rs`
 
 The helper contract is intentionally narrow:
 

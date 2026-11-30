@@ -11,8 +11,8 @@ on:
       - "scripts/ci/android_owned_installation.py"
       - "scripts/ci/android_udp_bridge.py"
       - "scripts/tests/test_android_*.py"
-      - "native/rust/crates/ripdpi-hysteria2/**"
-      - "native/rust/crates/ripdpi-relay-core/**"
+      - "native/rust/crates/protocols/ripdpi-hysteria2/**"
+      - "native/rust/crates/relay/ripdpi-relay-core/**"
       - ".github/workflows/local-acceptance.yml"
   workflow_dispatch:
     inputs:

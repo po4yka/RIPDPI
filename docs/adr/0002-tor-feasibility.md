@@ -52,7 +52,7 @@ GO, not no-go, because the only cost is binary size and that cost is bounded:
 - `RelayKind::Tor` stays reachable; `builders/tor.rs` keeps calling `ripdpi-tor`; `udp_capable` stays `false` (TCP connect + DNS resolve only).
 - Every shipped build pays the ~1.2 MiB+ Arti `.text` cost regardless of whether the user enables Tor, because `arti-client` is an unconditional dependency. This is the main downside on record.
 - Tor is opt-in and is not a default relay. The Android opt-in surface must carry the latency/anonymity caveat (Tor is slower and has a different trust model than the low-latency relays).
-- `native/rust/crates/ripdpi-tor/README.md` states wired + verified + the measured size cost; this ADR is the authoritative size record.
+- `native/rust/crates/protocols/ripdpi-tor/README.md` states wired + verified + the measured size cost; this ADR is the authoritative size record.
 
 ## Revisit Trigger
 

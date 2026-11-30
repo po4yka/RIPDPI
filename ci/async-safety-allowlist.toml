@@ -41,7 +41,7 @@
 # either ship the fix or provide a real strategy.
 
 [[entries]]
-file = "native/rust/crates/ripdpi-vless/src/endpoint_resolver.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/endpoint_resolver.rs"
 pattern = "to_socket_addrs"
 line = 162
 executor_strategy = "wrapped in `tokio::task::spawn_blocking`; `to_socket_addrs` is the body of the blocking closure and runs on the blocking thread pool, not on a tokio worker. The scanner matches the syntactic call site inside the closure, which is a false positive."

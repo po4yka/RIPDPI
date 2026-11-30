@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * Kotlin half of the cross-layer feature-contract harness for relay kinds.
- * Mirrors `native/rust/crates/feature-contract-harness/tests/relay_kind.rs`:
+ * Mirrors `native/rust/crates/dev/feature-contract-harness/tests/relay_kind.rs`:
  * it loads the same JSON manifests, asserts each declared layer file still
  * contains its marker substring, and asserts every manifest's `wireId`
  * resolves through `relayKindDescriptor(...)`.
@@ -22,7 +22,7 @@ import java.io.File
  * Failure messages name the file the contributor forgot, plus the full
  * shotgun-surgery checklist from the manifest. The harness's authoring
  * workflow is documented in
- * `native/rust/crates/feature-contract-harness/README.md`.
+ * `native/rust/crates/dev/feature-contract-harness/README.md`.
  */
 class RelayKindFeatureContractTest {
     @Test
@@ -83,7 +83,7 @@ private val relayManifestJson: Json =
     }
 
 internal fun loadRelayKindManifests(repoRoot: File): List<Pair<File, RelayFeatureManifest>> {
-    val dir = File(repoRoot, "native/rust/crates/feature-contract-harness/manifests/relay_kind")
+    val dir = File(repoRoot, "native/rust/crates/dev/feature-contract-harness/manifests/relay_kind")
     assertTrue(
         "manifest directory missing: ${dir.absolutePath} — the Rust harness is the source of truth, " +
             "Kotlin reads the same files",

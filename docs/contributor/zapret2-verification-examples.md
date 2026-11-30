@@ -25,7 +25,7 @@ lines = Path('/tmp/packet-vectors.log').read_text().splitlines()
 constants = [line for line in lines if line.startswith('pub(super) const')]
 assert len(constants) == 20
 headers = [line for line in lines if line.startswith('//')]
-Path('native/rust/crates/ripdpi-tunnel-intercept/src/egress/packet_vectors.rs').write_text(
+Path('native/rust/crates/tunnel/ripdpi-tunnel-intercept/src/egress/packet_vectors.rs').write_text(
     '\n'.join(headers + constants) + '\n')
 PY
 ```
@@ -60,7 +60,7 @@ cargo fmt --all --check
 
 Run the same complete native library test binaries on Android with the owning
 NDK environment and `android-jni-dev` profile. For the monitor binary, copy the
-unchanged `native/rust/crates/ripdpi-monitor-engine/tests/golden` files under
+unchanged `native/rust/crates/diagnostics/ripdpi-monitor-engine/tests/golden` files under
 the same relative path in a temporary fixture root. Set `RIPDPI_REPO_ROOT` to
 that root when running the binary. Check each copied file hash against its
 repository source. This checks native computation

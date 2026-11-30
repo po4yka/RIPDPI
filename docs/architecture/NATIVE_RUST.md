@@ -78,7 +78,7 @@ First-level composition of each artifact root (direct internal dependencies):
 
 Nine layers. A crate appears in exactly one layer. Counts below are an
 inventory aid; verify against `native/rust/Cargo.toml` and
-`native/rust/crates/*/Cargo.toml` before using them as a gate.
+`native/rust/crates/*/*/Cargo.toml` before using them as a gate.
 
 | # | Layer | Count | Crates |
 |---|-------|-------|--------|
