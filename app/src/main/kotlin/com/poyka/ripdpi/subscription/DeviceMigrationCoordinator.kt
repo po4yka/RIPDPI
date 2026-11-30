@@ -13,11 +13,11 @@ import com.poyka.ripdpi.data.subscription.MigrationPathTest
 import com.poyka.ripdpi.data.subscription.MigrationTarget
 import com.poyka.ripdpi.data.subscription.exportReceipt
 import com.poyka.ripdpi.data.subscription.migrationFingerprint
-import com.poyka.ripdpi.services.ActiveAwgMigrationProbe
-import com.poyka.ripdpi.services.AwgMigrationMeasurement
-import com.poyka.ripdpi.services.CandidateRelayMeasurement
-import com.poyka.ripdpi.services.CandidateRelayMeasurements
-import com.poyka.ripdpi.services.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
+import com.poyka.ripdpi.service.runtime.activation.ActiveAwgMigrationProbe
+import com.poyka.ripdpi.service.runtime.activation.AwgMigrationMeasurement
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

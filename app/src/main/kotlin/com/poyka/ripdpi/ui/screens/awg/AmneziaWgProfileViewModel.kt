@@ -16,8 +16,8 @@ import com.poyka.ripdpi.data.awg.requireRuntimeReady
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.proxyimport.ClipboardReader
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
-import com.poyka.ripdpi.services.StandaloneAmneziaWgActivator
-import com.poyka.ripdpi.services.TunnelKeyPairGenerator
+import com.poyka.ripdpi.service.relay.config.TunnelKeyPairGenerator
+import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import com.poyka.ripdpi.ui.screens.connection.awgProfileId
 import com.poyka.ripdpi.ui.screens.connection.runningSelections
 import dagger.hilt.android.lifecycle.HiltViewModel

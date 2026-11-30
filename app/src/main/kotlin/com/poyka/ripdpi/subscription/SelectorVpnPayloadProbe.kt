@@ -11,8 +11,8 @@ import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.runningConfiguration
-import com.poyka.ripdpi.services.CandidateHttpPayloadProbe
-import com.poyka.ripdpi.services.RelayProbeEndpoint
+import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
+import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import javax.inject.Inject
 
 internal data class SelectorVpnPath(

@@ -21,8 +21,8 @@ import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.TrafficStatsReader
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.ui.screens.diagnostics.uiEvidenceNote
 import com.poyka.ripdpi.ui.screens.diagnostics.verificationLabelRes

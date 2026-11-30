@@ -56,7 +56,7 @@ The additional upstream gate corrections are isolated in `0673cec203` and `ea641
 
 ## Combined gate status
 
-`./gradlew staticAnalysis -Pripdpi.skipNativeBuild=true --max-workers=4 --console=plain` ran on the final combined source. It is blocked by an upstream Detekt `LargeClass` finding at `core/service/src/main/kotlin/com/poyka/ripdpi/services/VpnTunnelRuntime.kt:58`. DIA-18 does not modify that class. The earlier upstream PCAP failures were corrected and their owning tests passed. No suppression, baseline increase or gate removal was used. Full static analysis is therefore **not green** on the final base; the earlier passing run on an older base is not substituted for it.
+`./gradlew staticAnalysis -Pripdpi.skipNativeBuild=true --max-workers=4 --console=plain` ran on the final combined source. It is blocked by an upstream Detekt `LargeClass` finding at `core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/vpn/tunnel/VpnTunnelRuntime.kt:58`. DIA-18 does not modify that class. The earlier upstream PCAP failures were corrected and their owning tests passed. No suppression, baseline increase or gate removal was used. Full static analysis is therefore **not green** on the final base; the earlier passing run on an older base is not substituted for it.
 
 The following final checks passed on source revision `ea6418994f176e6417c8c77cc2f67b22fb8d3882`:
 

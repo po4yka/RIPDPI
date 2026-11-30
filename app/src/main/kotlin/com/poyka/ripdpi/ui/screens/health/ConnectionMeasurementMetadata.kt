@@ -10,10 +10,10 @@ import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.dateTimeSecondsSkeleton
 import com.poyka.ripdpi.platform.localizedTimestamp
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementFreshness
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource
-import com.poyka.ripdpi.service.telemetry.RuntimeTelemetrySamplingPolicy
-import com.poyka.ripdpi.service.telemetry.freshness
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetrySamplingPolicy
+import com.poyka.ripdpi.service.telemetry.snapshot.freshness
 import com.poyka.ripdpi.ui.components.feedback.AdvancedSection
 import com.poyka.ripdpi.ui.components.indicators.RipDpiStaleDataBadge
 import com.poyka.ripdpi.ui.components.indicators.liveStaleBadgeTier

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.hosts
 
-import com.poyka.ripdpi.services.OwnedTlsClientFactory
-import com.poyka.ripdpi.services.readBoundedBytes
-import com.poyka.ripdpi.services.withBoundedBody
+import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
+import com.poyka.ripdpi.service.platform.io.readBoundedBytes
+import com.poyka.ripdpi.service.platform.io.withBoundedBody
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

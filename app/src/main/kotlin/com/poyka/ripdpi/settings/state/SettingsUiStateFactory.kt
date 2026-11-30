@@ -13,7 +13,7 @@ import com.poyka.ripdpi.data.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.ui.state.SettingsUiState
 
 internal fun AppSettings.toUiState(

@@ -9,8 +9,8 @@ import com.poyka.ripdpi.automation.AutomationController
 import com.poyka.ripdpi.data.LocalNetworkPermission
 import com.poyka.ripdpi.data.LocalNetworkPermissionApi
 import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStateStore
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

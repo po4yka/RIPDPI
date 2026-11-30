@@ -19,21 +19,21 @@ import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.proxyimport.FakeProxyGroupRepository
-import com.poyka.ripdpi.services.CandidateHttpPayloadEvidence
-import com.poyka.ripdpi.services.DefaultServiceRuntimeRegistry
-import com.poyka.ripdpi.services.LocalSocksRoute
-import com.poyka.ripdpi.services.OwnedTlsClientFactory
-import com.poyka.ripdpi.services.OwnedTlsFingerprintSelection
-import com.poyka.ripdpi.services.RelayChainVolumeStop
-import com.poyka.ripdpi.services.RelayProbeEndpoint
-import com.poyka.ripdpi.services.RuntimePolicyReloadIntent
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceRuntimeHandle
-import com.poyka.ripdpi.services.ServiceRuntimeRegistry
-import com.poyka.ripdpi.services.ServiceStartRejectionReason
-import com.poyka.ripdpi.services.ServiceStartResult
-import com.poyka.ripdpi.services.localSocksUnixRoute
-import com.poyka.ripdpi.services.withLogin
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
+import com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection
+import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
+import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadEvidence
+import com.poyka.ripdpi.service.runtime.activation.RelayChainVolumeStop
+import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
+import com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeHandle
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
+import com.poyka.ripdpi.service.session.LocalSocksRoute
+import com.poyka.ripdpi.service.session.localSocksUnixRoute
+import com.poyka.ripdpi.service.session.withLogin
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -780,7 +780,8 @@ class OnboardingModeValidationRunnerTest {
         override fun recordStop() = Unit
     }
 
-    private class AcceptedButIdleServiceController : com.poyka.ripdpi.services.TestSynchronousServiceController() {
+    private class AcceptedButIdleServiceController :
+        com.poyka.ripdpi.services.TestSynchronousServiceController() {
         override fun recordStart(
             mode: Mode,
             receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,

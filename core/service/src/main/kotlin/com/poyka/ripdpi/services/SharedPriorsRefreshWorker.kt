@@ -14,6 +14,7 @@ import com.poyka.ripdpi.core.RipDpiSharedPriorsNativeBindings
 import com.poyka.ripdpi.core.service.BuildConfig
 import com.poyka.ripdpi.data.SharedPriorsRefreshCache
 import com.poyka.ripdpi.data.SharedPriorsRefreshState
+import com.poyka.ripdpi.service.catalog.SharedPriorsCatalogDownloadService
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import org.json.JSONObject

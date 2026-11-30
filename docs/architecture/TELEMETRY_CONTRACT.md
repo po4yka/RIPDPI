@@ -178,7 +178,7 @@ string: a known event matches one of the companion constants (`QUIC_SUCCESS`,
 …), an unknown name decodes verbatim and reports `isKnown == false`. A known
 event still serializes to exactly its wire string, byte-identical to the former
 enum encoding. The policy learner
-(`core/service/.../services/DirectPathPolicyLearner.kt`) drives all event →
+(`core/service/.../service/runtime/policy/DirectPathPolicyLearner.kt`) drives all event →
 policy mapping through one centralized table (`DirectPathLearningEventRules`)
 and **ignores** any event with no rule — unknown events are not learned, not
 persisted, never fatal. Adding a *known* `DirectPathLearningEvent` is therefore

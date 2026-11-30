@@ -14,8 +14,8 @@ import com.poyka.ripdpi.core.detection.Finding
 import com.poyka.ripdpi.core.detection.RecommendationDestination
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred

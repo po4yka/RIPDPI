@@ -259,7 +259,7 @@ class AndroidStringResolverLocaleTest {
         // The traffic text is internal to core/service, as is the paused-notification
         // function tested below. Use the same reflection boundary for its production output.
         val trafficText =
-            Class.forName("com.poyka.ripdpi.services.ConnectionNotificationKt").getDeclaredMethod(
+            Class.forName("com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationKt").getDeclaredMethod(
                 "connectionTrafficText",
                 Context::class.java,
                 Long::class.javaPrimitiveType,

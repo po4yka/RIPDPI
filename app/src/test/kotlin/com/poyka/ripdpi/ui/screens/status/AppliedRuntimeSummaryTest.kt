@@ -52,7 +52,7 @@ class AppliedRuntimeSummaryTest {
                 com.poyka.ripdpi.data
                     .ServiceTelemetrySnapshot(),
                 PermissionRuntimeState(),
-                com.poyka.ripdpi.services
+                com.poyka.ripdpi.service.vpn.killswitch
                     .AndroidHardKillSwitchSnapshot(),
                 emptyList(),
                 HostPackCatalogUiState(),
@@ -109,7 +109,7 @@ class AppliedRuntimeSummaryTest {
                 com.poyka.ripdpi.data
                     .ServiceTelemetrySnapshot(),
                 PermissionRuntimeState(),
-                com.poyka.ripdpi.services
+                com.poyka.ripdpi.service.vpn.killswitch
                     .AndroidHardKillSwitchSnapshot(),
                 emptyList(),
                 HostPackCatalogUiState(),

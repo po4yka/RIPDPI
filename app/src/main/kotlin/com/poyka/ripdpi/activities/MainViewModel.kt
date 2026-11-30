@@ -309,7 +309,7 @@ class MainViewModel
         }
 
         val onReconnectSavedConfiguration:
-            (com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime) -> Unit = {
+            (com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime) -> Unit = {
                 strategyConfigActions.applySavedStrategyConfig(it)
             }
 
@@ -395,7 +395,7 @@ class MainViewModel
 
         fun applySavedStrategyConfig(): StrategyConfigApplyResult =
             strategyConfigActions.applySavedStrategyConfig(
-                com.poyka.ripdpi.services.RunningReconnectRequest.CurrentSaved(
+                com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.CurrentSaved(
                     mainServiceDependencies.serviceStateStore.status.value.second,
                 ),
             )

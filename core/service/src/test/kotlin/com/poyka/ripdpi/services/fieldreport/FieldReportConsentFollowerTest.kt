@@ -4,6 +4,12 @@ import android.app.Application
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.service.telemetry.fieldreport.DefaultNetwork
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportLedger
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetwork
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetworkContext
+import com.poyka.ripdpi.service.telemetry.fieldreport.contractFile
+import com.poyka.ripdpi.service.telemetry.fieldreport.epoch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf

@@ -6,7 +6,7 @@ import com.poyka.ripdpi.core.DefaultNativeOwnedTlsMaxRedirects
 import com.poyka.ripdpi.core.DefaultNativeOwnedTlsReadTimeoutMs
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpFetcher
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpRequest
-import com.poyka.ripdpi.services.OwnedTlsClientFactory
+import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -68,7 +68,7 @@ class DefaultStrategyPackDownloadService
         }
 
         private fun verifyOwnedTlsEchSelection(
-            selection: com.poyka.ripdpi.services.OwnedTlsFingerprintSelection,
+            selection: com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection,
             response: com.poyka.ripdpi.core.NativeOwnedTlsHttpResult,
         ) {
             if (!selection.tlsTemplateEchCapable) {

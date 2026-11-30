@@ -6,10 +6,10 @@ import android.text.SpannedString
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.services.OwnedStackBrowserBackend
-import com.poyka.ripdpi.services.OwnedStackBrowserPage
-import com.poyka.ripdpi.services.OwnedStackBrowserService
-import com.poyka.ripdpi.services.OwnedStackBrowserSupport
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserBackend
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserPage
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserService
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserSupport
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

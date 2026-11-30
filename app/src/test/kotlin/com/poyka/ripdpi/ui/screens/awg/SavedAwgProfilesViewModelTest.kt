@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.awg
 
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
-import com.poyka.ripdpi.services.AwgEndpointCheck
-import com.poyka.ripdpi.services.AwgEndpointCheckResult
+import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
+import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
 import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
 import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityFailure
 import com.poyka.ripdpi.ui.screens.profiles.SavedAwgProfilesViewModel

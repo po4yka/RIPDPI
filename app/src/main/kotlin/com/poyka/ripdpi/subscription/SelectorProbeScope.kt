@@ -7,9 +7,9 @@ import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.runningConfiguration
-import com.poyka.ripdpi.services.CandidateRelayPayloadProbe
-import com.poyka.ripdpi.services.CandidateRelayProbeEnvironment
-import com.poyka.ripdpi.services.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,7 +20,7 @@ internal data class SelectorProbeScope(
     val memberHealth: Map<String, com.poyka.ripdpi.data.subscription.EndpointHealth>,
     val networkScope: String,
     val underlayGeneration: Long?,
-    val networkEpoch: com.poyka.ripdpi.services.CandidatePhysicalNetworkToken,
+    val networkEpoch: com.poyka.ripdpi.service.platform.network.CandidatePhysicalNetworkToken,
     val environment: CandidateRelayProbeEnvironment,
     val vpnPath: SelectorVpnPath? = null,
 ) {
@@ -45,7 +45,7 @@ internal class CurrentSelectorProbeScopeProvider(
     private val groups: ProxyGroupRepository,
     private val network: NetworkFingerprintProvider,
     private val environment: suspend () -> CandidateRelayProbeEnvironment,
-    private val networkEpoch: () -> com.poyka.ripdpi.services.CandidatePhysicalNetworkToken?,
+    private val networkEpoch: () -> com.poyka.ripdpi.service.platform.network.CandidatePhysicalNetworkToken?,
     private val carriesTraffic: (String) -> Boolean,
     private val captureVpnPath: suspend (String) -> SelectorVpnPath? = { null },
     private val isVpnPathCurrent: (SelectorVpnPath) -> Boolean = { false },

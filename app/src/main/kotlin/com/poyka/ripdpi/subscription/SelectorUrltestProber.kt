@@ -44,7 +44,7 @@ import kotlin.time.Duration.Companion.seconds
  * latency probe. Every `intervalSeconds`, each member is probed; when the
  * lowest-latency member beats the currently-selected member by more than
  * `toleranceMs`, the selection is updated through [SelectorSelectionStore.selectAutomatically]
- * — which the wired [com.poyka.ripdpi.services.selector.SelectorReloadCoordinator]
+ * — which the wired [com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator]
  * turns into a live hot-reload of the exit.
  *
  * Timing is driven by [kotlinx.coroutines.delay] so a `runTest` virtual clock

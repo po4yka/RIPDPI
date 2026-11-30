@@ -329,7 +329,7 @@ a deliberate follow-up rather than a mechanical refactor:
   `external fun`s on `RipDpiProxyNativeBindings`, `RipDpiRelayNativeBindings`,
   `RipDpiWarpNativeBindings`, and `RipDpiAmneziaWgNativeBindings`. Register returns a generation token;
   `VpnNativeProtectRegistration`
-  (`core/service/.../services/VpnNativeProtectRegistration.kt`) keeps the proxy,
+  (`core/service/.../service/protect/VpnNativeProtectRegistration.kt`) keeps the proxy,
   relay, WARP, and AWG tokens, calls all registers on VPN start, and passes each token
   back to its unregister on VPN stop. Registration and unregistration must be
   **symmetric** — see [§10](#10-vpnserviceprotect-callback-rules); the
@@ -433,7 +433,7 @@ restore a result after package invalidation.
 
 The background resolver calls `noteFlow` with the original kernel-visible
 protocol, local endpoint, remote endpoint, and request kind. Its JNI descriptor is
-`(ILjava/lang/String;ILjava/lang/String;II)Lcom/poyka/ripdpi/services/FlowOwnerResolution;`.
+`(ILjava/lang/String;ILjava/lang/String;II)Lcom/poyka/ripdpi/service/routing/attribution/FlowOwnerResolution;`.
 The kept result has `uid: Int` and `appScope: String?` fields. Unknown owners use
 UID `-1`; unknown or ambiguous packages have no app scope. Package names and
 versions stay in Kotlin memory. Native caches hold UID and an opaque scope only.
@@ -495,7 +495,7 @@ JNI error → `io::Error::other`. The same path exists for relay xHTTP, WARP, an
 AmneziaWG via the sibling `vpn_protect.rs` modules in their Android cdylib crates.
 
 **Mechanism B — Unix-domain-socket fallback.**
-`VpnProtectSocketServer` (`core/service/.../services/VpnProtectSocketServer.kt`)
+`VpnProtectSocketServer` (`core/service/.../service/protect/VpnProtectSocketServer.kt`)
 binds a filesystem-namespace UDS, accepts on a `vpn-protect-socket` thread,
 receives fds via `SCM_RIGHTS`, calls `VpnService::protect`, and writes a 1-byte
 ack.
@@ -528,7 +528,7 @@ The root helper is a **separate process**, not a `.so` — this boundary is
 Unix-socket IPC, **not JNI**.
 
 - **Kotlin lifecycle.** `RootHelperManager`
-  (`core/service/.../services/RootHelperManager.kt`) serves F-Droid and GitHub.
+  (`core/service/.../service/packetbackend/RootHelperManager.kt`) serves F-Droid and GitHub.
   When `root_mode_authorized` is set and the selected policy uses the helper,
   it extracts the `ripdpi-root-helper` binary from APK assets and launches it
   via `su`, and polls a filesystem-namespace Unix socket (`root_helper.sock`)

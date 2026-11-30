@@ -4,7 +4,7 @@ import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.exitName
 import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.services.opaqueRelayProfileToken
+import com.poyka.ripdpi.service.relay.health.opaqueRelayProfileToken
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -70,7 +70,7 @@ class DnsVpnRestartGuardTest {
             assertEquals(
                 StrategyConfigApplyResult.UnsupportedVpnDns,
                 actions.applySavedStrategyConfig(
-                    com.poyka.ripdpi.services.RunningReconnectRequest
+                    com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
                         .CurrentSaved(Mode.VPN),
                 ),
             )
@@ -99,7 +99,7 @@ class DnsVpnRestartGuardTest {
             assertEquals(
                 StrategyConfigApplyResult.RestartingActiveService,
                 actions.applySavedStrategyConfig(
-                    com.poyka.ripdpi.services.RunningReconnectRequest
+                    com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
                         .CurrentSaved(Mode.VPN),
                 ),
             )

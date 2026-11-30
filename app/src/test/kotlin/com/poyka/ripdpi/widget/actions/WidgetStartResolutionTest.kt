@@ -6,10 +6,10 @@ import com.poyka.ripdpi.activities.internalVpnControlActivityClassName
 import com.poyka.ripdpi.activities.requestsConfiguredStart
 import com.poyka.ripdpi.activities.requestsHomeTab
 import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.LocalNetworkStartPreflightResult
 import com.poyka.ripdpi.services.ServiceStartPreflight
-import com.poyka.ripdpi.services.ServiceStartRejectionReason
-import com.poyka.ripdpi.services.ServiceStartResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

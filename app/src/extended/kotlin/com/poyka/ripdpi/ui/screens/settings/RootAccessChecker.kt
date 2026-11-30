@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.services.RootAccessResult
-import com.poyka.ripdpi.services.RootDetector
+import com.poyka.ripdpi.service.packetbackend.RootAccessResult
+import com.poyka.ripdpi.service.packetbackend.RootDetector
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -7,11 +7,11 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
-import com.poyka.ripdpi.services.OwnedStackBrowserBackend
-import com.poyka.ripdpi.services.OwnedStackBrowserPage
-import com.poyka.ripdpi.services.OwnedStackBrowserService
-import com.poyka.ripdpi.services.OwnedStackBrowserSupport
-import com.poyka.ripdpi.services.OwnedStackExecutionTrace
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserBackend
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserPage
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserService
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserSupport
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackExecutionTrace
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow

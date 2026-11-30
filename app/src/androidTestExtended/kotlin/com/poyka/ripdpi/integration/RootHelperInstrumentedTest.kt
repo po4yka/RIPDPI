@@ -4,7 +4,7 @@ import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.services.RootHelperManager
+import com.poyka.ripdpi.service.packetbackend.RootHelperManager
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After

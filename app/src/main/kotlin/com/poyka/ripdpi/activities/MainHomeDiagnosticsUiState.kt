@@ -14,7 +14,7 @@ import com.poyka.ripdpi.diagnostics.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.HomeStrategyEffectivenessEntry
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.ownedStackBrowserLaunchUrl
+import com.poyka.ripdpi.service.check.ownedstack.ownedStackBrowserLaunchUrl
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationLadderUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.buildHomeRemediationLadder
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary

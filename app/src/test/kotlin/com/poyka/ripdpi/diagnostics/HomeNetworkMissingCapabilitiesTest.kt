@@ -3,8 +3,8 @@ package com.poyka.ripdpi.diagnostics
 import android.content.ContextWrapper
 import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.NetworkFingerprintProvider
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -21,10 +21,10 @@ import com.poyka.ripdpi.data.setStrategyChains
 import com.poyka.ripdpi.debug.PacketSmokePhase
 import com.poyka.ripdpi.debug.PacketSmokePrepareState
 import com.poyka.ripdpi.debug.PacketSmokeRunnerProbeResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.RipDpiProxyService
 import com.poyka.ripdpi.services.RipDpiVpnService
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartResult
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking

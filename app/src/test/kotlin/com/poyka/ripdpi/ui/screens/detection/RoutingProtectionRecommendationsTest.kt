@@ -10,9 +10,9 @@ import com.poyka.ripdpi.core.detection.RecommendationDestination
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.data.DhtMitigationModeOff
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
-import com.poyka.ripdpi.services.RoutingProtectionDetectedApp
-import com.poyka.ripdpi.services.RoutingProtectionMatchedPreset
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionDetectedApp
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionMatchedPreset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

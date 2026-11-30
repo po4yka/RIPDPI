@@ -25,7 +25,7 @@ import javax.inject.Singleton
  * starts probing without a service restart, and a removed one stops.
  *
  * The prober updates the persisted selection on a latency win, which the wired
- * [com.poyka.ripdpi.services.selector.SelectorReloadCoordinator] turns into a live
+ * [com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator] turns into a live
  * exit hot-reload — closing the loop from "urltest policy parsed" to "live exit
  * switched on latency".
  */

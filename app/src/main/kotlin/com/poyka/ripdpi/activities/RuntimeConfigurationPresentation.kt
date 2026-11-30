@@ -5,8 +5,8 @@ import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.services.RunningReconnectFailure
-import com.poyka.ripdpi.services.RunningReconnectState
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectFailure
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
 import com.poyka.ripdpi.ui.screens.status.confirmedRuntimeSummary
 
 internal fun RunningReconnectFailure.message(strings: StringResolver): String = strings.getString(messageResource())
@@ -86,7 +86,7 @@ private fun RuntimeConfigurationApplication.reconnectConfirmation(
     status: AppStatus,
     pending: Boolean,
     reconnecting: Boolean,
-): com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime? =
+): com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime? =
     when {
         status != AppStatus.Running -> {
             null
@@ -101,7 +101,7 @@ private fun RuntimeConfigurationApplication.reconnectConfirmation(
         }
 
         else -> {
-            com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime(
+            com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime(
                 mode,
                 configuration.runtimeId,
                 configuration.revision,

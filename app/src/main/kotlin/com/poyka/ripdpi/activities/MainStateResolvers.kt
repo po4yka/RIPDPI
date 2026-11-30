@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.service.telemetry.measurementSource
+import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
 import com.poyka.ripdpi.ui.screens.connection.ActiveExit
 import com.poyka.ripdpi.ui.screens.settings.buildControlPlaneHealthSummary
 import com.poyka.ripdpi.ui.screens.status.HardKillSwitchUiState

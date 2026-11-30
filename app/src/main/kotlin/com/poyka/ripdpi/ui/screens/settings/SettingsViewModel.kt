@@ -8,7 +8,7 @@ import com.poyka.ripdpi.activities.messageResource
 import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifyResult
-import com.poyka.ripdpi.services.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
@@ -43,7 +43,7 @@ class SettingsViewModel
         private val settingsActionDependencies: SettingsActionDependencies,
         private val settingsViewModelBootstrapper: SettingsViewModelBootstrapper,
         settingsUiStateAssembler: SettingsUiStateAssembler,
-        reconnectCoordinator: com.poyka.ripdpi.services.RunningServiceReconnect,
+        reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
         serviceIntentArbiter: ServiceIntentArbiter,
     ) : ViewModel() {
         private val settingsEffects =

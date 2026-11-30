@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.service.telemetry.RuntimeTelemetrySamplingPolicy
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetrySamplingPolicy
 import com.poyka.ripdpi.ui.components.chrome.overlineText
 import com.poyka.ripdpi.ui.components.distinctFrom
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricSurface

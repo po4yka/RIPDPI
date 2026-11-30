@@ -8,10 +8,10 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
 import com.poyka.ripdpi.services.RipDpiProxyService
 import com.poyka.ripdpi.services.RipDpiVpnService
-import com.poyka.ripdpi.services.ServiceIntentArbiter
-import com.poyka.ripdpi.services.VpnTunnelSessionProvider
 import com.poyka.ripdpi.testing.IntegrationTestOverrides
 import com.poyka.ripdpi.testing.RecordingNetworkHandoverMonitor
 import com.poyka.ripdpi.testing.RecordingPermissionWatchdog
@@ -75,7 +75,7 @@ internal suspend fun stopIntegrationTestServices(
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 internal interface IntegrationServiceCleanupEntryPoint {
-    fun serviceController(): com.poyka.ripdpi.services.ServiceController
+    fun serviceController(): com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 
     fun serviceIntentArbiter(): ServiceIntentArbiter
 

@@ -4,13 +4,13 @@ import app.cash.turbine.test
 import com.poyka.ripdpi.data.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.LatencyDistributions
 import com.poyka.ripdpi.data.LatencyPercentiles
-import com.poyka.ripdpi.service.telemetry.DnsCounterSnapshot
-import com.poyka.ripdpi.service.telemetry.RuntimeTelemetryInsights
-import com.poyka.ripdpi.service.telemetry.RuntimeTelemetryInsightsRepository
-import com.poyka.ripdpi.services.ConnectionHealthBucket
-import com.poyka.ripdpi.services.ConnectionHealthDestinationClass
-import com.poyka.ripdpi.services.ConnectionHealthRepository
-import com.poyka.ripdpi.services.ConnectionHealthSnapshot
+import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthBucket
+import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthDestinationClass
+import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthRepository
+import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthSnapshot
+import com.poyka.ripdpi.service.telemetry.snapshot.DnsCounterSnapshot
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetryInsights
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetryInsightsRepository
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -176,7 +176,7 @@ class ConnectionHealthViewModelTest {
     fun `dns only snapshot counts as data and retains independent metadata`() =
         runTest {
             val source =
-                com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource(
+                com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource(
                     "tunnel",
                     5_000L,
                     com.poyka.ripdpi.data.AppStatus.Halted,

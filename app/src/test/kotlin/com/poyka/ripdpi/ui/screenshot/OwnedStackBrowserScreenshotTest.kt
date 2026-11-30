@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.services.OwnedStackBrowserBackend
-import com.poyka.ripdpi.services.OwnedStackBrowserSupport
-import com.poyka.ripdpi.services.OwnedStackExecutionTrace
-import com.poyka.ripdpi.services.SecureHttpEchMode
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserBackend
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserSupport
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackExecutionTrace
+import com.poyka.ripdpi.service.check.ownedstack.SecureHttpEchMode
 import com.poyka.ripdpi.ui.screens.browser.OwnedStackBrowserPageUiModel
 import com.poyka.ripdpi.ui.screens.browser.OwnedStackBrowserScreen
 import com.poyka.ripdpi.ui.screens.browser.OwnedStackBrowserUiState

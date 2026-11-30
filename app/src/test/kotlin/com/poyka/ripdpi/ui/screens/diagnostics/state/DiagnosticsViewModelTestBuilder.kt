@@ -42,8 +42,8 @@ import com.poyka.ripdpi.diagnostics.dpich.TlsKeylogRunFinalizer
 import com.poyka.ripdpi.diagnostics.rkn.RknLayeredProbePipeline
 import com.poyka.ripdpi.diagnostics.rkn.SelfInfoFetcher
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceGate
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceReport
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceGate
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

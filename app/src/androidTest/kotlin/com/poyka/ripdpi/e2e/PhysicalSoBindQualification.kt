@@ -10,9 +10,9 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.services.FlowAttributionBridge
-import com.poyka.ripdpi.services.SoBindToDeviceUidPolicyEligibility
-import com.poyka.ripdpi.services.SplitTunnelMode
+import com.poyka.ripdpi.service.routing.app.SoBindToDeviceUidPolicyEligibility
+import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
+import com.poyka.ripdpi.service.routing.attribution.FlowAttributionBridge
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject

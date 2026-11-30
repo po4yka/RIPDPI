@@ -20,11 +20,11 @@ import com.poyka.ripdpi.data.parseStrategyChainDsl
 import com.poyka.ripdpi.data.setStrategyChains
 import com.poyka.ripdpi.data.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
-import com.poyka.ripdpi.services.NativeStrategyConfigRuntime
-import com.poyka.ripdpi.services.StrategyConfigRuntime
-import com.poyka.ripdpi.services.lua.LuaAssetManager
-import com.poyka.ripdpi.services.lua.luaJailRelativeScriptPath
-import com.poyka.ripdpi.services.lua.luaStrategyScriptPaths
+import com.poyka.ripdpi.service.catalog.lua.LuaAssetManager
+import com.poyka.ripdpi.service.catalog.lua.luaJailRelativeScriptPath
+import com.poyka.ripdpi.service.catalog.lua.luaStrategyScriptPaths
+import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
+import com.poyka.ripdpi.service.session.config.StrategyConfigRuntime
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.security.SecureWindowEffect
 import com.poyka.ripdpi.ui.state.SettingsUiState

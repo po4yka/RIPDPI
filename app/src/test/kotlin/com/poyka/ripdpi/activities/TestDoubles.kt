@@ -44,10 +44,10 @@ import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.TrafficStatsReader
 import com.poyka.ripdpi.security.PinVerifier
-import com.poyka.ripdpi.services.AndroidHardKillSwitchSnapshot
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStateStore
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStatus
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import kotlinx.coroutines.flow.Flow

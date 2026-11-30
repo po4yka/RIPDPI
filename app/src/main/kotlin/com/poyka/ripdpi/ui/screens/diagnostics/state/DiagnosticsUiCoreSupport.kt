@@ -24,7 +24,7 @@ import com.poyka.ripdpi.diagnostics.deriveProbeRetryCount
 import com.poyka.ripdpi.diagnostics.toConnectionStageScale
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
-import com.poyka.ripdpi.services.ownedStackBrowserLaunchUrl
+import com.poyka.ripdpi.service.check.ownedstack.ownedStackBrowserLaunchUrl
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.toImmutableList
 import java.time.ZoneId

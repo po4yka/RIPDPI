@@ -6,9 +6,9 @@ import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeActivationReceipt
 import com.poyka.ripdpi.data.Sender
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartRejectionReason
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.TestSynchronousServiceController
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred

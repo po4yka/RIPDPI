@@ -15,10 +15,10 @@ import com.poyka.ripdpi.platform.StartOnBootController
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.security.PinLockoutManager
 import com.poyka.ripdpi.security.PinVerifier
-import com.poyka.ripdpi.services.EnginePlatformCapabilities
-import com.poyka.ripdpi.services.HostAutolearnStoreController
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
-import com.poyka.ripdpi.services.TelemetryInstallSaltStore
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.session.config.EnginePlatformCapabilities
+import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
+import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryInstallSaltStore
 import com.poyka.ripdpi.strategy.StrategyPackService
 import javax.inject.Inject
 

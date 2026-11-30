@@ -91,7 +91,7 @@ impl FlowNotifier for JniFlowNotifier {
                         &self.bridge,
                         jni::jni_str!("noteFlow"),
                         jni::jni_sig!(
-                            "(ILjava/lang/String;ILjava/lang/String;II)Lcom/poyka/ripdpi/services/FlowOwnerResolution;"
+                            "(ILjava/lang/String;ILjava/lang/String;II)Lcom/poyka/ripdpi/service/routing/attribution/FlowOwnerResolution;"
                         ),
                         &[
                             JValue::Int(protocol),

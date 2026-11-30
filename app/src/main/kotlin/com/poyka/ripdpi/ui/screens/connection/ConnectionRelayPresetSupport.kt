@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayPresetDefinition
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
-import com.poyka.ripdpi.services.relayTransportCapabilities
+import com.poyka.ripdpi.service.relay.kind.relayTransportCapabilities
 
 internal fun ConnectionDraft.applyRelayPresetDefinition(preset: RelayPresetDefinition): ConnectionDraft =
     copy(

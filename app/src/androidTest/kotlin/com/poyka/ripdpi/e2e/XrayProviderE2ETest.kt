@@ -59,17 +59,17 @@ import com.poyka.ripdpi.data.xray.XrayProviderProbeKind
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.CandidateRelayMeasurements
-import com.poyka.ripdpi.services.CandidateXrayMeasurements
-import com.poyka.ripdpi.services.FlowAttributionBridge
-import com.poyka.ripdpi.services.MeasuredProfileActivationCoordinator
-import com.poyka.ripdpi.services.PhysicalNetworkObserver
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartResult
-import com.poyka.ripdpi.services.SplitTunnelMode
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
+import com.poyka.ripdpi.service.routing.attribution.FlowAttributionBridge
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
+import com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements
+import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProviderModule
 import com.poyka.ripdpi.services.TimedPauseController
-import com.poyka.ripdpi.services.VpnTunnelSessionProvider
-import com.poyka.ripdpi.services.VpnTunnelSessionProviderModule
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsXrayProviderController
 import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
 import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityMeasurementCoordinator
@@ -126,7 +126,7 @@ class XrayProviderE2ETest {
     @BindValue
     @JvmField
     val automaticPayloadHttp =
-        com.poyka.ripdpi.services.OwnedQualityProbeFactory.http(
+        com.poyka.ripdpi.service.relay.health.OwnedQualityProbeFactory.http(
             { manifest.getString("qualityCertificate") },
             { manifest.getInt("qualityPort") },
             { stalledQualityRoute?.takeIf { routeCoordinator.validateInPathRouteLease(it) == null }?.port },
@@ -242,7 +242,7 @@ class XrayProviderE2ETest {
 
     @Inject lateinit var qualityXrayOwner: XrayRuntimeOwner
 
-    @Inject lateinit var qualityProtection: com.poyka.ripdpi.services.ActiveProtectSocketPathProvider
+    @Inject lateinit var qualityProtection: com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 
     @Inject lateinit var utilityNative: CandidateRelayMeasurements
 
@@ -476,7 +476,7 @@ class XrayProviderE2ETest {
                             .ProfileQualityPolicy(2_097_152, 16_777_216, 3_600, 20, 50),
                     )
                 val probe =
-                    com.poyka.ripdpi.services.OwnedQualityProbeFactory.xray(
+                    com.poyka.ripdpi.service.relay.health.OwnedQualityProbeFactory.xray(
                         qualityXrayOwner,
                         qualityProtection,
                         utilityNative::captureEnvironment,
@@ -488,10 +488,12 @@ class XrayProviderE2ETest {
                 assertTrue(
                     "The actual native REALITY candidate must verify TLS payload",
                     result is
-                        com.poyka.ripdpi.services.CandidateRelayMeasurement.Succeeded,
+                        com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement.Succeeded,
                 )
                 val measurement =
-                    requireNotNull((result as com.poyka.ripdpi.services.CandidateRelayMeasurement.Succeeded).quality)
+                    requireNotNull(
+                        (result as com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement.Succeeded).quality,
+                    )
                 assertTrue("The owned GET must overlap the complete authenticated HEAD", measurement.complete)
                 assertEquals(manifest.getInt("qualityBytes").toLong(), measurement.verifiedBytes)
                 assertTrue(measurement.goodputBytesPerSecond > 0)

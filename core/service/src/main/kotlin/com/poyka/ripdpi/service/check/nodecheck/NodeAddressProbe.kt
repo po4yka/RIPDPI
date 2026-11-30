@@ -1,0 +1,180 @@
+package com.poyka.ripdpi.service.check.nodecheck
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.EOFException
+import java.io.InputStream
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.SocketTimeoutException
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.SNIHostName
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
+
+internal const val NodeProbeBulkBytes = 65_536
+private const val Sha256Bytes = 32
+private const val BulkPayloadPrefix = "vpn-deploy-payload-v1:"
+
+internal fun nodeProbePayload(size: Int): ByteArray {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val out = ByteArrayOutputStream(size + Sha256Bytes)
+    var counter = 0L
+    while (out.size() < size) {
+        digest.update(BulkPayloadPrefix.toByteArray(Charsets.US_ASCII))
+        digest.update(
+            java.nio.ByteBuffer
+                .allocate(Long.SIZE_BYTES)
+                .putLong(counter++)
+                .array(),
+        )
+        out.write(digest.digest())
+    }
+    return out.toByteArray().copyOf(size)
+}
+
+class NodeAddressProbe(
+    private val connectTimeoutMs: Int = 5_000,
+    private val readTimeoutMs: Int = 10_000,
+    private val icmpTimeoutMs: Int = 2_000,
+    private val bulkDeadlineMs: Long = 20_000,
+    private val tlsContext: SSLContext = SSLContext.getDefault(),
+) {
+    suspend fun run(
+        address: String,
+        port: Int,
+        serverName: String,
+    ): NodeProbeOutcome =
+        withContext(Dispatchers.IO) {
+            val icmp = icmpHint(address)
+            val plain = Socket()
+            try {
+                plain.connect(InetSocketAddress(address, port), connectTimeoutMs)
+            } catch (_: java.io.IOException) {
+                plain.close()
+                return@withContext failed(NodeProbeStatus.Fail, NodeProbeStatus.NotRun, NodeProbeStatus.NotRun, icmp)
+            }
+            plain.use {
+                plain.soTimeout = readTimeoutMs
+                val tls =
+                    handshake(plain, serverName, port)
+                        ?: return@withContext failed(
+                            NodeProbeStatus.Pass,
+                            NodeProbeStatus.Fail,
+                            NodeProbeStatus.NotRun,
+                            icmp,
+                        )
+                tls.use {
+                    val expired = AtomicBoolean(false)
+                    val watchdog =
+                        launch {
+                            delay(bulkDeadlineMs)
+                            expired.set(true)
+                            tls.close()
+                        }
+                    val transfer = bulk(tls, serverName, expired)
+                    watchdog.cancel()
+                    val status = if (transfer.exact) NodeProbeStatus.Pass else NodeProbeStatus.Fail
+                    NodeProbeOutcome(NodeProbeStatus.Pass, NodeProbeStatus.Pass, status, icmp, transfer)
+                }
+            }
+        }
+
+    private fun failed(
+        tcp: NodeProbeStatus,
+        tls: NodeProbeStatus,
+        bulk: NodeProbeStatus,
+        icmp: NodeIcmpHint,
+    ) = NodeProbeOutcome(tcp, tls, bulk, icmp, null)
+
+    private fun icmpHint(address: String): NodeIcmpHint =
+        runCatching { InetAddress.getByName(address).isReachable(icmpTimeoutMs) }
+            .map { if (it) NodeIcmpHint.Reply else NodeIcmpHint.NoReply }
+            .getOrDefault(NodeIcmpHint.NoReply)
+
+    private fun handshake(
+        plain: Socket,
+        serverName: String,
+        port: Int,
+    ): SSLSocket? {
+        val socket = tlsContext.socketFactory.createSocket(plain, serverName, port, true) as SSLSocket
+        socket.sslParameters =
+            socket.sslParameters.apply {
+                endpointIdentificationAlgorithm = "HTTPS"
+                serverNames = listOf(SNIHostName(serverName))
+            }
+        return try {
+            socket.startHandshake()
+            socket
+        } catch (_: java.io.IOException) {
+            socket.close()
+            null
+        }
+    }
+
+    private fun bulk(
+        socket: SSLSocket,
+        serverName: String,
+        expired: AtomicBoolean,
+    ): BulkTransfer {
+        val body = nodeProbePayload(NodeProbeBulkBytes)
+        val head =
+            "POST /__throttle_probe?bytes=$NodeProbeBulkBytes HTTP/1.1\r\nHost: $serverName\r\n" +
+                "Content-Type: application/octet-stream\r\nContent-Length: $NodeProbeBulkBytes\r\n" +
+                "Connection: close\r\n\r\n"
+        var sent = 0
+        var received = 0
+        return try {
+            val out = socket.outputStream
+            out.write(head.toByteArray(Charsets.US_ASCII))
+            out.write(body)
+            out.flush()
+            sent = body.size
+            val input = socket.inputStream
+            val status = readLine(input)
+            var length = -1
+            while (true) {
+                val line = readLine(input)
+                if (line.isEmpty()) break
+                if (line.startsWith("Content-Length:", ignoreCase = true)) {
+                    length =
+                        line.substringAfter(':').trim().toIntOrNull() ?: -1
+                }
+            }
+            val echoed = ByteArray(NodeProbeBulkBytes)
+            val matches = status.startsWith("HTTP/1.1 200") && length == NodeProbeBulkBytes
+            while (received < echoed.size) {
+                val n = input.read(echoed, received, echoed.size - received)
+                if (n < 0) throw EOFException()
+                received += n
+            }
+            BulkTransfer(sent, received, BulkEnd.Complete, exact = matches && echoed.contentEquals(body))
+        } catch (_: SocketTimeoutException) {
+            BulkTransfer(sent, received, BulkEnd.Silence)
+        } catch (_: EOFException) {
+            BulkTransfer(sent, received, BulkEnd.Fin)
+        } catch (_: java.io.IOException) {
+            BulkTransfer(sent, received, if (expired.get()) BulkEnd.Silence else BulkEnd.Rst)
+        }
+    }
+
+    private fun readLine(input: InputStream): String {
+        val line = StringBuilder()
+        while (line.length < MaxHeaderLine) {
+            val byte = input.read()
+            if (byte < 0) throw EOFException()
+            if (byte == '\n'.code) return line.toString().trimEnd('\r')
+            line.append(byte.toChar())
+        }
+        throw EOFException()
+    }
+
+    private companion object {
+        const val MaxHeaderLine = 8_192
+    }
+}

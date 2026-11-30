@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.services.NaiveProxyCheckOutcome
-import com.poyka.ripdpi.services.NaiveProxyProfileCheck
+import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
+import com.poyka.ripdpi.service.runtime.activation.NaiveProxyProfileCheck
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow

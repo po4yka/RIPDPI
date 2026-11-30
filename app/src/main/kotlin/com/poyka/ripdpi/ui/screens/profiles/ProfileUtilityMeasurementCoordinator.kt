@@ -10,10 +10,10 @@ import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.mapRelayProfile
-import com.poyka.ripdpi.services.CandidateRelayMeasurement
-import com.poyka.ripdpi.services.CandidateRelayMeasurements
-import com.poyka.ripdpi.services.PhysicalNetworkObserver
-import com.poyka.ripdpi.services.ServiceRuntimeRegistry
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,7 +21,7 @@ internal sealed interface ProfileUtilityCheckResult {
     data class Measured(
         val latencyMillis: Long,
         val observedAtMillis: Long,
-        val lease: com.poyka.ripdpi.services.MeasuredProfileSelectionLease,
+        val lease: com.poyka.ripdpi.service.session.config.MeasuredProfileSelectionLease,
     ) : ProfileUtilityCheckResult
 
     data class Failed(
@@ -60,8 +60,8 @@ internal class ProfileMeasurementLease internal constructor(
 
 private class VerifiedMeasurementLease(
     scope: ProfileMeasurementLease,
-    override val configurationProof: com.poyka.ripdpi.services.CandidateConfigurationProof,
-) : com.poyka.ripdpi.services.MeasuredProfileSelectionLease,
+    override val configurationProof: com.poyka.ripdpi.service.session.config.CandidateConfigurationProof,
+) : com.poyka.ripdpi.service.session.config.MeasuredProfileSelectionLease,
     com.poyka.ripdpi.data.ProfileUtilitySelectionLease by scope
 
 @Singleton
@@ -74,7 +74,7 @@ internal class ProfileUtilityMeasurementCoordinator
         private val credentials: RelayCredentialStore,
         private val groups: ProxyGroupRepository,
         private val probe: CandidateRelayMeasurements,
-        private val xrayProbe: com.poyka.ripdpi.services.CandidateXrayMeasurements,
+        private val xrayProbe: com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements,
         private val xrayProfiles: com.poyka.ripdpi.data.xray.DurableXrayProfileStore,
         private val xrayMetadata: com.poyka.ripdpi.data.xray.XrayProfileMetadataStore,
         private val xraySecrets: com.poyka.ripdpi.data.xray.XrayProfileSecretStore,
@@ -89,7 +89,7 @@ internal class ProfileUtilityMeasurementCoordinator
             val runtimeIds = runtimes.runtimes.value.mapValues { it.value.runtimeId }
             val configurations = appliedIdentities()
             val policies = policyIdentities()
-            var environment: com.poyka.ripdpi.services.CandidateRelayProbeEnvironment? = null
+            var environment: com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment? = null
             return {
                 val observed = probe.captureEnvironment()
                 if (environment == null) environment = observed

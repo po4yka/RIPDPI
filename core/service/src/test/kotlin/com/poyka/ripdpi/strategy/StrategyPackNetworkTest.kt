@@ -3,8 +3,8 @@ package com.poyka.ripdpi.strategy
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpFetcher
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpRequest
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpResult
-import com.poyka.ripdpi.services.OwnedTlsClientFactory
-import com.poyka.ripdpi.services.OwnedTlsFingerprintSelection
+import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
+import com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.TlsVersion

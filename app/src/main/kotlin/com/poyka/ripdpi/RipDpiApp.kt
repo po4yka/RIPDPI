@@ -15,7 +15,7 @@ import com.poyka.ripdpi.diagnostics.BreadcrumbLogWriter
 import com.poyka.ripdpi.diagnostics.FileLogWriter
 import com.poyka.ripdpi.diagnostics.crash.CrashReportWriter
 import com.poyka.ripdpi.platform.MemoryTrimCoordinator
-import com.poyka.ripdpi.services.AndroidRuntimeEvidenceReporter
+import com.poyka.ripdpi.service.telemetry.evidence.AndroidRuntimeEvidenceReporter
 import com.poyka.ripdpi.ui.screens.connection.pruneAwgConfShares
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

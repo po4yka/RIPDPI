@@ -118,7 +118,7 @@ Assign these to a single writer and validate them on the combined tree:
 - All locale resource sets.
 - Baseline and architecture-health files.
 - Golden fixtures.
-- `RelayKindDescriptors` (`core/service/src/main/kotlin/com/poyka/ripdpi/services/RelayKindDescriptor.kt`) and relay-core kind/backend registries.
+- `RelayKindDescriptors` (`core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt`) and relay-core kind/backend registries.
 
 When multiple branches are in flight, prefer a PR merge queue. Before integration run `python3 scripts/ci/check_architecture_health.py`, `cargo metadata --manifest-path native/rust/Cargo.toml --locked`, and the area-specific locale, golden, or wire-contract gates.
 

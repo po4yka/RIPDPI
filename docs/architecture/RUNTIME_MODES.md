@@ -35,7 +35,7 @@ map; §1–§8 elaborate each flow.
 | `Mode` | `Proxy`, `VPN` | *which* runtime kind. Persisted (`@SerialName`); mutually exclusive at runtime. | `core/data/model/.../data/AppStatus.kt` |
 | `AppStatus` | `Halted`, `Running` | coarse *is a runtime active*. | `core/data/model/.../data/AppStatus.kt` |
 | `ServiceStatus` | `Disconnected`, `Connected`, `Failed` | finer per-supervisor connection health; projected into `AppStatus` by `RuntimeTelemetryProjection`. | `core/data/model/.../data/ServiceStatus.kt` |
-| `ServiceLifecycleStateMachine.State` | `STOPPED`, `STARTING`, `RUNNING`, `STOPPING` | the service-internal start/stop phase guard. | `core/service/.../services/ServiceLifecycleStateMachine.kt` |
+| `ServiceLifecycleStateMachine.State` | `STOPPED`, `STARTING`, `RUNNING`, `STOPPING` | the service-internal start/stop phase guard. | `core/service/.../service/lifecycle/command/ServiceLifecycleStateMachine.kt` |
 
 The **canonical runtime observable** is `ServiceStateStore.status`, a
 `StateFlow<Pair<AppStatus, Mode>>` — the coarse status paired with the active
@@ -77,7 +77,7 @@ every status consumer and a behavior risk to start/stop. It is therefore a
 contract to reason against today.
 
 The safe first step now exists as `RuntimeModeProjection` plus
-`RuntimeModeProjectionStore` (`core/service/.../service/runtime/`). This is a
+`RuntimeModeProjectionStore` (`core/service/.../service/runtime/coordinator/`). This is a
 derived, read-only view of `ServiceStateStore.status`, runtime telemetry,
 packet-backend availability, settings, and diagnostics scan activity. The
 existing modes and service coordinators still own start and stop. The
@@ -149,8 +149,8 @@ RipDpiVpnService  → ConnectionPolicyResolver.resolve()
   2. ProxyRuntimeSupervisor.start() waits for readiness, polls telemetry,
        resolves the listenerAddress (`unix`)
        (fails closed if none)
-  3. VpnTunnelRuntime.start()              — core/service/.../services/VpnTunnelRuntime.kt
-       → buildVpnTun2SocksConfig()          — core/service/.../services/VpnTun2SocksConfig.kt
+  3. VpnTunnelRuntime.start()              — core/service/.../service/runtime/vpn/tunnel/VpnTunnelRuntime.kt
+       → buildVpnTun2SocksConfig()          — core/service/.../service/vpn/tunnel/VpnTun2SocksConfig.kt
        → Tun2SocksBridge.start(config, tunFd, flowAttributionBridge)
          (NativeTun2SocksBridge → Tun2SocksTunnel, core/engine/.../core/)
        → jniCreate(configJson) → jniStart(handle, tunFd)   — libripdpi-tunnel.so
@@ -208,7 +208,7 @@ the rest, and a VPN halt mid-stage marks it FAILED — see
 Automatic probing/audit is unavailable when command-line settings are enabled.
 
 Diagnostics orchestration on the service side flows through
-`DefaultDiagnosticsRuntimeCoordinator` (`core/service/.../services/`).
+`DefaultDiagnosticsRuntimeCoordinator` (`core/service/.../service/runtime/coordinator/`).
 
 ---
 
@@ -227,7 +227,7 @@ relay (`app_settings.proto`: `relay_enabled`, `relay_kind`, `relay_profile_id`).
   `google_apps_script`). Legacy `snowflake`, `webtunnel` and `obfs4` IDs remain
   readable but cannot activate as standalone relays. Kotlin resolves kinds through the
   `*RelayKindResolver` classes + `RelayKindResolverRegistry` in
-  `core/service/.../services/`.
+  `core/service/.../service/relay/kind/`.
 - JNI-embedded relays run in `libripdpi-relay.so` (crate `ripdpi-relay-android`,
   bridge `core/engine/.../core/RipDpiRelay.kt`); shared orchestration is
   `ripdpi-relay-core` for the native-wired backends. WARP runs in
@@ -298,7 +298,7 @@ in [AGENTS.md](../../AGENTS.md) § DNS Resolver Resilience.
 
 ## 7. Lifecycle transition summary
 
-`BaseServiceRuntimeCoordinator` (`core/service/.../services/ServiceRuntimeCoordinator.kt`)
+`BaseServiceRuntimeCoordinator` (`core/service/.../service/runtime/coordinator/BaseServiceRuntimeCoordinator.kt`)
 owns shared lifecycle sequencing, restart/backoff, and stop/start orchestration;
 `ProxyServiceRuntimeCoordinator` and `VpnServiceRuntimeCoordinator` implement
 mode-specific orchestration through concrete subclasses and composed collaborators

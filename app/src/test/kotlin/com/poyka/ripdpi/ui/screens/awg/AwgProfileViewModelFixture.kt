@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.awg.testAwgProfileRepository
-import com.poyka.ripdpi.services.StandaloneAmneziaWgActivator
+import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

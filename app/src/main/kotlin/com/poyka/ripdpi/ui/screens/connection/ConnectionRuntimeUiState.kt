@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection
 
-import com.poyka.ripdpi.services.RunningReconnectState
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
 
 enum class ConnectionRuntimeOperation {
     Starting,

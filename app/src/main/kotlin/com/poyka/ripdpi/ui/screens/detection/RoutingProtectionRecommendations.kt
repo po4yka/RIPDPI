@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.data.normalizeDhtMitigationMode
 import com.poyka.ripdpi.detection.RoutingProtectionRecommendationStrings
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 
 private const val HighRiskDetectedAppsThreshold = 3
 

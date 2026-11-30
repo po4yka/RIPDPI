@@ -765,7 +765,7 @@ RIPDPI uses one global persona, `Guided` or `Advanced`, set during onboarding an
 
 ## Foreground Notification
 
-The status notification answers one question: is the connection up, and in which mode? `core/service/.../services/ConnectionNotification.kt` owns its states and text, and `ForegroundNotificationController` owns publication for VPN and proxy.
+The status notification answers one question: is the connection up, and in which mode? `core/service/.../service/lifecycle/alert/ConnectionNotification.kt` owns its states and text, and `ForegroundNotificationController` owns publication for VPN and proxy.
 
 | State | Title | Text | Action |
 |---|---|---|---|

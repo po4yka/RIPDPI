@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceGate
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceGate
 import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
 

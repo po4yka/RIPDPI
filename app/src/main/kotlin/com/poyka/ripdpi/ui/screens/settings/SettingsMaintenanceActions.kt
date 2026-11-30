@@ -24,7 +24,7 @@ import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
 import com.poyka.ripdpi.hosts.LearnedHostsEraseResult
 import com.poyka.ripdpi.hosts.LearnedHostsEraser
-import com.poyka.ripdpi.services.TelemetryInstallSaltStore
+import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryInstallSaltStore
 import com.poyka.ripdpi.strategy.StrategyPackService
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.normalizeHostAutolearnMaxHosts
 import com.poyka.ripdpi.data.normalizeHostAutolearnPenaltyTtlHours
 import com.poyka.ripdpi.data.toWarpSettingsModel
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.ui.screens.settings.HostAutolearnUiState
 import com.poyka.ripdpi.ui.screens.settings.RoutingProtectionDetectedAppUiState
 import com.poyka.ripdpi.ui.screens.settings.RoutingProtectionPresetUiState

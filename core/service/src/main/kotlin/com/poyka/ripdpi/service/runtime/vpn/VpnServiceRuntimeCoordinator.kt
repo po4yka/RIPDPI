@@ -12,61 +12,58 @@ import com.poyka.ripdpi.data.ServiceStatus
 import com.poyka.ripdpi.data.blocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.classifyFailureReason
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
-import com.poyka.ripdpi.services.AmneziaWgRuntimeSupervisor
-import com.poyka.ripdpi.services.AutolearnActivationReceiptPublisher
-import com.poyka.ripdpi.services.BaseServiceRuntimeCoordinator
-import com.poyka.ripdpi.services.ConnectionPolicyResolution
-import com.poyka.ripdpi.services.ConnectionPolicyResolver
-import com.poyka.ripdpi.services.DirectPathPolicyTelemetryConsumer
-import com.poyka.ripdpi.services.InitialRelayRacePolicy
-import com.poyka.ripdpi.services.LocalPacketBackendRuntime
-import com.poyka.ripdpi.services.NetworkHandoverMonitor
-import com.poyka.ripdpi.services.NoOpDirectPathPolicyTelemetryConsumer
-import com.poyka.ripdpi.services.PacketBackendRuntime
-import com.poyka.ripdpi.services.PermissionChangeEvent
-import com.poyka.ripdpi.services.PermissionWatchdog
-import com.poyka.ripdpi.services.ProxyRuntimeSupervisor
-import com.poyka.ripdpi.services.RuntimeCleanupPendingException
-import com.poyka.ripdpi.services.RuntimeConfigurationLifecycle
-import com.poyka.ripdpi.services.RuntimeStartEvidence
-import com.poyka.ripdpi.services.RuntimeStartTransaction
-import com.poyka.ripdpi.services.RuntimeStopGuard
-import com.poyka.ripdpi.services.ScreenStateObserver
-import com.poyka.ripdpi.services.ServiceClock
-import com.poyka.ripdpi.services.ServiceRuntimeHandoverHooks
-import com.poyka.ripdpi.services.ServiceRuntimeModeHooks
-import com.poyka.ripdpi.services.ServiceRuntimePermissionHooks
-import com.poyka.ripdpi.services.ServiceRuntimeRegistry
-import com.poyka.ripdpi.services.ServiceRuntimeStartHooks
-import com.poyka.ripdpi.services.ServiceRuntimeStatusHooks
-import com.poyka.ripdpi.services.ServiceRuntimeStopHooks
-import com.poyka.ripdpi.services.ServiceStatusPublication
-import com.poyka.ripdpi.services.ServiceStatusReporter
-import com.poyka.ripdpi.services.SharedProxyRuntimeStack
-import com.poyka.ripdpi.services.SystemServiceClock
-import com.poyka.ripdpi.services.TelemetryJobReplacer
-import com.poyka.ripdpi.services.TransportFailoverApplyTracker
-import com.poyka.ripdpi.services.TransportFailoverTarget
-import com.poyka.ripdpi.services.UpstreamRelaySupervisor
-import com.poyka.ripdpi.services.VpnCoordinatorHost
-import com.poyka.ripdpi.services.VpnDnsPolicyCoordinator
-import com.poyka.ripdpi.services.VpnEncryptedDnsFailoverController
-import com.poyka.ripdpi.services.VpnProtectFailureMonitor
-import com.poyka.ripdpi.services.VpnResolverRefreshPlanner
-import com.poyka.ripdpi.services.VpnRuntimeCompositionCoordinator
-import com.poyka.ripdpi.services.VpnRuntimeSession
-import com.poyka.ripdpi.services.VpnSupervisorExitHandler
-import com.poyka.ripdpi.services.VpnTunnelRefreshCallbacks
-import com.poyka.ripdpi.services.VpnTunnelRefreshCoordinator
-import com.poyka.ripdpi.services.VpnTunnelRefreshDependencies
-import com.poyka.ripdpi.services.VpnTunnelRuntime
-import com.poyka.ripdpi.services.WarpRuntimeSupervisor
-import com.poyka.ripdpi.services.XrayProviderSessionController
-import com.poyka.ripdpi.services.completion
-import com.poyka.ripdpi.services.selector.SelectorRuntimeLifecycleListener
-import com.poyka.ripdpi.services.startWindowMillis
-import com.poyka.ripdpi.services.starting
-import com.poyka.ripdpi.services.transportFailoverTargetOrNull
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
+import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
+import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
+import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
+import com.poyka.ripdpi.service.platform.device.ServiceClock
+import com.poyka.ripdpi.service.platform.device.SystemServiceClock
+import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
+import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
+import com.poyka.ripdpi.service.policy.ConnectionPolicyResolver
+import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
+import com.poyka.ripdpi.service.protect.VpnProtectFailureMonitor
+import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
+import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
+import com.poyka.ripdpi.service.relay.model.TransportFailoverApplyTracker
+import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
+import com.poyka.ripdpi.service.relay.model.startWindowMillis
+import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
+import com.poyka.ripdpi.service.relay.supervisor.InitialRelayRacePolicy
+import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
+import com.poyka.ripdpi.service.runtime.coordinator.BaseServiceRuntimeCoordinator
+import com.poyka.ripdpi.service.runtime.coordinator.RuntimeStartTransaction
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeHandoverHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeModeHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimePermissionHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStartHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStatusHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStopHooks
+import com.poyka.ripdpi.service.runtime.coordinator.TelemetryJobReplacer
+import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
+import com.poyka.ripdpi.service.runtime.policy.NoOpDirectPathPolicyTelemetryConsumer
+import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
+import com.poyka.ripdpi.service.runtime.proxy.SharedProxyRuntimeStack
+import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationReceiptPublisher
+import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
+import com.poyka.ripdpi.service.runtime.receipt.completion
+import com.poyka.ripdpi.service.runtime.receipt.starting
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
+import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost
+import com.poyka.ripdpi.service.runtime.session.VpnRuntimeSession
+import com.poyka.ripdpi.service.runtime.status.ServiceStatusPublication
+import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
+import com.poyka.ripdpi.service.runtime.vpn.dns.VpnDnsPolicyCoordinator
+import com.poyka.ripdpi.service.runtime.vpn.dns.VpnResolverRefreshPlanner
+import com.poyka.ripdpi.service.runtime.vpn.telemetry.VpnTunnelRefreshCallbacks
+import com.poyka.ripdpi.service.runtime.vpn.telemetry.VpnTunnelRefreshCoordinator
+import com.poyka.ripdpi.service.runtime.vpn.telemetry.VpnTunnelRefreshDependencies
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelRuntime
+import com.poyka.ripdpi.service.runtime.vpn.xray.XrayProviderSessionController
+import com.poyka.ripdpi.service.vpn.dns.VpnEncryptedDnsFailoverController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -235,7 +232,7 @@ internal class VpnServiceRuntimeCoordinator(
                     },
                     stopService = { guard ->
                         stop(guard = guard, afterQueuedCommands = true) !=
-                            com.poyka.ripdpi.services.RuntimeStopOutcome.Superseded
+                            com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome.Superseded
                     },
                 ),
         )
@@ -315,7 +312,7 @@ internal class VpnServiceRuntimeCoordinator(
                     applyActiveConnectionPolicy = ::applyActiveConnectionPolicy,
                     startResolvedRuntime = ::startResolvedRuntime,
                     evidencePublication =
-                        com.poyka.ripdpi.services.RuntimeStartEvidencePublication(
+                        com.poyka.ripdpi.service.runtime.coordinator.RuntimeStartEvidencePublication(
                             publish = ::publishRuntimeStartEvidence,
                             complete = configurationLifecycle.completion(clock),
                             publishCaptured = configurationLifecycle::publishIfCurrent,
@@ -681,7 +678,7 @@ internal class VpnServiceRuntimeCoordinator(
         ) {
             beforeFailureStatus()
             retainProviderFailClosedBarrierIfActiveLocked()
-        } != com.poyka.ripdpi.services.RuntimeStopOutcome.Superseded
+        } != com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome.Superseded
 
     private suspend fun retainProviderFailClosedBarrierIfActiveLocked() {
         if (xrayProviderSessionController?.isActive != true) return

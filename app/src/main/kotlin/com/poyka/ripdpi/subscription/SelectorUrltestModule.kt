@@ -9,7 +9,7 @@ import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
 import com.poyka.ripdpi.proxyimport.SelectorReloadScope
-import com.poyka.ripdpi.services.selector.SelectorRuntimeLifecycleListener
+import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -61,7 +61,7 @@ abstract class SelectorUrltestModule {
             @SelectorReloadScope scope: CoroutineScope,
             groupRepository: ProxyGroupRepository,
             prober: SelectorUrltestProber,
-            network: com.poyka.ripdpi.services.PhysicalNetworkObserver,
+            network: com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver,
             settings: com.poyka.ripdpi.data.AppSettingsRepository,
             service: com.poyka.ripdpi.data.ServiceStateStore,
             activeGroup: com.poyka.ripdpi.data.selector.SelectorActiveGroupStore,

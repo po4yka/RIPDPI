@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.serverNames
 import com.poyka.ripdpi.data.xray.VpnProviderKind
-import com.poyka.ripdpi.services.StandaloneAmneziaWgActivator
+import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection
 import dagger.Binds
 import dagger.Module

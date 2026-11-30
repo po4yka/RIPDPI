@@ -15,6 +15,14 @@ import com.poyka.ripdpi.core.SshHostKeyProbeResult
 import com.poyka.ripdpi.core.SshProbeSocketController
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.ApplicationScope
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservationFailure
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObserver
+import com.poyka.ripdpi.service.check.ssh.SshProbeOperationLease
+import com.poyka.ripdpi.service.check.ssh.SshProbeOperationRunner
+import com.poyka.ripdpi.service.check.ssh.SshProbeUnderlayMonitor
+import com.poyka.ripdpi.service.dns.ResolverUnderlaySnapshot
+import com.poyka.ripdpi.service.dns.resolveOnCurrentUnderlay
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -2,10 +2,9 @@ package com.poyka.ripdpi.service.runtime.vpn
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.services.ConnectionPolicyResolution
-import com.poyka.ripdpi.services.TransportFailoverApplyTracker
-import com.poyka.ripdpi.services.TransportFailoverTarget
-import com.poyka.ripdpi.services.transportFailoverTargetOrNull
+import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
+import com.poyka.ripdpi.service.relay.model.TransportFailoverApplyTracker
+import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import kotlinx.coroutines.CancellationException
 
 @Suppress("TooGenericExceptionCaught")

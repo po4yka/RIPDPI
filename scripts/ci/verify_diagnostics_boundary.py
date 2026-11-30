@@ -16,7 +16,7 @@ DIAGNOSTICS_PACKAGE_ROOT = (
     DIAGNOSTICS_MAIN_ROOT / "kotlin/com/poyka/ripdpi/diagnostics"
 )
 SERVICE_GRADLE_DEP_RE = re.compile(r'project\(\s*":core:service"\s*\)')
-SERVICE_PACKAGE_REF_RE = re.compile(r"\bcom\.poyka\.ripdpi\.services\b")
+SERVICE_PACKAGE_REF_RE = re.compile(r"\bcom\.poyka\.ripdpi\.services?\b")
 SOURCE_SUFFIXES = {".kt", ".kts", ".java"}
 REQUIRED_DIAGNOSTICS_DIRS = (
     "application",
@@ -112,7 +112,7 @@ def source_reference_violations(repo_root: Path) -> list[Violation]:
             violations.append(
                 Violation(
                     path=source_path.relative_to(repo_root).as_posix(),
-                    message="diagnostics main sources must not reference com.poyka.ripdpi.services",
+                    message="diagnostics main sources must not reference com.poyka.ripdpi.service or .services",
                 )
             )
     return violations

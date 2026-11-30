@@ -9,10 +9,10 @@ import android.system.OsConstants
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.services.LocalSocksRoute
-import com.poyka.ripdpi.services.connectProxySocket
-import com.poyka.ripdpi.services.localSocksProxy
-import com.poyka.ripdpi.services.openTunnel
+import com.poyka.ripdpi.service.session.LocalSocksRoute
+import com.poyka.ripdpi.service.session.connectProxySocket
+import com.poyka.ripdpi.service.session.localSocksProxy
+import com.poyka.ripdpi.service.session.openTunnel
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.tls.HandshakeCertificates

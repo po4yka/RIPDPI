@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.e2e
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.poyka.ripdpi.services.ProtectSocketFdCleanupProbe
+import com.poyka.ripdpi.service.protect.ProtectSocketFdCleanupProbe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

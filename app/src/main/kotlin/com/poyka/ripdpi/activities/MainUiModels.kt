@@ -13,9 +13,9 @@ import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.AndroidHardKillSwitchSnapshot
-import com.poyka.ripdpi.services.RunningReconnectRequest
-import com.poyka.ripdpi.services.RunningReconnectState
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.settings.ControlPlaneHealthSummaryUiModel
 import com.poyka.ripdpi.ui.screens.settings.HostPackCatalogUiState
@@ -95,9 +95,9 @@ data class MainUiState(
     val modeCards: ImmutableList<StatusModeCardUiState> = DefaultStatusModeCards,
     val controlPlaneHealthSummary: ControlPlaneHealthSummaryUiModel? = null,
     val connectionQuality: ConnectionQualitySnapshot? = null,
-    val connectionQualitySource: com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource? = null,
-    val networkCondition: com.poyka.ripdpi.services.network.NetworkCondition =
-        com.poyka.ripdpi.services.network.NetworkCondition.Normal,
+    val connectionQualitySource: com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource? = null,
+    val networkCondition: com.poyka.ripdpi.service.platform.network.NetworkCondition =
+        com.poyka.ripdpi.service.platform.network.NetworkCondition.Normal,
     /**
      * Live embedded-Xray provider engine snapshot, surfaced DISTINCTLY from the
      * tunnel data plane on Home (see [com.poyka.ripdpi.ui.screens.status.StatusXrayProviderBanner]).

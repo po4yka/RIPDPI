@@ -3,9 +3,9 @@ package com.poyka.ripdpi.ui.screens.settings
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.DefaultServiceRuntimeRegistry
-import com.poyka.ripdpi.services.RootAccessResult
-import com.poyka.ripdpi.services.RootHelperManager
+import com.poyka.ripdpi.service.packetbackend.RootAccessResult
+import com.poyka.ripdpi.service.packetbackend.RootHelperManager
+import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

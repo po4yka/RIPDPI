@@ -6,9 +6,9 @@ import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementFreshness
-import com.poyka.ripdpi.service.telemetry.freshness
-import com.poyka.ripdpi.service.telemetry.measurementSource
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
+import com.poyka.ripdpi.service.telemetry.snapshot.freshness
+import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

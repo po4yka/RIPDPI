@@ -25,13 +25,13 @@ import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.NetworkHandoverMonitor
-import com.poyka.ripdpi.services.PermissionChangeEvent
-import com.poyka.ripdpi.services.PermissionWatchdog
-import com.poyka.ripdpi.services.VpnAppRoutingPlan
-import com.poyka.ripdpi.services.VpnTunnelNetworkParameters
-import com.poyka.ripdpi.services.VpnTunnelSession
-import com.poyka.ripdpi.services.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
+import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -358,14 +358,14 @@ class RecordingVpnTunnelSessionProvider(
         private set
 
     override suspend fun establish(
-        host: com.poyka.ripdpi.services.VpnTunnelBuilderHost,
+        host: com.poyka.ripdpi.service.runtime.session.VpnTunnelBuilderHost,
         dns: String,
         ipv6: Boolean,
         appRoutingPlan: VpnAppRoutingPlan,
         interfaceSettings: AppSettings,
         httpProxyPort: Int?,
         networkParameters: VpnTunnelNetworkParameters,
-        profileInterface: com.poyka.ripdpi.services.VpnProfileInterface?,
+        profileInterface: com.poyka.ripdpi.service.vpn.tunnel.VpnProfileInterface?,
     ): VpnTunnelSession {
         lastDns = dns
         lastIpv6 = ipv6

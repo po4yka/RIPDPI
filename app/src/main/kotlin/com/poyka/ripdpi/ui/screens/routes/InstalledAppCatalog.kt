@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.routes
 
 import android.content.Context
 import android.content.pm.PackageManager
-import com.poyka.ripdpi.services.InstalledPackagesProvider
+import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

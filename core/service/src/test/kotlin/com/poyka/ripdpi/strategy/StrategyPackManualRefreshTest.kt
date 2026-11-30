@@ -5,7 +5,7 @@ import com.poyka.ripdpi.data.StrategyPackCatalog
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.StrategyPackDefinition
 import com.poyka.ripdpi.data.StrategyPackSnapshot
-import com.poyka.ripdpi.services.TestAppSettingsRepository
+import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async

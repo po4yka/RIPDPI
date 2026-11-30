@@ -61,22 +61,22 @@ import com.poyka.ripdpi.platform.LauncherIconController
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.EnginePlatformCapabilities
-import com.poyka.ripdpi.services.HostAutolearnStoreController
-import com.poyka.ripdpi.services.RunningReconnectDispatch
-import com.poyka.ripdpi.services.ServiceStartPreflightResult
-import com.poyka.ripdpi.services.ServiceStartRejectionReason
-import com.poyka.ripdpi.services.ServiceStartResult
-import com.poyka.ripdpi.services.StartupFallbackController
-import com.poyka.ripdpi.services.StartupFallbackDispatchResult
-import com.poyka.ripdpi.services.StartupFallbackLease
-import com.poyka.ripdpi.services.TransportFailoverTarget
-import com.poyka.ripdpi.services.VpnAppRoutingPlan
-import com.poyka.ripdpi.services.VpnTransportActivationController
-import com.poyka.ripdpi.services.VpnTunnelBuilderHost
-import com.poyka.ripdpi.services.VpnTunnelNetworkParameters
-import com.poyka.ripdpi.services.VpnTunnelSession
-import com.poyka.ripdpi.services.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.StartupFallbackController
+import com.poyka.ripdpi.service.lifecycle.controller.StartupFallbackDispatchResult
+import com.poyka.ripdpi.service.lifecycle.controller.StartupFallbackLease
+import com.poyka.ripdpi.service.lifecycle.controller.VpnTransportActivationController
+import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
+import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectDispatch
+import com.poyka.ripdpi.service.runtime.session.VpnTunnelBuilderHost
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.session.config.EnginePlatformCapabilities
+import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelSession
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -138,7 +138,7 @@ class RecordingInstrumentedServiceController :
     override fun preflight(mode: Mode): ServiceStartPreflightResult =
         preflightRejection?.let(ServiceStartPreflightResult::Rejected) ?: ServiceStartPreflightResult.Allowed
 
-    override fun stopIfCurrent(lease: com.poyka.ripdpi.services.ServiceDispatchLease): Boolean {
+    override fun stopIfCurrent(lease: com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease): Boolean {
         if (!intentArbiter.isCurrent(lease)) return false
         recordStop()
         return true
@@ -146,7 +146,7 @@ class RecordingInstrumentedServiceController :
 
     override fun startIfCurrent(
         mode: Mode,
-        lease: com.poyka.ripdpi.services.ServiceDispatchLease,
+        lease: com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease,
     ): ServiceStartResult? {
         if (!intentArbiter.isCurrent(lease)) return null
         val receipt =
@@ -548,7 +548,7 @@ class StubInstrumentedVpnTunnelSessionProvider : VpnTunnelSessionProvider {
         interfaceSettings: AppSettings,
         httpProxyPort: Int?,
         networkParameters: VpnTunnelNetworkParameters,
-        profileInterface: com.poyka.ripdpi.services.VpnProfileInterface?,
+        profileInterface: com.poyka.ripdpi.service.vpn.tunnel.VpnProfileInterface?,
     ): VpnTunnelSession = StubInstrumentedVpnTunnelSession()
 }
 

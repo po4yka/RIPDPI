@@ -38,28 +38,28 @@ import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.RuntimeIntentLinearizer
 import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.services.CandidateHttpPayloadProbe
-import com.poyka.ripdpi.services.CandidateRelayMeasurement
-import com.poyka.ripdpi.services.CandidateRelayMeasurements
-import com.poyka.ripdpi.services.CandidateRelayProbeEnvironment
-import com.poyka.ripdpi.services.ControlledRelayRuntime
-import com.poyka.ripdpi.services.DefaultServiceRuntimeRegistry
-import com.poyka.ripdpi.services.MeasuredActivationRegistry
-import com.poyka.ripdpi.services.MeasuredProfileActivationCoordinator
-import com.poyka.ripdpi.services.PhysicalNetworkObserver
-import com.poyka.ripdpi.services.ProfileUtilityProbeFixtures
-import com.poyka.ripdpi.services.ProxySessionSecretResolver
-import com.poyka.ripdpi.services.RelayProbeEndpoint
-import com.poyka.ripdpi.services.RuntimeExperimentSelection
-import com.poyka.ripdpi.services.RuntimeExperimentSelectionProvider
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartPreflightResult
-import com.poyka.ripdpi.services.ServiceStartRejectionReason
-import com.poyka.ripdpi.services.ServiceStartResult
-import com.poyka.ripdpi.services.routing.DestinationRoutingPolicyCompileResult
-import com.poyka.ripdpi.services.routing.DestinationRoutingPolicyCompiler
-import com.poyka.ripdpi.services.routing.DestinationRoutingPolicySnapshot
-import com.poyka.ripdpi.services.routing.DestinationRoutingPolicySource
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.policy.applied.MeasuredActivationRegistry
+import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
+import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompileResult
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompiler
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySource
+import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
+import com.poyka.ripdpi.service.runtime.activation.ControlledRelayRuntime
+import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator
+import com.poyka.ripdpi.service.runtime.activation.ProfileUtilityProbeFixtures
+import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
+import com.poyka.ripdpi.service.session.ProxySessionSecretResolver
+import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelection
+import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelectionProvider
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -138,7 +138,7 @@ class ProfileUtilityViewModelTest {
             val f = fixture(probeUrl = null)
             try {
                 val state = f.vm.uiState.value
-                assertEquals(com.poyka.ripdpi.services.ConnectivityCheckProbeUrl, state.probeUrl)
+                assertEquals(com.poyka.ripdpi.service.platform.network.ConnectivityCheckProbeUrl, state.probeUrl)
                 assertTrue(state.canMeasure)
                 f.vm.updateUrl("probe.example/check")
                 f.awaitState { !it.canMeasure }
@@ -955,7 +955,7 @@ private class Fixture(
     @Volatile var onPreflight: () -> Unit = {}
     private val http =
         construct(
-            "com.poyka.ripdpi.services.CandidateHttpPayloadProbe",
+            "com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe",
             internalTcpProbe { endpoint, url ->
                 assertEquals("127.0.0.1", endpoint.host)
                 assertEquals(1234, endpoint.port)
@@ -967,7 +967,7 @@ private class Fixture(
                 val profileId = runtimes.last().profileId
                 httpClockNanos.addAndGet((latencies[profileId] ?: 0L) * 1_000_000L)
                 construct(
-                    "com.poyka.ripdpi.services.RelayTcpProbeResult",
+                    "com.poyka.ripdpi.service.relay.health.RelayTcpProbeResult",
                     profileId !in failedHttpProfiles,
                     204,
                     null,
@@ -1022,14 +1022,16 @@ private class Fixture(
     private val requestedCapture = createRequestedCapture()
     private val measured =
         construct(
-            "com.poyka.ripdpi.services.MeasuredActivationRegistry",
+            "com.poyka.ripdpi.service.policy.applied.MeasuredActivationRegistry",
             authority,
             mutations,
             requestedCapture,
             settings,
         ) as MeasuredActivationRegistry
-    private val consumer = construct("com.poyka.ripdpi.services.RuntimeAppliedReceiptConsumer", authority, measured)
-    private val composite = construct("com.poyka.ripdpi.services.AppliedRuntimeConfigurationStore", consumer)
+    private val consumer =
+        construct("com.poyka.ripdpi.service.policy.applied.RuntimeAppliedReceiptConsumer", authority, measured)
+    private val composite =
+        construct("com.poyka.ripdpi.service.policy.applied.AppliedRuntimeConfigurationStore", consumer)
     val applied = composite as AppliedRuntimeConfigurationSource
     val dispatches = CopyOnWriteArrayList<RuntimeActivationReceipt>()
     private val controller =
@@ -1094,11 +1096,11 @@ private class Fixture(
                 controller,
                 measured,
                 runtimeRegistry,
-                com.poyka.ripdpi.services.FailedSwitchRestorer(
+                com.poyka.ripdpi.service.runtime.coordinator.FailedSwitchRestorer(
                     controller,
                     com.poyka.ripdpi.testsupport
                         .FakeServiceStateStore(),
-                    com.poyka.ripdpi.services
+                    com.poyka.ripdpi.service.lifecycle.controller
                         .ServiceIntentArbiter(authority),
                 ),
             ),
@@ -1171,14 +1173,14 @@ private class Fixture(
     private fun createRequestedCapture(): Any {
         val selectorResolver =
             construct(
-                "com.poyka.ripdpi.services.DefaultSelectorRelayRuntimeProfileResolver",
+                "com.poyka.ripdpi.service.relay.config.DefaultSelectorRelayRuntimeProfileResolver",
                 selector,
                 selectionStore,
                 groups,
             )
         val catalogs =
             construct(
-                "com.poyka.ripdpi.services.RuntimeConfigurationCatalogCapture",
+                "com.poyka.ripdpi.service.policy.requested.RuntimeConfigurationCatalogCapture",
                 mutations,
                 stores.relayProfiles,
                 credentials,
@@ -1193,8 +1195,8 @@ private class Fixture(
             ) as DestinationRoutingPolicyCompileResult.Success
         // Invoke the real capture factory: no direct HMAC/digest/proof construction or private-field access.
         return construct(
-            "com.poyka.ripdpi.services.RequestedRuntimeConfigurationCapture",
-            construct("com.poyka.ripdpi.services.RuntimeConfigurationIdentityFactory"),
+            "com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfigurationCapture",
+            construct("com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentityFactory"),
             catalogs,
             DestinationRoutingPolicySource { DestinationRoutingPolicySnapshot.Available(compiled.policy) },
             ProxySessionSecretResolver(rejectingPort<WsTunnelWorkerCredentialStore>()),
@@ -1203,7 +1205,11 @@ private class Fixture(
             object : RuntimeExperimentSelectionProvider {
                 override fun current() = RuntimeExperimentSelection()
             },
-            Class.forName("com.poyka.ripdpi.services.LocalPacketBackendRuntime").getField("INSTANCE").get(null),
+            Class
+                .forName(
+                    "com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime",
+                ).getField("INSTANCE")
+                .get(null),
         )
     }
 
@@ -1456,7 +1462,7 @@ private fun <T> port(
     )
 
 private fun internalTcpProbe(block: suspend (RelayProbeEndpoint, String) -> Any): Any {
-    val type = Class.forName("com.poyka.ripdpi.services.RelayTcpProbe")
+    val type = Class.forName("com.poyka.ripdpi.service.relay.health.RelayTcpProbe")
     return Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, args ->
         check(method.name == "probe") { "Unexpected TCP verifier operation: ${method.name}" }
         @Suppress("UNCHECKED_CAST")

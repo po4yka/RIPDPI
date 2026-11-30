@@ -12,7 +12,7 @@ import com.poyka.ripdpi.core.detection.debug.DetectionDebugSettings
 import com.poyka.ripdpi.detection.RoutingProtectionRecommendationStrings
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 
 /**
  * Pure, stateless mapping from a [DetectionCheckResult] (+ the [AppSettings] snapshot and the

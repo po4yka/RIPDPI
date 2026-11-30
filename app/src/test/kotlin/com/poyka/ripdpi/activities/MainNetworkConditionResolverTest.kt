@@ -2,7 +2,7 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.diagnostics.NetworkPathValidationEvidence
-import com.poyka.ripdpi.services.network.NetworkCondition
+import com.poyka.ripdpi.service.platform.network.NetworkCondition
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

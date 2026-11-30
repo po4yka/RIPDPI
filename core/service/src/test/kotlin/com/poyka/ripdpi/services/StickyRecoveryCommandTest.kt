@@ -4,6 +4,9 @@ import android.net.VpnService
 import com.poyka.ripdpi.data.DesiredRuntimeState
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
+import com.poyka.ripdpi.service.lifecycle.command.capturedRuntimeActivation
+import com.poyka.ripdpi.service.lifecycle.command.isAlwaysOnStart
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

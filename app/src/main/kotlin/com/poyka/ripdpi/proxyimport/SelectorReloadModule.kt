@@ -3,9 +3,9 @@ package com.poyka.ripdpi.proxyimport
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
-import com.poyka.ripdpi.services.selector.SelectorReloadCoordinator
-import com.poyka.ripdpi.services.selector.SelectorReloadTrigger
-import com.poyka.ripdpi.services.selector.SelectorRuntimeLifecycleListener
+import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
+import com.poyka.ripdpi.service.relay.selector.SelectorReloadTrigger
+import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -44,7 +44,7 @@ class ActiveSelectorSelectionProvider
         private val activeGroup: com.poyka.ripdpi.data.selector.SelectorActiveGroupStore,
     ) {
         @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-        fun selectionChanges(): Flow<com.poyka.ripdpi.services.selector.SelectorReloadRequest?> =
+        fun selectionChanges(): Flow<com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest?> =
             groupRepository
                 .groups()
                 .onEach { groups ->
@@ -63,7 +63,7 @@ class ActiveSelectorSelectionProvider
                                 ) as? com.poyka.ripdpi.data.ProfileActivationReceipt
                             val reconstructedManual = selectionStore.snapshot(groupId).isManual && receipt == null
                             memberId?.takeUnless { reconstructedManual }?.let {
-                                com.poyka.ripdpi.services.selector
+                                com.poyka.ripdpi.service.relay.selector
                                     .SelectorReloadRequest(groupId, it, receipt)
                             }
                         }

@@ -17,9 +17,9 @@ import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.ServiceIntentArbiter
-import com.poyka.ripdpi.services.ServiceStartRejectionReason
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.ui.screens.dns.OdohResolverFields
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope

@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.services.nodecheck.NodeAddressCheckResult
-import com.poyka.ripdpi.services.nodecheck.NodeAddressCheckRunner
-import com.poyka.ripdpi.services.nodecheck.canonicalNodeAddress
-import com.poyka.ripdpi.services.nodecheck.canonicalNodeServerName
+import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckResult
+import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckRunner
+import com.poyka.ripdpi.service.check.nodecheck.canonicalNodeAddress
+import com.poyka.ripdpi.service.check.nodecheck.canonicalNodeServerName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

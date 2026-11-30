@@ -11,48 +11,44 @@ import com.poyka.ripdpi.data.ServiceStatus
 import com.poyka.ripdpi.data.classifyFailureReason
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
-import com.poyka.ripdpi.services.AmneziaWgRuntimeSupervisor
-import com.poyka.ripdpi.services.AutolearnActivationReceiptPublisher
-import com.poyka.ripdpi.services.BaseServiceRuntimeCoordinator
-import com.poyka.ripdpi.services.ConnectionPolicyResolution
-import com.poyka.ripdpi.services.ConnectionPolicyResolver
-import com.poyka.ripdpi.services.DeferredPacketBackend
-import com.poyka.ripdpi.services.DirectPathPolicyTelemetryConsumer
-import com.poyka.ripdpi.services.LocalPacketBackendRuntime
-import com.poyka.ripdpi.services.NetworkHandoverMonitor
-import com.poyka.ripdpi.services.NoOpDirectPathPolicyTelemetryConsumer
-import com.poyka.ripdpi.services.PacketBackendRuntime
-import com.poyka.ripdpi.services.PermissionChangeEvent
-import com.poyka.ripdpi.services.PermissionWatchdog
-import com.poyka.ripdpi.services.ProxyRuntimeSession
-import com.poyka.ripdpi.services.ProxyRuntimeSupervisor
-import com.poyka.ripdpi.services.ProxySupervisorExitHandler
-import com.poyka.ripdpi.services.ProxyTelemetryCoordinator
-import com.poyka.ripdpi.services.RuntimeConfigurationLifecycle
-import com.poyka.ripdpi.services.RuntimeStartEvidence
-import com.poyka.ripdpi.services.RuntimeStopGuard
-import com.poyka.ripdpi.services.ScreenStateObserver
-import com.poyka.ripdpi.services.ServiceClock
-import com.poyka.ripdpi.services.ServiceCoordinatorHost
-import com.poyka.ripdpi.services.ServiceRuntimeHandoverHooks
-import com.poyka.ripdpi.services.ServiceRuntimeModeHooks
-import com.poyka.ripdpi.services.ServiceRuntimePermissionHooks
-import com.poyka.ripdpi.services.ServiceRuntimeRegistry
-import com.poyka.ripdpi.services.ServiceRuntimeStartHooks
-import com.poyka.ripdpi.services.ServiceRuntimeStatusHooks
-import com.poyka.ripdpi.services.ServiceRuntimeStopHooks
-import com.poyka.ripdpi.services.ServiceStatusReporter
-import com.poyka.ripdpi.services.SharedProxyRuntimeStack
-import com.poyka.ripdpi.services.SystemServiceClock
-import com.poyka.ripdpi.services.TelemetryJobReplacer
-import com.poyka.ripdpi.services.UpstreamRelaySupervisor
-import com.poyka.ripdpi.services.WarpRuntimeSupervisor
-import com.poyka.ripdpi.services.buildLogContext
-import com.poyka.ripdpi.services.completion
-import com.poyka.ripdpi.services.selector.SelectorRuntimeLifecycleListener
-import com.poyka.ripdpi.services.starting
-import com.poyka.ripdpi.services.toRuntimeStartEvidence
-import com.poyka.ripdpi.services.withLogContext
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
+import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
+import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
+import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
+import com.poyka.ripdpi.service.platform.device.ServiceClock
+import com.poyka.ripdpi.service.platform.device.SystemServiceClock
+import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
+import com.poyka.ripdpi.service.policy.ConnectionPolicyResolver
+import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
+import com.poyka.ripdpi.service.policy.applied.toRuntimeStartEvidence
+import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
+import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
+import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
+import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
+import com.poyka.ripdpi.service.runtime.coordinator.BaseServiceRuntimeCoordinator
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeHandoverHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeModeHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimePermissionHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStartHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStatusHooks
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStopHooks
+import com.poyka.ripdpi.service.runtime.coordinator.TelemetryJobReplacer
+import com.poyka.ripdpi.service.runtime.coordinator.buildLogContext
+import com.poyka.ripdpi.service.runtime.coordinator.withLogContext
+import com.poyka.ripdpi.service.runtime.policy.DeferredPacketBackend
+import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
+import com.poyka.ripdpi.service.runtime.policy.NoOpDirectPathPolicyTelemetryConsumer
+import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationReceiptPublisher
+import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
+import com.poyka.ripdpi.service.runtime.receipt.completion
+import com.poyka.ripdpi.service.runtime.receipt.starting
+import com.poyka.ripdpi.service.runtime.session.ProxyRuntimeSession
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
+import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
+import com.poyka.ripdpi.service.session.ServiceCoordinatorHost
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -159,7 +155,7 @@ internal class ProxyServiceRuntimeCoordinator(
                     applyActiveConnectionPolicy = ::applyActiveConnectionPolicy,
                     startResolvedRuntime = ::startResolvedRuntime,
                     evidencePublication =
-                        com.poyka.ripdpi.services.RuntimeStartEvidencePublication(
+                        com.poyka.ripdpi.service.runtime.coordinator.RuntimeStartEvidencePublication(
                             publish = ::publishRuntimeStartEvidence,
                             complete = configurationLifecycle.completion(clock),
                             publishCaptured = configurationLifecycle::publishIfCurrent,
@@ -189,7 +185,7 @@ internal class ProxyServiceRuntimeCoordinator(
                         reportStatusEffects(
                             ServiceStatus.Failed,
                             reason,
-                            com.poyka.ripdpi.services.ServiceStatusPublication.Apply,
+                            com.poyka.ripdpi.service.runtime.status.ServiceStatusPublication.Apply,
                         )
                     },
                 ),
@@ -456,7 +452,11 @@ internal class ProxyServiceRuntimeCoordinator(
         }
         if (newStatus == ServiceStatus.Disconnected) configurationLifecycle.stopped(runtimeSession)
         status = newStatus
-        reportStatusEffects(newStatus, failureReason, com.poyka.ripdpi.services.ServiceStatusPublication.Apply)
+        reportStatusEffects(
+            newStatus,
+            failureReason,
+            com.poyka.ripdpi.service.runtime.status.ServiceStatusPublication.Apply,
+        )
     }
 
     private fun publishConnected() {
@@ -468,13 +468,13 @@ internal class ProxyServiceRuntimeCoordinator(
         reportStatusEffects(
             ServiceStatus.Connected,
             null,
-            com.poyka.ripdpi.services.ServiceStatusPublication.ConnectedAlreadyPublished,
+            com.poyka.ripdpi.service.runtime.status.ServiceStatusPublication.ConnectedAlreadyPublished,
         )
 
     private fun reportStatusEffects(
         newStatus: ServiceStatus,
         failureReason: FailureReason?,
-        publication: com.poyka.ripdpi.services.ServiceStatusPublication,
+        publication: com.poyka.ripdpi.service.runtime.status.ServiceStatusPublication,
     ) {
         statusReporter.reportStatus(
             publication,

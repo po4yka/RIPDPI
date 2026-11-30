@@ -48,7 +48,7 @@ import com.poyka.ripdpi.data.parseStrategyChainDsl
 import com.poyka.ripdpi.data.primaryDesyncMethod
 import com.poyka.ripdpi.data.toRelaySettingsModel
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.MasquePrivacyPassBuildStatus
+import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassBuildStatus
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingPersona
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap

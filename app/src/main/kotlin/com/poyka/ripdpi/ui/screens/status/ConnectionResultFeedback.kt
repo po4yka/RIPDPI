@@ -4,7 +4,7 @@ import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeActivationReceipt
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.services.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

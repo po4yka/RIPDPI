@@ -25,7 +25,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.RelayKindAnyTls
 import com.poyka.ripdpi.data.RelayKindMieru
 import com.poyka.ripdpi.data.RelayKindSsh
-import com.poyka.ripdpi.services.relayKindLabels
+import com.poyka.ripdpi.service.relay.kind.relayKindLabels
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.SettingsRow

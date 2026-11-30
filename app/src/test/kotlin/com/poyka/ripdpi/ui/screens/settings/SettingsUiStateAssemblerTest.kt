@@ -21,10 +21,10 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
 import com.poyka.ripdpi.security.BiometricCapabilityChecker
-import com.poyka.ripdpi.services.EnginePlatformCapabilities
-import com.poyka.ripdpi.services.HostAutolearnStoreController
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.session.config.EnginePlatformCapabilities
+import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi

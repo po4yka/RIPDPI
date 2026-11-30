@@ -13,7 +13,7 @@ import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.Subscription
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

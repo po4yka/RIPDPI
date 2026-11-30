@@ -8,7 +8,7 @@ These decisions moved out of source comments added by the server health work: th
 
 ## Decisions
 
-### core/service/src/main/kotlin/com/poyka/ripdpi/services/AwgEndpointCheck.kt#AwgEndpointCheck
+### core/service/src/main/kotlin/com/poyka/ripdpi/service/provider/awg/AwgEndpointCheck.kt#AwgEndpointCheck
 
 While a VPN session owns the device, the probe socket must stay under `VpnService.protect`. The protect lease keeps the socket outside the tunnel for the full length of the check.
 
@@ -16,7 +16,7 @@ The native runtime sends its codec in passthrough mode when every obfuscation pa
 
 The check timeout is 5 seconds. This is long enough for a distant server. It is short because a running check delays the start of a VPN session (see `ActiveProtectSocketPathProvider.set`).
 
-### core/service/src/test/kotlin/com/poyka/ripdpi/services/AwgEndpointCheckTest.kt#AwgEndpointCheckTest
+### core/service/src/test/kotlin/com/poyka/ripdpi/service/provider/awg/AwgEndpointCheckTest.kt#AwgEndpointCheckTest
 
 A profile without AmneziaWG 3.x keys keeps the WARP wire shape. The test pins this so the probe does not send AmneziaWG-only fields to such a server.
 
@@ -66,7 +66,7 @@ The handshake round trip is a telemetry read. It orders nothing else, so `Orderi
 
 The boringtun library reports whole milliseconds. The writer clamps the value to at least 1 ms, so a sub-millisecond answer still reads as measured and `0` keeps the meaning of "no response yet". The test waits 40 ms before the answer to show that the stored value is the measured round trip and not the clamp.
 
-### core/service/src/main/kotlin/com/poyka/ripdpi/services/TunnelKeyPairGenerator.kt#TunnelKeyPairGenerator
+### core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/TunnelKeyPairGenerator.kt#TunnelKeyPairGenerator
 
 The interface lets `:app` generate WireGuard-family interface keys without a dependency on `:core:engine` types. `DefaultTunnelKeyPairGenerator` adapts the engine generator behind it.
 
@@ -84,6 +84,6 @@ Subscription-owned AmneziaWG servers have no Share action. Subscription relay me
 
 The `.conf` holds the private key. The file goes to `cacheDir/profile-share/<random>/`, which only the profile FileProvider grants, one read grant per share intent. The random directory keeps the file name equal to the server name, cut to the 15 characters that wg-quick accepts as an interface name. Files stay for a day, so a recipient that opens the file later can still read it, and are removed on the next app start or share. The text never goes to a log.
 
-### core/service/src/main/kotlin/com/poyka/ripdpi/services/RelayProbeFailureStage.kt#relayBodyStall
+### core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/health/RelayProbeFailureStage.kt#relayBodyStall
 
 Decided 2026-11-29. A strict payload body that stops after at least one byte and before its expected length is a `post_handshake_stall` in the download direction. A timeout is `silence`; a clean end of stream, an `EOFException` or an OkHttp `ProtocolException` (the early end of a framed body) is `fin`. The client never reports `rst`: a reset is a `SocketException`, and the exception type alone does not separate it from other socket errors, while message text is never read. A `ProtocolException` also covers malformed framing, and a call timeout counts as silence even when bytes still trickled in. Report `rst` when the transport exposes a typed reset.

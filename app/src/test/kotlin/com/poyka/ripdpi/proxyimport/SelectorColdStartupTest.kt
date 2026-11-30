@@ -8,8 +8,8 @@ import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
-import com.poyka.ripdpi.services.RuntimePolicyReloadIntent
-import com.poyka.ripdpi.services.selector.SelectorReloadCoordinator
+import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
+import com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -141,7 +141,7 @@ class SelectorColdStartupTest {
                 com.poyka.ripdpi.activities
                     .FakeAppliedRuntimeConfigurationSource(),
                 persistence.coordinator,
-                com.poyka.ripdpi.services.FailedSwitchRestorer(
+                com.poyka.ripdpi.service.runtime.coordinator.FailedSwitchRestorer(
                     object : com.poyka.ripdpi.services.TestSynchronousServiceController() {
                         override fun recordStart(
                             mode: com.poyka.ripdpi.data.Mode,
@@ -151,7 +151,7 @@ class SelectorColdStartupTest {
                         override fun recordStop() = Unit
                     },
                     FakeServiceStateStore(),
-                    com.poyka.ripdpi.services
+                    com.poyka.ripdpi.service.lifecycle.controller
                         .ServiceIntentArbiter(persistence.authority),
                 ),
             )

@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.Intent
 import com.poyka.ripdpi.activities.MainActivity
 import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.LocalNetworkStartPreflightResult
-import com.poyka.ripdpi.services.ServiceController
 import com.poyka.ripdpi.services.ServiceStartPreflight
-import com.poyka.ripdpi.services.ServiceStartResult
 
 internal suspend fun startServiceFromWidget(
     context: Context,

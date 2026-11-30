@@ -30,10 +30,10 @@ import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidence
 import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidenceLevel
 import com.poyka.ripdpi.diagnostics.StrategyProbeAuditCoverage
 import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceDevice
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceReport
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceStatus
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceStep
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStatus
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStep
 import com.poyka.ripdpi.ui.screens.diagnostics.state.CompletedProbeUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachesUiModel

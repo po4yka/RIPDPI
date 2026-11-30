@@ -40,7 +40,7 @@ import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifier
-import com.poyka.ripdpi.services.ServiceAutomationController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceAutomationController
 import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
 import dagger.Binds
 import dagger.Module

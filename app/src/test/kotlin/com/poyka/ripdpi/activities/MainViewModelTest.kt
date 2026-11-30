@@ -54,9 +54,9 @@ import com.poyka.ripdpi.permissions.PermissionResult
 import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatus
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.AndroidHardKillSwitchSnapshot
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStatus
-import com.poyka.ripdpi.services.network.NetworkCondition
+import com.poyka.ripdpi.service.platform.network.NetworkCondition
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.ActiveExit
 import com.poyka.ripdpi.ui.screens.connection.NoExternalProviders

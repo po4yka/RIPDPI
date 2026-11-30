@@ -76,7 +76,9 @@ fun StatusScreen(
     onCaptivePortalSignIn: () -> Unit = {},
     initialModesExpanded: Boolean = false,
     onModesExpandedChange: (Boolean) -> Unit = {},
-    onReconnectConfiguration: (com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime) -> Unit = {},
+    onReconnectConfiguration: (
+        com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime,
+    ) -> Unit = {},
     onCancelConfigurationReconnect: () -> Unit = {},
 ) {
     TrackRecomposition("HomeScreen")

@@ -19,8 +19,8 @@ import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProfileMutationPreparation
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.RuntimeIntentLinearizer
-import com.poyka.ripdpi.services.LiveVpnLockdownReader
-import com.poyka.ripdpi.services.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import com.poyka.ripdpi.services.TimedPauseController
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException

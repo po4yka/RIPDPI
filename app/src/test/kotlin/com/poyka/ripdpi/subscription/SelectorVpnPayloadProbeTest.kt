@@ -17,7 +17,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
-import com.poyka.ripdpi.services.CandidateHttpPayloadProbe
+import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

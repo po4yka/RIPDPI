@@ -35,7 +35,7 @@ import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.proxyimport.ImportHandlerActivity
 import com.poyka.ripdpi.proxyimport.ImportLaunchRoute
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
-import com.poyka.ripdpi.services.ProcessDeathResumeCoordinator
+import com.poyka.ripdpi.service.lifecycle.boot.ProcessDeathResumeCoordinator
 import com.poyka.ripdpi.shortcuts.SelectorShortcutCapability
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.share.DiagnosticShareLinkDeepLink

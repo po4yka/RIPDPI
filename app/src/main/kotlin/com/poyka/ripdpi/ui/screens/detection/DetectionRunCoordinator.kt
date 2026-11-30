@@ -7,7 +7,7 @@ import com.poyka.ripdpi.core.detection.StealthScore
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException

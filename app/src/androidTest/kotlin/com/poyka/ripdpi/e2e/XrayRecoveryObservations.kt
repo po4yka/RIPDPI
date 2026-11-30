@@ -5,8 +5,8 @@ import android.util.Log
 import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor
-import com.poyka.ripdpi.services.FlowAttributionBridge
-import com.poyka.ripdpi.services.RemoteDeviceUidPolicyQualification
+import com.poyka.ripdpi.service.routing.app.RemoteDeviceUidPolicyQualification
+import com.poyka.ripdpi.service.routing.attribution.FlowAttributionBridge
 import kotlinx.coroutines.runBlocking
 
 private const val RecoveryTextLimit = 512

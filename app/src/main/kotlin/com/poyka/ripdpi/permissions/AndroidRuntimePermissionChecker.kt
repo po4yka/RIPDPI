@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.permissions
 
-import com.poyka.ripdpi.services.RuntimePermissionChecker
-import com.poyka.ripdpi.services.RuntimePermissionState
+import com.poyka.ripdpi.service.platform.device.RuntimePermissionChecker
+import com.poyka.ripdpi.service.platform.device.RuntimePermissionState
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -13,7 +13,7 @@ import com.poyka.ripdpi.data.rules.RuleDao
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.services.InstalledPackagesProvider
+import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

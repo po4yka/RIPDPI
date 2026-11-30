@@ -126,9 +126,9 @@ class StatusRouteTest {
                 com.poyka.ripdpi.data
                     .TestBackupMutationCoordinator(),
                 state,
-                com.poyka.ripdpi.services
+                com.poyka.ripdpi.service.vpn.killswitch
                     .LiveVpnLockdownReader(),
-                com.poyka.ripdpi.services
+                com.poyka.ripdpi.service.lifecycle.controller
                     .ServiceIntentArbiter(authority),
             )
         return StatusPauseViewModel(controller, authority, state)

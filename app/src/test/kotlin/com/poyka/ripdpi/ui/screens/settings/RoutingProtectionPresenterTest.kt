@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.FailureClass
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.services.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.settings.state.buildRoutingProtectionUiState
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals

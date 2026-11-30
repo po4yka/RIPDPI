@@ -10,10 +10,13 @@ import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.services.ServiceStartRejectionReason.DnsSettingsUpdatePending
-import com.poyka.ripdpi.services.ServiceStartRejectionReason.ForegroundServiceBlocked
-import com.poyka.ripdpi.services.ServiceStartRejectionReason.NotificationsPermissionMissing
-import com.poyka.ripdpi.services.ServiceStartRejectionReason.VpnConsentMissing
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.DnsSettingsUpdatePending
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.ForegroundServiceBlocked
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.NotificationsPermissionMissing
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.VpnConsentMissing
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

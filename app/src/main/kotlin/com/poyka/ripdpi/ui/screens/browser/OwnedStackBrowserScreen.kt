@@ -23,10 +23,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.services.OwnedStackBrowserBackend
-import com.poyka.ripdpi.services.OwnedStackExecutionTrace
-import com.poyka.ripdpi.services.OwnedStackNativeFallbackReason
-import com.poyka.ripdpi.services.SecureHttpEchMode
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserBackend
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackExecutionTrace
+import com.poyka.ripdpi.service.check.ownedstack.OwnedStackNativeFallbackReason
+import com.poyka.ripdpi.service.check.ownedstack.SecureHttpEchMode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant

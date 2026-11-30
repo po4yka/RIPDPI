@@ -9,7 +9,7 @@ import com.poyka.ripdpi.data.subscription.MigrationTarget
 import com.poyka.ripdpi.data.subscription.migrationFingerprint
 import com.poyka.ripdpi.data.subscription.migrationSha256
 import com.poyka.ripdpi.data.subscription.receivedMigration
-import com.poyka.ripdpi.services.AwgMigrationMeasurement
+import com.poyka.ripdpi.service.runtime.activation.AwgMigrationMeasurement
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

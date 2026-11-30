@@ -4,6 +4,11 @@ import android.app.Service
 import android.content.Intent
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.startAction
+import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
+import com.poyka.ripdpi.service.testsupport.PausedServiceReconstructionFixture
+import com.poyka.ripdpi.service.testsupport.awaitPausedServiceDestruction
+import com.poyka.ripdpi.service.testsupport.initializePausedProxyService
+import com.poyka.ripdpi.service.testsupport.initializePausedVpnService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking

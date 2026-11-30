@@ -11,8 +11,8 @@ import com.poyka.ripdpi.core.RipDpiSshHostKeyProbe
 import com.poyka.ripdpi.core.SshHostKeyProbeFailure
 import com.poyka.ripdpi.core.SshHostKeyProbeRequest
 import com.poyka.ripdpi.core.SshHostKeyProbeResult
-import com.poyka.ripdpi.services.SshHostKeyObservation
-import com.poyka.ripdpi.services.SshHostKeyObserver
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObserver
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking

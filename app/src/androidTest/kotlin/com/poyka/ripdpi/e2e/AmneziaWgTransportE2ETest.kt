@@ -13,9 +13,9 @@ import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.SplitTunnelMode
-import com.poyka.ripdpi.services.StandaloneAmneziaWgActivator
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
+import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking

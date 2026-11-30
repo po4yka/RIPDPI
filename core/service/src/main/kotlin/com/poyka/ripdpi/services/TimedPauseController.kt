@@ -20,6 +20,17 @@ import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.service.lifecycle.command.PauseResumeAuthority
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeCommandStartAuthority
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.bootRecoveryStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
+import com.poyka.ripdpi.service.lifecycle.controller.isServiceRecoveryStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.packageReplacedRecoveryStartAction
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException

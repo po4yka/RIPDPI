@@ -19,7 +19,7 @@
     },
     {
       "id": "kotlin_descriptor",
-      "path": "core/service/src/main/kotlin/com/poyka/ripdpi/services/RelayKindDescriptor.kt",
+      "path": "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt",
       "marker": "kindId = RelayKindOff",
       "fixHint": "Add a RelayKindDescriptor row to RelayKindDescriptors with kindId equal to the new constant. The RelayKindDescriptorDriftTest enforces a 1:1 mapping against the resolver registry."
     },
@@ -33,8 +33,8 @@
   "checklist": [
     "core/data/model/src/main/proto/app_settings.proto — add the new kind string to the trailing comment of `string relay_kind = 171;`.",
     "core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/RelaySettings.kt — define the `RelayKind<Name>` constant.",
-    "core/service/src/main/kotlin/com/poyka/ripdpi/services/RelayKindDescriptor.kt — add a RelayKindDescriptor row (kindId, capability bits, finalmask, config-backing).",
-    "core/service/src/main/kotlin/com/poyka/ripdpi/services/RelayKindResolverRegistry.kt — register a resolver in buildRelayKindRegistrations(); the drift test fails if a descriptor has no resolver.",
+    "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt — add a RelayKindDescriptor row (kindId, capability bits, finalmask, config-backing).",
+    "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindResolverRegistry.kt — register a resolver in buildRelayKindRegistrations(); the drift test fails if a descriptor has no resolver.",
     "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add any new fields to the wire DTO if the kind needs parameters.",
     "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs — add a RelayTransportRegistration row whose capability bits match the Kotlin descriptor exactly.",
     "native/rust/crates/relay/ripdpi-relay-core/src/backend/builder/builders/mod.rs — add a BackendBuilder if the relay runs in-process.",

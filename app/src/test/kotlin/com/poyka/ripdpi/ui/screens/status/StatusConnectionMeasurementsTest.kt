@@ -10,8 +10,8 @@ import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementFreshness
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

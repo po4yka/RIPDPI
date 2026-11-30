@@ -3,7 +3,7 @@ package com.poyka.ripdpi.e2e
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.poyka.ripdpi.services.ProtectSocketDeadlineProbe
+import com.poyka.ripdpi.service.protect.ProtectSocketDeadlineProbe
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

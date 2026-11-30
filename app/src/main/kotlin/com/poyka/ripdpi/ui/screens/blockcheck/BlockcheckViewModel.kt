@@ -13,7 +13,7 @@ import com.poyka.ripdpi.diagnostics.StrategyProbeFailureKind
 import com.poyka.ripdpi.diagnostics.StrategyProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.DomainReachabilityScanner
 import com.poyka.ripdpi.platform.userMessageRes
-import com.poyka.ripdpi.services.NativeStrategyConfigRuntime
+import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

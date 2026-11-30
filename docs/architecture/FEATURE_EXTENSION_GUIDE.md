@@ -177,7 +177,7 @@ approximation or be inert when root is unavailable. `multidisorder` is
 | Side | Location |
 |------|----------|
 | Proto | `app_settings.proto` — `relay_kind` (field 171, free string) + any `relay_*` parameter fields |
-| Kotlin resolver | `core/service/.../services/<Name>RelayKindResolver.kt` + register in `RelayKindResolverRegistry.kt` (see existing `Masque*`, `Naive*`, `ShadowTls*`, `ChainRelay*`, `CloudflareTunnel*` resolvers) |
+| Kotlin resolver | `core/service/.../service/relay/kind/<Name>RelayKindResolver.kt` + register in `RelayKindResolverRegistry.kt` (see existing `Masque*`, `Naive*`, `ShadowTls*`, `ChainRelay*`, `CloudflareTunnel*` resolvers) |
 | Kotlin bridge | `core/engine/.../core/RipDpiRelay.kt`; `RipDpiProxyUIRelayNormalization.kt`, `NativeProxyRelayPreferencesMapper.kt`, `codec/RelaySectionCodec.kt` |
 | Rust transport | a crate under `native/rust/crates/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new crate in `protocols`) wired into `ripdpi-relay-core` |
 | Rust config | `ripdpi-proxy-config` carries the relay runtime config to the Rust boundary |
@@ -359,7 +359,7 @@ must still classify cleanly on non-root devices (degrade, do not crash).
 
 | Side | Location |
 |------|----------|
-| Kotlin policy | `core/service/.../services/ConnectionPolicyResolver.kt`, `ConnectionPolicySignatureBuilder.kt`, `RememberedConnectionPolicyMatcher.kt`, `ActiveConnectionPolicyStore.kt` |
+| Kotlin policy | `core/service/.../service/policy/ConnectionPolicyResolver.kt`, `ConnectionPolicySignatureBuilder.kt`, `RememberedConnectionPolicyMatcher.kt`, `ActiveConnectionPolicyStore.kt` |
 | Kotlin fingerprint | `NetworkFingerprintProvider.kt`, `NetworkSnapshotFactory.kt`, handover via `NetworkHandoverMonitor.kt` / `NetworkHandoverProcessor.kt` |
 | Persistence | `remembered_network_policies` (Room, `:core:data`); `host-autolearn-v2.json`; `HostAutolearnStorage.kt` |
 | Rust | `ripdpi-session` (session state + policy store), `ripdpi-runtime-policy`, `ripdpi-runtime-adaptive` |
@@ -539,7 +539,7 @@ Not root-related.
 | Helper binary | `native/rust/crates/helpers/ripdpi-root-helper` — `src/dispatch.rs` + `dispatch/`, `src/handlers.rs` + `handlers/`, `src/main.rs` |
 | Privileged impl | `native/rust/crates/platform/ripdpi-privileged-ops` — the raw-socket / `TCP_REPAIR` / fragmentation primitives |
 | Runtime dispatch | `native/rust/crates/platform/ripdpi-runtime-platform` — `root_helper.rs`, `root_helper_client.rs`, `fake_send/root_helper_dispatch.rs`, and the relevant op module (`raw_packet.rs`, `ip_fragmentation/`, …) |
-| Kotlin lifecycle | `core/service/.../services/RootHelperManager.kt` (extract/start/stop), `RootDetector.kt` (root test) |
+| Kotlin lifecycle | `core/service/.../service/packetbackend/RootHelperManager.kt` (extract/start/stop), `RootDetector.kt` (root test) |
 
 ### Current extension path
 

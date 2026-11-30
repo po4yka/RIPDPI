@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.ReconnectSettingsIdentity
 import com.poyka.ripdpi.activities.StatusAppliedConfigurationUiState
-import com.poyka.ripdpi.services.RunningReconnectRequest
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -26,7 +26,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 @Composable
 internal fun StatusAppliedConfigurationPanel(
     state: StatusAppliedConfigurationUiState,
-    onReconnect: (com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime) -> Unit,
+    onReconnect: (com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime) -> Unit,
     onCancelReconnect: () -> Unit,
 ) {
     var confirming by remember {

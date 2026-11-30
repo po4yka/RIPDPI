@@ -34,9 +34,9 @@ import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.selector.DefaultSelectorSelectionStore
 import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RuntimePolicyReloadIntent
-import com.poyka.ripdpi.services.selector.SelectorReloadCoordinator
-import com.poyka.ripdpi.services.selector.SelectorReloadRequest
+import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
+import com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest
+import com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -350,9 +350,9 @@ class RelayActivationSelectorReloadTriggerTest {
         override fun recordStart(
             mode: Mode,
             receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
-        ): com.poyka.ripdpi.services.ServiceStartResult {
+        ): com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult {
             starts += mode
-            return com.poyka.ripdpi.services.ServiceStartResult
+            return com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
                 .Accepted(checkNotNull(receipt))
         }
 
@@ -1045,5 +1045,5 @@ private fun restorer(
 
             override fun recordStop() = Unit
         },
-) = com.poyka.ripdpi.services
+) = com.poyka.ripdpi.service.runtime.coordinator
     .FailedSwitchRestorer(controller, stateStore, controller.intentArbiter)

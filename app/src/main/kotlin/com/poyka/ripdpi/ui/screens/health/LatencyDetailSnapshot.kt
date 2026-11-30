@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.health
 
 import androidx.compose.runtime.Immutable
 import com.poyka.ripdpi.data.ConnectionQualitySnapshot
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
 
 /** Aggregate values and their source at the time the user opened the details. */
 @Immutable

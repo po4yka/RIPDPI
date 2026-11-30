@@ -10,8 +10,8 @@ NaiveProxy runs as a bundled subprocess started by Android service code.
 
 Key pieces:
 
-- `core/service/src/main/kotlin/com/poyka/ripdpi/services/NaiveProxyManager.kt`
-- `core/service/src/main/kotlin/com/poyka/ripdpi/services/SubprocessSocksRelayManager.kt`
+- `core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/runtime/NaiveProxyManager.kt`
+- `core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/subprocess/SubprocessSocksRelayManager.kt`
 - `native/rust/crates/helpers/ripdpi-naiveproxy/src/main.rs`
 
 The helper contract is intentionally narrow:

@@ -41,27 +41,31 @@ class VerifyDiagnosticsBoundaryTest(unittest.TestCase):
             self.assertEqual("core/diagnostics/build.gradle.kts", violations[0].path)
 
     def test_collect_violations_rejects_service_package_references(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            repo_root = Path(temp_dir)
-            self.write_valid_diagnostics_layout(repo_root)
-            self.write_file(
-                repo_root,
-                "core/diagnostics/build.gradle.kts",
-                'dependencies { implementation(project(":core:data")) }',
-            )
-            self.write_file(
-                repo_root,
-                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/Diagnostics.kt",
-                "import com.poyka.ripdpi.services.NetworkHandoverMonitor\n",
-            )
+        for reference in (
+            "com.poyka.ripdpi.services.RipDpiVpnService",
+            "com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor",
+        ):
+            with self.subTest(reference=reference), tempfile.TemporaryDirectory() as temp_dir:
+                repo_root = Path(temp_dir)
+                self.write_valid_diagnostics_layout(repo_root)
+                self.write_file(
+                    repo_root,
+                    "core/diagnostics/build.gradle.kts",
+                    'dependencies { implementation(project(":core:data")) }',
+                )
+                self.write_file(
+                    repo_root,
+                    "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/Diagnostics.kt",
+                    f"import {reference}\n",
+                )
 
-            violations = verify_diagnostics_boundary.collect_violations(repo_root)
+                violations = verify_diagnostics_boundary.collect_violations(repo_root)
 
-            self.assertEqual(1, len(violations))
-            self.assertEqual(
-                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/Diagnostics.kt",
-                violations[0].path,
-            )
+                self.assertEqual(1, len(violations))
+                self.assertEqual(
+                    "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/Diagnostics.kt",
+                    violations[0].path,
+                )
 
     def test_collect_violations_accepts_contract_only_boundary(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

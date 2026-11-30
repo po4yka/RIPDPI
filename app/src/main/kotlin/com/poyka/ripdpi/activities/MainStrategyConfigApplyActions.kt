@@ -5,8 +5,8 @@ import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.RunningReconnectResult
-import com.poyka.ripdpi.services.RunningServiceReconnect
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult
+import com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect
 import com.poyka.ripdpi.ui.screens.settings.StrategyConfigApplyResult
 import com.poyka.ripdpi.ui.screens.status.hasUnsupportedVpnDoq
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +25,7 @@ internal class MainStrategyConfigApplyActions(
     private var restartJob: Job? = null
 
     fun applySavedStrategyConfig(
-        request: com.poyka.ripdpi.services.RunningReconnectRequest,
+        request: com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest,
     ): StrategyConfigApplyResult =
         when {
             serviceStateStore.status.value.first != AppStatus.Running -> {

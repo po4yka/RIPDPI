@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.services.nodecheck.NodeAddressCheckResult
+import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckResult
 import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

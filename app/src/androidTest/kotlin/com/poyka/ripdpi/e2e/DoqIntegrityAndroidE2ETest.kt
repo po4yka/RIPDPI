@@ -41,8 +41,8 @@ import com.poyka.ripdpi.diagnostics.dpi.NativeDoqQuicClient
 import com.poyka.ripdpi.diagnostics.dpi.SemanticDnsAddressProbe
 import com.poyka.ripdpi.diagnostics.rkn.SelfInfoFetcher
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.ui.screens.diagnostics.DnsIntegrityToolCard
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiToolsController

@@ -1,6 +1,9 @@
 package com.poyka.ripdpi.services
 
 import android.os.SystemClock
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
+import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservationFailure
+import com.poyka.ripdpi.service.testsupport.SshObserverFixture
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async

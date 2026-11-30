@@ -20,6 +20,68 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.routing.PackageRoutingRule
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceRecoveryReceiptCollector
+import com.poyka.ripdpi.service.check.acceptance.isRecoveryReceiptStartAction
+import com.poyka.ripdpi.service.dns.DirectDnsUnderlayAuthority
+import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationTarget
+import com.poyka.ripdpi.service.lifecycle.boot.RecoveryUserUnlockReceiverLifecycle
+import com.poyka.ripdpi.service.lifecycle.command.RoomServiceStopProvenanceRecorder
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeCleanupIncompleteFailure
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
+import com.poyka.ripdpi.service.lifecycle.command.ServiceStopRequests
+import com.poyka.ripdpi.service.lifecycle.command.capturedRuntimeActivation
+import com.poyka.ripdpi.service.lifecycle.command.capturedRuntimeStop
+import com.poyka.ripdpi.service.lifecycle.command.isAlwaysOnStart
+import com.poyka.ripdpi.service.lifecycle.command.launchStartCommand
+import com.poyka.ripdpi.service.lifecycle.command.runStartCommand
+import com.poyka.ripdpi.service.lifecycle.controller.AcceptedUserStopRecorder
+import com.poyka.ripdpi.service.lifecycle.controller.ActiveSessionOwnership
+import com.poyka.ripdpi.service.lifecycle.controller.ExplicitUserStartPreparer
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceInstanceTeardown
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceShellDelegate
+import com.poyka.ripdpi.service.lifecycle.controller.ShellDelegateSlot
+import com.poyka.ripdpi.service.lifecycle.controller.allowsServiceStop
+import com.poyka.ripdpi.service.lifecycle.controller.decodeTransportFailoverCommand
+import com.poyka.ripdpi.service.lifecycle.controller.durableAuthorityReference
+import com.poyka.ripdpi.service.lifecycle.controller.explicitUserIntentGeneration
+import com.poyka.ripdpi.service.lifecycle.controller.hasStaleServiceCommand
+import com.poyka.ripdpi.service.lifecycle.controller.isServiceRecoveryStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.isUserServiceStopAction
+import com.poyka.ripdpi.service.lifecycle.controller.transportActivationStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.vpnStartGeneration
+import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
+import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
+import com.poyka.ripdpi.service.relay.model.TransportFailoverApplyTracker
+import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
+import com.poyka.ripdpi.service.routing.app.VpnAppExclusionPolicy
+import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
+import com.poyka.ripdpi.service.routing.app.VpnDhtMitigationPolicy
+import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost
+import com.poyka.ripdpi.service.runtime.session.VpnTunnelBuilder
+import com.poyka.ripdpi.service.runtime.vpn.dns.vpnBuilderDnsServers
+import com.poyka.ripdpi.service.runtime.wiring.VpnServiceSessionComponentBuilder
+import com.poyka.ripdpi.service.session.DirectDnsUnderlayAction
+import com.poyka.ripdpi.service.telemetry.evidence.AndroidRuntimeEvidenceReporter
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateReader
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
+import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
+import com.poyka.ripdpi.service.vpn.route.VpnRouteObservationAuthority
+import com.poyka.ripdpi.service.vpn.route.VpnUnderlyingNetworkBinder
+import com.poyka.ripdpi.service.vpn.tunnel.LifecycleVpnService
+import com.poyka.ripdpi.service.vpn.tunnel.ParcelFileDescriptorVpnTunnelSession
+import com.poyka.ripdpi.service.vpn.tunnel.VpnProfileInterface
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkPolicy
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelSession
+import com.poyka.ripdpi.service.vpn.tunnel.applyTunnelRoutePlan
+import com.poyka.ripdpi.service.vpn.tunnel.routePlan
+import com.poyka.ripdpi.service.vpn.tunnel.vpnTunnelRoutePlan
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -100,7 +162,7 @@ class RipDpiVpnService :
 
     @Inject
     lateinit var selectorRuntimeLifecycleListenersProvider:
-        Provider<Set<@JvmSuppressWildcards com.poyka.ripdpi.services.selector.SelectorRuntimeLifecycleListener>>
+        Provider<Set<@JvmSuppressWildcards com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener>>
     private val selectorRuntimeLifecycleListeners get() = selectorRuntimeLifecycleListenersProvider.get()
 
     @Inject lateinit var pauseController: TimedPauseController
@@ -749,44 +811,5 @@ class RipDpiVpnService :
         @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.Q)
         internal fun buildHttpProxyInfo(port: Int): android.net.ProxyInfo =
             android.net.ProxyInfo.buildDirectProxy("127.0.0.1", port, httpProxyExclusionList)
-    }
-}
-
-internal data class DecodedTransportFailoverCommand(
-    val requestId: Long?,
-    val target: TransportFailoverTarget?,
-)
-
-internal fun Intent?.decodeTransportFailoverCommand(): DecodedTransportFailoverCommand {
-    val requestId =
-        runCatching {
-            this
-                ?.takeIf { it.hasExtra(transportFailoverRequestIdExtra) }
-                ?.getLongExtra(transportFailoverRequestIdExtra, 0L)
-                ?.takeIf { it > 0L }
-        }.getOrNull()
-    val transportKind =
-        runCatching { this?.getStringExtra(transportFailoverTargetKindExtra) }
-            .getOrNull()
-            ?.takeIf { it.isNotBlank() }
-    val profileId =
-        runCatching { this?.getStringExtra(transportFailoverTargetProfileIdExtra) }
-            .getOrNull()
-            ?.takeIf { it.isNotBlank() }
-    val target =
-        if (transportKind != null && profileId != null) {
-            TransportFailoverTarget(transportKind, profileId)
-        } else {
-            null
-        }
-    return DecodedTransportFailoverCommand(requestId, target)
-}
-
-private fun android.net.VpnService.Builder.applyTunnelRoutePlan(plan: VpnTunnelRoutePlan) {
-    plan.addresses.forEach { address ->
-        addAddress(address.address, address.prefixLength)
-    }
-    plan.routes.forEach { route ->
-        addRoute(route.address, route.prefixLength)
     }
 }

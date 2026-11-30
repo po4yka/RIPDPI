@@ -41,8 +41,8 @@ internal suspend fun applySavedConfigDraftToRunningService(
     draft: ConnectionDraft,
     appSettingsRepository: AppSettingsRepository,
     serviceStateStore: ServiceStateStore,
-    reconnectCoordinator: com.poyka.ripdpi.services.RunningServiceReconnect,
-    onReconnectFailure: (com.poyka.ripdpi.services.RunningReconnectResult.Failed) -> Unit,
+    reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
+    onReconnectFailure: (com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.Failed) -> Unit,
     onUnsupportedVpnDns: () -> Unit = {},
 ) {
     if (serviceStateStore.status.value.first != AppStatus.Running) return
@@ -52,10 +52,10 @@ internal suspend fun applySavedConfigDraftToRunningService(
     }
     val result =
         reconnectCoordinator.reconnect(
-            com.poyka.ripdpi.services.RunningReconnectRequest
+            com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
                 .CurrentSaved(draft.mode),
         )
-    if (result is com.poyka.ripdpi.services.RunningReconnectResult.Failed) onReconnectFailure(result)
+    if (result is com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.Failed) onReconnectFailure(result)
 }
 
 internal data class ConnectionSaveRequest(
@@ -94,7 +94,7 @@ internal suspend fun persistConfigSaveRequest(
     dependencies: ConnectionViewModelDependencies,
     supportsMasquePrivacyPass: Boolean,
     editorSession: MutableStateFlow<ConnectionEditorSession>,
-    onReconnectFailure: (com.poyka.ripdpi.services.RunningReconnectResult.Failed) -> Unit,
+    onReconnectFailure: (com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.Failed) -> Unit,
     onUnsupportedVpnDns: () -> Unit,
     onApplyFailure: () -> Unit,
 ): ConnectionSaveOutcome {
@@ -146,7 +146,7 @@ private suspend fun applyCommittedConfigSave(
     persistedDraft: ConnectionDraft,
     dependencies: ConnectionViewModelDependencies,
     editorSession: MutableStateFlow<ConnectionEditorSession>,
-    onReconnectFailure: (com.poyka.ripdpi.services.RunningReconnectResult.Failed) -> Unit,
+    onReconnectFailure: (com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.Failed) -> Unit,
     onUnsupportedVpnDns: () -> Unit,
     onApplyFailure: () -> Unit,
 ) = coroutineScope {

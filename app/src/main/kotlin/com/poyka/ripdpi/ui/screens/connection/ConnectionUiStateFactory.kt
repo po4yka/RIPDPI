@@ -13,7 +13,7 @@ import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.MasquePrivacyPassBuildStatus
+import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassBuildStatus
 import com.poyka.ripdpi.ui.screens.diagnostics.state.recommendTransportRemediation
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingPersona
 import kotlinx.collections.immutable.ImmutableList

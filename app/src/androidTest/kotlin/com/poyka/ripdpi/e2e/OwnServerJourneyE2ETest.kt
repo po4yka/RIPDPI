@@ -25,7 +25,7 @@ import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
-import com.poyka.ripdpi.services.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.ui.journeys.clickTag
 import com.poyka.ripdpi.ui.journeys.exists
 import com.poyka.ripdpi.ui.journeys.home.HomePage

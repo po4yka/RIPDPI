@@ -16,8 +16,8 @@ import com.poyka.ripdpi.permissions.PermissionCoordinator
 import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.TrafficStatsReader
-import com.poyka.ripdpi.services.AndroidHardKillSwitchStateStore
-import com.poyka.ripdpi.services.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.ui.screens.connection.ConnectionExternalProviders
 import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsServices
@@ -31,7 +31,7 @@ class MainServiceDependencies
         val trafficStatsReader: TrafficStatsReader,
         val hardKillSwitchStateStore: AndroidHardKillSwitchStateStore,
         val appliedConfigurationSource: com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource,
-        val reconnectCoordinator: com.poyka.ripdpi.services.RunningServiceReconnect,
+        val reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
         val recentWarningTracker: RecentWarningTracker,
         val externalProviders: ConnectionExternalProviders,
     )

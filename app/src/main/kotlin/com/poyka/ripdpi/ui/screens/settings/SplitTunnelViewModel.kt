@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.services.SplitTunnelMode
+import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.ui.screens.routes.InstalledAppCatalog
 import com.poyka.ripdpi.ui.screens.routes.InstalledAppItem
 import dagger.hilt.android.lifecycle.HiltViewModel

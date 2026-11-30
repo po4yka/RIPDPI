@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.lua
 
 import com.poyka.ripdpi.BuildConfig
-import com.poyka.ripdpi.services.lua.LuaAssetManager
+import com.poyka.ripdpi.service.catalog.lua.LuaAssetManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

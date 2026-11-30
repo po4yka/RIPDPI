@@ -158,7 +158,7 @@
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyUIPreferences.kt",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiRelay.kt",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt",
-        "core/service/src/main/kotlin/com/poyka/ripdpi/services/VpnTun2SocksConfig.kt",
+        "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/tunnel/VpnTun2SocksConfig.kt",
         "core/service/src/test/kotlin/com/poyka/ripdpi/services/RipDpiVpnServiceConfigTest.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeConfigSchemaVersionTest.kt",
         "core/engine/src/testExtended/kotlin/com/poyka/ripdpi/core/ConfigContractRoundTripTest.kt",

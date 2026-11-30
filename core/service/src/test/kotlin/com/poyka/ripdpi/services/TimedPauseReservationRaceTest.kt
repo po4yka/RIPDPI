@@ -5,6 +5,10 @@ import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testProfileRecovery
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.testsupport.TestServiceStateStore
+import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex

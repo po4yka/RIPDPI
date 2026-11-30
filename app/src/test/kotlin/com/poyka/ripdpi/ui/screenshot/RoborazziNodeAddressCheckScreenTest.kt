@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.services.nodecheck.BulkEnd
-import com.poyka.ripdpi.services.nodecheck.BulkTransfer
-import com.poyka.ripdpi.services.nodecheck.NodeAddressCheck
-import com.poyka.ripdpi.services.nodecheck.NodeAddressCheckResult
-import com.poyka.ripdpi.services.nodecheck.NodeIcmpHint
-import com.poyka.ripdpi.services.nodecheck.NodeNetworkType
-import com.poyka.ripdpi.services.nodecheck.NodeProbeOutcome
-import com.poyka.ripdpi.services.nodecheck.NodeProbeStatus
+import com.poyka.ripdpi.service.check.nodecheck.BulkEnd
+import com.poyka.ripdpi.service.check.nodecheck.BulkTransfer
+import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheck
+import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckResult
+import com.poyka.ripdpi.service.check.nodecheck.NodeIcmpHint
+import com.poyka.ripdpi.service.check.nodecheck.NodeNetworkType
+import com.poyka.ripdpi.service.check.nodecheck.NodeProbeOutcome
+import com.poyka.ripdpi.service.check.nodecheck.NodeProbeStatus
 import com.poyka.ripdpi.ui.screens.diagnostics.NodeAddressCheckScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

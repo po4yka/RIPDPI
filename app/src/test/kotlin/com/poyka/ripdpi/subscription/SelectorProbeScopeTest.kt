@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.SelectorFailover
-import com.poyka.ripdpi.services.CandidateRelayProbeEnvironment
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

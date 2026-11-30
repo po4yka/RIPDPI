@@ -39,7 +39,7 @@ internal fun selectorTestScope(group: ProxyGroup) =
         "opaque-test-network",
         1L,
         TestPhysicalNetworkEvidence().capture(),
-        com.poyka.ripdpi.services.CandidateRelayProbeEnvironment(
+        com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment(
             false,
             "chrome_stable",
             emptyMap(),

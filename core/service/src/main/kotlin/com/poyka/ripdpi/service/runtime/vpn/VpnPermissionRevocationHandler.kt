@@ -4,7 +4,7 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.LocalNetworkPermission
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.services.PermissionChangeEvent
+import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 
 internal class VpnPermissionRevocationHandler(
     private val isLocalNetworkDependent: () -> Boolean,

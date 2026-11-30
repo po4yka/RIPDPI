@@ -2,11 +2,11 @@ package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.services.CandidateRelayProbeEnvironment
-import com.poyka.ripdpi.services.ProfileUtilityProbeFixtures
-import com.poyka.ripdpi.services.fieldreport.FieldReportLedger
-import com.poyka.ripdpi.services.fieldreport.FieldReportNetwork
-import com.poyka.ripdpi.services.reachableCandidateHttpProbe
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
+import com.poyka.ripdpi.service.runtime.activation.ProfileUtilityProbeFixtures
+import com.poyka.ripdpi.service.runtime.activation.reachableCandidateHttpProbe
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportLedger
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext

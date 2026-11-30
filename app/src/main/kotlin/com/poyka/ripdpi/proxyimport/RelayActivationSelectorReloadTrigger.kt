@@ -14,11 +14,11 @@ import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.runningConfiguration
 import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
-import com.poyka.ripdpi.services.FailedSwitchRestorer
-import com.poyka.ripdpi.services.RuntimePolicyReloadIntent
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceRuntimeRegistry
-import com.poyka.ripdpi.services.selector.SelectorReloadTrigger
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.relay.selector.SelectorReloadTrigger
+import com.poyka.ripdpi.service.runtime.coordinator.FailedSwitchRestorer
+import com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import com.poyka.ripdpi.subscription.isAppliedSelectorSuccessor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -39,7 +39,7 @@ interface RunningRelayRefresher {
      * running session rejected the reload and kept its previous configuration.
      */
     suspend fun refresh(
-        intent: com.poyka.ripdpi.services.RuntimePolicyReloadIntent,
+        intent: com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent,
         isCurrent: suspend () -> Boolean,
     ): Boolean
 
@@ -105,11 +105,11 @@ class RelayActivationSelectorReloadTrigger
             if (needsReload) reload(request, skipApplied = false)
         }
 
-        override suspend fun hotReload(request: com.poyka.ripdpi.services.selector.SelectorReloadRequest) =
+        override suspend fun hotReload(request: com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest) =
             reload(request, skipApplied = true)
 
         private suspend fun reload(
-            request: com.poyka.ripdpi.services.selector.SelectorReloadRequest,
+            request: com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest,
             skipApplied: Boolean,
         ) {
             val group = request.groupId
@@ -244,8 +244,8 @@ class RelayActivationSelectorReloadTrigger
         }
 
         private fun reloadIntent(
-            request: com.poyka.ripdpi.services.selector.SelectorReloadRequest,
-        ): com.poyka.ripdpi.services.RuntimePolicyReloadIntent? {
+            request: com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest,
+        ): com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent? {
             val manual = request.manualReceipt
             if (manual?.origin is com.poyka.ripdpi.data.RuntimeCommandOrigin.MeasuredActivation) return null
             val record = authority.snapshotAuthority().command
@@ -254,13 +254,13 @@ class RelayActivationSelectorReloadTrigger
             ) {
                 val mode = stateStore.status.value.second
                 authority.bindProfileActivation(manual, mode)?.let {
-                    com.poyka.ripdpi.services.RuntimePolicyReloadIntent
+                    com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent
                         .Explicit(it)
                 }
             } else if (manual != null) {
                 null
             } else {
-                com.poyka.ripdpi.services.RuntimePolicyReloadIntent.Automatic
+                com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent.Automatic
             }
         }
 
@@ -290,7 +290,7 @@ class ServiceControllerRunningRelayRefresher
         private val runtimeRegistry: ServiceRuntimeRegistry,
     ) : RunningRelayRefresher {
         override suspend fun refresh(
-            intent: com.poyka.ripdpi.services.RuntimePolicyReloadIntent,
+            intent: com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent,
             isCurrent: suspend () -> Boolean,
         ): Boolean {
             val (status, mode) = serviceStateStore.status.value

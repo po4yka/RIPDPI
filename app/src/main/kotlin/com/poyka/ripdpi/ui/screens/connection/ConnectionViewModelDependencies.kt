@@ -8,9 +8,9 @@ import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.RelayPresetCatalog
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.security.MasqueClientCredentialImporter
-import com.poyka.ripdpi.services.MasquePrivacyPassAvailability
-import com.poyka.ripdpi.services.NaiveProxyProfileCheck
-import com.poyka.ripdpi.services.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassAvailability
+import com.poyka.ripdpi.service.runtime.activation.NaiveProxyProfileCheck
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection
 import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
@@ -24,7 +24,7 @@ class ConnectionViewModelDependencies
         val networkSnapshotProvider: NativeNetworkSnapshotProvider,
         val serviceStateStore: ServiceStateStore,
         val serviceController: ServiceController,
-        val reconnectCoordinator: com.poyka.ripdpi.services.RunningServiceReconnect,
+        val reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
         val latestDirectModeOutcomeStore: LatestDirectModeOutcomeStore,
         val capabilityObserver: ConnectionCapabilityObserver,
         val dispatchers: AppCoroutineDispatchers,

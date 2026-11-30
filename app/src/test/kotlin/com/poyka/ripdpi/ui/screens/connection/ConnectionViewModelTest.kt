@@ -62,9 +62,9 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.security.ImportedMasqueClientIdentity
 import com.poyka.ripdpi.security.MasqueClientCredentialImporter
-import com.poyka.ripdpi.services.MasquePrivacyPassAvailability
-import com.poyka.ripdpi.services.MasquePrivacyPassBuildStatus
-import com.poyka.ripdpi.services.NaiveProxyCheckOutcome
+import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassAvailability
+import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassBuildStatus
+import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
 import com.poyka.ripdpi.ui.screens.diagnostics.state.TransportRemediationKind
 import com.poyka.ripdpi.ui.screens.diagnostics.state.recommendTransportRemediation
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection
@@ -897,20 +897,20 @@ class ConnectionViewModelApplyChangesTest {
             val gate = CompletableDeferred<Unit>()
             var finished = false
             val reconnect =
-                object : com.poyka.ripdpi.services.RunningServiceReconnect {
+                object : com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect {
                     override val reconnectState =
-                        MutableStateFlow<com.poyka.ripdpi.services.RunningReconnectState>(
-                            com.poyka.ripdpi.services.RunningReconnectState.Idle,
+                        MutableStateFlow<com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState>(
+                            com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState.Idle,
                         )
 
                     override fun cancelReconnect() = Unit
 
                     override suspend fun reconnect(
-                        request: com.poyka.ripdpi.services.RunningReconnectRequest,
-                    ): com.poyka.ripdpi.services.RunningReconnectResult {
+                        request: com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest,
+                    ): com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult {
                         gate.await()
                         finished = true
-                        return com.poyka.ripdpi.services.RunningReconnectResult.NotRunning
+                        return com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.NotRunning
                     }
                 }
             val viewModel = createConfigViewModel(serviceStateStore = store, reconnectCoordinator = reconnect)
@@ -930,7 +930,7 @@ class ConnectionViewModelApplyChangesTest {
             val settings = FakeAppSettingsRepository()
             val reconnect = FakeRunningServiceReconnect()
             reconnect.reconnectState.value =
-                com.poyka.ripdpi.services.RunningReconnectState
+                com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
                     .Stopping(Mode.VPN)
             val viewModel = createConfigViewModel(appSettingsRepository = settings, reconnectCoordinator = reconnect)
             val effects = mutableListOf<ConnectionEffect>()
@@ -950,17 +950,17 @@ class ConnectionViewModelApplyChangesTest {
             store.setStatus(AppStatus.Running, Mode.VPN)
             val settings = FakeAppSettingsRepository()
             val failing =
-                object : com.poyka.ripdpi.services.RunningServiceReconnect {
+                object : com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect {
                     override val reconnectState =
-                        MutableStateFlow<com.poyka.ripdpi.services.RunningReconnectState>(
-                            com.poyka.ripdpi.services.RunningReconnectState.Idle,
+                        MutableStateFlow<com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState>(
+                            com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState.Idle,
                         )
 
                     override fun cancelReconnect() = Unit
 
                     override suspend fun reconnect(
-                        request: com.poyka.ripdpi.services.RunningReconnectRequest,
-                    ): com.poyka.ripdpi.services.RunningReconnectResult = error("start failed")
+                        request: com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest,
+                    ): com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult = error("start failed")
                 }
             val viewModel =
                 createConfigViewModel(
@@ -2037,18 +2037,18 @@ class ConnectionViewModelEditorSessionConcurrencyTest {
     fun `cancelling the reconnect after the profile is committed still completes the save`() =
         runTest {
             val reconnectCancelled =
-                object : com.poyka.ripdpi.services.RunningServiceReconnect {
+                object : com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect {
                     override val reconnectState =
-                        MutableStateFlow<com.poyka.ripdpi.services.RunningReconnectState>(
-                            com.poyka.ripdpi.services.RunningReconnectState.Idle,
+                        MutableStateFlow<com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState>(
+                            com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState.Idle,
                         )
 
                     override fun cancelReconnect() = Unit
 
                     // Same effect as cancelReconnect(): the coordinator cancels the job that called reconnect.
                     override suspend fun reconnect(
-                        request: com.poyka.ripdpi.services.RunningReconnectRequest,
-                    ): com.poyka.ripdpi.services.RunningReconnectResult {
+                        request: com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest,
+                    ): com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult {
                         currentCoroutineContext().cancel()
                         awaitCancellation()
                     }
@@ -2101,7 +2101,7 @@ private fun createConfigViewModel(
     editorDraftStore: ConnectionEditorDraftStore = InMemoryConfigEditorDraftStore(),
     xrayNativeProviderSelection: XrayNativeProviderSelection =
         RecordingXrayNativeProviderSelection(appSettingsRepository),
-    reconnectCoordinator: com.poyka.ripdpi.services.RunningServiceReconnect =
+    reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect =
         FakeRunningServiceReconnect(serviceController, serviceStateStore),
     externalProviders: ConnectionExternalProviders = NoExternalProviders,
 ): ConnectionViewModel =

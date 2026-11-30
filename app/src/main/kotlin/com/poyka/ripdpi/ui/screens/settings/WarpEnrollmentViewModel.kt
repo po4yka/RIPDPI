@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.settings
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.services.WarpProfileSetupService
+import com.poyka.ripdpi.service.provider.warp.enrollment.WarpProfileSetupService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart

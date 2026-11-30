@@ -16,8 +16,8 @@ import com.poyka.ripdpi.data.RuntimeAuthoritySnapshot
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.services.DefaultServiceController
-import com.poyka.ripdpi.services.ServiceController
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking

@@ -13,7 +13,7 @@ import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.dnsProviderById
 import com.poyka.ripdpi.data.normalizeDnsBootstrapIps
-import com.poyka.ripdpi.services.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.ui.screens.dns.OdohResolverFields
 import com.poyka.ripdpi.ui.screens.dns.isValid
 
@@ -22,8 +22,10 @@ private const val defaultDnsPort = 443
 internal class SettingsDnsActions(
     private val mutations: SettingsMutationRunner,
     private val serviceStateStore: ServiceStateStore,
-    private val reconnectCoordinator: com.poyka.ripdpi.services.RunningServiceReconnect,
-    private val onReconnectFailure: (com.poyka.ripdpi.services.RunningReconnectResult.Failed) -> Unit,
+    private val reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
+    private val onReconnectFailure: (
+        com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.Failed,
+    ) -> Unit,
     private val serviceIntentArbiter: ServiceIntentArbiter,
     private val onReconnectSuccess: () -> Unit = {},
     private val onNotice: (SettingsEffect.Notice) -> Unit = {},
@@ -257,10 +259,10 @@ internal class SettingsDnsActions(
         }
         val result =
             reconnectCoordinator.reconnect(
-                com.poyka.ripdpi.services.RunningReconnectRequest
+                com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
                     .CurrentSaved(mode),
             )
-        if (result is com.poyka.ripdpi.services.RunningReconnectResult.Failed) {
+        if (result is com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult.Failed) {
             onReconnectFailure(result)
         } else {
             onReconnectSuccess()

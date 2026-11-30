@@ -16,7 +16,7 @@ import com.poyka.ripdpi.diagnostics.StrategyProbeService
 import com.poyka.ripdpi.diagnostics.toStrategyActivationYaml
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
-import com.poyka.ripdpi.services.NativeStrategyConfigRuntime
+import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

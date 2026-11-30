@@ -21,7 +21,16 @@ import com.poyka.ripdpi.data.EncryptedDnsOdohConfigSourceCustomBytes
 import com.poyka.ripdpi.data.EncryptedDnsProtocolOdoh
 import com.poyka.ripdpi.data.activeDnsSettings
 import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
-import com.poyka.ripdpi.services.routing.DestinationRoutingPolicySnapshot
+import com.poyka.ripdpi.service.routing.attribution.NativeUidPolicy
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot
+import com.poyka.ripdpi.service.session.LocalProxyEndpoint
+import com.poyka.ripdpi.service.session.VpnLocalProxyUsername
+import com.poyka.ripdpi.service.vpn.dns.ValidatedSplitStrictDnsPolicy
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkPolicy
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelRouteEntry
+import com.poyka.ripdpi.service.vpn.tunnel.buildVpnTun2SocksConfig
+import com.poyka.ripdpi.service.vpn.tunnel.vpnTunnelDnsPlan
+import com.poyka.ripdpi.service.vpn.tunnel.vpnTunnelRoutePlan
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

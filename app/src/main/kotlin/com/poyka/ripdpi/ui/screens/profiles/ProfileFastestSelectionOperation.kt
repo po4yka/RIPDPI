@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
 import com.poyka.ripdpi.data.ProfileUtilityReference
-import com.poyka.ripdpi.services.MeasuredProfileActivationCoordinator
-import com.poyka.ripdpi.services.MeasuredProfileActivationFailure
+import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator
+import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationFailure
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 

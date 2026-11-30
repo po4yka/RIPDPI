@@ -18,9 +18,9 @@ import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
-import com.poyka.ripdpi.services.CandidateHttpPayloadProbe
-import com.poyka.ripdpi.services.OwnedQualityProbeFactory
-import com.poyka.ripdpi.services.RelayProbeEndpoint
+import com.poyka.ripdpi.service.relay.health.OwnedQualityProbeFactory
+import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
+import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals

@@ -5,7 +5,7 @@ import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.services.HostAutolearnStoreController
+import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton

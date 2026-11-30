@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.health
 
-import com.poyka.ripdpi.services.ConnectionHealthDestinationClass
+import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthDestinationClass
 import kotlinx.collections.immutable.toImmutableList
 
 fun previewConnectionHealthUiState(): ConnectionHealthUiState =
@@ -27,7 +27,7 @@ fun previewConnectionHealthUiState(): ConnectionHealthUiState =
     )
 
 private fun previewMeasurementSource(source: String) =
-    com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource(
+    com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource(
         source = source,
         capturedAt = 1_700_000_300_000L,
         serviceStatus = com.poyka.ripdpi.data.AppStatus.Halted,

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ApplicationScope
+import com.poyka.ripdpi.service.lifecycle.boot.BootResumeCoordinator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

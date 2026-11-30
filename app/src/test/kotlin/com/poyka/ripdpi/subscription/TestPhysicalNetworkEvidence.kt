@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.services.CandidatePhysicalNetworkToken
+import com.poyka.ripdpi.service.platform.network.CandidatePhysicalNetworkToken
 
 /** Drives the real pure callback state machine; no synthetic ready token and no claim of Android/native proof. */
 internal class TestPhysicalNetworkEvidence {
-    private val type = Class.forName("com.poyka.ripdpi.services.CandidatePhysicalNetworkObserver")
+    private val type = Class.forName("com.poyka.ripdpi.service.platform.network.CandidatePhysicalNetworkObserver")
     private val observer = type.getDeclaredConstructor(Boolean::class.javaPrimitiveType).newInstance(false)
     private val registration = type.getDeclaredMethod("beginRegistration").invoke(observer) as Long
     private var selected = "physical"

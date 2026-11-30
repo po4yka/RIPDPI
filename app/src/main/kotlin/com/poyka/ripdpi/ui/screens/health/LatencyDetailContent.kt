@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementFreshness
-import com.poyka.ripdpi.service.telemetry.RuntimeMeasurementSource
-import com.poyka.ripdpi.service.telemetry.freshness
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
+import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
+import com.poyka.ripdpi.service.telemetry.snapshot.freshness
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

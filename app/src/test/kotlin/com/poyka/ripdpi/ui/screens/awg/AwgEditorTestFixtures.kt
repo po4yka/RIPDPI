@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.awg
 
 import com.poyka.ripdpi.data.awg.AwgCohortCatalogData
 import com.poyka.ripdpi.data.awg.AwgCohortPreset
-import com.poyka.ripdpi.services.TunnelKeyPair
-import com.poyka.ripdpi.services.TunnelKeyPairGenerator
+import com.poyka.ripdpi.service.relay.config.TunnelKeyPair
+import com.poyka.ripdpi.service.relay.config.TunnelKeyPairGenerator
 import java.util.Base64
 
 internal val RtkSouthTestPreset =

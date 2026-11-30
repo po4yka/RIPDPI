@@ -140,7 +140,7 @@ class StatusAppliedConfigurationPanelTest {
         assertConfirmationInvalidated {
             it.copy(
                 confirmation =
-                    com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime(
+                    com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime(
                         com.poyka.ripdpi.data.Mode.Proxy,
                         "new-runtime",
                         2,
@@ -338,7 +338,7 @@ class StatusAppliedConfigurationPanelTest {
     }
 
     private val confirmation =
-        com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime(
+        com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime(
             com.poyka.ripdpi.data.Mode.VPN,
             "runtime",
             1,
@@ -346,7 +346,9 @@ class StatusAppliedConfigurationPanelTest {
 
     private fun render(
         state: StatusAppliedConfigurationUiState,
-        onReconnect: (com.poyka.ripdpi.services.RunningReconnectRequest.ConfirmedRuntime) -> Unit = {},
+        onReconnect: (
+            com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime,
+        ) -> Unit = {},
         onCancel: () -> Unit = {},
     ) {
         composeRule.setContent {

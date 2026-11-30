@@ -4,9 +4,9 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.mapRelayProfile
-import com.poyka.ripdpi.services.CandidateRelayMeasurement
-import com.poyka.ripdpi.services.CandidateRelayPayloadProbe
-import com.poyka.ripdpi.services.fieldreport.FieldReportLedger
+import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportLedger
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton

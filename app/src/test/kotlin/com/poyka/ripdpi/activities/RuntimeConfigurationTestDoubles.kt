@@ -11,11 +11,11 @@ import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.services.RunningReconnectFailure
-import com.poyka.ripdpi.services.RunningReconnectResult
-import com.poyka.ripdpi.services.RunningReconnectState
-import com.poyka.ripdpi.services.RunningServiceReconnect
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectFailure
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult
+import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
+import com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -58,7 +58,9 @@ internal class FakeRunningServiceReconnect(
 
     override fun cancelReconnect() = Unit
 
-    override suspend fun reconnect(request: com.poyka.ripdpi.services.RunningReconnectRequest): RunningReconnectResult {
+    override suspend fun reconnect(
+        request: com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest,
+    ): RunningReconnectResult {
         val mode = request.mode
         requestedModes += mode
         return if (controller == null || service == null) {

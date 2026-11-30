@@ -11,18 +11,18 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
-import com.poyka.ripdpi.services.AmneziaWgRuntimeSupervisorFactory
-import com.poyka.ripdpi.services.ConnectionPolicyResolver
-import com.poyka.ripdpi.services.NetworkHandoverMonitor
-import com.poyka.ripdpi.services.ProxyRuntimeSupervisorFactory
-import com.poyka.ripdpi.services.ScreenStateObserver
-import com.poyka.ripdpi.services.ServiceRuntimeRegistry
-import com.poyka.ripdpi.services.ServiceStatusReporterFactory
-import com.poyka.ripdpi.services.TelemetryFingerprintHasher
-import com.poyka.ripdpi.services.UpstreamRelaySupervisorFactory
-import com.poyka.ripdpi.services.VpnResolverRefreshPlanner
-import com.poyka.ripdpi.services.VpnTunnelSessionProvider
-import com.poyka.ripdpi.services.WarpRuntimeSupervisorFactory
+import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
+import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.service.policy.ConnectionPolicyResolver
+import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisorFactory
+import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisorFactory
+import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisorFactory
+import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorFactory
+import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
+import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporterFactory
+import com.poyka.ripdpi.service.runtime.vpn.dns.VpnResolverRefreshPlanner
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryFingerprintHasher
 import javax.inject.Inject
 
 @Suppress("LongParameterList")

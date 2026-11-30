@@ -22,10 +22,10 @@ import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
-import com.poyka.ripdpi.services.PhysicalNetworkObserver
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartResult
-import com.poyka.ripdpi.services.SplitTunnelMode
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
+import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.subscription.DeviceMigrationCoordinator
 import com.poyka.ripdpi.subscription.MigrationCheckResult
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock

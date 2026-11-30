@@ -11,10 +11,10 @@ import com.poyka.ripdpi.data.xray.XrayOutboundHealth
 import com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.data.xray.XrayProviderReadiness
 import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceDevice
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceReport
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceStatus
-import com.poyka.ripdpi.services.RemoteDeviceAcceptanceStep
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStatus
+import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStep
 import com.poyka.ripdpi.ui.components.chrome.RipDpiRemediationCard
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.screens.diagnostics.LocalScanClockMs

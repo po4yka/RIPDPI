@@ -39,7 +39,7 @@ import com.poyka.ripdpi.data.subscription.receivedMigration
 import com.poyka.ripdpi.data.subscription.splitNativeProfiles
 import com.poyka.ripdpi.data.subscription.withUserinfoHeader
 import com.poyka.ripdpi.proxyimport.subscriptionHost
-import com.poyka.ripdpi.services.fieldreport.FieldReportNetworkContext
+import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetworkContext
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

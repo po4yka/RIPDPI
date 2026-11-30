@@ -4,6 +4,14 @@ import android.os.Build
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.boot.BootSessionPointer
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
+import com.poyka.ripdpi.service.lifecycle.command.ServiceStopProvenanceRecorder
+import com.poyka.ripdpi.service.lifecycle.controller.AcceptedUserStopRecorder
+import com.poyka.ripdpi.service.lifecycle.controller.HardKillSwitchRefreshLifecycle
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
+import com.poyka.ripdpi.service.relay.model.TransportFailoverApplyTracker
+import com.poyka.ripdpi.service.runtime.wiring.VpnServiceSessionComponentBuilder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows

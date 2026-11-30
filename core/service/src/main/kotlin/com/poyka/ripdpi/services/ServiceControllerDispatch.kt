@@ -11,6 +11,25 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
 import com.poyka.ripdpi.data.startAction
 import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
+import com.poyka.ripdpi.service.lifecycle.command.stampRuntimeActivation
+import com.poyka.ripdpi.service.lifecycle.command.stampRuntimeStop
+import com.poyka.ripdpi.service.lifecycle.controller.ForegroundServiceStarter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceAutomationController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceUserCommands
+import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
+import com.poyka.ripdpi.service.lifecycle.controller.explicitUserIntentGenerationExtra
+import com.poyka.ripdpi.service.lifecycle.controller.processDeathRecoveryStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.transportActivationStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.transportFailoverRequestIdExtra
+import com.poyka.ripdpi.service.lifecycle.controller.transportFailoverTargetKindExtra
+import com.poyka.ripdpi.service.lifecycle.controller.transportFailoverTargetProfileIdExtra
+import com.poyka.ripdpi.service.lifecycle.controller.vpnStartGenerationExtra
+import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import java.util.Optional
 
 internal class PreparedServiceUserCommands(

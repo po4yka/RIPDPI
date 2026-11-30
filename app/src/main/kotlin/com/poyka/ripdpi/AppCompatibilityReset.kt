@@ -2,7 +2,7 @@ package com.poyka.ripdpi
 
 import android.content.Context
 import com.poyka.ripdpi.data.resolveAppSettingsStoreFile
-import com.poyka.ripdpi.services.HostAutolearnStoreController
+import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

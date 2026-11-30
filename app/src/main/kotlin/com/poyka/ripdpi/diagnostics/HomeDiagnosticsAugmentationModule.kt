@@ -13,7 +13,7 @@ import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFileStore
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsPreparedFileStore
 import com.poyka.ripdpi.diagnostics.export.PreparedExportClock
 import com.poyka.ripdpi.pcap.PcapController
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import com.poyka.ripdpi.ui.screens.detection.toDetectionRunnerConfig
 import dagger.Binds
 import dagger.Module

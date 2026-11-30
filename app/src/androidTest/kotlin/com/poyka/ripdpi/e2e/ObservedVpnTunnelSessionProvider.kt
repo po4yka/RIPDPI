@@ -2,13 +2,13 @@ package com.poyka.ripdpi.e2e
 
 import android.util.Log
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.DefaultVpnTunnelSessionProvider
-import com.poyka.ripdpi.services.VpnAppRoutingPlan
-import com.poyka.ripdpi.services.VpnProfileInterface
-import com.poyka.ripdpi.services.VpnTunnelBuilderHost
-import com.poyka.ripdpi.services.VpnTunnelNetworkParameters
-import com.poyka.ripdpi.services.VpnTunnelSession
-import com.poyka.ripdpi.services.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
+import com.poyka.ripdpi.service.runtime.session.VpnTunnelBuilderHost
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.DefaultVpnTunnelSessionProvider
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
+import com.poyka.ripdpi.service.vpn.tunnel.VpnProfileInterface
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters
+import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelSession
 
 /** Observes actual provider entries, including failed calls; never substitutes a Builder or session. */
 internal class ObservedVpnTunnelSessionProvider : VpnTunnelSessionProvider {

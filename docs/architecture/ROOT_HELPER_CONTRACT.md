@@ -266,7 +266,7 @@ not change the tactic taxonomy. Tactics are tiered `non_root_production` /
 
 ## Helper lifecycle — `RootHelperManager.kt`
 
-`RootHelperManager` (`core/service/.../services/RootHelperManager.kt`) owns the
+`RootHelperManager` (`core/service/.../service/packetbackend/RootHelperManager.kt`) owns the
 Kotlin side. The extended packet backend calls `syncRootMode` when it applies
 the selected policy. It starts the helper only with saved authorization and
 a policy that uses it. Ordinary strategies leave the helper idle.

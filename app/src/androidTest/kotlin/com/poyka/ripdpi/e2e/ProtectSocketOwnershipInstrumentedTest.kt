@@ -11,10 +11,10 @@ import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.services.ActiveProtectSocketPathProvider
-import com.poyka.ripdpi.services.ProtectSocketOwnershipProbe
-import com.poyka.ripdpi.services.ServiceController
-import com.poyka.ripdpi.services.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
+import com.poyka.ripdpi.service.protect.ProtectSocketOwnershipProbe
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking

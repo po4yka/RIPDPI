@@ -6,7 +6,7 @@ import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.rkn.DohReferenceResolver
-import com.poyka.ripdpi.services.RoutingProtectionCatalogService
+import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

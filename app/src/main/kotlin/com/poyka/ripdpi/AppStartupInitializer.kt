@@ -12,10 +12,10 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsRetentionWorker
 import com.poyka.ripdpi.diagnostics.traceStartupPhase
 import com.poyka.ripdpi.seed.PresetApplier
 import com.poyka.ripdpi.seed.PresetOutcome
-import com.poyka.ripdpi.services.BootSessionRecorder
+import com.poyka.ripdpi.service.catalog.CdnEchSeedFromCache
+import com.poyka.ripdpi.service.dns.DnsPathPreferenceInvalidator
+import com.poyka.ripdpi.service.lifecycle.boot.BootSessionRecorder
 import com.poyka.ripdpi.services.CdnEchRefreshWorker
-import com.poyka.ripdpi.services.CdnEchSeedFromCache
-import com.poyka.ripdpi.services.DnsPathPreferenceInvalidator
 import com.poyka.ripdpi.services.SharedPriorsRefreshWorker
 import com.poyka.ripdpi.services.fieldreport.FieldReportConsentFollower
 import com.poyka.ripdpi.shortcuts.AppShortcutsPublisher

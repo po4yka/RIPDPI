@@ -10,9 +10,10 @@ import com.poyka.ripdpi.data.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
-import com.poyka.ripdpi.services.CandidateRelayMeasurements
-import com.poyka.ripdpi.services.CandidateXrayMeasurements
-import com.poyka.ripdpi.services.MeasuredProfileActivationFailure
+import com.poyka.ripdpi.service.platform.network.ConnectivityCheckProbeUrl
+import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
+import com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements
+import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -44,7 +45,7 @@ internal class ProfileUtilityViewModel
         private val recovery: ProfileMutationRecoveryAccess,
         applied: AppliedRuntimeConfigurationSource,
         private val measurement: ProfileUtilityMeasurementCoordinator,
-        private val selection: com.poyka.ripdpi.services.MeasuredProfileActivationCoordinator,
+        private val selection: com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator,
         private val native: CandidateRelayMeasurements,
         private val xray: CandidateXrayMeasurements,
         quality: com.poyka.ripdpi.data.ProfileQualityStore,
@@ -55,7 +56,7 @@ internal class ProfileUtilityViewModel
         private val results = MutableStateFlow<Map<ProfileUtilityReference, ProfileMeasurementUiState>>(emptyMap())
 
         // The relay probe's own target, so a check works before the user edits anything.
-        private val url = MutableStateFlow(com.poyka.ripdpi.services.ConnectivityCheckProbeUrl)
+        private val url = MutableStateFlow(ConnectivityCheckProbeUrl)
         private var operation: Job? = null
 
         @Volatile private var operationToken: Any = Any()
