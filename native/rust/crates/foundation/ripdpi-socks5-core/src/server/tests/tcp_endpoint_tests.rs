@@ -1,3 +1,5 @@
+use super::*;
+
 /// # Cancel safety:
 /// cancel-safe: cancellation drops the test futures and their local sockets.
 #[tokio::test(flavor = "current_thread")]

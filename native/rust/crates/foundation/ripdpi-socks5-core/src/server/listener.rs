@@ -72,11 +72,3 @@ impl<'a, A: Authentication> Stream for Incoming<'a, A> {
         }
     }
 }
-
-#[cfg(test)]
-mod udp_endpoint_tests {
-    use super::*;
-    use tokio_stream::StreamExt;
-
-    include!("udp_endpoint_tests.rs");
-}

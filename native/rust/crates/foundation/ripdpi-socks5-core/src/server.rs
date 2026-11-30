@@ -30,20 +30,6 @@ include!("server/tcp.rs");
 include!("server/udp.rs");
 include!("server/stream.rs");
 include!("server/reply.rs");
-include!("server/tests.rs");
 
 #[cfg(test)]
-#[path = "server/auth_tests.rs"]
-mod auth_tests;
-
-#[cfg(test)]
-#[path = "server/request_tests.rs"]
-mod request_tests;
-
-#[cfg(test)]
-#[path = "server/metadata_tests.rs"]
-mod metadata_tests;
-
-#[cfg(test)]
-#[path = "server/deadline_tests.rs"]
-mod deadline_tests;
+mod tests;

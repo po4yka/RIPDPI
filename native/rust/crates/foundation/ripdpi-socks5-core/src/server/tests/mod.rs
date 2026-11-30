@@ -1,3 +1,12 @@
+use super::*;
+
+mod auth_tests;
+mod deadline_tests;
+mod metadata_tests;
+mod request_tests;
+mod tcp_endpoint_tests;
+mod udp_endpoint_tests;
+
 #[cfg(test)]
 mod test {
     use crate::server::{Config, DenyAuthentication, Socks5Server, Socks5Socket};

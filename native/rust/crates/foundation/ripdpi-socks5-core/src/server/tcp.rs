@@ -63,10 +63,3 @@ where
         Err(_) => error!("SOCKS TCP transfer failed"),
     };
 }
-
-#[cfg(test)]
-mod tcp_endpoint_tests {
-    use super::*;
-
-    include!("tcp_endpoint_tests.rs");
-}

@@ -1,3 +1,6 @@
+use super::*;
+use tokio_stream::StreamExt;
+
 /// # Cancel safety:
 /// cancel-safe: cancellation drops the joined test futures and their local sockets.
 #[tokio::test(flavor = "current_thread")]

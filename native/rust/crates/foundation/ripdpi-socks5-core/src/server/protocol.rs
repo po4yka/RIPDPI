@@ -235,7 +235,7 @@ impl<T: AsyncRead + Unpin> PasswordAuthenticationImpl<T, password_states::Starte
 }
 
 #[cfg(test)]
-mod tests {
+mod protocol_tests {
     use super::*;
 
     /// # Cancel safety
