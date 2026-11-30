@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-candidates
 
-**Role:** candidate planning. **Layer:** L6 — diagnostics / monitor.
+**Role:** candidate planning.
 
 ## Responsibility
 

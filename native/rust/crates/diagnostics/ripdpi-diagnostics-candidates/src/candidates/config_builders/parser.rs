@@ -1,4 +1,5 @@
-use crate::candidates::prelude::*;
+use super::base::strategy_probe_base;
+use ripdpi_proxy_config::ProxyUiConfig;
 
 pub fn build_parser_only_candidate(base: &ProxyUiConfig) -> ProxyUiConfig {
     let mut config = strategy_probe_base(base);

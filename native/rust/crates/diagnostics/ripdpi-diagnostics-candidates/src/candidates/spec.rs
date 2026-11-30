@@ -1,4 +1,10 @@
-use super::prelude::*;
+use super::emitter::{
+    candidate_approximate_fallback_family, candidate_emitter_tier, candidate_requires_external_emitter,
+};
+use super::types::{CandidateEligibility, CandidateWarmup, StrategyCandidateSpec};
+use ripdpi_config::UdpChainStepKind;
+use ripdpi_proxy_config::{ProxyUiConfig, ProxyUiTcpChainStep, parse_udp_chain_step_kind};
+use ripdpi_runtime_platform::capability::RuntimeCapability;
 
 pub fn candidate_spec(
     id: &'static str,

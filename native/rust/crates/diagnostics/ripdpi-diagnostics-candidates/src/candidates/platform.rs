@@ -33,3 +33,11 @@ pub fn probe_tcp_fast_open_capability() -> bool {
     let Ok(socket) = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP)) else { return false };
     ripdpi_runtime_platform::socket::enable_tcp_fastopen_connect(&socket).is_ok()
 }
+
+pub fn probe_fake_ttl_capability() -> bool {
+    use std::net::TcpListener;
+    let Ok(listener) = TcpListener::bind("127.0.0.1:0") else { return false };
+    let result = listener.set_ttl(1);
+    let _ = listener.set_ttl(64);
+    result.is_ok()
+}

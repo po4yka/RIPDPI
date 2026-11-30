@@ -1,4 +1,6 @@
-use super::prelude::*;
+use crate::dns::{encrypted_dns_endpoint_for_resolver_id, encrypted_dns_protocol, parse_bootstrap_ips};
+use ripdpi_dns_resolver::EncryptedDnsEndpoint;
+use ripdpi_proxy_config::{ProxyConfigPayload, ProxyEncryptedDnsContext, ProxyRuntimeContext, ProxyUiConfig};
 
 pub fn strategy_probe_config_json(config: &ProxyUiConfig) -> String {
     serde_json::to_string(&ProxyConfigPayload::Ui {

@@ -1,4 +1,21 @@
-use crate::candidates::prelude::*;
+use super::build_tcp_candidates;
+#[cfg(feature = "privileged-packets")]
+use crate::candidates::audit_specs::build_activation_window_hostfake_spec;
+use crate::candidates::audit_specs::{
+    build_activation_window_split_spec, build_adaptive_fake_ttl_spec, build_circular_tlsrec_split_spec,
+    build_fake_payload_library_spec,
+};
+#[cfg(feature = "privileged-packets")]
+use crate::candidates::config_builders::{
+    build_fake_rst_candidate, build_ipfrag_candidate_with_ipv6_ext, build_tlsrec_fake_flag_candidate,
+    build_tlsrec_fakedsplit_altorder_candidate,
+};
+#[cfg(feature = "privileged-packets")]
+use crate::candidates::platform::supports_tcp_ip_fragmentation;
+#[cfg(feature = "privileged-packets")]
+use crate::candidates::spec::candidate_spec_with_notes;
+use crate::candidates::types::StrategyCandidateSpec;
+use ripdpi_proxy_config::ProxyUiConfig;
 
 pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSpec> {
     let mut candidates = build_tcp_candidates(base);

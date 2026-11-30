@@ -1,4 +1,5 @@
-use super::prelude::*;
+use super::types::StrategyCandidateSpec;
+use crate::util::ranged_probe_delay;
 
 pub fn candidate_pause_ms(seed: u64, candidate: &StrategyCandidateSpec, failed: bool) -> u64 {
     if failed {

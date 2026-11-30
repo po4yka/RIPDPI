@@ -1,4 +1,4 @@
-use crate::candidates::prelude::*;
+use ripdpi_proxy_config::ProxyUiConfig;
 
 pub fn sanitize_current_probe_config(base: &ProxyUiConfig) -> ProxyUiConfig {
     let mut config = base.clone();

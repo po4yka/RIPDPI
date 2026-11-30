@@ -1,4 +1,5 @@
-use crate::candidates::prelude::*;
+use super::base::plain_direct_probe_config;
+use ripdpi_proxy_config::{ProxyUiConfig, ProxyUiUdpChainStep};
 
 pub fn build_quic_candidate(base_tcp: &ProxyUiConfig, enabled: bool, profile: &str) -> ProxyUiConfig {
     let mut config = plain_direct_probe_config(base_tcp);

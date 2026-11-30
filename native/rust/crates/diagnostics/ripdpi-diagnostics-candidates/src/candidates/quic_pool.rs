@@ -1,4 +1,16 @@
-use super::prelude::*;
+use super::config_builders::{
+    build_quic_candidate, build_quic_crypto_split_candidate, build_quic_dummy_prepend_candidate,
+    build_quic_fake_version_candidate, build_quic_multi_initial_realistic_candidate,
+    build_quic_padding_ladder_candidate, build_quic_sni_split_candidate,
+    build_quic_version_negotiation_decoy_candidate,
+};
+#[cfg(feature = "privileged-packets")]
+use super::config_builders::{build_quic_ipfrag_candidate, build_quic_ipfrag_candidate_with_ipv6_ext};
+#[cfg(feature = "privileged-packets")]
+use super::platform::supports_udp_ip_fragmentation;
+use super::spec::{candidate_spec, candidate_spec_with_notes, with_quic_layout_family};
+use super::types::StrategyCandidateSpec;
+use ripdpi_proxy_config::ProxyUiConfig;
 
 pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateSpec> {
     let mut candidates = vec![with_quic_layout_family(

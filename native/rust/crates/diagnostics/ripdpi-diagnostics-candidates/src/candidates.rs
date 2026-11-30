@@ -1,10 +1,8 @@
 mod audit_specs;
-mod capabilities;
 mod config_builders;
 mod dns_context;
 mod emitter;
 mod platform;
-mod prelude;
 mod quic_pool;
 mod spec;
 mod step;
@@ -15,7 +13,6 @@ mod timing;
 mod types;
 
 pub use audit_specs::*;
-pub use capabilities::*;
 pub use config_builders::*;
 pub use dns_context::*;
 pub use platform::*;

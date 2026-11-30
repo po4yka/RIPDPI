@@ -1,4 +1,13 @@
-use crate::candidates::prelude::*;
+use crate::candidates::config_builders::{
+    build_disoob_host_candidate, build_disorder_host_candidate, build_tlsrandrec_disorder_candidate,
+    build_tlsrec_disoob_candidate, build_tlsrec_disorder_candidate, build_tlsrec_fake_approx_candidate,
+    build_tlsrec_fake_hrr_candidate, build_tlsrec_fake_rich_candidate,
+};
+#[cfg(feature = "privileged-packets")]
+use crate::candidates::config_builders::{build_tlsrec_fake_seqgroup_candidate, build_tlsrec_hostfake_candidate};
+use crate::candidates::spec::{candidate_spec, candidate_spec_with_notes};
+use crate::candidates::types::StrategyCandidateSpec;
+use ripdpi_proxy_config::ProxyUiConfig;
 
 /// Builds the opportunistic TCP candidate set: candidates that require
 /// [`RuntimeCapability::TtlWrite`] (IP TTL socket option) to emit packets as

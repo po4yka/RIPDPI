@@ -4,7 +4,8 @@ mod primary;
 #[cfg(feature = "privileged-packets")]
 mod rooted;
 
-use super::prelude::*;
+use super::types::StrategyCandidateSpec;
+use ripdpi_proxy_config::ProxyUiConfig;
 
 pub use full_matrix::build_full_matrix_tcp_candidates;
 pub use opportunistic::build_opportunistic_candidates;

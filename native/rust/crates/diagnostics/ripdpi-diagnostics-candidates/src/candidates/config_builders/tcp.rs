@@ -1,4 +1,10 @@
-use crate::candidates::prelude::*;
+use super::base::strategy_probe_base;
+use crate::candidates::step::tcp_step;
+use crate::util::{TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR};
+use ripdpi_proxy_config::{
+    ProxyUiActivationFilter, ProxyUiConfig, ProxyUiNumericRange, ProxyUiTcpChainStep, ProxyUiTcpRotationCandidate,
+    ProxyUiTcpRotationConfig,
+};
 
 pub fn build_split_host_candidate(base: &ProxyUiConfig) -> ProxyUiConfig {
     let mut config = strategy_probe_base(base);
@@ -249,4 +255,15 @@ pub fn build_tfo_variant(config: &ProxyUiConfig) -> ProxyUiConfig {
     let mut candidate = config.clone();
     candidate.listen.tcp_fast_open = true;
     candidate
+}
+
+fn apply_coherent_chrome_fake_profile(config: &mut ProxyUiConfig) {
+    config.fake_packets.fake_sni = "www.google.com".to_string();
+    config.fake_packets.tls_fake_profile = TLS_FAKE_PROFILE_GOOGLE_CHROME.to_string();
+    config.fake_packets.fake_tls_use_original = false;
+    config.fake_packets.fake_tls_randomize = false;
+    config.fake_packets.fake_tls_dup_session_id = false;
+    config.fake_packets.fake_tls_pad_encap = true;
+    config.fake_packets.fake_tls_sni_mode = "fixed".to_string();
+    config.fake_packets.fake_offset_marker = "endhost-1".to_string();
 }

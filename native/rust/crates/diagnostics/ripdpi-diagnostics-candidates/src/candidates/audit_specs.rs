@@ -1,4 +1,16 @@
-use super::prelude::*;
+#[cfg(feature = "privileged-packets")]
+use super::config_builders::build_tlsrec_hostfake_candidate;
+use super::config_builders::{
+    build_circular_tlsrec_split_candidate, build_split_host_candidate, build_tlsrec_fake_rich_candidate,
+};
+use super::spec::{candidate_spec_with_notes, config_requires_capabilities, config_requires_fake_ttl};
+use super::types::{CandidateEligibility, CandidateWarmup, StrategyCandidateSpec};
+use crate::util::{HTTP_FAKE_PROFILE_CLOUDFLARE_GET, TLS_FAKE_PROFILE_GOOGLE_CHROME, UDP_FAKE_PROFILE_DNS_QUERY};
+use ripdpi_diagnostics_contracts::types::StrategyEmitterTier;
+use ripdpi_proxy_config::{
+    ADAPTIVE_FAKE_TTL_DEFAULT_DELTA, ADAPTIVE_FAKE_TTL_DEFAULT_FALLBACK, ADAPTIVE_FAKE_TTL_DEFAULT_MAX,
+    ADAPTIVE_FAKE_TTL_DEFAULT_MIN, ProxyUiActivationFilter, ProxyUiConfig, ProxyUiNumericRange,
+};
 
 pub fn build_circular_tlsrec_split_spec(base: &ProxyUiConfig) -> StrategyCandidateSpec {
     candidate_spec_with_notes(
@@ -86,17 +98,6 @@ pub fn build_fake_payload_library_spec(base: &ProxyUiConfig) -> StrategyCandidat
         config,
         vec!["Uses bundled Cloudflare GET, Chrome TLS, and DNS query fake payload profiles"],
     )
-}
-
-pub(super) fn apply_coherent_chrome_fake_profile(config: &mut ProxyUiConfig) {
-    config.fake_packets.fake_sni = "www.google.com".to_string();
-    config.fake_packets.tls_fake_profile = TLS_FAKE_PROFILE_GOOGLE_CHROME.to_string();
-    config.fake_packets.fake_tls_use_original = false;
-    config.fake_packets.fake_tls_randomize = false;
-    config.fake_packets.fake_tls_dup_session_id = false;
-    config.fake_packets.fake_tls_pad_encap = true;
-    config.fake_packets.fake_tls_sni_mode = "fixed".to_string();
-    config.fake_packets.fake_offset_marker = "endhost-1".to_string();
 }
 
 pub fn default_audit_activation_filter() -> ProxyUiActivationFilter {
