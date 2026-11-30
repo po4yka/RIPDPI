@@ -74,6 +74,13 @@ Second batch: `dpi` with `platform`; `foundation` with `dns` and `wireguard`; `t
 
 Serialized files, resolved by the integrator on the combined tree: `config/static/structure-enforced-scopes.txt`, `config/comments/comment-ratchet-baseline.json`, `config/static/architecture-health-baseline.json`, the hotspot budget file, and `docs/tasks/`. A lane keeps its edits to these files in a separate last commit. A lane can change an import line in another lane's module when a moved item needs it, and nothing else there.
 
+## Wave 1 first batch results (2026-11-30)
+
+- `diagnostics` (22 findings), `protocols`, `relay`, and `helpers` (22 findings) are at zero and enforced. `runtime` is at one finding: `ripdpi-proxy-runtime/src/runtime/state` has 21 members, and its 13 other crates are enforced. The owner moved `state/` to wave 2; the options are in the runtime lane notes (own sub-contexts for `RuntimeState`, or move the functions that do not use `self` to `state::model`).
+- The gate lane added `scripts/ci/check_structure_semantic.py` in report mode. Counts on `5d365e2543`: 23 `tangle`, 44 `shallow-module`, 59 `field-leak`. One index build takes about 300 s and 8 GB of memory, so the semantic gate is not in lefthook. On macOS the index does not read 45 Linux-only or Android-only files, 43 of them in `platform`.
+- Combined tree after the merge: `cargo fmt`, `cargo check --workspace --all-targets`, and workspace clippy pass; 8535 workspace tests pass with the CI filter. `ripdpi-masque` `tests::h2_connect_to_a_silent_proxy_times_out` failed one time with `AddrInUse` under load: its `silent_proxy` helper binds UDP to the port number that the TCP listener got, and that helper is the same as on `main`. Three reruns passed.
+- Not verified: Android cross-builds, device or emulator runs, the semantic CI job, and the Linux-only test lanes.
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
