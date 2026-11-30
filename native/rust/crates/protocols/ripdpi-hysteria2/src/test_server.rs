@@ -10,7 +10,7 @@ use std::sync::Arc;
 use bytes::{BufMut, BytesMut};
 use tokio::sync::mpsc;
 
-use crate::salamander::SalamanderUdpSocket;
+use crate::carrier::SalamanderUdpSocket;
 use crate::varint::{put_varint, read_varint};
 
 const HYSTERIA_AUTH_STATUS: u16 = 233;

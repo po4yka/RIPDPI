@@ -11,9 +11,8 @@ use std::task::{Context, Poll, Waker};
 use quinn::{AsyncUdpSocket, Runtime, UdpPoller};
 use tokio::time::{Instant, Sleep};
 
-use crate::hopping_policy::PortHoppingConfig;
-use crate::salamander::SalamanderUdpSocket;
-use crate::tls_quic::{ClientSocketSpec, build_client_udp_socket};
+use crate::carrier::{ClientSocketSpec, SalamanderUdpSocket, build_client_udp_socket};
+use crate::config::PortHoppingConfig;
 
 /// Lock order: timer and state are never held together. Protection and wake
 /// callbacks run with neither lock held. Socket polling is nonblocking.
@@ -385,5 +384,4 @@ impl UdpPoller for HoppingPoller {
 }
 
 #[cfg(test)]
-#[path = "hopping_socket_tests.rs"]
 mod tests;

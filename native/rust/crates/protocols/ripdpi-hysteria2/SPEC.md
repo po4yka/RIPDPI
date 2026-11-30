@@ -14,8 +14,8 @@ Hysteria 2 client over Quinn, including Salamander obfuscation, remote port hopp
 | Layer | Module | Notes |
 |---|---|---|
 | QUIC | `quic_transport/`, Quinn | RFC 9000 path validation enabled |
-| Salamander obfuscation | `salamander.rs` | XOR keyed by server secret |
-| Port hopping | `hopping_policy.rs`, `hopping_socket.rs` | Validated port union; fixed or randomized schedule; remote port and local socket rotation on one QUIC session |
+| Salamander obfuscation | `carrier/salamander.rs` | XOR keyed by server secret |
+| Port hopping | `config/hopping_policy.rs`, `hopping_socket/mod.rs` | Validated port union; fixed or randomized schedule; remote port and local socket rotation on one QUIC session |
 | H3 transports | `quic_transport/h3.rs` | `connect`, `connect-udp` (RFC 9298) |
 | Auth | `tls_quic.rs` | HTTP/3 `POST https://hysteria/auth`, opaque `Hysteria-Auth` value, success status 233 |
 

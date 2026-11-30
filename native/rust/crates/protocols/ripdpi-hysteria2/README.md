@@ -2,7 +2,6 @@
 
 **Responsibility:** the Hysteria2 relay transport — QUIC-based, with Salamander
 obfuscation, port hopping, UDP relay, and connection migration.
-**Layer:** L7 — relay transports.
 
 ## Stable identifiers / contracts
 
@@ -25,6 +24,13 @@ No privileged operations — runs fully on non-rooted devices. See
 1. Add Hysteria2 features (migration / port-hopping tuning) behind the existing
    protocol types.
 2. Never change the wire protocol — it is an interop contract.
+
+## Design notes
+
+- `carrier::build_client_udp_socket` uses the address-family and low-port bind
+  logic of `quic_transport`, which MASQUE also uses. It does not apply the
+  Salamander key of `ClientSocketSpec`; `build_endpoint` and `rebind_endpoint`
+  apply it.
 
 ---
 See [`NATIVE_RUST.md`](../../../../../docs/architecture/NATIVE_RUST.md),

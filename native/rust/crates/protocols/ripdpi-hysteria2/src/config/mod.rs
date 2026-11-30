@@ -1,8 +1,13 @@
 use crate::error::{HysteriaError, Result};
-use crate::hopping_policy::PortHoppingConfig;
-use crate::port_hopping::PortHoppingWindow;
 use crate::quic_transport::CertificatePinSha256;
 use std::fmt;
+
+mod hopping_policy;
+mod port_hopping;
+mod uri;
+
+pub use hopping_policy::{MAX_HOP_INTERVAL_MILLIS, MIN_HOP_INTERVAL_MILLIS, PortHoppingConfig};
+pub use port_hopping::{HopIntervalTelemetry, PortHoppingWindow};
 
 #[derive(Clone)]
 pub struct Config {
@@ -77,10 +82,6 @@ impl Config {
             port_hopping: None,
             realm: None,
         })
-    }
-
-    pub fn from_url(url: &str) -> Result<Self> {
-        crate::config_uri::parse(url)
     }
 
     #[must_use]

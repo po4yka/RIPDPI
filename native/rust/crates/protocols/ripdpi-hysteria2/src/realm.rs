@@ -20,7 +20,6 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpSocket, UdpSocket};
 use tokio::time::{Instant, timeout, timeout_at};
 
-use crate::config::Config;
 use crate::error::{HysteriaError, Result};
 use crate::quic_transport::{QuicTransportConfig, build_client_udp_socket_with_policy};
 
@@ -89,18 +88,25 @@ struct PunchMetadata {
 /// future and close when it is dropped. A dropped name lookup leaves at most
 /// one detached resolver task. A peer that was already told to punch gives up
 /// at its own timeout.
-pub(crate) async fn rendezvous(config: &Config, realm: &RealmConfig) -> Result<(std::net::UdpSocket, SocketAddr)> {
-    timeout(RENDEZVOUS_TIMEOUT, rendezvous_unbounded(config, realm))
+pub(crate) async fn rendezvous(
+    realm: &RealmConfig,
+    bind_low_port: bool,
+    protection: SocketProtectionPolicy,
+) -> Result<(std::net::UdpSocket, SocketAddr)> {
+    timeout(RENDEZVOUS_TIMEOUT, rendezvous_unbounded(realm, bind_low_port, protection))
         .await
         .map_err(|_| HysteriaError::RealmControl("realm rendezvous timed out".into()))?
 }
 
 /// # Cancel safety:
 /// cancel-safe: see [`rendezvous`], which owns the deadline.
-async fn rendezvous_unbounded(config: &Config, realm: &RealmConfig) -> Result<(std::net::UdpSocket, SocketAddr)> {
-    let protection = config.socket_protection;
+async fn rendezvous_unbounded(
+    realm: &RealmConfig,
+    bind_low_port: bool,
+    protection: SocketProtectionPolicy,
+) -> Result<(std::net::UdpSocket, SocketAddr)> {
     // shortcut: IPv4 only, upgrade when a realm peer is reachable over IPv6 alone.
-    let socket = build_client_udp_socket_with_policy(false, config.quic_bind_low_port, protection)?;
+    let socket = build_client_udp_socket_with_policy(false, bind_low_port, protection)?;
     socket.set_nonblocking(true)?;
     let socket = UdpSocket::from_std(socket)?;
 

@@ -8,7 +8,7 @@ use bytes::{BufMut, Bytes, BytesMut};
 use rand::RngExt;
 use tokio::sync::{Mutex, mpsc};
 
-use crate::client::{AbortOnDrop, ClientInner};
+use crate::client::{AbortOnDrop, ClientInner, UdpPacket};
 use crate::error::{HysteriaError, Result};
 use crate::varint::{decode_varint, encode_varint};
 
@@ -66,11 +66,11 @@ impl UdpSession {
         // other platforms `udp_ready_at` is the connection creation instant.
         tokio::time::sleep_until(self.client.udp_ready_at).await;
         let session_id = self.session_id().await?;
-        let migration = self.client.begin_quic_migration();
+        let migration = self.client.migration.begin_quic_migration();
         match send_udp_payload(&self.client, session_id, address, payload).await {
             Ok(()) => {
                 if let Some(migration) = migration {
-                    migration.confirm_datagram_path(Arc::downgrade(&self.client));
+                    migration.confirm_datagram_path(Arc::downgrade(&self.client.migration));
                 }
                 Ok(())
             }
@@ -132,7 +132,7 @@ impl UdpSession {
     }
 
     pub fn quic_migration_snapshot(&self) -> (Option<String>, Option<String>) {
-        self.client.quic_migration_snapshot()
+        self.client.migration.snapshot()
     }
 }
 
@@ -162,12 +162,6 @@ impl Drop for UdpSession {
         }
         // If no runtime is available, the entry dies with the connection's clear() call.
     }
-}
-
-#[derive(Debug)]
-pub(crate) struct UdpPacket {
-    address: String,
-    payload: Vec<u8>,
 }
 
 #[derive(Debug)]

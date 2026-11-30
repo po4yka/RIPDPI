@@ -1,4 +1,3 @@
-use std::fmt;
 use std::io;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -7,11 +6,11 @@ use http::Request;
 use rand::RngExt;
 use tokio::task::JoinHandle;
 
+use crate::carrier::{ClientSocketSpec, SalamanderUdpSocket, build_client_udp_socket};
 use crate::config::Config;
 use crate::error::{HysteriaError, Result};
 use crate::hopping_socket::HoppingSocket;
-use crate::quic_transport::{self, QuicTransportConfig};
-use crate::salamander::SalamanderUdpSocket;
+use crate::quic_transport::QuicTransportConfig;
 
 const HYSTERIA_AUTH_STATUS: u16 = 233;
 /// HTTP/3 `H3_GENERAL_PROTOCOL_ERROR`, the reference close code for a rejected auth.
@@ -41,26 +40,6 @@ struct DriverAbortGuard(JoinHandle<()>);
 impl Drop for DriverAbortGuard {
     fn drop(&mut self) {
         self.0.abort();
-    }
-}
-
-#[derive(Clone)]
-pub(crate) struct ClientSocketSpec {
-    pub(crate) ipv6: bool,
-    pub(crate) bind_low_port: bool,
-    pub(crate) salamander_key: Option<String>,
-    pub(crate) socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
-}
-
-impl fmt::Debug for ClientSocketSpec {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter
-            .debug_struct("ClientSocketSpec")
-            .field("ipv6", &self.ipv6)
-            .field("bind_low_port", &self.bind_low_port)
-            .field("salamander_key", &self.salamander_key.as_ref().map(|_| "<redacted>"))
-            .field("socket_protection", &self.socket_protection)
-            .finish()
     }
 }
 
@@ -157,21 +136,6 @@ fn client_transport_config() -> quinn::TransportConfig {
     transport.stream_receive_window(STREAM_RECEIVE_WINDOW);
     transport.receive_window(CONNECTION_RECEIVE_WINDOW);
     transport
-}
-
-/// Bind a UDP socket for the Hysteria2 QUIC client.
-///
-/// The address-family / low-port binding logic is shared with MASQUE and the
-/// composable QUIC transport: this delegates to
-/// [`quic_transport::build_client_udp_socket`] rather than carrying a private
-/// copy. The `salamander_key` field of [`ClientSocketSpec`] is applied later
-/// by [`build_endpoint`] / [`rebind_endpoint`], not here.
-pub(crate) fn build_client_udp_socket(socket_spec: &ClientSocketSpec) -> io::Result<std::net::UdpSocket> {
-    quic_transport::build_client_udp_socket_with_policy(
-        socket_spec.ipv6,
-        socket_spec.bind_low_port,
-        socket_spec.socket_protection,
-    )
 }
 
 pub(crate) fn rebind_endpoint(

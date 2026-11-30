@@ -1,15 +1,21 @@
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError, Weak};
 use std::time::{Duration, Instant};
 
-use crate::client::ClientInner;
+use crate::carrier::{ClientSocketSpec, build_client_udp_socket};
 use crate::error::Result;
-use crate::tls_quic::{build_client_udp_socket, rebind_endpoint};
+use crate::hopping_socket::HoppingSocket;
+use crate::tls_quic::rebind_endpoint;
 
 const PATH_EVIDENCE_TIMEOUT: Duration = Duration::from_secs(3);
 const PATH_EVIDENCE_POLL: Duration = Duration::from_millis(20);
 const MIGRATION_COOLDOWN: Duration = Duration::from_secs(30);
 
 pub(crate) struct QuicMigration {
+    endpoint: quinn::Endpoint,
+    connection: quinn::Connection,
+    socket_spec: ClientSocketSpec,
+    migrate_after_handshake: bool,
+    hopping_socket: Option<Arc<HoppingSocket>>,
     state: Mutex<QuicMigrationState>,
 }
 
@@ -23,8 +29,20 @@ struct QuicMigrationState {
 }
 
 impl QuicMigration {
-    pub(crate) fn new_not_attempted(current_socket: Option<std::net::UdpSocket>) -> Self {
+    pub(crate) fn new_not_attempted(
+        endpoint: quinn::Endpoint,
+        connection: quinn::Connection,
+        socket_spec: ClientSocketSpec,
+        migrate_after_handshake: bool,
+        hopping_socket: Option<Arc<HoppingSocket>>,
+        current_socket: Option<std::net::UdpSocket>,
+    ) -> Self {
         Self {
+            endpoint,
+            connection,
+            socket_spec,
+            migrate_after_handshake,
+            hopping_socket,
             state: Mutex::new(QuicMigrationState {
                 status: Some("not_attempted".to_string()),
                 reason: None,
@@ -40,7 +58,7 @@ impl QuicMigration {
         self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    fn snapshot(&self) -> (Option<String>, Option<String>) {
+    pub(crate) fn snapshot(&self) -> (Option<String>, Option<String>) {
         match self.state.try_lock() {
             Ok(state) => (state.status.clone(), state.reason.clone()),
             Err(TryLockError::Poisoned(poisoned)) => {
@@ -70,13 +88,14 @@ impl MigrationAttempt {
         Self { path_challenges_before, complete: Some(Box::new(complete)), rollback: Some(Box::new(rollback)) }
     }
 
-    pub(crate) fn confirm_datagram_path(self, client: Weak<ClientInner>) {
+    pub(crate) fn confirm_datagram_path(self, migration: Weak<QuicMigration>) {
         tokio::spawn(async move {
             // A PATH_CHALLENGE shows that the peer received traffic from the rebound address.
             // Quinn can still receive ordinary frames through the previous socket.
             let deadline = tokio::time::Instant::now() + PATH_EVIDENCE_TIMEOUT;
             loop {
-                let Some(challenges) = client.upgrade().map(|inner| inner.connection.stats().frame_rx.path_challenge)
+                let Some(challenges) =
+                    migration.upgrade().map(|inner| inner.connection.stats().frame_rx.path_challenge)
                 else {
                     return;
                 };
@@ -116,13 +135,13 @@ impl Drop for MigrationAttempt {
     }
 }
 
-impl ClientInner {
+impl QuicMigration {
     /// Rebind to a fresh carrier socket when a migration is due. Migration is
     /// an optional optimisation: any setup failure (protect callback gone,
     /// fd exhaustion, rebind error) is recorded with a cooldown and the caller
     /// keeps using the healthy current path.
     pub(crate) fn begin_quic_migration(self: &Arc<Self>) -> Option<MigrationAttempt> {
-        let mut state = self.migration.lock();
+        let mut state = self.lock();
         if !self.should_attempt_quic_migration(&state) {
             return None;
         }
@@ -185,7 +204,7 @@ impl ClientInner {
     }
 
     fn complete_quic_migration(&self, reason: &str) {
-        let mut state = self.migration.lock();
+        let mut state = self.lock();
         if state.previous_socket.is_some() || state.validated {
             state.status = Some("validated".to_string());
             state.reason = Some(reason.to_string());
@@ -195,7 +214,7 @@ impl ClientInner {
     }
 
     fn rollback_quic_migration(&self, reason: &str) -> Result<()> {
-        let mut state = self.migration.lock();
+        let mut state = self.lock();
         let Some(previous_socket) = state.previous_socket.as_ref() else {
             return Ok(());
         };
@@ -212,17 +231,13 @@ impl ClientInner {
     }
 
     fn mark_migration_failed(&self, reason: &str) {
-        Self::record_failure(&mut self.migration.lock(), reason);
+        Self::record_failure(&mut self.lock(), reason);
     }
 
     fn record_failure(state: &mut QuicMigrationState, reason: &str) {
         state.status = Some("failed".to_string());
         state.reason = Some(reason.to_string());
         state.cooldown_until = Some(Instant::now() + MIGRATION_COOLDOWN);
-    }
-
-    pub(crate) fn quic_migration_snapshot(&self) -> (Option<String>, Option<String>) {
-        self.migration.snapshot()
     }
 
     fn should_attempt_quic_migration(&self, state: &QuicMigrationState) -> bool {

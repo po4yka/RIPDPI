@@ -2,12 +2,18 @@
 
 use std::collections::HashMap;
 
-use crate::Config;
+use super::Config;
+use super::hopping_policy::{MAX_HOP_INTERVAL_MILLIS, PortHoppingConfig, invalid_policy};
 use crate::error::Result;
-use crate::hopping_policy::{MAX_HOP_INTERVAL_MILLIS, PortHoppingConfig, invalid_policy};
 use crate::quic_transport::parse_certificate_pin_sha256;
 
-pub(crate) fn parse(input: &str) -> Result<Config> {
+impl Config {
+    pub fn from_url(url: &str) -> Result<Self> {
+        parse(url)
+    }
+}
+
+fn parse(input: &str) -> Result<Config> {
     let rest = input
         .strip_prefix("hysteria2://")
         .or_else(|| input.strip_prefix("hy2://"))

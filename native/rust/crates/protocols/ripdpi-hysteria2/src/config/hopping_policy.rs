@@ -4,8 +4,8 @@ use std::time::{Duration, Instant};
 
 use rand::RngExt;
 
+use super::port_hopping::PortHoppingWindow;
 use crate::error::{HysteriaError, Result};
-use crate::port_hopping::PortHoppingWindow;
 
 pub const MIN_HOP_INTERVAL_MILLIS: u64 = 5_000;
 pub const DEFAULT_HOP_INTERVAL_MILLIS: u64 = 30_000;
