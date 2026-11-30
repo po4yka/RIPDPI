@@ -8,7 +8,7 @@ The canonical architecture docs, in reading order:
 
 1. [ARCHITECTURE.md](ARCHITECTURE.md) — the "start here" map: modules, runtime modes, control/data plane, config flow
 2. [RUNTIME_MODES.md](RUNTIME_MODES.md) — proxy, VPN/TUN, diagnostics, relay, and root-helper runtime paths
-3. [NATIVE_RUST.md](NATIVE_RUST.md) — native Rust workspace taxonomy and dependency direction
+3. [NATIVE_RUST.md](NATIVE_RUST.md) — native Rust crate groups and dependency direction
 4. [JNI_CONTRACT.md](JNI_CONTRACT.md) — the Kotlin ↔ Rust JNI boundary contract
 5. [CONFIG_CONTRACTS.md](CONFIG_CONTRACTS.md) — settings, protobuf, native JSON, and Rust config compatibility
 6. [FEATURE_EXTENSION_GUIDE.md](FEATURE_EXTENSION_GUIDE.md) — how to add features safely

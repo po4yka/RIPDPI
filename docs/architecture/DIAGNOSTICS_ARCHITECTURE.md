@@ -5,7 +5,7 @@ verdict — and how the diagnostics and monitor crates are layered, registered,
 and bound to the Android service lifecycle.
 
 Companion docs: [`ARCHITECTURE.md`](ARCHITECTURE.md),
-[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate taxonomy),
+[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate groups),
 [`RUNTIME_MODES.md`](RUNTIME_MODES.md) §3 (raw-path vs in-path scans),
 [`JNI_CONTRACT.md`](JNI_CONTRACT.md) (the Kotlin/Rust boundary),
 [`FEATURE_EXTENSION_GUIDE.md`](FEATURE_EXTENSION_GUIDE.md) §3 (adding a probe).

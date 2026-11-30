@@ -38,8 +38,8 @@ these breaks something downstream:
   capabilities are opt-in behind `root_mode_authorized` in the extended F-Droid
   and GitHub builds. Use a compatible fallback when the helper is unavailable.
 - **JNI containment.** Production normal/build dependencies may touch `jni` or
-  `android-support` only in the 13 allowlisted L8 Android crates (12 currently
-  depend on `jni`; see [`NATIVE_RUST.md`](NATIVE_RUST.md) §5). Dev-only test
+  `android-support` only in the crates of the `android` group (see
+  [`NATIVE_RUST.md`](NATIVE_RUST.md) §5). Dev-only test
   edges are permitted by the architecture gate. New core logic stays JNI-free.
 - **Config contract direction.** Kotlin owns user-facing models, defaults,
   validation, and JSON serialization; Rust consumes the JSON. Never let Rust
@@ -179,7 +179,7 @@ approximation or be inert when root is unavailable. `multidisorder` is
 | Proto | `app_settings.proto` — `relay_kind` (field 171, free string) + any `relay_*` parameter fields |
 | Kotlin resolver | `core/service/.../services/<Name>RelayKindResolver.kt` + register in `RelayKindResolverRegistry.kt` (see existing `Masque*`, `Naive*`, `ShadowTls*`, `ChainRelay*`, `CloudflareTunnel*` resolvers) |
 | Kotlin bridge | `core/engine/.../core/RipDpiRelay.kt`; `RipDpiProxyUIRelayNormalization.kt`, `NativeProxyRelayPreferencesMapper.kt`, `codec/RelaySectionCodec.kt` |
-| Rust transport | a crate under `native/rust/crates/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new L7 crate) wired into `ripdpi-relay-core` |
+| Rust transport | a crate under `native/rust/crates/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new crate in `protocols`) wired into `ripdpi-relay-core` |
 | Rust config | `ripdpi-proxy-config` carries the relay runtime config to the Rust boundary |
 | Artifact | `libripdpi-relay.so` is built from `crates/android/ripdpi-relay-android` (a JNI cdylib — **not** linked into `libripdpi.so`) |
 

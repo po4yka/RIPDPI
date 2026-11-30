@@ -6,7 +6,7 @@ crosses it, who owns each side, and the invariants every JNI method must
 honor. Treat a violation of any rule here as a release blocker.
 
 Companion docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (whole-app),
-[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate taxonomy),
+[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate groups),
 [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) (the config JSON that crosses this
 boundary), [`FEATURE_EXTENSION_GUIDE.md`](FEATURE_EXTENSION_GUIDE.md) (adding
 features).

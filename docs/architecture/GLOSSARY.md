@@ -186,7 +186,7 @@ The user-facing verdicts: `TRANSPARENT_WORKS` (raw path works),
 ## See also
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — module map, runtime modes, control/data plane
-- [`NATIVE_RUST.md`](NATIVE_RUST.md) — the crates named above, by layer
+- [`NATIVE_RUST.md`](NATIVE_RUST.md) — the crate groups and the dependency direction
 - [`JNI_CONTRACT.md`](JNI_CONTRACT.md) — native handles, protect callback, TUN fd
 - [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) — strategy chains, stable identifiers, config replay
 - [`FEATURE_EXTENSION_GUIDE.md`](FEATURE_EXTENSION_GUIDE.md) — adding strategies, relays, probes, settings

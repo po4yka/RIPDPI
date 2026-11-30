@@ -96,7 +96,7 @@ The Rust workspace is at [`native/rust/`](../../native/rust/Cargo.toml).
 builds it via the `ripdpi.android.rust-native` convention plugin: **five** JNI
 `.so` libraries, three managed Rust helper binaries, and pluggable-transport
 assets are packaged into the APK. See
-[`NATIVE_RUST.md`](NATIVE_RUST.md) for the full crate taxonomy and dependency map.
+[`NATIVE_RUST.md`](NATIVE_RUST.md) for the crate groups and the dependency direction.
 
 | Artifact | Kind | Source crate | Kotlin bridge | Role |
 |----------|------|--------------|---------------|------|

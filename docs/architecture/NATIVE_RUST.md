@@ -1,6 +1,6 @@
 # Native Rust Workspace — Ownership & Dependency Direction
 
-How the `native/rust/` Cargo workspace is layered, what it builds, and which
+How the `native/rust/` Cargo workspace is grouped, what it builds, and which
 way dependencies are allowed to point. This is the ownership map for the Rust
 side of RIPDPI; for the whole-app picture see
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
@@ -22,8 +22,8 @@ and the `native/rust/crates/` tree.
   vendored, pinned patch crate. It is **not** under `crates/` and **not** a
   workspace member; the BoringSSL ABI pin is load-bearing (see the comment on
   `boring`/`tokio-boring` in `Cargo.toml`).
-- `[workspace.metadata.ripdpi]` records two non-production sets:
-  `test-support-crates` and `local-debug-crates` (see [§8](#8-test--support--local-debug-crates)).
+- `[workspace.metadata.ripdpi.group-dependencies]` is the one table of allowed
+  dependency edges between crate groups (see [§3](#3-dependency-direction)).
 
 ---
 
@@ -61,7 +61,7 @@ First-level composition of each artifact root (direct internal dependencies):
   `ripdpi-quality`, `android-support`.
 - **`ripdpi-relay-android`** → `ripdpi-relay-core`, `ripdpi-apps-script-core`,
   `ripdpi-quality`, `android-support`. `ripdpi-relay-core` then pulls the
-  native in-process relay backends from the L7 transport crates; NaiveProxy and
+  native in-process relay backends from the `protocols` crates; NaiveProxy and
   pluggable transports remain subprocess/helper paths.
 - **`ripdpi-warp-android`** → `ripdpi-warp-core`, `ripdpi-native-protect`,
   `ripdpi-tls-profiles`, `ripdpi-quality`, `android-support`.
@@ -74,297 +74,141 @@ First-level composition of each artifact root (direct internal dependencies):
 
 ---
 
-## 2. Crate taxonomy
+## 2. Crate groups
 
-Nine layers. A crate appears in exactly one layer. Counts below are an
-inventory aid; verify against `native/rust/Cargo.toml` and
-`native/rust/crates/*/*/Cargo.toml` before using them as a gate.
+Each crate is in one group. The group is the directory of the crate:
+`native/rust/crates/<group>/<crate>`. No other file records the group of a
+crate, so a crate changes group only when its directory moves. To see the
+crates of a group, list its directory.
 
-| # | Layer | Count | Crates |
-|---|-------|-------|--------|
-| L0 | **support / test / dev** | 8 | `feature-contract-harness`, `golden-test-support`, `local-network-fixture`, `native-soak-support`, `quic-mtu-test-util`, `ripdpi-bench`, `ripdpi-cli`, `soundness-canaries` |
-| L1 | **protocol / core** | 12 | `ripdpi-packets`, `ripdpi-tls-profiles`, `ripdpi-socks5-core`, `ripdpi-ipfrag`, `ripdpi-geo`, `ripdpi-protocol-detect`, `ripdpi-protocol-loopback`, `ripdpi-dns-resolver`, `ripdpi-ech-dns`, `ripdpi-network-time`, `ripdpi-pcap`, `ripdpi-flow-app-attribution` |
-| L2 | **contracts / config** | 10 | `ripdpi-config`, `ripdpi-proxy-config`, `ripdpi-tunnel-config`, `ripdpi-strategy-config`, `ripdpi-strategy-trait`, `ripdpi-runtime-api`, `ripdpi-runtime-decision-ports`, `ripdpi-diagnostics-contracts`, `ripdpi-telemetry`, `ripdpi-ws-transport-port` |
-| L3 | **domain logic** | 18 | `ripdpi-desync`, `ripdpi-desync-runtime`, `ripdpi-failure-classifier`, `ripdpi-session`, `ripdpi-session-limit`, `ripdpi-shared-priors`, `ripdpi-quality`, `ripdpi-runtime-decision-engine`, `ripdpi-runtime-policy`, `ripdpi-runtime-adaptive`, `ripdpi-runtime-strategy`, `ripdpi-strategy-core`, `ripdpi-strategy-http`, `ripdpi-strategy-ipv6`, `ripdpi-strategy-lua`, `ripdpi-strategy-udp`, `ripdpi-strategy-window`, `ripdpi-strategy-registry` |
-| L4 | **runtime / application** | 8 | `ripdpi-proxy-runtime`, `ripdpi-proxy-runtime-adapter`, `ripdpi-proxy-runtime-desync-adapter`, `ripdpi-runtime-services`, `ripdpi-runtime-dns-cache`, `ripdpi-tunnel-core`, `ripdpi-tunnel-intercept`, `ripdpi-ws-bootstrap` |
-| L5 | **platform / privileged** | 8 | `ripdpi-runtime-platform`, `ripdpi-native-protect`, `ripdpi-subprocess-protect`, `ripdpi-tun-driver`, `ripdpi-capabilities`, `ripdpi-privileged-ops`, `ripdpi-root-helper-protocol`, `ripdpi-root-helper` |
-| L6 | **diagnostics / monitor** | 13 | 10 × `ripdpi-diagnostics-*` (all except `-contracts`) + `ripdpi-monitor-engine`, `ripdpi-monitor-lane-adapter`, `ripdpi-monitor-proxy-runtime` |
-| L7 | **relay transports** | 22 | `ripdpi-relay-core`, `ripdpi-relay-mux`, `ripdpi-hysteria2`, `ripdpi-masque`, `ripdpi-tuic`, `ripdpi-shadowtls`, `ripdpi-shadowsocks`, `ripdpi-trojan`, `ripdpi-anytls`, `ripdpi-tor`, `ripdpi-vless`, `ripdpi-xhttp`, `ripdpi-webtunnel`, `ripdpi-cloudflare-origin`, `ripdpi-naiveproxy`, `ripdpi-relay-tls-transports`, `ripdpi-warp-core`, `ripdpi-wireguard-ws`, `ripdpi-apps-script-core`, `ripdpi-ws-tunnel`, `ripdpi-mieru`, `ripdpi-ssh` |
-| L8 | **Android / JNI adapters** | 13 | `android-support`, the seven `ripdpi-android-*` adapters, `ripdpi-android`, `ripdpi-tunnel-android`, `ripdpi-relay-android`, `ripdpi-warp-android`, `ripdpi-amneziawg-android` |
+| Group | Holds |
+|-------|-------|
+| `foundation` | Protocol primitives and ports that need no other group: packets, IP fragmentation, TLS profiles, SOCKS5, session state, network time, the socket-protection ports, the WS transport port, failure classification |
+| `dns` | Encrypted DNS resolution, ECH configuration lookup, DNS morphing |
+| `protocols` | Relay and tunnel protocol clients |
+| `wireguard` | The WireGuard, WARP, and AmneziaWG data plane |
+| `relay` | Relay multiplexing, TLS transports, and the relay core that composes the protocols |
+| `dpi` | Desync configuration, strategies, the desync planner and its runtime, protocol detection |
+| `platform` | The platform port, privileged operations, the root-helper protocol, device capabilities |
+| `runtime` | The runtime API and decision ports, policy, the proxy runtime and its adapters, telemetry |
+| `tunnel` | The TUN-to-SOCKS tunnel, its configuration, interception, and the TUN driver port |
+| `diagnostics` | Diagnostics contracts, probe lanes, the runner, and the monitor engine |
+| `host` | Composition for a host application that is not JNI |
+| `android` | The JNI adapters and the `cdylib` roots |
+| `helpers` | Helper executables that run as subprocesses |
+| `dev` | Test support, fixtures, benchmarks, and the desktop CLI |
 
-`ripdpi-diagnostics-contracts` is counted under L2 (it is a wire contract); the
-other 10 `ripdpi-diagnostics-*` crates are L6.
+The **network set** is `foundation`, `dns`, `protocols`, `wireguard`, and
+`relay`. It has no knowledge of DPI evasion, Android, or diagnostics, so it can
+move to its own repository and serve another host. All other groups are the
+**engine set**.
 
----
-
-## 3. Dependency-direction policy
-
-```
-        L8  Android / JNI adapters        (cdylib + JNI; the only `.so` roots)
-              │  may depend on ▼
-   L4 ── L6 ── L7   runtime · diagnostics/monitor · relay transports
-              │  may depend on ▼
-        L3  domain logic
-              │  may depend on ▼
-   L1 ── L2 ── L5   protocol/core · contracts/config · platform/privileged
-              │  may depend on ▼
-        L0  support  (dev-dependencies only — see §8)
-```
-
-Rules, all of which **hold today** in `Cargo.toml`:
-
-1. **Dependencies point inward / downward only.** No L1/L2/L5 crate may depend
-   on an L3+ crate; no L3 crate may depend on L4/L6/L7/L8. The artifact roots
-   (L8 cdylibs, the bin crates) are sinks — nothing depends on them.
-2. **JNI containment.** Only the 13 L8 crates may use `jni` or
-   `android-support` through production normal/build dependencies. Today
-   exactly 12 crates pull `jni` (`ripdpi-android-telemetry-adapter` is the one
-   L8 crate without it). Dev-only test-support edges are permitted; every
-   non-L8 production crate stays JNI-free — see
-   [§5](#5-crates-that-must-stay-androidjni-free).
-3. **`cdylib` is L8-exclusive.** Exactly five crates set
-   `crate-type = ["cdylib"]`; all five are L8 artifact roots. No other crate
-   may become a `cdylib`.
-4. **Platform ports, not platform impls.** `ripdpi-runtime-platform` and
-   `ripdpi-native-protect` define platform capability/protection ports. Core
-   and runtime crates depend on the **port** crate; the concrete
-   implementations are supplied by the L8 adapters and the privileged binary.
-5. **Contracts are the stable ABI.** L2 crates (plus `ripdpi-strategy-trait`,
-   `ripdpi-runtime-api`, `ripdpi-root-helper-protocol`) carry wide fan-in by
-   design. Treat any change to their public types as a breaking wire-contract
-   change; golden contract tests cover them.
-6. **Support crates are dev-only.** The four metadata-listed
-   `test-support-crates` must appear only in `[dev-dependencies]`;
-   `ripdpi-cli` (`local-debug-crates`) is desktop tooling and must never be an
-   Android dependency. `feature-contract-harness` is also L0 test
-   infrastructure. Verified: these six crates are either dev-dependencies or
-   standalone tools, not production runtime dependencies.
-
-**Enforcement.** The dependency-direction and JNI-containment rules (1–2) are
-machine-checked by `scripts/ci/check_native_architecture_contracts.py`, the
-`native-contracts` pre-commit hook: it parses every crate's `Cargo.toml` and
-fails on an inward/downward direction violation, an Android-surface crate
-leaking into a core crate, or a non-L8 crate pulling `jni` / `android-support`
-/ `android_logger` / `ndk-*`. Run it locally:
-`python3 scripts/ci/check_native_architecture_contracts.py`. Rules 3–6 are not
-machine-checked — verify them by review when touching `crate-type`, the
-platform-port crates, the L2 contract crates, or the support crates.
-
-Highest fan-in hubs (a change here ripples widest): `ripdpi-packets`
-(21 direct consumers), `ripdpi-failure-classifier` (18), `ripdpi-config` (18),
-`ripdpi-proxy-config` (16), `ripdpi-tls-profiles` (16), and
-`ripdpi-diagnostics-contracts` (15).
+Some crate READMEs and source comments name a layer from `L0` to `L8`. Those
+labels are from the layout before the groups. They describe a role and are not
+a rule: the group directory and the table in [§3](#3-dependency-direction) decide
+what a crate can depend on.
 
 ---
 
-## 4. Crate classification table
+## 3. Dependency direction
 
-One sub-table per layer (the layer is the heading). Columns: **Responsibility**,
-**API surface** (the *kind* of surface and its stability expectation — not an
-enumeration of exported symbols; read each crate's `src/lib.rs` for the exact
-`pub` list), **Key internal deps**, **Coupling / risk**, **Action**.
+One table holds the allowed edges between groups:
+`[workspace.metadata.ripdpi.group-dependencies]` in
+[`native/rust/Cargo.toml`](../../native/rust/Cargo.toml). Each row names a group
+and the other groups that its crates can depend on. The rows are in order: a
+row lists only groups above it, so no cycle between groups is possible.
 
-### L0 — support / test / dev
+Rules:
 
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `golden-test-support` | Golden-fixture comparison + bless helpers | Test helpers | — | None — dev-only | Keep |
-| `feature-contract-harness` | Cross-layer feature-contract manifests + drift tests | Test harness | `serde`, `serde_json`; dev-deps on registry crates | Test-only; no production consumer | Keep |
-| `local-network-fixture` | In-process network fixture (also builds a fixture binary) | Test fixtures + `bin` | upstream `shadowsocks` | `kind=bin`; dev-only | Keep |
-| `native-soak-support` | Soak-test scaffolding | Test helpers | — | Dev-only | Keep |
-| `quic-mtu-test-util` | QUIC MTU test helpers | Test helpers | — | Dev-only | Keep |
-| `ripdpi-bench` | Criterion benchmark harness | Bench harness | — (dev-deps on runtime crates) | No workspace consumer (expected) | Keep |
-| `ripdpi-cli` | Desktop CLI (`ripdpi`) for proxy runtime dev | `bin` | `ripdpi-config`, `ripdpi-proxy-runtime`, `ripdpi-runtime-api`, `ripdpi-failure-classifier`, `ripdpi-telemetry` | Desktop-only; not in APK | Keep — never make it an Android dep |
+1. **Group edges.** A production dependency (normal or build, optional and
+   target-specific ones included) from a crate in group X to a crate in group Y
+   is permitted only if the row of X lists Y. Crates in one group can depend on
+   each other. A development dependency has no group limit.
+2. **The network set does not point at the engine set.** No row of a network
+   group lists an engine group.
+3. **`dev` is for development dependencies only.** No row lists `dev`, so no
+   production crate can depend on a `dev` crate. A `dev` crate can depend on
+   any group.
+4. **Each crate has a group.** A workspace crate directly in
+   `native/rust/crates/`, or in a directory that the table does not name, fails
+   the gate. The vendored crates in `native/rust/vendor/` are outside the groups.
+5. **JNI containment.** Only a crate in `android` can have a production
+   dependency on `jni`, `android-support`, `android_logger`, or an `ndk-*`
+   crate. See [§5](#5-crates-that-must-stay-androidjni-free).
+6. **`cdylib` is for `android` only.** The `cdylib` artifact roots in
+   [§1](#1-production-artifacts) are all in `android`. No other crate becomes a
+   `cdylib`.
+7. **Platform ports, not platform implementations.** `ripdpi-runtime-platform`
+   and `ripdpi-native-protect` define the platform capability and protection
+   ports. Core and runtime crates depend on the port; the `android` adapters and
+   the privileged binary supply the implementation.
+8. **Contracts are a stable ABI.** A crate that carries a wire contract or a
+   port (`ripdpi-runtime-api`, `ripdpi-strategy-trait`,
+   `ripdpi-diagnostics-contracts`, `ripdpi-root-helper-protocol`, the config
+   crates) has many consumers by design. Treat a change to its public types as a
+   contract change; golden contract tests cover them.
 
-### L1 — protocol / core
+**Enforcement.** `scripts/ci/check_native_architecture_contracts.py` (the
+`native-contracts` pre-commit hook, also run in CI) reads the table and each
+crate manifest and fails on a violation of rules 1 to 5. The message names both
+crates and both groups. The same script and
+`scripts/ci/check_runtime_crate_boundaries.py` also hold the narrower rules that
+a group edge cannot express: limits between crates of one group (for example
+the dependencies of `ripdpi-runtime-api` and `ripdpi-monitor-engine`), required
+dependencies, and source-level checks. Run the gate locally with
+`python3 scripts/ci/check_native_architecture_contracts.py`. Rules 6 to 8 are
+not machine-checked; verify them in review.
 
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-packets` | Protocol classification + field extraction (TLS/HTTP/QUIC), mutation markers | Traits + registry + types | — (leaf) | Fan-in 21 | Keep — treat as core API |
-| `ripdpi-tls-profiles` | TLS fingerprint / ClientHello profile catalog | Profile constants + types | `ripdpi-packets` | Fan-in 16; pulls `boring` | Keep |
-| `ripdpi-socks5-core` | SOCKS5 client protocol primitives; the server module is test-only | Codec types | — (leaf) | Used by `ripdpi-diagnostics-transport`, `ripdpi-dns-resolver`, `ripdpi-proxy-runtime-adapter`, `ripdpi-tunnel-core` | Keep |
-| `ripdpi-ipfrag` | IP-level fragmentation (TCP + UDP/QUIC, v4/v6) | Functions + types | — (leaf) | Fan-in 6 | Keep |
-| `ripdpi-geo` | Geo / IP database lookup (maxminddb) | Lookup API | — (leaf) | Used by `ripdpi-proxy-runtime` | Keep |
-| `ripdpi-protocol-detect` | Stream protocol detection | Detector types | `ripdpi-strategy-trait` | No runtime consumer; crate-local regression tests only | Keep only if the standalone detector test surface remains useful |
-| `ripdpi-protocol-loopback` | TCP and QUIC loopback test harness | Harness API | — (leaf) | Dev-dependency of `ripdpi-hysteria2`; never linked into production | Keep as shared test infrastructure tracked by `protocol-loopback-harness-design.md` |
-| `ripdpi-dns-resolver` | Encrypted DNS client (DoH/DoT/DNSCrypt/DoQ) | Resolver API (async) | `ripdpi-socks5-core` | Fan-in 8; heavy ext deps (`quinn`, `boring`, `reqwest`) | Keep |
-| `ripdpi-dns-morph` | DNS-Morph v2 sealed, signed subscription delivery over UDP TXT (client and bridge responder) | Blocking fetch API | `hickory-proto`, `ring`, `x25519-dalek`, `subtle`, `data-encoding` | Leaf; used by the Android platform adapter | Keep |
-| `ripdpi-ech-dns` | ECH configuration discovery and DNS record handling | Resolver helpers | `ripdpi-dns-resolver` | Feeds owned TLS paths | Keep |
-| `ripdpi-network-time` | Network-derived time abstraction | Time API | — (leaf) | Shared clock seam | Keep |
-| `ripdpi-pcap` | Classic pcap writer/reader + endpoint redaction | Pcap I/O API | — (leaf) | Used by tunnel Android capture/export paths | Keep |
-| `ripdpi-flow-app-attribution` | Maps captured flows to Android application identities | Attribution API | — | Privacy-sensitive metadata boundary | Keep |
+---
 
-### L2 — contracts / config
+## 4. Add or move a crate
 
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-config` | **Core** runtime/CLI config model + parsing | Config structs (serde) | `ripdpi-packets` | Fan-in 18; name implies "CLI-only" but it is the shared core config | Doc: clarify scope; do not rename (constraint) |
-| `ripdpi-proxy-config` | Proxy `RuntimeConfig` shape + strategy-config translation bridge | Config structs (serde) | `ripdpi-config`, `ripdpi-packets` | Fan-in 16 | Keep — treat as wire contract |
-| `ripdpi-tunnel-config` | TUN-to-SOCKS tunnel config model | Config structs | `ripdpi-packets` | Low | Keep |
-| `ripdpi-strategy-config` | Strategy-chain config model | Config structs | — (leaf) | Consumed by `ripdpi-android` directly | Keep |
-| `ripdpi-strategy-trait` | The strategy contract trait | Trait | — (leaf) | Fan-in 9 (all `ripdpi-strategy-*`) | Keep — hand-author, do not auto-generate |
-| `ripdpi-runtime-api` | Runtime API / port types | Traits + types | `ripdpi-failure-classifier`, `ripdpi-proxy-config` | Fan-in 9 | Keep |
-| `ripdpi-runtime-decision-ports` | Hexagonal decision-port traits | Traits | `ripdpi-config`, `ripdpi-desync`, `ripdpi-failure-classifier`, `ripdpi-proxy-config` | Port layer for L3/L4 | Keep |
-| `ripdpi-diagnostics-contracts` | Diagnostics wire contracts (`ScanRequest`/`ScanReport`) | Serde types | `ripdpi-proxy-config`, `ripdpi-telemetry` | Fan-in 15; Kotlin/Rust wire contract | Keep — golden-locked |
-| `ripdpi-telemetry` | Telemetry data structures + contracts | Serde types | — (leaf) | Wide fan-in via contracts | Keep — golden-locked |
-| `ripdpi-ws-transport-port` | Telegram WS transport boundary | Object-safe port + DC/config types | — (leaf) | Shared by L4 bootstrap/runtime, L6 diagnostics, and L7 implementation | Keep dependency-free; compose concrete transport only at outer roots |
+1. Select the group from [§2](#2-crate-groups) by what the crate does and what
+   it must depend on. If the crate needs an edge that its group does not have,
+   it is in the wrong group or it mixes two concerns: split it. Do not add an
+   edge to the table to make one crate fit.
+2. Create the crate at `native/rust/crates/<group>/<crate>`, add it to
+   `members` and to `[workspace.dependencies]` in `native/rust/Cargo.toml`, and
+   give it a README that states its responsibility.
+3. To move a crate, move its directory with `git mv` and update each path that
+   names it. The gate then checks the crate against the row of its new group.
+4. A change to the table itself is an architecture decision. Record the reason
+   in the change that edits it.
 
-### L3 — domain logic
-
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-desync` | DPI desync packet-strategy planning | Planner types | `ripdpi-config`, `ripdpi-ipfrag`, `ripdpi-packets`, `ripdpi-strategy-trait`, `ripdpi-tls-profiles` | Fan-in 10 | Keep |
-| `ripdpi-desync-runtime` | Desync execution runtime | Runtime types | `ripdpi-desync`, `ripdpi-session`, `ripdpi-proxy-config`, … | Mid fan-out | Keep |
-| `ripdpi-failure-classifier` | Connection-failure + block-signal classification | `classify_*` fns + types | `ripdpi-packets` | Fan-in 18 — shared by L6 + L4 | Keep — treat API as a contract |
-| `ripdpi-session` | Session state machine + policy store | State-machine API | `ripdpi-packets` | Fan-in 4 | Keep |
-| `ripdpi-session-limit` | Per-exit-IP physical-session admission | Limiter + RAII guard | — (leaf) | Shared by independent runtime owners | Keep |
-| `ripdpi-shared-priors` | Offline-learner signed shared-priors bundles | Parser + verifier API | — (leaf) | Fail-secure parser (see architecture/README) | Keep |
-| `ripdpi-quality` | Rolling-window connection-quality telemetry | Quality-window API | — (leaf) | Consumed by tunnel/relay/warp Android adapters | Keep |
-| `ripdpi-runtime-decision-engine` | Delegating runtime-decision facade over decision ports and services | Decision API | `ripdpi-runtime-decision-ports`, `ripdpi-runtime-services` | Thin facade; keep policy logic centralized here | Keep |
-| `ripdpi-runtime-policy` | Runtime policy logic | Policy types | `ripdpi-desync`, `ripdpi-session`, `ripdpi-runtime-decision-ports`, … | Mid | Keep |
-| `ripdpi-runtime-adaptive` | Adaptive runtime (UCB1 / bandit scoring) | Scorer API | `ripdpi-runtime-policy`, `ripdpi-runtime-decision-ports`, … | Mid | Keep |
-| `ripdpi-runtime-strategy` | Runtime strategy selection | Selector API | `ripdpi-desync`, `ripdpi-shared-priors`, … | `ripdpi-shared-priors` is both dep and dev-dep | Keep |
-| `ripdpi-strategy-core` | Core stateless desync techniques (`split`, `fake`, `oob`, …) + `synack` placeholders | `impl` of strategy trait | `ripdpi-strategy-trait` | Registered via registry | Keep |
-| `ripdpi-strategy-http` | HTTP-mutation strategy impl | `impl` of strategy trait | `ripdpi-strategy-trait` | Registered via registry | Keep |
-| `ripdpi-strategy-ipv6` | IPv6 extension-header strategy impl | `impl` of strategy trait | `ripdpi-strategy-trait` | — | Keep |
-| `ripdpi-strategy-lua` | Lua `rawsend` strategy impl | `impl` of strategy trait | `ripdpi-strategy-trait` | Pulls `mlua`; consumed by `ripdpi-android` directly | Keep |
-| `ripdpi-strategy-udp` | UDP length-field strategy impl | `impl` of strategy trait | `ripdpi-strategy-trait` | — | Keep |
-| `ripdpi-strategy-window` | TCP window-clamp strategy impl | `impl` of strategy trait | `ripdpi-strategy-trait` | — | Keep |
-| `ripdpi-strategy-registry` | Aggregates all strategy impls into a registry | Registry API | all `ripdpi-strategy-*` + `ripdpi-desync` | Aggregator — keep thin | Keep |
-
-### L4 — runtime / application
-
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-proxy-runtime` | Local SOCKS5 proxy runtime | Runtime entrypoint | `ripdpi-proxy-runtime-adapter`, `ripdpi-geo` | Core of `libripdpi.so` | Keep |
-| `ripdpi-proxy-runtime-adapter` | Composition/wiring for the proxy runtime | Builder/wiring API | 10 internal deps | High fan-out — wiring crate | Keep thin; resist absorbing logic |
-| `ripdpi-proxy-runtime-desync-adapter` | Wires desync pipeline into the proxy runtime | Adapter API | **12 internal deps** | Highest fan-out in workspace — god-adapter risk | Watch — keep wiring-only |
-| `ripdpi-runtime-services` | Runtime service composition | Service API | `ripdpi-runtime-{adaptive,api,policy,strategy}`, … | Mid | Keep |
-| `ripdpi-runtime-dns-cache` | Runtime DNS cache | Cache API | — (leaf) | Consumed by `ripdpi-ws-bootstrap` | Keep |
-| `ripdpi-tunnel-core` | TUN-to-SOCKS bridge runtime | Runtime entrypoint | `ripdpi-tun-driver`, `ripdpi-tunnel-intercept`, `ripdpi-dns-resolver`, … | Core of `libripdpi-tunnel.so`; `smoltcp` | Keep |
-| `ripdpi-tunnel-intercept` | TUN-egress packet interception + mutation | Intercept API | `ripdpi-strategy-registry`, `ripdpi-runtime-platform`, … | Mid | Keep |
-| `ripdpi-ws-bootstrap` | WebSocket-tunnel bootstrap orchestration | Bootstrap API | `ripdpi-ws-transport-port`, `ripdpi-dns-resolver`, `ripdpi-runtime-platform`, … | Mid | Keep |
-
-### L5 — platform / privileged
-
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-runtime-platform` | Platform port — OS-primitive facade + non-root/root-helper adaptation | Facade modules + types | `ripdpi-capabilities`, `ripdpi-native-protect`, `ripdpi-privileged-ops`, `ripdpi-root-helper-protocol`, … | Fan-in 10; platform hub | Keep — keep JNI-free |
-| `ripdpi-native-protect` | `VpnService.protect` socket-protection mechanism (port) | Protect-callback API | — (leaf) | Fan-in 3 | Keep — keep JNI-free |
-| `ripdpi-subprocess-protect` | Socket protection helpers for managed subprocesses | Async socket API | — | Used by subprocess relay paths | Keep — keep JNI-free |
-| `ripdpi-tun-driver` | Raw TUN device socket handling | Driver API | — (leaf) | `tun-rs` | Keep |
-| `ripdpi-capabilities` | Device capability model + detection | Capability types | — (leaf) | Feeds privileged-ops + platform | Keep |
-| `ripdpi-privileged-ops` | Privileged raw-socket operations | Op functions | `ripdpi-capabilities`, `ripdpi-config`, `ripdpi-desync`, `ripdpi-ipfrag` | Privileged path | Keep — see [§7](#7-root-helper--privileged-crates) |
-| `ripdpi-root-helper-protocol` | Root-helper Unix-socket IPC protocol | Wire types | — (leaf) | IPC contract crate | Keep — golden-locked |
-| `ripdpi-root-helper` | Standalone privileged helper binary | `bin` | `ripdpi-privileged-ops`, `ripdpi-ipfrag`, `ripdpi-root-helper-protocol` | Runs as uid 0 via `su` | Keep — security-sensitive |
-
-### L6 — diagnostics / monitor
-
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-diagnostics-candidates` | Strategy-probe candidate planning | Planner API | `ripdpi-diagnostics-contracts`, `ripdpi-runtime-platform`, … | Mid | Keep |
-| `ripdpi-diagnostics-classification` | Probe-result verdict classification | Classifier API | `ripdpi-diagnostics-candidates`, `ripdpi-failure-classifier`, … | Mid | Keep |
-| `ripdpi-diagnostics-dns` | DNS integrity / tampering probes | Probe API | `ripdpi-diagnostics-transport`, `ripdpi-dns-resolver`, … | Fan-in 7 | Keep |
-| `ripdpi-diagnostics-fat-header` | TCP fat-header probes | Probe API | `ripdpi-diagnostics-{http,tls,transport}` | — | Keep |
-| `ripdpi-diagnostics-http` | HTTP reachability probes | Probe API | `ripdpi-diagnostics-{tls,transport}`, `ripdpi-failure-classifier` | Fan-in 6 | Keep |
-| `ripdpi-diagnostics-probes` | Probe-task execution | Probe API | `ripdpi-diagnostics-{classification,contracts,http}`, … | — | Keep |
-| `ripdpi-diagnostics-runner` | Scan runner / orchestration | Runner API | `ripdpi-diagnostics-{candidates,classification,dns,fat-header,http,tls,transport}`, … | Mid | Keep |
-| `ripdpi-diagnostics-telegram` | Telegram-availability probes | Probe API | `ripdpi-diagnostics-{contracts,http,tls,transport}` | — | Keep |
-| `ripdpi-diagnostics-tls` | TLS reachability probes | Probe API | `ripdpi-diagnostics-{contracts,dns,transport}`, `ripdpi-tls-profiles` | Fan-in 6 | Keep |
-| `ripdpi-diagnostics-transport` | Transport-layer probe primitives | Probe primitives | `ripdpi-diagnostics-contracts`, `ripdpi-socks5-core` | Fan-in 9 | Keep |
-| `ripdpi-monitor-engine` | Active-scan engine | Engine API | `ripdpi-failure-classifier`, `ripdpi-proxy-config`, `ripdpi-monitor-lane-adapter`, `ripdpi-runtime-platform`, … | Core diagnostics engine | Keep |
-| `ripdpi-monitor-lane-adapter` | Probe-lane adapter over diagnostics crates | Adapter API | 8 × `ripdpi-diagnostics-*` | High fan-out — wiring crate | Keep thin |
-| `ripdpi-monitor-proxy-runtime` | Monitor ↔ proxy-runtime passive-telemetry adapter | Adapter API | `ripdpi-monitor-engine`, `ripdpi-proxy-runtime`, `ripdpi-runtime-api` | Monitor observes L4 — outer adapter | Keep |
-
-### L7 — relay transports
-
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `ripdpi-relay-core` | Shared relay backend + capability surface | Relay traits + orchestration | `ripdpi-relay-mux` + native relay transport crates | Aggregates in-process relay-core backends; NaiveProxy is subprocess fallback | Keep |
-| `ripdpi-relay-mux` | Relay-session pooling + stream-lease mux | Pool API | — (leaf) | Fan-in via `relay-core`, `vless` | Keep |
-| `ripdpi-hysteria2` | Hysteria2 transport | Transport client | — (leaf) | `quinn` | Keep |
-| `ripdpi-masque` | MASQUE / HTTP-3 proxy transport | Transport client | `ripdpi-diagnostics-dns`, `ripdpi-hysteria2`, `ripdpi-tls-profiles` | `quinn`, `boring` | Keep |
-| `ripdpi-tuic` | TUIC v5 transport | Transport client | — (leaf) | `quinn` | Keep |
-| `ripdpi-shadowtls` | ShadowTLS v3 camouflage | Transport client | — (leaf) | Used by `relay-core` | Keep |
-| `ripdpi-shadowsocks` | Shadowsocks integration policy | Profile, time, and UDP association policy | `ripdpi-network-time`, upstream `shadowsocks` | Used by `relay-core`; upstream TCP/UDP codec; AES SS2022 identity keys; UDP for SS2022 only | Keep |
-| `ripdpi-trojan` | Trojan transport | Transport client | `ripdpi-tls-profiles` | Used by `relay-core`; TCP + UDP capable | Keep |
-| `ripdpi-anytls` | AnyTLS transport | Transport client | `ripdpi-tls-profiles` | Used by `relay-core`; TCP + UDP capable | Keep |
-| `ripdpi-mieru` | Mieru TCP relay transport | Transport client | — | UDP capability intentionally disabled | Keep |
-| `ripdpi-ssh` | SSH `direct-tcpip` relay transport | Transport client | — | TCP-only | Keep |
-| `ripdpi-tor` | Arti-backed Tor relay backend | Transport client | `ripdpi-relay-tls-transports` | Opt-in TCP-only anonymity backend with bridge/PT bootstrap | Keep |
-| `ripdpi-vless` | VLESS Reality / xHTTP transport | Transport client | `ripdpi-relay-mux`, `ripdpi-tls-profiles` | `boring`; used by `xhttp`, `cloudflare-origin` | Keep |
-| `ripdpi-xhttp` | xHTTP transport (VLESS xHTTP, CF Tunnel) | Transport client | `ripdpi-vless`, `ripdpi-tls-profiles` | — | Keep |
-| `ripdpi-webtunnel` | WebTunnel PT client and managed-client binary | Transport client + `bin` | `ripdpi-tls-profiles` | In-repository PT helper binary packaged by PT asset task | Keep |
-| `ripdpi-cloudflare-origin` | Local xHTTP origin helper for CF Tunnel publish | `bin` | `ripdpi-vless` | Subprocess helper binary | Keep |
-| `ripdpi-naiveproxy` | NaiveProxy helper | `bin` (`src/main.rs`) | `ripdpi-tls-profiles` | Subprocess helper binary | Keep |
-| `ripdpi-relay-tls-transports` | Shared TLS relay helpers | Library | `ripdpi-relay-mux`, `ripdpi-anytls`, `ripdpi-shadowtls`, `ripdpi-shadowsocks`, `ripdpi-tor`, `ripdpi-trojan`, `ripdpi-vless` | Shared by TLS-shaped relay transports | Keep |
-| `ripdpi-warp-core` | WARP runtime + generic AmneziaWG runtime / codec | Runtime API | `ripdpi-wireguard-ws`, `ripdpi-packets` | `smoltcp`; root of `libripdpi-warp.so` and shared by `libripdpi-amneziawg.so` | Keep |
-| `ripdpi-wireguard-ws` | WireGuard-over-WebSocket carrier framing + protected carrier socket seam | Carrier codec + connect seam | — (leaf) | Used by `ripdpi-warp-core` for AmneziaWG `carrier = ws`; must stay JNI-free | Keep |
-| `ripdpi-apps-script-core` | Google Apps Script relay path | Transport client | — (leaf) | Consumed by `ripdpi-relay-android` | Keep |
-| `ripdpi-ws-tunnel` | MTProto WebSocket tunnel for Telegram | `TelegramWsTransport` implementation | `ripdpi-ws-transport-port`, `ripdpi-tls-profiles` | `boring`; composed only by outer roots | Keep |
-
-### L8 — Android / JNI adapters
-
-| Crate | Responsibility | API surface | Key internal deps | Coupling / risk | Action |
-|-------|----------------|-------------|-------------------|-----------------|--------|
-| `android-support` | Shared JNI/Android primitives — `ffi_boundary`, handle registry, `android_logger` | JNI helpers | — (leaf) | `jni`; consumed by L8 only | Keep — must never enter L0–L7 |
-| `ripdpi-android-bridge-support` | Shared JNI bridge helpers | JNI helpers | `android-support` | `jni` | Keep |
-| `ripdpi-android-proxy-adapter` | Proxy JNI adapter | JNI exports | `ripdpi-proxy-runtime`, `ripdpi-runtime-api`, … (8) | `jni` | Keep |
-| `ripdpi-android-diagnostics-adapter` | Diagnostics JNI adapter | JNI exports | `ripdpi-monitor-engine`, `ripdpi-monitor-proxy-runtime`, … | `jni` | Keep |
-| `ripdpi-android-fetch-adapter` | Owned-TLS fetch JNI adapter | JNI exports | `ripdpi-dns-resolver`, `ripdpi-native-protect`, `ripdpi-tls-profiles` | `jni` | Keep |
-| `ripdpi-android-platform-adapter` | Platform-port JNI adapter | JNI exports | `ripdpi-runtime-platform`, `ripdpi-shared-priors`, … (7) | `jni` | Keep |
-| `ripdpi-android-vpn-protect-adapter` | `VpnService.protect` JNI adapter | JNI exports | `ripdpi-native-protect` | `jni` | Keep |
-| `ripdpi-android-telemetry-adapter` | Telemetry projection adapter | Projection API | `ripdpi-telemetry`, `ripdpi-runtime-api`, … (5) | **No `jni` dep** — pure projection, still L8 | Keep |
-| `ripdpi-android` | `libripdpi.so` — proxy/diagnostics/strategy JNI entrypoint | `cdylib` + `JNI_OnLoad` | the 7 `ripdpi-android-*` adapters + `android-support` + 2 strategy crates | `jni`; artifact root | Keep |
-| `ripdpi-tunnel-android` | `libripdpi-tunnel.so` — TUN bridge JNI entrypoint | `cdylib` + JNI | `ripdpi-tunnel-core`, `ripdpi-runtime-platform`, `ripdpi-pcap`, `ripdpi-quality`, … | `jni`; artifact root | Keep |
-| `ripdpi-relay-android` | `libripdpi-relay.so` — relay JNI entrypoint (`RipDpiRelayNativeBindings`) | `cdylib` + JNI | `ripdpi-relay-core`, `ripdpi-apps-script-core`, `ripdpi-quality`, `android-support` | `jni`; artifact root | Keep — Kotlin counterpart `RipDpiRelayNativeBindings` at `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiRelay.kt:82`; `System.loadLibrary("ripdpi-relay")` at `RipDpiRelayNativeLoader:76` |
-| `ripdpi-warp-android` | `libripdpi-warp.so` — WARP JNI entrypoint | `cdylib` + JNI | `ripdpi-warp-core`, `ripdpi-native-protect`, `ripdpi-tls-profiles`, `ripdpi-quality`, `android-support` | `jni`; artifact root | Keep |
-| `ripdpi-amneziawg-android` | `libripdpi-amneziawg.so` — AmneziaWG JNI entrypoint | `cdylib` + JNI | `ripdpi-warp-core`, `ripdpi-native-protect`, `android-support` | `jni`; artifact root; shares the WARP WireGuard+AmneziaWG data plane | Keep |
+A crate stays separate only if it has a different heavy dependency, a different
+platform, a different set of consumers, or it is an artifact root or a port. A
+line budget is not a reason for a new crate.
 
 ---
 
 ## 5. Crates that must stay Android/JNI-free
 
-Every crate **except the 13 L8 crates** must not depend on `jni`,
-`android-support`, `android_logger`, or any `ndk-*` crate. That is every crate in layers L0-L7 of [§2](#2-crate-taxonomy), including the
-support crates, the 10 `ripdpi-diagnostics-*` crates other than `-contracts`
-(which is L2 and also JNI-free), the 3 `ripdpi-monitor-*` crates, and the L7
-relay-transport crates. The layer rows in §2 are the list; this document does
-not repeat the names.
+Each crate outside the `android` group must not have a production dependency on
+`jni`, `android-support`, `android_logger`, or an `ndk-*` crate. Development
+dependencies are excluded.
 
 Load-bearing cases: `ripdpi-runtime-platform` and `ripdpi-native-protect` are
-the *platform ports* — they must define the abstraction and stay JNI-free so
-the L8 adapters can implement them. `ripdpi-proxy-runtime`, `ripdpi-tunnel-core`,
-`ripdpi-monitor-engine`, and `ripdpi-relay-core` are the runtime cores compiled
-into the `.so` files but must themselves contain no JNI.
+the *platform ports*. They define the abstraction and stay JNI-free so that the
+`android` adapters can implement them. `ripdpi-proxy-runtime`,
+`ripdpi-tunnel-core`, `ripdpi-monitor-engine`, and `ripdpi-relay-core` are the
+runtime cores compiled into the `.so` files, and they contain no JNI.
 
-This invariant holds for production normal/build dependencies today: only the
-12 JNI-bearing L8 crates pull `jni`; dev-only test-support edges are excluded.
-
-`scripts/ci/check_native_architecture_contracts.py` enforces it: a crate
-outside the 13 L8 crates (the allowlist mirrors [§6](#6-outer-android-adapter-crates))
-that adds a `jni` / `android-support` / `android_logger` / `ndk-*` production
-dependency fails the `native-contracts` pre-commit hook.
+`scripts/ci/check_native_architecture_contracts.py` enforces this: it takes the
+group of a crate from its directory, so the script has no list of crate names.
 
 ---
 
 ## 6. Outer Android adapter crates
 
-The **13 L8 crates** — the only crates allowed to touch JNI / `android-support`,
-and the only `cdylib` roots:
+The crates in `native/rust/crates/android/` are the only crates that can use JNI
+or `android-support`. They are of two kinds:
 
-**Artifact roots (`cdylib` → `.so`):**
-`ripdpi-android`, `ripdpi-tunnel-android`, `ripdpi-relay-android`,
-`ripdpi-warp-android`, `ripdpi-amneziawg-android`.
+- **Artifact roots** (`cdylib`, one `.so` each): the `*-android` crates in the
+  table of [§1](#1-production-artifacts).
+- **Adapter libraries** linked into the roots: `android-support` and the
+  `ripdpi-android-*` crates.
 
-**Adapter libraries (linked into the roots above):**
-`android-support`, `ripdpi-android-bridge-support`,
-`ripdpi-android-proxy-adapter`, `ripdpi-android-diagnostics-adapter`,
-`ripdpi-android-fetch-adapter`, `ripdpi-android-platform-adapter`,
-`ripdpi-android-vpn-protect-adapter`, `ripdpi-android-telemetry-adapter`.
-
-`ripdpi-android-telemetry-adapter` is the one L8 crate with no `jni` dependency
-(it only projects telemetry types) — still L8 by role and naming.
+An adapter can be in `android` by role without a `jni` dependency of its own.
 
 ---
 
@@ -389,25 +233,14 @@ features must degrade gracefully when root is unavailable — see
 
 ---
 
-## 8. Test / support / local-debug crates
+## 8. Test, support, and local-debug crates
 
-These exist so they do **not** pollute the production mental model. They are
-declared in `[workspace.metadata.ripdpi]`:
-
-- `test-support-crates = ["golden-test-support", "local-network-fixture",
-  "native-soak-support", "ripdpi-bench"]` — test/bench/debug infrastructure.
-  The `Cargo.toml` comment states they **must never appear as non-dev
-  dependencies of production crates**; verified true today (every occurrence is
-  a `[dev-dependencies]` entry).
-- `local-debug-crates = ["ripdpi-cli"]` — the desktop CLI (`ripdpi` binary).
-  Useful for running the proxy runtime on macOS/Linux; **not packaged in the
-  APK** and never an Android dependency.
-- `feature-contract-harness` is also L0 test infrastructure, but it is a
-  workspace member rather than part of the metadata allowlist above.
-
-When reasoning about what ships, exclude all L0 crates. `local-network-fixture`
-also builds a fixture `bin`, `feature-contract-harness` is test-only, and
-`ripdpi-bench` is a Criterion harness — none is a runtime artifact.
+The crates in `native/rust/crates/dev/` are test support, fixtures, benchmark
+harnesses, and the desktop CLI (`ripdpi-cli`, the `ripdpi` binary for macOS and
+Linux). None is a runtime artifact and none is in the APK. A production crate
+can use a `dev` crate only as a development dependency
+([§3](#3-dependency-direction), rule 3). When you reason about what ships,
+exclude the `dev` group.
 
 ---
 
