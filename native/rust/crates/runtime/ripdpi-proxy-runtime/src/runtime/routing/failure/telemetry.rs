@@ -2,8 +2,8 @@ use std::net::SocketAddr;
 
 use std::collections::BTreeMap;
 
-use crate::runtime::retry::maybe_emit_candidate_diversification;
 use crate::runtime::state::RuntimeState;
+use crate::runtime::state::learning::notes::retry::maybe_emit_candidate_diversification;
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeRetrySelectionPenalty};
 

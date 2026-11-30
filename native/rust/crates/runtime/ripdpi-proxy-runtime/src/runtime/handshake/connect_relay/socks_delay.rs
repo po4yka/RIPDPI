@@ -131,7 +131,7 @@ pub(super) fn connect_with(
     if state.owned_stack_required_for_transparent_target(
         target,
         host.as_deref(),
-        crate::runtime::adaptive::now_millis(),
+        crate::runtime::state::learning::notes::now_millis(),
     ) {
         let mut err = ConnectRelayError::owned_stack_required();
         err.mark_success_reply_sent();

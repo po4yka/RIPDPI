@@ -124,11 +124,11 @@ pub(super) fn run_proxy_with_listener_internal(
     // supervisor. The long-lived service runtime retains these background
     // optimizations.
     if !embedded_candidate_runtime {
-        super::warmup::spawn_warmup_thread(state.clone());
+        super::probes::spawn_warmup_thread(state.clone());
 
         // Check for network identity changes and trigger a lightweight reprobe
         // if the network switched (e.g. WiFi -> cellular).
-        super::reprobe::maybe_spawn_reprobe(&state);
+        super::probes::maybe_spawn_reprobe(&state);
     }
 
     let result = run_accept_loop(listener, state.clone(), RuntimeShutdown::new(control.clone()), client_capacity).map(

@@ -1,4 +1,4 @@
-use super::super::state::RuntimeState;
+use crate::runtime::state::RuntimeState;
 
 pub(crate) fn flush_runtime_cache_after_handover(state: &RuntimeState) {
     let cleared = state.clear_connection_cache();

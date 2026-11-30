@@ -308,7 +308,7 @@ if the new action involves socket operations.
 ### 6. Update adaptive layer (if applicable)
 If the new technique has tunable parameters, add fields to
 `AdaptivePlannerHints` and wire them through the strategy evolution system
-in `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/adaptive/`.
+in `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/learning/notes/`.
 
 ## Common pitfalls
 

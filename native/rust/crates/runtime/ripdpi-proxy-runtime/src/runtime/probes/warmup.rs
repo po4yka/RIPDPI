@@ -14,4 +14,4 @@ mod resolver;
 mod scheduler;
 mod target_catalog;
 
-pub(super) use scheduler::spawn_warmup_thread;
+pub(in crate::runtime) use scheduler::spawn_warmup_thread;

@@ -1,14 +1,10 @@
-mod adaptive;
-mod client_identity;
 mod handshake;
 mod listeners;
+mod probes;
 mod relay;
-mod reprobe;
-mod retry;
 mod routing;
 mod state;
 mod udp;
-mod warmup;
 
 use std::io;
 use std::sync::Arc;

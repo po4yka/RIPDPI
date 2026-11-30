@@ -3,7 +3,7 @@ use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
 
-use crate::runtime::client_identity::Socks5ClientIdentity;
+use crate::runtime::handshake::client_identity::Socks5ClientIdentity;
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
 use super::{negotiate_socks5, test_deadline};

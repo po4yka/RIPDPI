@@ -1,5 +1,5 @@
-use super::*;
 use crate::runtime::state::model::desync::FakeTtlAttempt;
+use crate::runtime::state::*;
 
 impl RuntimeState {
     pub(in crate::runtime) fn note_adaptive_tcp_success(

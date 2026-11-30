@@ -1,8 +1,8 @@
 use std::io;
 use std::net::SocketAddr;
 
-use super::super::adaptive::now_millis;
 use super::super::state::RuntimeState;
+use crate::runtime::state::learning::notes::now_millis;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
 pub(in crate::runtime) fn select_route(

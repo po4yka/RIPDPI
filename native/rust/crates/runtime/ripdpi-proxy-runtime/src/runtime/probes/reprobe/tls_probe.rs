@@ -1,9 +1,9 @@
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
-use super::super::routing::connect_socket;
-use super::super::state::RuntimeState;
 use super::target_catalog::PROBE_TIMEOUT;
+use crate::runtime::routing::connect_socket;
+use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::failure::RuntimeProbeResult;
 
 /// Send a baseline TLS ClientHello and check for a ServerHello.

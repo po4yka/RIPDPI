@@ -1,4 +1,4 @@
-use super::*;
+use crate::runtime::state::*;
 
 impl RuntimeState {
     pub(in crate::runtime) fn note_retry_success(

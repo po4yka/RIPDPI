@@ -183,17 +183,15 @@ pub(super) struct RouteConnectPolicy {
 #[cfg(all(test, not(feature = "loom")))]
 mod lua_tests;
 
-mod adaptive;
 mod control;
 mod desync;
-mod direct_path;
 mod failure;
 mod handshake;
+pub(in crate::runtime) mod learning;
 mod listener;
 pub(in crate::runtime) mod model;
 mod payload;
 mod relay;
-mod retry;
 mod routing;
 mod services;
 mod session;

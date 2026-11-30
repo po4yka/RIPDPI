@@ -1,0 +1,5 @@
+mod reprobe;
+mod warmup;
+
+pub(super) use reprobe::maybe_spawn_reprobe;
+pub(super) use warmup::spawn_warmup_thread;

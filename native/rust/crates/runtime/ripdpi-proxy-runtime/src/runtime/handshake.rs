@@ -1,3 +1,4 @@
+mod client_identity;
 mod connect_relay;
 mod protocol_io;
 mod remote_dns;

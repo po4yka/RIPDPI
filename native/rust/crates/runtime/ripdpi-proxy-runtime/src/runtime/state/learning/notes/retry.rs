@@ -3,19 +3,19 @@ use std::io;
 use std::net::SocketAddr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use super::state::RuntimeState;
+use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::types::{
     RuntimeConnectionRoute, RuntimeRetrySelectionPenalty, RuntimeTransportProtocol,
 };
 
-pub(super) fn now_millis() -> u64 {
+pub(in crate::runtime) fn now_millis() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .ok()
         .map_or(0, |value| value.as_millis().min(u128::from(u64::MAX)) as u64)
 }
 
-pub(super) fn note_retry_success(
+pub(in crate::runtime) fn note_retry_success(
     state: &RuntimeState,
     target: SocketAddr,
     group_index: usize,
@@ -26,7 +26,7 @@ pub(super) fn note_retry_success(
     state.note_retry_success(target, group_index, host, payload, transport)
 }
 
-pub(super) fn note_retry_failure(
+pub(in crate::runtime) fn note_retry_failure(
     state: &RuntimeState,
     target: SocketAddr,
     group_index: usize,
@@ -38,7 +38,7 @@ pub(super) fn note_retry_failure(
 }
 
 /// Builds retry selection penalties for all groups.
-pub(super) fn build_retry_selection_penalties(
+pub(in crate::runtime) fn build_retry_selection_penalties(
     state: &RuntimeState,
     target: SocketAddr,
     host: Option<&str>,
@@ -48,7 +48,7 @@ pub(super) fn build_retry_selection_penalties(
     state.build_retry_penalties(target, host, payload, transport, now_millis())
 }
 
-pub(super) fn maybe_emit_candidate_diversification(
+pub(in crate::runtime) fn maybe_emit_candidate_diversification(
     state: &RuntimeState,
     target: SocketAddr,
     route: &RuntimeConnectionRoute,
@@ -68,7 +68,7 @@ pub(super) fn maybe_emit_candidate_diversification(
     state.note_retry_paced(target, route.group_index, "candidate_order_diversified", 0);
 }
 
-pub(super) fn apply_retry_pacing_before_connect(
+pub(in crate::runtime) fn apply_retry_pacing_before_connect(
     state: &RuntimeState,
     target: SocketAddr,
     route: &RuntimeConnectionRoute,

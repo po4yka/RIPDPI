@@ -150,7 +150,7 @@ where
     if state.owned_stack_required_for_transparent_target(
         target,
         host_hint.as_deref(),
-        super::super::adaptive::now_millis(),
+        crate::runtime::state::learning::notes::now_millis(),
     ) {
         return Err(ConnectRelayError::owned_stack_required());
     }

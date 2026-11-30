@@ -26,8 +26,8 @@ use self::flow::{UdpFlowActivationState, UdpFlowExpirySchedule, UdpFlowKey};
 use self::flow_selection::expire_udp_flows;
 pub(crate) use self::sockets::{ClientDatagrams, UNIX_CLIENT_ADDR, build_udp_relay_sockets};
 use self::upstream_pump::{UdpUpstreamPollScratch, pump_udp_upstream_responses};
-use super::adaptive::emit_due_direct_path_learning_timeouts;
 use super::state::RuntimeState;
+use crate::runtime::state::learning::notes::emit_due_direct_path_learning_timeouts;
 
 #[cfg(test)]
 pub(crate) fn encode_socks5_udp_packet(target: SocketAddr, payload: &[u8]) -> Vec<u8> {

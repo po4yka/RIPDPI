@@ -1,4 +1,4 @@
-use super::*;
+use crate::runtime::state::*;
 
 struct RuntimeTelemetryDirectPathObserver<'a>(&'a dyn RuntimeTelemetrySink);
 

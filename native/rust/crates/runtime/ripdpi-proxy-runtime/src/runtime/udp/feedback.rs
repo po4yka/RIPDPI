@@ -1,15 +1,15 @@
 use std::io;
 
 use super::flow::UdpFlowActivationState;
-use crate::runtime::adaptive::{
+use crate::runtime::routing::{note_block_signal_for_failure, note_route_success_for_transport};
+use crate::runtime::state::RuntimeState;
+use crate::runtime::state::learning::notes::retry::{
+    build_retry_selection_penalties, maybe_emit_candidate_diversification, note_retry_failure, note_retry_success,
+};
+use crate::runtime::state::learning::notes::{
     note_adaptive_udp_failure, note_adaptive_udp_success, note_direct_path_all_ips_failed,
     note_direct_path_quic_success, note_direct_path_udp_failure,
 };
-use crate::runtime::retry::{
-    build_retry_selection_penalties, maybe_emit_candidate_diversification, note_retry_failure, note_retry_success,
-};
-use crate::runtime::routing::{note_block_signal_for_failure, note_route_success_for_transport};
-use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::types::{RuntimeRouteAdvance, RuntimeTransportProtocol};
 
 pub(super) fn note_udp_first_response_success(
@@ -258,7 +258,7 @@ mod tests {
     /// negative state — see `route_exhaustion_drives_all_ips_failed_learner_state`.
     #[test]
     fn udp_path_failure_drives_quic_blocked_learner_state() {
-        use crate::runtime::adaptive::{note_direct_path_tcp_success, note_direct_path_udp_failure};
+        use crate::runtime::state::learning::notes::{note_direct_path_tcp_success, note_direct_path_udp_failure};
 
         let sink = std::sync::Arc::new(RecordingLearnerSink::default());
         let state = RuntimeState::test_with_telemetry(RuntimeConfig::default(), Some(sink.clone()));
@@ -309,7 +309,7 @@ mod tests {
 
     #[test]
     fn unanswered_non_quic_flows_are_not_quic_breakage_for_their_host() {
-        use crate::runtime::adaptive::note_direct_path_tcp_success;
+        use crate::runtime::state::learning::notes::note_direct_path_tcp_success;
 
         let sink = std::sync::Arc::new(RecordingLearnerSink::default());
         let state = autolearn_state(sink.clone());

@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use ripdpi_proxy_runtime_adapter::platform::handshake as handshake_platform;
 
-use crate::runtime::client_identity::Socks5ClientIdentity;
+use crate::runtime::handshake::client_identity::Socks5ClientIdentity;
 use crate::runtime::state::{HANDSHAKE_TIMEOUT, RuntimeState};
 
 // Both fields share this budget; a final NUL can use one additional byte.
