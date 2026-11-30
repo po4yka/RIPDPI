@@ -58,6 +58,22 @@ The design, the group table, the gate definitions, and the rollout rule are in t
 
 - Step C (`89640e13e4`, `afeb4945a4`, `e080a1fa73`): 114 crates are in 14 group directories. `[workspace.metadata.ripdpi.group-dependencies]` in `native/rust/Cargo.toml` is the table of allowed edges, and `check_native_architecture_contracts.py` enforces it with zero exceptions. The baseline and allowlist files changed in paths only. Not verified: a device or emulator run, the Linux-only lanes, and ABIs other than arm64-v8a. About 110 crate README files still carry an old `Layer: L0..L8` label; the group sessions remove it.
 
+## Wave 1 lanes (2026-11-30)
+
+Wave 1 removes sibling cycles and wide directories inside one lane. It merges no crates: a merge changes the manifests of consumers in other groups, so merges run later, one at a time. Report counts on the moved tree: 100 wide directories and 71 cycles.
+
+First batch, each writer in its own worktree:
+
+- `native/rust/crates/diagnostics/` (17 cycles, 5 wide directories).
+- `native/rust/crates/runtime/` (9 cycles, 4 wide directories).
+- `native/rust/crates/protocols/`, `relay/`, and `helpers/` (13 cycles, 9 wide directories).
+- `core/service` (1 cycle, 2 wide directories; the largest holds 329 files).
+- Gate lane: `scripts/ci/check_structure.py`, its tests, and the wiring in `justfile`, `lefthook.yml`, and `.github/workflows/`. This lane adds `tangle`, `shallow-module`, and `field-leak` in report mode.
+
+Second batch: `dpi` with `platform`; `foundation` with `dns` and `wireguard`; `tunnel` with `android` and `dev`; `app`; `core/diagnostics` with `core/diagnostics-data` and `core/detection`; `core/data` with `core/engine` and `core/engine-api`.
+
+Serialized files, resolved by the integrator on the combined tree: `config/static/structure-enforced-scopes.txt`, `config/comments/comment-ratchet-baseline.json`, `config/static/architecture-health-baseline.json`, the hotspot budget file, and `docs/tasks/`. A lane keeps its edits to these files in a separate last commit. A lane can change an import line in another lane's module when a moved item needs it, and nothing else there.
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
