@@ -72,7 +72,7 @@ Use this map instead of starting every audit from a raw `unsafe` grep.
 | `ripdpi-root-helper-protocol/src/scm_rights.rs` | ancillary data traversal, fd rejection cleanup, `recvmsg` setup | shared `extract_scm_rights_fds`, `recv_exact_with_optional_fd`, `recv_message`, unit and integration coverage for fd transfer and rejection paths | wrapped |
 | `ripdpi-runtime-platform/src/root_helper_client.rs` | Unix-socket IPC with fd passing | delegates receive-side unsafe to `ripdpi-root-helper-protocol` SCM_RIGHTS helpers | wrapped |
 | `ripdpi-root-helper/src/handlers/fd_adoption.rs` | adopting SCM_RIGHTS-owned TCP/UDP fds | small `adopt_*` helpers keep `from_raw_fd` localized | wrapped |
-| `ripdpi-android-vpn-protect-adapter/src/`, `ripdpi-android/src/ffi/vpn_protect_bridge.rs`, and `ripdpi-android-bridge-support/src/lib.rs` | JNI env/object lifetimes, `Send`/`Sync` promises, handle/error helpers | narrow helpers plus explicit `SAFETY` notes | comment-sensitive |
+| `ripdpi-android-vpn-protect-adapter/src/`, `ripdpi-android/src/ffi/proxy_bridge/vpn_protect.rs`, and `ripdpi-android-bridge-support/src/lib.rs` | JNI env/object lifetimes, `Send`/`Sync` promises, handle/error helpers | narrow helpers plus explicit `SAFETY` notes | comment-sensitive |
 | `ripdpi-runtime-platform/src/capability/process.rs` | signal handlers, pid-file locking, daemonization | isolated libc calls with documented invariants | keep |
 
 Test-only raw packet plumbing is intentionally lower priority than shipped runtime code.

@@ -59,18 +59,18 @@ class holds the raw `external fun`s; a sibling wrapper class
 
 | Kotlin owner class | JNI symbol prefix | Rust owner crate · module | Native lib |
 |--------------------|-------------------|---------------------------|------------|
-| `RipDpiProxyNativeBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge.rs` (+ `proxy_bridge/{core,geo,pcap}.rs`), `src/ffi/vpn_protect_bridge.rs` | `libripdpi.so` |
+| `RipDpiProxyNativeBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge.rs` (+ `proxy_bridge/{core,geo,vpn_protect}.rs`) | `libripdpi.so` |
 | `RipDpiProxyNativeForwardingEvidenceBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeForwardingEvidenceBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
 | `NetworkDiagnosticsNativeBindings` (`.../core/NetworkDiagnostics.kt`) | `Java_com_poyka_ripdpi_core_NetworkDiagnosticsNativeBindings_*` | `ripdpi-android` · `src/ffi/diagnostics_bridge.rs` | `libripdpi.so` |
-| `StrategyEngineNativeBindings` (`.../core/StrategyEngineNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_*` | `ripdpi-android` · `src/ffi/lua_bridge.rs`, `src/ffi/probe_results_bridge.rs` | `libripdpi.so` |
+| `StrategyEngineNativeBindings` (`.../core/StrategyEngineNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_*` | `ripdpi-android` · `src/ffi/strategy_engine_bridge.rs` | `libripdpi.so` |
 | `RipDpiCdnEchNativeBindings` (`.../core/RipDpiCdnEchNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_RipDpiCdnEchNativeBindings_*` | `ripdpi-android` · `src/ffi/cdn_ech_bridge.rs` | `libripdpi.so` |
 | `RipDpiSharedPriorsNativeBindings` (`.../core/RipDpiSharedPriorsNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_RipDpiSharedPriorsNativeBindings_*` | `ripdpi-android` · `src/ffi/shared_priors_bridge.rs` | `libripdpi.so` |
 | `RipDpiPlatformCapabilities` (`.../core/RipDpiPlatformCapabilities.kt`) | `Java_com_poyka_ripdpi_core_RipDpiPlatformCapabilities_*` | `ripdpi-android` · `src/ffi/platform_bridge.rs` | `libripdpi.so` |
 | `NativeOwnedTlsHttpFetcherNativeBindings` (`.../core/NativeOwnedTlsHttpFetcher.kt`) | `Java_com_poyka_ripdpi_core_NativeOwnedTlsHttpFetcherNativeBindings_*` | `ripdpi-android` · `src/ffi/owned_tls_http_bridge.rs` | `libripdpi.so` |
 | `NativeEchTlsHandshakeBridge` (`.../core/NativeEchTlsHandshakeBridge.kt`) | `Java_com_poyka_ripdpi_core_*` (native-ech-tls) | `ripdpi-android` · `src/ffi/native_ech_tls_bridge.rs` | `libripdpi.so` |
-| `NativeDoqQuicClientNativeBindings` (`:core:diagnostics`) | `Java_com_poyka_ripdpi_diagnostics_dpi_NativeDoqQuicClientNativeBindings_*` | `ripdpi-android` · `src/ffi/doq_bridge.rs` | `libripdpi.so` |
+| `NativeDoqQuicClientNativeBindings` (`:core:diagnostics`) | `Java_com_poyka_ripdpi_diagnostics_dpi_NativeDoqQuicClientNativeBindings_*` | `ripdpi-android` · `src/ffi/dpi_bridge.rs` | `libripdpi.so` |
 | `NativeDnsMorphFetcherNativeBindings` (`.../core/NativeDnsMorphFetcher.kt`) | `Java_com_poyka_ripdpi_core_NativeDnsMorphFetcherNativeBindings_*` | `ripdpi-android` · `src/ffi/dns_morph_bridge.rs` | `libripdpi.so` |
-| `NativeQuicInitialPacketBindings` (`:core:diagnostics`) | `Java_com_poyka_ripdpi_diagnostics_dpi_NativeQuicInitialPacketBindings_*` | `ripdpi-android` · `src/ffi/quic_initial_bridge.rs` | `libripdpi.so` |
+| `NativeQuicInitialPacketBindings` (`:core:diagnostics`) | `Java_com_poyka_ripdpi_diagnostics_dpi_NativeQuicInitialPacketBindings_*` | `ripdpi-android` · `src/ffi/dpi_bridge.rs` | `libripdpi.so` |
 | `JniNativeSignsBridge` (`:core:detection`) | `Java_com_poyka_ripdpi_core_detection_checker_JniNativeSignsBridge_*` | `ripdpi-android` · `src/ffi/native_signs_bridge.rs` | `libripdpi.so` |
 | `Tun2SocksNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_Tun2SocksNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs` (+ `src/session/`) | `libripdpi-tunnel.so` |
 | `TunDeviceQualificationNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_TunDeviceQualificationNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs`, `src/session/bind_to_device_probe.rs` | `libripdpi-tunnel.so` |
@@ -481,7 +481,7 @@ tuple and carries scope independently of the real destination IP.
 Two mechanisms exist; selection is automatic.
 
 **Mechanism A — JNI callback (preferred).**
-`jniRegisterVpnProtect` → `ripdpi-android/src/ffi/vpn_protect_bridge.rs` →
+`jniRegisterVpnProtect` → `ripdpi-android/src/ffi/proxy_bridge/vpn_protect.rs` →
 `ripdpi_android_vpn_protect_adapter::register_entry(env, vpn_service)`. The
 adapter calls `env.get_java_vm()` and `env.new_global_ref(&vpn_service)`, then
 builds a `JniProtectCallback { vm, vpn_service: Global<JObject<'static>> }` and

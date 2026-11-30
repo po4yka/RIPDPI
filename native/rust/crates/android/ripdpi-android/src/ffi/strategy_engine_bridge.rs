@@ -296,6 +296,17 @@ enum LuaBridgeError {
     Lua(#[from] LuaError),
 }
 
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_injectProbeResultsJson(
+    env: EnvUnowned<'_>,
+    _thiz: JObject<'_>,
+    results_json: JString<'_>,
+) -> jstring {
+    ffi_boundary(core::ptr::null_mut(), move || {
+        ripdpi_android_platform_adapter::inject_probe_results_entry(env, results_json)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::{LuaBridgeError, enforce_jni_jail, resolve_in_jail};
