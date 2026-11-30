@@ -56,6 +56,8 @@ The design, the group table, the gate definitions, and the rollout rule are in t
 - Step B (`14ee4ec018`): `ripdpi-ech-dns` depends only on `ripdpi-dns-resolver` and `ripdpi-tls-profiles`. No production edge goes from the network groups to the engine groups.
 - Step D (no commit): 96 of 99 probed crates pass `cargo check` for `aarch64-apple-ios`. `ripdpi-tor`, `ripdpi-relay-tls-transports`, and `ripdpi-relay-core` are blocked only by the third-party crate `sysinfo` 0.38.4, which arrives through `tor-memquota`. Test binaries link when `IPHONEOS_DEPLOYMENT_TARGET` is set for Rust and the C builds. Nothing was run on a device or a simulator. No workspace crate has an iOS `cfg` branch; iOS gets the non-Linux fallbacks, and the socket-protection fallback reports success without an action.
 
+- Step C (`89640e13e4`, `afeb4945a4`, `e080a1fa73`): 114 crates are in 14 group directories. `[workspace.metadata.ripdpi.group-dependencies]` in `native/rust/Cargo.toml` is the table of allowed edges, and `check_native_architecture_contracts.py` enforces it with zero exceptions. The baseline and allowlist files changed in paths only. Not verified: a device or emulator run, the Linux-only lanes, and ABIs other than arm64-v8a. About 110 crate README files still carry an old `Layer: L0..L8` label; the group sessions remove it.
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
