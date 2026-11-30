@@ -8,7 +8,9 @@ use crate::util::{now_ms, ranged_probe_delay};
 
 use ripdpi_ech_dns::{DNS_RECORD_TYPE_A, build_diagnostic_dns_query};
 
-use super::semantics::{parse_dns_response_semantics, semantic_address_result, transport_semantics};
+use super::semantics::{
+    classify_udp_dns_error, parse_dns_response_semantics, semantic_address_result, transport_semantics,
+};
 use ripdpi_diagnostics_contracts::types::{DnsResponseOutcome, DnsResponseSemantics};
 
 const UDP_DNS_ATTEMPTS: usize = 3;
@@ -125,30 +127,6 @@ fn execute_udp_query(server: &str, transport: &TransportConfig, packet: &[u8]) -
             relay_udp_via_socks5_unix(path, server_addr, packet, credentials.as_ref()).map_err(|err| err.to_string())
         }
     }
-}
-
-pub fn classify_udp_dns_error(error: &str) -> &'static str {
-    let normalized = error.to_ascii_lowercase();
-    if normalized.contains("timed out") || normalized.contains("timeout") {
-        return "timeout";
-    }
-    if normalized.contains("try again")
-        || normalized.contains("would block")
-        || normalized.contains("would_block")
-        || normalized.contains("os error 11")
-    {
-        return "would_block";
-    }
-    if normalized.contains("connection refused") || normalized.contains("os error 111") {
-        return "refused";
-    }
-    if normalized.contains("network is unreachable") || normalized.contains("no route") {
-        return "unreachable";
-    }
-    if normalized.contains("nxdomain") {
-        return "nxdomain";
-    }
-    "other"
 }
 
 pub fn is_retryable_udp_dns_error(kind: &str) -> bool {

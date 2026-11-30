@@ -1,7 +1,6 @@
 mod compression;
 mod records;
 mod response;
-mod scoring;
 mod wire_header;
 
 #[cfg(test)]

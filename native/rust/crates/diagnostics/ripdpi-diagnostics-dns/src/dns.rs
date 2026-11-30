@@ -7,7 +7,7 @@ mod measurement_tests;
 mod semantics;
 mod udp;
 pub use encrypted_observation::resolve_via_encrypted_dns_with_observations;
-pub use semantics::parse_dns_response_semantics;
+pub use semantics::{classify_udp_dns_error, parse_dns_response_semantics};
 
 pub(crate) use encrypted::encrypted_dns_transport;
 pub use encrypted::{
@@ -23,6 +23,5 @@ pub use ripdpi_ech_dns::{
 };
 
 pub use udp::{
-    UdpDnsResolution, classify_udp_dns_error, is_retryable_udp_dns_error, resolve_via_udp_with_observations,
-    resolve_via_udp_with_raw,
+    UdpDnsResolution, is_retryable_udp_dns_error, resolve_via_udp_with_observations, resolve_via_udp_with_raw,
 };

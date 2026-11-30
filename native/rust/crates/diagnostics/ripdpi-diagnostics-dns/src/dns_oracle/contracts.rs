@@ -2,9 +2,6 @@ use std::time::Duration;
 
 use ripdpi_dns_resolver::EncryptedDnsEndpoint;
 
-use crate::types::ProbeDetail;
-
-use super::details::detail_entries;
 use super::resolver_label::resolver_label;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,9 +119,5 @@ impl<T> DnsOracleAssessment<T> {
 
     pub fn preferred_latency_ms(&self) -> u128 {
         self.selected_latency_ms().or_else(|| self.primary_latency_ms()).unwrap_or(0)
-    }
-
-    pub fn detail_entries(&self) -> Vec<ProbeDetail> {
-        detail_entries(self)
     }
 }

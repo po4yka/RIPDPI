@@ -2,8 +2,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::cdn_ech::catalog::CLOUDFLARE_ECH_CONFIG_LIST;
-use crate::cdn_ech::source::{EchConfigSource, EchSourceError};
-use crate::cdn_ech::validation::validate_ech_config_list_bytes;
+use crate::cdn_ech::source::{EchConfigSource, EchSourceError, validate_ech_config_list_bytes};
 
 struct CachedEch {
     config: Vec<u8>,

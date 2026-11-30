@@ -147,8 +147,32 @@ pub fn parse_dns_response_semantics(
     Ok((addresses, facts))
 }
 
+pub fn classify_udp_dns_error(error: &str) -> &'static str {
+    let normalized = error.to_ascii_lowercase();
+    if normalized.contains("timed out") || normalized.contains("timeout") {
+        return "timeout";
+    }
+    if normalized.contains("try again")
+        || normalized.contains("would block")
+        || normalized.contains("would_block")
+        || normalized.contains("os error 11")
+    {
+        return "would_block";
+    }
+    if normalized.contains("connection refused") || normalized.contains("os error 111") {
+        return "refused";
+    }
+    if normalized.contains("network is unreachable") || normalized.contains("no route") {
+        return "unreachable";
+    }
+    if normalized.contains("nxdomain") {
+        return "nxdomain";
+    }
+    "other"
+}
+
 pub(crate) fn transport_semantics(error: &str) -> DnsResponseSemantics {
-    let outcome = if matches!(super::classify_udp_dns_error(error), "timeout" | "would_block") {
+    let outcome = if matches!(classify_udp_dns_error(error), "timeout" | "would_block") {
         DnsResponseOutcome::Timeout
     } else {
         DnsResponseOutcome::TransportError
