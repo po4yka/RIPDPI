@@ -2,3 +2,16 @@ native/rust/crates/diagnostics
 native/rust/crates/helpers
 native/rust/crates/protocols
 native/rust/crates/relay
+native/rust/crates/runtime/ripdpi-geo
+native/rust/crates/runtime/ripdpi-proxy-runtime-adapter
+native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter
+native/rust/crates/runtime/ripdpi-runtime-adaptive
+native/rust/crates/runtime/ripdpi-runtime-api
+native/rust/crates/runtime/ripdpi-runtime-decision-engine
+native/rust/crates/runtime/ripdpi-runtime-decision-ports
+native/rust/crates/runtime/ripdpi-runtime-dns-cache
+native/rust/crates/runtime/ripdpi-runtime-policy
+native/rust/crates/runtime/ripdpi-runtime-services
+native/rust/crates/runtime/ripdpi-runtime-strategy
+native/rust/crates/runtime/ripdpi-telemetry
+native/rust/crates/runtime/ripdpi-ws-bootstrap
