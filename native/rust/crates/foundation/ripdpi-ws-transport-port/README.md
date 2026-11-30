@@ -1,7 +1,5 @@
 # ripdpi-ws-transport-port
 
-**Layer:** L2 -- contracts / config.
-
 This crate owns the implementation-independent contracts for the Telegram
 WebSocket transport: DC and target classification, validated Worker routing
 configuration, `WsTunnelConfig`, and the object-safe `WsTransport` port.

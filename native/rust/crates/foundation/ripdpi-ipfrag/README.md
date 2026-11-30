@@ -1,7 +1,5 @@
 # ripdpi-ipfrag
 
-**Layer:** L1 -- protocol / core.
-
 `ripdpi-ipfrag` contains IP fragmentation helpers for TCP and UDP packet construction.
 
 ## Boundaries

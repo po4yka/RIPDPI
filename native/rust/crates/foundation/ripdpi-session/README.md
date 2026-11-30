@@ -1,7 +1,5 @@
 # ripdpi-session
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-session` contains session-level types shared by runtime, policy, and desync code.
 
 ## Dependencies

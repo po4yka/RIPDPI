@@ -1,7 +1,5 @@
 # ripdpi-native-protect
 
-**Layer:** L5 -- platform / privileged.
-
 `ripdpi-native-protect` owns the process-global VPN socket-protection callback registry used to route upstream sockets through Android `VpnService.protect`.
 
 ## Boundaries
