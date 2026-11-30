@@ -1,10 +1,10 @@
 use std::time::{Duration, Instant};
 
-use crypto_box::{PublicKey as CryptoPublicKey, SecretKey as CryptoSecretKey};
 use hickory_proto::op::{Message, ResponseCode};
 use hickory_proto::rr::{RData, RecordType};
 use ring::rand::{SecureRandom, SystemRandom};
 use tokio::time::timeout;
+use x25519_dalek::{PublicKey as CryptoPublicKey, StaticSecret as CryptoSecretKey};
 
 use super::EncryptedDnsResolver;
 use super::connection::PooledConnection;
@@ -85,7 +85,7 @@ impl EncryptedDnsResolver {
         rng.fill(&mut client_secret)
             .map_err(|_| EncryptedDnsError::Request("failed to generate random client secret".to_string()))?;
         let client_secret = CryptoSecretKey::from(client_secret);
-        let client_public = client_secret.public_key();
+        let client_public = CryptoPublicKey::from(&client_secret);
         let resolver_public = CryptoPublicKey::from(certificate.resolver_public_key);
         let cipher = DnsCryptCipher::new(certificate.es_version, &resolver_public, &client_secret)?;
 

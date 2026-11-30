@@ -6,12 +6,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, JoinHandle};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crypto_box::aead::Aead;
-use crypto_box::{ChaChaBox, PublicKey as CryptoPublicKey, SecretKey as CryptoSecretKey};
+use crypto_secretbox::aead::Aead;
+use crypto_secretbox::aead::generic_array::GenericArray;
+use crypto_secretbox::{Kdf, KeyInit, XChaCha20Poly1305};
 use hickory_proto::op::{Message, OpCode, Query, ResponseCode};
 use hickory_proto::rr::rdata::TXT;
 use hickory_proto::rr::{Name, RData, Record, RecordType};
 use ring::signature::{Ed25519KeyPair, KeyPair};
+use x25519_dalek::{PublicKey as CryptoPublicKey, StaticSecret as CryptoSecretKey};
 
 use crate::event::{EventLog, event};
 use crate::fault::FaultController;
@@ -181,7 +183,7 @@ fn build_dnscrypt_server_state(
     }
 
     let resolver_secret = CryptoSecretKey::from(DNSCRYPT_RESOLVER_SEED);
-    let resolver_public = resolver_secret.public_key();
+    let resolver_public = CryptoPublicKey::from(&resolver_secret);
     let valid_from = unix_time_secs().saturating_sub(60);
     let valid_until = valid_from.saturating_add(86_400);
     let mut client_magic = [0u8; 8];
@@ -233,13 +235,18 @@ struct DecryptedDnsCryptQuery {
     nonce: [u8; DNSCRYPT_NONCE_SIZE],
 }
 
+fn chacha_box(client_public: [u8; 32], resolver_secret: &CryptoSecretKey) -> XChaCha20Poly1305 {
+    let shared = resolver_secret.diffie_hellman(&CryptoPublicKey::from(client_public));
+    XChaCha20Poly1305::new(&XChaCha20Poly1305::kdf(shared.as_bytes().into(), &GenericArray::default()))
+}
+
 fn decrypt_dnscrypt_query(packet: &[u8], resolver_secret: &CryptoSecretKey) -> Result<DecryptedDnsCryptQuery, String> {
     if packet.len() <= 52 {
         return Err("dnscrypt_query_too_short".to_string());
     }
     let mut client_magic = [0u8; 8];
     client_magic.copy_from_slice(&packet[..8]);
-    let resolver_public = resolver_secret.public_key();
+    let resolver_public = CryptoPublicKey::from(resolver_secret);
     let expected_magic = &resolver_public.as_bytes()[..8];
     if client_magic != expected_magic {
         return Err("dnscrypt_client_magic_mismatch".to_string());
@@ -250,7 +257,7 @@ fn decrypt_dnscrypt_query(packet: &[u8], resolver_secret: &CryptoSecretKey) -> R
     let mut nonce = [0u8; DNSCRYPT_NONCE_SIZE];
     nonce[..DNSCRYPT_QUERY_NONCE_HALF].copy_from_slice(&packet[40..52]);
 
-    let crypto_box = ChaChaBox::new(&CryptoPublicKey::from(client_public), resolver_secret);
+    let crypto_box = chacha_box(client_public, resolver_secret);
     let plaintext =
         crypto_box.decrypt((&nonce).into(), &packet[52..]).map_err(|err| format!("dnscrypt_request_decrypt:{err}"))?;
     let query = dnscrypt_unpad(&plaintext)?;
@@ -263,7 +270,7 @@ fn encrypt_dnscrypt_response(
     client_public: &[u8; 32],
     nonce: &[u8; DNSCRYPT_NONCE_SIZE],
 ) -> Result<Vec<u8>, String> {
-    let crypto_box = ChaChaBox::new(&CryptoPublicKey::from(*client_public), resolver_secret);
+    let crypto_box = chacha_box(*client_public, resolver_secret);
     let mut response_nonce = *nonce;
     response_nonce[DNSCRYPT_QUERY_NONCE_HALF..].fill(0x11);
     let ciphertext = crypto_box

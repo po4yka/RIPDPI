@@ -26,7 +26,6 @@ mod tests {
     use super::*;
     use crate::types::EncryptedDnsError;
     use crate::types::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
-    use crypto_box::ChaChaBox;
     use ring::signature::{Ed25519KeyPair, KeyPair};
 
     /// Build a valid Ed25519-signed DNSCrypt certificate for testing.
@@ -167,8 +166,8 @@ mod tests {
         assert_eq!(parsed.es_version, DNSCRYPT_ES_VERSION_XSALSA);
 
         // The stored es_version must route to the XSalsa cipher variant.
-        use crypto_box::{PublicKey, SecretKey};
-        let sk = SecretKey::from([1u8; 32]);
+        use x25519_dalek::{PublicKey, StaticSecret};
+        let sk = StaticSecret::from([1u8; 32]);
         let resolver_pk = PublicKey::from(parsed.resolver_public_key);
         let cipher = DnsCryptCipher::new(parsed.es_version, &resolver_pk, &sk).expect("xsalsa cipher");
         assert!(matches!(cipher, DnsCryptCipher::XSalsa(_)));
@@ -381,10 +380,10 @@ mod tests {
 
     #[test]
     fn decrypt_response_rejects_too_short() {
-        use crypto_box::{PublicKey, SecretKey};
-        let sk = SecretKey::from([1u8; 32]);
+        use x25519_dalek::{PublicKey, StaticSecret};
+        let sk = StaticSecret::from([1u8; 32]);
         let pk = PublicKey::from([2u8; 32]);
-        let cipher = DnsCryptCipher::XChaCha(ChaChaBox::new(&pk, &sk));
+        let cipher = DnsCryptCipher::new(DNSCRYPT_ES_VERSION_XCHACHA, &pk, &sk).expect("xchacha cipher");
         let short = vec![0u8; 8 + DNSCRYPT_NONCE_SIZE]; // exactly at boundary, not >
         let err = decrypt_dnscrypt_response(&cipher, &short, &[0u8; 12]).unwrap_err();
         assert!(matches!(err, EncryptedDnsError::DnsCryptDecrypt(_)));
@@ -392,10 +391,10 @@ mod tests {
 
     #[test]
     fn decrypt_response_rejects_bad_magic() {
-        use crypto_box::{PublicKey, SecretKey};
-        let sk = SecretKey::from([1u8; 32]);
+        use x25519_dalek::{PublicKey, StaticSecret};
+        let sk = StaticSecret::from([1u8; 32]);
         let pk = PublicKey::from([2u8; 32]);
-        let cipher = DnsCryptCipher::XChaCha(ChaChaBox::new(&pk, &sk));
+        let cipher = DnsCryptCipher::new(DNSCRYPT_ES_VERSION_XCHACHA, &pk, &sk).expect("xchacha cipher");
         let mut response = vec![0u8; 100];
         response[..8].copy_from_slice(b"BADMAGIC");
         let err = decrypt_dnscrypt_response(&cipher, &response, &[0u8; 12]).unwrap_err();
@@ -404,10 +403,10 @@ mod tests {
 
     #[test]
     fn decrypt_response_rejects_nonce_prefix_mismatch() {
-        use crypto_box::{PublicKey, SecretKey};
-        let sk = SecretKey::from([1u8; 32]);
+        use x25519_dalek::{PublicKey, StaticSecret};
+        let sk = StaticSecret::from([1u8; 32]);
         let pk = PublicKey::from([2u8; 32]);
-        let cipher = DnsCryptCipher::XChaCha(ChaChaBox::new(&pk, &sk));
+        let cipher = DnsCryptCipher::new(DNSCRYPT_ES_VERSION_XCHACHA, &pk, &sk).expect("xchacha cipher");
         let mut response = vec![0u8; 100];
         response[..8].copy_from_slice(&DNSCRYPT_RESPONSE_MAGIC);
         response[8..20].copy_from_slice(&[0xAA; 12]);
