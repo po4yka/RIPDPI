@@ -2,7 +2,6 @@
 
 **Responsibility:** the TUIC v5 relay transport — QUIC-based TCP and UDP
 forwarding with connection migration.
-**Layer:** L7 — relay transports.
 
 ## Stable identifiers / contracts
 

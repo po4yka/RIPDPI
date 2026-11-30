@@ -9,7 +9,7 @@ use tokio::sync::{OnceCell, mpsc};
 use tracing::debug;
 
 use crate::client::{ActiveTask, ClientInner};
-use crate::protocol::{PacketHeader, TuicAddress, dissociate};
+use crate::protocol::{PacketHeader, TuicAddress, UdpPacket, dissociate};
 
 const CLEANUP_INTERVAL: Duration = Duration::from_secs(5);
 /// Lifetime of a partial packet; the reference client drops one after 15 s.
@@ -59,7 +59,7 @@ impl UdpSession {
         let assoc_id = self.assoc_id().await?;
         // Ordering: Relaxed — a standalone counter; wrap-around is the wire semantics.
         let packet_id = self.next_packet_id.fetch_add(1, Ordering::Relaxed);
-        let migration = self.client.begin_quic_migration()?;
+        let migration = self.client.migration.begin_quic_migration(&self.client.connection)?;
         match send_udp_payload(&self.client, assoc_id, packet_id, &target, payload) {
             Ok(()) => {
                 if let Some(migration) = migration {
@@ -117,7 +117,7 @@ impl UdpSession {
     }
 
     pub fn quic_migration_snapshot(&self) -> (Option<String>, Option<String>) {
-        self.client.quic_migration_snapshot()
+        self.client.migration.snapshot()
     }
 }
 
@@ -161,12 +161,6 @@ fn spawn_dissociate(connection: &quinn::Connection, assoc_ids: Vec<u16>) {
             debug!("TUIC Dissociate was not sent");
         }
     });
-}
-
-#[derive(Debug)]
-pub(crate) struct UdpPacket {
-    address: String,
-    payload: Vec<u8>,
 }
 
 #[derive(Debug)]

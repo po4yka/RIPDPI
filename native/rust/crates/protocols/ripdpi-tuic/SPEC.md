@@ -30,12 +30,12 @@ Constants from `protocol.rs`:
 
 - Endpoint constructed in `endpoint.rs` with a custom socket spec.
 - Migration handled in `migration.rs`.
-- UDP packet flow in `udp.rs`; TCP CONNECT in `client.rs`.
+- UDP packet flow in `udp.rs`; TCP CONNECT in `connect.rs`.
 
 ## Known divergences from upstream
 
 - v4 is intentionally unsupported; `docs/architecture/tuic-v4-policy.md` records the v5-only decision and the version-unsupported classifier surface.
-- UDP forward mode is native/datagram-only. `udp.rs` uses QUIC datagrams (`read_datagram` / `send_datagram`) and `client.rs` rejects UDP when `max_datagram_size` is absent. Reliable-stream `quic` UDP forwarding is intentionally deferred until telemetry shows a real need.
+- UDP forward mode is native/datagram-only. `udp.rs` uses QUIC datagrams (`read_datagram` / `send_datagram`) and `connect.rs` rejects UDP when `max_datagram_size` is absent. Reliable-stream `quic` UDP forwarding is intentionally deferred until telemetry shows a real need.
 - The client sends a TUIC Heartbeat datagram every 3 s while at least one TCP relay or UDP session is open, as the reference client does; an idle carrier stays silent. It needs datagram support on the connection.
 - A `UdpSession` owns one association: one ASSOC_ID and one 16-bit PKT_ID counter for every destination (full cone), allocated on the first send and sent `Dissociate` on drop. Inbound packets from any source on it are delivered with their source address.
 - Datagram fragments need `FRAG_TOTAL >= 1` and `FRAG_ID < FRAG_TOTAL`, or the datagram is dropped. A partial packet lives 15 s (the reference client's `gc_lifetime`) and is replaced when its `FRAG_TOTAL` differs or its PKT_ID is reused after expiry. Known limit, shared with the reference: if the server's PKT_ID wraps within 15 s and an earlier packet with the same `FRAG_TOTAL` lost a fragment, fragments of the two packets can still merge.

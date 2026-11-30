@@ -2,6 +2,7 @@
 
 mod client;
 mod config;
+mod connect;
 mod endpoint;
 mod migration;
 mod protocol;
@@ -10,8 +11,8 @@ mod tcp;
 mod tests;
 mod udp;
 
-pub use client::TuicClient;
 pub use config::Config;
+pub use connect::TuicClient;
 pub use protocol::{ProtocolVersion, TuicFailureKind, TuicHandshakeError, classify_failure_payload};
 pub use tcp::DuplexStream;
 pub use udp::UdpSession;

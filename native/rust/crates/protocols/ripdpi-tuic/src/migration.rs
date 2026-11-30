@@ -2,8 +2,7 @@ use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 
-use crate::client::ClientInner;
-use crate::endpoint::build_client_udp_socket;
+use crate::endpoint::{ClientSocketSpec, build_client_udp_socket};
 
 pub(crate) const MIGRATION_COOLDOWN: Duration =
     if cfg!(test) { Duration::from_millis(100) } else { Duration::from_secs(30) };
@@ -18,6 +17,9 @@ pub(crate) const PATH_EVIDENCE_TIMEOUT: Duration =
 const PATH_EVIDENCE_POLL: Duration = Duration::from_millis(20);
 
 pub(crate) struct QuicMigration {
+    endpoint: quinn::Endpoint,
+    socket_spec: ClientSocketSpec,
+    migrate_after_handshake: bool,
     state: Mutex<QuicMigrationState>,
 }
 
@@ -32,8 +34,16 @@ struct QuicMigrationState {
 }
 
 impl QuicMigration {
-    pub(crate) fn new_not_attempted(current_socket: std::net::UdpSocket) -> Self {
+    pub(crate) fn new_not_attempted(
+        endpoint: quinn::Endpoint,
+        current_socket: std::net::UdpSocket,
+        socket_spec: ClientSocketSpec,
+        migrate_after_handshake: bool,
+    ) -> Self {
         Self {
+            endpoint,
+            socket_spec,
+            migrate_after_handshake,
             state: Mutex::new(QuicMigrationState {
                 status: Some("not_attempted".to_string()),
                 reason: None,
@@ -50,7 +60,7 @@ impl QuicMigration {
         self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    fn snapshot(&self) -> (Option<String>, Option<String>) {
+    pub(crate) fn snapshot(&self) -> (Option<String>, Option<String>) {
         match self.state.try_lock() {
             Ok(state) => (state.status.clone(), state.reason.clone()),
             Err(TryLockError::Poisoned(poisoned)) => {
@@ -142,9 +152,12 @@ impl Drop for MigrationAttempt {
     }
 }
 
-impl ClientInner {
-    pub(crate) fn begin_quic_migration(self: &Arc<Self>) -> io::Result<Option<MigrationAttempt>> {
-        let mut state = self.migration.lock();
+impl QuicMigration {
+    pub(crate) fn begin_quic_migration(
+        self: &Arc<Self>,
+        connection: &quinn::Connection,
+    ) -> io::Result<Option<MigrationAttempt>> {
+        let mut state = self.lock();
         if !self.should_attempt_quic_migration(&state) {
             return Ok(None);
         }
@@ -170,7 +183,7 @@ impl ClientInner {
                         result
                     },
                 );
-                attempt.path_challenges_before = self.connection.stats().frame_rx.path_challenge;
+                attempt.path_challenges_before = connection.stats().frame_rx.path_challenge;
                 Ok(Some(attempt))
             }
             Err(error) => {
@@ -183,7 +196,7 @@ impl ClientInner {
     }
 
     fn complete_quic_migration(&self, reason: &str) {
-        let mut state = self.migration.lock();
+        let mut state = self.lock();
         if state.previous_socket.is_some() || state.validated {
             state.status = Some("validated".to_string());
             state.reason = Some(reason.to_string());
@@ -193,7 +206,7 @@ impl ClientInner {
     }
 
     fn rollback_quic_migration(&self, reason: &str) -> io::Result<()> {
-        let mut state = self.migration.lock();
+        let mut state = self.lock();
         let Some(previous_socket) = state.previous_socket.as_ref() else {
             return Ok(());
         };
@@ -211,14 +224,10 @@ impl ClientInner {
     }
 
     fn mark_migration_failed(&self, reason: &str) {
-        let mut state = self.migration.lock();
+        let mut state = self.lock();
         state.status = Some("failed".to_string());
         state.reason = Some(reason.to_string());
         state.cooldown_until = Some(Instant::now() + MIGRATION_COOLDOWN);
-    }
-
-    pub(crate) fn quic_migration_snapshot(&self) -> (Option<String>, Option<String>) {
-        self.migration.snapshot()
     }
 
     fn should_attempt_quic_migration(&self, state: &QuicMigrationState) -> bool {

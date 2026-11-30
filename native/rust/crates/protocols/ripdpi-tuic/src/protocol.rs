@@ -321,6 +321,12 @@ impl TuicAddress {
     }
 }
 
+#[derive(Debug)]
+pub(crate) struct UdpPacket {
+    pub(crate) address: String,
+    pub(crate) payload: Vec<u8>,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct PacketHeader {
     pub(crate) assoc_id: u16,
