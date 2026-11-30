@@ -5,7 +5,7 @@ use std::sync::Arc;
 use smoltcp::socket::tcp::Socket as TcpSocket;
 
 use crate::Stats;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 #[cfg(test)]
 use crate::io_loop::dns_intercept::resolve_mapped_target;

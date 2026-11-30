@@ -4,7 +4,7 @@ use smoltcp::iface::SocketSet;
 use smoltcp::socket::tcp::{Socket as TcpSocket, State};
 
 use crate::ActiveSessions;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::duplex::{flush_pending_to_smoltcp, try_read_duplex};
 use super::session_cleanup::remove_session;

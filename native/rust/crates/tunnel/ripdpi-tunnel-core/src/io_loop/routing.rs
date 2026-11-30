@@ -5,12 +5,11 @@ use ripdpi_flow_app_attribution::FlowRegistrationId;
 
 use crate::IpClass;
 use crate::classify::{classify_ip_packet_with_parse_status, is_dns_query, is_public_ipv4};
+use crate::dns::dns_query_name;
 use crate::uid_policy::{PROTO_TCP, PROTO_UDP, Verdict};
 
 use super::defrag::Reassembly;
-use super::dns_intercept::{
-    dns_query_name, resolve_mapped_destination, route_dns_packet, sync_direct_dns_mapping_generation,
-};
+use super::dns_intercept::{resolve_mapped_destination, route_dns_packet, sync_direct_dns_mapping_generation};
 use super::packet::{
     Ipv6OptionDisposition, TcpFlowKey, build_ipv6_option_error, build_tcp_reset, ipv6_option_disposition,
     is_injected_rst, normalize_ipv6_tcp_packet, tcp_packet_endpoints,

@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::{Stats, TunDevice};
 
 use super::super::super::bridge::enqueue_tun_packet;

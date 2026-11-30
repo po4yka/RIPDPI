@@ -57,7 +57,7 @@ mod tests {
     use smoltcp::wire::IpAddress;
     use tokio_util::sync::CancellationToken;
 
-    use crate::dns_cache::DnsCache;
+    use crate::dns::DnsCache;
     use crate::{ActiveSessions, Stats, TunDevice};
 
     use super::super::TCP_SOCKET_BUF;

@@ -13,7 +13,7 @@ use tokio_util::sync::CancellationToken;
 use tracing::{debug, info};
 
 use crate::device::PacketFd;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use ripdpi_tunnel_config::Config;
 
 use crate::{ActiveSessions, Stats, TunDevice};

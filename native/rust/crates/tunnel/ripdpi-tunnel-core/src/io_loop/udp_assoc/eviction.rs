@@ -4,7 +4,7 @@ use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::sync::atomic::Ordering;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::association_removal::remove_association;
 use super::association_state::{UdpAssociation, UdpAssociationKey, touch_udp_activity};

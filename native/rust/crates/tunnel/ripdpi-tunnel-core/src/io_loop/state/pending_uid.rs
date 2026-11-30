@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use ripdpi_flow_app_attribution::FlowRegistrationId;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 pub(in crate::io_loop) const PENDING_UID_CAPACITY: usize = 256;
 pub(in crate::io_loop) const PENDING_UID_POOL_CAPACITY: usize = PENDING_UID_CAPACITY + 1;

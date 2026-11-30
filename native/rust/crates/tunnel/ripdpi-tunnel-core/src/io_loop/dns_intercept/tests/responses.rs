@@ -275,14 +275,14 @@ fn synthesized_servfail_for_a_request_without_opt_has_no_additional_records() {
     let query = &query_with_opt(false)[..27];
     let mut request = query.to_vec();
     request[11] = 0;
-    let response = crate::dns_cache::servfail_response(&request).expect("servfail builds");
+    let response = crate::dns::servfail_response(&request).expect("servfail builds");
     assert_eq!(&response[10..12], &[0x00, 0x00]);
     assert_eq!(response.len(), 27);
 }
 
 #[test]
 fn refused_response_answers_an_opt_request_with_opt() {
-    let parsed = super::super::parse_dns_query(&query_with_opt(true)).expect("query parses");
+    let parsed = crate::dns::parse_dns_query(&query_with_opt(true)).expect("query parses");
     let refused = hickory_proto::op::Message::from_vec(&parsed.refused_response().expect("encodes")).expect("parses");
     assert_eq!(refused.metadata.response_code, hickory_proto::op::ResponseCode::Refused);
     let edns = refused.edns.expect("OPT present");

@@ -1,7 +1,7 @@
 use hickory_proto::op::{Message, ResponseCode};
 use hickory_proto::rr::DNSClass;
 
-use super::super::{dns_query_name, parse_dns_query};
+use crate::dns::{dns_query_name, parse_dns_query};
 
 #[test]
 fn dns_query_name_extracts_labels_and_rejects_compression_pointers() {

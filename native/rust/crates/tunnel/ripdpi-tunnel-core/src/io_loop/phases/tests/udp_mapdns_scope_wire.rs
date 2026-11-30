@@ -107,10 +107,9 @@ async fn mapdns_udp_keeps_original_owner_tuple_and_sends_scope_with_real_target_
     peers.spawn(observe_peer(listener, relay));
     let src = SocketAddr::from(([10, 0, 0, 2], 55671));
     let (synthetic_ip, synthetic, owner_request, admitted, pinned) = {
-        let _binder_guard =
-            crate::tunnel_api::direct_dns_binding::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-        state.active_direct_dns_generation = crate::tunnel_api::direct_dns_binding::current_direct_dns_generation();
-        state.dns_cache = Some(crate::dns_cache::DnsCache::new(0xc612_0000, 0xfffe_0000, 2).unwrap());
+        let _binder_guard = crate::dns::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+        state.active_direct_dns_generation = crate::dns::current_direct_dns_generation();
+        state.dns_cache = Some(crate::dns::DnsCache::new(0xc612_0000, 0xfffe_0000, 2).unwrap());
         let synthetic_ip = state.dns_cache.as_mut().unwrap().find("owner.test", 0xcb00_7151).unwrap().0;
         let synthetic = SocketAddr::new(Ipv4Addr::from(synthetic_ip).into(), 443);
         let mut packet = Vec::new();

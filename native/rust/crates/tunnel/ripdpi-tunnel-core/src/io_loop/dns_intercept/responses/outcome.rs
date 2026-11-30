@@ -1,7 +1,7 @@
 use ripdpi_dns_resolver::{EncryptedDnsErrorKind, EncryptedDnsExchangeSuccess};
 
 use crate::Stats;
-use crate::dns_cache::DnsRewriteResult;
+use crate::dns::DnsRewriteResult;
 use crate::stats::SplitDnsDecisionKind;
 
 // The resolver counters (queries, failures, last error, endpoint, latency) describe the

@@ -10,10 +10,11 @@ use tokio_util::sync::CancellationToken;
 use tracing::debug;
 
 use crate::Stats;
-use crate::dns_cache::servfail_response;
+use crate::dns::parse_dns_query;
+use crate::dns::servfail_response;
+use crate::dns::{DnsPolicyPlane, SplitDnsPolicy};
 use crate::io_loop::DUPLEX_BUF;
-use crate::io_loop::dns_intercept::{DirectDnsRequest, DnsRequest, parse_dns_query};
-use crate::split_dns::{DnsPolicyPlane, SplitDnsPolicy};
+use crate::io_loop::dns_intercept::{DirectDnsRequest, DnsRequest};
 use crate::stats::SplitDnsDecisionKind;
 
 use super::SessionDuplex;
@@ -160,7 +161,7 @@ async fn resolve_tcp_query(
                 .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "failed to encode blocked TCP DNS reply"));
         }
         direct = if decision.plane == DnsPolicyPlane::Direct {
-            crate::tunnel_api::direct_dns_binding::current_direct_dns_generation().map(|generation| DirectDnsRequest {
+            crate::dns::current_direct_dns_generation().map(|generation| DirectDnsRequest {
                 generation,
                 candidates: policy.direct_resolver_candidates().to_vec().into_boxed_slice(),
             })

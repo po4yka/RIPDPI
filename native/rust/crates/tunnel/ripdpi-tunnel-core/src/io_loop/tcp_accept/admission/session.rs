@@ -5,12 +5,12 @@ use std::time::Duration;
 use smoltcp::iface::SocketSet;
 use tokio_util::sync::CancellationToken;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
+use crate::dns::SplitDnsPolicy;
 use crate::io_loop::dns_intercept::DnsRequest;
 use crate::io_loop::packet::TcpFlowKey;
 use crate::io_loop::tcp_accept::PendingListener;
 use crate::session::{Auth, ProxyUpstream, TargetAddr};
-use crate::split_dns::SplitDnsPolicy;
 use crate::{ActiveSessions, SessionEntry, Stats};
 
 use super::super::duplex::{SessionLifecycle, create_session_duplex, create_tcp_dns_duplex};

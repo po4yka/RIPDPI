@@ -3,13 +3,14 @@ use std::sync::Arc;
 
 use tracing::debug;
 
-use crate::dns_cache::DnsCache;
-use crate::split_dns::{DnsPolicyPlane, SplitDnsPolicy};
+use crate::dns::DnsCache;
+use crate::dns::{DnsPolicyPlane, SplitDnsPolicy};
 use crate::stats::SplitDnsDecisionKind;
 use crate::{Stats, TunDevice};
 
 use super::super::{enqueue_dns_servfail, send_dns_servfail};
-use super::{DirectDnsRequest, DnsRequest, MapDnsRuntime, parse_dns_query};
+use super::{DirectDnsRequest, DnsRequest, MapDnsRuntime};
+use crate::dns::parse_dns_query;
 
 #[allow(clippy::too_many_arguments)]
 pub(in crate::io_loop) fn route_dns_packet(
@@ -59,7 +60,7 @@ pub(in crate::io_loop) fn route_dns_packet(
             return;
         }
         direct = if decision.plane == DnsPolicyPlane::Direct {
-            crate::tunnel_api::direct_dns_binding::current_direct_dns_generation().map(|generation| DirectDnsRequest {
+            crate::dns::current_direct_dns_generation().map(|generation| DirectDnsRequest {
                 generation,
                 candidates: policy.direct_resolver_candidates().to_vec().into_boxed_slice(),
             })

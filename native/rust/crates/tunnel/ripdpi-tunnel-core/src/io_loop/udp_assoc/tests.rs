@@ -12,7 +12,7 @@ use tokio::net::{TcpListener, UdpSocket};
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 use crate::{Stats, TunDevice};

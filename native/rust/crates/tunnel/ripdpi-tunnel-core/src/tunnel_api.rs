@@ -241,15 +241,8 @@ mod tests {
     }
 }
 pub mod direct_dns_binding {
-    pub use crate::direct_dns_binding::{
+    pub use crate::dns::{
         DirectDnsBinderGeneration, DirectDnsSocketBinder, register_direct_dns_socket_binder,
         unregister_direct_dns_socket_binder_if,
     };
-
-    pub(crate) use crate::direct_dns_binding::{
-        bind_direct_dns_socket, current_direct_dns_generation, is_direct_dns_generation_current,
-    };
-
-    #[cfg(test)]
-    pub(crate) use crate::direct_dns_binding::{TEST_BINDER_LOCK, register_test_direct_dns_socket_binder};
 }

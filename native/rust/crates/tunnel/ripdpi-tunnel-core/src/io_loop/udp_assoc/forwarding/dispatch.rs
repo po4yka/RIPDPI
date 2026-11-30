@@ -8,7 +8,7 @@ use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
 use crate::Stats;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::session::TargetAddr;
 use crate::session::udp::UdpMemoryBudget;
 use crate::session::{Auth, ProxyUpstream};

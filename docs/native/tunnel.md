@@ -102,7 +102,7 @@ Active TCP sessions maintain stable synthetic IP mappings by pinning their cache
 - This prevents DoT connections and other long-lived sessions from losing their synthetic IP when the cache fills and evicts older entries.
 
 Implementation:
-- `ripdpi-tunnel-core/src/dns_cache/mod.rs` -- pin/unpin API
+- `ripdpi-tunnel-core/src/dns/cache/mod.rs` -- pin/unpin API
 - `ripdpi-tunnel-core/src/io_loop/tcp_accept.rs` -- pin on session open
 - `ripdpi-tunnel-core/src/io_loop/bridge.rs` -- unpin on session close
 

@@ -4,7 +4,7 @@ use hickory_proto::serialize::binary::{BinDecodable, BinDecoder};
 use super::DnsCacheError;
 
 pub(super) fn primary_question_name(packet: &[u8]) -> Result<String, DnsCacheError> {
-    crate::io_loop::dns_intercept::parse_dns_query(packet).map(|query| query.host).ok_or(DnsCacheError::Truncated)
+    crate::dns::wire::parse_dns_query(packet).map(|query| query.host).ok_or(DnsCacheError::Truncated)
 }
 
 pub(super) fn dns_question_end(packet: &[u8]) -> Result<usize, DnsCacheError> {

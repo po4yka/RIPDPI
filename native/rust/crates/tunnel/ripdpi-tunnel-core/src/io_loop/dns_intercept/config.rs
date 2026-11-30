@@ -5,7 +5,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use ripdpi_tunnel_config::Config;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::MapDnsRuntime;
 

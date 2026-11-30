@@ -1,6 +1,6 @@
 use std::net::Ipv4Addr;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::{mapdns_config, parse_dns_cache, tunnel_config_with_mapdns};
 

@@ -469,7 +469,7 @@ async fn queued_uid_mapping_overflow_and_shutdown_release_packet_pins_fixture() 
 fn mapped_uid_state(port: u16) -> (LoopState, Vec<u8>, ripdpi_flow_app_attribution::FlowResolveRequest, u32) {
     let mut state = test_loop_state(Box::new(RecordingEgressHandler::new(false, Arc::new(Mutex::new(Vec::new())))));
     state.runtime.uid_policy = crate::uid_policy::UidFlowPolicy::enforcing(HashSet::from([10_123]));
-    let mut cache = crate::dns_cache::DnsCache::new(u32::from(Ipv4Addr::new(198, 18, 0, 0)), u32::MAX << 8, 2).unwrap();
+    let mut cache = crate::dns::DnsCache::new(u32::from(Ipv4Addr::new(198, 18, 0, 0)), u32::MAX << 8, 2).unwrap();
     let (synthetic, _) = cache.find("pending.example", u32::from(Ipv4Addr::new(203, 0, 113, 60))).unwrap();
     state.dns_cache = Some(cache);
     let request = ripdpi_flow_app_attribution::FlowResolveRequest {

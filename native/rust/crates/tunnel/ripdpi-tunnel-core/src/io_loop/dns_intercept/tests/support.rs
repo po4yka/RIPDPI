@@ -83,9 +83,9 @@ pub(super) fn empty_split_dns_policy() -> ripdpi_tunnel_config::SplitDnsPolicyCo
     }
 }
 
-pub(super) fn test_dns_cache() -> crate::dns_cache::DnsCache {
+pub(super) fn test_dns_cache() -> crate::dns::DnsCache {
     let mapdns = test_mapdns();
-    crate::dns_cache::DnsCache::new(mapdns.synthetic_net, mapdns.synthetic_mask, 8).expect("valid cache")
+    crate::dns::DnsCache::new(mapdns.synthetic_net, mapdns.synthetic_mask, 8).expect("valid cache")
 }
 
 pub(super) fn build_query(name: &str) -> Vec<u8> {

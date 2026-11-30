@@ -4,8 +4,8 @@ use std::time::Duration;
 use ripdpi_tunnel_intercept::egress::TunEgressPacketHandler;
 use ripdpi_tunnel_intercept::ingress::{RawSynAckPacketInjector, TunIngressInterceptor};
 
+use crate::dns::SplitDnsPolicy;
 use crate::session::{Auth, ProxyUpstream};
-use crate::split_dns::SplitDnsPolicy;
 use crate::uid_policy::UidFlowPolicy;
 
 use super::super::dns_intercept::MapDnsRuntime;

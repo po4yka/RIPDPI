@@ -9,10 +9,10 @@ use tracing::info;
 
 use ripdpi_tunnel_config::Config;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
+use crate::dns::SplitDnsPolicy;
 use crate::session::ProxyUpstream;
 use crate::session::udp::UdpMemoryBudget;
-use crate::split_dns::SplitDnsPolicy;
 use crate::{ActiveSessions, Stats, TunDevice};
 
 use super::dns_intercept::{parse_dns_cache, parse_mapdns_runtime};

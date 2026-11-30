@@ -8,7 +8,7 @@ use ripdpi_tunnel_config::{
     SplitDnsAction, SplitDnsDomainMatcher, SplitDnsMatcherKind, SplitDnsNetwork, SplitDnsPolicyConfig, SplitDnsRule,
 };
 
-use crate::split_dns::SplitDnsPolicy;
+use crate::dns::SplitDnsPolicy;
 use crate::{Stats, TunDevice};
 
 use super::super::{DnsRequest, DnsResponse, drain_dns_responses, route_dns_packet};
@@ -16,7 +16,7 @@ use super::support::{build_query, build_response, test_dns_cache, test_mapdns};
 
 struct FixedBinder(u64);
 
-impl crate::tunnel_api::direct_dns_binding::DirectDnsSocketBinder for FixedBinder {
+impl crate::dns::DirectDnsSocketBinder for FixedBinder {
     fn current_generation(&self) -> Option<u64> {
         Some(self.0)
     }
@@ -238,7 +238,7 @@ fn route_dns_block_returns_refused_without_upstream() {
 
 #[test]
 fn route_dns_direct_without_underlay_fails_closed_without_proxy_fallback() {
-    let _guard = crate::tunnel_api::direct_dns_binding::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    let _guard = crate::dns::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let (tx, mut rx) = tokio::sync::mpsc::channel::<DnsRequest>(8);
     let (_resp_tx, resp_rx) = tokio::sync::mpsc::channel::<DnsResponse>(8);
     let mut dns_req_tx = Some(tx);
@@ -331,9 +331,7 @@ fn drain_dns_responses_processes_pending() {
 
 #[test]
 fn stale_direct_responses_are_suppressed_after_generation_replacement() {
-    use crate::tunnel_api::direct_dns_binding::{
-        TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if,
-    };
+    use crate::dns::{TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if};
 
     let _guard = TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let registration_a = register_direct_dns_socket_binder(Arc::new(FixedBinder(11))).expect("A registration");
@@ -455,7 +453,7 @@ fn drain_dns_responses_yields_after_one_phase_budget() {
 
 #[test]
 fn direct_plane_outcomes_leave_the_encrypted_resolver_counters_unchanged() {
-    use crate::tunnel_api::direct_dns_binding::{TEST_BINDER_LOCK, register_test_direct_dns_socket_binder};
+    use crate::dns::{TEST_BINDER_LOCK, register_test_direct_dns_socket_binder};
 
     let _guard = TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let _registration = register_test_direct_dns_socket_binder(Arc::new(FixedBinder(21)));

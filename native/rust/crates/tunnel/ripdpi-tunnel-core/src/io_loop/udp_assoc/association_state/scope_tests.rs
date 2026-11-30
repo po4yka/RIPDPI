@@ -55,7 +55,7 @@ impl Fixture {
         dst: SocketAddr,
         registration: FlowRegistrationId,
         synthetic_ip: Option<u32>,
-        cache: &mut Option<crate::dns_cache::DnsCache>,
+        cache: &mut Option<crate::dns::DnsCache>,
     ) {
         assert!(
             super::super::forward_udp_payload(
@@ -302,7 +302,7 @@ async fn destination_index_survives_uid_lease_eviction_and_shrinks_on_close() {
 async fn pre_admission_retirement_preserves_neighbor_mapping_and_rejects_stale_replay() {
     let src = "192.0.2.219:49219".parse().unwrap();
     let mut fixture = Fixture::new();
-    let mut cache = Some(crate::dns_cache::DnsCache::new(0xc612_0000, 0xfffe_0000, 2).unwrap());
+    let mut cache = Some(crate::dns::DnsCache::new(0xc612_0000, 0xfffe_0000, 2).unwrap());
     let first_ip = cache.as_mut().unwrap().find("first.test", 0xcb00_7101).unwrap().0;
     let neighbor_ip = cache.as_mut().unwrap().find("neighbor.test", 0xcb00_7102).unwrap().0;
     let first = SocketAddr::new(std::net::Ipv4Addr::from(first_ip).into(), 443);

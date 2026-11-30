@@ -1,7 +1,5 @@
-mod direct_dns_binding;
-mod dns_cache;
+mod dns;
 pub(crate) mod session;
-mod split_dns;
 
 // Expose the SOCKS5 UDP codec for integration tests in sibling crates.
 // #[doc(hidden)] prevents advertising a stable public API while still

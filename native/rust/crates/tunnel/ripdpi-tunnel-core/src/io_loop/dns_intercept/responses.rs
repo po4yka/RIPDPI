@@ -5,7 +5,7 @@ mod udp_fit;
 
 use std::sync::Arc;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::{Stats, TunDevice};
 
 use super::DnsResponse;

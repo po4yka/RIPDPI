@@ -4,7 +4,7 @@ use smoltcp::iface::{SocketHandle, SocketSet};
 use tokio::task::JoinHandle;
 
 use crate::ActiveSessions;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::io_loop::task_shutdown::{TASK_SHUTDOWN_GRACE, spawn_task_drain};
 
 mod socket_removal;

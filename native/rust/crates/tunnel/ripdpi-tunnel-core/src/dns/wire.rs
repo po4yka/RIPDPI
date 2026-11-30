@@ -22,6 +22,6 @@ pub(crate) fn parse_dns_query(packet: &[u8]) -> Option<ParsedDnsQuery> {
     Some(ParsedDnsQuery::new(host, message))
 }
 
-pub(in crate::io_loop) fn dns_query_name(packet: &[u8]) -> Option<String> {
+pub(crate) fn dns_query_name(packet: &[u8]) -> Option<String> {
     parse_dns_query(packet).map(|query| query.host)
 }

@@ -13,7 +13,7 @@ use super::event_handling::{UdpEvent, handle_udp_event};
 use super::forward_udp_payload;
 use super::shutdown::shutdown_udp_associations;
 use super::worker::spawn_udp_association;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 use crate::{Stats, TunDevice};

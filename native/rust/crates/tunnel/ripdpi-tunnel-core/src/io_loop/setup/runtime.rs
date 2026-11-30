@@ -7,8 +7,8 @@ use ripdpi_tunnel_config::Config;
 use ripdpi_tunnel_intercept::egress::{RawTunPacketInjector, TunEgressInterceptor};
 use ripdpi_tunnel_intercept::ingress::{RawSynAckPacketInjector, SynAckStrategy, TunIngressInterceptor};
 
+use crate::dns::SplitDnsPolicy;
 use crate::session::{Auth, ProxyUpstream};
-use crate::split_dns::SplitDnsPolicy;
 use crate::uid_policy::UidFlowPolicy;
 
 use super::super::dns_intercept::MapDnsRuntime;

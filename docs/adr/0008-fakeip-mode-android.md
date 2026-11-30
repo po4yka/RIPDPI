@@ -16,9 +16,9 @@ production under the name "MapDNS."** The spike's premise that "no FakeIP implem
 exists" is true only for the literal string `fakeip`; the underlying technique (synthetic-IP
 pool + DNS-answer rewrite + reverse mapping) is live code:
 
-- Synthetic-IP allocator and reverse map: [`dns_cache/state.rs`](../../native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns_cache/state.rs) — allocates from a synthetic pool, keeps a `rev: HashMap<u32, DnsCacheEntry>`, and pins synthetic IPs for active TCP sessions against LRU eviction.
-- DNS response rewrite (real answer → synthetic): [`dns_cache/mod.rs`](../../native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns_cache/mod.rs) `rewrite_response`.
-- Reverse rewrite (synthetic dst → real upstream before SOCKS connect), **fail-closed**: [`io_loop/dns_intercept/mapping.rs`](../../native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/mapping.rs) `resolve_mapped_target` — a reverse-lookup miss on a synthetic target **drops the connection** rather than leaking to a bogus `198.18.x.x`.
+- Synthetic-IP allocator and reverse map: [`dns/cache/state.rs`](../../native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/cache/state.rs) — allocates from a synthetic pool, keeps a `rev: HashMap<u32, DnsCacheEntry>`, and pins synthetic IPs for active TCP sessions against LRU eviction.
+- DNS response rewrite (real answer → synthetic): [`dns/cache/mod.rs`](../../native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/cache/mod.rs) `rewrite_response`.
+- Reverse rewrite (synthetic dst → real upstream before SOCKS connect), **fail-closed**: [`io_loop/dns_intercept/resolution.rs`](../../native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/resolution.rs) `resolve_mapped_target` — a reverse-lookup miss on a synthetic target **drops the connection** rather than leaking to a bogus `198.18.x.x`.
 - Pool and listener: MapDNS listener `198.18.0.53:53`, synthetic pool `198.18.0.0/15`. Documented in [`docs/architecture/RUNTIME_MODES.md`](../architecture/RUNTIME_MODES.md) and [`docs/native/tunnel.md`](../native/tunnel.md).
 - **Scope constraint:** MapDNS runs **only in TUN mode and only when encrypted DNS is enabled**; proxy mode (no TUN) does not run MapDNS at all ([`RUNTIME_MODES.md`](../architecture/RUNTIME_MODES.md)).
 

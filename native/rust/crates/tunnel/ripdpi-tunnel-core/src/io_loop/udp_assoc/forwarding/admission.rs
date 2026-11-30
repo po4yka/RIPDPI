@@ -3,7 +3,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::session::TargetAddr;
 
 use super::super::association_state::{UDP_DESTINATION_CAPACITY, UdpAssociationKey, UdpDestination};

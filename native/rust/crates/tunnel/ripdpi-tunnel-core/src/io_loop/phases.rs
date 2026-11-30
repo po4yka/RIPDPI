@@ -199,7 +199,7 @@ mod tests {
 
     struct GenerationBinder(u64);
 
-    impl crate::tunnel_api::direct_dns_binding::DirectDnsSocketBinder for GenerationBinder {
+    impl crate::dns::DirectDnsSocketBinder for GenerationBinder {
         fn current_generation(&self) -> Option<u64> {
             Some(self.0)
         }
@@ -440,7 +440,7 @@ mod tests {
         struct CountingBinder {
             binds: AtomicUsize,
         }
-        impl crate::tunnel_api::direct_dns_binding::DirectDnsSocketBinder for CountingBinder {
+        impl crate::dns::DirectDnsSocketBinder for CountingBinder {
             fn current_generation(&self) -> Option<u64> {
                 Some(41)
             }
@@ -452,18 +452,16 @@ mod tests {
                 if self.is_current(generation) { Ok(()) } else { Err(io::ErrorKind::NotConnected.into()) }
             }
         }
-        let _binder_guard =
-            crate::tunnel_api::direct_dns_binding::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+        let _binder_guard = crate::dns::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
         let binder = Arc::new(CountingBinder { binds: AtomicUsize::new(0) });
-        let _registration =
-            crate::tunnel_api::direct_dns_binding::register_test_direct_dns_socket_binder(binder.clone());
+        let _registration = crate::dns::register_test_direct_dns_socket_binder(binder.clone());
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("test runtime");
         runtime.block_on(async {
             let seen_packets = Arc::new(Mutex::new(Vec::new()));
             let mut state = mapdns_loop_state(Box::new(RecordingEgressHandler::new(false, Arc::clone(&seen_packets))));
             state.runtime.uid_policy = crate::uid_policy::UidFlowPolicy::enforcing(HashSet::from([10_123]));
             state.runtime.split_dns_policy = Some(Arc::new(
-                crate::split_dns::SplitDnsPolicy::compile(&SplitDnsPolicyConfig {
+                crate::dns::SplitDnsPolicy::compile(&SplitDnsPolicyConfig {
                     canonical_digest: "a".repeat(64),
                     destination_routing_digest: "b".repeat(64),
                     default_action: SplitDnsAction::Tunneled,
@@ -638,14 +636,13 @@ mod tests {
     #[tokio::test]
     async fn mapdns_udp_admission_uses_kernel_visible_synthetic_tuple() {
         let mut state = {
-            let _binder_guard =
-                crate::tunnel_api::direct_dns_binding::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+            let _binder_guard = crate::dns::TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
             let mut state =
                 test_loop_state(Box::new(RecordingEgressHandler::new(false, Arc::new(Mutex::new(Vec::new())))));
-            state.active_direct_dns_generation = crate::tunnel_api::direct_dns_binding::current_direct_dns_generation();
+            state.active_direct_dns_generation = crate::dns::current_direct_dns_generation();
             state.runtime.uid_policy = crate::uid_policy::UidFlowPolicy::enforcing(HashSet::from([10_123]));
             let real_ip = Ipv4Addr::new(93, 184, 216, 34);
-            let mut cache = crate::dns_cache::DnsCache::new(0xC612_0000, 0xFFFE_0000, 8).expect("valid cache");
+            let mut cache = crate::dns::DnsCache::new(0xC612_0000, 0xFFFE_0000, 8).expect("valid cache");
             let synthetic_ip = cache.find("udp-mapdns.test", u32::from(real_ip)).expect("synthetic mapping").0;
             state.dns_cache = Some(cache);
 
@@ -677,9 +674,7 @@ mod tests {
 
     #[test]
     fn ordinary_udp_rejects_stale_synthetic_mapping_after_generation_change_without_dns() {
-        use crate::tunnel_api::direct_dns_binding::{
-            TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if,
-        };
+        use crate::dns::{TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if};
 
         let _guard = TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
         let registration_a = register_direct_dns_socket_binder(Arc::new(GenerationBinder(31))).expect("A registration");
@@ -704,9 +699,7 @@ mod tests {
 
     #[test]
     fn tcp_admission_rejects_stale_synthetic_mapping_after_generation_change_without_dns() {
-        use crate::tunnel_api::direct_dns_binding::{
-            TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if,
-        };
+        use crate::dns::{TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if};
 
         let _guard = TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
         let registration_a = register_direct_dns_socket_binder(Arc::new(GenerationBinder(41))).expect("A registration");
@@ -794,10 +787,8 @@ mod tests {
 
     #[test]
     fn dns_wait_event_suppresses_stale_a_response_after_b_replacement_and_loss() {
+        use crate::dns::{TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if};
         use crate::io_loop::dns_intercept::DnsResponse;
-        use crate::tunnel_api::direct_dns_binding::{
-            TEST_BINDER_LOCK, register_direct_dns_socket_binder, unregister_direct_dns_socket_binder_if,
-        };
 
         let _guard = TEST_BINDER_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
         let registration_a = register_direct_dns_socket_binder(Arc::new(GenerationBinder(11))).expect("A registration");
@@ -1012,7 +1003,7 @@ mod tests {
             synthetic_mask,
             intercept_port: 53,
         });
-        state.dns_cache = Some(crate::dns_cache::DnsCache::new(synthetic_net, synthetic_mask, 8).expect("DNS cache"));
+        state.dns_cache = Some(crate::dns::DnsCache::new(synthetic_net, synthetic_mask, 8).expect("DNS cache"));
         state
     }
 

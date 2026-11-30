@@ -6,7 +6,7 @@ use std::sync::{Arc, PoisonError};
 use hickory_proto::op::{Message, ResponseCode};
 use ripdpi_dns_resolver::EncryptedDnsExchangeSuccess;
 
-use crate::direct_dns_binding::{DirectDnsSocketBinder, TEST_BINDER_LOCK, register_test_direct_dns_socket_binder};
+use crate::dns::{DirectDnsSocketBinder, TEST_BINDER_LOCK, register_test_direct_dns_socket_binder};
 use crate::{IpClass, Stats, TunDevice};
 
 use super::super::{DnsResponse, handle_dns_response};

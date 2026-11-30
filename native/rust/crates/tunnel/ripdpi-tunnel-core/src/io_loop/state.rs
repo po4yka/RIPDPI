@@ -7,7 +7,7 @@ use smoltcp::iface::{Interface, SocketSet};
 use tokio::sync::mpsc::{Receiver, Sender};
 use tokio_util::sync::CancellationToken;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::io_loop::tcp_accept::PendingListener;
 use crate::session::udp::UdpMemoryBudget;
 use crate::{ActiveSessions, Stats, TunDevice};

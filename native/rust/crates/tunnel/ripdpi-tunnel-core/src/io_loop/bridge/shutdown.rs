@@ -1,7 +1,7 @@
 use smoltcp::iface::SocketSet;
 
 use crate::ActiveSessions;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::session_cleanup::take_session_task;
 use crate::io_loop::task_shutdown::{TASK_SHUTDOWN_GRACE, drain_tasks};

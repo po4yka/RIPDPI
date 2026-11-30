@@ -1,6 +1,6 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::io_loop::task_shutdown::{TASK_SHUTDOWN_GRACE, drain_tasks};
 
 pub(in crate::io_loop) fn take_udp_association_tasks(

@@ -1,7 +1,7 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 use std::net::SocketAddr;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::association_state::UdpAssociationKey;
 

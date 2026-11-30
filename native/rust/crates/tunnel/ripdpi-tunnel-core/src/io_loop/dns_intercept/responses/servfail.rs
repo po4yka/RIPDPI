@@ -1,6 +1,6 @@
 use tracing::debug;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 pub(super) fn servfail_payload(dns_cache: &DnsCache, query: &[u8], reason: &str) -> Option<Vec<u8>> {
     match dns_cache.servfail_response(query) {

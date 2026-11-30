@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::time::Duration;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::association_state::{UdpAssociation, now_millis};
 

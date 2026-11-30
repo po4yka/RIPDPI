@@ -2,7 +2,7 @@ use crate::io_loop::udp_assoc::UdpAssociations;
 #[cfg(test)]
 use std::net::SocketAddr;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 #[cfg(test)]
 use super::super::association_state::UdpAssociation;

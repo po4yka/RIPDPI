@@ -2,7 +2,7 @@ use std::net::IpAddr;
 
 use smoltcp::socket::tcp::Socket as TcpSocket;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
 use super::tcp_target_endpoint;
 

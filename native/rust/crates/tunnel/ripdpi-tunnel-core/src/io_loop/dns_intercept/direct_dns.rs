@@ -8,7 +8,7 @@ use ripdpi_dns_resolver::{EncryptedDnsExchangeSuccess, ensure_response_matches_q
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-use crate::tunnel_api::direct_dns_binding::{bind_direct_dns_socket, is_direct_dns_generation_current};
+use crate::dns::{bind_direct_dns_socket, is_direct_dns_generation_current};
 
 /// Smallest time slice a candidate gets: an even split of a 4 s budget over many candidates
 /// would give each less than one RTT on a slow (2G, satellite) underlay.
@@ -192,9 +192,7 @@ mod tests {
     use hickory_proto::rr::{Name, RecordType};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-    use crate::tunnel_api::direct_dns_binding::{
-        DirectDnsSocketBinder, TEST_BINDER_LOCK, register_test_direct_dns_socket_binder,
-    };
+    use crate::dns::{DirectDnsSocketBinder, TEST_BINDER_LOCK, register_test_direct_dns_socket_binder};
 
     use super::{exchange_on_port, validate_response};
 

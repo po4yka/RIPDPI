@@ -13,7 +13,7 @@ use super::association_state::{UDP_ATTRIBUTION_ID_CAPACITY, UdpAssociation, now_
 use super::forward_udp_payload;
 use super::shutdown::shutdown_udp_associations;
 use crate::Stats;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 

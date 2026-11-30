@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 use crate::{Stats, TunDevice};
 
 use super::super::IO_PHASE_WORK_BUDGET;
@@ -43,10 +43,7 @@ pub(in crate::io_loop) fn handle_dns_response(
     response: DnsResponse,
 ) {
     sync_direct_dns_mapping_generation(Some(cache), active_direct_generation);
-    if response
-        .direct_generation
-        .is_some_and(|generation| !crate::tunnel_api::direct_dns_binding::is_direct_dns_generation_current(generation))
-    {
+    if response.direct_generation.is_some_and(|generation| !crate::dns::is_direct_dns_generation_current(generation)) {
         stats.record_direct_dns_stale_response();
         handle_dns_failure(device, stats, cache, response, "direct DNS generation stale");
     } else {

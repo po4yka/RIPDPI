@@ -101,7 +101,7 @@ async fn grace_fixture(case: Case) {
     }
     let mut pinned_ip = None;
     if matches!(case, Case::FullSoft) {
-        let mut cache = crate::dns_cache::DnsCache::new(0xc612_0000, 0xffff_ff00, 1).unwrap();
+        let mut cache = crate::dns::DnsCache::new(0xc612_0000, 0xffff_ff00, 1).unwrap();
         let (ip, _) = cache.find("queued.example", 0x5db8_d822).unwrap();
         pinned_ip = Some(ip);
         state.dns_cache = Some(cache);

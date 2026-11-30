@@ -4,9 +4,8 @@ use std::sync::Arc;
 use tracing::warn;
 
 use crate::Stats;
-use crate::dns_cache::DnsCache;
+use crate::dns::DnsCache;
 
-use super::ResolvedMappedTarget;
 use super::sync_direct_dns_mapping_generation;
 
 pub(in crate::io_loop) fn resolve_mapped_destination(
@@ -37,4 +36,20 @@ pub(in crate::io_loop) fn resolve_mapped_destination(
         addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::from(entry.real_ip)), dst.port()),
         host: Some(entry.host),
     })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::io_loop) struct ResolvedMappedTarget {
+    pub(in crate::io_loop) addr: SocketAddr,
+    pub(in crate::io_loop) host: Option<String>,
+}
+
+#[cfg(test)]
+pub(in crate::io_loop) fn resolve_mapped_target(
+    stats: &Arc<Stats>,
+    dns_cache: &mut Option<DnsCache>,
+    active_direct_generation: Option<&mut Option<u64>>,
+    dst: SocketAddr,
+) -> Option<SocketAddr> {
+    resolve_mapped_destination(stats, dns_cache, active_direct_generation, dst).map(|target| target.addr)
 }
