@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-telegram
 
-**Role:** per-protocol probe. **Layer:** L6 — diagnostics / monitor.
+**Role:** per-protocol probe.
 
 ## Responsibility
 

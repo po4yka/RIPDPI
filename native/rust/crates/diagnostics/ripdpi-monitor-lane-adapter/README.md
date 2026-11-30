@@ -1,6 +1,6 @@
 # ripdpi-monitor-lane-adapter
 
-**Role:** monitor adapter. **Layer:** L6 — diagnostics / monitor.
+**Role:** monitor adapter.
 
 ## Responsibility
 

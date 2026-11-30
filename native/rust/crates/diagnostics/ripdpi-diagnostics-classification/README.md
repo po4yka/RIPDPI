@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-classification
 
-**Role:** classification. **Layer:** L6 — diagnostics / monitor.
+**Role:** classification.
 
 ## Responsibility
 
