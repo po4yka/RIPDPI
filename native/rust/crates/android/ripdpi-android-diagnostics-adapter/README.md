@@ -1,6 +1,5 @@
 # ripdpi-android-diagnostics-adapter
 
-**Layer:** L8 — Android / JNI adapters.
 **Artifact:** library, linked into `libripdpi.so`.
 
 ## Boundary owner (Kotlin)

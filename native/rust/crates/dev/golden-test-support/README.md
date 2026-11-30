@@ -1,7 +1,5 @@
 # golden-test-support
 
-**Layer:** L0 -- support / test / dev.
-
 `golden-test-support` provides shared helpers for deterministic golden-file tests in the native Rust workspace, including fixture path resolution and blessing-aware write helpers.
 
 ## Boundaries

@@ -1,7 +1,5 @@
 # ripdpi-bench
 
-**Layer:** L0 -- support / test / dev.
-
 `ripdpi-bench` is the native Criterion benchmark harness for runtime and diagnostics hot paths.
 
 ## Boundaries

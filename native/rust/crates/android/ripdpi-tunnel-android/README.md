@@ -1,6 +1,5 @@
 # ripdpi-tunnel-android
 
-**Layer:** L8 — Android / JNI adapters.
 **Artifact:** `cdylib` → `libripdpi-tunnel.so` (loaded via `System.loadLibrary("ripdpi-tunnel")`).
 
 ## Boundary owner (Kotlin)

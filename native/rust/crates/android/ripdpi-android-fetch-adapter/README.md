@@ -1,7 +1,5 @@
 # ripdpi-android-fetch-adapter
 
-**Layer:** L8 -- Android / JNI adapters.
-
 `ripdpi-android-fetch-adapter` exposes the owned-TLS fetch path to Kotlin through JNI. It composes encrypted DNS resolution, platform socket protection, and TLS profile handling for the Android bridge.
 
 ## Dependencies

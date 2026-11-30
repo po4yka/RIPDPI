@@ -1,7 +1,5 @@
 # ripdpi-tunnel-core
 
-**Layer:** L4 -- runtime / application.
-
 `ripdpi-tunnel-core` owns the TUN-to-SOCKS runtime loop and composes tunnel config, TUN driver I/O, DNS, SOCKS, interception, and platform primitives.
 
 ## Dependencies

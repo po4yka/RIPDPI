@@ -1,6 +1,5 @@
 # ripdpi-android
 
-**Layer:** L8 — Android / JNI adapters.
 **Artifact:** `cdylib` → `libripdpi.so` (loaded by `RipDpiNativeLoader` via `System.loadLibrary("ripdpi")`).
 
 ## Boundary owner (Kotlin)

@@ -1,7 +1,5 @@
 # ripdpi-protocol-loopback
 
-**Layer:** L1 -- protocol / core.
-
 `ripdpi-protocol-loopback` is a development/test harness for in-process protocol loopback servers.
 
 ## Boundaries

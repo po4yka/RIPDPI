@@ -1,7 +1,5 @@
 # ripdpi-tunnel-intercept
 
-**Layer:** L4 -- runtime / application.
-
 `ripdpi-tunnel-intercept` applies TUN-egress interception and strategy execution over packets flowing through the tunnel runtime.
 
 ## Dependencies

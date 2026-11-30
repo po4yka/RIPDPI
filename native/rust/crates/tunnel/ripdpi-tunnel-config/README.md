@@ -1,7 +1,5 @@
 # ripdpi-tunnel-config
 
-**Layer:** L2 -- contracts / config.
-
 `ripdpi-tunnel-config` defines the native configuration model for the TUN-to-SOCKS tunnel runtime.
 
 ## Boundaries

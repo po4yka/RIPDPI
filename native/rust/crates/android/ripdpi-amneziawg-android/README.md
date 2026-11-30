@@ -1,6 +1,6 @@
 # ripdpi-amneziawg-android
 
-**Layer:** L8 — Android / JNI adapter. **Artifact:** `cdylib` → `libripdpi-amneziawg.so`, loaded by `RipDpiAmneziaWgNativeLoader` through `System.loadLibrary("ripdpi-amneziawg")`.
+**Artifact:** `cdylib` → `libripdpi-amneziawg.so`, loaded by `RipDpiAmneziaWgNativeLoader` through `System.loadLibrary("ripdpi-amneziawg")`.
 
 ## Boundary owner
 

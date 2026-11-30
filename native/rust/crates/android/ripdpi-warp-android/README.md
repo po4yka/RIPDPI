@@ -1,6 +1,5 @@
 # ripdpi-warp-android
 
-**Layer:** L8 — Android / JNI adapters.
 **Artifact:** `cdylib` → `libripdpi-warp.so`.
 
 ## Boundary owner (Kotlin)

@@ -1,6 +1,5 @@
 # ripdpi-relay-android
 
-**Layer:** L8 — Android / JNI adapters.
 **Artifact:** `cdylib` → `libripdpi-relay.so`.
 
 ## Boundary owner (Kotlin)

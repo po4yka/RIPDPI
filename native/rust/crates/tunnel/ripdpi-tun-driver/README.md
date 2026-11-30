@@ -1,7 +1,5 @@
 # ripdpi-tun-driver
 
-**Layer:** L5 -- platform / privileged.
-
 `ripdpi-tun-driver` owns raw TUN device driver primitives used by the tunnel runtime.
 
 ## Boundaries
