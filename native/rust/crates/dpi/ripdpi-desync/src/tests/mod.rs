@@ -1,20 +1,12 @@
-mod client_hello_offsets;
-mod dmap_ambiguity_probe;
 mod fake;
-mod fake_regressions;
 mod first_flight_ir;
-mod hostfake_tls;
 mod offset;
 mod phase11_goldens;
 mod phase4_goldens;
 mod plan_tcp;
 mod plan_udp;
-mod plan_udp_budget;
 mod runtime_bounds;
 mod tls_prelude;
-mod tls_prelude_adaptive;
-mod tls_prelude_multirecord;
-mod udp_multi_initial;
 
 #[allow(dead_code)]
 mod rust_packet_seeds {

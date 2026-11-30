@@ -1,4 +1,6 @@
 use super::*;
+mod client_hello;
+mod dmap_ambiguity_probe;
 use crate::offset::{insert_boundary, random_tail_fragment_lengths, resolve_offset};
 
 #[test]

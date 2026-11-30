@@ -1,4 +1,6 @@
 use super::*;
+pub(super) mod adaptive;
+mod multirecord;
 
 fn tls_record_lengths(buffer: &[u8]) -> Vec<usize> {
     let mut cursor = 0usize;

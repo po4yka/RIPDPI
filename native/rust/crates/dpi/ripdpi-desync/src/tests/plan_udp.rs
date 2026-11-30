@@ -1320,6 +1320,8 @@ fn plan_udp_bounds_quic_version_decoy_copies_across_steps() {
     }
 }
 
+mod budget;
+mod multi_initial;
 mod quic_sni_budget;
 
 #[test]

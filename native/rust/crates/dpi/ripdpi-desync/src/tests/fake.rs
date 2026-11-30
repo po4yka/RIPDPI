@@ -1,4 +1,6 @@
 use super::*;
+mod hostfake_tls;
+mod regressions;
 
 #[test]
 fn build_fake_region_bytes_repeats_fake_stream_from_offset() {

@@ -1,9 +1,11 @@
 use super::*;
 
-const TLS12: &[u8] = include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin");
-const TLS13: &[u8] = include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin");
+const TLS12: &[u8] =
+    include_bytes!("../../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin");
+const TLS13: &[u8] =
+    include_bytes!("../../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin");
 const ECH: &[u8] =
-    include_bytes!("../../../../foundation/ripdpi-packets/src/fake_profiles/tls_clienthello_www_google_com.bin");
+    include_bytes!("../../../../../foundation/ripdpi-packets/src/fake_profiles/tls_clienthello_www_google_com.bin");
 
 fn record_stream(header: &[u8], payload: &[u8], boundaries: &[usize]) -> Vec<u8> {
     let mut bytes = Vec::new();

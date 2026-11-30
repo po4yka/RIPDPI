@@ -1,14 +1,14 @@
 use super::*;
 
-pub(super) fn captured_hellos() -> [(&'static [u8], usize); 2] {
+pub(in crate::tests) fn captured_hellos() -> [(&'static [u8], usize); 2] {
     // Payload coordinates from the captured ClientHello field layouts.
     [
-        (include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"), 105),
-        (include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"), 89),
+        (include_bytes!("../../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"), 105),
+        (include_bytes!("../../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"), 89),
     ]
 }
 
-pub(super) fn assert_record_reassembly(input: &[u8], output: &[u8], first_len: usize, count: usize) {
+pub(in crate::tests) fn assert_record_reassembly(input: &[u8], output: &[u8], first_len: usize, count: usize) {
     let mut lengths = Vec::new();
     let mut reassembled = Vec::new();
     let mut cursor = 0;

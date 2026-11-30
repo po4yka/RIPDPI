@@ -145,7 +145,7 @@ fn plan_tcp_auto_marker_falls_back_to_payload_target_without_semantics() {
 
 #[test]
 fn plan_tcp_tlsrec_supports_adaptive_marker_resolution() {
-    for (payload, boundary) in super::tls_prelude_adaptive::captured_hellos() {
+    for (payload, boundary) in super::tls_prelude::adaptive::captured_hellos() {
         let mut auto_group = DesyncGroup::new(0);
         auto_group.actions.tcp_chain =
             vec![TcpChainStep::new(TcpChainStepKind::TlsRec, OffsetExpr::adaptive(OffsetBase::AutoSniExt))];
@@ -163,7 +163,7 @@ fn plan_tcp_tlsrec_supports_adaptive_marker_resolution() {
 
         for plan in [&auto_plan, &explicit_plan] {
             assert_eq!(plan.tls_prelude.applied_count, 1);
-            super::tls_prelude_adaptive::assert_record_reassembly(payload, &plan.tampered, boundary, 2);
+            super::tls_prelude::adaptive::assert_record_reassembly(payload, &plan.tampered, boundary, 2);
         }
         assert_eq!(auto_plan.tampered, explicit_plan.tampered);
     }
@@ -171,7 +171,7 @@ fn plan_tcp_tlsrec_supports_adaptive_marker_resolution() {
 
 #[test]
 fn plan_tcp_tlsrandrec_supports_adaptive_marker_resolution() {
-    for (payload, boundary) in super::tls_prelude_adaptive::captured_hellos() {
+    for (payload, boundary) in super::tls_prelude::adaptive::captured_hellos() {
         let mut auto_group = DesyncGroup::new(0);
         auto_group.actions.tcp_chain = vec![
             TcpChainStep::new(TcpChainStepKind::TlsRandRec, OffsetExpr::adaptive(OffsetBase::AutoSniExt))
@@ -201,7 +201,7 @@ fn plan_tcp_tlsrandrec_supports_adaptive_marker_resolution() {
 
         for plan in [&auto_plan, &explicit_plan] {
             assert_eq!(plan.tls_prelude.applied_count, 1);
-            super::tls_prelude_adaptive::assert_record_reassembly(payload, &plan.tampered, boundary, 5);
+            super::tls_prelude::adaptive::assert_record_reassembly(payload, &plan.tampered, boundary, 5);
         }
         assert_eq!(auto_plan.tampered, explicit_plan.tampered);
     }
