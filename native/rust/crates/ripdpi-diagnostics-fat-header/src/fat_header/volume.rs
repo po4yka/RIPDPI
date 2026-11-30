@@ -306,7 +306,6 @@ fn read_get_response(stream: &mut CountingStream<'_>) -> io::Result<ResponseEnd>
     let mut decoder = HttpResponseDecoder::new("GET", MAX_HTTP_BYTES).map_err(invalid)?;
     let mut end = None;
     let mut eof = false;
-    // The decoder's head omits the HTTP version; an HTTP/1.0 response closes unless it says keep-alive.
     let mut status_prefix = Vec::with_capacity(HTTP_10_PREFIX.len());
     let mut buffer = [0u8; 8192];
     loop {

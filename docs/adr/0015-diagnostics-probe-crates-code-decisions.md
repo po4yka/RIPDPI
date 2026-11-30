@@ -4,7 +4,7 @@
 
 ## Context
 
-These decisions moved out of source comments in the `ripdpi-diagnostics-http`, `ripdpi-diagnostics-tls`, `ripdpi-diagnostics-dns`, and `ripdpi-diagnostics-transport` crates. Paths are relative to `native/rust/crates/`.
+These decisions moved out of source comments in the `ripdpi-diagnostics-http`, `ripdpi-diagnostics-tls`, `ripdpi-diagnostics-dns`, `ripdpi-diagnostics-fat-header`, and `ripdpi-diagnostics-transport` crates. Paths are relative to `native/rust/crates/`.
 
 ## Decisions
 
@@ -121,6 +121,10 @@ The public IP addresses come from the official documents of each provider.
 ### native/rust/crates/ripdpi-diagnostics-dns/src/resolver_panel.rs#ipv4_only filter test
 
 The panel has no IPv6-only entry now, so both modes return the same count. The test checks the filter path only. A synthetic IPv6-only resolver would be dropped.
+
+### native/rust/crates/ripdpi-diagnostics-fat-header/src/fat_header/volume.rs#read_get_response
+
+The `HttpResponseDecoder` head does not give the HTTP version of the response. Thus `read_get_response` keeps the first bytes of the status line and compares them with `HTTP_10_PREFIX`. RFC 9112 section 9.3 says that an HTTP/1.0 connection closes after the response unless the response says `keep-alive`. The volume leg treats every HTTP/1.0 response as the last response on the connection (`closes`).
 
 ### native/rust/crates/ripdpi-diagnostics-http/src/http/classifier.rs#body_has_explicit_blockpage_message
 
