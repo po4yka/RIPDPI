@@ -350,7 +350,7 @@ mod tests {
                 Arc::new(Mutex::new(None)),
                 Some(rotation.clone()),
                 super::super::copy_halves::RelayHalfSignals::for_test(false),
-                &mut super::super::freeze::FreezeDetector::new(0, 0, 0),
+                &mut crate::runtime::relay::freeze::FreezeDetector::new(0, 0, 0),
             )
             .expect("real inbound EOF path");
             origin_worker.join().expect("owned origin worker");
@@ -447,7 +447,7 @@ mod tests {
                 Arc::new(Mutex::new(None)),
                 Some(rotation.clone()),
                 super::super::copy_halves::RelayHalfSignals::for_test(false),
-                &mut super::super::freeze::FreezeDetector::new(0, 0, 0),
+                &mut crate::runtime::relay::freeze::FreezeDetector::new(0, 0, 0),
             )
             .expect("real rotating inbound loop");
             origin_worker.join().expect("owned fixture");

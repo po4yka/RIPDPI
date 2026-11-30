@@ -4,8 +4,8 @@ use std::net::{SocketAddr, TcpStream};
 use std::time::Instant;
 
 use crate::runtime::failure::RuntimeClassifiedFailure;
+use crate::runtime::relay::first_exchange::PendingFirstResponse;
 use crate::runtime::relay::first_exchange::{FirstResponse, FirstResponseReader, read_first_response};
-use crate::runtime::relay::pending_response::PendingFirstResponse;
 use crate::runtime::relay::session::FirstOutboundSession;
 use crate::runtime::state::RuntimeState;
 

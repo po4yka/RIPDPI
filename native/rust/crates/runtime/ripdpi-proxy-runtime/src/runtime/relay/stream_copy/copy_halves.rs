@@ -10,12 +10,12 @@ use super::super::super::desync::{DesyncSendRequest, OutboundSendError};
 use super::super::super::failure::RuntimeFreezeStallPoint;
 use super::super::super::listeners::close_rejected_client;
 use super::super::super::state::RuntimeState;
+use super::super::freeze::FreezeDetector;
 use super::super::half_close::{HalfCloseLinger, RelayActivity, RelayIdleEnd};
 use super::super::platform as relay_platform;
 use super::super::session::{FirstResponseOutcome, RelaySharedSession};
 use super::RELAY_IDLE_TIMEOUT;
 use super::RelayOutboundContext;
-use super::freeze::FreezeDetector;
 use super::observers::{observe_rotation_inbound_chunk, observe_rotation_transport_failure};
 
 fn retire_local_observation(

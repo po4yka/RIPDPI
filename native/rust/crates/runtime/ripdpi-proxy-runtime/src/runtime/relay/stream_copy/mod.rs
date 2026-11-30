@@ -1,11 +1,9 @@
 #[cfg(test)]
 mod continuation_tests;
 mod copy_halves;
-mod freeze;
 mod observers;
 
 use copy_halves::{RelayHalfSignals, copy_inbound_half, copy_outbound_half};
-pub(super) use freeze::FreezeDetector;
 use ripdpi_ws_transport_port::ClientStream;
 
 use crate::sync::{Arc, Mutex};
@@ -18,7 +16,9 @@ use std::{fmt, thread};
 use super::super::failure::RuntimeFreezeStallPoint;
 use super::super::state::RuntimeState;
 use super::super::types::{RuntimeRelayGroupSettings, RuntimeRelayRotationSeed};
+use super::freeze::FreezeDetector;
 use super::half_close::RelayActivity;
+use super::pending_response::finish_pending_first_response;
 use super::platform as relay_platform;
 use super::session::RelaySession;
 
@@ -111,7 +111,8 @@ pub(super) fn relay_streams(
                 FreezeDetector::new(timeouts.freeze_window_ms, timeouts.freeze_min_bytes, timeouts.freeze_max_stalls);
             let result = (|| {
                 if let Some(pending) = pending_response {
-                    pending.finish(
+                    finish_pending_first_response(
+                        pending,
                         &inbound_state,
                         &mut upstream_reader,
                         &mut client_writer,

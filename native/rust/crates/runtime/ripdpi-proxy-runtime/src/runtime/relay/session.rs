@@ -6,7 +6,7 @@ use crate::runtime::desync::{EvolutionAttempt, FakeTtlAttempt};
 
 use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
 
-use super::pending_response::PendingFirstResponse;
+use super::first_exchange::{PendingFirstResponse, ResponseOwner};
 use crate::runtime::state::RuntimeState;
 use crate::runtime::types::{RuntimeOutboundProgress, RuntimeRelayRotationSeed, RuntimeSessionState};
 
@@ -221,12 +221,6 @@ impl RelaySharedSession {
         Ok(ledger.accept_response(server_ttl))
     }
 
-    /// The active pending reader owns content completion; Neutral revokes that ownership.
-    pub(super) fn response_owner_revoked(&self) -> io::Result<bool> {
-        let outcome = self.first_response.lock().map_err(|_| io::Error::other("response mutex poisoned"))?;
-        Ok(matches!(*outcome, FirstResponseOutcome::Neutral))
-    }
-
     pub(super) fn snapshot(&self) -> io::Result<RelaySession> {
         let first_response = *self.first_response.lock().map_err(|_| io::Error::other("response mutex poisoned"))?;
         let fake_ttl = self
@@ -301,6 +295,14 @@ impl RelaySharedSession {
         let is_new_round = RuntimeState::outbound_payload_count_this_round(&state) == 0;
         let progress = RuntimeState::observe_session_outbound_payload(&mut state, payload);
         Ok((is_new_round, progress))
+    }
+}
+
+impl ResponseOwner for RelaySharedSession {
+    /// The active pending reader owns content completion; Neutral revokes that ownership.
+    fn response_owner_revoked(&self) -> io::Result<bool> {
+        let outcome = self.first_response.lock().map_err(|_| io::Error::other("response mutex poisoned"))?;
+        Ok(matches!(*outcome, FirstResponseOutcome::Neutral))
     }
 }
 

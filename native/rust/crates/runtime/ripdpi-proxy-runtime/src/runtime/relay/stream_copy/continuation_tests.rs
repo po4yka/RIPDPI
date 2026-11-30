@@ -74,7 +74,8 @@ fn accepted_continuation_enables_rotation_for_the_next_real_request() {
     let mut pending_upstream = prepared.upstream.try_clone().expect("response reader");
     let mut pending_client = client.try_clone().expect("response writer");
     let observer = thread::spawn(move || {
-        pending.finish(
+        finish_pending_first_response(
+            pending,
             &pending_state,
             &mut pending_upstream,
             &mut pending_client,

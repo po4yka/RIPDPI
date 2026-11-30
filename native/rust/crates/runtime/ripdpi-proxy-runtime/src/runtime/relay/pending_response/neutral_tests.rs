@@ -1,11 +1,12 @@
 use super::*;
 use crate::runtime::config::RuntimeConfig;
+use crate::runtime::relay::first_exchange::FirstResponseReader;
 use crate::runtime::relay::session::FirstOutboundSession;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
 use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 use std::io::Read;
 use std::net::TcpListener;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const HOST: Option<&str> = Some("adaptive.example");
 
@@ -87,15 +88,15 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         } else {
             origin.write_all(&response[3..]).expect("closure remainder");
         }
-        pending
-            .finish(
-                &state,
-                &mut upstream,
-                &mut client,
-                &session,
-                &mut crate::runtime::relay::stream_copy::FreezeDetector::new(0, 0, 0),
-            )
-            .expect("finish neutral closure");
+        finish_pending_first_response(
+            pending,
+            &state,
+            &mut upstream,
+            &mut client,
+            &session,
+            &mut crate::runtime::relay::freeze::FreezeDetector::new(0, 0, 0),
+        )
+        .expect("finish neutral closure");
         session.finish_evolution_send(&state, Some(neutral_attempt)).unwrap();
         session.finish_first_response(FirstResponseOutcome::Accepted).unwrap();
         session.finish_evolution_response(&state, true).unwrap();

@@ -14,7 +14,6 @@ use super::super::failure::RuntimeClassifiedFailure;
 use super::super::routing::{classify_response_failure, note_block_signal_for_failure};
 use super::super::state::RuntimeState;
 use super::platform as relay_platform;
-use super::session::RelaySharedSession;
 
 #[cfg(test)]
 mod http_response_tests;
@@ -34,6 +33,18 @@ pub(super) enum FirstResponse {
     Continuation(Box<FirstResponseReader>),
 }
 
+pub(super) trait ResponseOwner {
+    fn response_owner_revoked(&self) -> io::Result<bool>;
+}
+
+pub(super) struct PendingFirstResponse {
+    pub(super) reader: FirstResponseReader,
+    pub(super) target: SocketAddr,
+    pub(super) host: Option<String>,
+    pub(super) original_request: Vec<u8>,
+    pub(super) tls_send_start: Option<Instant>,
+}
+
 pub(super) struct FirstResponseReader {
     collected: Vec<u8>,
     chunk: Vec<u8>,
@@ -41,7 +52,7 @@ pub(super) struct FirstResponseReader {
     timeout_count: i32,
     observed_server_ttl: Option<u8>,
     deadline: Option<Instant>,
-    response_owner: Option<RelaySharedSession>,
+    response_owner: Option<Box<dyn ResponseOwner + Send>>,
 }
 
 impl FirstResponseReader {
@@ -65,12 +76,12 @@ impl FirstResponseReader {
 
     /// The relay revokes this owner before it closes upstream after a client read error.
     /// An ordinary client write FIN does not revoke the response owner.
-    pub(super) fn watch_response_owner(&mut self, owner: RelaySharedSession) {
-        self.response_owner = Some(owner);
+    pub(super) fn watch_response_owner(&mut self, owner: impl ResponseOwner + Send + 'static) {
+        self.response_owner = Some(Box::new(owner));
     }
 
     fn response_owner_revoked(&self) -> io::Result<bool> {
-        self.response_owner.as_ref().map_or(Ok(false), RelaySharedSession::response_owner_revoked)
+        self.response_owner.as_ref().map_or(Ok(false), |owner| owner.response_owner_revoked())
     }
 
     fn finish_collected(
