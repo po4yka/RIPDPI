@@ -2,7 +2,7 @@
 id: RST-1796013415105180
 title: Drop curve25519-dalek 4 waiver after crypto_box and boringtun upgrade
 kind: chore
-status: review
+status: done
 area: rust-native
 priority: medium
 owner: Native security maintainer
@@ -13,6 +13,9 @@ openspec_change: null
 created: 2026-11-30
 updated: 2026-11-30
 spec_reason: dependency-only
+closed_at: "2026-11-30T05:42:18Z"
+closed_reason: All acceptance criteria and required evidence passed.
+evidence_summary: curve25519-dalek 4.1.3 and crypto_box left all three lockfiles (cargo tree -i curve25519-dalek@4.1.3 --locked exits 101); RUSTSEC-2026-0620 removed from deny.toml and advisory-waivers.toml; cargo-deny 0.20.2 check exits 0; check_rust_advisory_waivers.py passes; cargo test --locked for ripdpi-dns-resolver, local-network-fixture, ripdpi-dns-morph, ripdpi-vless, ripdpi-ssh, ripdpi-tor, ripdpi-warp-core passes (819 tests) with NaCl/libsodium DNSCrypt box vectors; vendored boringtun --lib tests pass (44); just ci-gates exits 0.
 ---
 
 ## Goal
