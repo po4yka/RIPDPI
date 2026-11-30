@@ -11,7 +11,6 @@ use ripdpi_config::{
     TCP_FLAG_R3, TCP_FLAG_RST, TCP_FLAG_SYN, TCP_FLAG_URG,
 };
 
-use super::fake_tcp::mutate_fake_timestamp;
 use crate::fragmentation::reserve_fragment_identification;
 use crate::linux::tcp_repair::{TcpRepairSnapshot, TcpTimestampSnapshot, sequence_after_payload};
 use crate::{FakeTcpOptions, OrderedTcpSegment, TcpFlagOverrides};
@@ -264,6 +263,27 @@ pub(crate) fn build_seqovl_tcp_packet(
 }
 
 #[allow(clippy::too_many_arguments)]
+pub(crate) fn mutate_fake_timestamp(
+    timestamp: Option<TcpTimestampSnapshot>,
+    delta_ticks: Option<i32>,
+) -> io::Result<Option<TcpTimestampSnapshot>> {
+    let Some(delta_ticks) = delta_ticks else {
+        return Ok(timestamp);
+    };
+    let Some(mut timestamp) = timestamp else {
+        return Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "fake TCP timestamp corruption requires negotiated TCP timestamps",
+        ));
+    };
+    timestamp.value = if delta_ticks >= 0 {
+        timestamp.value.wrapping_add(delta_ticks as u32)
+    } else {
+        timestamp.value.wrapping_sub(delta_ticks.unsigned_abs())
+    };
+    Ok(Some(timestamp))
+}
+
 pub(crate) fn build_fake_tcp_packets(
     source: SocketAddr,
     target: SocketAddr,

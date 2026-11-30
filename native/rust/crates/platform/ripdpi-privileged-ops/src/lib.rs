@@ -10,8 +10,10 @@
 #![warn(clippy::undocumented_unsafe_blocks)]
 #![warn(clippy::multiple_unsafe_ops_per_block)]
 
+use std::io;
+use std::os::fd::AsRawFd;
+
 mod capabilities;
-mod fd;
 mod fragmentation;
 mod raw_packet;
 mod socket_options;
@@ -24,14 +26,16 @@ pub mod experimental_tier3;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod linux;
 
+pub use capabilities::detect_default_ttl;
 pub use experimental_tier3::{
     IcmpWrappedUdpRecvFilter, IcmpWrappedUdpRole, IcmpWrappedUdpSpec, ReceivedIcmpWrappedUdp, SynHideMarkerKind,
     SynHideTcpSpec, inherit_raw_route_mark, recv_icmp_wrapped_udp, send_icmp_wrapped_udp, send_raw_ip_packet,
     send_syn_hide_tcp,
 };
-pub use fragmentation::{IpFragmentSendError, send_ip_fragmented_tcp, send_ip_fragmented_udp};
+pub use fragmentation::IpFragmentSendError;
 pub use raw_packet::{
-    send_fake_rst, send_fake_tcp, send_flagged_tcp_payload, send_multi_disorder_tcp, send_ordered_tcp_segments,
+    probe_ip_fragmentation_capabilities, send_fake_rst, send_fake_tcp, send_flagged_tcp_payload,
+    send_ip_fragmented_tcp, send_ip_fragmented_udp, send_multi_disorder_tcp, send_ordered_tcp_segments,
     send_seqovl_tcp,
 };
 pub use socket_options::{
@@ -47,10 +51,16 @@ pub use types::{
     FakeTcpOptions, IpFragmentationCapabilities, OrderedTcpSegment, TcpAckProgress, TcpActivationState,
     TcpFlagOverrides, TcpPayloadSegment, TcpSendProgressError, TcpStageWait,
 };
-pub use {
-    capabilities::{detect_default_ttl, probe_ip_fragmentation_capabilities},
-    fd::protect_socket,
-};
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub fn protect_socket<T: AsRawFd>(socket: &T, path: Option<&str>) -> io::Result<()> {
+    if let Some(path) = path { crate::linux::protect_socket(socket, path) } else { Ok(()) }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub fn protect_socket<T: AsRawFd>(_socket: &T, _path: Option<&str>) -> io::Result<()> {
+    Ok(())
+}
 
 #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
 fn unsupported() -> std::io::Result<()> {

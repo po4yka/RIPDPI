@@ -24,10 +24,8 @@ pub(crate) use raw_socket::{
 pub use tcp_payload::{send_fake_rst, send_flagged_tcp_payload, send_ordered_tcp_segments, send_seqovl_tcp};
 
 #[cfg(all(test, feature = "privileged-packets"))]
-pub(super) use fake_tcp::mutate_fake_timestamp;
-#[cfg(all(test, feature = "privileged-packets"))]
 pub(super) use packet_builder::{
-    build_fake_tcp_packets, build_ordered_tcp_packets, validate_explicit_ipv4_identifications,
+    build_fake_tcp_packets, build_ordered_tcp_packets, mutate_fake_timestamp, validate_explicit_ipv4_identifications,
 };
 #[cfg(all(test, feature = "privileged-packets"))]
 pub(super) use raw_socket::inherit_socket_mark;

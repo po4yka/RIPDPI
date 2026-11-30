@@ -20,8 +20,8 @@ use crate::linux::socket_options::{get_stream_ttl, set_stream_ttl, try_set_strea
 use crate::linux::tcp_info::wait_tcp_stage_fd;
 #[cfg(feature = "privileged-packets")]
 use crate::linux::tcp_repair::{
-    TCP_NO_QUEUE, TCP_REPAIR_ON, TcpTimestampSnapshot, disable_tcp_repair, finish_tcp_repair, queue_payload_as_sent,
-    set_tcp_repair, set_tcp_repair_queue, snapshot_tcp_repair_state,
+    TCP_NO_QUEUE, TCP_REPAIR_ON, disable_tcp_repair, finish_tcp_repair, queue_payload_as_sent, set_tcp_repair,
+    set_tcp_repair_queue, snapshot_tcp_repair_state,
 };
 use crate::{FakeTcpOptions, TcpSendProgressError, TcpStageWait};
 
@@ -242,28 +242,6 @@ fn send_fake_tcp_via_raw_packets(
     })();
     let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
     finish_tcp_repair(result, disable_tcp_repair(fd))
-}
-
-#[cfg(feature = "privileged-packets")]
-pub(crate) fn mutate_fake_timestamp(
-    timestamp: Option<TcpTimestampSnapshot>,
-    delta_ticks: Option<i32>,
-) -> io::Result<Option<TcpTimestampSnapshot>> {
-    let Some(delta_ticks) = delta_ticks else {
-        return Ok(timestamp);
-    };
-    let Some(mut timestamp) = timestamp else {
-        return Err(io::Error::new(
-            io::ErrorKind::Unsupported,
-            "fake TCP timestamp corruption requires negotiated TCP timestamps",
-        ));
-    };
-    timestamp.value = if delta_ticks >= 0 {
-        timestamp.value.wrapping_add(delta_ticks as u32)
-    } else {
-        timestamp.value.wrapping_sub(delta_ticks.unsigned_abs())
-    };
-    Ok(Some(timestamp))
 }
 
 #[cfg(test)]

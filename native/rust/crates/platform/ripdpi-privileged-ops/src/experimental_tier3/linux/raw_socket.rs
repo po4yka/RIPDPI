@@ -4,8 +4,7 @@ use std::os::fd::{AsFd, AsRawFd, BorrowedFd};
 
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
-use crate::linux::raw_packet::raw_send_target;
-use crate::linux::socket_options::setsockopt_raw;
+use crate::linux::{raw_send_target, setsockopt_raw};
 
 pub(crate) fn send_ip_packet(
     target: SocketAddr,

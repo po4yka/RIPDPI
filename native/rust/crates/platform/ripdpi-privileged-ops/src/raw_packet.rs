@@ -1,7 +1,9 @@
 use std::io;
-use std::net::TcpStream;
+use std::net::{SocketAddr, TcpStream, UdpSocket};
 
-use crate::types::{FakeTcpOptions, OrderedTcpSegment, TcpFlagOverrides, TcpPayloadSegment, TcpStageWait};
+use crate::types::{
+    FakeTcpOptions, IpFragmentationCapabilities, OrderedTcpSegment, TcpFlagOverrides, TcpPayloadSegment, TcpStageWait,
+};
 
 #[allow(clippy::too_many_arguments)]
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
@@ -232,4 +234,166 @@ pub fn send_ordered_tcp_segments(
     _wait: TcpStageWait,
 ) -> io::Result<()> {
     crate::unsupported()
+}
+
+#[allow(clippy::too_many_arguments)]
+#[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
+pub fn send_ip_fragmented_tcp(
+    stream: &TcpStream,
+    payload: &[u8],
+    split_offset: usize,
+    default_ttl: u8,
+    protect_path: Option<&str>,
+    disorder: bool,
+    ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
+    flags: TcpFlagOverrides,
+    ipv4_identification: Option<u16>,
+) -> io::Result<()> {
+    crate::linux::send_ip_fragmented_tcp(
+        stream,
+        payload,
+        split_offset,
+        default_ttl,
+        protect_path,
+        disorder,
+        ipv6_ext,
+        flags,
+        ipv4_identification,
+    )
+    .map_err(|error| crate::fragmentation::fragment_send_error(error, false))
+}
+
+#[allow(clippy::too_many_arguments)]
+#[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+pub fn send_ip_fragmented_tcp(
+    _stream: &TcpStream,
+    _payload: &[u8],
+    _split_offset: usize,
+    _default_ttl: u8,
+    _protect_path: Option<&str>,
+    _disorder: bool,
+    _ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
+    _flags: TcpFlagOverrides,
+    _ipv4_identification: Option<u16>,
+) -> io::Result<()> {
+    crate::unsupported().map_err(|error| crate::fragmentation::fragment_send_error(error, false))
+}
+
+#[allow(clippy::too_many_arguments)]
+#[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
+pub fn send_ip_fragmented_udp(
+    upstream: &UdpSocket,
+    target: SocketAddr,
+    payload: &[u8],
+    split_offset: usize,
+    default_ttl: u8,
+    protect_path: Option<&str>,
+    disorder: bool,
+    ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
+    ipv4_identification: Option<u16>,
+) -> io::Result<()> {
+    crate::linux::send_ip_fragmented_udp(
+        upstream,
+        target,
+        payload,
+        split_offset,
+        default_ttl,
+        protect_path,
+        disorder,
+        ipv6_ext,
+        ipv4_identification,
+    )
+    .map_err(|error| crate::fragmentation::fragment_send_error(error, false))
+}
+
+#[allow(clippy::too_many_arguments)]
+#[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+pub fn send_ip_fragmented_udp(
+    _upstream: &UdpSocket,
+    _target: SocketAddr,
+    _payload: &[u8],
+    _split_offset: usize,
+    _default_ttl: u8,
+    _protect_path: Option<&str>,
+    _disorder: bool,
+    _ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
+    _ipv4_identification: Option<u16>,
+) -> io::Result<()> {
+    crate::unsupported().map_err(|error| crate::fragmentation::fragment_send_error(error, false))
+}
+
+#[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
+pub fn probe_ip_fragmentation_capabilities(protect_path: Option<&str>) -> io::Result<IpFragmentationCapabilities> {
+    crate::linux::probe_ip_fragmentation_capabilities(protect_path)
+}
+
+#[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+pub fn probe_ip_fragmentation_capabilities(_protect_path: Option<&str>) -> io::Result<IpFragmentationCapabilities> {
+    Ok(IpFragmentationCapabilities::default())
+}
+
+#[cfg(test)]
+mod tests {
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    use super::send_ip_fragmented_tcp;
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    use crate::fragmentation::IpFragmentSendError;
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    use std::io::Read;
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    use std::net::{Shutdown, TcpListener, TcpStream};
+
+    #[test]
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    fn unsupported_udp_fragment_send_reports_pre_send_failure() {
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0").expect("UDP socket");
+        let error = super::send_ip_fragmented_udp(
+            &socket,
+            "127.0.0.1:443".parse().expect("loopback target"),
+            b"original payload",
+            8,
+            64,
+            None,
+            false,
+            ripdpi_ipfrag::Ipv6ExtHeaders::default(),
+            None,
+        )
+        .expect_err("raw UDP fragmentation unsupported on this host");
+        let phase = error
+            .get_ref()
+            .and_then(|source| source.downcast_ref::<IpFragmentSendError>())
+            .expect("explicit UDP fragment send phase");
+        assert!(!phase.payload_commit_uncertain);
+        assert_eq!(phase.source.kind(), std::io::ErrorKind::Unsupported);
+    }
+
+    #[test]
+    #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]
+    fn unsupported_fragment_send_reports_pre_send_failure() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (mut server, _) = listener.accept().unwrap();
+        let error = send_ip_fragmented_tcp(
+            &client,
+            b"original payload",
+            5,
+            64,
+            None,
+            false,
+            ripdpi_ipfrag::Ipv6ExtHeaders::default(),
+            crate::TcpFlagOverrides::default(),
+            None,
+        )
+        .expect_err("raw fragmentation unsupported on this host");
+        let phase = error
+            .get_ref()
+            .and_then(|source| source.downcast_ref::<IpFragmentSendError>())
+            .expect("explicit fragment send phase");
+        assert!(!phase.payload_commit_uncertain);
+        assert_eq!(phase.source.kind(), std::io::ErrorKind::Unsupported);
+        client.shutdown(Shutdown::Write).unwrap();
+        let mut received = Vec::new();
+        server.read_to_end(&mut received).unwrap();
+        assert!(received.is_empty());
+    }
 }

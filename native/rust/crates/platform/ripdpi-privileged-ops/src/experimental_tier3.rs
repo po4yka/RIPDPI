@@ -17,7 +17,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
-use super::linux;
+mod linux;
 
 #[cfg_attr(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))), allow(dead_code))]
 const ICMP_UDP_MAGIC: [u8; 4] = *b"RDP1";
@@ -168,7 +168,7 @@ pub fn inherit_raw_route_mark(
 ) -> io::Result<()> {
     #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
     {
-        linux::inherit_route_mark(socket, route_source, require_mark)
+        crate::linux::inherit_route_mark(socket, route_source, require_mark)
     }
 
     #[cfg(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))))]

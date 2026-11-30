@@ -9,7 +9,7 @@ use std::os::fd::{AsFd, AsRawFd};
 
 use crate::detect_default_ttl;
 use crate::fragmentation::finish_fragment_send;
-use crate::linux::raw_packet::fake_tcp::mutate_fake_timestamp;
+use crate::linux::raw_packet::packet_builder::mutate_fake_timestamp;
 use crate::linux::raw_packet::packet_builder::{
     apply_tcp_flag_overrides_to_packet, build_error_to_io, build_ordered_tcp_packets, build_seqovl_tcp_packet,
     build_tcp_segment_packet, fragment_identification, resolve_raw_ttl, validate_explicit_ipv4_identifications,
