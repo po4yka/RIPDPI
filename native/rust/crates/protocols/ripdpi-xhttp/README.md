@@ -4,7 +4,6 @@
 xHTTP profiles and Cloudflare Tunnel relay profiles, with Finalmask application
 and a separate gRPC framing codec. The xHTTP session driver carries raw VLESS
 bytes; its `application/grpc` header does not add gRPC message frames.
-**Layer:** L7 — relay transports.
 
 ## Stable identifiers / contracts
 

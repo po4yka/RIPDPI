@@ -1,15 +1,15 @@
 use std::future::Future;
 use std::io;
 use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 
 use ripdpi_vless::VlessXudpSession;
-use tokio::sync::{Mutex, Notify, Semaphore};
+use tokio::sync::{Notify, OwnedSemaphorePermit};
 use tokio::time::timeout;
 
 use crate::config::{AsyncIo, XhttpMode, XhttpRealityConfig, XhttpTlsConfig, XmuxConfig};
-use crate::pool::{self, PoolState};
+use crate::connect;
+use crate::pool::{self, ConnectionFuture, XhttpClientInner};
 use crate::relay::XhttpStream;
 
 const STREAM_ESTABLISHMENT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -18,17 +18,6 @@ const STREAM_ESTABLISHMENT_TIMEOUT_MESSAGE: &str = "xHTTP stream establishment t
 #[derive(Clone)]
 pub struct XhttpClient {
     pub(crate) inner: Arc<XhttpClientInner>,
-}
-
-pub(crate) struct XhttpClientInner {
-    pub(crate) mode: XhttpMode,
-    pub(crate) max_connections: usize,
-    pub(crate) carrier_capacity: Arc<Semaphore>,
-    pub(crate) max_concurrent_streams: usize,
-    pub(crate) creating_connections: Arc<AtomicUsize>,
-    pub(crate) pool_changed: Arc<Notify>,
-    pub(crate) state: Mutex<PoolState>,
-    split_admission: Mutex<()>,
 }
 
 /// # Cancel safety:
@@ -129,19 +118,17 @@ impl XhttpClient {
     }
 
     fn new(mode: XhttpMode, xmux: XmuxConfig) -> Self {
-        Self {
-            inner: Arc::new(XhttpClientInner {
-                mode,
-                max_connections: xmux.max_connections.max(1),
-                carrier_capacity: Arc::new(Semaphore::new(xmux.max_connections.max(1))),
-                max_concurrent_streams: xmux.max_concurrent_streams.max(1),
-                creating_connections: Arc::new(AtomicUsize::new(0)),
-                pool_changed: Arc::new(Notify::new()),
-                state: Mutex::new(PoolState::default()),
-                split_admission: Mutex::new(()),
-            }),
-        }
+        Self { inner: Arc::new(XhttpClientInner::new(mode, xmux, create_connection)) }
     }
+}
+
+fn create_connection(
+    mode: &XhttpMode,
+    max_concurrent_streams: usize,
+    pool_changed: Arc<Notify>,
+    capacity: OwnedSemaphorePermit,
+) -> ConnectionFuture<'_> {
+    Box::pin(connect::create_connection(mode, max_concurrent_streams, pool_changed, capacity))
 }
 
 /// NOT cancel-safe for an arbitrary `operation`: expiry drops it at its current

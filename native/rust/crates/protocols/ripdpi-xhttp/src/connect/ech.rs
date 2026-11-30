@@ -44,10 +44,10 @@ async fn connect_attempts(
     for attempt in 0..2 {
         let tcp = match peer {
             Some(peer) => {
-                super::connect::connect_tcp_target(peer, config.bind_ip, config.socket_protector.as_ref()).await?
+                super::tcp::connect_tcp_target(peer, config.bind_ip, config.socket_protector.as_ref()).await?
             }
             None => {
-                super::connect::connect_tcp_stream(
+                super::tcp::connect_tcp_stream(
                     &config.server,
                     config.port,
                     config.bind_ip,

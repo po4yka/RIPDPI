@@ -1,5 +1,6 @@
 use std::future::{Future, poll_fn};
 use std::io;
+use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex as StdMutex};
 use std::task::Poll;
@@ -8,9 +9,40 @@ use hyper::client::conn::http2;
 use tokio::sync::{Mutex, Notify, OwnedSemaphorePermit, Semaphore, mpsc, oneshot};
 use tokio::task::JoinHandle;
 
-use crate::client::XhttpClientInner;
-use crate::connect;
+use crate::config::{XhttpMode, XmuxConfig};
 use crate::h2_body::XhttpBody;
+
+pub(crate) type ConnectionFuture<'a> = Pin<Box<dyn Future<Output = io::Result<Arc<PooledConnection>>> + Send + 'a>>;
+pub(crate) type CreateConnection =
+    for<'a> fn(&'a XhttpMode, usize, Arc<Notify>, OwnedSemaphorePermit) -> ConnectionFuture<'a>;
+
+pub(crate) struct XhttpClientInner {
+    pub(crate) mode: XhttpMode,
+    pub(crate) max_connections: usize,
+    carrier_capacity: Arc<Semaphore>,
+    max_concurrent_streams: usize,
+    creating_connections: Arc<AtomicUsize>,
+    pool_changed: Arc<Notify>,
+    state: Mutex<PoolState>,
+    pub(crate) split_admission: Mutex<()>,
+    create_connection: CreateConnection,
+}
+
+impl XhttpClientInner {
+    pub(crate) fn new(mode: XhttpMode, xmux: XmuxConfig, create_connection: CreateConnection) -> Self {
+        Self {
+            mode,
+            max_connections: xmux.max_connections.max(1),
+            carrier_capacity: Arc::new(Semaphore::new(xmux.max_connections.max(1))),
+            max_concurrent_streams: xmux.max_concurrent_streams.max(1),
+            creating_connections: Arc::new(AtomicUsize::new(0)),
+            pool_changed: Arc::new(Notify::new()),
+            state: Mutex::new(PoolState::default()),
+            split_admission: Mutex::new(()),
+            create_connection,
+        }
+    }
+}
 
 pub(crate) struct PooledConnection {
     pub(crate) sender: Mutex<http2::SendRequest<XhttpBody>>,
@@ -270,7 +302,7 @@ pub(crate) async fn acquire_carrier(
                 .acquire_owned()
                 .await
                 .map_err(|_| io::Error::other("xHTTP carrier capacity is closed"))?;
-            match connect::create_connection(
+            match (inner.create_connection)(
                 &inner.mode,
                 inner.max_concurrent_streams,
                 inner.pool_changed.clone(),

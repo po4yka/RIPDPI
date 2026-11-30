@@ -18,8 +18,10 @@ use ripdpi_vless::addons::VlessFlow;
 use ripdpi_vless::wire::{ResponseHeaderStream, VlessCommand};
 
 use crate::config::{XhttpMode, XhttpProtocolMode, normalize_path};
-use crate::h2_body::{ChannelBody, build_get_request, build_post_request};
+use crate::h2_body::{ChannelBody, build_get_request, build_packet_request, build_post_request};
 use crate::pool::PooledConnection;
+
+mod packet_up;
 
 const STREAM_BUFFER_SIZE: usize = 64 * 1024;
 const BODY_CHUNK_SIZE: usize = 16 * 1024;
@@ -366,7 +368,7 @@ impl PooledConnection {
     ) -> io::Result<XhttpStream> {
         let post_carrier =
             upload_carrier.as_ref().map_or_else(|| Arc::clone(self), |(_, carrier)| Arc::clone(&carrier.0));
-        let (mut user_upload, transport_upload) = tokio::io::duplex(crate::packet_up::UPLOAD_PIPE_BYTES);
+        let (mut user_upload, transport_upload) = tokio::io::duplex(packet_up::UPLOAD_PIPE_BYTES);
         let (upload_ended, upload_flushed) = oneshot::channel();
         user_upload.write_all(request).await?;
         let (transport_download, user_download) = tokio::io::duplex(STREAM_BUFFER_SIZE);
@@ -381,12 +383,14 @@ impl PooledConnection {
         );
         let abort_download = download.abort_handle();
         open_tasks.push(download);
-        open_tasks.push(crate::packet_up::spawn_upload(
+        open_tasks.push(packet_up::spawn_upload(
             transport_upload,
             post_carrier,
             post_sender,
-            session_path,
-            host_header,
+            move |seq, body| {
+                let path = stream_up_path(&session_path, &seq.to_string());
+                build_packet_request(&path, &host_header, &referer_padding(&host_header, &path), body)
+            },
             Arc::clone(&stream_failed),
             abort_download,
             upload_ended,

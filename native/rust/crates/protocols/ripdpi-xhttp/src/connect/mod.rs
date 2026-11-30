@@ -1,19 +1,22 @@
 use std::io;
-use std::net::{IpAddr, SocketAddr};
-use std::os::fd::AsRawFd;
 use std::sync::Arc;
 use std::time::Duration;
 
 use hyper::client::conn::http2;
 use hyper_util::rt::{TokioIo, TokioTimer};
-use tokio::net::{TcpSocket, TcpStream};
 use tokio::sync::{Notify, OwnedSemaphorePermit};
 
-use crate::config::{AsyncIo, XhttpMode, XhttpSocketProtector};
+use crate::config::{AsyncIo, XhttpMode};
 use crate::finalmask;
-use crate::h2_executor::CarrierTaskOwner;
 use crate::owned_io::OwnedIo;
 use crate::pool::PooledConnection;
+
+mod ech;
+mod h2_executor;
+mod tcp;
+
+use h2_executor::CarrierTaskOwner;
+use tcp::connect_tcp_stream;
 
 const H2_KEEP_ALIVE_INTERVAL: Duration = Duration::from_secs(15);
 const H2_KEEP_ALIVE_TIMEOUT: Duration = Duration::from_secs(10);
@@ -45,7 +48,7 @@ pub(crate) async fn create_connection(
             let tls = ripdpi_vless::reality::connect_reality_h2_tls_over(transport, &config.vless).await?;
             Box::new(tls)
         }
-        XhttpMode::Tls(config) => crate::connect_ech::connect_owned_tls(config, capacity).await?,
+        XhttpMode::Tls(config) => ech::connect_owned_tls(config, capacity).await?,
     };
     handshake_pooled(io, max_concurrent_streams, pool_changed).await
 }
@@ -111,76 +114,16 @@ where
     Ok(pooled)
 }
 
-/// # Cancel safety:
-/// cancel-safe: DNS/TCP futures and the not-yet-returned owned socket are
-/// dropped on cancellation; no connected stream is published to the caller.
-pub(super) async fn connect_tcp_stream(
-    server: &str,
-    port: u16,
-    bind_ip: Option<IpAddr>,
-    socket_protector: Option<&XhttpSocketProtector>,
-) -> io::Result<TcpStream> {
-    let targets = match socket_protector {
-        Some(XhttpSocketProtector::Vpn) => ripdpi_native_protect::SocketProtectionPolicy::VpnRequired
-            .resolve_host(server, port)
-            .await?
-            .into_iter()
-            .filter(|address| bind_ip.is_none_or(|ip| address.is_ipv4() == ip.is_ipv4()))
-            .collect(),
-        other => {
-            let protect = other.cloned().map(|protector| {
-                Box::new(move |fd| protector.protect(fd)) as Box<ripdpi_vless::endpoint_resolver::SocketProtectFn>
-            });
-            ripdpi_vless::endpoint_resolver::resolve_server_addrs(server, port, bind_ip, protect).await?
-        }
-    };
-    ripdpi_vless::endpoint_resolver::connect_candidates(targets, |target| {
-        connect_tcp_target(target, bind_ip, socket_protector)
-    })
-    .await
-}
-
-/// # Cancel safety:
-/// cancel-safe: the unconnected or connected socket remains owned until return.
-pub(super) async fn connect_tcp_target(
-    target: SocketAddr,
-    bind_ip: Option<IpAddr>,
-    socket_protector: Option<&XhttpSocketProtector>,
-) -> io::Result<TcpStream> {
-    let socket = match target {
-        SocketAddr::V4(_) => TcpSocket::new_v4()?,
-        SocketAddr::V6(_) => TcpSocket::new_v6()?,
-    };
-    if let Some(protector) = socket_protector {
-        protector.protect(socket.as_raw_fd())?;
-    }
-    if let Some(bind_ip) = bind_ip {
-        let bind_addr = match (bind_ip, target) {
-            (IpAddr::V4(ip), SocketAddr::V4(_)) => SocketAddr::new(IpAddr::V4(ip), 0),
-            (IpAddr::V6(ip), SocketAddr::V6(_)) => SocketAddr::new(IpAddr::V6(ip), 0),
-            _ => {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidInput,
-                    "outbound bind IP family does not match xHTTP server address family",
-                ));
-            }
-        };
-        socket.bind(bind_addr)?;
-    }
-    let stream = socket.connect(target).await?;
-    stream.set_nodelay(true)?;
-    Ok(stream)
-}
-
 #[cfg(test)]
 mod tests {
     use std::io;
+    use std::net::IpAddr;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
     use std::time::Duration;
 
     use hyper_util::rt::TokioExecutor;
-    use tokio::net::TcpListener;
+    use tokio::net::{TcpListener, TcpStream};
 
     use super::*;
     use crate::config::{FinalmaskConfig, XhttpProtocolMode, XhttpRealityConfig, XhttpSocketProtector, XmuxConfig};

@@ -10,6 +10,7 @@ use std::task::Poll;
 use std::time::Duration;
 
 use bytes::{Bytes, BytesMut};
+use http::Request;
 use http_body_util::BodyExt;
 use hyper::StatusCode;
 use tokio::io::{AsyncRead, DuplexStream, ReadBuf};
@@ -19,17 +20,16 @@ use tokio::time::Instant;
 
 use hyper::client::conn::http2::SendRequest;
 
-use crate::h2_body::{XhttpBody, build_packet_request};
+use crate::h2_body::XhttpBody;
 use crate::pool::PooledConnection;
-use crate::relay::{referer_padding, stream_up_path};
 
 /// xray-core `GetNormalizedScMaxEachPostBytes` default.
-pub(crate) const MAX_EACH_POST_BYTES: usize = 1_000_000;
+const MAX_EACH_POST_BYTES: usize = 1_000_000;
 /// Upload pipe capacity. Writers block when it is full. The pipe fills lazily,
 /// so only a session that uploads at line rate holds it. A 256 KB pipe cut
 /// loopback upload to about 75% of Xray's: with 30 ms pacing, the POST size
 /// sets throughput.
-pub(crate) const UPLOAD_PIPE_BYTES: usize = MAX_EACH_POST_BYTES;
+pub(super) const UPLOAD_PIPE_BYTES: usize = MAX_EACH_POST_BYTES;
 /// Like xray-core, the next POST does not wait for the previous response; the
 /// server reorders by seq (`upload_queue.go`, default 30 buffered posts).
 const MAX_IN_FLIGHT_POSTS: usize = 4;
@@ -45,12 +45,11 @@ const READ_SIZE: usize = 16 * 1024;
 /// pipe closes and closes the download, so the session fails instead of
 /// losing bytes.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn spawn_upload(
+pub(super) fn spawn_upload(
     upload: DuplexStream,
     carrier: Arc<PooledConnection>,
     sender: SendRequest<XhttpBody>,
-    session_path: String,
-    host: String,
+    post_request: impl Fn(u64, Bytes) -> io::Result<Request<XhttpBody>> + Send + Sync + 'static,
     stream_failed: Arc<AtomicBool>,
     abort_download: AbortHandle,
     flushed: oneshot::Sender<()>,
@@ -62,7 +61,7 @@ pub(crate) fn spawn_upload(
         let mut upload = upload;
         let mut failure = FailureGuard { stream_failed, abort_download, armed: true };
         let mut sender = sender;
-        match upload_packets(&mut upload, &carrier, &mut sender, &session_path, &host).await {
+        match upload_packets(&mut upload, &carrier, &mut sender, &post_request).await {
             Ok(()) => {
                 failure.armed = false;
                 let _ = flushed.send(());
@@ -95,8 +94,7 @@ async fn upload_packets(
     upload: &mut DuplexStream,
     carrier: &PooledConnection,
     sender: &mut SendRequest<XhttpBody>,
-    session_path: &str,
-    host: &str,
+    post_request: &impl Fn(u64, Bytes) -> io::Result<Request<XhttpBody>>,
 ) -> io::Result<()> {
     let mut scratch = vec![0; READ_SIZE];
     let mut chunk = BytesMut::new();
@@ -131,7 +129,8 @@ async fn upload_packets(
             last_post = Some(Instant::now());
             let body = chunk.split().freeze();
             in_flight_bytes += body.len();
-            let response = submit_post(sender, &stream_up_path(session_path, &seq.to_string()), host, body)?;
+            let len = body.len();
+            let response = submit_post(sender, post_request(seq, body)?, len)?;
             posts.spawn(response);
             seq += 1;
         }
@@ -179,12 +178,9 @@ async fn fill_chunk(upload: &mut DuplexStream, chunk: &mut BytesMut, scratch: &m
 /// `DefaultDialerClient.PostPacket`, within [`POST_TIMEOUT`].
 fn submit_post(
     sender: &mut SendRequest<XhttpBody>,
-    path: &str,
-    host: &str,
-    body: Bytes,
+    request: Request<XhttpBody>,
+    len: usize,
 ) -> io::Result<impl Future<Output = io::Result<usize>> + Send + 'static> {
-    let len = body.len();
-    let request = build_packet_request(path, host, &referer_padding(host, path), body)?;
     let response = sender.send_request(request);
     Ok(async move {
         let finish = async {

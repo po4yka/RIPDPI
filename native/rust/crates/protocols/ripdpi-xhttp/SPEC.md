@@ -20,7 +20,7 @@ and arbitrary request headers are not supported.
 
 ### Packet-up wire rules
 
-Reference: Xray-core v26.10.31 (commit `a4a3dff5b20c2faae567b742c172c7b95e75c083`), `transport/internet/splithttp`. Implemented in `packet_up.rs`, `relay.rs` (`finish_packet_up`) and `h2_body.rs` (`build_packet_request`).
+Reference: Xray-core v26.10.31 (commit `a4a3dff5b20c2faae567b742c172c7b95e75c083`), `transport/internet/splithttp`. Implemented in `relay/packet_up.rs`, `relay.rs` (`finish_packet_up`) and `h2_body.rs` (`build_packet_request`).
 
 - Mode resolution: `dialer.go` `Dial` maps `""`/`auto` to `packet-up`, or to `stream-one` with REALITY (to `stream-up` with `downloadSettings`, which is not supported here).
 - Session: `dialer.go` `Dial` draws a session id for every mode except `stream-one`. Xray's default is a UUID string (`config.go` `GenerateSessionID`); the server accepts any path segment, and this crate sends 32 hex characters, as for stream-up.
