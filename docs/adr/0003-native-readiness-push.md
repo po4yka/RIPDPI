@@ -24,7 +24,7 @@ inside the blocking runtime thread *before* the accept loop starts:
   the listener binds.
 - **Relay** — `RelayRuntime::run()` (`ripdpi-relay-core/src/runtime/mod.rs`) calls
   `set_running(true)` then `emit_runtime_ready(&bind_addr)` after `TcpListener::bind`.
-- **Warp** — `WarpRuntime::run()` (`ripdpi-warp-core/src/runtime.rs`) stores `running=true`
+- **Warp** — `WarpRuntime::run()` (`ripdpi-warp-core/src/runtime/mod.rs`) stores `running=true`
   then `emit_runtime_ready(...)` after `TcpListener::bind`.
 
 So the readiness *content* exists; only the *delivery* is a poll. This ADR is purely about

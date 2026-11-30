@@ -3,7 +3,7 @@
 This document gives the AmneziaWG 3.x ("protocol 3.1") rules that `ripdpi-warp-core` implements.
 The reference is `amneziawg-go` v3.1.20260828 (commit `b5928ef`). File references are to that tree
 unless the line names another repository. The Rust code is in
-`native/rust/crates/wireguard/ripdpi-warp-core/src/awg_v3.rs`.
+`native/rust/crates/wireguard/ripdpi-warp-core/src/amneziawg/v3.rs`.
 
 ## Configuration keys
 
@@ -89,8 +89,8 @@ keystream (`receive.go:159-245`).
 ## RIPDPI behavior and deliberate limits
 
 RIPDPI uses `awg-3.1-ranges-v1` as its bounded input profile. It does not claim full
-Go parser equivalence. The source owners are `awg_profile.rs`, `awg_v3.rs`,
-`amneziawg.rs`, the `wireguard` module, and the patched backend under
+Go parser equivalence. The source owners are `amneziawg/profile.rs`,
+`amneziawg/v3.rs`, `amneziawg/mod.rs`, the `wireguard` module, and the patched backend under
 `native/rust/vendor/boringtun`. Kotlin validates the same profile before activation.
 
 - All five timer fields reach the opt-in boringtun AWG policy. The backend owns
