@@ -9,30 +9,13 @@ use rustls::pki_types::{EchConfigListBytes, ServerName};
 use rustls::{ClientConfig, ConfigBuilder, RootCertStore, WantsVerifier};
 
 use super::key_log::TlsKeyLogCallback;
-use super::types::{ApplicationProtocolPolicy, EchConfigSource, TlsClientProfile};
+use super::types::{ApplicationProtocolPolicy, EchConfigSource, EchLookupFailure, TlsClientProfile};
 use crate::transport::{TargetAddress, TransportConfig};
 use ripdpi_diagnostics_dns::cdn_ech::{opportunistic_ech_config_for_ip, production_updater};
 use ripdpi_diagnostics_dns::dns::{
     EchResolutionOutcome, encrypted_dns_endpoint_for_resolver_id,
     resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort,
 };
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(super) enum EchLookupFailure {
-    NotPublished,
-    ResolutionFailed(String),
-    InvalidConfig(String),
-}
-
-impl std::fmt::Display for EchLookupFailure {
-    fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::NotPublished => fmt.write_str("ech_config_unavailable"),
-            Self::ResolutionFailed(error) => write!(fmt, "ech_resolution_failed: {error}"),
-            Self::InvalidConfig(error) => write!(fmt, "ech_config_invalid: {error}"),
-        }
-    }
-}
 
 pub(super) fn build_standard_client_config_with_key_log(
     profile: TlsClientProfile,

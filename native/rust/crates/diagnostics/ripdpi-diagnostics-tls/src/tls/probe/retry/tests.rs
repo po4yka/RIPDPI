@@ -1,6 +1,6 @@
 use super::*;
-use crate::tls::config::EchLookupFailure;
 use crate::tls::types::ApplicationProtocolPolicy;
+use crate::tls::types::EchLookupFailure;
 use crate::transport::ConnectionStream;
 use ripdpi_diagnostics_dns::dns::EchResolutionOutcome;
 use rustls::client::EchStatus;

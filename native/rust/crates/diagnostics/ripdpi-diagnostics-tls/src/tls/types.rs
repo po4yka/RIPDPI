@@ -271,11 +271,28 @@ pub struct ProbeStreamError {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) enum EchLookupFailure {
+    NotPublished,
+    ResolutionFailed(String),
+    InvalidConfig(String),
+}
+
+impl std::fmt::Display for EchLookupFailure {
+    fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NotPublished => fmt.write_str("ech_config_unavailable"),
+            Self::ResolutionFailed(error) => write!(fmt, "ech_resolution_failed: {error}"),
+            Self::InvalidConfig(error) => write!(fmt, "ech_config_invalid: {error}"),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct EchErrorEvidence {
     pub(super) config_source: Option<EchConfigSource>,
     pub(super) status: Option<EchStatus>,
     pub(super) rejected: bool,
-    pub(super) lookup_failure: Option<super::config::EchLookupFailure>,
+    pub(super) lookup_failure: Option<EchLookupFailure>,
     pub(super) initial_attempt: Option<Box<EchInitialAttempt>>,
     pub(super) retry_skipped_reason: Option<&'static str>,
 }
@@ -286,8 +303,6 @@ impl ProbeStreamError {
     }
 
     pub fn comparison_ech_failure_outcome(&self) -> Option<&'static str> {
-        use super::config::EchLookupFailure;
-
         let evidence = self.ech.as_ref()?;
         match evidence.lookup_failure.as_ref() {
             Some(EchLookupFailure::NotPublished) => Some("ech_config_missing"),

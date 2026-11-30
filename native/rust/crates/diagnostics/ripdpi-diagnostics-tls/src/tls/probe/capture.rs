@@ -16,12 +16,13 @@ use crate::util::{IO_TIMEOUT, bounded_scan_io_timeout};
 
 use super::super::certs::extract_cert_info;
 use super::super::config::{
-    EchLookupFailure, build_ech_client_config_from_list, build_ech_comparison_control_config,
-    build_standard_client_config_with_key_log, make_server_name, planned_tls_template_profile, resolve_ech_config,
+    build_ech_client_config_from_list, build_ech_comparison_control_config, build_standard_client_config_with_key_log,
+    make_server_name, planned_tls_template_profile, resolve_ech_config,
 };
 use super::super::key_log::TlsKeyLogCallback;
 use super::super::types::{
-    ApplicationProtocolPolicy, ClientHelloCapture, ClientHelloEvidence, EchConfigSource, TlsClientProfile,
+    ApplicationProtocolPolicy, ClientHelloCapture, ClientHelloEvidence, EchConfigSource, EchLookupFailure,
+    TlsClientProfile,
 };
 
 pub(crate) struct CapturedTlsHandshake {

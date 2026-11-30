@@ -3,8 +3,8 @@ use rustls::client::EchStatus;
 use ripdpi_tls_profiles::TlsTemplateFirstFlightPlan;
 
 use super::super::classification::{ech_status_label, first_flight_plan_label};
-use super::super::config::{EchLookupFailure, planned_tls_template_metadata};
-use super::super::types::TlsClientProfile;
+use super::super::config::planned_tls_template_metadata;
+use super::super::types::{EchLookupFailure, TlsClientProfile};
 
 pub(crate) struct EchOutcome {
     pub(crate) status: String,
