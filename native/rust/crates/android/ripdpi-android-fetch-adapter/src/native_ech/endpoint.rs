@@ -3,8 +3,8 @@ use std::net::{IpAddr, SocketAddr};
 
 use tokio::net::TcpStream;
 
-use crate::dns_bootstrap::resolve_connect_targets;
-use crate::socket_protection::connect_transport_with;
+use crate::connect::connect_transport_with;
+use crate::dns::resolve_connect_targets;
 
 /// Connect to a public peer selected by an HTTPS binding.
 ///

@@ -3,7 +3,7 @@ use std::net::{IpAddr, SocketAddr};
 
 use ripdpi_dns_resolver::{EncryptedDnsEndpoint, EncryptedDnsProtocol, EncryptedDnsResolver, EncryptedDnsTransport};
 
-use crate::dns_connect::owned_fetch_dns_connect_hooks;
+use super::connect::owned_fetch_dns_connect_hooks;
 
 pub(crate) struct OwnedFetchDohResolver {
     resolver_id: &'static str,

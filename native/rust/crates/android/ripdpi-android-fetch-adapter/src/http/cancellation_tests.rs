@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 
 use super::*;
-use crate::{cancel_http_request, create_http_request, execute_http_request, release_http_request};
+use crate::http::{cancel_http_request, create_http_request, execute_http_request, release_http_request};
 
 fn request(listener: &TcpListener) -> String {
     json!({

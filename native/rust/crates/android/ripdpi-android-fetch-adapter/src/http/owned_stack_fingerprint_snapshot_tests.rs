@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tokio::net::TcpStream;
 
-use crate::tls_profile::connect_tls;
+use crate::http::tls_profile::connect_tls;
 
 const OWNED_STACK_TLS_FINGERPRINT_FIXTURE: &str = "contract-fixtures/owned_stack_tls_fingerprint_snapshot.json";
 const OWNED_STACK_PROFILE: &str = "chrome_stable";

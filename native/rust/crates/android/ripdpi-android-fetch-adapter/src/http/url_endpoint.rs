@@ -65,7 +65,7 @@ mod tests {
             ("https://[::1]:8443/test", "::1", "[::1]:8443"),
         ] {
             let endpoint = parse_url_endpoint(&Url::parse(url).expect("URL")).expect("endpoint");
-            let request = crate::request_builder::build_request(
+            let request = crate::http::request_builder::build_request(
                 &http::Method::GET,
                 &endpoint.target_path,
                 &endpoint.http_host,

@@ -8,11 +8,11 @@ use tokio::sync::watch;
 use tokio::time::timeout;
 use url::Url;
 
-use crate::dto::{NativeOwnedTlsHttpRequest, NativeOwnedTlsHttpResponse};
-use crate::redirect::redirect_target;
-use crate::redirect_hop::{MAX_REDIRECTS, prepare_redirect_hop, take_redirect};
-use crate::request::execute_once;
-use crate::tls_profile::{apply_profile_metadata, profile_catalog_version_string};
+use crate::http::dto::{NativeOwnedTlsHttpRequest, NativeOwnedTlsHttpResponse};
+use crate::http::redirect::redirect_target;
+use crate::http::redirect_hop::{MAX_REDIRECTS, prepare_redirect_hop, take_redirect};
+use crate::http::request::execute_once;
+use crate::http::tls_profile::{apply_profile_metadata, profile_catalog_version_string};
 
 pub(crate) fn execute(request_json: &str) -> io::Result<String> {
     execute_inner(request_json, None)
@@ -33,7 +33,7 @@ fn execute_inner(request_json: &str, cancelled: Option<watch::Receiver<bool>>) -
                 .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "native TLS fetch timed out"))?
         };
         match cancelled {
-            Some(cancelled) => crate::http_cancellation::run(cancelled, operation).await,
+            Some(cancelled) => crate::http::cancellation::run(cancelled, operation).await,
             None => operation.await,
         }
     });

@@ -2,7 +2,21 @@ use std::io;
 
 use serde::Deserialize;
 
-use crate::{HttpRequestId, cancel_http_request, create_http_request, execute_http_request, release_http_request};
+use cancellation::HttpRequestId;
+
+mod cancellation;
+mod dto;
+mod executor;
+#[cfg(test)]
+mod owned_stack_fingerprint_snapshot_tests;
+mod redirect;
+mod redirect_hop;
+mod request;
+mod request_builder;
+#[cfg(test)]
+mod tests;
+mod tls_profile;
+mod url_endpoint;
 
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "camelCase")]
@@ -28,7 +42,7 @@ pub(crate) fn execute(request_json: &str) -> io::Result<String> {
     let value: serde_json::Value =
         serde_json::from_str(request_json).map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
     if value.get("operation").is_none() {
-        return crate::executor::execute(request_json);
+        return executor::execute(request_json);
     }
     let command = serde_json::from_value(value).map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
     match command {
@@ -43,4 +57,20 @@ pub(crate) fn execute(request_json: &str) -> io::Result<String> {
             Ok("{}".to_owned())
         }
     }
+}
+
+fn create_http_request() -> HttpRequestId {
+    cancellation::create()
+}
+
+fn cancel_http_request(handle: HttpRequestId) {
+    cancellation::cancel(handle);
+}
+
+fn release_http_request(handle: HttpRequestId) {
+    cancellation::release(handle);
+}
+
+fn execute_http_request(handle: HttpRequestId, request_json: &str) -> io::Result<String> {
+    executor::execute_cancellable(request_json, cancellation::subscribe(handle)?)
 }

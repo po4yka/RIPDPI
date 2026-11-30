@@ -11,8 +11,8 @@ use hyper_util::rt::TokioIo;
 use tokio::net::TcpStream;
 
 use super::send_request;
-use crate::dto::{NativeOwnedTlsHttpRequest, RawHttpResponse};
-use crate::tls_profile::TlsTransport;
+use crate::http::dto::{NativeOwnedTlsHttpRequest, RawHttpResponse};
+use crate::http::tls_profile::TlsTransport;
 
 fn fetch_response(response: &'static [u8], clean_close: bool) -> io::Result<RawHttpResponse> {
     let cert = rcgen::generate_simple_self_signed(vec!["localhost".to_owned()]).expect("test identity");

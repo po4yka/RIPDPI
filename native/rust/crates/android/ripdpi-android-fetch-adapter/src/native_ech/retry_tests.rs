@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use tokio::io::AsyncReadExt;
 
-use super::native_ech_retry::{EchEndpoint, EchHandshakeReport, EchOutcome, EchStage, connect};
+use super::retry::{EchEndpoint, EchHandshakeReport, EchOutcome, EchStage, connect};
 
 const BORING_ECH_CONFIG_LIST: &[u8] = &[
     0x00, 0x3e, 0xfe, 0x0d, 0x00, 0x3a, 0x00, 0x00, 0x20, 0x00, 0x20, 0xbb, 0x2f, 0x29, 0xe3, 0xe3, 0x05, 0x7e, 0x04,

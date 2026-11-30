@@ -6,9 +6,15 @@ use rustls::client::{EchConfig, EchMode};
 use rustls::pki_types::EchConfigListBytes;
 use rustls::{ClientConfig, RootCertStore};
 
-use crate::native_ech_retry::{EchEndpoint, EchHandshakeReport, EchOutcome};
+use retry::{EchEndpoint, EchHandshakeReport, EchOutcome};
 use serde::Deserialize;
 use tokio::sync::watch;
+
+pub(crate) mod cancellation;
+mod endpoint;
+mod retry;
+#[cfg(test)]
+mod retry_tests;
 
 pub(crate) fn connect(request_json: &str) -> io::Result<String> {
     let (_sender, receiver) = watch::channel(false);
@@ -20,7 +26,7 @@ pub(crate) fn connect_cancellable(request_json: &str, cancelled: watch::Receiver
         serde_json::from_str(request_json).map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(io::Error::other)?;
     let payload = runtime
-        .block_on(crate::native_ech_cancellation::run(cancelled, async { Ok(connect_async(request).await) }))
+        .block_on(cancellation::run(cancelled, async { Ok(connect_async(request).await) }))
         .unwrap_or_else(|_| EchHandshakeReport::setup(EchOutcome::Cancelled));
     serde_json::to_string(&payload).map_err(io::Error::other)
 }
@@ -34,7 +40,7 @@ async fn connect_async(request: NativeEchTlsHandshakeRequest) -> EchHandshakeRep
     let Ok(configs) = base64::engine::general_purpose::STANDARD.decode(request.ech_config_bytes_b64.trim()) else {
         return EchHandshakeReport::setup(EchOutcome::UnusableConfig);
     };
-    crate::native_ech_retry::connect(
+    retry::connect(
         EchEndpoint {
             server_name: &request.origin,
             host: &request.connect_host,

@@ -10,11 +10,11 @@ use tokio::net::TcpStream;
 use tokio::time::timeout;
 use url::Url;
 
-use crate::dto::{NativeOwnedTlsHttpRequest, RawHttpResponse};
-use crate::request_builder::build_request;
-use crate::socket_protection::connect_transport;
-use crate::tls_profile::connect_tls;
-use crate::url_endpoint::{UrlEndpoint, parse_url_endpoint};
+use crate::connect::connect_transport;
+use crate::http::dto::{NativeOwnedTlsHttpRequest, RawHttpResponse};
+use crate::http::request_builder::build_request;
+use crate::http::tls_profile::connect_tls;
+use crate::http::url_endpoint::{UrlEndpoint, parse_url_endpoint};
 
 pub(crate) const MAX_RESPONSE_BODY_BYTES: usize = 8 * 1024 * 1024;
 

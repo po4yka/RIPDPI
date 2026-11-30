@@ -14,10 +14,10 @@ use serde_json::Value;
 use url::Url;
 
 use super::dto::{NativeOwnedTlsHttpResponse, RawHttpResponse};
-use super::execute;
 use super::redirect::redirect_target;
 use super::request::MAX_RESPONSE_BODY_BYTES;
 use super::tls_profile::apply_profile_metadata;
+use crate::execute;
 
 static PROTECT_TEST_MUTEX: Mutex<()> = Mutex::new(());
 

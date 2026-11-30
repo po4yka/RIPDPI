@@ -4,7 +4,7 @@ use http::StatusCode;
 use http::header::LOCATION;
 use url::Url;
 
-use crate::dto::RawHttpResponse;
+use crate::http::dto::RawHttpResponse;
 
 pub(crate) fn redirect_target(current_url: &Url, response: &RawHttpResponse) -> io::Result<Option<Url>> {
     match response.status_code {

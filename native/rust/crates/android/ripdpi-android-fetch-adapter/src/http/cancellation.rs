@@ -5,7 +5,18 @@ use std::sync::OnceLock;
 use android_support::HandleRegistry;
 use tokio::sync::watch;
 
-use crate::HttpRequestId;
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct HttpRequestId(u64);
+
+impl HttpRequestId {
+    pub(crate) const fn from_jni(value: i64) -> Self {
+        Self(value as u64)
+    }
+
+    pub(crate) const fn as_jni(self) -> i64 {
+        self.0 as i64
+    }
+}
 
 const MAX_ACTIVE_REQUESTS: usize = 64;
 static REQUESTS: OnceLock<HandleRegistry<watch::Sender<bool>>> = OnceLock::new();
@@ -56,5 +67,5 @@ pub(crate) async fn run<T>(
 }
 
 #[cfg(test)]
-#[path = "http_cancellation_tests.rs"]
+#[path = "cancellation_tests.rs"]
 mod tests;

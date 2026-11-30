@@ -104,12 +104,12 @@ async fn attempts(
         let connect_ms = u64::try_from(remaining.as_millis()).unwrap_or(u64::MAX);
         let tcp = match report.peer_address {
             Some(address) => {
-                crate::socket_protection::connect_transport(&address.ip().to_string(), address.port(), connect_ms).await
+                crate::connect::connect_transport(&address.ip().to_string(), address.port(), connect_ms).await
             }
             None if endpoint.require_public_address => {
-                crate::native_ech_endpoint::connect_public_transport(endpoint.host, endpoint.port, connect_ms).await
+                super::endpoint::connect_public_transport(endpoint.host, endpoint.port, connect_ms).await
             }
-            None => crate::socket_protection::connect_transport(endpoint.host, endpoint.port, connect_ms).await,
+            None => crate::connect::connect_transport(endpoint.host, endpoint.port, connect_ms).await,
         };
         let tcp = match tcp {
             Ok(tcp) => tcp,

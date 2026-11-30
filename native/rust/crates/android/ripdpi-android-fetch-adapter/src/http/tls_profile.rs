@@ -7,7 +7,7 @@ use ripdpi_tls_profiles::{ProfileMetadata, ProfileTemplateMetadata, configure_bu
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 
-use crate::dto::NativeOwnedTlsHttpResponse;
+use crate::http::dto::NativeOwnedTlsHttpResponse;
 
 pub(crate) use tls_transport::TlsTransport;
 

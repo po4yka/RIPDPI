@@ -3,7 +3,10 @@ use std::net::{IpAddr, SocketAddr};
 
 use ripdpi_dns_resolver::{EncryptedDnsResolver, extract_ip_answers};
 
-use crate::doh_resolvers::{OWNED_FETCH_DOH_RESOLVER, merge_family_answers, owned_fetch_encrypted_resolver};
+use resolvers::{OWNED_FETCH_DOH_RESOLVER, merge_family_answers, owned_fetch_encrypted_resolver};
+
+mod connect;
+mod resolvers;
 
 const DNS_RECORD_TYPE_A: u16 = 1;
 const DNS_RECORD_TYPE_AAAA: u16 = 28;
