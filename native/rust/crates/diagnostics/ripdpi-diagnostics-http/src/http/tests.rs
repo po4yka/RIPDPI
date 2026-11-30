@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crate::transport::ConnectionStream;
 
-use super::response_parser::response_content_length;
+use super::response_head::response_content_length;
 use super::*;
 
 #[test]

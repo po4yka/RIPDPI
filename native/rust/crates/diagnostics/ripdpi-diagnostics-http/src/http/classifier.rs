@@ -1,4 +1,4 @@
-use crate::blockpage_fingerprints::{BlockpageFingerprint, match_blockpage};
+use ripdpi_failure_classifier::BlockpageFingerprint;
 
 use super::types::{HttpObservation, HttpResponse};
 
@@ -11,6 +11,11 @@ pub fn classify_http_response(response: &HttpResponse) -> String {
     } else {
         format!("http_status_{}", response.status_code)
     }
+}
+
+pub fn match_blockpage(response: &HttpResponse, fingerprints: &[BlockpageFingerprint]) -> Option<String> {
+    let headers = response.headers.iter().map(|(name, value)| (name.clone(), value.clone())).collect::<Vec<_>>();
+    ripdpi_failure_classifier::match_blockpage_response(&headers, &response.body, fingerprints)
 }
 
 pub fn classify_http_response_with_fingerprints(
@@ -64,8 +69,20 @@ mod tests {
     use std::io::{Read, Write};
     use std::net::{Ipv4Addr, TcpListener};
 
-    use crate::http::try_http_request;
+    use crate::http::{HttpResponse, match_blockpage, try_http_request};
     use crate::transport::{TargetAddress, direct_transport};
+
+    #[test]
+    fn match_blockpage_detects_shared_fingerprints() {
+        let fps = ripdpi_failure_classifier::load_blockpage_fingerprints();
+        let response = HttpResponse {
+            status_code: 200,
+            reason: "OK".to_string(),
+            headers: std::collections::HashMap::new(),
+            body: b"<html>zapret-info.gov.ru blocked</html>".to_vec(),
+        };
+        assert_eq!(match_blockpage(&response, &fps), Some("rkn_standard".to_string()));
+    }
 
     #[test]
     fn live_http_does_not_report_a_court_article_as_a_blockpage() {

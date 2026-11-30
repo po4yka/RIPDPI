@@ -1,6 +1,6 @@
-use std::collections::HashMap;
 use std::io::{self, ErrorKind, Read};
 
+use super::response_head::parse_http_response_head;
 use super::{HttpBodyFraming, HttpResponse, HttpResponseDecoder, HttpResponseEvent};
 use crate::transport::ConnectionStream;
 
@@ -86,69 +86,4 @@ pub fn read_http_headers_io(stream: &mut ConnectionStream, max_bytes: usize) -> 
         }
     }
     Err(io::Error::new(ErrorKind::InvalidData, "response_too_large"))
-}
-
-#[cfg(test)]
-pub(super) fn response_content_length(headers: &[u8]) -> Result<Option<usize>, String> {
-    let (headers, version, _) = parsed_head(headers)?;
-    match super::response_decoder::response_framing(&headers, version, 200, &http::Method::GET)
-        .map_err(str::to_string)?
-    {
-        HttpBodyFraming::Length(length) => usize::try_from(length).map(Some).map_err(|_| "invalid_framing".to_string()),
-        _ => Ok(None),
-    }
-}
-
-pub fn parse_http_response(headers: &[u8], body: Vec<u8>) -> Result<HttpResponse, String> {
-    let (_, _, mut response) = parsed_head(headers)?;
-    response.body = body;
-    Ok(response)
-}
-
-pub fn parse_http_response_head(headers: &[u8]) -> Result<(http::Version, HttpResponse), String> {
-    let (headers, version, response) = parsed_head(headers)?;
-    super::response_decoder::response_framing(&headers, version, response.status_code, &http::Method::HEAD)
-        .map_err(str::to_string)?;
-    Ok((version, response))
-}
-
-pub(super) fn parsed_head(bytes: &[u8]) -> Result<(http::HeaderMap, http::Version, HttpResponse), String> {
-    let mut terminated = bytes.to_vec();
-    if !terminated.ends_with(b"\r\n") {
-        terminated.extend_from_slice(b"\r\n");
-    }
-    if !terminated.ends_with(b"\r\n\r\n") {
-        terminated.extend_from_slice(b"\r\n");
-    }
-    let mut fields = [httparse::EMPTY_HEADER; 128];
-    let mut parsed = httparse::Response::new(&mut fields);
-    if !parsed.parse(&terminated).map_err(|_| "invalid_framing")?.is_complete() {
-        return Err("response_missing_headers".to_string());
-    }
-    let status_code = parsed.code.filter(|status| (100..=599).contains(status)).ok_or("invalid_framing")?;
-    let mut headers = http::HeaderMap::new();
-    let mut display = HashMap::<String, String>::new();
-    for field in parsed.headers.iter() {
-        let name = http::HeaderName::from_bytes(field.name.as_bytes()).map_err(|_| "invalid_framing")?;
-        let value = http::HeaderValue::from_bytes(field.value).map_err(|_| "invalid_framing")?;
-        let text = String::from_utf8_lossy(field.value);
-        display
-            .entry(name.to_string())
-            .and_modify(|old| {
-                old.push_str(", ");
-                old.push_str(&text);
-            })
-            .or_insert_with(|| text.into_owned());
-        headers.append(name, value);
-    }
-    Ok((
-        headers,
-        if parsed.version == Some(0) { http::Version::HTTP_10 } else { http::Version::HTTP_11 },
-        HttpResponse {
-            status_code,
-            reason: parsed.reason.unwrap_or_default().to_string(),
-            headers: display,
-            body: Vec::new(),
-        },
-    ))
 }
