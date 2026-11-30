@@ -8,7 +8,7 @@ use ripdpi_root_helper_protocol::{
 };
 
 use super::RootHelperClient;
-use crate::experimental::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpSpec, ReceivedIcmpWrappedUdp, SynHideTcpSpec};
+use ripdpi_privileged_ops::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpSpec, ReceivedIcmpWrappedUdp, SynHideTcpSpec};
 
 impl RootHelperClient {
     pub fn send_syn_hide_tcp(
@@ -157,7 +157,7 @@ mod tests {
             listener
         });
         let error = RootHelperClient::new(socket_path.to_string_lossy().into_owned())
-            .recv_icmp_wrapped_udp(crate::experimental::IcmpWrappedUdpRecvFilter {
+            .recv_icmp_wrapped_udp(ripdpi_privileged_ops::IcmpWrappedUdpRecvFilter {
                 bind_ip: Ipv4Addr::LOCALHOST.into(),
                 session_id: None,
                 expected_code: None,
@@ -179,7 +179,7 @@ mod tests {
 
     #[test]
     fn icmp_receive_preserves_a_maximum_high_byte_payload() {
-        use crate::experimental::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpRole, ReceivedIcmpWrappedUdp};
+        use ripdpi_privileged_ops::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpRole, ReceivedIcmpWrappedUdp};
         use ripdpi_root_helper_protocol::{CMD_RECV_ICMP_WRAPPED_UDP, bulk_tcp_preflight_data, send_response_message};
 
         let socket_path =

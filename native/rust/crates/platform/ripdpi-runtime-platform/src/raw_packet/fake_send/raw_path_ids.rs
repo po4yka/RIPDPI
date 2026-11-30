@@ -4,7 +4,7 @@ use std::net::{SocketAddr, TcpStream};
 use ripdpi_config::IpIdMode;
 
 use crate::FakeTcpOptions;
-use crate::ipv4_ids::{reserve_ipv4_identifications, reserve_stream_ipv4_identifications};
+use crate::raw_packet::ipv4_ids::{reserve_ipv4_identifications, reserve_stream_ipv4_identifications};
 
 pub(crate) fn reserve_one_for_stream(stream: &TcpStream, ip_id_mode: Option<IpIdMode>) -> io::Result<Option<u16>> {
     validate_ipv4_id_mode(stream.local_addr()?, stream.peer_addr()?, ip_id_mode)?;

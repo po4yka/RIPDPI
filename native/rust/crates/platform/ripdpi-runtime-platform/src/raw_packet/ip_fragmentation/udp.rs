@@ -18,7 +18,7 @@ use ripdpi_config::IpIdMode;
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use super::super::ipv4_ids::{fragment_identification, reserve_udp_ipv4_identifications};
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
-use super::super::root_helper;
+use crate::root_helper;
 
 #[allow(clippy::too_many_arguments)]
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]

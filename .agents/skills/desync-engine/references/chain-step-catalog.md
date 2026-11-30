@@ -37,7 +37,7 @@ implementations use the later (fake) data.
 bytes. Falls back to `Split` otherwise.
 
 **Platform requirement**: `seqovl_supported()` must return true. It probes
-`IpFragmentationCapabilities::tcp_repair` (`ripdpi-runtime-platform/src/retransmit.rs`),
+`IpFragmentationCapabilities::tcp_repair` (`ripdpi-runtime-platform/src/raw_packet/retransmit.rs`),
 which on Android is only satisfied through the privileged root helper
 (`ripdpi-privileged-ops/src/linux/tcp_repair.rs`) -- this is a root-gated
 capability, not merely a Linux-vs-other-OS check. `emitter_tier()` marks

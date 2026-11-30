@@ -13,29 +13,24 @@ root-helper-vs-local dispatch every privileged operation needs.
 
 ## Module taxonomy
 
-Every module has exactly one of three roles; each module file repeats its role
-in its own `//!` header.
+Each public module is one platform capability. It owns its private adapter
+modules and hides their Linux/Android and non-Linux fallback variants behind
+one interface:
 
-### 1. Public facade modules (`pub mod`)
+| Module | Private children | Role |
+| --- | --- | --- |
+| `capability` | `capabilities`, `process` | TTL capability probes; process, thread, and signal helpers |
+| `experimental` | — | tier-3 raw IP, SYN-hide, ICMP-wrapped UDP (root helper or local) |
+| `protect` | — | re-export of the `ripdpi-native-protect` callback registry |
+| `raw_packet` | `fake_send`, `ip_fragmentation`, `ipv4_ids`, `retransmit` | fake-packet and IP-fragment emission (root helper or local), IPv4 ID allocation, seqovl capability |
+| `socket` | `bpf_timestamp`, `original_destination`, `socket_options` | socket-option syscalls |
+| `tcp` | — | `TCP_INFO` introspection; re-exports the retransmit capability from `raw_packet` |
+| `ttl_ops` | — | receive-side TTL operations |
+| `vpn` | — | `VpnService.protect` dispatch (`protect_socket`) |
 
-Thin `pub use` aggregators — no logic, only a stable, named public surface:
-`capability`, `experimental`, `protect`, `raw_packet`, `socket`, `tcp`,
-`ttl_ops`, `vpn`.
-
-### 2. OS-primitive adapter modules (private `mod`)
-
-Thin `#[cfg]`-split wrappers over a single upstream primitive crate
-(`ripdpi-privileged-ops`), each with a non-Linux fallback.
-They hold no process state and perform no root-helper dispatch:
-`bpf_timestamp`, `capabilities`, `original_destination`,
-`process`, `retransmit`, `socket_options`, `tcp_info`, `ttl`.
-
-### 3. Runtime-adaptation modules
-
-Modules that carry process-global state, own a registry, or choose between the
-privileged root helper and a local path at call time: `vpn_protect`,
-`experimental_tier3`, `fake_send`, `ip_fragmentation`, `ipv4_ids`, and the
-`root_helper` / `root_helper_client` pair.
+`root_helper` (the process-wide helper registry) and `root_helper_client` (the
+IPC client) sit below the modules that choose between the privileged root
+helper and a local path at call time.
 
 ## What must not be added here
 
@@ -44,7 +39,7 @@ privileged root helper and a local path at call time: `vpn_protect`,
 - `jni` / `android-support` — this crate defines the platform **port**; the
   Android adapters implement the JNI side. It must stay JNI-free.
 - Privileged syscall implementations — those belong in `ripdpi-privileged-ops`
-  (`src/tests.rs` asserts there is no local `platform/linux` tree).
+  (`src/raw_packet/tests.rs` asserts there is no local `platform/linux` tree).
 
 ## Dependencies
 
@@ -84,10 +79,10 @@ deferred — none is a safe mechanical change today:
   snapshot records the module. Runtime-adaptation modules still reach live
   clients through the `root_helper` registry; narrowing visibility would need a
   replacement public diagnostic helper or a test-boundary move first.
-- **OS-primitive sub-crate.** The nine OS-primitive adapter modules are a
-  cohesive, dispatch-free group. If the crate grows further they could move to
-  a dedicated `ripdpi-os-primitives` crate, leaving this crate as pure runtime
-  adaptation. Not worth the churn at the current size.
+- **OS-primitive sub-crate.** The dispatch-free adapter modules
+  (`capability`, `socket`, `tcp`, `ttl_ops`) could move to a dedicated
+  `ripdpi-os-primitives` crate, leaving this crate as pure runtime adaptation.
+  Not worth the churn at the current size.
 
 ---
 Part of the RIPDPI native Rust workspace — see

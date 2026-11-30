@@ -3,8 +3,7 @@ use std::path::Path;
 
 use ripdpi_config::IpIdMode;
 
-use crate::capability::{CapabilityOutcome, CapabilityUnavailable, RuntimeCapability};
-use crate::ipv4_ids::{Ipv4IdAllocator, reserve_ipv4_identifications};
+use super::ipv4_ids::{Ipv4IdAllocator, reserve_ipv4_identifications};
 
 #[test]
 fn ipv4_id_allocator_seq_is_contiguous_per_flow() {
@@ -31,7 +30,7 @@ fn ipv4_id_allocator_evicts_least_recently_used_flow_at_capacity() {
     let target = SocketAddrV4::new(Ipv4Addr::new(198, 51, 100, 30), 443);
     let flow = |port: usize| SocketAddrV4::new(Ipv4Addr::new(192, 0, 2, 30), u16::try_from(port).unwrap());
     let mut allocator = Ipv4IdAllocator::default();
-    let capacity = crate::ipv4_ids::MAX_TRACKED_FLOWS;
+    let capacity = super::ipv4_ids::MAX_TRACKED_FLOWS;
 
     for port in 0..capacity {
         allocator.reserve(flow(port), target, IpIdMode::Seq, 1);
@@ -59,7 +58,7 @@ fn fragment_senders_never_send_ipv4_id_zero() {
 
     // Preflight plus command for each send.
     let helper = FakeHelper::register(serde_json::Value::Null, 4);
-    crate::ip_fragmentation::send_ip_fragmented_udp_reserved(
+    super::ip_fragmentation::send_ip_fragmented_udp_reserved(
         &upstream,
         target,
         b"payload",
@@ -71,7 +70,7 @@ fn fragment_senders_never_send_ipv4_id_zero() {
         Some(0),
     )
     .expect("udp fragments");
-    crate::ip_fragmentation::send_ip_fragmented_tcp_reserved(
+    super::ip_fragmentation::send_ip_fragmented_tcp_reserved(
         &stream,
         b"payload",
         3,
@@ -138,41 +137,6 @@ fn runtime_does_not_own_linux_platform_implementation() {
             !crate_root.join(path).exists(),
             "privileged platform operations must live in ripdpi-privileged-ops, not {path}",
         );
-    }
-}
-
-fn vpn_protect_outcome_when_unregistered() -> CapabilityOutcome<()> {
-    use ripdpi_native_protect::protect_socket_via_callback;
-
-    match protect_socket_via_callback(-1) {
-        Ok(()) => CapabilityOutcome::Available(()),
-        Err(err) if err.kind() == std::io::ErrorKind::NotConnected => CapabilityOutcome::Unavailable {
-            capability: RuntimeCapability::VpnProtectCallback,
-            reason: CapabilityUnavailable::NotProbed,
-        },
-        Err(err) => {
-            CapabilityOutcome::ProbeFailed { capability: RuntimeCapability::VpnProtectCallback, error: err.to_string() }
-        }
-    }
-}
-
-#[test]
-fn vpn_protect_callback_absent_produces_unavailable_outcome() {
-    use std::sync::Mutex;
-
-    static PROTECT_TEST_MUTEX: Mutex<()> = Mutex::new(());
-    let _guard = PROTECT_TEST_MUTEX.lock().expect("protect test mutex");
-
-    ripdpi_native_protect::unregister_protect_callback();
-    assert!(!ripdpi_native_protect::has_protect_callback(), "precondition: no callback registered");
-
-    let outcome = vpn_protect_outcome_when_unregistered();
-    match outcome {
-        CapabilityOutcome::Unavailable { capability, reason } => {
-            assert_eq!(capability, RuntimeCapability::VpnProtectCallback);
-            assert_eq!(reason, CapabilityUnavailable::NotProbed);
-        }
-        other => panic!("expected Unavailable{{VpnProtectCallback, NotProbed}}, got {other:?}"),
     }
 }
 

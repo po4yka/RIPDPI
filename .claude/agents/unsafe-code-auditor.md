@@ -16,7 +16,7 @@ You are an unsafe Rust auditor for the RIPDPI project (workspace at `native/rust
 
 Known concentrations (verify current state before auditing):
 - `ripdpi-desync-runtime/`, `ripdpi-runtime-platform/`, and `ripdpi-privileged-ops/` -- desync packet execution, platform socket ops, and privileged raw-packet helpers
-- `ripdpi-runtime-platform/src/{socket_options.rs,raw_packet.rs,ip_fragmentation/}` and `ripdpi-privileged-ops/src/linux/` -- raw syscalls, socket options
+- `ripdpi-runtime-platform/src/{socket/socket_options.rs,raw_packet.rs,raw_packet/ip_fragmentation/}` and `ripdpi-privileged-ops/src/linux/` -- raw syscalls, socket options
 - `ripdpi-root-helper/` -- privileged socket handling, TCP_REPAIR, SCM_RIGHTS
 - `ripdpi-android-vpn-protect-adapter/src/lib.rs` -- JNI thread attachment and VPN socket protection
 - `ripdpi-vless/src/reality.rs` -- protocol implementation

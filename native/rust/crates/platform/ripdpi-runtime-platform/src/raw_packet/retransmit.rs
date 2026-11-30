@@ -3,7 +3,7 @@
 //! Answers "does this platform support fake retransmission / sequence
 //! overlap". `supports_fake_retransmit` is a compile-time `#[cfg]` constant;
 //! `seqovl_supported` memoizes TCP repair and raw-family capabilities per root-helper
-//! registration. Surfaced through the `tcp` facade.
+//! registration. The `tcp` module re-exports both.
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use std::sync::RwLock;
@@ -26,7 +26,7 @@ pub const fn supports_fake_retransmit() -> bool {
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 pub fn seqovl_supported() -> bool {
     cached_for_registration(&SEQOVL_SUPPORTED, crate::root_helper::registration_id(), || {
-        crate::ip_fragmentation::probe_ip_fragmentation_capabilities(None).is_ok_and(has_seqovl_capabilities)
+        super::ip_fragmentation::probe_ip_fragmentation_capabilities(None).is_ok_and(has_seqovl_capabilities)
     })
 }
 

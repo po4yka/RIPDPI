@@ -8,9 +8,9 @@
 
 use std::io;
 
-use super::super::IpFragmentationCapabilities;
+use crate::IpFragmentationCapabilities;
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
-use super::super::{root_helper, root_helper_client};
+use crate::{root_helper, root_helper_client};
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 pub fn probe_ip_fragmentation_capabilities(protect_path: Option<&str>) -> io::Result<IpFragmentationCapabilities> {
