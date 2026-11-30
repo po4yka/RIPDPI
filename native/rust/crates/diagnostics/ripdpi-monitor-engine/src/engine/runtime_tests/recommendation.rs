@@ -1,6 +1,6 @@
 use super::*;
 use crate::candidates::strategy_probe_config_json;
-use crate::engine::runners::prepare_strategy_probe_report;
+use crate::engine::runners::STRATEGY_REPORT_BUILDERS;
 use ripdpi_proxy_config::{ProxyConfigPayload, parse_proxy_config_json};
 
 fn measured_candidate(spec: &crate::candidates::StrategyCandidateSpec) -> StrategyProbeCandidateSummary {
@@ -28,7 +28,7 @@ fn prepared_recommendation(tcp: bool, quic: bool) -> crate::types::StrategyProbe
     if quic {
         runtime.strategy.quic_candidates.push(measured_candidate(quic_spec));
     }
-    assert!(prepare_strategy_probe_report(&plan, &mut runtime));
+    assert!((STRATEGY_REPORT_BUILDERS.prepare)(&plan, &mut runtime));
     runtime.strategy.strategy_probe_report.unwrap().recommendation.expect("a measured lane has a recommendation")
 }
 
@@ -69,7 +69,7 @@ fn audit_without_a_winner_still_reports_coverage_and_low_confidence() {
     failed.outcome = "failed".to_string();
     failed.succeeded_targets = 0;
     runtime.strategy.tcp_candidates.push(failed);
-    assert!(prepare_strategy_probe_report(&plan, &mut runtime));
+    assert!((STRATEGY_REPORT_BUILDERS.prepare)(&plan, &mut runtime));
 
     let report = runtime.strategy.strategy_probe_report.unwrap();
     assert!(report.recommendation.is_none());

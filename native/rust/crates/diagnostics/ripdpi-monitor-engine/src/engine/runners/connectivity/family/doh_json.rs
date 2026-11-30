@@ -12,7 +12,7 @@ use crate::transport::TargetAddress;
 use crate::types::{DnsTarget, ProbeDetail, ProbeResult};
 use crate::util::{DEFAULT_DOH_JSON_RESOLVERS, DohJsonResponse, encode_doh_json_query_name, parse_doh_json_response};
 
-use super::interrupted;
+use super::super::interrupted;
 use super::support::ConnectivityProbeFamily;
 
 /// Measure vendor JSON DoH APIs for explicitly selected DNS targets.

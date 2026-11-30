@@ -1,4 +1,4 @@
-pub(in crate::engine::runners::strategy) use super::audit_assessment::resolve_strategy_probe_audit_assessment;
+pub(in crate::engine::runners::strategy) use super::audit::resolve_strategy_probe_audit_assessment;
 pub(in crate::engine::runners::strategy) use super::candidate_ordering::{
     ECH_ELIGIBILITY_RATIONALE, FAKE_TTL_ELIGIBILITY_RATIONALE, FamilyFailureTracker,
     TCP_FAST_OPEN_ELIGIBILITY_RATIONALE, baseline_supports_ech_candidates, compute_rst_adaptive_timeout,

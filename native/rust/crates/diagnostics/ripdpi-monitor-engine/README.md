@@ -1,6 +1,6 @@
 # ripdpi-monitor-engine
 
-**Role:** monitor engine (runtime). **Layer:** L6 — diagnostics / monitor.
+**Role:** monitor engine (runtime).
 
 ## Responsibility
 
@@ -26,7 +26,7 @@ changes require a `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` bump and a golden re-bless
 ## What must not be added here
 
 Per-probe logic — probes live in the `ripdpi-diagnostics-*` crates and reach
-the engine through `ripdpi-monitor-lane-adapter`. No JNI (that is L8).
+the engine through `ripdpi-monitor-lane-adapter`. No JNI (that is the `android` group).
 
 ---
 See [`DIAGNOSTICS_ARCHITECTURE.md`](../../../../../docs/architecture/DIAGNOSTICS_ARCHITECTURE.md)

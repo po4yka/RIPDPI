@@ -1,24 +1,24 @@
 use crate::types::{StrategyProbeAuditCoverage, StrategyProbeCandidateSummary};
 
 #[derive(Clone, Copy)]
-pub(in crate::engine::runners::strategy) struct StrategyAuditLaneCounts {
-    pub(in crate::engine::runners::strategy) planned: usize,
-    pub(in crate::engine::runners::strategy) executed: usize,
-    pub(in crate::engine::runners::strategy) skipped: usize,
-    pub(in crate::engine::runners::strategy) not_applicable: usize,
+pub(super) struct StrategyAuditLaneCounts {
+    pub(super) planned: usize,
+    pub(super) executed: usize,
+    pub(super) skipped: usize,
+    pub(super) not_applicable: usize,
 }
 
 impl StrategyAuditLaneCounts {
-    pub(in crate::engine::runners::strategy) fn applicable_planned(self) -> usize {
+    pub(super) fn applicable_planned(self) -> usize {
         self.planned.saturating_sub(self.not_applicable)
     }
 }
 
-pub(in crate::engine::runners::strategy) fn round_percent(numerator: usize, denominator: usize) -> usize {
+pub(super) fn round_percent(numerator: usize, denominator: usize) -> usize {
     numerator.saturating_mul(100).saturating_add(denominator / 2).checked_div(denominator).unwrap_or(0)
 }
 
-pub(in crate::engine::runners::strategy) fn strategy_audit_lane_counts(
+pub(super) fn strategy_audit_lane_counts(
     candidates: &[StrategyProbeCandidateSummary],
     planned: usize,
 ) -> StrategyAuditLaneCounts {
@@ -33,7 +33,7 @@ pub(in crate::engine::runners::strategy) fn strategy_audit_lane_counts(
     }
 }
 
-pub(in crate::engine::runners::strategy) fn build_audit_coverage(
+pub(super) fn build_audit_coverage(
     tcp_counts: StrategyAuditLaneCounts,
     quic_counts: StrategyAuditLaneCounts,
     tcp_winner: Option<&StrategyProbeCandidateSummary>,

@@ -7,7 +7,7 @@ use crate::connectivity::ProbeExecutionContext;
 use crate::engine::runtime::{CollectedStageOutcome, CollectedStep, ExecutionPlan};
 use crate::types::ProbeResult;
 
-use super::interrupted;
+use super::super::interrupted;
 
 pub(super) trait ConnectivityProbeFamily {
     type Target: Clone;

@@ -1,5 +1,5 @@
+use super::StrategyExecutionPlan;
 use crate::candidates::{CandidateEligibility, CandidateWarmup, StrategyCandidateSpec};
-use crate::engine::strategy_plan::StrategyExecutionPlan;
 use crate::transport::TransportConfig;
 use crate::types::{
     EXECUTION_PLAN_VERSION, ExecutionPlanSnapshot, ExecutionPlanTargetCounts, ExecutionStageSnapshot, ProbeTaskFamily,

@@ -1,4 +1,4 @@
-mod id;
+mod recording;
 mod runner;
 
 use std::sync::Arc;
@@ -6,11 +6,10 @@ use std::sync::atomic::AtomicBool;
 
 use rustls::client::danger::ServerCertVerifier;
 
-use super::plan::ExecutionPlan;
-use super::recording::CollectedStageOutcome;
+use super::plan::{ExecutionPlan, ExecutionStageId};
 use super::state::ExecutionRuntime;
 
-pub(in crate::engine) use id::ExecutionStageId;
+pub(in crate::engine) use recording::{CollectedStageOutcome, CollectedStep, record_steps};
 
 pub(in crate::engine) enum RunnerOutcome {
     Completed,

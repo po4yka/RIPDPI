@@ -1,10 +1,11 @@
 use std::collections::BTreeMap;
 
 use crate::CandidateAttemptCorrelationId;
-use crate::execution::lanes::sample_response_stage;
 use crate::types::{ProbeResult, StrategyProbeResponseStage};
 
 use super::ProbeSample;
+
+mod response_stage;
 
 #[derive(Default)]
 pub struct CandidateScore {
@@ -33,7 +34,7 @@ impl CandidateScore {
             return;
         }
         if let Some(token) = sample.attempt_token.clone() {
-            let response_stage = sample_response_stage(sample.success, &sample.result.outcome);
+            let response_stage = response_stage::sample_response_stage(sample.success, &sample.result.outcome);
             self.attempts.push((token, sample.success, response_stage));
         }
         if let Some(ref domain) = sample.domain {

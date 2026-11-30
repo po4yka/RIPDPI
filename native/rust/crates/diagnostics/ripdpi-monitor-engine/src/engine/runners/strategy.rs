@@ -7,13 +7,18 @@ mod recommendation;
 mod support;
 mod tcp;
 
-pub(in crate::engine) use checkpoint::checkpoint_strategy_probe_report;
 pub(super) use connection_concurrency::StrategyConnectionConcurrencyRunner;
 pub(super) use dns_baseline::StrategyDnsBaselineRunner;
 pub(super) use quic::StrategyQuicRunner;
 pub(super) use recommendation::StrategyRecommendationRunner;
-pub(in crate::engine) use recommendation::prepare_strategy_probe_report;
 pub(super) use tcp::StrategyTcpRunner;
+
+use crate::engine::runtime::StrategyReportBuilders;
+
+pub(in crate::engine) const STRATEGY_REPORT_BUILDERS: StrategyReportBuilders = StrategyReportBuilders {
+    checkpoint: checkpoint::checkpoint_strategy_probe_report,
+    prepare: recommendation::prepare_strategy_probe_report,
+};
 
 #[cfg(test)]
 use support::{

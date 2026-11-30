@@ -1,7 +1,4 @@
-mod audit_assessment;
-mod audit_confidence;
-mod audit_counts;
-mod audit_scoring;
+mod audit;
 mod candidate_ordering;
 mod capabilities;
 mod exports;

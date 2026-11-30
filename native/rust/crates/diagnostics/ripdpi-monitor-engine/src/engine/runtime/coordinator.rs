@@ -1,10 +1,11 @@
 use std::collections::BTreeMap;
 
-use super::plan::ExecutionPlan;
-use super::stage::{ExecutionStageId, ExecutionStageRunner};
+use super::plan::{ExecutionPlan, ExecutionStageId};
+use super::stage::ExecutionStageRunner;
 
 mod constructor;
 mod run_loop;
+mod stage_budget;
 mod steps;
 
 pub(in crate::engine) struct ExecutionCoordinator {

@@ -15,7 +15,6 @@ use super::support::candidate_probe_details;
 
 pub use candidate_execution::execute_quic_candidate;
 use outcome::quic_sample_quality;
-pub(in crate::execution) use outcome::sample_response_stage;
 
 pub(super) fn run_quic_strategy_probe(
     transport: &TransportConfig,

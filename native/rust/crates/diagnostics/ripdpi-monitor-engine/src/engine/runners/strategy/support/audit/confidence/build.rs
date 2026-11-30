@@ -2,7 +2,7 @@ use crate::types::{StrategyProbeAuditConfidence, StrategyProbeAuditConfidenceLev
 
 use super::AuditSignals;
 
-pub(in crate::engine::runners::strategy) fn build_audit_confidence(
+pub(in crate::engine::runners::strategy::support::audit) fn build_audit_confidence(
     dns_short_circuited: bool,
     signals: &AuditSignals,
 ) -> StrategyProbeAuditConfidence {

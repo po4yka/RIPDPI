@@ -1,6 +1,6 @@
 use super::artifacts::RunnerArtifacts;
-use super::recording::{CollectedStageOutcome, CollectedStep};
-use super::stage::ExecutionStageId;
+use super::plan::ExecutionStageId;
+use super::stage::{CollectedStageOutcome, CollectedStep};
 use crate::types::ProbeResult;
 
 /// Outcome of joining a single parallel runner thread.

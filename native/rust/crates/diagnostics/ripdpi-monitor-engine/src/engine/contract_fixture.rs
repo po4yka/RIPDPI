@@ -37,6 +37,32 @@ pub struct RunnerParityRecord {
 pub fn connectivity_runner_parity_snapshot() -> Vec<RunnerParityRecord> {
     let plan = parity_fixture_plan();
     super::runners::connectivity_runner_parity_snapshot(&plan)
+        .into_iter()
+        .map(|(stage_id, phase, total_steps, collected)| {
+            let (outcome, raw_steps) = match collected {
+                CollectedStageOutcome::Completed(steps) => ("Completed", steps),
+                CollectedStageOutcome::Cancelled(steps) => ("Cancelled", steps),
+            };
+            RunnerParityRecord {
+                stage_id: stage_id.to_string(),
+                phase: phase.to_string(),
+                total_steps,
+                outcome: outcome.to_string(),
+                steps: raw_steps.into_iter().map(RunnerStepSnapshot::from).collect(),
+            }
+        })
+        .collect()
+}
+
+impl From<runtime::CollectedStep> for RunnerStepSnapshot {
+    fn from(step: runtime::CollectedStep) -> Self {
+        Self {
+            phase: step.phase.to_string(),
+            message: step.message,
+            latest_probe_target: step.latest_probe_target,
+            latest_probe_outcome: step.latest_probe_outcome,
+        }
+    }
 }
 
 fn parity_fixture_plan() -> super::runtime::ExecutionPlan {

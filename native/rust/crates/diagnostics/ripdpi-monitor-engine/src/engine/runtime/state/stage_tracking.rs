@@ -1,6 +1,8 @@
+use std::time::Instant;
+
 use ripdpi_diagnostics_contracts::types::ExecutionStageSnapshot;
 
-use super::state::ExecutionRuntime;
+use super::ExecutionRuntime;
 
 impl ExecutionRuntime {
     pub(in crate::engine) fn begin_stage(&mut self, stage_id: &str, planned_steps: usize) {
@@ -60,5 +62,19 @@ impl ExecutionRuntime {
 
     pub(in crate::engine) fn stage_executions(&self) -> Vec<ExecutionStageSnapshot> {
         self.stage_executions.clone()
+    }
+}
+
+impl ExecutionRuntime {
+    pub(in crate::engine) fn set_stage_deadline(&mut self, deadline: Option<Instant>) {
+        self.stage_deadline = deadline;
+    }
+
+    pub(in crate::engine) fn stage_deadline(&self) -> Option<Instant> {
+        self.stage_deadline
+    }
+
+    pub(in crate::engine) fn is_past_stage_deadline(&self) -> bool {
+        self.stage_deadline.is_some_and(|deadline| Instant::now() >= deadline)
     }
 }

@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+mod stage_tracking;
 mod strategy_state;
 
 use crate::types::{ProbeObservation, ProbeResult, ScanReport, SharedState};
@@ -15,9 +16,9 @@ pub(in crate::engine) struct ExecutionRuntime {
     pub(in crate::engine) final_report: Option<ScanReport>,
     pub(in crate::engine) strategy: StrategyExecutionState,
     pub(in crate::engine) scan_deadline: Option<std::time::Instant>,
-    pub(super) stage_deadline: Option<std::time::Instant>,
-    pub(super) active_stage: Option<usize>,
-    pub(super) stage_executions: Vec<ripdpi_diagnostics_contracts::types::ExecutionStageSnapshot>,
+    stage_deadline: Option<std::time::Instant>,
+    active_stage: Option<usize>,
+    stage_executions: Vec<ripdpi_diagnostics_contracts::types::ExecutionStageSnapshot>,
 }
 
 impl ExecutionRuntime {

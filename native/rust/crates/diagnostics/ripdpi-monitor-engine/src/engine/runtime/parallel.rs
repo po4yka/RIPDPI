@@ -5,9 +5,8 @@ use rustls::client::danger::ServerCertVerifier;
 
 use super::cancellation::publish_partial_run_checkpoint;
 use super::panic_recovery::{self, JoinedStageOutcome};
-use super::plan::ExecutionPlan;
-use super::recording::{CollectedStageOutcome, record_steps};
-use super::stage::{ExecutionStageId, ExecutionStageRunner, RunnerOutcome};
+use super::plan::{ExecutionPlan, ExecutionStageId};
+use super::stage::{CollectedStageOutcome, ExecutionStageRunner, RunnerOutcome, record_steps};
 use super::state::ExecutionRuntime;
 
 type RunnerMap = BTreeMap<ExecutionStageId, Box<dyn ExecutionStageRunner + Send + Sync>>;

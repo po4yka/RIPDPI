@@ -4,7 +4,7 @@ use std::sync::Arc;
 use rustls::client::danger::ServerCertVerifier;
 
 use crate::engine::runtime::cancellation::publish_partial_run_checkpoint;
-use crate::engine::runtime::deadline::stage_budget_deadline;
+use crate::engine::runtime::coordinator::stage_budget::stage_budget_deadline;
 use crate::engine::runtime::{ExecutionPlan, ExecutionRuntime, ExecutionStageId, RunnerOutcome};
 
 use super::super::ExecutionCoordinator;

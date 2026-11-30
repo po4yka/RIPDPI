@@ -1,23 +1,7 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use super::plan::ExecutionPlan;
-use super::stage::{ExecutionStageId, ExecutionStageRunner};
-use super::state::ExecutionRuntime;
-
-impl ExecutionRuntime {
-    pub(in crate::engine) fn set_stage_deadline(&mut self, deadline: Option<Instant>) {
-        self.stage_deadline = deadline;
-    }
-
-    pub(in crate::engine) fn stage_deadline(&self) -> Option<Instant> {
-        self.stage_deadline
-    }
-
-    pub(in crate::engine) fn is_past_stage_deadline(&self) -> bool {
-        self.stage_deadline.is_some_and(|deadline| Instant::now() >= deadline)
-    }
-}
+use crate::engine::runtime::{ExecutionPlan, ExecutionRuntime, ExecutionStageId, ExecutionStageRunner};
 
 pub(super) fn stage_budget_deadline(
     plan: &ExecutionPlan,

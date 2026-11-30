@@ -1,8 +1,8 @@
 use crate::types::StrategyProbeCandidateSummary;
 
-use super::audit_counts::round_percent;
+use super::counts::round_percent;
 
-pub(in crate::engine::runners::strategy) fn all_candidates_tied(candidates: &[StrategyProbeCandidateSummary]) -> bool {
+pub(super) fn all_candidates_tied(candidates: &[StrategyProbeCandidateSummary]) -> bool {
     let eligible: Vec<_> = candidates.iter().filter(|c| !c.skipped && c.outcome != "not_applicable").collect();
     if eligible.len() < 2 {
         return false;
@@ -13,16 +13,11 @@ pub(in crate::engine::runners::strategy) fn all_candidates_tied(candidates: &[St
         .all(|c| c.weighted_success_score == first.weighted_success_score && c.quality_score == first.quality_score)
 }
 
-pub(in crate::engine::runners::strategy) fn candidate_score_percent(
-    candidate: &StrategyProbeCandidateSummary,
-) -> usize {
+pub(super) fn candidate_score_percent(candidate: &StrategyProbeCandidateSummary) -> usize {
     round_percent(candidate.weighted_success_score, candidate.total_weight)
 }
 
-pub(in crate::engine::runners::strategy) fn winner_margin_percent(
-    candidates: &[StrategyProbeCandidateSummary],
-    winner_candidate_id: &str,
-) -> usize {
+pub(super) fn winner_margin_percent(candidates: &[StrategyProbeCandidateSummary], winner_candidate_id: &str) -> usize {
     let executable_scores = candidates
         .iter()
         .filter(|candidate| !candidate.skipped && candidate.outcome != "not_applicable")

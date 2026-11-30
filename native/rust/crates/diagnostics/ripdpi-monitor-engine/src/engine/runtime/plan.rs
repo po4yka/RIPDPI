@@ -1,12 +1,16 @@
 use crate::connectivity::ProbeExecutionContext;
-use crate::engine::strategy_plan::StrategyExecutionPlan;
 use crate::transport::TransportConfig;
 use crate::types::ScanRequest;
 
-use super::stage::ExecutionStageId;
-
 mod candidate_steps;
+mod in_path_transport;
 mod snapshot;
+mod stage_id;
+mod strategy;
+
+pub(in crate::engine) use in_path_transport::authenticated_in_path_transport_matches;
+pub(in crate::engine) use stage_id::ExecutionStageId;
+pub(in crate::engine) use strategy::{StrategyExecutionPlan, StrategyReportBuilders};
 
 pub(in crate::engine) struct ExecutionPlan {
     pub(in crate::engine) session_id: String,

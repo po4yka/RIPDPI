@@ -4,9 +4,9 @@ use crate::types::{
 };
 use crate::util::{STRATEGY_PROBE_SUITE_FULL_MATRIX_V1, STRATEGY_PROBE_SUITE_QUICK_V1};
 
-use super::super::audit_confidence::{AuditSignals, build_audit_confidence};
-use super::super::audit_counts::{build_audit_coverage, round_percent, strategy_audit_lane_counts};
-use super::super::audit_scoring::{all_candidates_tied, candidate_score_percent, winner_margin_percent};
+use super::super::confidence::{AuditSignals, build_audit_confidence};
+use super::super::counts::{build_audit_coverage, round_percent, strategy_audit_lane_counts};
+use super::super::scoring::{all_candidates_tied, candidate_score_percent, winner_margin_percent};
 
 pub(in crate::engine::runners::strategy) fn resolve_strategy_probe_audit_assessment(
     suite_id: &str,

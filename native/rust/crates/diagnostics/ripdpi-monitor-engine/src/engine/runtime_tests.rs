@@ -15,8 +15,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::coordinator::ExecutionCoordinator;
-use super::recording::{CollectedStageOutcome, CollectedStep};
-use super::stage::ExecutionStageRunner;
+use super::stage::{CollectedStageOutcome, CollectedStep, ExecutionStageRunner};
 use super::{
     publish_cancelled_run, ExecutionPlan, ExecutionRuntime, ExecutionStageId, RunnerArtifacts, RunnerOutcome,
     StrategyExecutionPlan,
@@ -148,6 +147,7 @@ fn strategy_test_plan() -> ExecutionPlan {
             base_config: base,
             probe_seed: 0,
             max_candidates: None,
+            reports: crate::engine::runners::STRATEGY_REPORT_BUILDERS,
         }),
     }
 }
