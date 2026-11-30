@@ -1,6 +1,6 @@
 #![cfg(not(feature = "loom"))]
 
-#[path = "support/stalled_dns.rs"]
+#[path = "../support/stalled_dns.rs"]
 mod stalled_dns;
 
 use std::io::{Read, Write};

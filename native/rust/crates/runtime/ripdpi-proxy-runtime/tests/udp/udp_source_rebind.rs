@@ -1,5 +1,6 @@
 #![cfg(not(feature = "loom"))]
 
+#[path = "../support/mod.rs"]
 mod support;
 
 use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
@@ -11,13 +12,13 @@ use support::proxy::{ephemeral_proxy_config, start_proxy};
 use support::socks5::socks_udp_associate;
 
 const V1_REQUEST: &[u8] =
-    include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin");
+    include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin");
 const V1_RESPONSE: &[u8] =
-    include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin");
+    include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin");
 const V2_REQUEST: &[u8] =
-    include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin");
+    include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin");
 const V2_RESPONSE: &[u8] =
-    include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin");
+    include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin");
 
 #[test]
 fn source_rebind_requires_quic_context_and_keeps_pinned_socks_working() {

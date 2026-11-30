@@ -47,3 +47,59 @@ rustls = { workspace = true }
 serde_json = { workspace = true }
 tempfile = "3.27"
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "net"] }
+
+[[test]]
+name = "final_listener_candidate"
+path = "tests/listener/final_listener_candidate.rs"
+
+[[test]]
+name = "handshake_dns_cancellation"
+path = "tests/shutdown/handshake_dns_cancellation.rs"
+
+[[test]]
+name = "listener_coverage"
+path = "tests/listener/listener_coverage.rs"
+
+[[test]]
+name = "loom_client_slot"
+path = "tests/listener/loom_client_slot.rs"
+
+[[test]]
+name = "pending_tcp_cancellation"
+path = "tests/shutdown/pending_tcp_cancellation.rs"
+
+[[test]]
+name = "supervisor_restart"
+path = "tests/listener/supervisor_restart.rs"
+
+[[test]]
+name = "udp_control_lifetime"
+path = "tests/udp/udp_control_lifetime.rs"
+
+[[test]]
+name = "udp_dns_cancellation"
+path = "tests/udp/udp_dns_cancellation.rs"
+
+[[test]]
+name = "udp_reply_authority"
+path = "tests/udp/udp_reply_authority.rs"
+
+[[test]]
+name = "udp_setup_shutdown"
+path = "tests/udp/udp_setup_shutdown.rs"
+
+[[test]]
+name = "udp_source_rebind"
+path = "tests/udp/udp_source_rebind.rs"
+
+[[test]]
+name = "unix_listener"
+path = "tests/listener/unix_listener.rs"
+
+[[test]]
+name = "upstream_socks_shutdown"
+path = "tests/shutdown/upstream_socks_shutdown.rs"
+
+[[test]]
+name = "ws_bootstrap_shutdown"
+path = "tests/shutdown/ws_bootstrap_shutdown.rs"

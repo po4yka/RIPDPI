@@ -32,6 +32,7 @@
 
 #![cfg(not(feature = "loom"))]
 
+#[path = "../support/mod.rs"]
 mod support;
 
 use std::io::{self, Read, Write};
