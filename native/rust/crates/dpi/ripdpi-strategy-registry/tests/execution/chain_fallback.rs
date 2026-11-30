@@ -1,6 +1,4 @@
-mod common;
-
-use common::StubStrategy;
+use crate::common::StubStrategy;
 use ripdpi_strategy_registry::{OnFail, StrategyRegistry};
 use ripdpi_strategy_trait::{
     Capabilities, ConnectionState, DesyncAction, DesyncPlan, Dissect, FlowDirection, FlowId, StrategyContext,
