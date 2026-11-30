@@ -1,7 +1,7 @@
 use loom::sync::{Arc, Mutex};
 use ripdpi_runtime_api::EmbeddedProxyControl;
 
-use super::registry::{ProxySessionState, ensure_proxy_destroyable, request_proxy_stop, try_mark_proxy_running};
+use super::session::{ProxySessionState, ensure_proxy_destroyable, request_proxy_stop, try_mark_proxy_running};
 
 #[test]
 fn loom_two_concurrent_starts_one_wins() {

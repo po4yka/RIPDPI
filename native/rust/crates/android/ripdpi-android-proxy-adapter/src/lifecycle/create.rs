@@ -10,8 +10,8 @@ use log::LevelFilter;
 use ripdpi_proxy_config::RuntimeConfigEnvelope;
 
 use crate::config::{parse_proxy_config_json, runtime_config_envelope_from_payload};
-use crate::lifecycle::proxy_error;
-use crate::registry::{ProxySession, ProxySessionState, SESSIONS};
+use crate::entry_error::proxy_error;
+use crate::session::{ProxySession, ProxySessionState, SESSIONS};
 use ripdpi_android_bridge_support::{JniProxyError, throw_illegal_argument_env_with_payload};
 use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
 

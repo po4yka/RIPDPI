@@ -3,15 +3,16 @@ use std::sync::{Arc, PoisonError};
 
 use jni::Env;
 use jni::sys::{jint, jlong};
+use ripdpi_config::RuntimeConfig;
 use ripdpi_runtime_api::EmbeddedProxyControl;
 
-use crate::lifecycle::{open_proxy_listener, positive_os_error, proxy_error};
+use crate::entry_error::proxy_error;
 use crate::quality_sink::CompositeProxyTelemetrySink;
-use crate::registry::{
+use crate::session::{
     ProxySessionState, ProxyStartTransition, clear_proxy_stop_request, lookup_proxy_session, try_mark_proxy_running,
 };
 use ripdpi_android_bridge_support::{throw_illegal_state_env_with_payload, throw_io_exception_env_with_payload};
-use ripdpi_android_telemetry_adapter::ProxyTelemetryObserver;
+use ripdpi_android_telemetry_adapter::{ProxyTelemetryObserver, ProxyTelemetryState};
 
 pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     let session = match lookup_proxy_session(handle) {
@@ -99,4 +100,18 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
         session.telemetry.on_client_error(err.to_string());
     }
     result.map_or_else(|err| positive_os_error(&err, libc::EINVAL), |_| 0)
+}
+
+fn positive_os_error(err: &std::io::Error, fallback: i32) -> i32 {
+    err.raw_os_error().unwrap_or(fallback)
+}
+
+pub(crate) fn open_proxy_listener(
+    config: &RuntimeConfig,
+    telemetry: &ProxyTelemetryState,
+) -> Result<ripdpi_proxy_runtime::ProxyListener, std::io::Error> {
+    ripdpi_proxy_runtime::create_listener(config).map_err(|err| {
+        telemetry.on_client_error(format!("listener open failed: {err}"));
+        err
+    })
 }

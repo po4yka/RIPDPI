@@ -20,7 +20,7 @@ use ripdpi_android_bridge_support::to_handle;
 use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
 
 use super::lifecycle::open_proxy_listener;
-use super::registry::{
+use super::session::{
     ProxySession, ProxySessionState, ProxyStartTransition, SESSIONS, ensure_proxy_destroyable, lookup_proxy_session,
     remove_proxy_session, request_proxy_stop, try_mark_proxy_running,
 };

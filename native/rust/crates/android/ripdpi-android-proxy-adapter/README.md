@@ -31,6 +31,12 @@ and `android-support`.
   Java exceptions (`ripdpi-android-bridge-support`).
 - Holds no `JNI_OnLoad`; lifecycle state lives in the adapter's session registry.
 
+## Design notes
+
+- `ProxySessionState::StopRequested` latches a stop that arrives before the
+  session starts. The next start consumes it and returns without running, so a
+  stop issued during startup is never lost.
+
 ## Plane
 
 **Control-plane.** Drives proxy lifecycle and 1 Hz telemetry polling; the proxy

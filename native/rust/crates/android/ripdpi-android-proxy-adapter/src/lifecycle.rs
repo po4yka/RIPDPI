@@ -4,21 +4,22 @@ use android_support::throw_illegal_argument_env;
 use jni::Env;
 use jni::objects::JString;
 use jni::sys::jlong;
-use ripdpi_config::RuntimeConfig;
 use ripdpi_proxy_config::NetworkSnapshot;
 
-pub(crate) use crate::lifecycle_create::create_session;
-pub(crate) use crate::lifecycle_start::start_session;
-use ripdpi_android_bridge_support::{NativeBridgeError, NativeBridgeErrorDomain, throw_illegal_state_env_with_payload};
-use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
+use ripdpi_android_bridge_support::throw_illegal_state_env_with_payload;
 
-use super::registry::{
+use crate::entry_error::proxy_error;
+use crate::session::{
     ProxySessionState, ensure_proxy_destroyable, lookup_proxy_session, remove_proxy_session, request_proxy_stop,
 };
 
-pub(crate) fn proxy_error(code: &'static str, message: impl Into<String>) -> NativeBridgeError {
-    NativeBridgeError::new(NativeBridgeErrorDomain::Proxy, code, message)
-}
+mod create;
+mod start;
+
+pub(crate) use create::create_session;
+#[cfg(test)]
+pub(crate) use start::open_proxy_listener;
+pub(crate) use start::start_session;
 
 pub(crate) fn stop_session(env: &mut Env<'_>, handle: jlong) {
     let session = match lookup_proxy_session(handle) {
@@ -117,18 +118,4 @@ pub(crate) fn destroy_session(env: &mut Env<'_>, handle: jlong) {
     *state = ProxySessionState::Destroyed;
     drop(state);
     let _ = remove_proxy_session(handle);
-}
-
-pub(crate) fn positive_os_error(err: &std::io::Error, fallback: i32) -> i32 {
-    err.raw_os_error().unwrap_or(fallback)
-}
-
-pub(crate) fn open_proxy_listener(
-    config: &RuntimeConfig,
-    telemetry: &ProxyTelemetryState,
-) -> Result<ripdpi_proxy_runtime::ProxyListener, std::io::Error> {
-    ripdpi_proxy_runtime::create_listener(config).map_err(|err| {
-        telemetry.on_client_error(format!("listener open failed: {err}"));
-        err
-    })
 }

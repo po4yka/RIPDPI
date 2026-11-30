@@ -19,7 +19,7 @@ use jni::refs::Global;
 use jni::sys::jlong;
 use jni::{EnvUnowned, Outcome};
 
-use crate::registry::lookup_proxy_session;
+use crate::session::lookup_proxy_session;
 
 struct JniReadinessCallback {
     vm: SharedJvm,

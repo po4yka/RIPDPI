@@ -1,10 +1,45 @@
-//! Pure state transitions of a [`ProxySessionState`], applied under its mutex.
+//! The proxy session: its handle registry and the state transitions applied under its mutex.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
+use android_support::{HandleRegistry, clear_android_log_scope_level};
+use jni::sys::jlong;
+use ripdpi_config::RuntimeConfig;
+use ripdpi_proxy_config::ProxyRuntimeContext;
 use ripdpi_runtime_api::EmbeddedProxyControl;
 
-use crate::registry::ProxySessionState;
+use ripdpi_android_bridge_support::JniProxyError;
+use ripdpi_android_bridge_support::to_handle;
+use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
+
+pub(crate) static SESSIONS: std::sync::LazyLock<HandleRegistry<ProxySession>> =
+    std::sync::LazyLock::new(HandleRegistry::new);
+
+pub(crate) struct ProxySession {
+    pub(crate) config: RuntimeConfig,
+    pub(crate) runtime_context: Option<ProxyRuntimeContext>,
+    pub(crate) telemetry: Arc<ProxyTelemetryState>,
+    pub(crate) state: Mutex<ProxySessionState>,
+}
+
+pub(crate) enum ProxySessionState {
+    Idle,
+    StopRequested,
+    Running { control: Arc<EmbeddedProxyControl> },
+    Destroyed,
+}
+
+pub(crate) fn lookup_proxy_session(handle: jlong) -> Result<Arc<ProxySession>, JniProxyError> {
+    let handle = to_handle(handle).ok_or_else(JniProxyError::invalid_handle)?;
+    SESSIONS.get(handle).ok_or_else(JniProxyError::unknown_handle)
+}
+
+pub(crate) fn remove_proxy_session(handle: jlong) -> Result<Arc<ProxySession>, JniProxyError> {
+    let handle = to_handle(handle).ok_or_else(JniProxyError::invalid_handle)?;
+    let session = SESSIONS.remove(handle).ok_or_else(JniProxyError::unknown_handle)?;
+    clear_android_log_scope_level(session.telemetry.log_scope());
+    Ok(session)
+}
 
 /// Result of a successful start transition.
 #[derive(Debug, PartialEq, Eq)]

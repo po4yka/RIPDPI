@@ -13,12 +13,9 @@ mod entry;
 mod entry_error;
 mod geo_versions;
 mod lifecycle;
-mod lifecycle_create;
-mod lifecycle_start;
 mod quality_sink;
 mod readiness;
-mod registry;
-mod session_state;
+mod session;
 mod telemetry;
 
 #[cfg(all(test, feature = "loom"))]

@@ -1018,7 +1018,7 @@ A `Drop` implementation MUST NOT dereference a raw back-pointer under any circum
 
 In order of preference for a child-of-parent relationship where the child's Drop must notify the parent:
 
-1. **Lifetime-bound `&'a Parent`**. The child cannot outlive the parent because the borrow check forbids it. The Drop impl reads `self.parent.method()` through a safe `&Parent` reference. Examples in the workspace: the `DropGuard` in `ripdpi-android-proxy-adapter/src/lifecycle_start.rs::start_session` resets `ProxySessionState` through a borrowed `Mutex<...>`; `ripdpi-desync-runtime/src/platform/registry.rs::Restore<'_>` restores a thread-local via `&'a RefCell<...>`.
+1. **Lifetime-bound `&'a Parent`**. The child cannot outlive the parent because the borrow check forbids it. The Drop impl reads `self.parent.method()` through a safe `&Parent` reference. Examples in the workspace: the `DropGuard` in `ripdpi-android-proxy-adapter/src/lifecycle/start.rs::start_session` resets `ProxySessionState` through a borrowed `Mutex<...>`; `ripdpi-desync-runtime/src/platform/registry.rs::Restore<'_>` restores a thread-local via `&'a RefCell<...>`.
 
 2. **`Arc<Parent>`**. The parent stays alive for the child's entire lifetime (including Drop) because the strong count contains the child's reference. The Drop impl reads `self.parent.method()` through `Arc::deref`. Examples: `ripdpi-proxy-runtime/src/runtime/state/listener.rs:: ClientSlotGuard` decrements a shared `Arc<AtomicUsize>`; `ripdpi-relay-mux/src/lease.rs::LeaseGuard<S>` releases leases through `Arc<Mutex<RelayMuxState<S>>>`.
 
