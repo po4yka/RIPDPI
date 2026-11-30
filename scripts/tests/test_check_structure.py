@@ -324,6 +324,125 @@ class RustModuleCycleTests(StructureCase):
         tree = crate({"lib.rs": "mod a;\nmod b;\n", "a.rs": A_USES_B, "b.rs": b})
         self.assertEqual(self.scan(tree), [])
 
+    def test_cycle_through_glob_reexports_in_the_parent_still_fails(self) -> None:
+        tree = crate(
+            {
+                "lib.rs": "mod a;\nmod b;\n\npub use a::*;\npub use b::*;\n",
+                "a.rs": "use crate::B;\n\npub struct A(pub B);\n",
+                "b.rs": "use crate::A;\n\npub struct B;\n\npub fn f(_: &A) {}\n",
+            }
+        )
+        edges = [
+            Edge("a", "b", f"{CRATE}/src/a.rs", 1, "crate::B"),
+            Edge("b", "a", f"{CRATE}/src/b.rs", 1, "crate::A"),
+        ]
+        self.assert_cycle(tree, CRATE, RUST_PAIR, edges)
+
+    def test_glob_import_does_not_bring_a_private_name_of_a_sibling(self) -> None:
+        tree = crate(
+            {
+                "lib.rs": "mod a;\nmod b;\n\npub use b::*;\n",
+                "a.rs": "use super::*;\n\npub struct A;\n\npub fn run() -> Result<A, ()> {\n    helper();\n    Ok(A)\n}\n\nfn helper() {}\n",
+                "b.rs": "type Result<T> = core::result::Result<T, crate::a::A>;\n\nconst fn helper() {}\n\npub struct B;\n",
+            }
+        )
+        self.assertEqual(self.scan(tree), [])
+
+    def test_const_fn_behind_a_glob_reexport_counts(self) -> None:
+        tree = crate(
+            {
+                "lib.rs": "mod a;\nmod b;\n\npub use b::*;\n",
+                "a.rs": "use super::*;\n\npub struct A;\n\npub fn run() {\n    helper();\n}\n",
+                "b.rs": "pub const fn helper() {}\n\npub fn f(_: &crate::a::A) {}\n",
+            }
+        )
+        edges = [
+            Edge("a", "b", f"{CRATE}/src/a.rs", 6, "helper"),
+            Edge("b", "a", f"{CRATE}/src/b.rs", 3, "crate::a::A"),
+        ]
+        self.assert_cycle(tree, CRATE, RUST_PAIR, edges)
+
+    def test_use_tree_with_groups_and_self_paths_counts(self) -> None:
+        tree = crate(
+            {
+                "lib.rs": "mod a;\nmod b;\nmod c;\n",
+                "a.rs": "use crate::{\n    b::{self, B},\n    c::C as Third,\n};\n\npub struct A(pub B, pub Third);\n",
+                "b.rs": "mod inner;\n\npub struct B;\n\npub fn f(_: &self::inner::Inner) {}\n",
+                "b/inner.rs": "pub struct Inner(pub super::super::c::C);\n",
+                "c.rs": "pub struct C;\n\npub fn g(_: &crate::a::A) {}\n",
+            }
+        )
+        edges = [
+            Edge("a", "b", f"{CRATE}/src/a.rs", 2, "crate::b"),
+            Edge("a", "c", f"{CRATE}/src/a.rs", 3, "crate::c::C"),
+            Edge("b", "c", f"{CRATE}/src/b/inner.rs", 1, "super::super::c::C"),
+            Edge("c", "a", f"{CRATE}/src/c.rs", 3, "crate::a::A"),
+        ]
+        self.assert_cycle(tree, CRATE, ["crate::a", "crate::b", "crate::c"], edges)
+
+    def test_module_declared_twice_keeps_the_location_of_each_file(self) -> None:
+        lib = 'mod a;\n#[cfg(unix)]\n#[path = "unix.rs"]\nmod b;\n#[cfg(windows)]\n#[path = "windows.rs"]\nmod b;\n'
+        tree = crate(
+            {
+                "lib.rs": lib,
+                "a.rs": A_USES_B,
+                "unix.rs": "pub struct B;\n\n\n\npub fn f(_: &crate::a::A) {}\n",
+                "windows.rs": "pub struct B;\n",
+            }
+        )
+        edges = [
+            Edge("a", "b", f"{CRATE}/src/a.rs", 1, "crate::b::B"),
+            Edge("b", "a", f"{CRATE}/src/unix.rs", 5, "crate::a::A"),
+        ]
+        self.assert_cycle(tree, CRATE, RUST_PAIR, edges)
+
+    def test_child_of_a_path_attribute_file_is_read_from_the_directory_of_that_file(self) -> None:
+        tree = crate(
+            {
+                "lib.rs": 'mod a;\n#[path = "sys/unix.rs"]\nmod b;\n',
+                "a.rs": A_USES_B,
+                "sys/unix.rs": "mod fd;\n\npub struct B;\n",
+                "sys/fd.rs": "pub fn f(_: &crate::a::A) {}\n",
+            }
+        )
+        edges = [
+            Edge("a", "b", f"{CRATE}/src/a.rs", 1, "crate::b::B"),
+            Edge("b", "a", f"{CRATE}/src/sys/fd.rs", 1, "crate::a::A"),
+        ]
+        self.assert_cycle(tree, CRATE, RUST_PAIR, edges)
+
+    def test_binary_in_its_own_directory_is_an_entry_point(self) -> None:
+        tree = crate(
+            {
+                "lib.rs": "",
+                "bin/helper/main.rs": "mod a;\nmod b;\n\nfn main() {}\n",
+                "bin/helper/a.rs": A_USES_B,
+                "bin/helper/b.rs": B_USES_A,
+            }
+        )
+        self.assertEqual([v.members for v in self.scan(tree)], [RUST_PAIR])
+
+    def test_inner_test_attribute_of_an_inline_module_keeps_the_rest_of_the_file(self) -> None:
+        b = "pub struct B;\n\npub fn f(_: &crate::a::A) {}\n\nmod tests {\n    #![cfg(test)]\n    use crate::c::C;\n}\n"
+        files = {"lib.rs": "mod a;\nmod b;\nmod c;\n", "a.rs": A_USES_B, "b.rs": b, "c.rs": "use crate::b::B;\n"}
+        self.assertEqual([v.members for v in self.scan(crate(files))], [RUST_PAIR])
+
+    def test_test_only_items_with_generics_and_bracket_attributes_have_no_edge(self) -> None:
+        b = (
+            "pub struct B;\n"
+            "\n"
+            "#[cfg(test)]\n"
+            "const PAIR: Result<u8, crate::a::A> = Ok(0);\n"
+            "\n"
+            "#[cfg(test)]\n"
+            "#[case([1, 2])]\n"
+            "fn checks<T, U>() {\n"
+            "    let _ = crate::a::A(B);\n"
+            "}\n"
+        )
+        tree = crate({"lib.rs": "mod a;\nmod b;\n", "a.rs": A_USES_B, "b.rs": b})
+        self.assertEqual(self.scan(tree), [])
+
     def test_crate_is_found_by_its_manifest_at_any_depth(self) -> None:
         at = "native/rust/crates/net/relay/demo"
         tree = {
@@ -379,6 +498,32 @@ class KotlinModuleCycleTests(StructureCase):
             **gradle({"com/x/b/Flavor.kt": KT_B_IMPORTS_A}, source_set="github"),
         }
         self.assertEqual([v.members for v in self.scan(tree)], [KOTLIN_PAIR])
+
+    def test_import_of_a_class_that_another_gradle_module_declares_in_the_same_package_has_no_edge(self) -> None:
+        a = "package com.x.a\n\nimport com.x.b.Remote\n\nclass A(val remote: Remote)\n"
+        tree = {
+            **gradle({"com/x/a/A.kt": a, "com/x/b/B.kt": KT_B_IMPORTS_A}),
+            **gradle({"com/x/b/Remote.kt": "package com.x.b\n\nclass Remote\n"}, at="core/other"),
+        }
+        self.assertEqual(self.scan(tree), [])
+
+    def test_import_of_a_function_or_property_of_the_package_counts(self) -> None:
+        a = "package com.x.a\n\nimport com.x.b.describe\n\nclass A {\n    fun text() = describe()\n}\n"
+        b = "package com.x.b\n\nimport com.x.a.A\n\nfun <T : Comparable<T>> List<T>.describe(): String = size.toString()\n\nfun A.describe() = text()\n"
+        self.assertEqual([v.members for v in self.scan(gradle({"com/x/a/A.kt": a, "com/x/b/B.kt": b}))], [KOTLIN_PAIR])
+
+    def test_import_text_in_a_comment_or_string_has_no_edge(self) -> None:
+        b = 'package com.x.b\n\n/*\nimport com.x.a.A\n*/\nclass B {\n    val sample = """\nimport com.x.a.A\n"""\n}\n'
+        self.assertEqual(self.scan(gradle({"com/x/a/A.kt": KT_A_IMPORTS_B, "com/x/b/B.kt": b})), [])
+
+    def test_source_set_with_test_inside_a_longer_word_counts(self) -> None:
+        for source_set in ("latest", "attestationDebug"):
+            with self.subTest(source_set=source_set):
+                tree = {
+                    **gradle({"com/x/a/A.kt": KT_A_IMPORTS_B, "com/x/b/B.kt": KT_B_ALONE}),
+                    **gradle({"com/x/b/Variant.kt": KT_B_IMPORTS_A}, source_set=source_set),
+                }
+                self.assertEqual([v.members for v in self.scan(tree)], [KOTLIN_PAIR])
 
     def test_imports_between_gradle_modules_have_no_edge(self) -> None:
         for one, two in (("core/one", "core/two"), ("core/data", "core/data/model")):
@@ -481,6 +626,25 @@ class ModeAndScopeTests(StructureCase):
                 self.assertIn(f"{sut.SCOPES_FILE}:2: `{line}` is not a directory under", err)
                 self.assertEqual(self.run_gate(root)[0], 0)
 
+    def test_scope_inside_a_crate_or_gradle_module_fails_the_check(self) -> None:
+        cases = ((f"{self.cycle_crate}/src", self.cycle_crate), (f"{GRADLE}/src/main", GRADLE))
+        for line, unit in cases:
+            with self.subTest(line=line):
+                code, _, err = self.run_gate(self.repo(self.tree(f"{line}\n")), "--check")
+                self.assertEqual(code, 1)
+                self.assertIn(f"{sut.SCOPES_FILE}:1: `{line}` is a part of `{unit}`; list `{unit}`", err)
+
+    def test_nested_gradle_module_is_a_scope_of_its_own(self) -> None:
+        tree = {
+            **gradle({"com/x/a/A.kt": KT_A_IMPORTS_B, "com/x/b/B.kt": KT_B_IMPORTS_A}, at="core/data"),
+            **gradle({"com/x/c/C.kt": "package com.x.c\n\nclass C\n"}, at="core/data/model"),
+            sut.SCOPES_FILE: "core/data/model\n",
+        }
+        root = self.repo(tree)
+        self.assertEqual(self.run_gate(root, "--check")[0], 0)
+        (root / sut.SCOPES_FILE).write_text("core/data\n", encoding="utf-8")
+        self.assertEqual(self.run_gate(root, "--check")[0], 1)
+
     def test_missing_scope_file_fails_the_check(self) -> None:
         root = self.repo(self.tree(scopes=None))
         code, _, err = self.run_gate(root, "--check")
@@ -503,7 +667,7 @@ class NoExceptionsTests(unittest.TestCase):
                 self.assertNotIn(word, source.lower())
 
     def test_repository_scope_file_holds_only_source_directories(self) -> None:
-        scopes, errors = sut.load_scopes(sut.ROOT)
+        scopes, errors = sut.load_scopes(sut.ROOT, sut.list_files(sut.ROOT))
         self.assertEqual(errors, [])
         self.assertEqual(scopes, sorted(set(scopes)))
 

@@ -10,13 +10,16 @@ Checks, as the deep-modules epic defines them:
   circle. Code inside a module counts for that module. A use through a
   re-export counts at the home module of the item. Test-only code has no edge.
 - module-cycle (Kotlin): sibling packages of one Gradle module that import each
-  other in a circle, in the source sets that are not test source sets.
+  other in a circle, in the source sets that are not test source sets. An
+  import counts only when this Gradle module declares the imported name: a
+  package can have a part in another Gradle module.
 
 The default mode writes build/reports/structure/structure.{json,md}, prints the
 counts, and exits 0. --check exits 1 when a violation is in a scope that
 config/static/structure-enforced-scopes.txt lists. That file holds directory
-prefixes only, one per line. It is the only input that changes the result: a
-scope is enforced or it is reported, and one violation cannot be set apart.
+prefixes only, one per line: the directory of a crate or of a Gradle module, or
+a directory above them. It is the only input that changes the result: a scope
+is enforced or it is reported, and one violation cannot be set apart.
 
 The file list comes from git (tracked files and new files that git does not
 ignore), so build output never counts and no directory name hides a file.
@@ -24,10 +27,13 @@ ignore), so build output never counts and no directory name hides a file.
 Limits of the Rust analysis. It reads syntax, not types: it follows `mod`
 declarations, `use` trees, and `crate::`, `super::`, `self::` paths. It does
 not expand macros, it does not see a method call on a value of a sibling type,
-and it treats a `use` in a function body as a `use` of the module. A name that
-comes only from a glob import counts when it starts with an upper-case letter
-or when a `(` or `!` follows it. Replace the reader with the semantic index
-when the semantic gates land.
+and it treats a `use` in a function body as a `use` of the module. A glob
+import gives the public names of its target, and the private names too when
+the importing module is the target or below it. A name that comes only from a
+glob import counts when it starts with an upper-case letter or when a `(` or
+`!` follows it. If one crate has two entry points with a cycle between modules
+of the same names, the report keeps the edges of the first. Replace the reader
+with the semantic index when the semantic gates land.
 """
 
 from __future__ import annotations
@@ -60,15 +66,20 @@ MAX_RESOLVE_DEPTH = 12
 BRACES = re.compile(r"[{}]")
 BRACKETS = re.compile(r"[(){}\[\];,]")
 CFG = re.compile(r"#(!?)\[cfg\(")
+ATTRIBUTE = re.compile(r"\s*#\[")
+VISIBILITY = r"(\bpub\b(?:\s*\([^)]*\))?\s*)?"
+QUALIFIERS = r"(?:(?:async|unsafe|const|default|extern)\s+)*"
 ITEM_START = re.compile(
-    r"\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?(?:(?:async|unsafe|const|default|extern)\s+)*"
-    r"(fn|struct|enum|union|trait|impl|mod|use|static|const|type|macro_rules|extern)?"
+    r"\s*(?:pub\b(?:\s*\([^)]*\))?\s*)?"
+    rf"(?:{QUALIFIERS}(fn|struct|enum|union|trait|impl|mod|use|static|const|type|macro_rules|extern)\b)?"
 )
 BRACE_VALUE_KEYWORDS = {"use", "static", "const", "type"}
-MOD = re.compile(r"((?:#\[[^\]]*\]\s*)*)(?:pub(?:\s*\([^)]*\))?\s+)?\bmod\s+(\w+)\s*([;{])")
+MOD = re.compile(rf"((?:#\[[^\]]*\]\s*)*){VISIBILITY}\bmod\s+(\w+)\s*([;{{])")
 PATH_ATTR = re.compile(r'\bpath\s*=\s*"([^"]+)"')
-DEFINITION = re.compile(r"(?<!')\b(?:fn|struct|enum|union|trait|type|const|static|macro_rules!)\s+(?:mut\s+)?(\w+)")
-USE = re.compile(r"\buse\b(?!\s*<)([^;]*);")
+DEFINITION = re.compile(
+    rf"(?<!'){VISIBILITY}{QUALIFIERS}\b(?:fn|struct|enum|union|trait|type|const|static|macro_rules!)\s+(?:mut\s+)?(\w+)"
+)
+USE = re.compile(rf"{VISIBILITY}\buse\b(?!\s*<)([^;]*);")
 USE_TOKEN = re.compile(r"\w+|::|[{},*]")
 PATH = re.compile(r"(?<![\w.])(?<!::)[A-Za-z_]\w*(?:\s*::\s*[A-Za-z_]\w*)+")
 NAME = re.compile(
@@ -76,7 +87,13 @@ NAME = re.compile(
     r"([A-Za-z_]\w*)\b(?!\s*::)(\s*[(!])?"
 )
 KOTLIN_PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
-KOTLIN_IMPORT = re.compile(r"^import\s+([\w.]+)", re.MULTILINE)
+KOTLIN_IMPORT = re.compile(r"^import\s+([\w.]+\*?)", re.MULTILINE)
+KOTLIN_TEST_SOURCE_SET = re.compile(r"(?:test|androidTest)(?:[A-Z]\w*)?|\w*Test")
+KOTLIN_DECLARATION = re.compile(
+    r"\b(class|interface|object|typealias|fun|val|var)\b\s*(?:<(?:[^<>\n]|<[^<>\n]*>)*>)?([^\n({=:]*)"
+)
+KOTLIN_TYPE_KEYWORDS = {"class", "interface", "object", "typealias"}
+GENERIC_ARGUMENTS = re.compile(r"<[^<>]*>")
 
 
 @dataclass(frozen=True)
@@ -102,25 +119,35 @@ class Violation:
         return "\n".join(lines)
 
 
+@dataclass
+class Source:
+    file: str
+    text: str
+    code: str
+    line_starts: list[int]
+
+    def line(self, offset: int) -> int:
+        return bisect.bisect_right(self.line_starts, offset)
+
+
 @dataclass(eq=False)
 class Module:
     path: tuple[str, ...]
     parent: Module | None
-    file: str | None = None
-    line_starts: list[int] = field(default_factory=list)
-    text: str = ""
+    bodies: list[tuple[Source, str]] = field(default_factory=list)
     children: dict[str, Module] = field(default_factory=dict)
     uses: dict[str, list[str]] = field(default_factory=dict)
-    globs: list[list[str]] = field(default_factory=list)
+    globs: list[tuple[list[str], bool]] = field(default_factory=list)
     definitions: set[str] = field(default_factory=set)
-    references: list[tuple[list[str], int]] = field(default_factory=list)
-    glob_targets: list[Module] | None = None
+    public: set[str] = field(default_factory=set)
+    references: list[tuple[list[str], str, int]] = field(default_factory=list)
+    glob_targets: list[tuple[Module, bool]] | None = None
 
     def top(self) -> Module:
         return self if self.parent is None else self.parent.top()
 
-    def line(self, offset: int) -> int:
-        return bisect.bisect_right(self.line_starts, offset)
+    def contains(self, other: Module) -> bool:
+        return other.path[: len(self.path)] == self.path
 
     def walk(self):
         yield self
@@ -269,6 +296,8 @@ def is_test_only(predicate: str) -> bool:
 
 def item_end(code: str, start: int) -> int:
     """Return the end of the item, field, arm, or statement that begins at `start`."""
+    while attribute := ATTRIBUTE.match(code, start):
+        start = closing(code, attribute.end() - 1, "[]")
     head = ITEM_START.match(code, start)
     keyword = head.group(1)
     depth = 0
@@ -287,6 +316,19 @@ def item_end(code: str, start: int) -> int:
     return len(code)
 
 
+def enclosing_block_end(code: str, offset: int) -> int | None:
+    """Return the offset of the brace that closes the block around `offset`; None at file level."""
+    depth = 0
+    for match in BRACES.finditer(code, offset):
+        if match.group() == "{":
+            depth += 1
+        elif depth == 0:
+            return match.start()
+        else:
+            depth -= 1
+    return None
+
+
 def production_code(text: str) -> str | None:
     """Return the Rust code with comments, strings, and test-only items blanked; None for a test-only file."""
     comments, strings = scan_c_like(text, rust=True)
@@ -296,9 +338,13 @@ def production_code(text: str) -> str | None:
         end = closing(code, match.end() - 1, "()")
         if not is_test_only(code[match.end() : end - 1]):
             continue
-        if match.group(1):
+        if not match.group(1):
+            spans.append((match.start(), item_end(code, code.find("]", end) + 1)))
+            continue
+        block_end = enclosing_block_end(code, match.start())
+        if block_end is None:
             return None
-        spans.append((match.start(), item_end(code, code.find("]", end) + 1)))
+        spans.append((match.start(), block_end))
     return blank(code, spans)
 
 
@@ -350,78 +396,85 @@ def use_leaves(tokens: list[tuple[str, int]], pos: int, prefix: list[str], out: 
     return pos
 
 
-def read_module(
-    root: Path, module: Module, file: str, text: str, code: str, start: int, end: int, child_dir: str
-) -> None:
-    """Fill `module` from code[start:end] of `file` and load its child modules. `code` is `text` after blanking."""
+def read_module(root: Path, module: Module, source: Source, start: int, end: int, child_dir: str) -> None:
+    """Fill `module` from source.code[start:end] and load its child modules."""
+    code = source.code
     holes = []
     cursor = start
     for match in MOD.finditer(code, start, end):
         if match.start() < cursor:
             continue
-        name = match.group(2)
+        name = match.group(3)
         child = module.children.setdefault(name, Module((*module.path, name), module))
-        if match.group(3) == "{":
+        if match.group(2):
+            module.public.add(name)
+        if match.group(4) == "{":
             cursor = closing_brace(code, match.end() - 1)
-            child.file, child.line_starts = file, module.line_starts
-            read_module(root, child, file, text, code, match.end(), cursor - 1, f"{child_dir}/{name}")
+            read_module(root, child, source, match.end(), cursor - 1, f"{child_dir}/{name}")
             holes.append((match.end(), cursor - 1))
             continue
-        attribute = PATH_ATTR.search(text[slice(*match.span(1))])
-        own_dir = posixpath.dirname(file) if start == 0 else child_dir
-        candidates = (
-            [posixpath.normpath(posixpath.join(own_dir, attribute.group(1)))]
-            if attribute
-            else [f"{child_dir}/{name}.rs", f"{child_dir}/{name}/mod.rs"]
-        )
-        for candidate in candidates:
+        attribute = PATH_ATTR.search(source.text[slice(*match.span(1))])
+        if attribute:
+            own_dir = posixpath.dirname(source.file) if start == 0 else child_dir
+            candidates = [(posixpath.normpath(posixpath.join(own_dir, attribute.group(1))), True)]
+        else:
+            candidates = [(f"{child_dir}/{name}.rs", False), (f"{child_dir}/{name}/mod.rs", True)]
+        for candidate, owns_directory in candidates:
             if (root / candidate).is_file():
-                read_file(root, child, candidate)
+                read_file(root, child, candidate, owns_directory)
                 break
 
     own = blank(code, [(0, start), *holes, (end, len(code))])
-    module.definitions |= set(DEFINITION.findall(top_level(own, start, end)))
+    for match in DEFINITION.finditer(top_level(own, start, end)):
+        module.definitions.add(match.group(2))
+        if match.group(1):
+            module.public.add(match.group(2))
     use_spans = []
     for match in USE.finditer(own):
         use_spans.append(match.span())
-        if match.group(1).lstrip().startswith("::"):
+        if match.group(2).lstrip().startswith("::"):
             continue
-        tokens = [(t.group(), t.start()) for t in USE_TOKEN.finditer(own, *match.span(1))]
+        tokens = [(t.group(), t.start()) for t in USE_TOKEN.finditer(own, *match.span(2))]
         leaves: list[tuple[list[str], str, int]] = []
         try:
             use_leaves(tokens, 0, [], leaves)
         except IndexError:
             continue
         for segments, name, offset in leaves:
-            module.references.append((segments, offset))
+            module.references.append((segments, source.file, source.line(offset)))
             if name == "*":
-                module.globs.append(segments)
+                module.globs.append((segments, bool(match.group(1))))
             elif name != "_":
                 module.uses[name] = segments
-    module.text = blank(own, use_spans)
-    for match in PATH.finditer(module.text):
-        module.references.append((re.split(r"\s*::\s*", match.group()), match.start()))
+                if match.group(1):
+                    module.public.add(name)
+    text = blank(own, use_spans)
+    module.bodies.append((source, text))
+    for match in PATH.finditer(text):
+        segments = re.split(r"\s*::\s*", match.group())
+        module.references.append((segments, source.file, source.line(match.start())))
 
 
-def read_file(root: Path, module: Module, file: str) -> None:
+def read_file(root: Path, module: Module, file: str, owns_directory: bool) -> None:
+    """Read `file` as the body of `module`. A crate root, a mod.rs file, and a file that a path
+    attribute names own their directory: their child modules are files in that directory."""
     text = (root / file).read_text(encoding="utf-8")
     code = production_code(text)
     if code is None:
         return
-    module.file = file
-    module.line_starts = [0, *(m.end() for m in re.finditer("\n", text))]
-    is_directory_owner = module.parent is None or posixpath.basename(file) == "mod.rs"
-    child_dir = posixpath.dirname(file) if is_directory_owner else file[: -len(".rs")]
-    read_module(root, module, file, text, code, 0, len(code), child_dir)
+    source = Source(file, text, code, [0, *(m.end() for m in re.finditer("\n", text))])
+    child_dir = posixpath.dirname(file) if owns_directory else file[: -len(".rs")]
+    read_module(root, module, source, 0, len(code), child_dir)
 
 
-def glob_targets(module: Module) -> list[Module]:
+def glob_targets(module: Module) -> list[tuple[Module, bool]]:
+    """Return (target, is public) for each glob import of `module` that names a module of the crate."""
     if module.glob_targets is None:
         module.glob_targets = []
-        for segments in module.globs:
+        for segments, public in module.globs:
             target, rest = resolve(module, segments)
             if target is not None and target is not module and rest == 0:
-                module.glob_targets.append(target)
+                module.glob_targets.append((target, public))
     return module.glob_targets
 
 
@@ -429,14 +482,19 @@ def declares(module: Module, name: str) -> bool:
     return name in module.children or name in module.definitions or name in module.uses
 
 
-def owner(module: Module, name: str, seen: set[int] | None = None) -> Module | None:
-    """Return the module that declares `name`: `module`, or a module that it reaches through glob imports."""
-    if declares(module, name):
+def owner(module: Module, name: str, viewer: Module | None = None, seen: set[int] | None = None) -> Module | None:
+    """Return the module that declares `name` in the scope of `module`: `module` itself, or a module
+    that it reaches through glob imports. `viewer` is the module whose glob import looks into
+    `module`; it gets a private name only when it is `module` or a module below it."""
+    sees_private = viewer is None or module.contains(viewer)
+    if declares(module, name) and (sees_private or name in module.public):
         return module
     seen = set() if seen is None else seen
     seen.add(id(module))
-    for target in glob_targets(module):
-        found = None if id(target) in seen else owner(target, name, seen)
+    for target, public in glob_targets(module):
+        if id(target) in seen or not (public or sees_private):
+            continue
+        found = owner(target, name, module, seen)
         if found is not None:
             return found
     return None
@@ -477,24 +535,23 @@ def resolve(module: Module, segments: list[str], depth: int = 0) -> tuple[Module
 def module_edges(top: Module) -> dict[tuple[str, ...], dict[tuple[str, str], tuple[str, int, str]]]:
     edges: dict[tuple[str, ...], dict[tuple[str, str], tuple[str, int, str]]] = defaultdict(dict)
 
-    def add(module: Module, segments: list[str], offset: int) -> None:
+    def add(module: Module, segments: list[str], file: str, line: int) -> None:
         home, _ = resolve(module, segments)
         found = home and sibling_edge(module.path, home.path)
         if found:
             parent, source, target = found
-            edges[parent].setdefault((source, target), (module.file, module.line(offset), "::".join(segments)))
+            edges[parent].setdefault((source, target), (file, line, "::".join(segments)))
 
     for module in top.walk():
-        for segments, offset in module.references:
-            add(module, segments, offset)
+        for segments, file, line in module.references:
+            add(module, segments, file, line)
         if not glob_targets(module):
             continue
-        for match in NAME.finditer(module.text):
-            declared, name, call = match.groups()
-            if declared or not (name[0].isupper() or call):
-                continue
-            if not declares(module, name):
-                add(module, [name], match.start(2))
+        for source, text in module.bodies:
+            for match in NAME.finditer(text):
+                declared, name, call = match.groups()
+                if not declared and (name[0].isupper() or call) and not declares(module, name):
+                    add(module, [name], source.file, source.line(match.start(2)))
     return edges
 
 
@@ -510,7 +567,8 @@ def crate_entries(root: Path, crate: str) -> list[str]:
     declared += [target["path"] for target in manifest.get("bin", []) if "path" in target]
     binaries = root / crate / "src" / "bin"
     if binaries.is_dir():
-        declared += [f"src/bin/{path.name}" for path in sorted(binaries.glob("*.rs"))]
+        found = sorted([*binaries.glob("*.rs"), *binaries.glob("*/main.rs")])
+        declared += [path.relative_to(root / crate).as_posix() for path in found]
     entries = dict.fromkeys(posixpath.normpath(f"{crate}/{path}") for path in declared)
     return [entry for entry in entries if (root / entry).is_file()]
 
@@ -523,7 +581,7 @@ def rust_cycles(root: Path, files: list[str]) -> list[Violation]:
         crate = posixpath.dirname(manifest)
         for entry in crate_entries(root, crate):
             top = Module((), None)
-            read_file(root, top, entry)
+            read_file(root, top, entry, True)
             for violation in cycle_violations(crate, "modules", module_edges(top), rust_label):
                 found.setdefault((violation.path, ",".join(violation.members)), violation)
     return list(found.values())
@@ -538,25 +596,45 @@ def gradle_modules(files: list[str]) -> list[str]:
     return sorted(modules, key=len, reverse=True)
 
 
+def kotlin_declarations(code: str) -> set[str]:
+    """Return the names that the Kotlin code declares, at any depth."""
+    names = set()
+    for match in KOTLIN_DECLARATION.finditer(code):
+        head = re.split(r"\bby\b", match.group(2))[0]
+        while (shorter := GENERIC_ARGUMENTS.sub("", head)) != head:
+            head = shorter
+        words = re.findall(r"\w+", head)
+        if words:
+            names.add(words[0] if match.group(1) in KOTLIN_TYPE_KEYWORDS else words[-1])
+    return names
+
+
 def kotlin_cycles(root: Path, files: list[str]) -> list[Violation]:
     modules = gradle_modules(files)
     sources: dict[str, list[tuple[str, tuple[str, ...], list[tuple[tuple[str, ...], int, str]]]]] = defaultdict(list)
+    declared: dict[tuple[str, tuple[str, ...]], set[str]] = defaultdict(set)
     for path in files:
         gradle_module = next((module for module in modules if path.startswith(module + "/")), None)
         if gradle_module is None or not path.endswith(".kt"):
             continue
         parts = path[len(gradle_module) + 1 :].split("/")
-        if len(parts) < 4 or parts[0] != "src" or parts[2] not in ("kotlin", "java") or "test" in parts[1].lower():
+        if len(parts) < 4 or parts[0] != "src" or parts[2] not in ("kotlin", "java"):
+            continue
+        if KOTLIN_TEST_SOURCE_SET.fullmatch(parts[1]):
             continue
         text = (root / path).read_text(encoding="utf-8")
-        package = KOTLIN_PACKAGE.search(text)
-        if not package:
+        comments, strings = scan_c_like(text, rust=False)
+        code = blank(text, comments + strings)
+        found = KOTLIN_PACKAGE.search(code)
+        if not found:
             continue
+        package = tuple(found.group(1).split("."))
         imports = [
-            (tuple(match.group(1).split(".")), text.count("\n", 0, match.start()) + 1, match.group(1))
-            for match in KOTLIN_IMPORT.finditer(text)
+            (tuple(match.group(1).split(".")), code.count("\n", 0, match.start()) + 1, match.group(1))
+            for match in KOTLIN_IMPORT.finditer(code)
         ]
-        sources[gradle_module].append((path, tuple(package.group(1).split(".")), imports))
+        sources[gradle_module].append((path, package, imports))
+        declared[gradle_module, package] |= kotlin_declarations(code)
 
     out = []
     for gradle_module in sorted(sources):
@@ -564,8 +642,13 @@ def kotlin_cycles(root: Path, files: list[str]) -> list[Violation]:
         edges: dict[tuple[str, ...], dict[tuple[str, str], tuple[str, int, str]]] = defaultdict(dict)
         for path, package, imports in sources[gradle_module]:
             for imported, line, text in imports:
-                home = next((imported[:n] for n in range(len(imported), 0, -1) if imported[:n] in packages), None)
-                found = home and sibling_edge(package, home)
+                home = next((imported[:n] for n in range(len(imported) - 1, 0, -1) if imported[:n] in packages), None)
+                if home is None:
+                    continue
+                name = imported[len(home)]
+                if name != "*" and name not in declared[gradle_module, home]:
+                    continue
+                found = sibling_edge(package, home)
                 if found:
                     parent, source, target = found
                     edges[parent].setdefault((source, target), (path, line, f"import {text}"))
@@ -573,27 +656,39 @@ def kotlin_cycles(root: Path, files: list[str]) -> list[Violation]:
     return out
 
 
-def load_scopes(root: Path) -> tuple[list[str], list[str]]:
-    """Return the enforced scope prefixes and one error for each line that is not a source directory."""
+def unit_directories(files: list[str]) -> set[str]:
+    """Return the directories of the crates and the Gradle modules."""
+    return {
+        posixpath.dirname(path) for path in files if posixpath.basename(path) in ("Cargo.toml", *GRADLE_BUILD_FILES)
+    }
+
+
+def load_scopes(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
+    """Return the enforced scope prefixes and one error for each line that is not a valid scope. A scope
+    is the directory of a crate or of a Gradle module, or a directory above them: a narrower scope would
+    leave the cycles of its crate or Gradle module out."""
     scopes, errors = [], []
     path = root / SCOPES_FILE
     if not path.is_file():
         return scopes, [f"{SCOPES_FILE}: the file is missing"]
+    units = unit_directories(files)
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         scope = line.strip()
         if not scope:
             continue
-        if scope == posixpath.normpath(scope) and under(scope, ROOTS) and (root / scope).is_dir():
-            scopes.append(scope)
-        else:
+        around = [unit for unit in units if scope != unit and under(scope, (unit,))]
+        if scope != posixpath.normpath(scope) or not under(scope, ROOTS) or not (root / scope).is_dir():
             errors.append(f"{SCOPES_FILE}:{number}: `{scope}` is not a directory under {', '.join(ROOTS)}")
+        elif around and scope not in units:
+            unit = max(around, key=len)
+            errors.append(f"{SCOPES_FILE}:{number}: `{scope}` is a part of `{unit}`; list `{unit}`")
+        else:
+            scopes.append(scope)
     return scopes, errors
 
 
 def build_report(files: list[str], violations: list[Violation], scopes: list[str]) -> dict:
-    owners = {
-        posixpath.dirname(path) for path in files if posixpath.basename(path) in ("Cargo.toml", *GRADLE_BUILD_FILES)
-    }
+    owners = unit_directories(files)
 
     def unit(path: str) -> str:
         candidate = path
@@ -678,7 +773,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = build_parser().parse_args(argv)
     files = list_files(root)
     violations = wide_directories(files) + rust_cycles(root, files) + kotlin_cycles(root, files)
-    scopes, scope_errors = load_scopes(root)
+    scopes, scope_errors = load_scopes(root, files)
     report = build_report(files, violations, scopes)
     out = root / REPORT_DIR
     out.mkdir(parents=True, exist_ok=True)
