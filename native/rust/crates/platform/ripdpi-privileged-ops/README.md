@@ -3,7 +3,6 @@
 **Responsibility:** the privileged network primitives — raw IPv4/IPv6 sockets,
 `TCP_REPAIR`, IP fragmentation, fake-TCP / fake-RST emission, TTL operations,
 and the privileged capability checks — the operations the root helper executes.
-**Layer:** L5 — platform / privileged.
 
 ## Stable identifiers / contracts
 

@@ -1,7 +1,5 @@
 # ripdpi-shared-priors
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-shared-priors` verifies signed shared-priors bundles and manages the process-wide priors registry consumed by strategy evolution.
 
 ## Boundaries

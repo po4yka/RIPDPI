@@ -3,7 +3,6 @@
 **Responsibility:** the root-helper IPC wire protocol — the `CMD_*` command
 constants, request/response parameter types, and the `SCM_RIGHTS` fd-passing
 helpers shared by the privileged helper binary and its in-app client.
-**Layer:** L5 — platform / privileged.
 
 ## Stable identifiers / contracts
 

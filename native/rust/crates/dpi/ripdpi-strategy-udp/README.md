@@ -1,7 +1,5 @@
 # ripdpi-strategy-udp
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-strategy-udp` contains UDP packet-level desync strategies registered through the shared strategy trait surface.
 
 ## Dependencies

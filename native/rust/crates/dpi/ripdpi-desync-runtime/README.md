@@ -1,7 +1,5 @@
 # ripdpi-desync-runtime
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-desync-runtime` lowers desync configuration and planning data into runtime-ready execution structures while keeping socket I/O outside the crate.
 
 ## Dependencies

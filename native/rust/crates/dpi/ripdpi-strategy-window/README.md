@@ -3,7 +3,6 @@
 **Responsibility:** the TCP window-clamp desync strategies — `wsize` (direct
 clamp value) and `wssize` (size `<<` scale). A representative, minimal
 `ripdpi-strategy-*` implementation crate.
-**Layer:** L3 — domain logic.
 
 ## How a strategy implementation crate is wired
 

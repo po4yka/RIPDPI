@@ -1,7 +1,5 @@
 # ripdpi-strategy-ipv6
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-strategy-ipv6` contains IPv6 extension-header desync strategies registered through the shared strategy trait surface.
 
 ## Dependencies

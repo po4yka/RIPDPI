@@ -1,7 +1,5 @@
 # ripdpi-protocol-detect
 
-**Layer:** L1 -- protocol / core.
-
 `ripdpi-protocol-detect` classifies the first payload of a client-to-server flow into an `L7Protocol` with `classify_l7`, without heap allocation.
 
 ## Dependencies

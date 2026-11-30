@@ -5,7 +5,6 @@
 `fake_rst`, `seq_overlap`, `ip_frag`, `multi_disorder`, `tls_rec`,
 `tls_rand_rec`) plus the descriptor-only `synack` / `synack_split`
 placeholders.
-**Layer:** L3 — domain logic.
 
 This crate is the home for the techniques that used to be the
 `ripdpi-strategy-registry` `BUILTIN_TECHNIQUES` table and the

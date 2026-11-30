@@ -1,7 +1,5 @@
 # ripdpi-strategy-lua
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-strategy-lua` provides the optional Lua strategy backend.
 
 ## Dependencies

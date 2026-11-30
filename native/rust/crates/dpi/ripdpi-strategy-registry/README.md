@@ -4,7 +4,7 @@
 ordered `StrategyRegistry`, builds a registry from a parsed strategy config or
 from built-in technique IDs, and executes the strategy chain — the first
 matching strategy wins, with a per-strategy `OnFail` policy.
-**Layer:** L3 — domain logic. Keep it **thin**: an aggregator, not a strategy
+Keep it **thin**: an aggregator, not a strategy
 host.
 
 ## How registration works

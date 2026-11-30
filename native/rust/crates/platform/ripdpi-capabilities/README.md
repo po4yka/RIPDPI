@@ -3,7 +3,6 @@
 **Responsibility:** the device-capability model — the typed representation of
 which privileged operations the current device and root helper support
 (raw IPv4, raw IPv6, `TCP_REPAIR`, …).
-**Layer:** L5 — platform / privileged.
 
 ## Stable identifiers / contracts
 

@@ -1,7 +1,5 @@
 # ripdpi-proxy-config
 
-**Layer:** L2 — contracts / config.
-
 ## Responsibility
 
 The shared proxy-config translation crate. It takes the native config JSON

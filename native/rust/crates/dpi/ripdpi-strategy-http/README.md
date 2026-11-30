@@ -1,7 +1,5 @@
 # ripdpi-strategy-http
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-strategy-http` contains HTTP-layer desync strategy helpers registered through the shared strategy trait surface.
 
 ## Dependencies

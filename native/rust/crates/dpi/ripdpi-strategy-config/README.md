@@ -5,7 +5,6 @@ CLI-authored YAML or TOML strategy files into a `LoadedStrategyConfig` (a list
 of `LoadedStrategy`, each a matcher plus ordered `StrategyStep`s), resolves
 `@file` host-list references, and hot-reloads on file change
 (`StrategyConfigReloader`).
-**Layer:** L2 — contracts / config.
 
 ## Stable identifiers / contracts
 

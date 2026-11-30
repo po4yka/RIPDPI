@@ -1,7 +1,5 @@
 # ripdpi-desync
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-desync` owns DPI desynchronization planning primitives: chain-step modeling, offset expressions, packet markers, and strategy planning inputs used by proxy and tunnel runtimes.
 
 ## Dependencies

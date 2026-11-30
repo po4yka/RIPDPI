@@ -4,7 +4,6 @@
 desync backend implements, the `StrategyContext` / `DesyncPlan` / `DesyncAction`
 types passed across it, and the two `linkme` distributed slices through which
 strategy crates advertise themselves to the registry.
-**Layer:** L2 — contracts / config.
 
 ## Stable identifiers / contracts
 

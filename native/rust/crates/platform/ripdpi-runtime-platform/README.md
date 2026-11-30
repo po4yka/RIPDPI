@@ -1,7 +1,5 @@
 # ripdpi-runtime-platform
 
-**Layer:** L5 — platform / privileged.
-
 ## Responsibility
 
 The platform port — the runtime's single window onto OS-level networking. It
