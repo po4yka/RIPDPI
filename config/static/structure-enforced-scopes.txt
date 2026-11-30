@@ -17,3 +17,6 @@ native/rust/crates/runtime/ripdpi-runtime-services
 native/rust/crates/runtime/ripdpi-runtime-strategy
 native/rust/crates/runtime/ripdpi-telemetry
 native/rust/crates/runtime/ripdpi-ws-bootstrap
+native/rust/crates/dns
+native/rust/crates/foundation
+native/rust/crates/wireguard
