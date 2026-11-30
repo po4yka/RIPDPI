@@ -6,6 +6,37 @@ use std::sync::Arc;
 use mlua::{Lua, LuaString, Table};
 use ripdpi_strategy_trait::MarkerName;
 
+pub(super) const MARKER_NAMES: &[(MarkerName, &str)] = &[
+    (MarkerName::Absolute, "absolute"),
+    (MarkerName::Host, "host"),
+    (MarkerName::HostEnd, "endhost"),
+    (MarkerName::HostSld, "sld"),
+    (MarkerName::HostMidSld, "midsld"),
+    (MarkerName::HostEndSld, "endsld"),
+    (MarkerName::HttpMethod, "http_method"),
+    (MarkerName::ExtLen, "ext_len"),
+    (MarkerName::SniExt, "sni_ext"),
+    (MarkerName::Data, "data"),
+    (MarkerName::End, "end"),
+];
+
+pub(super) fn marker_by_name(name: &str) -> Option<MarkerName> {
+    match name {
+        "absolute" | "abs" => Some(MarkerName::Absolute),
+        "host" => Some(MarkerName::Host),
+        "endhost" | "host_end" => Some(MarkerName::HostEnd),
+        "sld" | "host_sld" => Some(MarkerName::HostSld),
+        "midsld" | "host_mid_sld" => Some(MarkerName::HostMidSld),
+        "endsld" | "host_end_sld" => Some(MarkerName::HostEndSld),
+        "http_method" | "method" => Some(MarkerName::HttpMethod),
+        "ext_len" | "extlen" => Some(MarkerName::ExtLen),
+        "sni_ext" | "sniext" => Some(MarkerName::SniExt),
+        "data" => Some(MarkerName::Data),
+        "end" => Some(MarkerName::End),
+        _ => None,
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Position {
     marker: MarkerName,
@@ -18,8 +49,7 @@ fn parse(token: &str) -> mlua::Result<Position> {
     }
     let suffix = token.find(['+', '-']);
     let name = suffix.map_or(token, |index| &token[..index]);
-    let marker =
-        super::enabled::marker_by_name(name).ok_or_else(|| mlua::Error::external("invalid position marker"))?;
+    let marker = marker_by_name(name).ok_or_else(|| mlua::Error::external("invalid position marker"))?;
     let offset = suffix
         .map_or(Ok(0), |index| token[index..].parse::<i16>())
         .map_err(|_| mlua::Error::external("invalid position offset"))?;
