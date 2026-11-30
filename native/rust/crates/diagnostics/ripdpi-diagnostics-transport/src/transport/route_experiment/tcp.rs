@@ -8,8 +8,8 @@ use crate::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout, stable_probe_hash};
 use super::common::{route_bind_addr, route_bucket_port, socket_domain_for};
 use super::{MAX_ROUTE_EXPERIMENT_ATTEMPTS, RouteAttemptTracker};
 use crate::transport::abort::AbortCheck;
+use crate::transport::address::interleave_address_families;
 use crate::transport::protect::{connect_socket_until, protect_for_target};
-use crate::transport::tcp::interleave_address_families;
 use crate::transport::types::{RouteExperimentConfig, RouteExperimentReport};
 
 pub(crate) fn connect_addresses_with_route_experiment(

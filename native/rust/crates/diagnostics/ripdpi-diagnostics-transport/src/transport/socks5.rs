@@ -15,7 +15,7 @@ use crate::util::{CONNECT_TIMEOUT, IO_TIMEOUT, bounded_scan_io_timeout};
 
 use super::abort::{ABORT_POLL_INTERVAL, AbortCheck};
 use super::stream::ProbeStream;
-use super::tcp::{connect_aborted, connect_direct_observed};
+use super::tcp::connect_direct_observed;
 use super::types::{
     Socks5Credentials, TargetAddress, TransportConnectError, TransportConnectResult, TransportError,
     TransportFailureStage,
@@ -66,7 +66,7 @@ pub(super) fn connect_unix(
         |error: std::io::Error| TransportConnectError::new(TransportFailureStage::TcpConnect, error.kind().to_string());
     let aborted = || should_abort.and_then(|check| check());
     if let Some(reason) = aborted() {
-        return Err(connect_aborted(TransportFailureStage::TcpConnect, reason));
+        return Err(TransportConnectError::aborted(TransportFailureStage::TcpConnect, reason));
     }
     let timeout = bounded_scan_io_timeout(CONNECT_TIMEOUT).map_err(|_| failed(std::io::ErrorKind::TimedOut.into()))?;
     let deadline = std::time::Instant::now() + timeout;
@@ -80,7 +80,7 @@ pub(super) fn connect_unix(
             Err(error) => return Err(failed(error)),
         }
         if let Some(reason) = aborted() {
-            return Err(connect_aborted(TransportFailureStage::TcpConnect, reason));
+            return Err(TransportConnectError::aborted(TransportFailureStage::TcpConnect, reason));
         }
         if std::time::Instant::now() >= deadline {
             return Err(failed(std::io::ErrorKind::TimedOut.into()));
@@ -103,7 +103,7 @@ fn connect_via_socks5(
         let proxy = open_proxy()?;
         let result = negotiate_socks5_with_credentials(proxy, target, port, credentials, should_abort);
         if let Some(reason) = should_abort.and_then(|check| check()) {
-            return Err(connect_aborted(TransportFailureStage::Socks5Negotiation, reason));
+            return Err(TransportConnectError::aborted(TransportFailureStage::Socks5Negotiation, reason));
         }
         match result {
             Ok(stream) => {

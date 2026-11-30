@@ -1,4 +1,3 @@
-use std::fmt;
 use std::net::{IpAddr, SocketAddr};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -7,9 +6,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::types::{DomainTarget, QuicTarget};
+use crate::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout};
 
 use super::abort::{AbortCheck, receive_until};
-use super::types::{TargetAddress, TransportError};
+use super::types::{DnsResolveError, TargetAddress, TransportError};
 
 pub fn domain_connect_target(target: &DomainTarget) -> TargetAddress {
     domain_connect_targets(target).into_iter().next().unwrap_or_else(|| TargetAddress::Host(target.host.clone()))
@@ -63,37 +63,6 @@ const DNS_RESOLVER_WORKERS: usize = 8;
 const DNS_RESOLVER_QUEUE_CAPACITY: usize = 128;
 const DNS_RESOLVER_REPLACEMENT_FACTOR: usize = 2;
 const DNS_SUPERVISOR_POLL_INTERVAL: Duration = Duration::from_millis(25);
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum DnsResolveError {
-    Nxdomain,
-    Timeout,
-    Aborted(&'static str),
-    Busy,
-    Unavailable,
-    Failure,
-}
-
-impl DnsResolveError {
-    pub fn code(self) -> &'static str {
-        match self {
-            Self::Nxdomain => "dns_nxdomain",
-            Self::Timeout => "dns_resolve_timeout",
-            Self::Aborted(reason) => reason,
-            Self::Busy => "dns_resolver_busy",
-            Self::Unavailable => "dns_resolver_unavailable",
-            Self::Failure => "dns_resolution_error",
-        }
-    }
-}
-
-impl fmt::Display for DnsResolveError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.code())
-    }
-}
-
-impl std::error::Error for DnsResolveError {}
 
 fn classify_gai_code(code: libc::c_int) -> DnsResolveError {
     if code == libc::EAI_NONAME { DnsResolveError::Nxdomain } else { DnsResolveError::Failure }
@@ -542,6 +511,67 @@ pub fn start_address_resolution(
     timeout: Duration,
 ) -> Result<mpsc::Receiver<Result<Vec<SocketAddr>, DnsResolveError>>, DnsResolveError> {
     DNS_RESOLVER.as_ref().map_err(Clone::clone)?.submit(host.to_owned(), port, timeout)
+}
+
+pub(super) fn candidate_address_groups<'a>(
+    targets: &'a [TargetAddress],
+    port: u16,
+    mut resolve: impl FnMut(&TargetAddress, u16, Duration) -> Result<Vec<SocketAddr>, DnsResolveError> + 'a,
+) -> impl Iterator<Item = Result<Vec<SocketAddr>, TransportError>> + 'a {
+    let pinned = targets
+        .iter()
+        .filter_map(|target| match target {
+            TargetAddress::Ip(ip) => Some(SocketAddr::new(*ip, port)),
+            TargetAddress::Host(_) => None,
+        })
+        .collect::<Vec<_>>();
+    let literal_group = std::iter::once_with(move || {
+        bounded_scan_io_timeout(CONNECT_TIMEOUT).map(|_| pinned).map_err(|_| TransportError::ScanDeadlineExceeded)
+    });
+    let names = targets.iter().filter(|target| matches!(target, TargetAddress::Host(_))).map(move |target| {
+        let timeout = bounded_scan_io_timeout(CONNECT_TIMEOUT).map_err(|_| TransportError::ScanDeadlineExceeded)?;
+        resolve(target, port, timeout).map_err(|error| {
+            if bounded_scan_io_timeout(CONNECT_TIMEOUT).is_err() {
+                TransportError::ScanDeadlineExceeded
+            } else {
+                TransportError::from(error)
+            }
+        })
+    });
+    let mut seen = Vec::new();
+    literal_group.chain(names).filter_map(move |group| match group {
+        Ok(addresses) => {
+            let fresh = addresses
+                .into_iter()
+                .filter(|address| {
+                    if seen.contains(address) {
+                        false
+                    } else {
+                        seen.push(*address);
+                        true
+                    }
+                })
+                .collect::<Vec<_>>();
+            (!fresh.is_empty()).then_some(Ok(fresh))
+        }
+        Err(error) => Some(Err(error)),
+    })
+}
+
+pub(super) fn interleave_address_families(addresses: &[SocketAddr]) -> Vec<SocketAddr> {
+    let Some(first) = addresses.first() else {
+        return Vec::new();
+    };
+    let (mut lead, mut other): (Vec<SocketAddr>, Vec<SocketAddr>) =
+        addresses.iter().copied().partition(|address| address.is_ipv4() == first.is_ipv4());
+    let mut result = Vec::with_capacity(addresses.len());
+    lead.reverse();
+    other.reverse();
+    while !lead.is_empty() || !other.is_empty() {
+        result.extend(lead.pop());
+        result.extend(other.pop());
+    }
+    result
 }
 
 #[cfg(test)]
@@ -1081,5 +1111,43 @@ mod tests {
         let (released, wake) = release;
         *released.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = true;
         wake.notify_all();
+    }
+}
+
+#[cfg(test)]
+mod candidate_tests {
+    use super::*;
+
+    #[test]
+    fn failed_name_does_not_discard_valid_pinned_candidate() {
+        let valid = TargetAddress::Ip("127.0.0.1".parse().unwrap());
+        let invalid = TargetAddress::Host("invalid\0host".to_string());
+        for candidates in [[valid.clone(), invalid.clone()], [invalid.clone(), valid]] {
+            assert_eq!(
+                candidate_address_groups(&candidates, 443, super::super::resolve_addresses_with_timeout)
+                    .next()
+                    .unwrap()
+                    .unwrap(),
+                ["127.0.0.1:443".parse::<SocketAddr>().unwrap()]
+            );
+        }
+        assert!(
+            candidate_address_groups(&[invalid], 443, super::super::resolve_addresses_with_timeout)
+                .next()
+                .unwrap()
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn interleaving_alternates_families_and_keeps_the_first_family_first() {
+        let sa = |text: &str| -> SocketAddr { text.parse().expect("socket address") };
+        let (v6a, v6b) = (sa("[2001:db8::1]:443"), sa("[2001:db8::2]:443"));
+        let (v4a, v4b) = (sa("192.0.2.1:443"), sa("192.0.2.2:443"));
+
+        assert_eq!(interleave_address_families(&[v6a, v6b, v4a, v4b]), vec![v6a, v4a, v6b, v4b]);
+        assert_eq!(interleave_address_families(&[v4a, v4b, v6a, v6b]), vec![v4a, v6a, v4b, v6b]);
+        assert_eq!(interleave_address_families(&[v4a, v4b]), vec![v4a, v4b]);
+        assert!(interleave_address_families(&[]).is_empty());
     }
 }

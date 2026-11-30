@@ -1,6 +1,6 @@
 # ripdpi-diagnostics-transport
 
-**Role:** probe primitive. **Layer:** L6 — diagnostics / monitor.
+**Role:** probe primitive.
 
 ## Responsibility
 

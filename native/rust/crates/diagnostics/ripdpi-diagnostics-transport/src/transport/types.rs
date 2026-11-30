@@ -3,7 +3,6 @@ use std::net::{IpAddr, Shutdown, SocketAddr};
 
 use ripdpi_socks5_core::{SocksError, UdpHeaderError};
 
-use super::address::DnsResolveError;
 use super::stream::ProbeStream;
 use crate::types::InPathUnixPath;
 use rustls::{ClientConnection, StreamOwned};
@@ -104,6 +103,10 @@ pub struct TransportConnectError {
 impl TransportConnectError {
     pub fn new(stage: TransportFailureStage, message: impl Into<String>) -> Self {
         Self { stage, message: message.into() }
+    }
+
+    pub(super) fn aborted(stage: TransportFailureStage, reason: &'static str) -> Self {
+        Self::new(stage, TransportError::ProbeAborted(reason).to_string())
     }
 }
 
@@ -223,6 +226,37 @@ impl From<io::Error> for TransportError {
         Self::Io(value)
     }
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DnsResolveError {
+    Nxdomain,
+    Timeout,
+    Aborted(&'static str),
+    Busy,
+    Unavailable,
+    Failure,
+}
+
+impl DnsResolveError {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Nxdomain => "dns_nxdomain",
+            Self::Timeout => "dns_resolve_timeout",
+            Self::Aborted(reason) => reason,
+            Self::Busy => "dns_resolver_busy",
+            Self::Unavailable => "dns_resolver_unavailable",
+            Self::Failure => "dns_resolution_error",
+        }
+    }
+}
+
+impl std::fmt::Display for DnsResolveError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl std::error::Error for DnsResolveError {}
 
 impl From<DnsResolveError> for TransportError {
     fn from(value: DnsResolveError) -> Self {

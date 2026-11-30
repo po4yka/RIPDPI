@@ -5,54 +5,17 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use super::abort::{AbortCheck, receive_until};
-use super::address::resolve_addresses_with_timeout_and_abort;
+use super::address::{candidate_address_groups, interleave_address_families, resolve_addresses_with_timeout_and_abort};
 use super::route_experiment::{connect_addresses_with_route_experiment, route_identity};
-use super::socks5::{connect_via_socks5_observed, connect_via_socks5_unix_observed};
 use super::stream::ProbeStream;
 use super::types::{
-    RouteExperimentConfig, TargetAddress, TransportConfig, TransportConnectError, TransportConnectResult,
-    TransportError, TransportFailureStage,
+    RouteExperimentConfig, TargetAddress, TransportConnectError, TransportConnectResult, TransportError,
+    TransportFailureStage,
 };
 use crate::util::{CONNECT_TIMEOUT, active_scan_io_deadline, bounded_scan_io_timeout, with_scan_io_deadline};
 
 const HAPPY_EYEBALLS_DELAY: Duration = Duration::from_millis(250);
 const MAX_IN_FLIGHT_ATTEMPTS: usize = 4;
-
-pub fn connect_transport_observed(
-    targets: &[TargetAddress],
-    port: u16,
-    transport: &TransportConfig,
-) -> Result<TransportConnectResult, TransportConnectError> {
-    connect_transport(targets, port, transport, None)
-}
-
-pub fn connect_transport_observed_with_abort(
-    targets: &[TargetAddress],
-    port: u16,
-    transport: &TransportConfig,
-    should_abort: &dyn Fn() -> Option<&'static str>,
-) -> Result<TransportConnectResult, TransportConnectError> {
-    connect_transport(targets, port, transport, Some(should_abort))
-}
-
-fn connect_transport(
-    targets: &[TargetAddress],
-    port: u16,
-    transport: &TransportConfig,
-    should_abort: Option<AbortCheck<'_>>,
-) -> Result<TransportConnectResult, TransportConnectError> {
-    match transport {
-        TransportConfig::Direct { route_experiment } => {
-            connect_direct_observed(targets, port, route_experiment.as_ref(), should_abort)
-        }
-        TransportConfig::Socks5 { host, port: proxy_port, credentials } => {
-            connect_via_socks5_observed(targets, port, host, *proxy_port, credentials.as_ref(), should_abort)
-        }
-        TransportConfig::Socks5Unix { path, credentials } => {
-            connect_via_socks5_unix_observed(targets, port, path, credentials.as_ref(), should_abort)
-        }
-    }
-}
 
 pub fn connect_direct_address(address: SocketAddr) -> std::io::Result<TcpStream> {
     let timeout = bounded_scan_io_timeout(CONNECT_TIMEOUT)
@@ -96,7 +59,7 @@ fn connect_direct_candidates(
     let mut attempted = false;
     for group in groups {
         if let Some(reason) = should_abort.and_then(|check| check()) {
-            return Err(connect_aborted(TransportFailureStage::DnsResolution, reason));
+            return Err(TransportConnectError::aborted(TransportFailureStage::DnsResolution, reason));
         }
         let addresses = match group {
             Ok(addresses) => addresses,
@@ -132,7 +95,7 @@ fn connect_direct_candidates(
                 .map_err(|error| error.to_string())
         };
         if let Some(reason) = should_abort.and_then(|check| check()) {
-            return Err(connect_aborted(TransportFailureStage::TcpConnect, reason));
+            return Err(TransportConnectError::aborted(TransportFailureStage::TcpConnect, reason));
         }
         match result {
             Ok(result) => return Ok(result),
@@ -140,71 +103,6 @@ fn connect_direct_candidates(
         }
     }
     Err(last_error)
-}
-
-pub(super) fn connect_aborted(stage: TransportFailureStage, reason: &'static str) -> TransportConnectError {
-    TransportConnectError::new(stage, TransportError::ProbeAborted(reason).to_string())
-}
-
-pub(super) fn candidate_address_groups<'a>(
-    targets: &'a [TargetAddress],
-    port: u16,
-    mut resolve: impl FnMut(&TargetAddress, u16, Duration) -> Result<Vec<SocketAddr>, super::DnsResolveError> + 'a,
-) -> impl Iterator<Item = Result<Vec<SocketAddr>, TransportError>> + 'a {
-    let pinned = targets
-        .iter()
-        .filter_map(|target| match target {
-            TargetAddress::Ip(ip) => Some(SocketAddr::new(*ip, port)),
-            TargetAddress::Host(_) => None,
-        })
-        .collect::<Vec<_>>();
-    let literal_group = std::iter::once_with(move || {
-        bounded_scan_io_timeout(CONNECT_TIMEOUT).map(|_| pinned).map_err(|_| TransportError::ScanDeadlineExceeded)
-    });
-    let names = targets.iter().filter(|target| matches!(target, TargetAddress::Host(_))).map(move |target| {
-        let timeout = bounded_scan_io_timeout(CONNECT_TIMEOUT).map_err(|_| TransportError::ScanDeadlineExceeded)?;
-        resolve(target, port, timeout).map_err(|error| {
-            if bounded_scan_io_timeout(CONNECT_TIMEOUT).is_err() {
-                TransportError::ScanDeadlineExceeded
-            } else {
-                TransportError::from(error)
-            }
-        })
-    });
-    let mut seen = Vec::new();
-    literal_group.chain(names).filter_map(move |group| match group {
-        Ok(addresses) => {
-            let fresh = addresses
-                .into_iter()
-                .filter(|address| {
-                    if seen.contains(address) {
-                        false
-                    } else {
-                        seen.push(*address);
-                        true
-                    }
-                })
-                .collect::<Vec<_>>();
-            (!fresh.is_empty()).then_some(Ok(fresh))
-        }
-        Err(error) => Some(Err(error)),
-    })
-}
-
-pub(super) fn interleave_address_families(addresses: &[SocketAddr]) -> Vec<SocketAddr> {
-    let Some(first) = addresses.first() else {
-        return Vec::new();
-    };
-    let (mut lead, mut other): (Vec<SocketAddr>, Vec<SocketAddr>) =
-        addresses.iter().copied().partition(|address| address.is_ipv4() == first.is_ipv4());
-    let mut result = Vec::with_capacity(addresses.len());
-    lead.reverse();
-    other.reverse();
-    while !lead.is_empty() || !other.is_empty() {
-        result.extend(lead.pop());
-        result.extend(other.pop());
-    }
-    result
 }
 
 fn connect_addresses_with_race(
@@ -439,18 +337,6 @@ mod tests {
     }
 
     #[test]
-    fn interleaving_alternates_families_and_keeps_the_first_family_first() {
-        let sa = |text: &str| -> SocketAddr { text.parse().expect("socket address") };
-        let (v6a, v6b) = (sa("[2001:db8::1]:443"), sa("[2001:db8::2]:443"));
-        let (v4a, v4b) = (sa("192.0.2.1:443"), sa("192.0.2.2:443"));
-
-        assert_eq!(interleave_address_families(&[v6a, v6b, v4a, v4b]), vec![v6a, v4a, v6b, v4b]);
-        assert_eq!(interleave_address_families(&[v4a, v4b, v6a, v6b]), vec![v4a, v6a, v4b, v6b]);
-        assert_eq!(interleave_address_families(&[v4a, v4b]), vec![v4a, v4b]);
-        assert!(interleave_address_families(&[]).is_empty());
-    }
-
-    #[test]
     fn blackholed_leading_addresses_do_not_delay_a_later_success() {
         let blackholes: [SocketAddr; 3] =
             ["192.0.2.1:443", "192.0.2.2:443", "192.0.2.3:443"].map(|a| a.parse().unwrap());
@@ -621,41 +507,6 @@ mod tests {
         let result = with_scan_io_deadline(Some(started + Duration::from_millis(30)), || wait_for_listener(address));
         assert!(matches!(result, Err(TransportError::ScanDeadlineExceeded)));
     }
-
-    #[test]
-    fn empty_direct_target_list_reports_dns_resolution_stage() {
-        let error = connect_transport_observed(&[], 443, &TransportConfig::Direct { route_experiment: None })
-            .expect_err("empty target list must fail");
-
-        assert_eq!(error.stage, TransportFailureStage::DnsResolution);
-        assert_eq!(error.message, "no_socket_addrs");
-    }
-}
-
-#[cfg(test)]
-mod candidate_resolution_regression {
-    use super::*;
-
-    #[test]
-    fn failed_name_does_not_discard_valid_pinned_candidate() {
-        let valid = TargetAddress::Ip("127.0.0.1".parse().unwrap());
-        let invalid = TargetAddress::Host("invalid\0host".to_string());
-        for candidates in [[valid.clone(), invalid.clone()], [invalid.clone(), valid]] {
-            assert_eq!(
-                candidate_address_groups(&candidates, 443, super::super::resolve_addresses_with_timeout)
-                    .next()
-                    .unwrap()
-                    .unwrap(),
-                ["127.0.0.1:443".parse::<SocketAddr>().unwrap()]
-            );
-        }
-        assert!(
-            candidate_address_groups(&[invalid], 443, super::super::resolve_addresses_with_timeout)
-                .next()
-                .unwrap()
-                .is_err()
-        );
-    }
 }
 
 #[cfg(test)]
@@ -686,7 +537,7 @@ mod pinned_first_regression {
                     TargetAddress::Host(_) => {
                         calls.set(calls.get() + 1);
                         thread::sleep(timeout + Duration::from_millis(1));
-                        Err(super::super::DnsResolveError::Timeout)
+                        Err(crate::transport::DnsResolveError::Timeout)
                     }
                 });
                 connect_direct_candidates(groups, experiment.as_ref(), None)
@@ -756,7 +607,7 @@ mod pinned_first_regression {
         let result = with_scan_io_deadline(Some(Instant::now() + Duration::from_millis(100)), || {
             let groups = candidate_address_groups(&targets, port, |_, _, timeout| {
                 thread::sleep(timeout + Duration::from_millis(1));
-                Err(super::super::DnsResolveError::Timeout)
+                Err(crate::transport::DnsResolveError::Timeout)
             });
             connect_direct_candidates(groups, None, None)
         });
