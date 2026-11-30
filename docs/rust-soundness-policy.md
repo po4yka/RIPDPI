@@ -96,10 +96,10 @@ These coexist with two intentional `allow`s for FFI: `clippy::missing_safety_doc
 | `union declaration` | `union T { ... }` declarations. The only Rust construct that lets safe code read bytes interpreted as one type when they were written as another. The validity invariants (size, alignment, padding, initialised bytes, target-type validity) must hold for every field, and only one variant is "live" at a time. Workspace has zero production occurrences. See "Type punning and layout reinterpretation" below. |
 | `bytemuck::cast` | `bytemuck::cast`, `bytemuck::cast_ref`, `bytemuck::cast_mut`, `bytemuck::cast_slice`, `bytemuck::pod_read_unaligned`, `bytemuck::from_bytes`, and `try_*` variants. Sound only if the `Pod` / `Zeroable` trait bounds on every involved type are actually correct (no padding, no non-pod fields, `#[repr(C)]` layout). The workspace does NOT depend on bytemuck today; the pattern is forward-defense for future adoption. See "Type punning and layout reinterpretation" below. |
 | `zerocopy::transmute`, `zerocopy::IntoBytes::as_bytes` | `zerocopy::transmute!`, `zerocopy::transmute_ref!`, `zerocopy::transmute_mut!`, `zerocopy::Ref::new[_unaligned]`, and the qualified-path `IntoBytes::as_bytes` / `as_mut_bytes`. Same trait-bound soundness chain as bytemuck (`FromBytes`/`IntoBytes`/`Unaligned`). The workspace does NOT depend on zerocopy today; forward-defense. The `IntoBytes::as_bytes` regex is the qualified-path spelling to avoid colliding with the ubiquitous bare-method `String::as_bytes` / `&str::as_bytes`. See "Type punning and layout reinterpretation" below. |
-| `cast then deref (type pun)` (single-line proximity) | `.cast::<T>()` paired with a `&*` or `&mut *` deref on the same source line — the canonical type-pun spelling that materialises `&T`/`&mut T` from a pointer whose original pointee was a different type. The workspace has three production occurrences: `sockaddr_storage` → `sockaddr_in`/`sockaddr_in6` reinterpretation in `fd.rs` (family-tag-checked + compile-time alignment assert) and the BoringSSL `c_void` → `RealityCallbackState` callback round-trip in `reality_hook.rs` (provenance from `Box::into_raw`; Miri-validated). Any new occurrence must satisfy the five-point validity checklist in "Type punning and layout reinterpretation" below. |
+| `cast then deref (type pun)` (single-line proximity) | `.cast::<T>()` paired with a `&*` or `&mut *` deref on the same source line — the canonical type-pun spelling that materialises `&T`/`&mut T` from a pointer whose original pointee was a different type. The workspace has three production occurrences: `sockaddr_storage` → `sockaddr_in`/`sockaddr_in6` reinterpretation in `fd.rs` (family-tag-checked + compile-time alignment assert) and the BoringSSL `c_void` → `RealityCallbackState` callback round-trip in `reality/hook.rs` (provenance from `Box::into_raw`; Miri-validated). Any new occurrence must satisfy the five-point validity checklist in "Type punning and layout reinterpretation" below. |
 | `repr packed` | `#[repr(packed)]`, `#[repr(packed(N))]`, `#[repr(C, packed)]`. Eliminates padding, producing underaligned field accesses — `&packed.field` materialises an underaligned reference (UB on ARM64 strict-alignment configurations). Workspace has zero occurrences. Any new use must restructure to `#[repr(C)]` with explicit padding fields or earn an allowlist entry naming the `addr_of!` + `ptr::read_unaligned` discipline. See "FFI layout and ABI" below. |
 | `extern fn non-FFI type` | `extern "C" fn` / `extern "system" fn` DEFINITION signatures containing any Rust-only layout type: `bool` (implementation-defined at FFI level), `&str` / `String` / `Vec<T>` / `Box<dyn ...>` (fat pointers / Drop-bearing types), `&[T]` (fat pointer), `Option<T>` for `T` other than `NonNull`/`NonZero*`/references/function pointers (general Option layout is unspecified), `Result<T, E>` (Rust enum without `#[repr]`), `(T, U)` Rust tuples (no layout guarantee), `&dyn Trait` / `&mut dyn Trait` (trait-object fat pointer with vtable), `impl Trait` (compiler-internal opaque type), or `Fn` / `FnMut` / `FnOnce` (unsized closure trait types — must be carried as `Box<dyn Fn...>` or function pointer instead). The regex disambiguates extern fn DEFINITIONS (`extern "C" fn name(...)` — has identifier between `fn` and `(`) from extern fn POINTER TYPES (`handler: extern "C" fn(c_int)` — `fn` immediately followed by `(`) so a non-extern function that takes a callback parameter is not falsely flagged. Workspace has zero occurrences in extern blocks or definitions. The companion clippy lints `improper_ctypes` and `improper_ctypes_definitions` catch a superset (including non-`#[repr]` enums); this scanner pattern is the belt-and-suspenders cross-check that survives module-level `#[allow(improper_ctypes_definitions)]` waivers. See "FFI layout and ABI" below. |
-| `no_mangle without extern ABI` (proximity ≤ 3 lines) | `#[no_mangle]` not paired with `extern "C"` / `extern "system"` / similar within 3 source lines below. A `#[no_mangle]` on a default-Rust-ABI function exports an unstable-ABI symbol under a fixed name — guaranteed ABI mismatch at every C/Java/other-language call site. Workspace has three correctly-paired occurrences (`reality_hook.rs:90/109/123` — all paired with `extern "C"`); the proximity check locks the workspace at that baseline. See "FFI layout and ABI" below. |
+| `no_mangle without extern ABI` (proximity ≤ 3 lines) | `#[no_mangle]` not paired with `extern "C"` / `extern "system"` / similar within 3 source lines below. A `#[no_mangle]` on a default-Rust-ABI function exports an unstable-ABI symbol under a fixed name — guaranteed ABI mismatch at every C/Java/other-language call site. Workspace has three correctly-paired occurrences (`reality/hook.rs:90/109/123` — all paired with `extern "C"`); the proximity check locks the workspace at that baseline. See "FFI layout and ABI" below. |
 | `bindgen invocation` | `bindgen::Builder` / `bindgen::generate` / `cbindgen::Builder` / `cbindgen::generate` / `cbindgen::Config` / `cbindgen::Language` calls in build scripts or production code. Both crates generate FFI binding code that the rest of the workspace's `#[repr]` discipline cannot automatically verify. The workspace does NOT depend on either crate today; the pattern is forward-defense. Any future adoption must include either a checked-in snapshot of the generated bindings (committed for PR review) or a CI step that diffs generated output against a snapshot. See "FFI layout and ABI" below. |
 | `raw back-pointer field` | A struct field whose name matches a back-pointer convention (`parent`, `owner`, `container`, `list`, `prev`, `next`, `head`, `tail`, `back`, `back_ptr`, `backptr`, `registry`) and whose type is a raw pointer (`*const T` / `*mut T`) or `NonNull<T>`. The pattern is the canonical intrusive parent/owner/container pointer — by definition it does NOT own the pointee, so any `Drop` impl that dereferences it has no Rust-level guarantee the pointee is still alive (or not partially dropped). Workspace has zero production occurrences: every Drop that notifies a parent uses a lifetime-bound `&'a Parent`, an `Arc<Parent>`, or a `Weak<Parent>`. See "Drop and raw back-pointers" below. |
 | `MaybeUninit::write`, `ptr::write`, `addr_of_mut!` | Upstream-write sites of the partial-init class. `MaybeUninit::write` (qualified-path), bare `ptr::write` (NOT `_bytes`/`_volatile`/`_unaligned`), and `addr_of_mut!` are the canonical entry points for staged initialisation. If the surrounding function returns `Result` or can panic between the first write and the commit point (`set_len` / `assume_init` / struct literal), every already-written `T: Drop` value leaks. Workspace has zero production occurrences. See "Partial initialisation and panic safety" below. |
@@ -372,7 +372,7 @@ A `Box::into_raw` / `Box::from_raw` pair encodes a manual ownership transfer tha
 
 1. **A typed RAII wrapper** — the `soundness-canaries/src/lib.rs` `ScopedHandle<T, F: FreeFunction<T>>` is the workspace's general-purpose shape for any refcount- or malloc-managed FFI handle. Construct from an `unsafe fn from_ptr(*mut T) -> Option<Self>`; the `Drop` impl calls `F::free` exactly once. Tests in the same module assert "frees exactly once on drop", "panic-unwind still frees", "null rejected", and "two handles freed independently".
 2. **An explicit free callback registered with the FFI.** If the C side has a destruction hook, register it and let the foreign code free the Rust-owned allocation — keeping the allocator boundary one-sided.
-3. **`unsafe fn` install + RAII guard reclaim.** Used by `ripdpi-vless/src/reality_hook.rs`: `install_reality_client_hello_hook` (`unsafe fn`, `pub(crate)`) leaks one `Box<RealityCallbackState>` via `Box::into_raw` into BoringSSL's `SSL_CTX_set_client_hello_cb` `arg` slot. The returned `RealityHookGuard` is move-only (`!Copy + !Clone`); its `Drop` impl is the unique site that calls `Box::from_raw`, after checking `state_ptr` is non- null (defence in depth — Rust cannot actually drop the same value twice). The module-level doc-comment enforces the "guard outlives the SSL object" contract that the type system cannot express on its own.
+3. **`unsafe fn` install + RAII guard reclaim.** Used by `ripdpi-vless/src/reality/hook.rs`: `install_reality_client_hello_hook` (`unsafe fn`, `pub(crate)`) leaks one `Box<RealityCallbackState>` via `Box::into_raw` into BoringSSL's `SSL_CTX_set_client_hello_cb` `arg` slot. The returned `RealityHookGuard` is move-only (`!Copy + !Clone`); its `Drop` impl is the unique site that calls `Box::from_raw`, after checking `state_ptr` is non- null (defence in depth — Rust cannot actually drop the same value twice). The module-level doc-comment enforces the "guard outlives the SSL object" contract that the type system cannot express on its own.
 
 **Anti-patterns.**
 
@@ -386,7 +386,7 @@ as regression coverage evolves and must be obtained from the current scanner.
 
 | File | Production `into_raw` | Matching `from_raw` | Test pairs |
 |---|---|---|---|
-| `ripdpi-vless/src/reality_hook.rs` | `install_reality_client_hello_hook` | `Drop for RealityHookGuard` | covered by current unit and Miri tests |
+| `ripdpi-vless/src/reality/hook.rs` | `install_reality_client_hello_hook` | `Drop for RealityHookGuard` | covered by current unit and Miri tests |
 
 **Miri validation.** `cargo +nightly miri test -p ripdpi-vless reality_hook::tests` runs the four reality-hook unit tests under Miri, including `guard_reclaims_box_on_drop`. All four pass: Miri detects no double-free, no use-after-free, and no aliasing violation along the Drop path.
 
@@ -533,7 +533,7 @@ The four classic allocator-mismatch patterns:
 - `rg '\blibc::(malloc|calloc|realloc|free)\b'` — zero
 - `rg '\bCString::(from_raw|into_raw)\b'` — zero
 - `rg '#\[global_allocator\]'` — zero (workspace uses the default `std::alloc::System`)
-- `rg 'extern "C" \{'` — exactly one `extern "C" {}` block in `ripdpi-vless/src/reality_hook.rs` (BoringSSL Reality client_hello hook). The three imported BoringSSL functions are `SSL_handshake_get_x25519_private_key` (fills a caller-owned 32-byte stack buffer; no allocation crosses the boundary), `SSL_CTX_set_client_hello_cb` (installs a Rust callback + Rust-owned `Box::into_raw` `arg` — the Rust-managed lifetime reclaimed by `RealityHookGuard::Drop` per issue #15), and `SSL_get_SSL_CTX` (returns a BoringSSL-managed pointer that Rust never frees — non-owning observer per shape 1). All three are sound.
+- `rg 'extern "C" \{'` — exactly one `extern "C" {}` block in `ripdpi-vless/src/reality/hook.rs` (BoringSSL Reality client_hello hook). The three imported BoringSSL functions are `SSL_handshake_get_x25519_private_key` (fills a caller-owned 32-byte stack buffer; no allocation crosses the boundary), `SSL_CTX_set_client_hello_cb` (installs a Rust callback + Rust-owned `Box::into_raw` `arg` — the Rust-managed lifetime reclaimed by `RealityHookGuard::Drop` per issue #15), and `SSL_get_SSL_CTX` (returns a BoringSSL-managed pointer that Rust never frees — non-owning observer per shape 1). All three are sound.
 
 The only Rust→C heap transfer in the workspace is the already-audited `Box::into_raw(Box<RealityCallbackState>)` / `Drop for RealityHookGuard` pair (issue #15, Miri-validated).
 
@@ -669,7 +669,7 @@ fixed count, is authoritative.
 
 | File | API | Element type | Sound because |
 |---|---|---|---|
-| `ripdpi-vless/src/reality_hook.rs` | `ptr::write_bytes(*mut u8, 0, 32)` | `u8` | Fixed-size BoringSSL output buffer; every byte pattern is valid and the callback validates pointers and length before writing. |
+| `ripdpi-vless/src/reality/hook.rs` | `ptr::write_bytes(*mut u8, 0, 32)` | `u8` | Fixed-size BoringSSL output buffer; every byte pattern is valid and the callback validates pointers and length before writing. |
 | `ripdpi-privileged-ops/src/linux/mmap_region.rs:65` | `ptr::write_bytes(*mut u8, 0, len)` | `u8` | Element type is `u8`; every bit pattern is a valid `u8`. Destination is exclusive (`&mut self` on the owning `MmapRegion: !Copy`); no aliased reader can observe a mid-write state. Bounds (`len`) come from the region's own owned `NonZeroUsize`. |
 
 **Anti-patterns.**
@@ -780,7 +780,7 @@ Every type pun must satisfy all five preconditions below; missing any one is UB.
 | File | Conversion | Validity source |
 |---|---|---|
 | `crates/platform/ripdpi-privileged-ops/src/linux/fd.rs` | `&sockaddr_storage` → `&sockaddr_in` / `&sockaddr_in6` | Family-tag match on `ss_family` + compile-time `assert!(align_of::<sockaddr_storage>() >= align_of::<sockaddr_in*>())` block in `fd.rs`; only well-defined primitive fields (`sin_addr.s_addr`, `sin_port`, `sin6_addr.s6_addr`, `sin6_port`) read post-cast. |
-| `crates/protocols/ripdpi-vless/src/reality_hook.rs` | `*mut c_void` → `&RealityCallbackState` | The pointer was produced by `Box::into_raw(Box::new(RealityCallbackState { ... }))` (issue #15 ownership audit); the `RealityHookGuard` keeps the Box alive across all callback fires; Miri test under `--features miri-stubs` validates the round-trip (4/4 stages in `run-rust-miri.sh`). |
+| `crates/protocols/ripdpi-vless/src/reality/hook.rs` | `*mut c_void` → `&RealityCallbackState` | The pointer was produced by `Box::into_raw(Box::new(RealityCallbackState { ... }))` (issue #15 ownership audit); the `RealityHookGuard` keeps the Box alive across all callback fires; Miri test under `--features miri-stubs` validates the round-trip (4/4 stages in `run-rust-miri.sh`). |
 
 The workspace has ZERO production occurrences of `mem::transmute`, `mem::transmute_copy`, `union` declarations, `bytemuck::*`, or `zerocopy::*`. The CI scanner (`scripts/ci/check_unsafe_boundaries.py`) locks the workspace at that baseline via dedicated patterns; any new adoption requires an allowlist entry with the five-point checklist.
 
@@ -812,7 +812,7 @@ Any struct, enum, or function signature that crosses a foreign- function boundar
 2. `#[repr(transparent)]` — the struct is a single non-zero-sized field plus zero-sized markers. The ABI is exactly the inner type's ABI. Use for `NonNull<T>` newtypes and other zero-cost wrappers.
 3. `#[repr(u8)]` / `#[repr(u16)]` / `#[repr(u32)]` / `#[repr(i8)]` etc. — enum with explicit integer representation. Required whenever an enum is passed across FFI; without it the discriminant size is implementation-defined and may differ from what C expects.
 4. `#[repr(C, packed)]` (and `#[repr(packed)]` alone) — eliminates padding between fields. **Dangerous**: reading a packed field through `&field` materialises an underaligned reference (UB on ARM64 strict-alignment configurations). Only use with `addr_of!(s.field)` + `ptr::read_unaligned`. The scanner pattern `repr packed` flags every occurrence; workspace has zero today.
-5. Opaque zero-sized handle: `#[repr(C)] struct Handle { _opaque: [u8; 0] }`. Used as the pointee type in `*const Handle` / `*mut Handle` for FFI handles whose internals are managed by the foreign library. `SslHandle` and `SslCtxHandle` in `ripdpi-vless/src/reality_hook.rs` are the workspace examples.
+5. Opaque zero-sized handle: `#[repr(C)] struct Handle { _opaque: [u8; 0] }`. Used as the pointee type in `*const Handle` / `*mut Handle` for FFI handles whose internals are managed by the foreign library. `SslHandle` and `SslCtxHandle` in `ripdpi-vless/src/reality/hook.rs` are the workspace examples.
 
 ### Rule
 
@@ -850,7 +850,7 @@ The audit recorded all FFI-bearing types in the workspace; each is correctly rep
 
 | File | Type | Layout |
 |---|---|---|
-| `crates/protocols/ripdpi-vless/src/reality_hook.rs` | `SslCtxHandle`, `SslHandle` | `#[repr(C)] struct H { _opaque: [u8; 0] }` opaque handle |
+| `crates/protocols/ripdpi-vless/src/reality/hook.rs` | `SslCtxHandle`, `SslHandle` | `#[repr(C)] struct H { _opaque: [u8; 0] }` opaque handle |
 | `crates/platform/ripdpi-privileged-ops/src/linux/tcp_info.rs` | `LinuxTcpInfo` | `#[repr(C)]` prefix of kernel `tcp_info`; compile-time `assert!(size_of >= 148)` + alignment relation |
 | `crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs` | `TcpMd5Sig` | `#[repr(C)]` matching Linux `tcp_md5sig`; compile-time `assert!(size_of >= sockaddr_storage + 88)` + alignment matches sockaddr_storage |
 | `crates/platform/ripdpi-privileged-ops/src/linux/tcp_repair/sockopt.rs` | `TcpRepairWindow`, `TcpRepairOpt` | `#[repr(C)]` matching Linux `tcp_repair_window` / `tcp_repair_opt`; compile-time `assert!(size_of == 20)` and `assert!(size_of == 8)` respectively |
@@ -878,7 +878,7 @@ Each `repr packed` / `extern fn non-FFI type` / `no_mangle without extern ABI` e
 
 A common FFI pattern: register an `extern "C" fn callback(arg: *mut c_void)` with a foreign library and pass a Rust-owned context pointer through `arg`. The library calls the callback at some future time(s), dereferences `arg`, and the Rust side recovers the typed context. The hazard is straightforward — if the Rust context is freed before the LAST callback fires, the next dereference is UAF.
 
-The workspace has ONE production callback-with-context system: `RealityHookGuard` in `ripdpi-vless/src/reality_hook.rs`. The following pattern is the canonical sound shape — every new callback-registration site MUST satisfy all four rules.
+The workspace has ONE production callback-with-context system: `RealityHookGuard` in `ripdpi-vless/src/reality/hook.rs`. The following pattern is the canonical sound shape — every new callback-registration site MUST satisfy all four rules.
 
 ### Rule
 
@@ -922,15 +922,15 @@ The workspace has ONE production callback-with-context system: `RealityHookGuard
 
 | File | Pattern | Soundness mechanism |
 |---|---|---|
-| `crates/protocols/ripdpi-vless/src/reality_hook.rs` | `Box::into_raw(RealityCallbackState)` → `SSL_CTX_set_client_hello_cb` → `RealityHookGuard::Drop` reclaims | Per-connection SSL_CTX (single-use callback slot) + RAII guard outlives `connect().await` + null-arg defensive check + `catch_unwind` panic trap. Miri-validated via `--features miri-stubs` (4-stage CI Miri job). |
+| `crates/protocols/ripdpi-vless/src/reality/hook.rs` | `Box::into_raw(RealityCallbackState)` → `SSL_CTX_set_client_hello_cb` → `RealityHookGuard::Drop` reclaims | Per-connection SSL_CTX (single-use callback slot) + RAII guard outlives `connect().await` + null-arg defensive check + `catch_unwind` panic trap. Miri-validated via `--features miri-stubs` (4-stage CI Miri job). |
 
 ### CI surface
 
-- **Scanner pattern `Box::into_raw`** (existing from issue #15): every occurrence requires an allowlist entry naming the matching `Box::from_raw` site AND the ownership-transfer contract. The single workspace site is `reality_hook.rs:219` (Reality callback state install) plus three test-mode sites in the `soundness-canaries` crate (all allowlisted).
+- **Scanner pattern `Box::into_raw`** (existing from issue #15): every occurrence requires an allowlist entry naming the matching `Box::from_raw` site AND the ownership-transfer contract. The single workspace site is `reality/hook.rs:219` (Reality callback state install) plus three test-mode sites in the `soundness-canaries` crate (all allowlisted).
 - **Scanner pattern `derive Clone on owner-named type`** (existing from issue #13): prevents accidental duplication of guard handles that would lead to double-free.
 - **Scanner pattern `derive Copy on owner-named type`** (existing from issue #14): same for `Copy`.
 - **Miri test stage** `ripdpi-vless --features miri-stubs reality_hook` in `scripts/ci/run-rust-miri.sh` exercises the install / callback / drop cycle end-to-end without linking BoringSSL.
-- **Production callback null-arg check** at `reality_hook.rs:340` (test `callback_inner_rejects_null_arg`) proves the defensive null check is in place.
+- **Production callback null-arg check** at `reality/hook.rs:340` (test `callback_inner_rejects_null_arg`) proves the defensive null check is in place.
 
 ### Allowlist requirements
 
@@ -983,7 +983,7 @@ A function that invokes a user-supplied closure (`Box<dyn Fn>`, `Arc<dyn Fn>`, `
 |---|---|---|
 | `ripdpi-tunnel-core/src/stats/observer.rs` | `Mutex<Option<Arc<dyn Fn>>>` observer slot | Issue #29 fix: clone Arc inside lock, release lock, invoke observer outside. Test `dns_latency_observer_reentry_does_not_deadlock` exercises the reentry path. |
 | `ripdpi-desync-runtime/src/platform/registry.rs` | `thread_local!{RefCell<Option<*const dyn TcpDesyncPlatform>>}` + RAII restore | Single-threaded RefCell with stack-disciplined `Restore` guard; nested `with_tcp_desync_platform` calls work correctly via Drop ordering. |
-| `ripdpi-vless/src/reality_hook.rs` | BoringSSL `client_hello_cb` with `Box::into_raw` userdata | Per-connection SSL_CTX (single-use callback slot); guard's Drop reclaims box; BoringSSL single-threaded `ssl_add_client_hello` contract. Audited under issue #28. |
+| `ripdpi-vless/src/reality/hook.rs` | BoringSSL `client_hello_cb` with `Box::into_raw` userdata | Per-connection SSL_CTX (single-use callback slot); guard's Drop reclaims box; BoringSSL single-threaded `ssl_add_client_hello` contract. Audited under issue #28. |
 
 ### CI surface
 
@@ -1173,7 +1173,7 @@ Audit log (2026-05-17): every Drop impl in `native/rust/crates/*` has been revie
 | `UdpDnsServer` / `Socks5RelayServer` | `stop.store(true)` → wake socket → `take()` + `join()` thread | `ripdpi-monitor-engine/src/test_fixtures.rs` |
 | `FixtureStack` | `stop.store(true)` → wake all TCP/UDP listeners → drain & join every handle in a single loop | `local-network-fixture/src/stack.rs` |
 | `MasqueUdpFlow` | `driver_task.abort()` → `reader_task.abort()` (no explicit join — tokio cancels at next yield) | `ripdpi-masque/src/udp.rs` |
-| `RealityHookGuard` | Owns single `*mut RealityCallbackState`; `Box::from_raw` + null the pointer to defuse accidental re-use | `ripdpi-vless/src/reality_hook.rs` |
+| `RealityHookGuard` | Owns single `*mut RealityCallbackState`; `Box::from_raw` + null the pointer to defuse accidental re-use | `ripdpi-vless/src/reality/hook.rs` |
 | `PidFileGuard` | `take()` + drop the `Flock<File>` BEFORE `fs::remove_file(&path)` (fix landed for issue #31) | `ripdpi-proxy-runtime-adapter/src/platform.rs` |
 | `MmapRegion` / `MappedFile` | Sole-owner; single `munmap` in Drop, no cross-field dep | `ripdpi-privileged-ops/src/linux/mmap_region.rs`, `ripdpi-geo/src/mapped_file.rs` |
 | `ScopedHandle<T, F>` | Sole-owner generic RAII; `F::free(ptr)` exactly once | `soundness-canaries/src/lib.rs` |
@@ -1452,7 +1452,7 @@ The asymmetry on `jint` is the most important one: a careless `Default::default(
 
 ### Callbacks invoked from foreign code
 
-The same rule applies to every Rust function whose POINTER is handed to foreign code: BoringSSL SSL_CTX callbacks, POSIX signal handlers, JavaVM thread-attach callbacks, libc qsort comparators. The `reality_client_hello_cb` in `ripdpi-vless/src/reality_hook.rs` is the canonical example — its body opens with `std::panic::catch_unwind(AssertUnwindSafe(|| inner(...)))`.
+The same rule applies to every Rust function whose POINTER is handed to foreign code: BoringSSL SSL_CTX callbacks, POSIX signal handlers, JavaVM thread-attach callbacks, libc qsort comparators. The `reality_client_hello_cb` in `ripdpi-vless/src/reality/hook.rs` is the canonical example — its body opens with `std::panic::catch_unwind(AssertUnwindSafe(|| inner(...)))`.
 
 POSIX signal handlers (`signal_handler` in `ripdpi-root-helper`, `handle_shutdown_signal` in `ripdpi-runtime-platform`) are an exception by construction: they must remain async-signal-safe, so panicking in them is already undefined behaviour for reasons independent of FFI. The bodies are restricted to single `AtomicBool::store` calls that cannot panic; both are allowlisted on that basis.
 
@@ -1556,7 +1556,7 @@ The default fix is one of:
 
 `scripts/ci/check_async_safety.py` runs in CI. It walks every `async fn` body in production crates and flags any call to a known blocking primitive (`std::thread::sleep`, `std::fs::*`, `std::net::TcpStream::connect`, `std::net::UdpSocket::*`, `to_socket_addrs(`, `Command::output/status/spawn`). `#[cfg(test)]` modules are skipped wholesale (test fixtures routinely use `std::thread::sleep` for timing). New hits MUST appear in `ci/async-safety-allowlist.toml` with an `executor_strategy` field that names why the blocking is safe in context (dedicated current-thread runtime, single-shot bootstrap before runtime spawns, etc.). The placeholder value `review-needed: ...` is permitted only for entries grandfathered in the audit pass; new entries cannot use it.
 
-The two highest-leverage call sites (`ripdpi-android-platform-adapter/src/doq.rs` and `ripdpi-xhttp/src/connect.rs`) were refactored to `tokio::net::lookup_host` in the audit pass for issues 37-39. The remaining 8 allowlisted entries are vendored SOCKS5/Hysteria2/ShadowTLS paths with `review-needed` follow-ups.
+The two highest-leverage call sites (`ripdpi-android-platform-adapter/src/doq.rs` and `ripdpi-xhttp/src/connect/mod.rs`) were refactored to `tokio::net::lookup_host` in the audit pass for issues 37-39. The remaining 8 allowlisted entries are vendored SOCKS5/Hysteria2/ShadowTLS paths with `review-needed` follow-ups.
 
 ## `Arc<Mutex<T>>` discipline
 
@@ -1661,7 +1661,7 @@ The rule: internal APIs accept `&[T]` / `&mut [T]`, NOT pointer + length. Conver
 
 ### Enforcement
 
-`scripts/ci/check_raw_slice_and_layout.py` runs in CI. Every production call site of `slice::from_raw_parts`, `slice::from_raw_parts_mut`, `Layout::from_size_align`, or manual `* size_of::<T>()` arithmetic MUST appear in `ci/raw-slice-layout-allowlist.toml` with `soundness_argument` covering each safety condition individually (pointer validity, alignment, initialization, length overflow, lifetime owner, aliasing for `_mut`). The audit pass for issues 47-48 documented three known hits (`icmp_wrapped_udp.rs:51`, `mapped_file.rs:86`, `reality_hook.rs:266`); no new hits without a corresponding allowlist entry.
+`scripts/ci/check_raw_slice_and_layout.py` runs in CI. Every production call site of `slice::from_raw_parts`, `slice::from_raw_parts_mut`, `Layout::from_size_align`, or manual `* size_of::<T>()` arithmetic MUST appear in `ci/raw-slice-layout-allowlist.toml` with `soundness_argument` covering each safety condition individually (pointer validity, alignment, initialization, length overflow, lifetime owner, aliasing for `_mut`). The audit pass for issues 47-48 documented three known hits (`icmp_wrapped_udp.rs:51`, `mapped_file.rs:86`, `reality/hook.rs:266`); no new hits without a corresponding allowlist entry.
 
 ## Allocation / layout arithmetic
 

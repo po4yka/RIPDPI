@@ -2,7 +2,7 @@
 //
 // Mirrors xray-core's transport/internet/reality/reality.go:139-176 over a
 // fixed set of inputs so that the Rust frozen-vector test in
-// `native/rust/crates/protocols/ripdpi-vless/src/reality_seal.rs::seal_session_id_matches_frozen_vector`
+// `native/rust/crates/protocols/ripdpi-vless/src/reality/seal.rs::seal_session_id_matches_frozen_vector`
 // can be cross-validated against the upstream Go implementation.
 //
 // Build:

@@ -105,9 +105,9 @@ This is a point-in-time snapshot derived from source at audit time, not a living
 
 | Step | Declared | Impl | Evidence | Gap |
 |---|---|---|---|---|
-| REALITY drives BoringSSL ClientHello hook via `SSL_CTX_set_client_hello_cb` (H1 vendor patch) | `proxy-engine.md:899-924`; `adr/0001:19-21` | **full** | `reality_hook.rs:70-86` (`SSL_handshake_get_x25519_private_key`:76, `SSL_CTX_set_client_hello_cb`:80, `SSL_get_SSL_CTX`:85), `:213-227`; `reality.rs:12,16,46`; `ripdpi-vless/Cargo.toml:8-9` | none — confirmed, including the two vendor-patch-only symbols. |
+| REALITY drives BoringSSL ClientHello hook via `SSL_CTX_set_client_hello_cb` (H1 vendor patch) | `proxy-engine.md:899-924`; `adr/0001:19-21` | **full** | `reality/hook.rs:70-86` (`SSL_handshake_get_x25519_private_key`:76, `SSL_CTX_set_client_hello_cb`:80, `SSL_get_SSL_CTX`:85), `:213-227`; `reality.rs:12,16,46`; `ripdpi-vless/Cargo.toml:8-9` | none — confirmed, including the two vendor-patch-only symbols. |
 | REALITY ECH GREASE gated on fingerprint-profile + cover-domain evidence (`RealityEchParity`) | `adr/0001:31,53,77` | **partial (wired, defaults Off)** _(updated 2026-06-01)_ | `ripdpi-tls-profiles/src/reality_ech.rs` (`RealityEchParity`, `CoverEchEvidence`, `reality_ech_parity()`), exported `lib.rs:33`; applied at `ripdpi-vless/src/reality.rs:67-73` (`Grease => set_enable_ech_grease(true)`, `Off => {}`) | Parity policy now exists in code, but the connect path passes `CoverEchEvidence::Unknown` → `RealityEchParity::Off`, so no ECH extension is emitted yet. Cover-domain-evidence plumbing is the remaining work; the no-ECH baseline is preserved per ADR 0001. |
-| VLESS REALITY does NOT use real ECH | `adr/0001:29,59,63` | **full** | `reality.rs:39-101` (no `SSL_CTX_set1_ech_config_list`/ech_config_list/retry); `reality_hook.rs:230-295`; `reality_seal.rs:100-141` (AES-256-GCM SessionID seal) | none — code agrees with ADR. |
+| VLESS REALITY does NOT use real ECH | `adr/0001:29,59,63` | **full** | `reality.rs:39-101` (no `SSL_CTX_set1_ech_config_list`/ech_config_list/retry); `reality/hook.rs:230-295`; `reality/seal.rs:100-141` (AES-256-GCM SessionID seal) | none — code agrees with ADR. |
 
 ## 5c — WS tunnel fake-SNI (proxy-runtime / ripdpi-ws-tunnel)
 

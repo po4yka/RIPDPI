@@ -101,7 +101,7 @@ Steps 3 must run before step 4 so the Reality-patched session_id enters the tran
 
 ### Rust-side architecture
 
-New module `ripdpi-vless/src/reality_hook.rs`. Extends the existing `extern "C"` block in `reality.rs` with two new symbols:
+New module `ripdpi-vless/src/reality/hook.rs`. Extends the existing `extern "C"` block in `reality.rs` with two new symbols:
 
 ```rust
 fn SSL_handshake_get_x25519_private_key(ssl: *const Ssl, out: *mut u8) -> c_int;
@@ -153,7 +153,7 @@ If the BoringSSL path had been blocked, the fallback was to replace `tokio_borin
 
 - BoringSSL C/C++ patch: ~80 LOC, 5 files.
 - Rust extern declarations: ~10 LOC in `reality.rs`.
-- Rust callback + crypto: ~130 LOC in `reality_hook.rs`.
+- Rust callback + crypto: ~130 LOC in `reality/hook.rs`.
 - Unit test + frozen vector: ~80 LOC Rust + ~60 LOC Go in `test-lab/reality-vector/`.
 - Integration test: ~120 LOC plus docker-compose updates.
 
@@ -161,8 +161,8 @@ Total ≈ 470 LOC. Estimated wall-clock: ~10 business days for an engineer famil
 
 ## References
 
-- `native/rust/crates/protocols/ripdpi-vless/src/reality_seal.rs` — current C1/C2 AES-256-GCM session_id sealing primitive
-- `native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs` — current H1 BoringSSL ClientHello hook glue
+- `native/rust/crates/protocols/ripdpi-vless/src/reality/seal.rs` — current C1/C2 AES-256-GCM session_id sealing primitive
+- `native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs` — current H1 BoringSSL ClientHello hook glue
 - `native/rust/vendor/boring-sys/deps/boringssl/ssl/ssl_key_share.cc:140-194` — `X25519KeyShare`; `private_key_[32]` at L193
 - `native/rust/vendor/boring-sys/deps/boringssl/ssl/extensions.cc:2190` — `ssl_setup_key_shares`
 - `native/rust/vendor/boring-sys/deps/boringssl/ssl/handshake_client.cc:218-234` — `ssl_add_client_hello`; `Array<uint8_t> msg` finalized before `add_message`

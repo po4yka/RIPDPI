@@ -18,7 +18,7 @@ ECH requires an ECH configuration published or otherwise provisioned by the clie
 
 In RIPDPI, REALITY already consumes the browser-fingerprint layer: `connect_reality_tls_inner` calls `ripdpi_tls_profiles::configure_builder(&config.tls_fingerprint_profile)` before disabling normal certificate verification, creating the `ConnectConfiguration`, and installing the REALITY ClientHello hook. [ripdpi-vless reality.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality.rs#L43-L80)
 
-The REALITY hook is specifically a SessionID mutation hook, not a general ECH hook: it installs a BoringSSL `client_hello_cb`, obtains the active X25519 private key, and delegates the SessionID seal to `reality_seal`. [ripdpi-vless reality_hook.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs#L1-L30), [ripdpi-vless reality_hook.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs#L201-L230)
+The REALITY hook is specifically a SessionID mutation hook, not a general ECH hook: it installs a BoringSSL `client_hello_cb`, obtains the active X25519 private key, and delegates the SessionID seal to `reality_seal`. [ripdpi-vless reality/hook.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs#L1-L30), [ripdpi-vless reality/hook.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs#L201-L230)
 
 The existing outbound ECH facade is intentionally a separate `ripdpi-tls-profiles` surface for real ECH setup, encrypted-DNS HTTPS/SVCB lookup, retry handling, and GREASE; its README names VLESS REALITY as out of scope because REALITY has its own SNI-cover scheme. [ripdpi-tls-profiles README](../../native/rust/crates/foundation/ripdpi-tls-profiles/README.md#ripdpi-tls-profiles), [ripdpi-tls-profiles non-goals](../../native/rust/crates/foundation/ripdpi-tls-profiles/README.md#non-goals)
 
@@ -60,7 +60,7 @@ Accepted as the default for profiles and covers without explicit ECH parity evid
 
 ## Consequences
 
-REALITY keeps one authentication path: the SessionID seal remains the proxy-auth signal, and ECH is never used to choose a hidden REALITY origin. [ripdpi-vless reality_seal.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality_seal.rs#L82-L144), [Xray reality.go at current main `787aa767`](https://github.com/XTLS/Xray-core/blob/787aa7677b47c24f19aae84111d50ef4123072be/transport/internet/reality/reality.go#L139-L175)
+REALITY keeps one authentication path: the SessionID seal remains the proxy-auth signal, and ECH is never used to choose a hidden REALITY origin. [ripdpi-vless reality/seal.rs](../../native/rust/crates/protocols/ripdpi-vless/src/reality/seal.rs#L82-L144), [Xray reality.go at current main `787aa767`](https://github.com/XTLS/Xray-core/blob/787aa7677b47c24f19aae84111d50ef4123072be/transport/internet/reality/reality.go#L139-L175)
 
 The outbound ECH facade remains simpler: it continues to own real ECH, encrypted-DNS-only HTTPS/SVCB lookup, rejection retry handling, and failure semantics for ordinary outbound TLS sites; it does not need REALITY-specific exceptions for third-party cover domains or SessionID authentication. [ripdpi-tls-profiles README](../../native/rust/crates/foundation/ripdpi-tls-profiles/README.md#ripdpi-tls-profiles), [ripdpi-tls-profiles non-goals](../../native/rust/crates/foundation/ripdpi-tls-profiles/README.md#non-goals)
 

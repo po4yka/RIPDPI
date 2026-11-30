@@ -22,7 +22,7 @@ inside the blocking runtime thread *before* the accept loop starts:
 - **Proxy** — `ProxyTelemetryState::mark_running()`
   (`ripdpi-android-telemetry-adapter/src/lifecycle.rs`) emits `kind="runtime_ready"` after
   the listener binds.
-- **Relay** — `RelayRuntime::run()` (`ripdpi-relay-core/src/runtime.rs`) calls
+- **Relay** — `RelayRuntime::run()` (`ripdpi-relay-core/src/runtime/mod.rs`) calls
   `set_running(true)` then `emit_runtime_ready(&bind_addr)` after `TcpListener::bind`.
 - **Warp** — `WarpRuntime::run()` (`ripdpi-warp-core/src/runtime.rs`) stores `running=true`
   then `emit_runtime_ready(...)` after `TcpListener::bind`.

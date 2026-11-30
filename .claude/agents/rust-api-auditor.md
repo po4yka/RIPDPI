@@ -86,7 +86,7 @@ rg 'match self' native/rust/crates/relay/ripdpi-relay-core/src/ --type rust -n
 ```
 
 - Flag cases where an `enum_dispatch` macro or trait object would reduce boilerplate.
-- Derive `RelayBackend` variants from `ripdpi-relay-core/src/backend.rs`; the current 13 in-process variants include Mieru and SSH, plus `Unsupported`.
+- Derive `RelayBackend` variants from `ripdpi-relay-core/src/backend/mod.rs`; the current 13 in-process variants include Mieru and SSH, plus `Unsupported`.
 - Check `RelayUdpSession` enum for similar patterns.
 
 ### 6. Crate Cohesion

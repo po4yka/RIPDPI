@@ -1038,7 +1038,7 @@ The drained event ring records:
 
 The VLESS + REALITY path in `ripdpi-vless` drives the BoringSSL ClientHello
 hook through three FFI symbols that the `boring` crate does not re-export, so
-`native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs` declares them by hand:
+`native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs` declares them by hand:
 
 - `SSL_handshake_get_x25519_private_key` — **H1 vendor patch only** (not in
   upstream BoringSSL).
