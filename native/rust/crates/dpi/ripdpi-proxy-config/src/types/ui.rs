@@ -1,15 +1,12 @@
 use serde::{Deserialize, Serialize};
 
 use super::adaptive_fallback::ProxyUiAdaptiveFallbackConfig;
-use super::autolearn::ProxyUiHostAutolearnConfig;
-use super::chains::ProxyUiChainConfig;
 use super::destination_routing::ProxyUiDestinationRoutingConfig;
-use super::fake_packets::ProxyUiFakePacketConfig;
-use super::hosts::ProxyUiHostsConfig;
+use super::desync::{
+    ProxyUiChainConfig, ProxyUiFakePacketConfig, ProxyUiHostAutolearnConfig, ProxyUiHostsConfig,
+    ProxyUiParserEvasionConfig, ProxyUiProtocolConfig, ProxyUiQuicConfig,
+};
 use super::listen::ProxyUiListenConfig;
-use super::parser::ProxyUiParserEvasionConfig;
-use super::protocol::ProxyUiProtocolConfig;
-use super::quic::ProxyUiQuicConfig;
 use super::relay::ProxyUiRelayConfig;
 use super::warp::ProxyUiWarpConfig;
 

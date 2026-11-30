@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::super::common::ProxyUiActivationFilter;
+use crate::types::common::ProxyUiActivationFilter;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

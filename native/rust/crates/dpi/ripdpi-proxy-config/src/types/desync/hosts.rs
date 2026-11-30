@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::constants::HOSTS_DISABLE;
+use crate::types::constants::HOSTS_DISABLE;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

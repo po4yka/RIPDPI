@@ -1,5 +1,5 @@
-use super::super::constants::SEQOVL_FAKE_MODE_PROFILE;
 use super::steps::ProxyUiTcpChainStep;
+use crate::types::constants::SEQOVL_FAKE_MODE_PROFILE;
 
 pub(super) fn default_tcp_chain_steps() -> Vec<ProxyUiTcpChainStep> {
     vec![

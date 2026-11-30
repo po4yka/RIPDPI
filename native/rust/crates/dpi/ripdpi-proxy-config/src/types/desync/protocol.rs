@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct ProxyUiProtocolConfig {
-    #[serde(default = "super::common::default_true")]
+    #[serde(default = "crate::types::common::default_true")]
     pub resolve_domains: bool,
     pub desync_http: bool,
     pub desync_https: bool,

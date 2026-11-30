@@ -1,7 +1,7 @@
 use ripdpi_config::HOST_AUTOLEARN_DEFAULT_MAX_HOSTS;
 use serde::{Deserialize, Serialize};
 
-use super::constants::HOST_AUTOLEARN_DEFAULT_PENALTY_TTL_HOURS;
+use crate::types::constants::HOST_AUTOLEARN_DEFAULT_PENALTY_TTL_HOURS;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

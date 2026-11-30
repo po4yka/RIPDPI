@@ -1,15 +1,15 @@
 use serde::{Deserialize, Serialize};
 
-use super::constants::QUIC_FAKE_PROFILE_DISABLED;
+use crate::types::constants::QUIC_FAKE_PROFILE_DISABLED;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct ProxyUiQuicConfig {
     #[serde(default = "default_quic_initial_mode")]
     pub initial_mode: String,
-    #[serde(default = "super::common::default_true")]
+    #[serde(default = "crate::types::common::default_true")]
     pub support_v1: bool,
-    #[serde(default = "super::common::default_true")]
+    #[serde(default = "crate::types::common::default_true")]
     pub support_v2: bool,
     #[serde(default = "default_quic_fake_profile")]
     pub fake_profile: String,
