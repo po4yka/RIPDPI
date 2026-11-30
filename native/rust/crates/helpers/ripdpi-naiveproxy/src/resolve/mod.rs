@@ -14,7 +14,10 @@ use std::time::Duration;
 use tokio::time::Instant;
 
 use crate::errors::resolve_error_line;
-use crate::reachability::{PROBE_STEP_BOUND, PROBE_TIMEOUT, order_by_reachability};
+
+mod reachability;
+
+use reachability::{PROBE_STEP_BOUND, PROBE_TIMEOUT, order_by_reachability};
 
 pub(crate) const RESOLVE_FLAG: &str = "--resolve";
 const SERVER_PORT_FLAG: &str = "--server-port";

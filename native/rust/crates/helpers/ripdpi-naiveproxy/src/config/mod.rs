@@ -4,8 +4,11 @@ use std::sync::Arc;
 
 use rustls::ClientConfig as RustlsClientConfig;
 
-use crate::extra_headers::{ExtraHeaders, parse_extra_headers};
 use crate::tls::{parse_certificate_pin_sha256, tls_config_with_ech_setup};
+
+mod extra_headers;
+
+use extra_headers::{ExtraHeaders, parse_extra_headers};
 
 /// `Debug` is implemented manually to redact the HTTP `Proxy-Authorization`
 /// credentials (`username`, `password`). A derived `Debug` would expose
