@@ -90,13 +90,11 @@ mod tests {
     /// cancel-safe: the test owns and drops both transport ends and all futures.
     #[tokio::test(flavor = "current_thread")]
     async fn redirect_chain_keeps_the_new_host_on_one_connection() {
-        use hyper_util::rt::TokioIo;
         use std::time::Duration;
         use tokio::io::{AsyncReadExt, AsyncWriteExt, duplex};
 
         let (client, mut peer) = duplex(4096);
-        let (mut sender, connection) =
-            hyper::client::conn::http1::handshake(TokioIo::new(client)).await.expect("client handshake");
+        let (mut sender, connection) = crate::domain_fronter::http::handshake(client).await.expect("client handshake");
         let client_job = async move {
             let response = HttpResponse {
                 status: 302,

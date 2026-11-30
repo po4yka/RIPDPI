@@ -93,9 +93,13 @@ fn complete_chunked_body_does_not_need_tls_close_notify() {
 }
 
 #[test]
-fn truncated_chunked_body_is_rejected_with_either_tls_close() {
-    let reply = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n6\r\nprefix\r\n";
-    for clean_close in [false, true] {
-        assert!(fetch_response(reply, clean_close).is_err(), "clean_close={clean_close}");
+fn truncated_or_ambiguous_chunked_body_is_rejected_with_either_tls_close() {
+    for reply in [
+        &b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n6\r\nprefix\r\n"[..],
+        b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n6\r\nprefix\r\n0\r\n\r\n",
+    ] {
+        for clean_close in [false, true] {
+            assert!(fetch_response(reply, clean_close).is_err(), "clean_close={clean_close}");
+        }
     }
 }

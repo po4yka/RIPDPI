@@ -54,9 +54,6 @@ pub(super) fn validate_response_content_type(headers: &HeaderMap, expected: &str
 
 pub(super) fn validate_response_headers(headers: &HeaderMap) -> Result<(), EncryptedDnsError> {
     if headers.contains_key(TRANSFER_ENCODING) {
-        if headers.contains_key(CONTENT_LENGTH) {
-            return Err(EncryptedDnsError::Request("DoH response has conflicting framing headers".into()));
-        }
         let mut encodings = headers.get_all(TRANSFER_ENCODING).iter();
         if !encodings.next().is_some_and(|value| value.as_bytes().eq_ignore_ascii_case(b"chunked"))
             || encodings.next().is_some()

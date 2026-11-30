@@ -15,6 +15,7 @@ http = { workspace = true }
 http-body-util = { workspace = true }
 hyper = { workspace = true }
 hyper-util = { workspace = true }
+ripdpi-http1-framing = { workspace = true }
 jni = { workspace = true }
 ripdpi-dns-resolver = { workspace = true }
 ripdpi-runtime-platform = { workspace = true }

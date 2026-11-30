@@ -1,6 +1,5 @@
 use bytes::Bytes;
 use http_body_util::Full;
-use hyper_util::rt::TokioIo;
 use std::time::Duration;
 
 pub(crate) type RelayResponse = ::http::Response<Full<Bytes>>;
@@ -192,11 +191,7 @@ impl AppsScriptDomainFronter {
 
         // A request that failed while being written may still have reached Apps Script.
         let exchange = async {
-            let (mut sender, connection) = hyper::client::conn::http1::Builder::new()
-                .max_buf_size(1024 * 1024)
-                .handshake(TokioIo::new(stream))
-                .await
-                .map_err(|error| FronterError::BadResponse(error.to_string()))?;
+            let (mut sender, connection) = http::handshake(stream).await?;
             let request = async {
                 let response = http::send_post(&mut sender, &path, HTTP_HOST, payload).await?;
                 redirect::follow(&mut sender, response, &initial_url).await

@@ -65,7 +65,7 @@ where
     timeout(deadline, async {
         let (mut sender, connection) = hyper::client::conn::http1::Builder::new()
             .max_buf_size(super::MAX_DOH_HEADER_BYTES)
-            .handshake(hyper_util::rt::TokioIo::new(stream))
+            .handshake(ripdpi_http1_framing::ResponseFramingGuard::new(hyper_util::rt::TokioIo::new(stream)))
             .await
             .map_err(http_error)?;
         let exchange = async {

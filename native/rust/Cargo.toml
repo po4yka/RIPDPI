@@ -71,6 +71,7 @@ members = [
     "crates/foundation/ripdpi-ipfrag",
     "crates/foundation/ripdpi-session",
     "crates/foundation/ripdpi-session-limit",
+    "crates/foundation/ripdpi-http1-framing",
     "crates/foundation/ripdpi-socks5-core",
     "crates/protocols/ripdpi-ws-tunnel",
     "crates/foundation/ripdpi-subprocess-protect",
@@ -195,6 +196,7 @@ ripdpi-pcap = { path = "crates/tunnel/ripdpi-pcap" }
 ripdpi-ipfrag = { path = "crates/foundation/ripdpi-ipfrag" }
 ripdpi-session = { path = "crates/foundation/ripdpi-session" }
 ripdpi-session-limit = { path = "crates/foundation/ripdpi-session-limit" }
+ripdpi-http1-framing = { path = "crates/foundation/ripdpi-http1-framing" }
 ripdpi-socks5-core = { path = "crates/foundation/ripdpi-socks5-core" }
 ripdpi-ws-tunnel = { path = "crates/protocols/ripdpi-ws-tunnel" }
 ripdpi-subprocess-protect = { path = "crates/foundation/ripdpi-subprocess-protect" }

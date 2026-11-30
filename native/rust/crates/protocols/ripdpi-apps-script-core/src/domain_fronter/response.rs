@@ -25,11 +25,6 @@ async fn read_with_body_limit(
 ) -> Result<HttpResponse, FronterError> {
     let (parts, mut incoming) = response.into_parts();
     headers::validate_transfer_encoding(&parts.headers)?;
-    if parts.headers.contains_key(::http::header::TRANSFER_ENCODING)
-        && parts.headers.contains_key(::http::header::CONTENT_LENGTH)
-    {
-        return Err(FronterError::BadResponse("ambiguous response framing".into()));
-    }
     if incoming.size_hint().upper().is_some_and(|size| size > limit as u64) {
         return Err(response_body_too_large());
     }
@@ -90,7 +85,6 @@ mod tests {
     use super::*;
     use bytes::Bytes;
     use http_body_util::Full;
-    use hyper_util::rt::TokioIo;
     use std::io::Write;
     use std::time::Duration;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -114,7 +108,7 @@ mod tests {
             }
         };
         let client = async {
-            let (mut sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(client)).await.unwrap();
+            let (mut sender, connection) = super::super::http::handshake(client).await.unwrap();
             let request = async {
                 let request = ::http::Request::builder().uri("/").body(Full::new(Bytes::new())).unwrap();
                 let response =

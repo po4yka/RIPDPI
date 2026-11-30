@@ -13,6 +13,7 @@ http.workspace = true
 http-body-util.workspace = true
 hyper.workspace = true
 hyper-util.workspace = true
+ripdpi-http1-framing = { workspace = true }
 psl = { workspace = true }
 rcgen.workspace = true
 ripdpi-tls-profiles = { workspace = true }

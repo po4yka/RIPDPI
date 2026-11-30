@@ -6,6 +6,7 @@ use http::Method;
 use http_body_util::BodyExt;
 use hyper::client::conn::http1;
 use hyper_util::rt::TokioIo;
+use ripdpi_http1_framing::ResponseFramingGuard;
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 use url::Url;
@@ -81,10 +82,13 @@ async fn send_request<T>(
 where
     T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static,
 {
-    let (mut sender, connection) = timeout(Duration::from_millis(request.read_timeout_ms), http1::handshake(io))
-        .await
-        .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "HTTP handshake timed out"))?
-        .map_err(|error| io::Error::new(io::ErrorKind::ConnectionAborted, format!("HTTP handshake failed: {error}")))?;
+    let (mut sender, connection) =
+        timeout(Duration::from_millis(request.read_timeout_ms), http1::handshake(ResponseFramingGuard::new(io)))
+            .await
+            .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "HTTP handshake timed out"))?
+            .map_err(|error| {
+                io::Error::new(io::ErrorKind::ConnectionAborted, format!("HTTP handshake failed: {error}"))
+            })?;
     tokio::spawn(async move {
         let _ = connection.await;
     });

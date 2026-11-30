@@ -5532,6 +5532,7 @@ dependencies = [
  "md5",
  "rcgen",
  "ripdpi-dns-resolver",
+ "ripdpi-http1-framing",
  "ripdpi-packets",
  "ripdpi-runtime-platform",
  "ripdpi-tls-profiles",
@@ -5647,6 +5648,7 @@ dependencies = [
  "hyper-util",
  "psl",
  "rcgen",
+ "ripdpi-http1-framing",
  "ripdpi-packets",
  "ripdpi-tls-profiles",
  "rustls",
@@ -5989,6 +5991,7 @@ dependencies = [
  "rcgen",
  "reqwest",
  "ring",
+ "ripdpi-http1-framing",
  "ripdpi-packets",
  "ripdpi-socks5-core",
  "ripdpi-tls-profiles",
@@ -6046,6 +6049,19 @@ dependencies = [
  "regex",
  "serde",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ripdpi-http1-framing"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "http",
+ "http-body-util",
+ "httparse",
+ "hyper",
+ "hyper-util",
+ "tokio",
 ]
 
 [[package]]

@@ -1,11 +1,29 @@
 use bytes::Bytes;
 use http_body_util::Full;
-use hyper::client::conn::http1::SendRequest;
+use hyper::client::conn::http1::{Builder, Connection, SendRequest};
+use hyper_util::rt::TokioIo;
+use ripdpi_http1_framing::ResponseFramingGuard;
+use tokio::io::{AsyncRead, AsyncWrite};
 
 use super::FronterError;
 use super::response::{self, HttpResponse};
 
 pub(super) type Sender = SendRequest<Full<Bytes>>;
+
+/// # Cancel safety:
+/// cancel-safe: the handshake sends no bytes; cancellation drops the stream.
+pub(super) async fn handshake<S>(
+    stream: S,
+) -> Result<(Sender, Connection<ResponseFramingGuard<TokioIo<S>>, Full<Bytes>>), FronterError>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    Builder::new()
+        .max_buf_size(1024 * 1024)
+        .handshake(ResponseFramingGuard::new(TokioIo::new(stream)))
+        .await
+        .map_err(|error| FronterError::BadResponse(error.to_string()))
+}
 
 /// # Cancel safety:
 /// NOT cancel-safe: the owning exchange must drop its connection after cancellation.

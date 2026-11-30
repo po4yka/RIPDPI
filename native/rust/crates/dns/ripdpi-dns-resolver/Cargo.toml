@@ -12,6 +12,7 @@ bytes = { workspace = true }
 http-body-util = { workspace = true }
 hyper = { workspace = true }
 hyper-util = { workspace = true }
+ripdpi-http1-framing = { workspace = true }
 crypto_secretbox = { workspace = true }
 futures = { workspace = true }
 hex = { workspace = true }

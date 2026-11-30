@@ -1,0 +1,19 @@
+[package]
+name = "ripdpi-http1-framing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+httparse = { workspace = true }
+hyper = { workspace = true }
+
+[dev-dependencies]
+bytes = { workspace = true }
+http = { workspace = true }
+http-body-util = { workspace = true }
+hyper-util = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "rt"] }
+
+[lints]
+workspace = true
