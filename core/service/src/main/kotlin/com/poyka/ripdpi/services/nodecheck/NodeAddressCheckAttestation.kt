@@ -163,6 +163,20 @@ fun canonicalNodeAddress(input: String): String? {
     }
 }
 
+private const val MaxServerNameLength = 253
+private val ServerNameLabel = Regex("""[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?""")
+
+fun canonicalNodeServerName(input: String): String? {
+    val name = input.trim().trimEnd('.').lowercase()
+    val labels = name.split('.')
+    val valid =
+        name.length in 1..MaxServerNameLength &&
+            labels.size > 1 &&
+            labels.all(ServerNameLabel::matches) &&
+            !labels.last().all(Char::isDigit)
+    return name.takeIf { valid }
+}
+
 private fun compressIpv6(bytes: ByteArray): String {
     val shorts = ByteBuffer.wrap(bytes).asShortBuffer()
     val groups = IntArray(Ipv6Groups) { shorts.get(it).toInt() and GroupMask }

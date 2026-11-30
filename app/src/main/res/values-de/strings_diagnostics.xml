@@ -2136,6 +2136,7 @@
     <string name="title_node_address_check">Knotenadressprüfung</string>
     <string name="node_check_address">Adresse</string>
     <string name="node_check_port">Port</string>
+    <string name="node_check_server_name">Servername</string>
     <string name="node_check_run">Prüfen</string>
     <string name="node_check_export">Attestierung exportieren</string>
     <string name="node_check_public_key">Public Key</string>

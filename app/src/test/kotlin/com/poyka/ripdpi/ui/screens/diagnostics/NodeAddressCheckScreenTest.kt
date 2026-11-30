@@ -22,6 +22,7 @@ import com.poyka.ripdpi.services.nodecheck.NodeProbeStatus
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachesUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckTarget
 import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
@@ -70,6 +71,7 @@ class NodeAddressCheckScreenTest {
                 state = state,
                 onAddressChanged = {},
                 onPortChanged = {},
+                onServerNameChanged = {},
                 onRun = onRun,
                 onExport = onExport,
                 onBack = {},
@@ -84,16 +86,26 @@ class NodeAddressCheckScreenTest {
         composeRule.onNodeWithText("Check").assertIsNotEnabled()
         assertNull(invalid.target)
 
-        val valid = NodeAddressCheckUiState(address = "192.0.2.10", port = "443")
-        assertEquals("192.0.2.10" to 443, valid.target)
+        val valid = NodeAddressCheckUiState(address = "192.0.2.10", port = "443", serverName = " Node.Example.org. ")
+        assertEquals(NodeAddressCheckTarget("192.0.2.10", 443, "node.example.org"), valid.target)
         assertNull(valid.copy(port = "70000").target)
         assertNull(valid.copy(port = "0").target)
     }
 
     @Test
+    fun `the check needs a server name to verify the certificate`() {
+        val noName = NodeAddressCheckUiState(address = "192.0.2.10")
+        show(noName)
+        composeRule.onNodeWithText("Check").assertIsNotEnabled()
+        assertNull(noName.target)
+        assertNull(noName.copy(serverName = "192.0.2.10").target)
+        assertNull(noName.copy(serverName = "localhost").target)
+    }
+
+    @Test
     fun `a ready form runs the check`() {
         var runs = 0
-        show(NodeAddressCheckUiState(address = "192.0.2.10"), onRun = { runs++ })
+        show(NodeAddressCheckUiState(address = "192.0.2.10", serverName = "node.example.org"), onRun = { runs++ })
         composeRule.onNodeWithText("Check").assertIsEnabled().performClick()
         composeRule.runOnIdle { assertEquals(1, runs) }
     }
@@ -110,10 +122,10 @@ class NodeAddressCheckScreenTest {
             onExport = { exports++ },
         )
 
-        composeRule.onNodeWithText("tcp  pass").assertIsDisplayed()
-        composeRule.onNodeWithText("tls  pass").assertIsDisplayed()
-        composeRule.onNodeWithText("bulk  fail").assertIsDisplayed()
-        composeRule.onNodeWithText("icmp  no_reply").assertIsDisplayed()
+        composeRule.onNodeWithText("tcp  pass").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("tls  pass").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("bulk  fail").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("icmp  no_reply").performScrollTo().assertIsDisplayed()
         val export = hasText("Export attestation") and hasClickAction()
         composeRule.onNode(export).performScrollTo().performClick()
         composeRule.onNodeWithText("iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w=").performScrollTo()

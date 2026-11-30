@@ -20,8 +20,16 @@ import kotlin.concurrent.thread
 class NodeAddressProbeTest {
     private enum class Mode { Echo, WrongEcho, ShortEcho, Silence, DropAfterRequest, DropBeforeTls }
 
-    private val certificate = HeldCertificate.Builder().commonName("node.test").build()
+    private val certificate =
+        HeldCertificate
+            .Builder()
+            .commonName("node.example.test")
+            .addSubjectAlternativeName("node.example.test")
+            .build()
     private val tls = HandshakeCertificates.Builder().heldCertificate(certificate).build()
+    private val trusting = HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build()
+
+    @Volatile private var requestedServerName: String? = null
     private val servers = mutableListOf<ServerSocket>()
 
     @Volatile private var requestHead = ""
@@ -47,7 +55,15 @@ class NodeAddressProbeTest {
                     server.accept().let { (it as Socket).close() }
                     return@thread
                 }
-                serve(server.accept() as SSLSocket, mode)
+                val accepted = server.accept() as SSLSocket
+                accepted.startHandshake()
+                requestedServerName =
+                    (accepted.session as? javax.net.ssl.ExtendedSSLSession)
+                        ?.requestedServerNames
+                        ?.filterIsInstance<javax.net.ssl.SNIHostName>()
+                        ?.firstOrNull()
+                        ?.asciiName
+                serve(accepted, mode)
             }
         }
         return server.localPort
@@ -88,10 +104,18 @@ class NodeAddressProbeTest {
         }
     }
 
-    private fun probe(port: Int) =
-        runBlocking {
-            NodeAddressProbe(connectTimeoutMs = 1_000, readTimeoutMs = 500, icmpTimeoutMs = 100).run("127.0.0.1", port)
-        }
+    private fun probe(
+        port: Int,
+        serverName: String = "node.example.test",
+        trust: HandshakeCertificates = trusting,
+    ) = runBlocking {
+        NodeAddressProbe(
+            connectTimeoutMs = 1_000,
+            readTimeoutMs = 500,
+            icmpTimeoutMs = 100,
+            tlsContext = trust.sslContext(),
+        ).run("127.0.0.1", port, serverName)
+    }
 
     @Test
     fun `an exact echo on the same tls connection passes every stage`() {
@@ -103,6 +127,8 @@ class NodeAddressProbeTest {
         )
         assertEquals(BulkTransfer(65_536, 65_536, BulkEnd.Complete, exact = true), outcome.transfer)
         assertEquals(true, requestHead.startsWith("POST /__throttle_probe?bytes=65536 HTTP/1.1\r\n"))
+        assertEquals(true, "Host: node.example.test\r\n" in requestHead)
+        assertEquals("node.example.test", requestedServerName)
         assertEquals(true, "Content-Length: 65536\r\n" in requestHead)
         assertArrayEquals(nodeProbePayload(NodeProbeBulkBytes), requestBody)
     }
@@ -158,6 +184,28 @@ class NodeAddressProbeTest {
     @Test
     fun `a listener that never completes tls fails tls and does not run bulk`() {
         val outcome = probe(node(Mode.DropBeforeTls))
+
+        assertEquals(
+            listOf(NodeProbeStatus.Pass, NodeProbeStatus.Fail, NodeProbeStatus.NotRun),
+            listOf(outcome.tcp, outcome.tls, outcome.bulk),
+        )
+    }
+
+    @Test
+    fun `a certificate for another name fails tls and does not run bulk`() {
+        val outcome = probe(node(Mode.Echo), serverName = "other.example.test")
+
+        assertEquals(
+            listOf(NodeProbeStatus.Pass, NodeProbeStatus.Fail, NodeProbeStatus.NotRun),
+            listOf(outcome.tcp, outcome.tls, outcome.bulk),
+        )
+    }
+
+    @Test
+    fun `an untrusted certificate fails tls and does not run bulk`() {
+        val platformTrust = HandshakeCertificates.Builder().addPlatformTrustedCertificates().build()
+
+        val outcome = probe(node(Mode.Echo), trust = platformTrust)
 
         assertEquals(
             listOf(NodeProbeStatus.Pass, NodeProbeStatus.Fail, NodeProbeStatus.NotRun),

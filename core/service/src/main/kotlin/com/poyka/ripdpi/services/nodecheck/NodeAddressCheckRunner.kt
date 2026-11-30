@@ -113,9 +113,10 @@ class NodeAddressCheckRunner
         suspend fun run(
             address: String,
             port: Int,
+            serverName: String,
         ): NodeAddressCheckResult {
             val networkType = networkType() ?: return NodeAddressCheckResult.NoVantage
-            val outcome = probe.run(address, port)
+            val outcome = probe.run(address, port, serverName)
             val check = NodeAddressCheck(address, port, Clock.systemUTC().instant(), networkType, outcome)
             return NodeAddressCheckResult.Attested(check, check.attest(keys.signer()))
         }

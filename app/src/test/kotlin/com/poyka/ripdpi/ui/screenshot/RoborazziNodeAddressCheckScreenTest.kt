@@ -48,6 +48,7 @@ class RoborazziNodeAddressCheckScreenTest {
         captureNodeAddressCheckScreen(
             NodeAddressCheckUiState(
                 address = "192.0.2.10",
+                serverName = "node.example.org",
                 publicKey = PublicKey,
                 result = NodeAddressCheckResult.Attested(check, "{}"),
             ),
@@ -64,6 +65,7 @@ private fun captureNodeAddressCheckScreen(state: NodeAddressCheckUiState) {
                 state = state,
                 onAddressChanged = {},
                 onPortChanged = {},
+                onServerNameChanged = {},
                 onRun = {},
                 onExport = {},
                 onBack = {},

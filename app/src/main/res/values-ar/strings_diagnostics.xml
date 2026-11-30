@@ -2303,6 +2303,7 @@
     <string name="title_node_address_check">فحص عنوان العقدة</string>
     <string name="node_check_address">العنوان</string>
     <string name="node_check_port">المنفذ</string>
+    <string name="node_check_server_name">اسم الخادم</string>
     <string name="node_check_run">فحص</string>
     <string name="node_check_export">تصدير الإقرار</string>
     <string name="node_check_public_key">المفتاح العام</string>

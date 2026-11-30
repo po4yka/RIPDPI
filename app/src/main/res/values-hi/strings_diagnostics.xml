@@ -2143,6 +2143,7 @@
     <string name="title_node_address_check">नोड पता जाँच</string>
     <string name="node_check_address">पता</string>
     <string name="node_check_port">पोर्ट</string>
+    <string name="node_check_server_name">सर्वर का नाम</string>
     <string name="node_check_run">जाँचें</string>
     <string name="node_check_export">अटेस्टेशन निर्यात करें</string>
     <string name="node_check_public_key">सार्वजनिक कुंजी</string>

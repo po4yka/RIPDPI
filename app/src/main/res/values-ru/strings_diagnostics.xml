@@ -2207,6 +2207,7 @@
     <string name="title_node_address_check">Проверка адреса узла</string>
     <string name="node_check_address">Адрес</string>
     <string name="node_check_port">Порт</string>
+    <string name="node_check_server_name">Имя сервера</string>
     <string name="node_check_run">Проверить</string>
     <string name="node_check_export">Экспортировать аттестацию</string>
     <string name="node_check_public_key">Публичный ключ</string>
