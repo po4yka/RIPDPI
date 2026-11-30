@@ -41,12 +41,13 @@ use jni::objects::{JObject, JString};
 use jni::sys::{jint, jlong, jlongArray};
 use jni::{EnvUnowned, jni_mangle};
 
+use crate::bind_to_device_probe::{PROBE_BRIDGE_FAILURE, bind_to_device_probe_entry};
 use crate::session::{
-    PROBE_BRIDGE_FAILURE, bind_to_device_probe_entry, tun_kernel_identity_entry, tunnel_create_entry,
-    tunnel_destroy_entry, tunnel_forwarding_evidence_entry, tunnel_icmp_ingress_packets_entry,
+    tunnel_create_entry, tunnel_destroy_entry, tunnel_forwarding_evidence_entry, tunnel_icmp_ingress_packets_entry,
     tunnel_pcap_list_captures_entry, tunnel_pcap_redact_entry, tunnel_pcap_start_entry, tunnel_pcap_stop_entry,
     tunnel_start_entry, tunnel_stats_entry, tunnel_stop_entry, tunnel_telemetry_entry,
 };
+use crate::tun_kernel_identity::tun_kernel_identity_entry;
 
 // SAFETY: unique instance JNI export; its jint input and jobject result match
 // TunKernelIdentityNativeBindings.jniReadTunKernelIdentity. The boundary

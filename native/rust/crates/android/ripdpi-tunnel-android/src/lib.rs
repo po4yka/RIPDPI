@@ -15,6 +15,7 @@
 #![warn(clippy::undocumented_unsafe_blocks)]
 #![warn(clippy::multiple_unsafe_ops_per_block)]
 
+mod bind_to_device_probe;
 mod config;
 mod direct_dns_binding;
 mod entry;
@@ -22,6 +23,7 @@ mod flow_attribution;
 mod pcap;
 mod session;
 mod telemetry;
+mod tun_kernel_identity;
 
 pub use entry::{
     Java_com_poyka_ripdpi_core_Tun2SocksNativeBindings_jniCreate,

@@ -421,9 +421,9 @@ fn production_probe_panic_returns_bridge_failure_without_exception() {
     let _serial = JNI_TEST_MUTEX.lock().expect("lock tunnel JNI tests");
 
     with_env(|env| {
-        let result = super::bind_to_device_probe::bind_to_device_probe_panic_entry_for_test(env_to_unowned(env));
+        let result = crate::bind_to_device_probe::bind_to_device_probe_panic_entry_for_test(env_to_unowned(env));
 
-        assert_eq!(result, super::bind_to_device_probe::PROBE_BRIDGE_FAILURE);
+        assert_eq!(result, crate::bind_to_device_probe::PROBE_BRIDGE_FAILURE);
         assert_no_exception(env);
     });
 }
@@ -503,7 +503,7 @@ fn tun_kernel_identity_invalid_descriptor_returns_null_without_exception() {
 #[test]
 fn tun_kernel_identity_panic_is_contained_at_the_jni_frame() {
     with_env(|env| {
-        let identity = super::tun_kernel_identity::tun_kernel_identity_panic_entry_for_test(env_to_unowned(env));
+        let identity = crate::tun_kernel_identity::tun_kernel_identity_panic_entry_for_test(env_to_unowned(env));
         assert!(identity.is_null());
         assert_no_exception(env);
     });
