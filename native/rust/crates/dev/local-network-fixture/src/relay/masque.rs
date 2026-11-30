@@ -69,7 +69,7 @@ impl MasqueH2ConnectUdpFixture {
 
     fn start_fixture(refuse_quic: bool) -> io::Result<Self> {
         let (tls, certificate_pem) = server_tls_config()?;
-        let quic_refusal = if refuse_quic { Some(crate::masque_h3::server_config()?.0) } else { None };
+        let quic_refusal = if refuse_quic { Some(crate::relay::masque_h3::server_config()?.0) } else { None };
         let observed = Arc::new(Mutex::new(Vec::new()));
         let (addr_tx, addr_rx) = std::sync::mpsc::channel();
         let (shutdown_tx, shutdown_rx) = oneshot::channel();

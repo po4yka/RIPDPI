@@ -17,7 +17,7 @@ use tokio::runtime::Builder;
 
 use crate::event::{EventLog, event};
 use crate::fault::FaultController;
-use crate::http::{HttpResponse, read_until_marker, start_http_server};
+use crate::stack::http::{HttpResponse, read_until_marker, start_http_server};
 use crate::types::{
     FixtureFaultOutcome, FixtureFaultTarget, IO_POLL_DELAY, IO_TIMEOUT, ODOH_TARGET_CONFIGS_HEX, SOCKS_IO_TIMEOUT,
 };

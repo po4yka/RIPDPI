@@ -4,16 +4,29 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
-use crate::control;
-use crate::dns;
-use crate::echo;
 use crate::event::EventLog;
 use crate::fault::FaultController;
-use crate::icmp;
-use crate::socks;
-use crate::tls::{TlsMaterial, start_verified_https_server};
 use crate::types::{FixtureConfig, FixtureManifest};
 use crate::util;
+use tls::{TlsMaterial, start_verified_https_server};
+
+mod control;
+mod dns;
+mod echo;
+mod http;
+mod http_types;
+mod icmp;
+mod socks;
+mod socks_udp;
+mod tls;
+mod verified_http3;
+
+#[cfg(test)]
+pub(crate) use self::{
+    dns::parse_dns_question_name,
+    http::read_until_marker,
+    socks::{SocksTarget, decode_socks5_udp_frame, encode_socks5_udp_frame, map_socket_addr, map_target},
+};
 
 pub struct FixtureStack {
     manifest: FixtureManifest,

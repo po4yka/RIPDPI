@@ -7,7 +7,7 @@ use std::thread::{self, JoinHandle};
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 
 use crate::event::{EventLog, event};
-pub(crate) use crate::http_types::{HttpRequest, HttpResponse};
+pub(crate) use crate::stack::http_types::{HttpRequest, HttpResponse};
 use crate::types::IO_POLL_DELAY;
 
 pub(crate) fn start_http_server<F>(

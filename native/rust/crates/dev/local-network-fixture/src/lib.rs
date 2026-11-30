@@ -10,55 +10,19 @@
 #![warn(clippy::multiple_unsafe_ops_per_block)]
 #![deny(unsafe_op_in_unsafe_fn)]
 
-mod anytls;
 mod config_env;
-mod control;
-mod dns;
-mod echo;
 mod event;
 mod fault;
-mod http;
-mod http_types;
-mod hysteria2;
-mod icmp;
-mod masque;
-mod masque_h3;
-mod naive;
-mod reality_server;
-mod shadowsocks;
-mod socks;
-mod socks_udp;
+mod relay;
 mod stack;
-mod tls;
-mod trojan;
-mod tuic;
 mod types;
 mod util;
-mod verified_http3;
-mod vless;
-mod webtunnel;
-mod xhttp;
 
-pub use self::anytls::*;
 pub use self::event::*;
 pub use self::fault::*;
-pub use self::masque::*;
-pub use self::naive::*;
-pub use self::shadowsocks::*;
+pub use self::relay::*;
 pub use self::stack::FixtureStack;
-pub use self::trojan::*;
 pub use self::types::*;
-// Grouped to keep the crate root within the architecture-health root-facade
-// export budget (`check_architecture_health.py` ROOT_FACADE_EXPORT_LIMIT).
-pub use self::{
-    hysteria2::*,
-    masque_h3::{MasqueH3ClassicConnectFixture, MasqueH3ConnectUdpFixture, MasqueH3ObservedRequest},
-    reality_server::reality_fixture_public_key,
-    tuic::*,
-    vless::*,
-    webtunnel::*,
-    xhttp::*,
-};
 
 #[cfg(test)]
 mod tests {
@@ -77,9 +41,10 @@ mod tests {
         ClientConfig, ClientConnection, DigitallySignedStruct, Error as TlsError, SignatureScheme, StreamOwned,
     };
 
-    use crate::dns::parse_dns_question_name;
-    use crate::http::read_until_marker;
-    use crate::socks::{SocksTarget, map_socket_addr, map_target};
+    use crate::stack::{
+        SocksTarget, decode_socks5_udp_frame, encode_socks5_udp_frame, map_socket_addr, map_target,
+        parse_dns_question_name, read_until_marker,
+    };
 
     static FIXTURE_STACK_TEST_MUTEX: Mutex<()> = Mutex::new(());
 
@@ -752,15 +717,14 @@ mod tests {
 
         let udp_client = UdpSocket::bind((DEFAULT_BIND_HOST, 0)).expect("bind udp client");
         udp_client.set_read_timeout(Some(Duration::from_secs(1))).expect("set udp timeout");
-        let frame = socks::encode_socks5_udp_frame(
+        let frame = encode_socks5_udp_frame(
             SocketAddr::new(IpAddr::V4(Ipv4Addr::new(198, 18, 0, 10)), stack.manifest().udp_echo_port),
             b"socks-udp",
         );
         udp_client.send_to(&frame, relay_addr).expect("send socks udp frame");
         let mut udp_buf = [0u8; 128];
         let (udp_read, _) = udp_client.recv_from(&mut udp_buf).expect("receive socks udp reply");
-        let (destination, payload) =
-            socks::decode_socks5_udp_frame(&udp_buf[..udp_read]).expect("decode socks udp reply");
+        let (destination, payload) = decode_socks5_udp_frame(&udp_buf[..udp_read]).expect("decode socks udp reply");
         assert_eq!(destination.port(), stack.manifest().udp_echo_port);
         assert_eq!(payload, b"socks-udp");
 

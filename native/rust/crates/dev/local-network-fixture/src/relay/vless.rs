@@ -4,7 +4,7 @@
 //! (`audit-vless-chained-connect-over-relay-end-to-end-tests`). It completes a
 //! real TLS 1.3 handshake with the boring-based [`ripdpi_vless::VlessRealityClient`]
 //! and authenticates as a REALITY server: it serves a temporary Ed25519
-//! certificate signed with the REALITY AuthKey (see [`crate::reality_server`]),
+//! certificate signed with the REALITY AuthKey (see [`crate::relay::reality_server`]),
 //! so clients must use [`crate::reality_fixture_public_key`]. It reads the VLESS
 //! request header, writes
 //! the VLESS response header, then proxies the decrypted byte stream to the
@@ -186,7 +186,7 @@ fn tls_acceptor() -> io::Result<TlsAcceptorBundle> {
     // Each handshake gets a REALITY-authenticated certificate; the cover cert
     // above only backs `certificate_pem`. The fixture does not authenticate the
     // client (its sealed SessionID is not validated).
-    crate::reality_server::install_reality_server_auth(&mut acceptor)?;
+    crate::relay::reality_server::install_reality_server_auth(&mut acceptor)?;
     acceptor.set_verify(SslVerifyMode::NONE);
     Ok(TlsAcceptorBundle { acceptor: acceptor.build(), certificate_pem })
 }

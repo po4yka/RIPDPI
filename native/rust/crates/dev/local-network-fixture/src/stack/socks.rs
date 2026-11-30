@@ -6,7 +6,7 @@ use std::thread::{self, JoinHandle};
 
 use crate::event::{EventLog, event};
 use crate::fault::FaultController;
-use crate::socks_udp::{advertised_udp_relay_addr, udp_forward_bind_address};
+use crate::stack::socks_udp::{advertised_udp_relay_addr, udp_forward_bind_address};
 use crate::types::{
     FixtureConfig, FixtureFaultOutcome, FixtureFaultTarget, IO_POLL_DELAY, IO_TIMEOUT, SOCKS_IO_TIMEOUT,
 };

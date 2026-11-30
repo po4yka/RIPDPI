@@ -10,10 +10,10 @@ use rustls::pki_types::PrivateKeyDer;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 
 use crate::event::{EventLog, event};
-use crate::http::{HttpResponse, read_until_marker};
+use crate::stack::http::{HttpResponse, read_until_marker};
+use crate::stack::verified_http3;
 use crate::types::{FixtureConfig, IO_POLL_DELAY};
 use crate::util;
-use crate::verified_http3;
 
 pub(crate) struct TlsMaterial {
     pub(crate) certificate_pem: String,
