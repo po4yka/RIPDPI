@@ -7,8 +7,9 @@ use std::task::{Context, Poll};
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
 
 use crate::Result;
-use crate::mux::SessionRegistration;
 use crate::owned_tasks::OwnedTasks;
+
+pub(crate) trait SessionLease: Send + Sync {}
 
 /// A logical Mieru stream that owns its I/O workers. Dropping it aborts them;
 /// call [`Self::close`] to also observe their completion before releasing a
@@ -16,7 +17,7 @@ use crate::owned_tasks::OwnedTasks;
 pub struct MieruStream {
     io: DuplexStream,
     tasks: Arc<OwnedTasks>,
-    registration: Option<SessionRegistration>,
+    registration: Option<Box<dyn SessionLease>>,
     /// Set by the inbound pump when the stream ended without the server
     /// closing the session (see [`end_inbound`]).
     inbound_failed: Arc<AtomicBool>,
@@ -26,10 +27,10 @@ impl MieruStream {
     pub(crate) fn new(
         io: DuplexStream,
         tasks: Arc<OwnedTasks>,
-        registration: Option<SessionRegistration>,
+        registration: Box<dyn SessionLease>,
         inbound_failed: Arc<AtomicBool>,
     ) -> Self {
-        Self { io, tasks, registration, inbound_failed }
+        Self { io, tasks, registration: Some(registration), inbound_failed }
     }
 
     /// # Cancel safety

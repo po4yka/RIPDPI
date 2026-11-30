@@ -39,9 +39,8 @@ use crate::owned_tasks::OwnedTasks;
 use crate::segment::MAX_PDU;
 use crate::segment::{Decryptor, Encryptor};
 use crate::session::{encode_socks5_address, split_host_port};
-use crate::stream::end_inbound;
+use crate::stream::{SessionLease, end_inbound};
 
-#[path = "mux_reply.rs"]
 mod reply;
 
 /// In-process duplex bridging the caller to a sub-session's pumps.
@@ -298,7 +297,7 @@ struct MuxReader {
     pos: usize,
 }
 
-pub(crate) struct SessionRegistration {
+struct SessionRegistration {
     table: DemuxTable,
     writer: MuxWriteQueue,
     session_id: u32,
@@ -315,6 +314,8 @@ impl SessionRegistration {
         Self { table, writer, session_id, _permit: permit }
     }
 }
+
+impl SessionLease for SessionRegistration {}
 
 impl Drop for SessionRegistration {
     fn drop(&mut self) {
@@ -630,7 +631,7 @@ impl MieruMuxConnection {
         }
         let tasks = Arc::new(OwnedTasks::spawn(inbound, outbound));
         streams.groups.push(Arc::clone(&tasks));
-        Ok(MieruStream::new(caller, tasks, Some(registration), inbound_failed))
+        Ok(MieruStream::new(caller, tasks, Box::new(registration), inbound_failed))
     }
 
     /// Stop admission and abort every owned task before any shutdown await.
@@ -1795,5 +1796,4 @@ mod tests {
 }
 
 #[cfg(test)]
-#[path = "mux_advanced_tests.rs"]
 mod advanced_tests;
