@@ -1,5 +1,7 @@
 use std::io;
 
+use anyhow::{Context, anyhow};
+
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use boringtun::x25519::{PublicKey, StaticSecret};
 use serde::Serialize;
@@ -35,6 +37,11 @@ fn encode_keypair(private_key: [u8; 32]) -> WarpKeyPair {
     let secret = StaticSecret::from(private_key);
     let public_key = PublicKey::from(&secret);
     WarpKeyPair { private_key: STANDARD.encode(private_key), public_key: STANDARD.encode(public_key.as_bytes()) }
+}
+
+pub(crate) fn decode_key(value: &str) -> anyhow::Result<[u8; 32]> {
+    let bytes = STANDARD.decode(value).context("base64 decode failed")?;
+    bytes.try_into().map_err(|_| anyhow!("expected 32-byte key"))
 }
 
 #[cfg(test)]

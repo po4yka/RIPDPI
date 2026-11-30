@@ -12,12 +12,11 @@ use boringtun::noise::awg::{AwgTimerConfig, TimerRange};
 use chacha20::ChaCha20;
 use chacha20::cipher::{KeyIvInit, StreamCipher};
 
-use crate::amneziawg::{AwgParamsError, WG_MESSAGE_TYPE_COUNT, fill_random, rand_u32};
-use crate::awg_profile::HeaderRange;
+use super::error::AwgParamsError;
+use super::profile::{HEADER_NONCE_SIZE, HeaderRange, WG_MESSAGE_TYPE_COUNT};
 use crate::config::WarpAmneziaConfig;
+use crate::support::{fill_random, rand_u32};
 
-/// `HeaderCipherNonceSize`: the first 12 bytes of every datagram are the nonce.
-pub(crate) const HEADER_NONCE_SIZE: usize = 12;
 /// `DefaultUdpWindow`: the initial and per-endpoint-reset UDP window.
 const DEFAULT_UDP_WINDOW: u32 = 500;
 /// WireGuard message sizes for init, response, cookie, and an empty transport.
@@ -58,7 +57,7 @@ impl AwgV3Params {
         let header_key = match cfg.v3.header_protection_key.0.as_str() {
             "" => None,
             text => {
-                let key = crate::wireguard::decode_key(text).map_err(|_| AwgParamsError::InvalidHeaderProtectionKey)?;
+                let key = crate::keypair::decode_key(text).map_err(|_| AwgParamsError::InvalidHeaderProtectionKey)?;
                 // amneziawg-go treats an all-zero key as "header protection off".
                 (key != [0; 32]).then_some(key)
             }
@@ -283,5 +282,5 @@ fn parse_range(name: &'static str, text: &str) -> Result<Option<HeaderRange>, Aw
 }
 
 #[cfg(test)]
-#[path = "awg_v3_tests.rs"]
+#[path = "v3_tests.rs"]
 mod tests;

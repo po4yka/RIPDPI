@@ -599,5 +599,4 @@ mod tests {
 }
 
 #[cfg(test)]
-#[path = "runtime_readiness_tests.rs"]
 mod readiness_tests;

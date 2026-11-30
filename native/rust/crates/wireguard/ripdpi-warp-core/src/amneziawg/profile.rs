@@ -1,9 +1,10 @@
 //! Bounded AWG 3.1 ranges and signature programs. Noise and cookies are unchanged.
 
-use crate::amneziawg::{fill_random, rand_u32};
+use crate::support::{fill_random, rand_u32};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub(crate) const WIRE_PROFILE: &str = "awg-3.1-ranges-v1";
+pub(super) const WG_MESSAGE_TYPE_COUNT: usize = 4;
+pub(super) const HEADER_NONCE_SIZE: usize = 12;
 const MAX_PACKET: usize = 1280;
 const MAX_TEXT: usize = 4096;
 const MAX_TAGS: usize = 64;

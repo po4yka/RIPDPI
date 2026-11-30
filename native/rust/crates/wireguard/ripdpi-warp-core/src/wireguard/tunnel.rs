@@ -13,16 +13,18 @@ use boringtun::noise::{ReceiveOutcome, Tunn, TunnResult};
 use bytes::Bytes;
 
 use super::carrier::WgCarrier;
-use super::keys::{apply_reserved_bytes, decode_key};
+use super::keys::apply_reserved_bytes;
 use super::padding::PlainWireGuardPadding;
 use super::receive::{ReceiveOutput, receive_packet};
 use super::routing::route_protocol;
 use super::socket::bind_tunnel_socket;
 use crate::allowed_ips::AllowedIps;
-use crate::amneziawg::{AwgMacKeys, AwgParams, AwgParamsError, AwgWireCodec, fill_random, rand_u32};
+use crate::amneziawg::{AwgMacKeys, AwgParams, AwgParamsError, AwgWireCodec};
 use crate::config::WarpAmneziaConfig;
+use crate::keypair::decode_key;
 use crate::platform::WarpPlatform;
 use crate::support::MAX_PACKET;
+use crate::support::{fill_random, rand_u32};
 use crate::virtual_iface::{Bus, Event};
 
 /// Build the AmneziaWG wire codec for a tunnel from its config.

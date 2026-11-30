@@ -3,8 +3,6 @@
 mod allowed_ips;
 mod amneziawg;
 mod amneziawg_runtime;
-mod awg_profile;
-mod awg_v3;
 mod config;
 mod endpoint_probe;
 mod keypair;

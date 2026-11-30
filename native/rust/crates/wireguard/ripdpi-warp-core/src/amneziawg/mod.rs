@@ -27,8 +27,8 @@
 // # Reference
 //
 // Handshake MAC and padding semantics use `amneziawg-go` v0.2.18.
-// Header ranges and signature programs use v3.1.20260828, implemented in awg_profile;
-// the 3.x envelope (header protection, trailers, content padding) lives in awg_v3:
+// Header ranges and signature programs use v3.1.20260828, implemented in profile;
+// the 3.x envelope (header protection, trailers, content padding) lives in v3:
 //   * `device/peer.go`, `device/send.go` -- `junkPacketCount` (Jc) junk
 //     packets, each sized uniformly in `[Jmin, Jmax]`, sent before the
 //     real initiation.
@@ -44,9 +44,16 @@
 // *every* `WriteToNetwork` frame (keepalives included), so the unpadded
 // keepalive could not occur here regardless of the upstream pin.
 
-use crate::awg_profile::{HeaderRange, SignatureProgram, WIRE_PROFILE};
-use crate::awg_v3::{AwgV3Params, UdpWindow};
-use crate::config::WarpAmneziaConfig;
+mod error;
+mod profile;
+mod v3;
+
+pub(crate) use error::AwgParamsError;
+use profile::{HeaderRange, SignatureProgram, WG_MESSAGE_TYPE_COUNT};
+use v3::{AwgV3Params, UdpWindow};
+
+use crate::config::{WIRE_PROFILE, WarpAmneziaConfig};
+use crate::support::fill_random;
 use blake2::digest::consts::U16;
 use blake2::digest::{Digest, KeyInit as Blake2KeyInit, Mac};
 use blake2::{Blake2s256, Blake2sMac};
@@ -56,115 +63,8 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use subtle::ConstantTimeEq;
 
-/// Total number of WireGuard message types AmneziaWG obfuscates: initiation
-/// (`0x01`), response (`0x02`), cookie-reply / underload (`0x03`), and
-/// transport (`0x04`).
-pub(crate) const WG_MESSAGE_TYPE_COUNT: usize = 4;
-
 /// Number of AWG signature slots (`I1..I5`).
 pub(crate) const SPECIAL_JUNK_SLOTS: usize = 5;
-
-/// Read random bytes from the OS CSPRNG into `buf`.
-pub(crate) fn fill_random(buf: &mut [u8]) {
-    getrandom::fill(buf).expect("getrandom failed");
-}
-
-/// Read a random `u32` from the OS CSPRNG.
-pub(crate) fn rand_u32() -> u32 {
-    let mut buf = [0u8; 4];
-    fill_random(&mut buf);
-    u32::from_le_bytes(buf)
-}
-
-/// Errors produced while validating a [`WarpAmneziaConfig`] into [`AwgParams`].
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum AwgParamsError {
-    UnsupportedWireProfile,
-    ScalarOutOfRange {
-        name: &'static str,
-        value: i32,
-        limit: i32,
-    },
-    HandshakeSizeCollision,
-    /// `jmin` exceeds `jmax`; the junk-packet size range would be empty.
-    JunkRangeInverted {
-        jmin: u32,
-        jmax: u32,
-    },
-    /// A magic header value does not fit in the 4-byte WireGuard type field.
-    HeaderOutOfRange {
-        index: usize,
-        value: String,
-    },
-    /// Two message types were assigned the same magic header, which would
-    /// make the receive-side classifier ambiguous.
-    HeaderCollision {
-        a: usize,
-        b: usize,
-    },
-    /// A size-padding value is larger than a single UDP datagram can carry.
-    PaddingTooLarge {
-        index: usize,
-        value: i64,
-        limit: u32,
-    },
-    /// An `I1..I5` signature program is malformed or exceeds profile limits.
-    InvalidSignature {
-        index: usize,
-    },
-    /// `HeaderProtectionKey` is not a base64 32-byte key. The value is never echoed.
-    InvalidHeaderProtectionKey,
-    /// Header protection takes its nonce from the first 12 `S` prefix bytes of every message type.
-    HeaderProtectionPaddingTooSmall {
-        index: usize,
-        value: u32,
-    },
-    /// A 3.x range key is not `lo` or `lo-hi` with `lo <= hi <= 65535`.
-    InvalidRange {
-        name: &'static str,
-    },
-}
-
-impl std::fmt::Display for AwgParamsError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::ScalarOutOfRange { name, value, limit } => {
-                write!(f, "AmneziaWG {name} ({value}) must be in 0..={limit}")
-            }
-            Self::HandshakeSizeCollision => write!(f, "AmneziaWG handshake packet sizes must differ"),
-            Self::UnsupportedWireProfile => write!(f, "Unsupported AmneziaWG wire profile"),
-            Self::JunkRangeInverted { jmin, jmax } => {
-                write!(f, "AmneziaWG jmin ({jmin}) is greater than jmax ({jmax})")
-            }
-            Self::HeaderOutOfRange { index, value } => {
-                write!(f, "AmneziaWG h{} value ({value}) does not fit in a u32 header", index + 1)
-            }
-            Self::HeaderCollision { a, b } => {
-                write!(f, "AmneziaWG h{} and h{} overlap", a + 1, b + 1)
-            }
-            Self::PaddingTooLarge { index, value, limit } => {
-                write!(f, "AmneziaWG s{} padding ({value}) exceeds the per-packet limit ({limit})", index + 1)
-            }
-            Self::InvalidSignature { index } => {
-                write!(f, "AmneziaWG i{} is not a supported signature program", index + 1)
-            }
-            Self::InvalidHeaderProtectionKey => {
-                write!(f, "AmneziaWG HeaderProtectionKey must be a base64 32-byte key")
-            }
-            Self::HeaderProtectionPaddingTooSmall { index, value } => write!(
-                f,
-                "AmneziaWG header protection requires S{} >= {} (got {value})",
-                index + 1,
-                crate::awg_v3::HEADER_NONCE_SIZE
-            ),
-            Self::InvalidRange { name } => {
-                write!(f, "AmneziaWG {name} must be a decimal value or lo-hi range up to 65535")
-            }
-        }
-    }
-}
-
-impl std::error::Error for AwgParamsError {}
 
 /// Upper bound on a single junk packet so it always fits one UDP datagram
 /// without IP fragmentation surprises. Matches the conservative ceiling

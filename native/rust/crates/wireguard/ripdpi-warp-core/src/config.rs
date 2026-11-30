@@ -5,6 +5,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use socket2::Domain;
 
+pub(crate) const WIRE_PROFILE: &str = "awg-3.1-ranges-v1";
+
 /// The service-owned protection policy carried across the WARP wire boundary.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -230,7 +232,7 @@ impl Default for WarpAmneziaConfig {
     fn default() -> Self {
         Self {
             enabled: false,
-            wire_profile: crate::awg_profile::WIRE_PROFILE.into(),
+            wire_profile: WIRE_PROFILE.into(),
             jc: 0,
             jmin: 0,
             jmax: 0,

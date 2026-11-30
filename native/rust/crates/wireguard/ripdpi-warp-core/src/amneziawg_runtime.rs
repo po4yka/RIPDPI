@@ -278,7 +278,7 @@ pub struct AmneziaWgObfuscation {
 impl Default for AmneziaWgObfuscation {
     fn default() -> Self {
         Self {
-            wire_profile: crate::awg_profile::WIRE_PROFILE.into(),
+            wire_profile: crate::config::WIRE_PROFILE.into(),
             jc: 0,
             jmin: 0,
             jmax: 0,
@@ -306,7 +306,7 @@ impl AmneziaWgObfuscation {
     ///
     /// Non-default size bounds also select validation, including when `jc` is zero.
     fn is_active(&self) -> bool {
-        self.wire_profile != crate::awg_profile::WIRE_PROFILE
+        self.wire_profile != crate::config::WIRE_PROFILE
             || self.jc != 0
             || self.jmin != 0
             || self.jmax != 0

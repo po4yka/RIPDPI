@@ -1,10 +1,4 @@
-use anyhow::{Context, anyhow};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
-pub(crate) fn decode_key(value: &str) -> anyhow::Result<[u8; 32]> {
-    let bytes = STANDARD.decode(value).context("base64 decode failed")?;
-    bytes.try_into().map_err(|_| anyhow!("expected 32-byte key"))
-}
 
 pub(crate) fn reserved_bytes_from_client_id(client_id: Option<&str>) -> [u8; 3] {
     let mut reserved = [0u8; 3];

@@ -11,13 +11,13 @@ use tokio::net::UdpSocket;
 use tokio::time::timeout;
 use tokio::time::{Instant, timeout_at};
 
-use crate::amneziawg::{AwgMacKeys, AwgWireCodec, rand_u32};
+use crate::amneziawg::{AwgMacKeys, AwgWireCodec};
 use crate::config::{ResolvedWarpRuntimeEndpoint, WarpEndpointProbeRequest, WarpEndpointProbeResult, resolve_endpoint};
+use crate::keypair::decode_key;
 use crate::platform::{WarpPlatform, protect_socket_if_configured};
-use crate::support::MAX_PACKET;
+use crate::support::{MAX_PACKET, rand_u32};
 use crate::wireguard::{
-    ReceiveOutput, apply_reserved_bytes, build_authenticated_warp_codec, decode_key, receive_packet,
-    reserved_bytes_from_client_id,
+    ReceiveOutput, apply_reserved_bytes, build_authenticated_warp_codec, receive_packet, reserved_bytes_from_client_id,
 };
 
 /// Typed error returned by [`probe_endpoint`] / [`probe_endpoint_with_platform`].
