@@ -12,7 +12,7 @@ bytes = { workspace = true }
 http-body-util = { workspace = true }
 hyper = { workspace = true }
 hyper-util = { workspace = true }
-crypto_box = { workspace = true }
+crypto_secretbox = { workspace = true }
 futures = { workspace = true }
 hex = { workspace = true }
 hickory-proto = { workspace = true }
@@ -34,6 +34,8 @@ tokio-boring = { workspace = true }
 quinn = { workspace = true }
 url = { workspace = true }
 webpki-roots = { workspace = true }
+x25519-dalek = { workspace = true }
+zeroize = { workspace = true }
 
 [dev-dependencies]
 local-network-fixture = { workspace = true }

@@ -249,10 +249,10 @@ argon2 = { version = "0.6", default-features = false, features = ["alloc"] }
 arc-swap = "1"
 android_logger = "0.15"
 anyhow = "1"
-# salsa20 (XSalsa20Poly1305, DNSCrypt es_version 0x0001) is in crypto_box's default
-# features, but pin it explicitly so a future default-features purge cannot silently
-# drop DNSCrypt's classic-NaCl-box cipher path. See ripdpi-dns-resolver dnscrypt::cipher.
-crypto_box = { version = "0.9", features = ["chacha20", "salsa20"] }
+# DNSCrypt boxes: x25519-dalek key agreement plus these NaCl secretboxes. Both ciphers are
+# pinned explicitly so a default-features purge cannot drop either es_version. See
+# ripdpi-dns-resolver dnscrypt::cipher.
+crypto_secretbox = { version = "0.1.1", default-features = false, features = ["alloc", "chacha20", "salsa20"] }
 etherparse = "0.21.1"
 pico-args = "0.5"
 psl = "2.1.253"

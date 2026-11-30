@@ -45,6 +45,8 @@ Local changes:
 - `noise/handshake.rs` and `noise/rate_limiter.rs` compare keys and MACs with
   `subtle`, because ring deprecated `constant_time`. `serialization.rs` compiles
   only for the `device` and `ffi-bindings` features and uses the base64 `Engine` API.
+- `x25519-dalek` is 3.x (curve25519-dalek 5.1+, RUSTSEC-2026-0620). Secrets come
+  from its `getrandom` feature (`random()`) instead of `random_from_rng(OsRng)`.
 
 The contract and independent expected outcomes are in
 `openspec/changes/awg31-behavior-parity/design.md` at the repository root. Ambiguous-candidate handling remains a separate execution step.

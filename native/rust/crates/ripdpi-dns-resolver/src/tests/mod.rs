@@ -16,7 +16,6 @@ mod unix_socks;
 
 use super::*;
 
-use crypto_box::{PublicKey as CryptoPublicKey, SecretKey as CryptoSecretKey};
 use hickory_proto::op::{Message, OpCode, Query, ResponseCode};
 use hickory_proto::rr::rdata::{A, AAAA, CNAME, TXT};
 use hickory_proto::rr::{Name, RData, Record, RecordType};
@@ -33,6 +32,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 use std::time::Duration;
+use x25519_dalek::{PublicKey as CryptoPublicKey, StaticSecret as CryptoSecretKey};
 
 const MALFORMED_TSIG_RESPONSE: &[u8] = &[
     0x0a, 0xe3, 0x2e, 0x2b, 0x00, 0x00, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfa, 0xff, 0x00, 0x00, 0x00,
@@ -1086,7 +1086,7 @@ impl DnsCryptTestServer {
         let provider_public_bytes: [u8; 32] =
             provider_key_pair.public_key().as_ref().try_into().expect("ed25519 public key is 32 bytes");
         let resolver_secret = CryptoSecretKey::from([9u8; 32]);
-        let resolver_public = resolver_secret.public_key();
+        let resolver_public = CryptoPublicKey::from(&resolver_secret);
         let valid_from = unix_time_secs().saturating_sub(60);
         let valid_until = valid_from.saturating_add(86_400);
         let mut client_magic = [0u8; 8];

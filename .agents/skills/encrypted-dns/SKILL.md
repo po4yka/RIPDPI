@@ -9,7 +9,7 @@ description: "Reference for the ripdpi-dns-resolver crate: DoH/DoT/DNSCrypt/DoQ/
 |----------|----------|-----------|--------------|--------------|
 | DoH      | RFC 8484 | HTTPS POST with `application/dns-message` | 443 | Yes (HTTPS) |
 | DoT      | RFC 7858 | TCP + TLS, length-prefixed DNS wire format | 853 | Yes |
-| DNSCrypt | dnscrypt.info spec | TCP, XSalsa20Poly1305 (ChaChaBox) | 443 | No (own crypto) |
+| DNSCrypt | dnscrypt.info spec | TCP, XSalsa20Poly1305 or XChaCha20Poly1305 (`DnsCryptCipher`) | 443 | No (own crypto) |
 | DoQ      | RFC 9250 | QUIC bidirectional streams, length-prefixed | 853 | Yes (QUIC TLS) |
 | ODoH     | RFC 9230 | HTTPS POST with `application/oblivious-dns-message`, HPKE-encrypted payload | 443 | Yes (HTTPS + HPKE) |
 
@@ -102,17 +102,17 @@ lives in `dnscrypt.rs`/`dnscrypt/`, and the exchange logic in
 4. Cache in `Mutex<Option<DnsCryptCachedCertificate>>`, reuse until 60s before expiry
 
 **Query encryption** (`exchange_dnscrypt_with_session()`):
-1. Generate ephemeral X25519 keypair (`crypto_box::SecretKey`)
-2. Build `ChaChaBox` from resolver public key + client secret
+1. Generate ephemeral X25519 keypair (`x25519_dalek::StaticSecret`)
+2. Build `DnsCryptCipher` (`crypto_secretbox` XSalsa20Poly1305 or XChaCha20Poly1305, chosen by `es_version`) from resolver public key + client secret
 3. Generate random 12-byte nonce half (`DNSCRYPT_QUERY_NONCE_HALF`)
 4. Pad query to 64-byte blocks (`dnscrypt_pad()`: append 0x80 then 0x00s)
-5. Encrypt with ChaChaBox using full 24-byte nonce
+5. Encrypt with `DnsCryptCipher` using full 24-byte nonce
 6. Wrap: `client_magic || client_public_key || nonce_half || ciphertext`
 
 **Response decryption** (`decrypt_dnscrypt_response()`):
 1. Verify 8-byte response magic (`DNSCRYPT_RESPONSE_MAGIC`)
 2. Extract full 24-byte nonce; verify first 12 bytes match query nonce half
-3. Decrypt with ChaChaBox, then unpad (`dnscrypt_unpad()`: find last 0x80)
+3. Decrypt with `DnsCryptCipher`, then unpad (`dnscrypt_unpad()`: find last 0x80)
 
 ## ODoH (Oblivious DoH)
 
