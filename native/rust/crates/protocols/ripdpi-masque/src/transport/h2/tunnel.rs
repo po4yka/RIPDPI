@@ -10,7 +10,7 @@ use bytes::{Buf, Bytes};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::sync::oneshot;
 
-use crate::client::AsyncIo;
+use crate::transport::AsyncIo;
 
 // One CONNECT owns one carrier. Allow a bounded reset flush before driver shutdown.
 struct Driver(Option<oneshot::Sender<()>>);

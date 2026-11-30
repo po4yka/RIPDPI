@@ -4,7 +4,7 @@
 
 use std::io;
 
-use crate::auth::AuthHeader;
+use super::AuthHeader;
 use crate::config::{MasqueAuthMode, MasqueConfig};
 
 /// Stable adapter surface for MASQUE provider authentication.
@@ -97,6 +97,10 @@ pub fn adapter_for(mode: MasqueAuthMode) -> Box<dyn MasqueProviderAdapter> {
 /// Pick the adapter matching a full MASQUE client configuration.
 pub fn adapter_for_config(config: &MasqueConfig) -> Box<dyn MasqueProviderAdapter> {
     adapter_for(config.effective_auth_mode())
+}
+
+pub fn build_static_auth_header(config: &MasqueConfig) -> io::Result<Option<AuthHeader>> {
+    adapter_for_config(config).auth_header(config)
 }
 
 #[cfg(test)]

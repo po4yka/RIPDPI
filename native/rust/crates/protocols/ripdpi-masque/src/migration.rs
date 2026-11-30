@@ -1,17 +1,20 @@
 use std::time::{Duration, Instant};
 
-use crate::client::MasqueClientInner;
+use tokio::sync::Mutex;
 
 const MIGRATION_COOLDOWN: Duration = Duration::from_secs(30);
 /// How long new UDP flows go straight to HTTP/2 after an H3 CONNECT-UDP failure.
 pub(crate) const H3_UDP_FAILURE_COOLDOWN: Duration = Duration::from_secs(120);
 
-#[derive(Default)]
-pub(crate) struct QuicMigrationSnapshot {
-    pub(crate) status: Option<String>,
-    pub(crate) reason: Option<String>,
-    pub(crate) cooldown_until: Option<Instant>,
-    pub(crate) h3_udp_cooldown_until: Option<Instant>,
+struct QuicMigrationSnapshot {
+    status: Option<String>,
+    reason: Option<String>,
+    cooldown_until: Option<Instant>,
+    h3_udp_cooldown_until: Option<Instant>,
+}
+
+pub(crate) struct QuicMigrationState {
+    last_migration_snapshot: Mutex<QuicMigrationSnapshot>,
 }
 
 /// Typed migration status code. Mirrors the documented vocabulary in
@@ -75,7 +78,18 @@ impl H3FallbackReason {
     }
 }
 
-impl MasqueClientInner {
+impl QuicMigrationState {
+    pub(crate) fn not_attempted() -> Self {
+        Self {
+            last_migration_snapshot: Mutex::new(QuicMigrationSnapshot {
+                status: Some("not_attempted".to_string()),
+                reason: None,
+                cooldown_until: None,
+                h3_udp_cooldown_until: None,
+            }),
+        }
+    }
+
     pub(crate) fn quic_migration_snapshot(&self) -> (Option<String>, Option<String>) {
         self.last_migration_snapshot.try_lock().map_or_else(
             |_| (Some("not_attempted".to_string()), None),

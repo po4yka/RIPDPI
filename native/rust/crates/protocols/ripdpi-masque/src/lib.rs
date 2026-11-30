@@ -4,21 +4,20 @@ pub mod auth;
 pub mod capsule;
 mod client;
 pub mod config;
-mod ech;
-mod h2;
-mod h3;
+mod connect;
 pub mod migration;
 mod privacy_pass;
-pub mod provider_adapter;
 mod request;
 mod response;
-mod tls;
+mod transport;
 mod udp;
-mod url;
+mod udp_relay;
 mod validation;
 
-pub use client::{AsyncIo, MasqueClient};
-pub use udp::{MasqueQuicPathSnapshot, MasqueUdpRelay};
+pub use auth::provider_adapter;
+pub use connect::MasqueClient;
+pub use transport::AsyncIo;
+pub use udp_relay::{MasqueQuicPathSnapshot, MasqueUdpRelay};
 
 #[cfg(test)]
 mod tests;

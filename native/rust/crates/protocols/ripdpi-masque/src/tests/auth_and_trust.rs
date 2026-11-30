@@ -73,5 +73,5 @@ fn explicit_none_auth_mode_sends_no_auth_header() {
     config.privacy_pass_provider_url = None;
     assert_eq!(config.effective_auth_mode(), crate::config::MasqueAuthMode::None);
     MasqueClient::new(config.clone()).expect("explicit none is a supported auth mode");
-    assert!(crate::auth::build_static_auth_header(&config).expect("header").is_none());
+    assert!(crate::auth::provider_adapter::build_static_auth_header(&config).expect("header").is_none());
 }

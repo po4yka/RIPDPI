@@ -85,7 +85,7 @@ async fn run_fixture(reject_retry: bool) {
     config.root_certificate_pem = Some(pem);
     config.ech_config =
         Some(ripdpi_tls_profiles::OutboundEchConfig::new("ech.com", BORING_ECH_CONFIG_LIST.to_vec()).unwrap());
-    let origin = crate::url::parse_proxy_origin(&config).unwrap();
+    let origin = crate::transport::url::parse_proxy_origin(&config).unwrap();
     let tcp = tokio::net::TcpStream::connect(peer).await.unwrap();
     let result = tokio::time::timeout(std::time::Duration::from_secs(5), connect(&config, &origin, tcp, Some(peer)))
         .await

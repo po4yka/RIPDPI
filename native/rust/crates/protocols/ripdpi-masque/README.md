@@ -1,7 +1,6 @@
 # ripdpi-masque
 
 **Responsibility:** the MASQUE proxy transport — HTTP/3 CONNECT-UDP, HTTP/2 classic CONNECT for TCP, standard generic/self-hosted provider authentication, provider adapters, and RFC conformance tests.
-**Layer:** L7 — relay transports.
 
 ## Stable identifiers / contracts
 
@@ -29,6 +28,10 @@ The current conformance audit and hardening test plan is in [`CONFORMANCE.md`](C
 - iCloud Private Relay provider integration.
 - CONNECT-IP from RFC 9484.
 - MASQUE server/proxy role, except for local test fixtures used to validate the client.
+
+## Design notes
+
+- `h3_tls_config` builds the rustls configuration of the H3 proxy handshake with the published ECH configuration or GREASE ECH. The aws-lc-rs provider supplies the HPKE suites for both.
 
 ---
 See [`NATIVE_RUST.md`](../../../../../docs/architecture/NATIVE_RUST.md), [`ROOT_HELPER_CONTRACT.md`](../../../../../docs/architecture/ROOT_HELPER_CONTRACT.md), and [`FEATURE_EXTENSION_GUIDE.md`](../../../../../docs/architecture/FEATURE_EXTENSION_GUIDE.md).

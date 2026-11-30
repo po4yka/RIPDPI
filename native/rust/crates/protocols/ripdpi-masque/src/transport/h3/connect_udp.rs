@@ -15,8 +15,8 @@ use crate::capsule::CapsuleReader;
 use crate::config::MasqueConfig;
 use crate::request::apply_request_headers;
 use crate::response::{AttemptError, validate_connect_udp_response};
+use crate::transport::url::{build_connect_udp_path, parse_proxy_origin, parse_target};
 use crate::udp::{MasqueUdpFlow, MasqueUdpSender};
-use crate::url::{build_connect_udp_path, parse_proxy_origin, parse_target};
 
 /// Opens an H3 CONNECT-UDP tunnel to `target` and spawns its reader, which
 /// forwards HTTP Datagrams from QUIC DATAGRAM frames and DATAGRAM capsules alike.

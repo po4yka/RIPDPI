@@ -2,10 +2,10 @@ use std::io;
 
 use url::Url;
 
-use crate::auth::build_static_auth_header;
+use crate::auth::provider_adapter::build_static_auth_header;
 use crate::config::{MasqueAuthMode, MasqueConfig};
-use crate::tls::{apply_h2_client_auth, load_client_identity};
-use crate::url::parse_proxy_origin;
+use crate::transport::tls::{apply_h2_client_auth, load_client_identity};
+use crate::transport::url::parse_proxy_origin;
 
 pub(crate) fn validate_config(config: &MasqueConfig) -> io::Result<()> {
     if let Some(mode) = config.auth_mode.as_deref().map(str::trim).filter(|value| !value.is_empty()) {

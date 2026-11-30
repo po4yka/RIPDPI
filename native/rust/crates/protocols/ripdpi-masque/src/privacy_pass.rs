@@ -1,6 +1,7 @@
 use std::io;
 
-use crate::auth::{AuthHeader, PrivacyPassProviderRequest, PrivacyPassProviderResponse, build_static_auth_header};
+use crate::auth::provider_adapter::build_static_auth_header;
+use crate::auth::{AuthHeader, PrivacyPassProviderRequest, PrivacyPassProviderResponse};
 use crate::client::MasqueClientInner;
 use crate::config::MasqueAuthMode;
 use crate::response::AttemptError;

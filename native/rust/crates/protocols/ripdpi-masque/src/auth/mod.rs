@@ -5,8 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use http::HeaderValue;
 use serde::{Deserialize, Serialize};
 
-use crate::config::MasqueConfig;
-use crate::provider_adapter::adapter_for_config;
+pub mod provider_adapter;
 
 #[derive(Debug, Clone)]
 pub struct AuthHeader {
@@ -71,10 +70,6 @@ impl PrivacyPassProviderResponse {
     }
 }
 
-pub fn build_static_auth_header(config: &MasqueConfig) -> io::Result<Option<AuthHeader>> {
-    adapter_for_config(config).auth_header(config)
-}
-
 pub fn parse_privacy_pass_challenge(value: Option<&HeaderValue>) -> io::Result<String> {
     let value = value.ok_or_else(|| {
         io::Error::new(
@@ -123,7 +118,9 @@ fn now_ms() -> u64 {
 
 #[cfg(test)]
 mod tests {
+    use super::provider_adapter::build_static_auth_header;
     use super::*;
+    use crate::config::MasqueConfig;
 
     #[test]
     fn privacy_pass_challenge_parser_accepts_private_token_header() {

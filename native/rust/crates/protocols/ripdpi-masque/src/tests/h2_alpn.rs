@@ -71,7 +71,7 @@ async fn h2_carriers_reject_non_h2_peers_before_application_bytes() {
                     let (incoming, _receiver) = tokio::sync::mpsc::channel(1);
                     let attempt = tokio::time::timeout(
                         Duration::from_secs(3),
-                        crate::h2::attempt_h2_connect_udp(&config, "example.test:443", None, incoming),
+                        crate::transport::h2::attempt_h2_connect_udp(&config, "example.test:443", None, incoming),
                     )
                     .await
                     .expect("bounded UDP attempt");
@@ -81,7 +81,12 @@ async fn h2_carriers_reject_non_h2_peers_before_application_bytes() {
                     let socket = tokio::net::TcpStream::connect(address).await.expect("carrier");
                     let attempt = tokio::time::timeout(
                         Duration::from_secs(3),
-                        crate::h2::attempt_h2_connect_tcp_over_transport(&config, socket, "example.test:443", None),
+                        crate::transport::h2::attempt_h2_connect_tcp_over_transport(
+                            &config,
+                            socket,
+                            "example.test:443",
+                            None,
+                        ),
                     )
                     .await
                     .expect("bounded TCP-over-transport attempt");
@@ -90,7 +95,7 @@ async fn h2_carriers_reject_non_h2_peers_before_application_bytes() {
                 H2Carrier::TcpDial => {
                     let attempt = tokio::time::timeout(
                         Duration::from_secs(3),
-                        crate::h2::attempt_h2_connect_tcp(&config, "example.test:443", None),
+                        crate::transport::h2::attempt_h2_connect_tcp(&config, "example.test:443", None),
                     )
                     .await
                     .expect("bounded TCP dialing attempt");

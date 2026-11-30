@@ -21,7 +21,7 @@ pub(super) fn build_client_udp_socket(
     // bind-then-protect-before-`.into()` pattern), so the H3 datapath inherits
     // protection here with no extra call. quinn keeps that exact fd across any
     // later rebind through the same builder, so the whole H3 endpoint is
-    // covered. The H2 fallback (`crate::h2`) builds its own TCP carrier socket
+    // covered. The H2 fallback (`crate::transport::h2`) builds its own TCP carrier socket
     // and protects it there. See .claude/rules/vpnservice-protect-invariant.md.
     ripdpi_hysteria2::build_client_udp_socket_with_policy(ipv6, bind_low_port, socket_protection)
 }

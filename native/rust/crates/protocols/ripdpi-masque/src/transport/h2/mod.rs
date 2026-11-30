@@ -17,12 +17,14 @@ use crate::auth::AuthHeader;
 use crate::capsule::{
     CapsuleError, CapsuleReader, decode_connect_udp_payload, encode_connect_udp_payload, encode_datagram_capsule,
 };
-use crate::client::AsyncIo;
 use crate::config::MasqueConfig;
 use crate::request::apply_request_headers;
 use crate::response::{AttemptError, validate_connect_udp_response, validate_proxy_response};
+use crate::transport::AsyncIo;
+use crate::transport::url::{
+    ProxyOrigin, TargetAuthority, build_connect_udp_path, parse_proxy_origin, resolve_proxy_socket_addr,
+};
 use crate::udp::{MasqueUdpFlow, MasqueUdpSender};
-use crate::url::{ProxyOrigin, TargetAuthority, build_connect_udp_path, parse_proxy_origin, resolve_proxy_socket_addr};
 
 pub(crate) fn encode_h2_datagram_capsule(payload: &[u8]) -> Result<Vec<u8>, CapsuleError> {
     encode_datagram_capsule(payload)
@@ -63,7 +65,7 @@ fn build_h2_connect_tcp_request(
 /// loops back into the tunnel the VPN owns — exponential packet growth).
 /// Loopback-skip and fail-closed are handled by [`protect_outbound_socket`].
 /// The H3 datapath does not pass through here; its QUIC socket is protected
-/// inside `ripdpi_hysteria2::build_client_udp_socket` (see `crate::h3::socket`).
+/// inside `ripdpi_hysteria2::build_client_udp_socket` (see `crate::transport::h3::socket`).
 ///
 /// # Cancel safety
 ///
@@ -162,7 +164,7 @@ pub(crate) async fn attempt_h2_connect_udp(
     auth_header: Option<&AuthHeader>,
     incoming_tx: mpsc::Sender<(String, Vec<u8>)>,
 ) -> Result<MasqueUdpFlow, AttemptError> {
-    let target = crate::url::parse_target(target)?;
+    let target = crate::transport::url::parse_target(target)?;
     let target_label = target.authority();
     let proxy_origin = parse_proxy_origin(config)?;
     let tcp =
@@ -348,11 +350,11 @@ mod protect_tests {
         unregister_protect_callback();
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
         let bind = Some("203.0.113.254".parse().expect("unassigned source"));
-        let hooks = crate::ech::connect_hooks(bind, VpnRequired);
+        let hooks = crate::config::ech::connect_hooks(bind, VpnRequired);
         let tcp = hooks.direct_tcp_connector.expect("required TCP connector");
         let error = runtime.block_on(tcp(non_loopback(), Duration::from_millis(20))).err().expect("no callback");
         assert_eq!(error.kind(), io::ErrorKind::NotConnected, "protect must precede bind/connect");
-        let udp = crate::ech::connect_hooks(None, VpnRequired).direct_udp_binder.expect("UDP binder");
+        let udp = crate::config::ech::connect_hooks(None, VpnRequired).direct_udp_binder.expect("UDP binder");
         assert_eq!(udp("0.0.0.0:0".parse().unwrap()).unwrap_err().kind(), io::ErrorKind::NotConnected);
 
         struct RejectCallback;
@@ -378,7 +380,7 @@ mod protect_tests {
         unregister_protect_callback();
 
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("loopback server");
-        let hooks = crate::ech::connect_hooks(None, Inactive);
+        let hooks = crate::config::ech::connect_hooks(None, Inactive);
         runtime
             .block_on(hooks.direct_tcp_connector.unwrap()(listener.local_addr().unwrap(), Duration::from_secs(1)))
             .expect("inactive TCP");

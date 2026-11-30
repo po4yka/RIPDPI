@@ -66,7 +66,7 @@ async fn h2_accepts_valid_201_tunnel_responses() {
         config.root_certificate_pem = Some(certificate_pem);
         if udp {
             let (tx, mut rx) = tokio::sync::mpsc::channel(1);
-            let flow = crate::h2::attempt_h2_connect_udp(&config, "example.test:443", None, tx)
+            let flow = crate::transport::h2::attempt_h2_connect_udp(&config, "example.test:443", None, tx)
                 .await
                 .unwrap_or_else(|e| panic!("valid 201 UDP was refused: {e:?}"));
             let crate::udp::MasqueUdpSender::H2(sender) = &flow.sender else {
@@ -76,7 +76,7 @@ async fn h2_accepts_valid_201_tunnel_responses() {
             let (_, payload) = tokio::time::timeout(Duration::from_secs(3), rx.recv()).await.unwrap().unwrap();
             assert_eq!(payload, b"pong");
         } else {
-            let mut stream = crate::h2::attempt_h2_connect_tcp(&config, "example.test:443", None)
+            let mut stream = crate::transport::h2::attempt_h2_connect_tcp(&config, "example.test:443", None)
                 .await
                 .unwrap_or_else(|e| panic!("valid 201 TCP was refused: {e:?}"));
             stream.write_all(b"ping").await.unwrap();
@@ -135,7 +135,7 @@ async fn h2_bad_capsules_reset_both_tunnel_halves() {
         config.proxy_socket_addr = Some(address);
         config.root_certificate_pem = Some(root);
         let (tx, mut rx) = tokio::sync::mpsc::channel(1);
-        let flow = crate::h2::attempt_h2_connect_udp(&config, "example.test:53", None, tx).await.unwrap();
+        let flow = crate::transport::h2::attempt_h2_connect_udp(&config, "example.test:53", None, tx).await.unwrap();
         peer.await.unwrap();
         assert!(rx.try_recv().is_err(), "no payload follows a malformed capsule");
         drop(flow);

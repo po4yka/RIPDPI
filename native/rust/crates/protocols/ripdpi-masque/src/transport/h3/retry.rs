@@ -2,12 +2,35 @@ use std::io;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
+use rustls::RootCertStore;
+
 use super::socket::build_client_udp_socket;
-use super::transport::{H3_KEEP_ALIVE_INTERVAL, H3_MTU_DISCOVERY_UPPER_BOUND, h3_tls_config};
 use crate::config::MasqueConfig;
 use crate::response::AttemptError;
-use crate::tls::apply_h3_root_certificate;
-use crate::url::{ProxyOrigin, resolve_proxy_socket_addr};
+use crate::transport::tls::{apply_h3_root_certificate, ech_setup, load_client_identity};
+use crate::transport::url::{ProxyOrigin, resolve_proxy_socket_addr};
+
+pub(crate) const H3_MTU_DISCOVERY_UPPER_BOUND: u16 = 1_452;
+pub(crate) const H3_KEEP_ALIVE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(10);
+
+pub(crate) fn h3_tls_config(config: &MasqueConfig, roots: RootCertStore) -> io::Result<rustls::ClientConfig> {
+    let ech_builder = ripdpi_tls_profiles::configure_rustls_ech(
+        rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()),
+        &ech_setup(config),
+    )
+    .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("invalid MASQUE ECH config: {error}")))?;
+    let builder = ripdpi_tls_profiles::cert_blocklist::with_blocklisted_roots(ech_builder, roots)
+        .map_err(|error| io::Error::other(format!("failed to build MASQUE certificate verifier: {error}")))?;
+    let mut tls_config = if let Some((certificates, private_key)) = load_client_identity(config)? {
+        builder
+            .with_client_auth_cert(certificates, private_key)
+            .map_err(|error| io::Error::other(format!("failed to configure MASQUE client identity: {error}")))?
+    } else {
+        builder.with_no_client_auth()
+    };
+    tls_config.alpn_protocols = vec![b"h3".to_vec()];
+    Ok(tls_config)
+}
 
 /// # Cancel safety:
 /// cancel-safe: dropping the future closes the attempt's endpoint and transport;

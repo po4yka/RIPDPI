@@ -4,6 +4,8 @@ use std::io;
 use std::net::{IpAddr, SocketAddr};
 use std::time::Duration;
 
+pub(crate) mod ech;
+
 /// Bound on the whole ECH config lookup before a proxy connect, all alias
 /// hops included: about one exchange deadline of the bootstrap resolver (two
 /// of its 4 s stage timeouts). After it the connect sends GREASE ECH.
@@ -120,7 +122,7 @@ pub async fn resolve_ech_config_via_encrypted_dns(
     outbound_bind_ip: Option<IpAddr>,
     socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<Option<OutboundEchConfig>> {
-    resolve_ech_config_with_hooks(host, crate::ech::connect_hooks(outbound_bind_ip, socket_protection)).await
+    resolve_ech_config_with_hooks(host, ech::connect_hooks(outbound_bind_ip, socket_protection)).await
 }
 
 /// # Cancel safety

@@ -22,15 +22,15 @@ Provider extensions:
 
 | Mode | Module | Notes |
 |---|---|---|
-| Bearer | `auth.rs` | Static token |
-| Preshared | `auth.rs` | `Proxy-Authorization: Preshared <token>` |
+| Bearer | `auth/mod.rs` | Static token |
+| Preshared | `auth/mod.rs` | `Proxy-Authorization: Preshared <token>` |
 | Privacy Pass | `privacy_pass.rs` | Deployer-supplied provider; retry on challenge |
-| `cloudflare_mtls` | `tls.rs`, `provider_adapter.rs` | Legacy mode string retained for schema compatibility; treated as generic TLS client certificate auth |
+| `cloudflare_mtls` | `transport/tls.rs`, `auth/provider_adapter.rs` | Legacy mode string retained for schema compatibility; treated as generic TLS client certificate auth |
 
 ## Transport selection
 
-- UDP attempts HTTP/3 CONNECT-UDP (`h3.rs`) and may fall back to HTTP/2 CONNECT-UDP capsules when `use_http2_fallback` is true.
-- TCP uses the independent `tcp_protocol` policy. `http2` selects HTTP/2 classic CONNECT (`h2.rs`) directly; it is not a fallback from a defective H3 attempt.
+- UDP attempts HTTP/3 CONNECT-UDP (`transport/h3/mod.rs`) and may fall back to HTTP/2 CONNECT-UDP capsules when `use_http2_fallback` is true.
+- TCP uses the independent `tcp_protocol` policy. `http2` selects HTTP/2 classic CONNECT (`transport/h2/mod.rs`) directly; it is not a fallback from a defective H3 attempt.
 - TCP configurations that request HTTP/3 are rejected with `Unsupported` before DNS, socket creation, or QUIC establishment. The pinned H3 encoder emits scheme and path pseudo-fields for every request and therefore cannot encode the RFC 9114 classic CONNECT request shape.
 
 ## URL validation

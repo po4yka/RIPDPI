@@ -1,10 +1,10 @@
 use std::io;
 use std::net::SocketAddr;
 
-use crate::client::AsyncIo;
 use crate::config::MasqueConfig;
-use crate::tls::{apply_h2_client_auth, apply_h2_root_certificate, ech_setup};
-use crate::url::ProxyOrigin;
+use crate::transport::AsyncIo;
+use crate::transport::tls::{apply_h2_client_auth, apply_h2_root_certificate, ech_setup};
+use crate::transport::url::ProxyOrigin;
 
 /// # Cancel safety:
 /// cancel-safe: partial carriers and TLS state are owned until return. Retry is

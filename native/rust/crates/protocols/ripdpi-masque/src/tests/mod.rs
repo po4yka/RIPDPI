@@ -21,12 +21,12 @@ use super::*;
 use crate::auth::PrivacyPassProviderResponse;
 use crate::capsule::CapsuleReader;
 use crate::config::{MasqueAuthMode, MasqueConfig, MasqueTcpProtocol};
-use crate::h2::{build_h2_connect_udp_request, encode_h2_datagram_capsule};
-use crate::h3::decode_udp_payload;
 use crate::migration::{H3FallbackReason, MigrationStatus};
 use crate::request::apply_request_headers;
 use crate::response::{AttemptError, validate_connect_udp_response, validate_proxy_response};
-use crate::url::{
+use crate::transport::h2::{build_h2_connect_udp_request, encode_h2_datagram_capsule};
+use crate::transport::h3::decode_udp_payload;
+use crate::transport::url::{
     ProxyOrigin, TargetAuthority, build_connect_udp_path, parse_proxy_origin, parse_target, resolve_proxy_socket_addr,
 };
 
@@ -268,7 +268,8 @@ async fn h2_proxy_handshake_sends_grease_ech_without_a_published_config() {
     let config = grease_test_config(MasqueTcpProtocol::Http2);
     let (client, mut proxy) = tokio::io::duplex(16 * 1024);
     let attempt = tokio::spawn(async move {
-        let _ = crate::h2::attempt_h2_connect_tcp_over_transport(&config, client, "example.com:443", None).await;
+        let _ =
+            crate::transport::h2::attempt_h2_connect_tcp_over_transport(&config, client, "example.com:443", None).await;
     });
 
     let mut header = [0u8; 5];
@@ -286,7 +287,7 @@ async fn h2_proxy_handshake_sends_grease_ech_without_a_published_config() {
 fn h3_proxy_handshake_sends_grease_ech_without_a_published_config() {
     let config = grease_test_config(MasqueTcpProtocol::Http3);
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let tls_config = crate::h3::h3_tls_config(&config, roots).expect("H3 TLS config");
+    let tls_config = crate::transport::h3::h3_tls_config(&config, roots).expect("H3 TLS config");
     let server_name = rustls::pki_types::ServerName::try_from("masque.example").expect("server name");
     let mut connection = rustls::ClientConnection::new(Arc::new(tls_config), server_name).expect("client");
     let mut record = Vec::new();
@@ -636,7 +637,7 @@ async fn quic_migration_snapshot_records_http2_fallback_reason() {
     })
     .expect("client");
 
-    client.inner.record_quic_migration_status("http2_fallback", Some("http3_connect_failed_connect")).await;
+    client.inner.migration.record_quic_migration_status("http2_fallback", Some("http3_connect_failed_connect")).await;
 
     assert_eq!(
         (Some("http2_fallback".to_string()), Some("http3_connect_failed_connect".to_string()),),
@@ -688,7 +689,11 @@ async fn assert_snapshot_captures_fallback_reason(reason: &H3FallbackReason) {
     assert_eq!(expected_reason, reason.as_string(), "documented reason string drifted from the enum rendering");
 
     let client = fallback_snapshot_test_client();
-    client.inner.record_quic_migration_status(MigrationStatus::Http2Fallback.as_str(), Some(&reason.as_string())).await;
+    client
+        .inner
+        .migration
+        .record_quic_migration_status(MigrationStatus::Http2Fallback.as_str(), Some(&reason.as_string()))
+        .await;
 
     assert_eq!(
         (Some("http2_fallback".to_string()), Some(expected_reason)),
@@ -873,7 +878,7 @@ async fn h3_connect_udp_boundary_rejects_one_byte_over_limit_without_closing_flo
     let discovery_deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(10);
     loop {
         let snapshot = udp.quic_path_snapshot(fixture.udp_target()).expect("active QUIC path");
-        if snapshot.current_mtu == crate::h3::H3_MTU_DISCOVERY_UPPER_BOUND {
+        if snapshot.current_mtu == crate::transport::h3::H3_MTU_DISCOVERY_UPPER_BOUND {
             break;
         }
         assert!(tokio::time::Instant::now() < discovery_deadline, "PMTUD did not converge: {snapshot:?}");
@@ -941,7 +946,7 @@ async fn h3_connect_udp_boundary_rejects_one_byte_over_limit_without_closing_flo
 /// `provider_adapter::tests`).
 #[tokio::test]
 async fn adapter_selected_http_auth_lands_on_connect_udp_request() {
-    use crate::provider_adapter::adapter_for_config;
+    use crate::auth::provider_adapter::adapter_for_config;
 
     for (auth_mode, token) in [("bearer", "bearer-secret"), ("preshared", "preshared-secret")] {
         let fixture = MasqueH2ConnectUdpFixture::start_refusing_quic().await.expect("start MASQUE fixture");
@@ -1474,7 +1479,7 @@ async fn new_udp_flows_go_straight_to_http2_after_a_recent_h3_failure() {
     let client = MasqueClient::new(config).expect("client");
     let mut udp = client.udp_session();
     udp.ensure_flow(&fixture.udp_echo_target()).await.expect("first flow falls back to HTTP/2");
-    assert!(udp.client.h3_udp_in_cooldown().await, "an H3 timeout must arm the cooldown");
+    assert!(udp.client.migration.h3_udp_in_cooldown().await, "an H3 timeout must arm the cooldown");
 
     let started = std::time::Instant::now();
     udp.send_to("127.0.0.1:9", b"second").await.expect("second flow opens over HTTP/2");
@@ -1531,7 +1536,7 @@ async fn an_h3_refusal_of_one_target_does_not_arm_the_h3_cooldown() {
     udp.ensure_flow("127.0.0.1:9").await.expect_err("both attempts fail");
     let _h3_connection = server.await.expect("server task");
 
-    assert!(!udp.client.h3_udp_in_cooldown().await, "a refused target must not push other flows off H3");
+    assert!(!udp.client.migration.h3_udp_in_cooldown().await, "a refused target must not push other flows off H3");
 }
 
 fn keep_alive_pings(udp: &MasqueUdpRelay, target: &str) -> u64 {
@@ -1647,7 +1652,7 @@ async fn a_waiting_receive_closes_flows_that_go_idle() {
     );
     // Goes idle 100 ms from now, and no new target ever opens a flow.
     flow.last_used =
-        std::time::Instant::now() - crate::udp::UDP_FLOW_IDLE_TIMEOUT + std::time::Duration::from_millis(100);
+        std::time::Instant::now() - crate::udp_relay::UDP_FLOW_IDLE_TIMEOUT + std::time::Duration::from_millis(100);
     udp.flows.insert("idle:53".to_string(), flow);
 
     let waited = tokio::time::timeout(std::time::Duration::from_millis(500), udp.recv_from()).await;
