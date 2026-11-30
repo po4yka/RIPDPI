@@ -17,27 +17,16 @@ WORKSPACE_MANIFEST = REPO_ROOT / "native/rust/Cargo.toml"
 
 RUNTIME_API_FORBIDDEN_PROD_DEPS = {
     "ripdpi-capabilities",
-    "ripdpi-cloudflare-origin",
     "ripdpi-desync-runtime",
     "ripdpi-dns-resolver",
-    "ripdpi-hysteria2",
     "ripdpi-ipfrag",
-    "ripdpi-masque",
     "ripdpi-native-protect",
-    "ripdpi-naiveproxy",
     "ripdpi-privileged-ops",
     "ripdpi-proxy-runtime",
-    "ripdpi-relay-core",
-    "ripdpi-relay-mux",
     "ripdpi-root-helper-protocol",
     "ripdpi-runtime-platform",
     "ripdpi-session",
-    "ripdpi-shadowtls",
-    "ripdpi-tuic",
-    "ripdpi-vless",
     "ripdpi-ws-bootstrap",
-    "ripdpi-ws-tunnel",
-    "ripdpi-xhttp",
 }
 
 RUNTIME_PLATFORM_ALLOWED_PROD_DEPS = {
@@ -230,7 +219,7 @@ def collect_violations(metadata: dict[str, Any]) -> list[Violation]:
             deps_by_package,
             "ripdpi-runtime-api",
             RUNTIME_API_FORBIDDEN_PROD_DEPS,
-            "runtime API crate must stay contract-only and avoid platform, DNS, WS tunnel, and proxy internals",
+            "runtime API crate must stay contract-only and avoid platform, DNS, and proxy internals",
         )
     )
     violations.extend(check_platform_allowlist(deps_by_package))

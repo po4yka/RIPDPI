@@ -32,7 +32,7 @@ class DependencyDirectionTests(unittest.TestCase):
     def test_entrypoint_and_android_direction_edges_fail(self) -> None:
         graph = {
             "ripdpi-android-proxy-adapter": {"ripdpi-android"},
-            "ripdpi-runtime-services": {"ripdpi-android", "ripdpi-android-proxy-adapter"},
+            "ripdpi-runtime-services": {"ripdpi-android", "ripdpi-android-proxy-adapter", "ripdpi-proxy-runtime"},
         }
 
         violations = sut.dependency_direction_violations(graph, self._manifest_paths(graph))
@@ -67,6 +67,195 @@ class DependencyDirectionTests(unittest.TestCase):
             crate: Path(f"native/rust/crates/{crate}/Cargo.toml")
             for crate in graph
         }
+
+
+GROUP_TABLE = """
+[workspace.metadata.ripdpi.group-dependencies]
+foundation = []
+dns = ["foundation"]
+diagnostics = ["foundation", "dns"]
+dev = ["foundation", "dns", "diagnostics"]
+"""
+
+
+class GroupEdgeTests(unittest.TestCase):
+    def test_allowed_edges_pass(self) -> None:
+        violations = self._violations(
+            {
+                "foundation/base": "",
+                "dns/resolver": '[dependencies]\nbase = { workspace = true }\ncache = { workspace = true }\n',
+                "dns/cache": "",
+                "diagnostics/probe": '[dependencies]\nresolver = { workspace = true }\n[dev-dependencies]\nfixture = { workspace = true }\n',
+                "dev/fixture": '[dependencies]\nprobe = { workspace = true }\n',
+            }
+        )
+
+        self.assertEqual(violations, [])
+
+    def test_forbidden_edge_fails_in_every_dependency_form(self) -> None:
+        forms = {
+            "plain": '[dependencies]\nprobe = { workspace = true }\n',
+            "optional": '[dependencies]\nprobe = { workspace = true, optional = true }\n',
+            "target-specific": "[target.'cfg(target_os = \"android\")'.dependencies]\nprobe = { workspace = true }\n",
+            "build": '[build-dependencies]\nprobe = { workspace = true }\n',
+            "target-specific build": "[target.'cfg(unix)'.build-dependencies]\nprobe = { workspace = true }\n",
+            "path": '[dependencies]\nprobe = { path = "../../diagnostics/probe" }\n',
+            "renamed": '[dependencies]\nalias = { path = "../../diagnostics/probe", package = "probe" }\n',
+            "renamed in the workspace table": '[dependencies]\nprobe-alias = { workspace = true }\n',
+        }
+        for form, dependencies in forms.items():
+            with self.subTest(form=form):
+                violations = self._violations({"dns/resolver": dependencies, "diagnostics/probe": ""})
+
+                self.assertEqual(
+                    [(violation.path, violation.message) for violation in violations],
+                    [
+                        (
+                            "native/rust/crates/dns/resolver/Cargo.toml",
+                            "resolver (group `dns`) must not depend on probe (group `diagnostics`): "
+                            "`dns` can depend only on: foundation",
+                        )
+                    ],
+                )
+
+    def test_dev_crate_is_a_dev_dependency_only(self) -> None:
+        violations = self._violations(
+            {
+                "diagnostics/probe": '[dependencies]\nfixture = { workspace = true, optional = true }\n',
+                "dev/fixture": "",
+            }
+        )
+
+        self.assertEqual(
+            [violation.message for violation in violations],
+            [
+                "probe (group `diagnostics`) must not depend on fixture (group `dev`): "
+                "a `dev` crate can be a dev-dependency only"
+            ],
+        )
+
+    def test_crate_directory_named_target_is_checked(self) -> None:
+        violations = self._violations(
+            {"dns/target": '[dependencies]\nprobe = { workspace = true }\n', "diagnostics/probe": ""}
+        )
+
+        self.assertEqual(
+            [violation.message.split(":")[0] for violation in violations],
+            ["target (group `dns`) must not depend on probe (group `diagnostics`)"],
+        )
+
+    def test_crate_outside_a_known_group_directory_fails(self) -> None:
+        for location in ("flat", "unknown/demo", "dns/nested/demo"):
+            with self.subTest(location=location):
+                violations = self._violations({location: ""})
+
+                self.assertEqual(len(violations), 1)
+                self.assertEqual(violations[0].path, f"native/rust/crates/{location}/Cargo.toml")
+                self.assertIn("must be at native/rust/crates/<group>/<crate>", violations[0].message)
+
+    def test_workspace_member_outside_the_crates_directory_fails(self) -> None:
+        violations = self._violations({"dns/resolver": ""}, members=["crates/dns/resolver", "vendor/paste", "tools/extra"])
+
+        self.assertEqual(len(violations), 1)
+        self.assertIn("workspace member `tools/extra` must be at", violations[0].message)
+
+    def test_table_row_cannot_hold_dev_or_an_unknown_group(self) -> None:
+        table = GROUP_TABLE.replace('dns = ["foundation"]', 'dns = ["foundation", "dev", "typo"]')
+
+        violations = self._violations({"dns/resolver": ""}, table=table)
+
+        self.assertEqual(
+            [violation.message.split(":")[0] for violation in violations],
+            [
+                "group-dependencies row `dns` must not hold `dev`",
+                "group-dependencies row `dns` must not hold `typo`",
+            ],
+        )
+
+    def test_repository_table_keeps_the_edges_that_replaced_name_rules(self) -> None:
+        table = sut.read_toml(sut.REPO_ROOT / sut.WORKSPACE_MANIFEST)["workspace"]["metadata"]["ripdpi"][
+            "group-dependencies"
+        ]
+        forbidden = {
+            "runtime": {"protocols", "relay", "helpers", "wireguard", "tunnel", "diagnostics", "android"},
+            "platform": {"runtime", "relay", "wireguard", "tunnel", "diagnostics", "android"},
+            "diagnostics": {"protocols", "android"},
+        }
+
+        network = {"foundation", "dns", "protocols", "wireguard", "relay"}
+
+        for group, groups in forbidden.items():
+            self.assertEqual(groups & set(table[group]), set(), group)
+        for group in network:
+            self.assertLessEqual(set(table[group]), network, group)
+        self.assertEqual([group for group, row in table.items() if "dev" in row and group != "dev"], [])
+
+    def _violations(
+        self,
+        crates: dict[str, str],
+        members: list[str] | None = None,
+        table: str = GROUP_TABLE,
+    ) -> list[sut.Violation]:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            names = {location: location.rsplit("/", 1)[-1] for location in crates}
+            member_list = members if members is not None else [f"crates/{location}" for location in crates]
+            workspace_dependencies = "".join(
+                f'{name} = {{ path = "crates/{location}" }}\n' for location, name in names.items()
+            )
+            if "probe" in names.values():
+                workspace_dependencies += 'probe-alias = { path = "crates/diagnostics/probe", package = "probe" }\n'
+            manifest = root / sut.WORKSPACE_MANIFEST
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(
+                f"[workspace]\nmembers = {member_list!r}\n\n[workspace.dependencies]\n{workspace_dependencies}{table}",
+                encoding="utf-8",
+            )
+            for location, dependencies in crates.items():
+                path = root / sut.CRATES_ROOT / location / "Cargo.toml"
+                path.parent.mkdir(parents=True)
+                path.write_text(
+                    f'[package]\nname = "{names[location]}"\nversion = "0.1.0"\n\n{dependencies}',
+                    encoding="utf-8",
+                )
+            workspace = sut.read_toml(manifest)["workspace"]
+            graph, _, manifest_paths = sut.production_dependency_graph(root, workspace["dependencies"])
+            return sut.group_edge_violations(
+                graph,
+                manifest_paths,
+                workspace["metadata"]["ripdpi"]["group-dependencies"],
+                workspace["members"],
+            )
+
+
+class JniContainmentTests(unittest.TestCase):
+    def test_only_the_android_group_can_pull_jni(self) -> None:
+        dependencies = {"bridge": {"jni"}, "resolver": {"renamed-jni", "ndk-sys"}, "probe": {"android-support"}}
+        manifest_paths = {
+            "bridge": Path("native/rust/crates/android/bridge/Cargo.toml"),
+            "resolver": Path("native/rust/crates/dns/resolver/Cargo.toml"),
+            "probe": Path("native/rust/crates/diagnostics/probe/Cargo.toml"),
+        }
+
+        violations = sut.jni_containment_violations(dependencies, manifest_paths)
+
+        self.assertEqual(
+            [(violation.path, violation.message.split(":")[0]) for violation in violations],
+            [
+                ("native/rust/crates/diagnostics/probe/Cargo.toml", "probe must not depend on `android-support`"),
+                ("native/rust/crates/dns/resolver/Cargo.toml", "resolver must not depend on `ndk-sys`"),
+            ],
+        )
+
+    def test_renamed_jni_dependency_counts_under_its_package_name(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manifest = Path(temp_dir) / "Cargo.toml"
+            manifest.write_text(
+                '[package]\nname = "resolver"\n\n[dependencies]\nbridge = { version = "1", package = "jni" }\n',
+                encoding="utf-8",
+            )
+
+            self.assertEqual(sut.manifest_production_dependencies(manifest, {}), {"jni"})
 
 
 class AdapterContractTests(unittest.TestCase):
@@ -244,6 +433,16 @@ class RepoCollectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             repo_root = Path(temp_dir)
             self._write(
+                repo_root / "native/rust/Cargo.toml",
+                '[workspace]\nmembers = ["crates/*/*"]\n\n'
+                '[workspace.metadata.ripdpi.group-dependencies]\n'
+                'runtime = ["dpi"]\ndiagnostics = ["dpi"]\ndpi = []\n',
+            )
+            self._write(
+                repo_root / "native/rust/crates/dpi/ripdpi-proxy-config/Cargo.toml",
+                self._manifest("ripdpi-proxy-config", set()),
+            )
+            self._write(
                 repo_root / "native/rust/crates/android/ripdpi-android-proxy-adapter/src/lib.rs",
                 "pub(crate) fn proxy_start_entry() {}\n",
             )
@@ -286,6 +485,19 @@ class RepoCollectionTests(unittest.TestCase):
 
             violations = sut.collect_violations(repo_root)
             self.assertEqual(violations, [])
+
+            self._write(
+                repo_root / "native/rust/crates/dpi/ripdpi-proxy-config/Cargo.toml",
+                self._manifest("ripdpi-proxy-config", {"jni", "ripdpi-monitor-engine"}),
+            )
+
+            self.assertEqual(
+                [violation.message.split(":")[0] for violation in sut.collect_violations(repo_root)],
+                [
+                    "ripdpi-proxy-config (group `dpi`) must not depend on ripdpi-monitor-engine (group `diagnostics`)",
+                    "ripdpi-proxy-config must not depend on `jni`",
+                ],
+            )
 
     @staticmethod
     def _write(path: Path, text: str) -> None:

@@ -13,7 +13,10 @@ from check_native_hotspot_budgets import production_source
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
+WORKSPACE_MANIFEST = Path("native/rust/Cargo.toml")
 CRATES_ROOT = Path("native/rust/crates")
+ANDROID_GROUP = "android"
+DEV_GROUP = "dev"
 ADAPTER_FILES = (
     Path("native/rust/crates/android/ripdpi-android-proxy-adapter/src/lib.rs"),
     Path("native/rust/crates/android/ripdpi-android-diagnostics-adapter/src/lib.rs"),
@@ -114,31 +117,14 @@ ENTRYPOINT_CRATES = frozenset(
 RUNTIME_BOUNDARY_CRATES = frozenset({"ripdpi-runtime-api", "ripdpi-runtime-decision-ports"})
 RUNTIME_BOUNDARY_FORBIDDEN_DEPENDENCIES = frozenset(
     {
-        "ripdpi-amneziawg-android",
-        "ripdpi-android",
-        "ripdpi-android-bridge-support",
-        "ripdpi-android-diagnostics-adapter",
-        "ripdpi-android-fetch-adapter",
-        "ripdpi-android-platform-adapter",
-        "ripdpi-android-proxy-adapter",
-        "ripdpi-android-telemetry-adapter",
-        "ripdpi-android-vpn-protect-adapter",
-        "ripdpi-monitor-engine",
-        "ripdpi-monitor-lane-adapter",
-        "ripdpi-monitor-proxy-runtime",
         "ripdpi-proxy-runtime",
         "ripdpi-proxy-runtime-adapter",
         "ripdpi-proxy-runtime-desync-adapter",
-        "ripdpi-relay-android",
         "ripdpi-runtime-adaptive",
         "ripdpi-runtime-platform",
         "ripdpi-runtime-policy",
         "ripdpi-runtime-services",
         "ripdpi-runtime-strategy",
-        "ripdpi-tunnel-android",
-        "ripdpi-tunnel-core",
-        "ripdpi-tunnel-intercept",
-        "ripdpi-warp-android",
     }
 )
 PROXY_RUNTIME_FORBIDDEN_DEPENDENCIES = frozenset(
@@ -158,7 +144,6 @@ PROXY_RUNTIME_FORBIDDEN_DEPENDENCIES = frozenset(
         "ripdpi-runtime-strategy",
         "ripdpi-session",
         "ripdpi-ws-bootstrap",
-        "ripdpi-ws-tunnel",
     }
 )
 MONITOR_ENGINE_FORBIDDEN_DEPENDENCIES = frozenset(
@@ -179,7 +164,6 @@ MONITOR_ENGINE_FORBIDDEN_DEPENDENCIES = frozenset(
 DIAGNOSTICS_BOUNDARY_CRATES = frozenset({"ripdpi-diagnostics-contracts", "ripdpi-diagnostics-transport"})
 DIAGNOSTICS_UPWARD_DEPENDENCIES = frozenset(
     {
-        "ripdpi-android-diagnostics-adapter",
         "ripdpi-diagnostics-runner",
         "ripdpi-monitor-engine",
         "ripdpi-monitor-lane-adapter",
@@ -192,36 +176,6 @@ WS_TRANSPORT_PORT_CONSUMERS = frozenset(
         "ripdpi-diagnostics-telegram",
         "ripdpi-ws-bootstrap",
         "ripdpi-ws-tunnel",
-    }
-)
-RUNTIME_UPWARD_DEPENDENCY_PREFIXES = (
-    "ripdpi-android",
-    "ripdpi-monitor",
-    "ripdpi-proxy-runtime",
-    "ripdpi-relay",
-    "ripdpi-tunnel",
-    "ripdpi-warp",
-)
-
-
-# NATIVE_RUST.md §3 rule 2 ("JNI containment") and §5: only the 13 L8
-# Android/JNI crates (enumerated in §6) may pull `jni`, `android-support`,
-# `android_logger`, or an `ndk-*` crate. Every other crate must stay JNI-free.
-L8_JNI_ALLOWED_CRATES = frozenset(
-    {
-        "ripdpi-android",
-        "ripdpi-tunnel-android",
-        "ripdpi-relay-android",
-        "ripdpi-warp-android",
-        "ripdpi-amneziawg-android",
-        "android-support",
-        "ripdpi-android-bridge-support",
-        "ripdpi-android-proxy-adapter",
-        "ripdpi-android-diagnostics-adapter",
-        "ripdpi-android-fetch-adapter",
-        "ripdpi-android-platform-adapter",
-        "ripdpi-android-vpn-protect-adapter",
-        "ripdpi-android-telemetry-adapter",
     }
 )
 ANDROID_JNI_DEPENDENCY_NAMES = frozenset({"jni", "android-support", "android_logger"})
@@ -248,30 +202,54 @@ def crate_name(manifest: Path) -> str:
     return manifest.parent.name
 
 
-def dependency_names(table: object, workspace_crates: set[str]) -> set[str]:
-    if not isinstance(table, dict):
-        return set()
-    return {name for name in table if name in workspace_crates}
+def dependency_package(name: str, spec: object, workspace_dependencies: dict) -> str:
+    if isinstance(spec, dict) and spec.get("workspace") is True:
+        spec = workspace_dependencies.get(name)
+    return str(spec["package"]) if isinstance(spec, dict) and "package" in spec else name
 
 
-def manifest_production_dependencies(manifest: Path, workspace_crates: set[str]) -> set[str]:
+def manifest_production_dependencies(manifest: Path, workspace_dependencies: dict) -> set[str]:
+    """Package names of the normal and build dependencies of one crate. Optional
+    and target-specific dependencies are included, and a renamed dependency
+    counts under its package name."""
     data = read_toml(manifest)
-    dependencies = dependency_names(data.get("dependencies"), workspace_crates)
-    for target in data.get("target", {}).values():
-        if isinstance(target, dict):
-            dependencies.update(dependency_names(target.get("dependencies"), workspace_crates))
-    return dependencies
+    tables = [data, *(target for target in data.get("target", {}).values() if isinstance(target, dict))]
+    return {
+        dependency_package(name, spec, workspace_dependencies)
+        for table in tables
+        for key in ("dependencies", "build-dependencies")
+        if isinstance(table.get(key), dict)
+        for name, spec in table[key].items()
+    }
 
 
-def production_dependency_graph(repo_root: Path) -> tuple[dict[str, set[str]], dict[str, Path]]:
-    manifests = sorted((repo_root / CRATES_ROOT).glob("*/*/Cargo.toml"))
-    manifest_paths = {crate_name(manifest): manifest.relative_to(repo_root) for manifest in manifests}
-    workspace_crates = set(manifest_paths)
-    graph = {
-        crate: manifest_production_dependencies(repo_root / relative_path, workspace_crates)
+def crate_manifests(repo_root: Path) -> list[Path]:
+    crates_root = repo_root / CRATES_ROOT
+    return sorted(
+        manifest.relative_to(repo_root)
+        for manifest in crates_root.rglob("Cargo.toml")
+        if "target" not in manifest.relative_to(crates_root).parts[2:-1]
+    )
+
+
+def production_dependency_graph(
+    repo_root: Path,
+    workspace_dependencies: dict,
+) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, Path]]:
+    """Return the workspace edges, every production dependency name, and the manifest path of each crate."""
+    manifest_paths = {crate_name(repo_root / manifest): manifest for manifest in crate_manifests(repo_root)}
+    dependencies = {
+        crate: manifest_production_dependencies(repo_root / relative_path, workspace_dependencies)
         for crate, relative_path in manifest_paths.items()
     }
-    return graph, manifest_paths
+    graph = {crate: names & set(manifest_paths) for crate, names in dependencies.items()}
+    return graph, dependencies, manifest_paths
+
+
+def group_of(manifest: Path) -> str | None:
+    """The group of a crate is its directory: `native/rust/crates/<group>/<crate>`."""
+    parts = manifest.relative_to(CRATES_ROOT).parts
+    return parts[0] if len(parts) == 3 else None
 
 
 def is_android_surface(crate: str) -> bool:
@@ -291,24 +269,11 @@ def is_diagnostics_implementation_dependency(crate: str) -> bool:
 
 
 def is_upward_runtime_dependency(crate: str) -> bool:
-    return crate.startswith(RUNTIME_UPWARD_DEPENDENCY_PREFIXES)
+    return crate.startswith("ripdpi-proxy-runtime")
 
 
 def is_android_jni_dependency(name: str) -> bool:
     return name in ANDROID_JNI_DEPENDENCY_NAMES or name == "ndk" or name.startswith("ndk-")
-
-
-def manifest_all_production_dependencies(manifest: Path) -> set[str]:
-    """Every production dependency name (workspace and external) of one crate."""
-    data = read_toml(manifest)
-    names: set[str] = set()
-    table = data.get("dependencies")
-    if isinstance(table, dict):
-        names.update(table)
-    for target in data.get("target", {}).values():
-        if isinstance(target, dict) and isinstance(target.get("dependencies"), dict):
-            names.update(target["dependencies"])
-    return names
 
 
 def dependency_violation(
@@ -413,10 +378,64 @@ def dependency_direction_violations(
                         manifest_paths,
                         source,
                         dependency,
-                        "runtime crates must not point upward into adapters, entrypoints, or composition hubs",
+                        "runtime crates must not point upward into the proxy runtime composition crates",
                     )
                 )
 
+    return violations
+
+
+def group_edge_violations(
+    graph: dict[str, set[str]],
+    manifest_paths: dict[str, Path],
+    allowed: dict[str, list[str]],
+    members: list[str],
+) -> list[Violation]:
+    """Enforce `[workspace.metadata.ripdpi.group-dependencies]`: a production
+    dependency from a crate in group X to a crate in group Y needs Y in the row
+    of X. No row can hold `dev`, so a `dev` crate is a dev-dependency only."""
+    violations: list[Violation] = []
+    placement = f"{CRATES_ROOT.as_posix()}/<group>/<crate>, where <group> is one of: {', '.join(allowed)}"
+    for group, row in sorted(allowed.items()):
+        for entry in row:
+            if entry not in allowed or (entry == DEV_GROUP and group != DEV_GROUP):
+                violations.append(
+                    Violation(
+                        path=WORKSPACE_MANIFEST.as_posix(),
+                        message=f"group-dependencies row `{group}` must not hold `{entry}`: it is not a group "
+                        "that production code can depend on",
+                    )
+                )
+    for member in members:
+        if not member.startswith(("crates/", "vendor/")):
+            violations.append(
+                Violation(
+                    path=WORKSPACE_MANIFEST.as_posix(),
+                    message=f"workspace member `{member}` must be at {placement}",
+                )
+            )
+    for source, path in sorted(manifest_paths.items()):
+        group = group_of(path)
+        if group not in allowed:
+            violations.append(Violation(path=path.as_posix(), message=f"{source} must be at {placement}"))
+            continue
+        for dependency in sorted(graph[source]):
+            dependency_group = group_of(manifest_paths[dependency])
+            if dependency_group == group or dependency_group not in allowed:
+                continue
+            if dependency_group not in allowed[group]:
+                rule = (
+                    "a `dev` crate can be a dev-dependency only"
+                    if dependency_group == DEV_GROUP
+                    else f"`{group}` can depend only on: {', '.join(allowed[group]) or 'no other group'}"
+                )
+                violations.append(
+                    Violation(
+                        path=path.as_posix(),
+                        message=f"{source} (group `{group}`) must not depend on {dependency} "
+                        f"(group `{dependency_group}`): {rule}",
+                    )
+                )
     return violations
 
 
@@ -424,7 +443,7 @@ def ws_transport_layer_violations(
     graph: dict[str, set[str]],
     manifest_paths: dict[str, Path],
 ) -> list[Violation]:
-    """Keep the Telegram WS contract below its L4/L6/L7 consumers."""
+    """Keep the Telegram WS contract below its consumers."""
     violations: list[Violation] = []
     port_dependencies = graph.get(WS_TRANSPORT_PORT_CRATE, set())
     for dependency in sorted(port_dependencies):
@@ -433,7 +452,7 @@ def ws_transport_layer_violations(
                 manifest_paths,
                 WS_TRANSPORT_PORT_CRATE,
                 dependency,
-                "the L2 WS transport port must remain a dependency-free contract boundary",
+                "the WS transport port must remain a dependency-free contract boundary",
             )
         )
 
@@ -447,46 +466,33 @@ def ws_transport_layer_violations(
                     manifest_paths,
                     consumer,
                     WS_TRANSPORT_PORT_CRATE,
-                    "WS bootstrap, diagnostics, and the concrete tunnel must share the L2 port contract",
-                )
-            )
-        if consumer != "ripdpi-ws-tunnel" and "ripdpi-ws-tunnel" in dependencies:
-            violations.append(
-                dependency_violation(
-                    manifest_paths,
-                    consumer,
-                    "ripdpi-ws-tunnel",
-                    "L4/L6 consumers must depend on the L2 WS transport port, not its L7 implementation",
+                    "WS bootstrap, diagnostics, and the concrete tunnel must share the port contract",
                 )
             )
     return violations
 
 
 def jni_containment_violations(
-    repo_root: Path,
+    dependencies: dict[str, set[str]],
     manifest_paths: dict[str, Path],
 ) -> list[Violation]:
-    """NATIVE_RUST.md §3 rule 2 / §5: keep `jni` and friends out of non-L8 crates.
-
-    Only the 13 L8 Android/JNI crates may carry a production dependency on
-    `jni`, `android-support`, `android_logger`, or an `ndk-*` crate. The
-    existing dependency-direction check only inspects workspace-crate edges, so
-    this guards the *external* Android/JNI crates a lower crate could pull in
-    directly.
-    """
+    """NATIVE_RUST.md, JNI containment: only a crate in the `android` group may
+    carry a production dependency on `jni`, `android-support`, `android_logger`,
+    or an `ndk-*` crate. The group table covers workspace edges only, so this
+    guards the external Android/JNI crates that another crate could pull in."""
     violations: list[Violation] = []
     for crate, relative_path in sorted(manifest_paths.items()):
-        if crate in L8_JNI_ALLOWED_CRATES:
+        if group_of(relative_path) == ANDROID_GROUP:
             continue
-        for dependency in sorted(manifest_all_production_dependencies(repo_root / relative_path)):
+        for dependency in sorted(dependencies[crate]):
             if is_android_jni_dependency(dependency):
                 violations.append(
                     Violation(
                         path=relative_path.as_posix(),
                         message=(
-                            f"{crate} must not depend on `{dependency}`: only the 13 L8 "
-                            "Android/JNI crates may pull jni / android-support / android_logger / "
-                            "ndk-* (NATIVE_RUST.md §3 rule 2, §5)"
+                            f"{crate} must not depend on `{dependency}`: only a crate in the "
+                            f"`{ANDROID_GROUP}` group may pull jni / android-support / android_logger / "
+                            "ndk-* (NATIVE_RUST.md, JNI containment)"
                         ),
                     )
                 )
@@ -612,10 +618,19 @@ def monitor_engine_dependency_violations(relative_path: Path, source_text: str) 
 def collect_violations(repo_root: Path) -> list[Violation]:
     violations: list[Violation] = []
 
-    graph, manifest_paths = production_dependency_graph(repo_root)
+    workspace = read_toml(repo_root / WORKSPACE_MANIFEST)["workspace"]
+    graph, dependencies, manifest_paths = production_dependency_graph(repo_root, workspace.get("dependencies", {}))
+    violations.extend(
+        group_edge_violations(
+            graph,
+            manifest_paths,
+            workspace["metadata"]["ripdpi"]["group-dependencies"],
+            workspace["members"],
+        )
+    )
     violations.extend(dependency_direction_violations(graph, manifest_paths))
     violations.extend(ws_transport_layer_violations(graph, manifest_paths))
-    violations.extend(jni_containment_violations(repo_root, manifest_paths))
+    violations.extend(jni_containment_violations(dependencies, manifest_paths))
 
     for relative_path in ADAPTER_FILES:
         source_path = repo_root / relative_path

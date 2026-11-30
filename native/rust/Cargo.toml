@@ -568,18 +568,25 @@ debug = "line-tables-only"
 # off for the local-dev Android profile and tank rebuild speed.
 incremental = true
 
-[workspace.metadata.ripdpi]
-# Crates that are test/bench/debug infrastructure only.
-# They must never appear as non-dev dependencies of production crates.
-test-support-crates = [
-    "golden-test-support",
-    "local-network-fixture",
-    "native-soak-support",
-    "ripdpi-bench",
-]
-local-debug-crates = [
-    "ripdpi-cli",
-]
+# The group of a crate is its directory: crates/<group>/<crate>. A production
+# dependency from a crate in one group to a crate in another group needs the
+# target group in the row of the source group. No row holds `dev`: a `dev`
+# crate is a dev-dependency only. docs/architecture/NATIVE_RUST.md gives the rules.
+[workspace.metadata.ripdpi.group-dependencies]
+foundation = []
+dns = ["foundation"]
+protocols = ["foundation", "dns"]
+wireguard = ["foundation"]
+relay = ["foundation", "protocols"]
+dpi = ["foundation"]
+platform = ["foundation", "dpi"]
+runtime = ["foundation", "dns", "dpi", "platform"]
+tunnel = ["foundation", "dns", "dpi", "platform", "runtime"]
+diagnostics = ["foundation", "dns", "dpi", "platform", "runtime"]
+host = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics"]
+android = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host"]
+helpers = ["foundation", "protocols", "platform"]
+dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "android", "helpers"]
 
 [patch.crates-io]
 paste = { path = "vendor/paste" }

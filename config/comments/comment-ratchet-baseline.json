@@ -1,5 +1,5 @@
 {
- "total": 45551,
+ "total": 45548,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -3164,7 +3164,6 @@
   "scripts/ci/check_harness_manifests.py": 13,
   "scripts/ci/check_harness_policy.py": 28,
   "scripts/ci/check_locking_and_shared_state.py": 3,
-  "scripts/ci/check_native_architecture_contracts.py": 3,
   "scripts/ci/check_packed_structs.py": 8,
   "scripts/ci/check_phantomdata_variance.py": 12,
   "scripts/ci/check_pin_and_self_reference.py": 8,
