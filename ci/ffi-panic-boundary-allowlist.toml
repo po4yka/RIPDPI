@@ -39,7 +39,7 @@ owner = "infra"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/platform/ripdpi-runtime-platform/src/process.rs"
+file = "native/rust/crates/platform/ripdpi-runtime-platform/src/capability/process.rs"
 function = "handle_shutdown_signal"
 reason = """\
 Body is one `SHUTDOWN_REQUESTED.store(true, Ordering::Release)`. AtomicBool::store \

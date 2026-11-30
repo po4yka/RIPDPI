@@ -40,7 +40,7 @@
 # Entries below document the production raw slice conversions that remain.
 
 [[entries]]
-file = "native/rust/crates/platform/ripdpi-privileged-ops/src/linux/experimental_tier3/icmp_wrapped_udp.rs"
+file = "native/rust/crates/platform/ripdpi-privileged-ops/src/experimental_tier3/linux/icmp_wrapped_udp.rs"
 pattern = "from_raw_parts"
 line = 68
 reason = "Constructs `&[u8]` view over the bytes a `recv_from` syscall initialized."
