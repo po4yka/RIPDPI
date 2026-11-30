@@ -3,8 +3,7 @@ use std::time::Duration;
 
 use ripdpi_config::{DesyncGroup, RuntimeConfig, TcpChainStepKind, UpstreamSocksAuth, WsizeConfig};
 use ripdpi_runtime_decision_ports::policy_ports::ConnectionRoute;
-
-use crate::model::session::is_tls_client_hello_payload;
+use ripdpi_runtime_services::decision_helpers::is_tls_client_hello_payload;
 
 use super::{connect_timeout, protect_path_owned, selected_desync_group};
 

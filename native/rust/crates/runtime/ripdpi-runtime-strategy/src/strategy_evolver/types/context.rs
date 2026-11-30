@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use ripdpi_config::EnvironmentKind;
 
-use super::identity::StrategyCombo;
+use super::identity::{StrategyCombo, StrategyFamily};
 use super::stats::ComboStats;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -66,21 +66,6 @@ pub enum CapabilityContext {
     Unknown,
     Full,
     Degraded,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub(crate) enum StrategyFamily {
-    Baseline,
-    SplitOffset,
-    TlsRecordOffset,
-    TlsRandRec,
-    UdpBurst,
-    QuicFake,
-    FakeTtl,
-    Entropy,
-    TimingJitter,
-    OobPlacement,
-    Mixed,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]

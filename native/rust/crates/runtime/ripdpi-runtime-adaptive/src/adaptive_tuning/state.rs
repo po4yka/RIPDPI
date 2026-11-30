@@ -7,7 +7,6 @@ use super::candidates::{
     quic_fake_profile_candidates, split_offset_candidates, tls_record_offset_candidates, tlsrandrec_profile_candidates,
     udp_burst_profile_candidates,
 };
-use super::feedback;
 use super::key::shuffled_dimensions;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -80,19 +79,6 @@ impl AdaptivePlannerState {
             || self.tlsrandrec_profile.is_some()
             || self.udp_burst_profile.is_some()
             || self.quic_fake_profile.is_some()
-    }
-
-    pub(super) fn note_success(&mut self) {
-        feedback::note_success(self);
-    }
-
-    pub(super) fn note_failure(&mut self) {
-        feedback::note_failure(self);
-    }
-
-    #[cfg(test)]
-    pub(super) fn advance_dimension(&mut self, dimension: usize, now_ms: u64) -> bool {
-        feedback::advance_dimension(self, dimension, now_ms)
     }
 }
 impl<T> ChoiceState<T>

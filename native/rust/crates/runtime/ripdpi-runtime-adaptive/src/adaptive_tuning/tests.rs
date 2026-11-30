@@ -280,7 +280,7 @@ fn planner_state_cycles_dimensions_on_failure() {
 
     // Manually advance so we can control timing (note_failure uses now_millis()).
     state.dimension_cursor = first_active;
-    let advanced = state.advance_dimension(0, now);
+    let advanced = advance_dimension(&mut state, 0, now);
     assert!(advanced);
 
     let after = state.current_hints().split_offset_base;
@@ -295,7 +295,7 @@ fn planner_state_success_pins_all_dimensions() {
     state.sync_tcp_candidates(&group, payload);
 
     let before = state.current_hints();
-    state.note_success();
+    note_success(&mut state);
 
     // All dimensions should be pinned -- verify via the underlying state.
     assert!(state.split_offset_base.as_ref().unwrap().pinned.is_some());

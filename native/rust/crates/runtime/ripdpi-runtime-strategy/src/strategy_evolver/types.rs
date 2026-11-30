@@ -11,9 +11,10 @@ pub use context::{
 pub use identity::StrategyCombo;
 pub use stats::ComboStats;
 
+pub(crate) use context::ContextBanditState;
 #[cfg(test)]
 pub(crate) use context::FamilyStats;
-pub(crate) use context::{ContextBanditState, StrategyFamily};
+pub(crate) use identity::StrategyFamily;
 #[cfg(test)]
 pub(crate) use identity::UNKNOWN_VARIANT_DISC;
 pub(crate) use identity::{

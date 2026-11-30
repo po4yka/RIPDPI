@@ -5,6 +5,7 @@ use ripdpi_config::DesyncGroup;
 use ripdpi_desync::AdaptivePlannerHints;
 
 use super::MAX_ADAPTIVE_STATES;
+use super::feedback;
 use super::key::{adaptive_key, adaptive_seed, cacheable_key, now_millis, tcp_flow_kind, udp_flow_kind};
 use super::persistence::{load_adaptive_store, write_adaptive_store};
 use super::state::AdaptivePlannerState;
@@ -112,9 +113,9 @@ impl AdaptivePlannerResolver {
             self.access_sequence = self.access_sequence.saturating_add(1);
             state.last_used_seq = self.access_sequence;
             if success {
-                state.note_success();
+                feedback::note_success(state);
             } else {
-                state.note_failure();
+                feedback::note_failure(state);
             }
             self.dirty = true;
         }

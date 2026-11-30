@@ -6,8 +6,6 @@ use ripdpi_desync::{
     AdaptiveUdpBurstProfile,
 };
 
-use super::context::StrategyFamily;
-
 /// Snapshot of all adaptive dimensions that together form a single evasion
 /// strategy. `None` means "defer to the default planner for that dimension".
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,6 +19,21 @@ pub struct StrategyCombo {
     pub entropy_mode: Option<EntropyMode>,
     pub timing_jitter_profile: Option<AdaptiveTimingJitterProfile>,
     pub oob_byte_placement: Option<AdaptiveOobBytePlacement>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub(crate) enum StrategyFamily {
+    Baseline,
+    SplitOffset,
+    TlsRecordOffset,
+    TlsRandRec,
+    UdpBurst,
+    QuicFake,
+    FakeTtl,
+    Entropy,
+    TimingJitter,
+    OobPlacement,
+    Mixed,
 }
 
 impl Hash for StrategyCombo {

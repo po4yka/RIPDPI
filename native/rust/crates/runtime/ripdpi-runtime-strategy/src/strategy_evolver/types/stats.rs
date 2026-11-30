@@ -2,8 +2,7 @@ use ripdpi_config::QuicFakeProfile;
 use ripdpi_desync::AdaptiveUdpBurstProfile;
 use ripdpi_failure_classifier::FailureClass;
 
-use super::context::StrategyFamily;
-use super::identity::StrategyCombo;
+use super::identity::{StrategyCombo, StrategyFamily};
 
 /// Multiplier for the success-rate term in fitness scoring.
 /// With a success rate range of [0.0, 1.0], this yields a fitness component of [0, 1000].
