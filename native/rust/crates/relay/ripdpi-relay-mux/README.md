@@ -2,7 +2,6 @@
 
 **Responsibility:** reusable relay-session pooling and stream-lease management
 for multiplexed transports.
-**Layer:** L7 — relay transports.
 
 Provides the connection pool, stream leases, health tracking, and the mux wire
 state shared by transports that multiplex streams over a reused connection.

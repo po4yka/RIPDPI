@@ -3,7 +3,7 @@
 **Responsibility:** the standalone privileged helper — a `bin` crate that runs
 as uid 0, accepts `CMD_*` requests over the Unix-socket IPC, dispatches them to
 handlers, and executes the privileged primitives.
-**Layer:** L5 — platform / privileged. **Kind:** `bin` (`src/main.rs`).
+**Kind:** `bin` (`src/main.rs`).
 
 On rooted devices it is extracted from APK assets and launched via `su` by
 `RootHelperManager.kt`. It is **not** a `.so` and uses no JNI.

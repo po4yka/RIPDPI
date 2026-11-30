@@ -3,7 +3,7 @@
 **Responsibility:** the local xHTTP origin helper for Cloudflare Tunnel publish
 mode — a standalone binary that serves the local origin which a bundled
 `cloudflared` sidecar fronts.
-**Layer:** L7 — relay transports. **Kind:** `bin` (`src/main.rs`).
+**Kind:** `bin` (`src/main.rs`).
 
 ## Stable identifiers / contracts
 

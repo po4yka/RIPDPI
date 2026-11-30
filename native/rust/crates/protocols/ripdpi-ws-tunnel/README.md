@@ -3,7 +3,6 @@
 **Responsibility:** the MTProto WebSocket tunnel for Telegram traffic — routes
 MTProto through the official `kws{dc}.web.telegram.org` web gateways with
 obfuscated2 framing and DC normalization.
-**Layer:** L7 — relay transports.
 
 This is a **Telegram-specific** tunnel, distinct from the `relay_kind`
 transports — it is gated by the `ws_tunnel_enabled` / `ws_tunnel_mode` settings

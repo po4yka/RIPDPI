@@ -3,7 +3,6 @@
 **Responsibility:** the Google Apps Script relay path — a domain-fronted proxy
 that tunnels traffic through user-supplied Apps Script endpoints, with a SOCKS5
 front and the MITM origin handling.
-**Layer:** L7 — relay transports.
 
 ## Stable identifiers / contracts
 
