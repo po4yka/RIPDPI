@@ -3,12 +3,17 @@ use aes::cipher::{BlockCipherEncrypt, KeyInit as BlockKeyInit, array::Array};
 use ring::aead::{self, AES_128_GCM, Aad, LessSafeKey, UnboundKey};
 
 use crate::tls::{TLS_RECORD_HEADER_LEN, is_tls_client_hello};
-use crate::types::{DEFAULT_FAKE_QUIC_COMPAT_LEN, QUIC_V1_VERSION, QUIC_V2_VERSION};
+use crate::types::{
+    DEFAULT_FAKE_QUIC_COMPAT_LEN, QUIC_V1_VERSION, QUIC_V2_VERSION, QuicInitialPacketLayout, QuicInitialSeed,
+};
 
 use super::crypto::{quic_derive_client_initial_secret, quic_expand_label};
-use super::frames::{append_quic_crypto_frame, encode_quic_varint};
-use super::parse::supported_quic_version;
-use super::{QUIC_FAKE_DCID, QUIC_FAKE_INITIAL_TARGET_LEN, QUIC_FAKE_SCID, QUIC_HP_SAMPLE_LEN, QUIC_TAG_LEN};
+use super::frames::{append_quic_crypto_frame, append_segmented_quic_crypto_frames, encode_quic_varint};
+use super::initial_packet::supported_quic_version;
+use super::{
+    QUIC_FAKE_DCID, QUIC_FAKE_INITIAL_TARGET_LEN, QUIC_FAKE_SCID, QUIC_HP_SAMPLE_LEN, QUIC_INITIAL_MIN_LEN,
+    QUIC_TAG_LEN,
+};
 
 pub fn default_fake_quic_compat() -> Vec<u8> {
     let mut packet = vec![0; DEFAULT_FAKE_QUIC_COMPAT_LEN];
@@ -118,4 +123,26 @@ pub fn build_quic_initial_from_tls(version: u32, tls_client_hello: &[u8], gap_af
     append_quic_crypto_frame(&mut plaintext, (split + gap_after_split) as u64, &crypto[split..]);
 
     build_quic_initial_raw(version, &QUIC_FAKE_DCID, &QUIC_FAKE_SCID, &[], plaintext, QUIC_FAKE_INITIAL_TARGET_LEN, 0)
+}
+
+pub fn packetize_quic_initial(seed: &QuicInitialSeed, layout: &QuicInitialPacketLayout) -> Option<Vec<u8>> {
+    if !is_tls_client_hello(&seed.client_hello) {
+        return None;
+    }
+    let mut plaintext = Vec::new();
+    append_segmented_quic_crypto_frames(
+        &mut plaintext,
+        &seed.client_hello[TLS_RECORD_HEADER_LEN..],
+        &layout.crypto_frame_offsets,
+    )?;
+    plaintext.extend(std::iter::repeat_n(0u8, layout.extra_tail_padding));
+    build_quic_initial_raw(
+        seed.version,
+        &seed.dcid,
+        &seed.scid,
+        &seed.token,
+        plaintext,
+        layout.min_datagram_len.max(QUIC_INITIAL_MIN_LEN),
+        layout.packet_number,
+    )
 }

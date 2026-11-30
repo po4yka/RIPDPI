@@ -3,12 +3,12 @@ use crate::types::{QUIC_V1_VERSION, QuicInitialBrowserProfile, QuicInitialPacket
 use crate::util::read_u16;
 use crate::{TlsFakeProfile, tls_fake_profile_bytes};
 
-use super::build::build_quic_initial_raw;
+use super::build::packetize_quic_initial;
 use super::datagram::decode_quic_initial_datagram;
-use super::frames::{append_segmented_quic_crypto_frames, encode_quic_varint};
-use super::parse::supported_quic_version;
+use super::frames::encode_quic_varint;
+use super::initial_packet::supported_quic_version;
 use super::probe::probe_client_hello;
-use super::{QUIC_FAKE_DCID, QUIC_FAKE_INITIAL_TARGET_LEN, QUIC_FAKE_SCID, QUIC_INITIAL_MIN_LEN, QUIC_MAX_CID_LEN};
+use super::{QUIC_FAKE_DCID, QUIC_FAKE_INITIAL_TARGET_LEN, QUIC_FAKE_SCID, QUIC_MAX_CID_LEN};
 
 fn padded_tls_client_hello(template: &[u8]) -> Vec<u8> {
     let mut client_hello = template.to_vec();
@@ -206,28 +206,6 @@ fn build_quic_initial_seed_for_tls_profile(
         token: Vec::new(),
         client_hello,
     })
-}
-
-pub fn packetize_quic_initial(seed: &QuicInitialSeed, layout: &QuicInitialPacketLayout) -> Option<Vec<u8>> {
-    if !is_tls_client_hello(&seed.client_hello) {
-        return None;
-    }
-    let mut plaintext = Vec::new();
-    append_segmented_quic_crypto_frames(
-        &mut plaintext,
-        &seed.client_hello[TLS_RECORD_HEADER_LEN..],
-        &layout.crypto_frame_offsets,
-    )?;
-    plaintext.extend(std::iter::repeat_n(0u8, layout.extra_tail_padding));
-    build_quic_initial_raw(
-        seed.version,
-        &seed.dcid,
-        &seed.scid,
-        &seed.token,
-        plaintext,
-        layout.min_datagram_len.max(QUIC_INITIAL_MIN_LEN),
-        layout.packet_number,
-    )
 }
 
 pub fn parse_quic_initial_seed(packet: &[u8]) -> Option<QuicInitialSeed> {

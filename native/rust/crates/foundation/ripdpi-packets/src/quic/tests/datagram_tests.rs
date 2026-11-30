@@ -1,14 +1,14 @@
 use super::super::build::build_quic_initial_raw;
 use super::*;
 
-const HELLO: &[u8] = include_bytes!("../../tests/fixtures/quic-initial/rfc-client-hello.bin");
+const HELLO: &[u8] = include_bytes!("../../../tests/fixtures/quic-initial/rfc-client-hello.bin");
 const COALESCED: [&[u8]; 2] = [
-    include_bytes!("../../tests/fixtures/quic-initial/coalesced-v1.bin"),
-    include_bytes!("../../tests/fixtures/quic-initial/coalesced-v2.bin"),
+    include_bytes!("../../../tests/fixtures/quic-initial/coalesced-v1.bin"),
+    include_bytes!("../../../tests/fixtures/quic-initial/coalesced-v2.bin"),
 ];
 const SHORT_TAIL: [&[u8]; 2] = [
-    include_bytes!("../../tests/fixtures/quic-initial/short-tail-v1.bin"),
-    include_bytes!("../../tests/fixtures/quic-initial/short-tail-v2.bin"),
+    include_bytes!("../../../tests/fixtures/quic-initial/short-tail-v1.bin"),
+    include_bytes!("../../../tests/fixtures/quic-initial/short-tail-v2.bin"),
 ];
 
 #[test]

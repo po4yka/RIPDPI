@@ -1,7 +1,7 @@
 use super::*;
 
-const TOKEN_V1: &[u8] = include_bytes!("../../tests/fixtures/quic-initial/token-v1.bin");
-const TOKEN_V2: &[u8] = include_bytes!("../../tests/fixtures/quic-initial/token-v2.bin");
+const TOKEN_V1: &[u8] = include_bytes!("../../../tests/fixtures/quic-initial/token-v1.bin");
+const TOKEN_V2: &[u8] = include_bytes!("../../../tests/fixtures/quic-initial/token-v2.bin");
 
 #[test]
 fn nonempty_token_rebuild_matches_independent_wire_vectors() {

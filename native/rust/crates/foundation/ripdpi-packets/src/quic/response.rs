@@ -10,7 +10,7 @@ use ring::aead::{AES_128_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 use super::crypto::quic_derive_initial_secret;
 use super::datagram::protected_long_packet_len;
 use super::frames::{next_quic_varint, skip_quic_ack};
-use super::parse::{decrypt_quic_initial_with_secret, parse_quic_initial_response_header};
+use super::initial_packet::{decrypt_quic_initial_with_secret, parse_quic_initial_response_header};
 use crate::types::{QUIC_V1_VERSION, QUIC_V2_VERSION};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -128,7 +128,7 @@ pub fn validate_quic_probe_response(request: &[u8], response: &[u8]) -> Option<Q
 fn decrypt_server_initial(
     request_dcid: &[u8],
     response: &[u8],
-    header: super::parse::QuicInitialHeader<'_>,
+    header: super::initial_packet::QuicInitialHeader<'_>,
 ) -> Option<Vec<u8>> {
     if !header.token.is_empty() {
         return None;

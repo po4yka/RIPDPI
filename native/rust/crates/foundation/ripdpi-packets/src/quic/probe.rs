@@ -3,9 +3,10 @@ use std::net::IpAddr;
 use ring::agreement;
 use ring::rand::{SecureRandom, SystemRandom};
 
+use super::QUIC_FAKE_INITIAL_TARGET_LEN;
+use super::build::packetize_quic_initial;
 use super::frames::encode_quic_varint;
-use super::parse::supported_quic_version;
-use super::{QUIC_FAKE_INITIAL_TARGET_LEN, packetize_quic_initial};
+use super::initial_packet::supported_quic_version;
 use crate::types::{QUIC_V1_VERSION, QuicInitialPacketLayout, QuicInitialSeed};
 use crate::util::read_u16;
 use crate::{TlsFakeProfile, tls_fake_profile_bytes};

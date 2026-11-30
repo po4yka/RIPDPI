@@ -5,8 +5,8 @@ use aes::Aes128;
 use aes::cipher::{BlockCipherEncrypt, KeyInit, array::Array};
 use ring::aead::{AES_128_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 
-use super::build_realistic_quic_initial;
-use super::crypto::{quic_derive_initial_secret, quic_expand_label};
+use super::super::build_realistic_quic_initial;
+use super::super::crypto::{quic_derive_initial_secret, quic_expand_label};
 use crate::types::QUIC_V2_VERSION;
 
 fn hex(text: &str) -> Vec<u8> {

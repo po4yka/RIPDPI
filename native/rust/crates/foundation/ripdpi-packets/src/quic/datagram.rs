@@ -3,7 +3,7 @@ use crate::util::read_u32;
 
 use super::QUIC_MAX_CID_LEN;
 use super::frames::{collect_quic_crypto_frames, defrag_quic_crypto_frames, read_quic_varint};
-use super::parse::{
+use super::initial_packet::{
     QuicInitialHeader, decrypt_quic_initial_payload_with_offset, parse_quic_initial_header,
     parse_quic_initial_response_header, validate_complete_quic_client_hello,
 };

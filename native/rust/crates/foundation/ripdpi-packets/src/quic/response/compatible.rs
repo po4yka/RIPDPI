@@ -1,7 +1,7 @@
 use super::{decrypt_server_initial, long_header, validate_retry_tag};
 use crate::quic::datagram::decode_quic_initial_datagram;
 use crate::quic::frames::read_quic_varint;
-use crate::quic::parse::{
+use crate::quic::initial_packet::{
     decrypt_quic_initial_payload_with_offset, parse_quic_initial_header, parse_quic_initial_response_header_for_runtime,
 };
 use crate::types::{QUIC_V1_VERSION, QUIC_V2_VERSION};

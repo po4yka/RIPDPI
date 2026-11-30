@@ -11,8 +11,8 @@ fn assert_incomplete_packet(packet: &[u8]) {
 #[test]
 fn client_hello_prefix_with_sni_is_not_complete() {
     let packets: [&[u8]; 2] = [
-        include_bytes!("../../tests/fixtures/quic-initial/partial-v1.bin"),
-        include_bytes!("../../tests/fixtures/quic-initial/partial-v2.bin"),
+        include_bytes!("../../../tests/fixtures/quic-initial/partial-v1.bin"),
+        include_bytes!("../../../tests/fixtures/quic-initial/partial-v2.bin"),
     ];
     for packet in packets {
         assert_incomplete_packet(packet);
@@ -22,8 +22,8 @@ fn client_hello_prefix_with_sni_is_not_complete() {
 #[test]
 fn complete_quic_results_require_nested_vector_bounds() {
     for packet in [
-        include_bytes!("../../tests/fixtures/quic-initial/token-v1.bin").as_slice(),
-        include_bytes!("../../tests/fixtures/quic-initial/token-v2.bin").as_slice(),
+        include_bytes!("../../../tests/fixtures/quic-initial/token-v1.bin").as_slice(),
+        include_bytes!("../../../tests/fixtures/quic-initial/token-v2.bin").as_slice(),
     ] {
         let seed = parse_quic_initial_seed(packet).expect("complete independent Initial");
         let hello = &seed.client_hello[TLS_RECORD_HEADER_LEN..];

@@ -907,17 +907,17 @@ proptest! {
     }
 }
 
-#[path = "token_tests.rs"]
 mod token_tests;
 
-#[path = "ack_tests.rs"]
 mod ack_tests;
 
-#[path = "completeness_tests.rs"]
 mod completeness_tests;
 
-#[path = "datagram_tests.rs"]
 mod datagram_tests;
+
+mod synthetic_seed_tests;
+
+mod v2_kat_tests;
 
 fn be16(data: &[u8], at: usize) -> usize {
     usize::from(u16::from_be_bytes([data[at], data[at + 1]]))

@@ -3,8 +3,8 @@ use super::*;
 #[test]
 fn crypto_with_ack_matches_independent_initial_vectors() {
     let packets: [&[u8]; 2] = [
-        include_bytes!("../../tests/fixtures/quic-initial/ack-v1.bin"),
-        include_bytes!("../../tests/fixtures/quic-initial/ack-v2.bin"),
+        include_bytes!("../../../tests/fixtures/quic-initial/ack-v1.bin"),
+        include_bytes!("../../../tests/fixtures/quic-initial/ack-v2.bin"),
     ];
     for packet in packets {
         let parsed = parse_quic_initial(packet).expect("ACK and complete CRYPTO");

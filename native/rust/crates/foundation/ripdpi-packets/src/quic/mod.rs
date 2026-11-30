@@ -3,16 +3,17 @@ mod crypto;
 mod datagram;
 mod fake_initial;
 mod frames;
+mod initial_packet;
 mod parse;
 mod probe;
 mod response;
 mod tamper;
 
-pub use build::{build_quic_initial_from_tls, default_fake_quic_compat};
+pub use build::{build_quic_initial_from_tls, default_fake_quic_compat, packetize_quic_initial};
 pub use fake_initial::{
     build_browser_like_quic_initial, build_browser_like_quic_initial_seed,
     build_browser_like_quic_initial_seed_with_cids, build_generic_quic_initial, build_realistic_quic_initial,
-    packetize_quic_initial, parse_quic_initial_seed,
+    parse_quic_initial_seed,
 };
 pub use parse::{is_quic_initial, parse_quic_initial, parse_quic_initial_layout};
 pub use probe::{
@@ -45,11 +46,7 @@ use crypto::{quic_derive_client_initial_secret, quic_expand_label, quic_hkdf_lab
 #[cfg(test)]
 use frames::{append_quic_crypto_frame, defrag_quic_crypto_frames, encode_quic_varint, read_quic_varint};
 #[cfg(test)]
-use parse::parse_quic_initial_header;
+use initial_packet::parse_quic_initial_header;
 
 #[cfg(test)]
-mod synthetic_seed_tests;
-#[cfg(test)]
 mod tests;
-#[cfg(test)]
-mod v2_kat_tests;
