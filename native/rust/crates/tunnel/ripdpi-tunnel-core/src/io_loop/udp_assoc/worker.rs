@@ -11,7 +11,6 @@ use crate::session::{Auth, ProxyUpstream};
 
 mod remote_errors;
 mod replies;
-pub(super) use remote_errors::RemoteErrorContext;
 mod spawn;
 
 use super::association_state::{

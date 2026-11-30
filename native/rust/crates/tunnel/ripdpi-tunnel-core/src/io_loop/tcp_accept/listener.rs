@@ -7,7 +7,6 @@ use tracing::warn;
 
 use crate::io_loop::packet::{TcpFlowKey, endpoint_to_socketaddr, tcp_syn_flow_key};
 
-use super::eviction::evict_oldest_pending_listen;
 use super::socketaddr_to_listen_endpoint;
 
 mod maintenance;
@@ -17,6 +16,8 @@ mod tests;
 
 pub(crate) use maintenance::{gc_stale_pending_listens, reconcile_pending_listeners};
 pub(crate) use pending::PendingListener;
+use pending::evict_oldest_pending_listen;
+pub(super) use pending::remove_pending_listen;
 
 /// Bound pending handshake count; each socket owns two configured TCP buffers.
 const MAX_PENDING_LISTENS: usize = 128;

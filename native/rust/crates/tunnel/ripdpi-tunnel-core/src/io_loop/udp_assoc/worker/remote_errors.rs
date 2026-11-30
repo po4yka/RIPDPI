@@ -1,5 +1,5 @@
-use super::super::association_state::UdpDestination;
-use crate::io_loop::packet::UdpErrorQuote;
+use super::super::association_state::{RemoteErrorContext, UdpDestination};
+#[cfg(test)]
 use crate::session::udp::UdpMemoryBudget;
 use ripdpi_flow_app_attribution::FlowRegistrationId;
 use ripdpi_socks5_core::udp_feedback::RemoteError;
@@ -7,26 +7,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::time::Instant;
-
-pub(in crate::io_loop::udp_assoc) struct RemoteErrorContext {
-    pub(in crate::io_loop::udp_assoc) registration_id: FlowRegistrationId,
-    pub(in crate::io_loop::udp_assoc) destination: Arc<UdpDestination>,
-    quote: UdpErrorQuote,
-    _bytes: tokio::sync::OwnedSemaphorePermit,
-}
-
-impl RemoteErrorContext {
-    pub(in crate::io_loop::udp_assoc) fn capture(
-        packet: &[u8],
-        registration_id: FlowRegistrationId,
-        destination: Arc<UdpDestination>,
-        budget: &UdpMemoryBudget,
-    ) -> Option<Self> {
-        let quote = UdpErrorQuote::capture(packet)?;
-        let bytes = budget.try_reserve_queued_bytes(quote.len())?;
-        Some(Self { registration_id, destination, quote, _bytes: bytes })
-    }
-}
 
 #[derive(Default)]
 pub(super) struct PendingErrors(HashMap<u64, (Instant, RemoteErrorContext)>);

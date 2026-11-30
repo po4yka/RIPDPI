@@ -11,7 +11,7 @@ pub(super) use activity::{activity_is_idle_at, touch_activity_at};
 pub(super) use activity::{now_millis, touch_udp_activity, udp_association_is_idle};
 pub(in crate::io_loop) use association::UdpAssociation;
 pub(in crate::io_loop) use collection::{UdpAssociationKey, UdpAssociations};
-pub(super) use datagram::OutboundDatagram;
+pub(super) use datagram::{OutboundDatagram, RemoteErrorContext};
 pub(in crate::io_loop) use destination::UdpDestination;
 
 pub(super) const UDP_OUTBOUND_QUEUE_CAPACITY: usize = 16;

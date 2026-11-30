@@ -52,7 +52,12 @@ pub(super) fn deliver_udp_datagram(
         return None;
     };
     datagram.error_context = original.and_then(|packet| {
-        super::super::worker::RemoteErrorContext::capture(packet, admitted_id, Arc::clone(&destination), memory_budget)
+        super::super::association_state::RemoteErrorContext::capture(
+            packet,
+            admitted_id,
+            Arc::clone(&destination),
+            memory_budget,
+        )
     });
     match outbound.try_send(datagram) {
         Ok(()) => Some((admitted_id, destination)),
