@@ -169,7 +169,7 @@
         "native/rust/crates/android/ripdpi-tunnel-android/src/config/validation.rs",
         "native/rust/crates/android/ripdpi-tunnel-android/src/config/split_dns.rs",
         "native/rust/crates/tunnel/ripdpi-tunnel-config/src/split_dns.rs",
-        "native/rust/crates/tunnel/ripdpi-tunnel-core/src/split_dns.rs",
+        "native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/split.rs",
         "native/rust/crates/android/ripdpi-tunnel-android/src/config/tests.rs",
         "native/rust/crates/android/ripdpi-tunnel-android/src/session/jni_tests.rs",
         "native/rust/crates/relay/ripdpi-relay-core/src/config/flat.rs",

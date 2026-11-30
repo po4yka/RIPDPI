@@ -153,9 +153,9 @@ owner = "android-ffi"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/android/ripdpi-android/src/ffi/doq_bridge.rs"
+file = "native/rust/crates/android/ripdpi-android/src/ffi/dpi_bridge.rs"
 pattern = 'extern "system" fn'
-reason = "JNI bridge: DoQ"
+reason = "JNI bridge: DoQ and QUIC initial"
 preconditions = "Invoked from Java; JNIEnv* valid for the call"
 enforcement = "jni::EnvUnowned::with_env handshake"
 owner = "android-ffi"
@@ -171,9 +171,9 @@ owner = "android-ffi"
 review_date = "2026-11-21"
 
 [[entries]]
-file = "native/rust/crates/android/ripdpi-android/src/ffi/lua_bridge.rs"
+file = "native/rust/crates/android/ripdpi-android/src/ffi/strategy_engine_bridge.rs"
 pattern = 'extern "system" fn'
-reason = "JNI bridge: Lua strategy engine"
+reason = "JNI bridge: Lua strategy engine and probe results"
 preconditions = "Invoked from Java; JNIEnv* valid for the call"
 enforcement = "jni::EnvUnowned::with_env handshake; engine state behind a Mutex"
 owner = "android-ffi"
@@ -216,24 +216,6 @@ owner = "android-ffi"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/android/ripdpi-android/src/ffi/probe_results_bridge.rs"
-pattern = 'extern "system" fn'
-reason = "JNI bridge: probe results"
-preconditions = "Invoked from Java; JNIEnv* valid for the call"
-enforcement = "jni::EnvUnowned::with_env handshake"
-owner = "android-ffi"
-review_date = "2026-11-15"
-
-[[entries]]
-file = "native/rust/crates/android/ripdpi-android/src/ffi/quic_initial_bridge.rs"
-pattern = 'extern "system" fn'
-reason = "JNI bridge: QUIC initial"
-preconditions = "Invoked from Java; JNIEnv* valid for the call"
-enforcement = "jni::EnvUnowned::with_env handshake"
-owner = "android-ffi"
-review_date = "2026-11-15"
-
-[[entries]]
 file = "native/rust/crates/android/ripdpi-android/src/ffi/shared_priors_bridge.rs"
 pattern = 'extern "system" fn'
 reason = "JNI bridge: shared TLS priors"
@@ -243,7 +225,7 @@ owner = "android-ffi"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/android/ripdpi-android/src/ffi/vpn_protect_bridge.rs"
+file = "native/rust/crates/android/ripdpi-android/src/ffi/proxy_bridge/vpn_protect.rs"
 pattern = 'extern "system" fn'
 reason = "JNI bridge: VpnService.protect"
 preconditions = "Invoked from Java; JNIEnv* valid for the call"

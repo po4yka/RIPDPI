@@ -89,7 +89,7 @@ class CrossLanguageRuntimeContractsTest(unittest.TestCase):
             "session/jni_tests.rs",
             "VpnTun2SocksConfig.kt",
             "config/split_dns.rs",
-            "tunnel-core/src/split_dns.rs",
+            "tunnel-core/src/dns/split.rs",
             "RipDpiVpnServiceConfigTest.kt",
         ):
             broken = copy.deepcopy(self.policy)

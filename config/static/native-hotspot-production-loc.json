@@ -1,15 +1,15 @@
 {
   "entries": [
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/control.rs",
+      "path": "native/rust/crates/dev/local-network-fixture/src/stack/control.rs",
       "maxProductionLoc": 62
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/dns.rs",
+      "path": "native/rust/crates/dev/local-network-fixture/src/stack/dns.rs",
       "maxProductionLoc": 786
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/echo.rs",
+      "path": "native/rust/crates/dev/local-network-fixture/src/stack/echo.rs",
       "maxProductionLoc": 202
     },
     {
@@ -21,7 +21,7 @@
       "maxProductionLoc": 36
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/http.rs",
+      "path": "native/rust/crates/dev/local-network-fixture/src/stack/http.rs",
       "maxProductionLoc": 163
     },
     {
@@ -29,7 +29,7 @@
       "maxProductionLoc": 198
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/socks.rs",
+      "path": "native/rust/crates/dev/local-network-fixture/src/stack/socks.rs",
       "maxProductionLoc": 407
     },
     {
@@ -81,11 +81,11 @@
       "maxProductionLoc": 39
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/dns_bootstrap.rs",
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/dns.rs",
       "maxProductionLoc": 98
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/dto.rs",
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/http/dto.rs",
       "maxProductionLoc": 122
     },
     {
@@ -93,23 +93,27 @@
       "maxProductionLoc": 22
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/executor.rs",
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/http/executor.rs",
       "maxProductionLoc": 74
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/redirect.rs",
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/http/redirect.rs",
       "maxProductionLoc": 35
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/request.rs",
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/http/request.rs",
       "maxProductionLoc": 130
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/socket_protection.rs",
-      "maxProductionLoc": 62
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/connect.rs",
+      "maxProductionLoc": 47
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/tls_profile.rs",
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/socket_protection.rs",
+      "maxProductionLoc": 18
+    },
+    {
+      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/http/tls_profile.rs",
       "maxProductionLoc": 49
     },
     {
@@ -131,10 +135,6 @@
     {
       "path": "native/rust/crates/android/ripdpi-android-proxy-adapter/src/lifecycle.rs",
       "maxProductionLoc": 197
-    },
-    {
-      "path": "native/rust/crates/android/ripdpi-android-proxy-adapter/src/registry.rs",
-      "maxProductionLoc": 60
     },
     {
       "path": "native/rust/crates/android/ripdpi-android-proxy-adapter/src/telemetry.rs",
@@ -757,10 +757,6 @@
       "maxProductionLoc": 122
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/mapping.rs",
-      "maxProductionLoc": 27
-    },
-    {
       "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/mod.rs",
       "maxProductionLoc": 35
     },
@@ -769,7 +765,7 @@
       "maxProductionLoc": 56
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/wire.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/wire.rs",
       "maxProductionLoc": 28
     },
     {
@@ -801,11 +797,11 @@
       "maxProductionLoc": 21
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/phases.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/driver/phases.rs",
       "maxProductionLoc": 119
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/setup.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/driver/setup.rs",
       "maxProductionLoc": 99
     },
     {
@@ -853,7 +849,7 @@
       "maxProductionLoc": 67
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/wait.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/driver/wait.rs",
       "maxProductionLoc": 74
     }
   ]

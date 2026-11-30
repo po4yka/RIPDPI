@@ -68,7 +68,7 @@ REQUIRED_SOURCE_HINTS = {
         "ripdpi-tunnel-android/src/session/jni_tests.rs",
         "VpnTun2SocksConfig.kt",
         "ripdpi-tunnel-android/src/config/split_dns.rs",
-        "ripdpi-tunnel-core/src/split_dns.rs",
+        "ripdpi-tunnel-core/src/dns/split.rs",
         "RipDpiVpnServiceConfigTest.kt",
     },
     "native-jni-behavior": {"JNI_CONTRACT.md", "ripdpi-android", "check_ffi_panic_boundary.py"},

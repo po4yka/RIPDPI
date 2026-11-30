@@ -20,3 +20,6 @@ native/rust/crates/runtime/ripdpi-ws-bootstrap
 native/rust/crates/dns
 native/rust/crates/foundation
 native/rust/crates/wireguard
+native/rust/crates/android
+native/rust/crates/dev
+native/rust/crates/tunnel
