@@ -3,7 +3,10 @@ use std::net::{SocketAddr, TcpStream};
 
 use super::super::adaptive::{note_direct_path_all_ips_failed, note_direct_path_transport_attempt};
 use super::super::state::RuntimeState;
-use super::connect::{connect_target_candidates_via_group, connect_target_candidates_with_policy, missing_group_error};
+use super::connect::{
+    connect_target_candidates_via_group, connect_target_candidates_with_policy, missing_group_error,
+    refuse_after_shutdown,
+};
 use super::failure::{advance_route_for_failure, emit_failure_classified, note_block_signal_for_failure};
 use super::policy::{preferred_targets_for_transport, select_route};
 use crate::runtime::destination_routing::DestinationEgress;
@@ -231,15 +234,6 @@ fn reconnect_target_with_tfo_mode(
             }
         }
     }
-}
-
-/// Stops connect, retry, and upstream negotiation after shutdown. A connect can finish
-/// after the forced-close sweep, so the next wire stage must also check the stop flag.
-pub(super) fn refuse_after_shutdown(state: &RuntimeState) -> io::Result<()> {
-    if state.shutdown_requested() {
-        return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "proxy runtime is shutting down"));
-    }
-    Ok(())
 }
 
 #[cfg(test)]

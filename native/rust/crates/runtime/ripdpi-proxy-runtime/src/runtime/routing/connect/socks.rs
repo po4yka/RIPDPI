@@ -7,8 +7,8 @@ use std::io::{self, Write};
 use std::net::{IpAddr, SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
 
-use super::super::retry::refuse_after_shutdown;
 use super::error::ConnectAttemptError;
+use super::refuse_after_shutdown;
 use crate::runtime::state::RuntimeState;
 pub(in crate::runtime::routing::connect) fn connect_via_socks(
     target: SocketAddr,

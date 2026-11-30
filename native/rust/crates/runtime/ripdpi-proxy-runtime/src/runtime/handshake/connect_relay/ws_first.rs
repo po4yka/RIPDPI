@@ -118,11 +118,11 @@ pub(super) fn normal_after_carrier_failure(
         },
     )?;
     match connected {
-        super::delay::DelayConnect::Connected(upstream) => {
+        super::socks_delay::DelayConnect::Connected(upstream) => {
             super::relay::connected_relay(client, target, state, *upstream, None)
         }
-        super::delay::DelayConnect::Closed => Ok(()),
-        super::delay::DelayConnect::Immediate { .. } | super::delay::DelayConnect::Delayed { .. } => {
+        super::socks_delay::DelayConnect::Closed => Ok(()),
+        super::socks_delay::DelayConnect::Immediate { .. } | super::socks_delay::DelayConnect::Delayed { .. } => {
             unreachable!("connect_with returns an established connection or a closed client")
         }
     }

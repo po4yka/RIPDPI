@@ -29,10 +29,11 @@ use super::ws_tunnel::{WsTunnelResult, run_ws_tunnel, run_ws_tunnel_with_seed};
 use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::types::RuntimeConnectionRoute;
 use crate::runtime::types::RuntimeTransportProtocol;
-use delay::{DelayConnect, maybe_delay_connect};
+use delay::maybe_delay_connect;
 use relay::{connect_after_ws_attempt, delayed_connect_relay, immediate_connect_relay};
 use reply::write_success_reply;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use socks_delay::DelayConnect;
 use ws_fallback::run_ws_fallback_after_desync;
 use ws_first::{AlwaysWsOutcome, run_ws_always_first};
 

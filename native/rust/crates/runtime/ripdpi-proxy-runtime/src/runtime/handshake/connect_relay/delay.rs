@@ -6,14 +6,8 @@ use std::time::{Duration, Instant};
 use super::super::super::state::RuntimeState;
 use super::super::protocol_io::HandshakeKind;
 use super::ConnectRelayError;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeProxyProtocolMode, RuntimeTransportProtocol};
-
-pub(super) enum DelayConnect {
-    Immediate { success_reply_sent: bool },
-    Delayed { route: RuntimeConnectionRoute, payload: Vec<u8> },
-    Connected(Box<super::routes::UpstreamRoute>),
-    Closed,
-}
+use super::socks_delay::DelayConnect;
+use crate::runtime::types::{RuntimeProxyProtocolMode, RuntimeTransportProtocol};
 
 enum FirstRequestRead {
     Payload(Vec<u8>),

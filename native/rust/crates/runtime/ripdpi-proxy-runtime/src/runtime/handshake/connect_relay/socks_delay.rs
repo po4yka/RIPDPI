@@ -3,14 +3,20 @@ use std::io::{self, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
 
 use super::ConnectRelayError;
-use super::delay::DelayConnect;
 use super::reply::{SuccessReply, write_success_reply};
 use super::routes::{acquire_same_sni_guard, connect_delayed_route, connect_provisional_route};
 use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::relay::{FirstOutboundRead, read_first_client_payload};
 use crate::runtime::state::RouteConnectPolicy;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::RuntimeTransportProtocol;
+use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+
+pub(super) enum DelayConnect {
+    Immediate { success_reply_sent: bool },
+    Delayed { route: RuntimeConnectionRoute, payload: Vec<u8> },
+    Connected(Box<super::routes::UpstreamRoute>),
+    Closed,
+}
 
 pub(super) fn connect(
     client: &mut ClientStream,
