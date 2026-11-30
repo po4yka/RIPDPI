@@ -2,7 +2,7 @@
 id: RST-1796013415105180
 title: Drop curve25519-dalek 4 waiver after crypto_box and boringtun upgrade
 kind: chore
-status: backlog
+status: review
 area: rust-native
 priority: medium
 owner: Native security maintainer
@@ -25,7 +25,7 @@ Re-evaluate no later than 2027-02-28. The expiry in `native/rust/advisory-waiver
 
 ## Acceptance criteria
 
-- [ ] `cargo tree -i curve25519-dalek@4.1.3 --locked --manifest-path native/rust/Cargo.toml` fails because the version is absent.
-- [ ] The RUSTSEC-2026-0620 entries are removed from `native/rust/deny.toml` and `native/rust/advisory-waivers.toml`.
-- [ ] `cargo deny --locked --manifest-path native/rust/Cargo.toml check` and `python3 scripts/ci/check_rust_advisory_waivers.py` pass.
-- [ ] `cargo test -p ripdpi-dns-resolver --locked` passes.
+- [x] `cargo tree -i curve25519-dalek@4.1.3 --locked --manifest-path native/rust/Cargo.toml` fails because the version is absent.
+- [x] The RUSTSEC-2026-0620 entries are removed from `native/rust/deny.toml` and `native/rust/advisory-waivers.toml`.
+- [x] `cargo deny --locked --manifest-path native/rust/Cargo.toml check` and `python3 scripts/ci/check_rust_advisory_waivers.py` pass.
+- [x] `cargo test -p ripdpi-dns-resolver --locked` passes.
