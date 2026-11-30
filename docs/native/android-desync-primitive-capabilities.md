@@ -41,7 +41,7 @@
 
 ```
 DesyncAction::SetMd5Sig { key_len }
-  → tcp_actions.rs:98  PrivilegedActionExecutor::set_md5sig(writer, *key_len, &context, &accounting)?
+  → tcp/actions.rs:98  PrivilegedActionExecutor::set_md5sig(writer, *key_len, &context, &accounting)?
   → strategy_actions.rs:239-250  raw_socket::set_tcp_md5sig(stream, key_len)
       wrapped via strategy_result() → OutboundSendError::StrategyExecution
   → crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs:128-139
@@ -123,7 +123,7 @@ None on standard desktop Linux — `IP_TTL` setsockopt does not require `CAP_NET
 
 ### Error handling — two separate code paths
 
-**Stream-write (fake_tcp.rs) path:** `try_set_stream_ttl_with_outcome` returns a typed `CapabilityOutcome`. When `Unavailable { reason: PermissionDenied }` or `Unsupported` is returned, `fake_tcp.rs:66-77` returns `Err(io::Error::from_raw_os_error(...))`. The caller (`crates/platform/ripdpi-runtime-platform/src/fake_send/fake_tcp.rs:44`) checks `should_fallback_raw_fake_tcp`, which matches `PermissionDenied` and `Unsupported` — this triggers `send_fake_tcp_via_raw_packets` (the raw socket path), which itself requires `SOCK_RAW`+`TCP_REPAIR` and will also fail with `EPERM` on a non-rooted UID. The error is propagated, not silently swallowed on this path.
+**Stream-write (fake_tcp.rs) path:** `try_set_stream_ttl_with_outcome` returns a typed `CapabilityOutcome`. When `Unavailable { reason: PermissionDenied }` or `Unsupported` is returned, `fake_tcp.rs:66-77` returns `Err(io::Error::from_raw_os_error(...))`. The caller (`crates/platform/ripdpi-runtime-platform/src/raw_packet/fake_send/fake_tcp.rs:44`) checks `should_fallback_raw_fake_tcp`, which matches `PermissionDenied` and `Unsupported` — this triggers `send_fake_tcp_via_raw_packets` (the raw socket path), which itself requires `SOCK_RAW`+`TCP_REPAIR` and will also fail with `EPERM` on a non-rooted UID. The error is propagated, not silently swallowed on this path.
 
 **DesyncAction / tcp\_lowering path:** `crates/dpi/ripdpi-desync-runtime/src/tcp_lowering.rs:102-107`:
 ```rust
@@ -170,7 +170,7 @@ When the kernel rejects it (EPERM on Android):
 
 `crates/dpi/ripdpi-desync-runtime/src/tcp_plan/execution/dispatcher.rs` routes `FakeSplit`
 and `FakeDisorder` to the fake-family executor. The `FakeDisorder` executor is
-`crates/dpi/ripdpi-desync-runtime/src/tcp_fake_family/fake_disorder.rs`.
+`crates/dpi/ripdpi-desync-runtime/src/tcp_plan/fake_family/fake_disorder.rs`.
 `MultiDisorder` uses a separate executor. It must not be used as evidence for
 `fakeddisorder` behavior.
 
@@ -179,7 +179,7 @@ and `FakeDisorder` to the fake-family executor. The `FakeDisorder` executor is
 | Default order and duplicate sequence mode, without raw-only options | `crates/platform/ripdpi-privileged-ops/src/linux/raw_packet/fake_tcp.rs::send_fake_tcp` | The Linux/Android stream path uses an anonymous mapping, `vmsplice`, `splice`, TTL changes, and replacement of queued fake bytes with real bytes. It does not require `TCP_REPAIR` or `SOCK_RAW`. |
 | Secondary fake or timestamp modifier | `send_fake_tcp_via_raw_packets` in the same file | These configured modifiers select raw transport. If the sender cannot apply them, it returns the raw-path error instead of silently dropping the selected feature and using the stream path. |
 | Fake/original flag overrides or an explicit raw requirement | `send_fake_tcp_via_raw_packets` | These options require the exact raw path. Its errors are returned instead of silently replacing the requested flags with an ordinary write. |
-| Non-default fake order or sequential sequence mode | `crates/dpi/ripdpi-desync-runtime/src/tcp_fake_family/options.rs`, then `crates/platform/ripdpi-privileged-ops/src/linux/raw_packet/tcp_payload.rs::send_ordered_tcp_segments` | The ordered sender uses `TCP_REPAIR` and `SOCK_RAW`. Genuine bytes remain in the TCP send queue for retransmission. Failure to enter repair mode returns an error before the batch is sent. |
+| Non-default fake order or sequential sequence mode | `crates/dpi/ripdpi-desync-runtime/src/tcp_plan/fake_family/options.rs`, then `crates/platform/ripdpi-privileged-ops/src/linux/raw_packet/tcp_payload.rs::send_ordered_tcp_segments` | The ordered sender uses `TCP_REPAIR` and `SOCK_RAW`. Genuine bytes remain in the TCP send queue for retransmission. Failure to enter repair mode returns an error before the batch is sent. |
 | Terminal split boundary | `fake_disorder.rs::execute_boundary_fallback` | No second region exists, so this path sends no fake. It uses a TTL-sensitive ordinary write and wait. Its receipt must describe the lowered operation. |
 
 For `fakeddisorder`, TTL 1 initially suppresses the first real region on a routed
@@ -190,12 +190,12 @@ fake, so a successful loopback TLS exchange is not a suitable fake-expiry test.
 
 ### Runtime dispatch and capability gates
 
-`crates/platform/ripdpi-runtime-platform/src/fake_send/fake_tcp.rs` first uses a reachable
+`crates/platform/ripdpi-runtime-platform/src/raw_packet/fake_send/fake_tcp.rs` first uses a reachable
 registered root helper, then uses the local privileged-operations implementation
 when no helper is selected. Root mode is opt-in. A helper is one route to raw
 permissions, not the only possible runtime capability signal.
 
-`supports_fake_retransmit()` in `crates/platform/ripdpi-runtime-platform/src/retransmit.rs` is a
+`supports_fake_retransmit()` in `crates/platform/ripdpi-runtime-platform/src/raw_packet/retransmit.rs` is a
 compile-time Linux/Android flag. It is not a probe of raw permissions. It causes
 fake-family plans to use their specialized executor on those platforms.
 `seqovl_supported()` requires TCP repair and raw access to at least one IP family;
