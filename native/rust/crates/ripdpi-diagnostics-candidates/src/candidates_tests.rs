@@ -458,12 +458,20 @@ fn current_baseline_keeps_all_capability_requirements() {
 
 #[test]
 fn default_runtime_encrypted_dns_context_returns_adguard_doh() {
-    let ctx = default_runtime_encrypted_dns_context();
-    assert_eq!(ctx.protocol, "doh");
-    assert_eq!(ctx.host, "dns.adguard-dns.com");
-    assert!(ctx.doh_url.as_deref().unwrap_or("").contains("dns.adguard-dns.com"));
-    assert!(!ctx.bootstrap_ips.is_empty());
-    assert!(ctx.bootstrap_ips.iter().any(|ip| ip == "94.140.14.14"));
+    assert_eq!(
+        default_runtime_encrypted_dns_context(),
+        ProxyEncryptedDnsContext {
+            resolver_id: Some("adguard".to_string()),
+            protocol: "doh".to_string(),
+            host: "dns.adguard-dns.com".to_string(),
+            port: 443,
+            tls_server_name: Some("dns.adguard-dns.com".to_string()),
+            bootstrap_ips: vec!["94.140.14.14".to_string(), "94.140.15.15".to_string()],
+            doh_url: Some("https://dns.adguard-dns.com/dns-query".to_string()),
+            dnscrypt_provider_name: None,
+            dnscrypt_public_key: None,
+        }
+    );
 }
 
 #[test]

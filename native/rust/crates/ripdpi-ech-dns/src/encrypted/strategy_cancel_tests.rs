@@ -12,8 +12,6 @@ fn strategy_dns_exchange_honors_deadline_and_cancellation_during_io() {
     use std::sync::mpsc;
     use std::time::Instant;
 
-    use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
-
     for cancel_during_exchange in [false, true] {
         let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind silent DoT fixture");
         listener.set_nonblocking(true).expect("bound fixture's accept wait");
@@ -58,15 +56,16 @@ fn strategy_dns_exchange_honors_deadline_and_cancellation_during_io() {
             cancelled.get()
         };
         let started = Instant::now();
-        let deadline = (!cancel_during_exchange).then(|| started + Duration::from_millis(500));
-        let error = with_scan_io_deadline(deadline, || {
-            resolve_via_encrypted_dns_with_cancel(
-                "probe.fixture.test",
-                endpoint,
-                &TransportConfig::Direct { route_experiment: None },
-                &should_cancel,
-            )
-        })
+        let timeout = |default: Duration| {
+            Ok(if cancel_during_exchange { default } else { default.min(Duration::from_millis(500)) })
+        };
+        let error = resolve_via_encrypted_dns_with_cancel(
+            "probe.fixture.test",
+            endpoint,
+            &EncryptedDnsTransport::Direct,
+            &timeout,
+            &should_cancel,
+        )
         .expect_err("silent resolver did not complete");
 
         assert!(started.elapsed() < Duration::from_secs(2), "{error}");

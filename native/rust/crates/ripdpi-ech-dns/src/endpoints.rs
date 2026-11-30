@@ -2,7 +2,7 @@ mod builder;
 mod catalog;
 mod parse;
 
-pub use builder::{encrypted_dns_endpoint_for_resolver_id, encrypted_dns_endpoint_for_target};
+pub use builder::{EncryptedDnsEndpointSpec, encrypted_dns_endpoint_for_resolver_id, encrypted_dns_endpoint_from_spec};
 pub use catalog::bootstrap_ips_for_resolver;
 pub use parse::{encrypted_dns_protocol, parse_bootstrap_ips, parse_url_host};
 
@@ -17,9 +17,6 @@ mod tests {
     use std::net::IpAddr;
 
     use ripdpi_dns_resolver::EncryptedDnsProtocol;
-
-    use crate::types::DnsTarget;
-    use crate::util::{DEFAULT_DOH_HOST, DEFAULT_DOH_URL};
 
     #[test]
     fn encrypted_dns_protocol_defaults_to_doh() {
@@ -126,27 +123,21 @@ mod tests {
     fn endpoint_for_unknown_resolver_id_falls_back_to_adguard() {
         let endpoint = encrypted_dns_endpoint_for_resolver_id("unknown");
         assert_eq!(endpoint.resolver_id.as_deref(), Some("adguard"));
-        assert_eq!(endpoint.host, DEFAULT_DOH_HOST);
-        assert_eq!(endpoint.doh_url.as_deref(), Some(DEFAULT_DOH_URL));
+        assert_eq!(endpoint.host, "dns.adguard-dns.com");
+        assert_eq!(endpoint.doh_url.as_deref(), Some("https://dns.adguard-dns.com/dns-query"));
     }
 
     #[test]
-    fn endpoint_for_target_uses_pinned_ips_when_resolver_known() {
-        let target = DnsTarget {
-            domain: "example.com".to_string(),
-            udp_server: None,
-            encrypted_resolver_id: Some("cloudflare".to_string()),
-            encrypted_protocol: Some("doh".to_string()),
-            encrypted_host: Some("cloudflare-dns.com".to_string()),
-            encrypted_port: Some(443),
-            encrypted_tls_server_name: None,
-            encrypted_bootstrap_ips: vec![],
-            encrypted_doh_url: Some("https://cloudflare-dns.com/dns-query".to_string()),
-            encrypted_dnscrypt_provider_name: None,
-            encrypted_dnscrypt_public_key: None,
-            expected_ips: vec![],
+    fn endpoint_from_spec_uses_pinned_ips_when_resolver_known() {
+        let spec = EncryptedDnsEndpointSpec {
+            resolver_id: Some("cloudflare"),
+            protocol: Some("doh"),
+            host: Some("cloudflare-dns.com"),
+            port: Some(443),
+            doh_url: Some("https://cloudflare-dns.com/dns-query"),
+            ..Default::default()
         };
-        let (endpoint, bootstrap_strings) = encrypted_dns_endpoint_for_target(&target).unwrap();
+        let (endpoint, bootstrap_strings) = encrypted_dns_endpoint_from_spec(&spec).unwrap();
         assert_eq!(
             endpoint.bootstrap_ips,
             vec!["1.1.1.1".parse::<IpAddr>().unwrap(), "1.0.0.1".parse::<IpAddr>().unwrap(),]
@@ -155,83 +146,65 @@ mod tests {
     }
 
     #[test]
-    fn endpoint_for_target_respects_explicit_bootstrap_ips() {
-        let target = DnsTarget {
-            domain: "example.com".to_string(),
-            udp_server: None,
-            encrypted_resolver_id: Some("cloudflare".to_string()),
-            encrypted_protocol: Some("doh".to_string()),
-            encrypted_host: Some("cloudflare-dns.com".to_string()),
-            encrypted_port: Some(443),
-            encrypted_tls_server_name: None,
-            encrypted_bootstrap_ips: vec!["10.0.0.1".to_string()],
-            encrypted_doh_url: Some("https://cloudflare-dns.com/dns-query".to_string()),
-            encrypted_dnscrypt_provider_name: None,
-            encrypted_dnscrypt_public_key: None,
-            expected_ips: vec![],
+    fn endpoint_from_spec_respects_explicit_bootstrap_ips() {
+        let bootstrap_ips = ["10.0.0.1".to_string()];
+        let spec = EncryptedDnsEndpointSpec {
+            resolver_id: Some("cloudflare"),
+            protocol: Some("doh"),
+            host: Some("cloudflare-dns.com"),
+            port: Some(443),
+            bootstrap_ips: &bootstrap_ips,
+            doh_url: Some("https://cloudflare-dns.com/dns-query"),
+            ..Default::default()
         };
-        let (endpoint, _) = encrypted_dns_endpoint_for_target(&target).unwrap();
+        let (endpoint, _) = encrypted_dns_endpoint_from_spec(&spec).unwrap();
         assert_eq!(endpoint.bootstrap_ips, vec!["10.0.0.1".parse::<IpAddr>().unwrap()]);
     }
 
     #[test]
     fn custom_resolver_does_not_inherit_adguard_bootstrap_ips() {
-        let mut target = DnsTarget {
-            domain: "example.com".to_string(),
-            udp_server: None,
-            encrypted_resolver_id: Some("custom".to_string()),
-            encrypted_protocol: Some("doh".to_string()),
-            encrypted_host: Some("custom.example".to_string()),
-            encrypted_port: None,
-            encrypted_tls_server_name: None,
-            encrypted_bootstrap_ips: vec![],
-            encrypted_doh_url: Some("https://custom.example/dns-query".to_string()),
-            encrypted_dnscrypt_provider_name: None,
-            encrypted_dnscrypt_public_key: None,
-            expected_ips: vec![],
+        let mut spec = EncryptedDnsEndpointSpec {
+            resolver_id: Some("custom"),
+            protocol: Some("doh"),
+            host: Some("custom.example"),
+            doh_url: Some("https://custom.example/dns-query"),
+            ..Default::default()
         };
-        let (endpoint, ips) = encrypted_dns_endpoint_for_target(&target).expect("custom endpoint");
+        let (endpoint, ips) = encrypted_dns_endpoint_from_spec(&spec).expect("custom endpoint");
         assert!(endpoint.bootstrap_ips.is_empty());
         assert!(ips.is_empty());
 
-        target.encrypted_resolver_id = Some("cloudflare".to_string());
-        let (endpoint, _) = encrypted_dns_endpoint_for_target(&target).expect("overridden endpoint");
+        spec.resolver_id = Some("cloudflare");
+        let (endpoint, _) = encrypted_dns_endpoint_from_spec(&spec).expect("overridden endpoint");
         assert!(endpoint.bootstrap_ips.is_empty());
     }
 
     #[test]
     fn endpoint_validates_doh_url_and_preserves_explicit_port() {
-        let mut target = DnsTarget {
-            domain: "example.com".to_string(),
-            udp_server: None,
-            encrypted_resolver_id: Some("custom".to_string()),
-            encrypted_protocol: Some("doh".to_string()),
-            encrypted_host: None,
-            encrypted_port: Some(8443),
-            encrypted_tls_server_name: None,
-            encrypted_bootstrap_ips: Vec::new(),
-            encrypted_doh_url: Some("https://dns.example:8443?token=x".to_string()),
-            encrypted_dnscrypt_provider_name: None,
-            encrypted_dnscrypt_public_key: None,
-            expected_ips: Vec::new(),
+        let mut spec = EncryptedDnsEndpointSpec {
+            resolver_id: Some("custom"),
+            protocol: Some("doh"),
+            port: Some(8443),
+            doh_url: Some("https://dns.example:8443?token=x"),
+            ..Default::default()
         };
-        let (endpoint, bootstrap) = encrypted_dns_endpoint_for_target(&target).expect("custom DoH endpoint");
+        let (endpoint, bootstrap) = encrypted_dns_endpoint_from_spec(&spec).expect("custom DoH endpoint");
         assert_eq!(endpoint.host, "dns.example");
         assert_eq!(endpoint.port, 8443);
         assert_eq!(endpoint.doh_url.as_deref(), Some("https://dns.example:8443?token=x"));
         assert!(bootstrap.is_empty());
-        target.encrypted_port = None;
-        assert_eq!(encrypted_dns_endpoint_for_target(&target).expect("default port").0.port, 443);
-        for host in [None, Some("explicit.example".to_string())] {
-            target.encrypted_host = host;
+        spec.port = None;
+        assert_eq!(encrypted_dns_endpoint_from_spec(&spec).expect("default port").0.port, 443);
+        for host in [None, Some("explicit.example")] {
+            spec.host = host;
             for url in [
                 "",
                 "https:///path?token=secret-value",
                 "https://dns.example:invalid/?token=secret-value",
                 "file:///tmp/private?token=secret-value",
             ] {
-                target.encrypted_doh_url = Some(url.to_string());
-                let error = encrypted_dns_endpoint_for_target(&target).expect_err("invalid DoH endpoint");
+                spec.doh_url = Some(url);
+                let error = encrypted_dns_endpoint_from_spec(&spec).expect_err("invalid DoH endpoint");
                 assert_eq!(error, "invalid_doh_url");
                 assert!(!error.contains("secret-value"));
             }

@@ -15,11 +15,10 @@ pub(super) use ripdpi_proxy_config::{
 };
 pub(super) use ripdpi_runtime_platform::capability::RuntimeCapability;
 
-pub(super) use crate::dns::{encrypted_dns_protocol, parse_bootstrap_ips};
+pub(super) use crate::dns::{encrypted_dns_endpoint_for_resolver_id, encrypted_dns_protocol, parse_bootstrap_ips};
 pub(super) use crate::util::{
-    DEFAULT_DOH_BOOTSTRAP_IPS, DEFAULT_DOH_HOST, DEFAULT_DOH_PORT, DEFAULT_DOH_URL, HTTP_FAKE_PROFILE_CLOUDFLARE_GET,
-    STRATEGY_PROBE_SUITE_FULL_MATRIX_V1, STRATEGY_PROBE_SUITE_QUICK_V1, TLS_FAKE_PROFILE_GOOGLE_CHROME,
-    TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR, UDP_FAKE_PROFILE_DNS_QUERY, ranged_probe_delay,
+    HTTP_FAKE_PROFILE_CLOUDFLARE_GET, STRATEGY_PROBE_SUITE_FULL_MATRIX_V1, STRATEGY_PROBE_SUITE_QUICK_V1,
+    TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR, UDP_FAKE_PROFILE_DNS_QUERY, ranged_probe_delay,
 };
 
 #[cfg(feature = "privileged-packets")]

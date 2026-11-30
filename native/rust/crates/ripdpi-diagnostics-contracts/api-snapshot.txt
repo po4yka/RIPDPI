@@ -1231,11 +1231,7 @@ pub ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification::event_level:
 pub ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification::healthy_enough_for_summary: bool
 pub const ripdpi_diagnostics_contracts::util::CONNECT_TIMEOUT: core::time::Duration
 pub const ripdpi_diagnostics_contracts::util::DEFAULT_DNS_SERVER: &str
-pub const ripdpi_diagnostics_contracts::util::DEFAULT_DOH_BOOTSTRAP_IPS: &[&str]
-pub const ripdpi_diagnostics_contracts::util::DEFAULT_DOH_HOST: &str
 pub const ripdpi_diagnostics_contracts::util::DEFAULT_DOH_JSON_RESOLVERS: &[(&str, &str, &str)]
-pub const ripdpi_diagnostics_contracts::util::DEFAULT_DOH_PORT: u16
-pub const ripdpi_diagnostics_contracts::util::DEFAULT_DOH_URL: &str
 pub const ripdpi_diagnostics_contracts::util::FAT_HEADER_MAX_ALTERNATES: usize
 pub const ripdpi_diagnostics_contracts::util::FAT_HEADER_MAX_REQUESTS: usize
 pub const ripdpi_diagnostics_contracts::util::FAT_HEADER_REQUESTS: usize

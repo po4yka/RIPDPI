@@ -1,17 +1,18 @@
 use hickory_proto::op::{Header, ResponseCode};
 use hickory_proto::serialize::binary::{BinDecodable, BinDecoder};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use ripdpi_dns_resolver::{
-    EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsResolver, EncryptedDnsSocks5Credentials,
-    EncryptedDnsTransport, EncryptedDnsUnixPath, HttpsRr, HttpsServiceSelection, HttpsSvcbParseError,
-    extract_ip_answers, parse_ech_config_list, select_https_service_bindings,
+    EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsResolver, EncryptedDnsTransport, HttpsRr,
+    HttpsServiceSelection, HttpsSvcbParseError, extract_ip_answers, parse_ech_config_list,
+    select_https_service_bindings,
 };
 
-use crate::transport::TransportConfig;
-use crate::util::{bounded_scan_io_timeout, now_ms};
-
 use super::wire::{DNS_RECORD_TYPE_A, DNS_RECORD_TYPE_HTTPS, build_dns_query_with_type, with_diagnostic_edns};
+
+pub type ExchangeTimeoutFn<'a> = &'a (dyn Fn(Duration) -> Result<Duration, &'static str> + Sync);
+
+const DEFAULT_EXCHANGE_TIMEOUT: ExchangeTimeoutFn<'static> = &Ok;
 
 #[derive(Clone, Debug)]
 pub enum EchResolutionOutcome {
@@ -43,11 +44,11 @@ impl ripdpi_tls_profiles::OutboundEchResolver for EncryptedDnsEchResolver {
     ) -> Result<ripdpi_tls_profiles::EchLookupOutcome, ripdpi_tls_profiles::EchFacadeError> {
         // Only the one resolver: the inner name is not sent to other third-party resolvers.
         let endpoint = super::encrypted_dns_endpoint_for_resolver_id(self.resolver_id);
-        let transport = TransportConfig::Direct { route_experiment: None };
         ech_lookup_outcome(resolve_https_ech_configs_via_encrypted_dns_with_hooks(
             request.inner_name,
             endpoint,
-            &transport,
+            &EncryptedDnsTransport::Direct,
+            DEFAULT_EXCHANGE_TIMEOUT,
             self.connect_hooks.clone(),
         ))
     }
@@ -121,8 +122,14 @@ pub async fn resolve_outbound_ech_config_via_encrypted_dns_async(
     connect_hooks: EncryptedDnsConnectHooks,
 ) -> Result<Option<ripdpi_tls_profiles::OutboundEchConfig>, ripdpi_tls_profiles::EchFacadeError> {
     let endpoint = super::encrypted_dns_endpoint_for_resolver_id("adguard");
-    let transport = TransportConfig::Direct { route_experiment: None };
-    let outcome = lookup_https_ech_async(inner_name, endpoint, &transport, connect_hooks).await;
+    let outcome = lookup_https_ech_async(
+        inner_name,
+        endpoint,
+        &EncryptedDnsTransport::Direct,
+        DEFAULT_EXCHANGE_TIMEOUT,
+        connect_hooks,
+    )
+    .await;
     outbound_ech_config(inner_name, &ResolvedEchLookup(outcome))
 }
 
@@ -135,19 +142,26 @@ pub async fn resolve_outbound_ech_config_via_encrypted_dns_async(
 async fn lookup_https_ech_async(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     connect_hooks: EncryptedDnsConnectHooks,
 ) -> EchResolutionOutcome {
     let mut name = domain.to_string();
     for _ in 0..=MAX_HTTPS_ALIAS_HOPS {
-        let response =
-            match prepare_exchange(&name, DNS_RECORD_TYPE_HTTPS, endpoint.clone(), transport, connect_hooks.clone()) {
-                Err(error) => return EchResolutionOutcome::ResolutionFailed(error),
-                Ok((resolver, packet)) => match resolver.exchange(&packet).await {
-                    Err(error) => return EchResolutionOutcome::ResolutionFailed(error.to_string()),
-                    Ok(response) => response,
-                },
-            };
+        let response = match prepare_exchange(
+            &name,
+            DNS_RECORD_TYPE_HTTPS,
+            endpoint.clone(),
+            transport,
+            exchange_timeout,
+            connect_hooks.clone(),
+        ) {
+            Err(error) => return EchResolutionOutcome::ResolutionFailed(error),
+            Ok((resolver, packet)) => match resolver.exchange(&packet).await {
+                Err(error) => return EchResolutionOutcome::ResolutionFailed(error.to_string()),
+                Ok(response) => response,
+            },
+        };
         match https_response_ech_step(&response, None) {
             EchStep::Done(outcome) => return outcome,
             EchStep::Alias(target) => name = target,
@@ -159,9 +173,10 @@ async fn lookup_https_ech_async(
 pub fn resolve_via_encrypted_dns(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
 ) -> Result<Vec<String>, String> {
-    let (result, _raw) = resolve_via_encrypted_dns_with_raw(domain, endpoint, transport);
+    let (result, _raw) = resolve_via_encrypted_dns_with_raw(domain, endpoint, transport, exchange_timeout);
     result
 }
 
@@ -169,11 +184,18 @@ pub fn resolve_via_encrypted_dns(
 pub fn resolve_via_encrypted_dns_with_cancel(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     should_cancel: &dyn Fn() -> bool,
 ) -> Result<Vec<String>, String> {
-    let (resolver, packet) =
-        prepare_exchange(domain, DNS_RECORD_TYPE_A, endpoint, transport, EncryptedDnsConnectHooks::new())?;
+    let (resolver, packet) = prepare_exchange(
+        domain,
+        DNS_RECORD_TYPE_A,
+        endpoint,
+        transport,
+        exchange_timeout,
+        EncryptedDnsConnectHooks::new(),
+    )?;
     let raw = resolver.exchange_blocking_with_cancel(&packet, should_cancel).map_err(|err| err.to_string())?;
     extract_ip_answers(&raw).map_err(|err| err.to_string())
 }
@@ -183,9 +205,10 @@ pub fn resolve_via_encrypted_dns_with_cancel(
 pub fn resolve_via_encrypted_dns_with_raw(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
 ) -> (Result<Vec<String>, String>, Option<Vec<u8>>) {
-    match exchange_encrypted_dns_query(domain, DNS_RECORD_TYPE_A, endpoint, transport) {
+    match exchange_encrypted_dns_query(domain, DNS_RECORD_TYPE_A, endpoint, transport, exchange_timeout) {
         Ok(raw) => {
             let parsed = extract_ip_answers(&raw).map_err(|err| err.to_string());
             (parsed, Some(raw))
@@ -197,9 +220,17 @@ pub fn resolve_via_encrypted_dns_with_raw(
 pub fn resolve_https_ech_configs_via_encrypted_dns_with_endpoint(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
 ) -> EchResolutionOutcome {
-    resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(domain, None, endpoint, transport, &|| None)
+    resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(
+        domain,
+        None,
+        endpoint,
+        transport,
+        exchange_timeout,
+        &|| None,
+    )
 }
 
 /// Resolve ECH without starting another HTTPS alias lookup after cancellation.
@@ -208,14 +239,15 @@ pub fn resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(
     domain: &str,
     port: Option<u16>,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     should_abort: &dyn Fn() -> Option<&'static str>,
 ) -> EchResolutionOutcome {
     follow_https_aliases(domain, port, |name| {
         if let Some(reason) = should_abort() {
             return Err(format!("probe_aborted:{reason}"));
         }
-        exchange_encrypted_dns_query(name, DNS_RECORD_TYPE_HTTPS, endpoint.clone(), transport)
+        exchange_encrypted_dns_query(name, DNS_RECORD_TYPE_HTTPS, endpoint.clone(), transport, exchange_timeout)
     })
 }
 
@@ -223,7 +255,8 @@ pub fn resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(
 pub fn resolve_https_ech_configs_via_encrypted_dns_with_hooks(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     connect_hooks: EncryptedDnsConnectHooks,
 ) -> EchResolutionOutcome {
     follow_https_aliases(domain, None, |name| {
@@ -232,6 +265,7 @@ pub fn resolve_https_ech_configs_via_encrypted_dns_with_hooks(
             DNS_RECORD_TYPE_HTTPS,
             endpoint.clone(),
             transport,
+            exchange_timeout,
             connect_hooks.clone(),
         )
     })
@@ -315,12 +349,14 @@ fn alias_chain_too_long() -> EchResolutionOutcome {
 pub fn resolve_https_service_bindings_via_encrypted_dns_with_endpoint(
     domain: &str,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
 ) -> Result<Vec<HttpsRr>, String> {
     // RFC 9460 9: an https-scheme client queries HTTPS only, never SVCB.
     let mut name = domain.to_string();
     for _ in 0..=MAX_HTTPS_ALIAS_HOPS {
-        let response = exchange_encrypted_dns_query(&name, DNS_RECORD_TYPE_HTTPS, endpoint.clone(), transport)?;
+        let response =
+            exchange_encrypted_dns_query(&name, DNS_RECORD_TYPE_HTTPS, endpoint.clone(), transport, exchange_timeout)?;
         match select_https_service_bindings(&response).map_err(|error| error.to_string())? {
             HttpsServiceSelection::Service(bindings) => return Ok(bindings),
             HttpsServiceSelection::Alias(target) => name = target.trim_end_matches('.').to_string(),
@@ -333,19 +369,29 @@ pub fn exchange_encrypted_dns_query(
     domain: &str,
     record_type: u16,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
 ) -> Result<Vec<u8>, String> {
-    exchange_encrypted_dns_query_with_hooks(domain, record_type, endpoint, transport, EncryptedDnsConnectHooks::new())
+    exchange_encrypted_dns_query_with_hooks(
+        domain,
+        record_type,
+        endpoint,
+        transport,
+        exchange_timeout,
+        EncryptedDnsConnectHooks::new(),
+    )
 }
 
 fn exchange_encrypted_dns_query_with_hooks(
     domain: &str,
     record_type: u16,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     connect_hooks: EncryptedDnsConnectHooks,
 ) -> Result<Vec<u8>, String> {
-    let (resolver, packet) = prepare_exchange(domain, record_type, endpoint, transport, connect_hooks)?;
+    let (resolver, packet) =
+        prepare_exchange(domain, record_type, endpoint, transport, exchange_timeout, connect_hooks)?;
     resolver.exchange_blocking(&packet).map_err(|err| err.to_string())
 }
 
@@ -357,10 +403,12 @@ pub fn exchange_encrypted_dns_query_with_request(
     domain: &str,
     record_type: u16,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     connect_hooks: EncryptedDnsConnectHooks,
 ) -> Result<(Vec<u8>, Vec<u8>), String> {
-    let (resolver, packet) = prepare_exchange(domain, record_type, endpoint, transport, connect_hooks)?;
+    let (resolver, packet) =
+        prepare_exchange(domain, record_type, endpoint, transport, exchange_timeout, connect_hooks)?;
     let packet = with_diagnostic_edns(packet)?;
     let response = resolver.exchange_blocking(&packet).map_err(|err| err.to_string())?;
     Ok((packet, response))
@@ -371,35 +419,20 @@ fn prepare_exchange(
     domain: &str,
     record_type: u16,
     endpoint: EncryptedDnsEndpoint,
-    transport: &TransportConfig,
+    transport: &EncryptedDnsTransport,
+    exchange_timeout: ExchangeTimeoutFn<'_>,
     connect_hooks: EncryptedDnsConnectHooks,
 ) -> Result<(EncryptedDnsResolver, Vec<u8>), String> {
-    let transport = match transport {
-        TransportConfig::Direct { .. } => EncryptedDnsTransport::Direct,
-        TransportConfig::Socks5 { host, port, credentials } => {
-            let credentials = credentials.as_ref().map(|credentials| EncryptedDnsSocks5Credentials {
-                username: credentials.username().to_string(),
-                password: credentials.password().to_string(),
-            });
-            EncryptedDnsTransport::Socks5 { host: host.clone(), port: *port, credentials }
-        }
-        TransportConfig::Socks5Unix { path, credentials } => {
-            let credentials = credentials.as_ref().map(|credentials| EncryptedDnsSocks5Credentials {
-                username: credentials.username().to_string(),
-                password: credentials.password().to_string(),
-            });
-            EncryptedDnsTransport::Socks5Unix { path: EncryptedDnsUnixPath::new(path.as_str()), credentials }
-        }
-    };
-    let timeout = bounded_scan_io_timeout(Duration::from_secs(4)).map_err(str::to_string)?;
+    let timeout = exchange_timeout(Duration::from_secs(4)).map_err(str::to_string)?;
     let resolver = EncryptedDnsResolver::with_timeout_and_connect_hooks(
         endpoint,
-        transport,
+        transport.clone(),
         timeout,
         encrypted_dns_connect_hooks(connect_hooks),
     )
     .map_err(|err| err.to_string())?;
-    let query_id = ((now_ms() & 0xffff) as u16).max(1);
+    let now_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+    let query_id = ((now_ms & 0xffff) as u16).max(1);
     let packet = build_dns_query_with_type(domain, query_id, record_type)?;
     Ok((resolver, packet))
 }
@@ -636,13 +669,22 @@ mod tests {
             dnscrypt_public_key: None,
             odoh: None,
         };
-        let transport = TransportConfig::Socks5 {
+        let transport = EncryptedDnsTransport::Socks5 {
             host: proxy_addr.ip().to_string(),
             port: proxy_addr.port(),
-            credentials: ripdpi_diagnostics_transport::transport::Socks5Credentials::new(USERNAME, PASSWORD),
+            credentials: Some(ripdpi_dns_resolver::EncryptedDnsSocks5Credentials {
+                username: USERNAME.to_string(),
+                password: PASSWORD.to_string(),
+            }),
         };
 
-        let _ = exchange_encrypted_dns_query("example.com", DNS_RECORD_TYPE_A, endpoint, &transport);
+        let _ = exchange_encrypted_dns_query(
+            "example.com",
+            DNS_RECORD_TYPE_A,
+            endpoint,
+            &transport,
+            DEFAULT_EXCHANGE_TIMEOUT,
+        );
 
         server.join().expect("SOCKS fixture must observe encrypted DNS credentials");
     }

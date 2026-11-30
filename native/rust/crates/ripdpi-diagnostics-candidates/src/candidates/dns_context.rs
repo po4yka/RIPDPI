@@ -13,8 +13,8 @@ pub fn strategy_probe_config_json(config: &ProxyUiConfig) -> String {
     .expect("serialize ui proxy config")
 }
 
-/// Returns the hardcoded AdGuard DoH configuration used as fallback when no
-/// user-supplied runtime encrypted DNS context is available.
+/// Returns the AdGuard DoH configuration of the resolver catalog, used as
+/// fallback when no user-supplied runtime encrypted DNS context is available.
 ///
 /// Strategy probes should ideally resolve DNS through the same resolver that
 /// runtime traffic uses. When a user has configured a different resolver (e.g.
@@ -22,16 +22,17 @@ pub fn strategy_probe_config_json(config: &ProxyUiConfig) -> String {
 /// different DNS behavior than actual connections. See
 /// [`strategy_probe_encrypted_dns_context`] for the precedence logic.
 pub fn default_runtime_encrypted_dns_context() -> ProxyEncryptedDnsContext {
+    let endpoint = encrypted_dns_endpoint_for_resolver_id("adguard");
     ProxyEncryptedDnsContext {
-        resolver_id: Some("adguard".to_string()),
-        protocol: "doh".to_string(),
-        host: DEFAULT_DOH_HOST.to_string(),
-        port: DEFAULT_DOH_PORT,
-        tls_server_name: Some(DEFAULT_DOH_HOST.to_string()),
-        bootstrap_ips: DEFAULT_DOH_BOOTSTRAP_IPS.iter().map(ToString::to_string).collect(),
-        doh_url: Some(DEFAULT_DOH_URL.to_string()),
-        dnscrypt_provider_name: None,
-        dnscrypt_public_key: None,
+        resolver_id: endpoint.resolver_id,
+        protocol: endpoint.protocol.as_str().to_string(),
+        host: endpoint.host,
+        port: endpoint.port,
+        tls_server_name: endpoint.tls_server_name,
+        bootstrap_ips: endpoint.bootstrap_ips.iter().map(ToString::to_string).collect(),
+        doh_url: endpoint.doh_url,
+        dnscrypt_provider_name: endpoint.dnscrypt_provider_name,
+        dnscrypt_public_key: endpoint.dnscrypt_public_key,
     }
 }
 

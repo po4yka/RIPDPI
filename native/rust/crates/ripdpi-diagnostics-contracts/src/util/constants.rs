@@ -1,10 +1,6 @@
 use std::time::Duration;
 
 pub const DEFAULT_DNS_SERVER: &str = "94.140.14.14:53";
-pub const DEFAULT_DOH_URL: &str = "https://dns.adguard-dns.com/dns-query";
-pub const DEFAULT_DOH_BOOTSTRAP_IPS: &[&str] = &["94.140.14.14", "94.140.15.15"];
-pub const DEFAULT_DOH_HOST: &str = "dns.adguard-dns.com";
-pub const DEFAULT_DOH_PORT: u16 = 443;
 pub const CONNECT_TIMEOUT: Duration = Duration::from_millis(2500);
 pub const IO_TIMEOUT: Duration = Duration::from_millis(1200);
 pub const MAX_ROUTE_EXPERIMENT_ATTEMPTS: usize = 8;

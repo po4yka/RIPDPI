@@ -2,7 +2,9 @@ use std::net::{IpAddr, Ipv4Addr};
 
 use ripdpi_dns_resolver::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
 
-use crate::util::{DEFAULT_DOH_BOOTSTRAP_IPS, DEFAULT_DOH_HOST, DEFAULT_DOH_PORT, DEFAULT_DOH_URL};
+pub(super) const DEFAULT_DOH_URL: &str = "https://dns.adguard-dns.com/dns-query";
+pub(super) const DEFAULT_DOH_HOST: &str = "dns.adguard-dns.com";
+const DEFAULT_DOH_PORT: u16 = 443;
 
 pub(super) struct ResolverCatalogEntry {
     pub resolver_id: &'static str,
@@ -31,10 +33,6 @@ pub(super) fn bootstrap_strings_for_resolver(resolver_id: Option<&str>) -> Vec<S
             (!pinned.is_empty()).then(|| pinned.iter().map(ToString::to_string).collect::<Vec<_>>())
         })
         .unwrap_or_default()
-}
-
-pub(super) fn default_bootstrap_ips() -> Vec<IpAddr> {
-    DEFAULT_DOH_BOOTSTRAP_IPS.iter().filter_map(|value| value.parse::<IpAddr>().ok()).collect()
 }
 
 pub(super) fn resolver_catalog_entry(resolver_id: &str) -> ResolverCatalogEntry {
@@ -102,14 +100,13 @@ pub(super) fn default_port(protocol: EncryptedDnsProtocol) -> u16 {
 }
 
 pub(super) fn resolver_entry_endpoint(entry: ResolverCatalogEntry) -> EncryptedDnsEndpoint {
-    let pinned = bootstrap_ips_for_resolver(entry.resolver_id);
     EncryptedDnsEndpoint {
         protocol: EncryptedDnsProtocol::Doh,
         resolver_id: Some(entry.resolver_id.to_string()),
         host: entry.host.to_string(),
         port: entry.port,
         tls_server_name: entry.tls_server_name.map(ToString::to_string),
-        bootstrap_ips: if pinned.is_empty() { default_bootstrap_ips() } else { pinned },
+        bootstrap_ips: bootstrap_ips_for_resolver(entry.resolver_id),
         doh_url: Some(entry.doh_url.to_string()),
         dnscrypt_provider_name: None,
         dnscrypt_public_key: None,
