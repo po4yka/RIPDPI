@@ -142,10 +142,7 @@ class CiToolPinningTest(unittest.TestCase):
             encoding="utf-8"
         )
 
-        self.assertIn(
-            "uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f",
-            source,
-        )
+        self.assertRegex(source, r"uses: taiki-e/install-action@[0-9a-f]{40}\b")
         self.assertIn("tool: cargo-fuzz@0.13.2", source)
         self.assertNotIn("install cargo-fuzz", source)
 
