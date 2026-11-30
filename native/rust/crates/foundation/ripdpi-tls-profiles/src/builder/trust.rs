@@ -19,7 +19,7 @@ use crate::Error;
 
 /// Mozilla CCADB root bundle (published as
 /// <https://curl.se/ca/cacert.pem>). Pinned and refreshed via CI.
-static MOZILLA_CA_PEM: &[u8] = include_bytes!("../ca-bundle/mozilla-ca.pem");
+static MOZILLA_CA_PEM: &[u8] = include_bytes!("../../ca-bundle/mozilla-ca.pem");
 
 /// Replace implicit trust sources with the bundled Mozilla roots.
 /// Callers can add private roots to the mutable store after this returns.

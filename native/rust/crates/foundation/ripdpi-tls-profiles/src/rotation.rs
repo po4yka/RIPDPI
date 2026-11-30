@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use sha2::{Digest, Sha256};
 
-use crate::profile;
+use crate::catalog;
 
 /// Telemetry counter `tls.fingerprint_rotation_active`: the cumulative number
 /// of rotated outbound connections resolved through
@@ -41,7 +41,7 @@ pub struct RotatingProfileSelector {
 
 impl RotatingProfileSelector {
     /// Build a selector over `pool`. Every entry must be a known profile in
-    /// [`profile::AVAILABLE_PROFILES`]; an unknown name is rejected so a typo
+    /// [`catalog::AVAILABLE_PROFILES`]; an unknown name is rejected so a typo
     /// can never silently collapse the pool to a single default fingerprint.
     ///
     /// # Errors
@@ -56,7 +56,7 @@ impl RotatingProfileSelector {
         }
         let mut resolved = Vec::with_capacity(pool.len());
         for name in pool {
-            let canonical = profile::AVAILABLE_PROFILES.iter().copied().find(|known| known == name).ok_or(
+            let canonical = catalog::AVAILABLE_PROFILES.iter().copied().find(|known| known == name).ok_or(
                 crate::Error::Invariant {
                     profile: "rotating_profile_selector",
                     reason: "rotation pool contains an unknown profile name",
@@ -66,7 +66,7 @@ impl RotatingProfileSelector {
         }
         Ok(Self {
             pool: resolved,
-            profile_set_id: profile::profile_catalog().default_profile_set_id,
+            profile_set_id: catalog::profile_catalog().default_profile_set_id,
             rotation_count: AtomicU64::new(0),
         })
     }
@@ -129,7 +129,7 @@ pub fn select_rotated_profile(domain: &str, session_seed: u64, allowed_profiles:
     select_rotated_profile_with_set(
         domain,
         session_seed,
-        profile::profile_catalog().default_profile_set_id,
+        catalog::profile_catalog().default_profile_set_id,
         allowed_profiles,
     )
 }
@@ -167,7 +167,7 @@ pub fn select_profile_for_connection(
 ) -> &'static str {
     if !rotation_enabled {
         // Return the static profile name from lookup to get 'static lifetime.
-        return profile::lookup_profile(default_profile).name;
+        return catalog::lookup_profile(default_profile).name;
     }
     select_rotated_profile(domain, session_seed, allowed_profiles)
 }
@@ -201,7 +201,7 @@ pub fn is_rotating_profile(name: &str) -> bool {
 /// from the default rotation pool keyed by `authority` and a monotonic
 /// per-connection seed, incrementing the `tls.fingerprint_rotation_active`
 /// counter once. Otherwise the requested name is canonicalised via
-/// [`profile::lookup_profile`] (unknown names keep the historical
+/// [`catalog::lookup_profile`] (unknown names keep the historical
 /// default-profile fallback). The returned name is suitable for
 /// [`crate::configure_builder`], [`crate::build_connector`], and
 /// [`crate::selected_profile_config`].
@@ -214,7 +214,7 @@ pub fn resolve_connection_profile(requested: &str, authority: &str) -> &'static 
         FINGERPRINT_ROTATION_ACTIVE.fetch_add(1, Ordering::Relaxed);
         chosen
     } else {
-        profile::lookup_profile(requested).name
+        catalog::lookup_profile(requested).name
     }
 }
 
@@ -228,10 +228,10 @@ fn weighted_pick(candidates: &[(&str, u32)], hash: u64) -> &'static str {
     for (name, weight) in candidates {
         cumulative += weight;
         if target < cumulative {
-            return profile::lookup_profile(name).name;
+            return catalog::lookup_profile(name).name;
         }
     }
-    profile::lookup_profile(candidates.last().expect("non-empty candidate list").0).name
+    catalog::lookup_profile(candidates.last().expect("non-empty candidate list").0).name
 }
 
 fn stable_rotation_hash(authority: &str, session_seed: u64, profile_set_id: &str) -> u64 {

@@ -1,13 +1,16 @@
 use boring::ssl::{SslConnector, SslConnectorBuilder, SslMethod, SslVerifyMode};
 
-use crate::{Error, apply, cert_blocklist, invariants::validate_profile_config, profile, trust};
+use crate::{Error, catalog, cert_blocklist, invariants::validate_profile_config};
+
+mod apply;
+mod trust;
 
 /// Returns a configured builder that the caller can further customize before
 /// calling `.build()`. Use this when you need to set additional options
 /// (e.g., custom verify callback, session_id).
 pub fn configure_builder(profile: &str) -> Result<SslConnectorBuilder, Error> {
     let mut builder = SslConnector::builder(SslMethod::tls())?;
-    let config = profile::lookup_profile(profile);
+    let config = catalog::lookup_profile(profile);
     validate_profile_config(config)?;
     apply::apply_profile(&mut builder, config)?;
     trust::seed_default_trust(&mut builder)?;

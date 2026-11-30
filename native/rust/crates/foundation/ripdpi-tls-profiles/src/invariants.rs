@@ -60,7 +60,7 @@ mod tests {
         static EMPTY: &[&[u8]] = &[b"h2", b"http/1.1", b""];
         static OVERLONG: &[&[u8]] = &[b"h2", b"http/1.1", &[b'x'; 258]];
         for alpn in [EMPTY, OVERLONG] {
-            let mut config = crate::chrome::CHROME_LATEST;
+            let mut config = crate::catalog::CHROME_LATEST;
             config.alpn = alpn;
             assert!(validate_profile_config(&config).is_err());
         }
@@ -75,14 +75,14 @@ mod tests {
             protocols[1] = b"http/1.1";
             protocols
         };
-        let mut config = crate::chrome::CHROME_LATEST;
+        let mut config = crate::catalog::CHROME_LATEST;
         config.alpn = &PROTOCOLS;
         assert!(validate_profile_config(&config).is_err());
     }
 
     #[test]
     fn profile_accepts_a_255_byte_opaque_alpn_identifier() {
-        let mut config = crate::chrome::CHROME_LATEST;
+        let mut config = crate::catalog::CHROME_LATEST;
         config.alpn = &[b"h2", b"http/1.1", &[0xff; 255]];
         assert!(validate_profile_config(&config).is_ok());
     }

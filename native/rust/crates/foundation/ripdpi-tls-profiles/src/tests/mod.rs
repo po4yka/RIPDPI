@@ -8,8 +8,8 @@ use std::thread;
 use std::time::Duration;
 
 use crate::{
-    AVAILABLE_PROFILES, ProfileInvariantStatus, build_connector, configure_builder,
-    invariants::validate_profile_config, plan_first_flight, profile, profile_catalog, profile_catalog_version,
+    AVAILABLE_PROFILES, ProfileInvariantStatus, build_connector, catalog, configure_builder,
+    invariants::validate_profile_config, plan_first_flight, profile_catalog, profile_catalog_version,
     select_rotated_profile_with_set, selected_profile_metadata,
 };
 
@@ -63,7 +63,7 @@ fn configure_builder_allows_customization() {
 
 #[test]
 fn unknown_profile_lookup_uses_chrome_profile() {
-    let profile = profile::lookup_profile("native_default");
+    let profile = catalog::lookup_profile("native_default");
     assert_eq!("chrome_stable", profile.name);
 }
 
@@ -76,13 +76,13 @@ fn native_default_alias_is_consistent_across_lookup_and_invariants() {
     assert_eq!(crate::selected_profile_config("native_default").name, "chrome_stable");
     assert!(profile_invariants_pass("native_default"));
     // Truly unknown names keep the lookup fallback but fail validation gates.
-    assert_eq!(profile::lookup_profile("definitely_not_a_profile").name, "chrome_stable");
+    assert_eq!(catalog::lookup_profile("definitely_not_a_profile").name, "chrome_stable");
     assert!(!profile_invariants_pass("definitely_not_a_profile"));
 }
 
 #[test]
 fn chrome_profile_matches_phase_zero_invariants() {
-    let profile = profile::lookup_profile("chrome_stable");
+    let profile = catalog::lookup_profile("chrome_stable");
     let metadata = selected_profile_metadata("chrome_stable");
 
     assert_eq!("chrome_stable", profile.name);
@@ -159,7 +159,7 @@ fn catalog_version_is_exposed() {
 #[test]
 fn all_catalog_profiles_publish_safe_parity_metadata() {
     for name in AVAILABLE_PROFILES {
-        let config = profile::lookup_profile(name);
+        let config = catalog::lookup_profile(name);
         validate_profile_config(config).expect("catalog profile should remain valid");
         let metadata = selected_profile_metadata(name);
         assert_eq!(profile_catalog_version(), metadata.catalog_version);
@@ -286,7 +286,7 @@ fn phase11_fixture_metadata_is_internally_consistent() {
 mod chrome_stable_config_regression {
     use sha2::{Digest, Sha256};
 
-    use crate::profile::lookup_profile;
+    use crate::catalog::lookup_profile;
 
     const SEP: &str = "|";
 
@@ -366,3 +366,5 @@ mod chrome_stable_config_regression {
         );
     }
 }
+
+mod packet_parity_tests;
