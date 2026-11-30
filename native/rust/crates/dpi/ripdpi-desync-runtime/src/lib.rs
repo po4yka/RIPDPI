@@ -14,7 +14,6 @@
 
 mod activation;
 mod capability_policy;
-mod emissions;
 pub mod platform;
 mod strategy_family;
 mod sync {
@@ -24,8 +23,6 @@ mod sync {
     pub(crate) use std::sync::atomic::{AtomicBool, Ordering};
 }
 mod tcp;
-mod tcp_actions;
-mod tcp_fake_family;
 mod tcp_lowering;
 mod tcp_plan;
 mod transport_io;

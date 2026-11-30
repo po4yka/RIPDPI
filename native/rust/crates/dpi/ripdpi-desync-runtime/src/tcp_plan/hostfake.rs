@@ -15,7 +15,7 @@ use self::emission_order::{build_custom_ordered_segments, build_default_ordered_
 use self::privileged_send::send_hostfake_ordered_segments;
 use self::real_write::{write_hostfake_payload, write_hostfake_payload_with_optional_flags};
 use crate::platform;
-use crate::tcp_fake_family::TcpStepControl;
+use crate::tcp_plan::decision::TcpStepControl;
 use crate::tcp_plan::flags::{step_fake_tcp_flags, step_original_tcp_flags};
 use crate::transport_io::strategy_execution_error;
 use crate::types::OutboundSendError;

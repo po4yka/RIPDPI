@@ -1,6 +1,6 @@
 use super::{TcpPlanStepExecContext, TcpPlanStepInput};
 use crate::platform;
-use crate::tcp_fake_family::TcpStepControl;
+use crate::tcp_plan::decision::TcpStepControl;
 use crate::tcp_plan::flags::{step_fake_tcp_flags, step_original_tcp_flags};
 use crate::transport_io::{strategy_execution_error, write_strategy_payload_with_optional_flags_named};
 use crate::types::OutboundSendError;

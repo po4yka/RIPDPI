@@ -3,7 +3,7 @@ use std::time::Duration;
 use ripdpi_config::{FakeOrder, FakeSeqMode, TcpChainStep};
 
 use crate::platform;
-use crate::tcp_plan::{step_fake_tcp_flags, step_original_tcp_flags};
+use crate::tcp_plan::flags::{step_fake_tcp_flags, step_original_tcp_flags};
 
 use super::TcpFakeFamilyExecContext;
 

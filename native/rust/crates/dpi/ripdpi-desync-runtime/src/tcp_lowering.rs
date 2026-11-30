@@ -2,10 +2,11 @@ use std::io;
 use std::net::TcpStream;
 
 use crate::platform;
+use crate::strategy_family::restore_ttl_action_name;
 use crate::sync::{AtomicBool, Ordering};
 use crate::transport_io::{
     get_stream_ttl, log_android_desync_fallback, send_oob_action_named, set_stream_ttl, strategy_execution_error,
-    write_payload_progress, write_strategy_payload_named,
+    write_payload_progress, write_strategy_payload_named, write_strategy_payload_with_optional_flags_named,
 };
 
 use super::OutboundSendError;
@@ -200,6 +201,52 @@ pub(crate) fn write_payload_with_android_ttl_fallback(
             bytes_committed + progress.written,
             progress.source,
         )),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn write_ttl_sensitive_payload_with_optional_flags_named(
+    lowering: &mut TcpLoweringCapabilities,
+    writer: &mut TcpStream,
+    bytes: &[u8],
+    ttl_modified: bool,
+    default_ttl: u8,
+    protect_path: Option<&str>,
+    md5sig: bool,
+    flags: platform::TcpFlagOverrides,
+    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    action: &'static str,
+    strategy_family: &'static str,
+    fallback: Option<&'static str>,
+    bytes_committed: usize,
+) -> Result<(bool, usize), OutboundSendError> {
+    if flags.is_empty() {
+        write_payload_with_android_ttl_fallback(
+            lowering,
+            writer,
+            bytes,
+            ttl_modified,
+            action,
+            restore_ttl_action_name(strategy_family),
+            strategy_family,
+            fallback,
+            bytes_committed,
+        )
+    } else {
+        let committed = write_strategy_payload_with_optional_flags_named(
+            writer,
+            bytes,
+            default_ttl,
+            protect_path,
+            md5sig,
+            flags,
+            ip_id_mode,
+            action,
+            strategy_family,
+            fallback,
+            bytes_committed,
+        )?;
+        Ok((ttl_modified, committed))
     }
 }
 

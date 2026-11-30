@@ -5,10 +5,12 @@ use ripdpi_config::{DesyncGroup, RuntimeConfig, TcpChainStep, TcpChainStepKind};
 use ripdpi_desync::DISORDER_TTL;
 
 use super::flags::step_original_tcp_flags;
-use crate::tcp_lowering::{TcpLoweringCapabilities, send_oob_with_android_ttl_fallback};
+use crate::tcp_lowering::{
+    TcpLoweringCapabilities, send_oob_with_android_ttl_fallback, write_ttl_sensitive_payload_with_optional_flags_named,
+};
 use crate::transport_io::{
     await_writable_action_named, send_oob_action_named, write_strategy_payload_named,
-    write_strategy_payload_with_optional_flags_named, write_ttl_sensitive_payload_with_optional_flags_named,
+    write_strategy_payload_with_optional_flags_named,
 };
 use crate::types::OutboundSendError;
 

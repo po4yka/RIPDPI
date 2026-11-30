@@ -19,15 +19,15 @@ use crate::capability_policy::{
     TransparentTlsFamilyError, apply_tcp_capability_fallback, apply_tcp_capability_policy,
     apply_transparent_tls_family, transparent_tls_variant_with_seed, validate_transparent_tls_family,
 };
-use crate::emissions::{
-    FakeEmissionRole, build_ordered_fake_split_emissions, build_plain_fake_emissions, ordered_segments_from_emissions,
-};
 use crate::strategy_family::{
     await_writable_action_name, restore_ttl_action_name, set_ttl_action_name, should_fallback_ipfrag2_tcp_error_kind,
     should_fallback_seqovl_error_kind, strategy_fallback_family, write_action_name,
 };
-use crate::tcp_actions::execute_tcp_actions;
+use crate::tcp::actions::execute_tcp_actions;
 use crate::tcp_lowering::should_ignore_android_ttl_error;
+use crate::tcp_plan::{
+    FakeEmissionRole, build_ordered_fake_split_emissions, build_plain_fake_emissions, ordered_segments_from_emissions,
+};
 use crate::transport_io::{
     send_oob_action_named, send_out_of_band, set_stream_ttl, strategy_execution_error, strategy_result,
     transport_result, write_payload_progress, write_strategy_payload_named, write_transport_payload,

@@ -2,12 +2,10 @@ use std::net::TcpStream;
 use std::time::Duration;
 
 use crate::platform;
-use crate::strategy_family::restore_ttl_action_name;
-use crate::tcp_lowering::{TcpLoweringCapabilities, write_payload_with_android_ttl_fallback};
 use crate::types::OutboundSendError;
 
-use super::errors::{strategy_execution_error, strategy_result, transport_result};
-use super::progress::write_strategy_payload_named;
+use super::errors::{strategy_execution_error, transport_result};
+use super::progress::{strategy_result, write_strategy_payload_named};
 use super::raw_socket;
 use super::socket_options::send_out_of_band;
 
@@ -41,52 +39,6 @@ pub(crate) fn write_strategy_payload_with_optional_flags_named(
             fallback,
             bytes_committed,
         )
-    }
-}
-
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn write_ttl_sensitive_payload_with_optional_flags_named(
-    lowering: &mut TcpLoweringCapabilities,
-    writer: &mut TcpStream,
-    bytes: &[u8],
-    ttl_modified: bool,
-    default_ttl: u8,
-    protect_path: Option<&str>,
-    md5sig: bool,
-    flags: platform::TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
-    action: &'static str,
-    strategy_family: &'static str,
-    fallback: Option<&'static str>,
-    bytes_committed: usize,
-) -> Result<(bool, usize), OutboundSendError> {
-    if flags.is_empty() {
-        write_payload_with_android_ttl_fallback(
-            lowering,
-            writer,
-            bytes,
-            ttl_modified,
-            action,
-            restore_ttl_action_name(strategy_family),
-            strategy_family,
-            fallback,
-            bytes_committed,
-        )
-    } else {
-        let committed = write_strategy_payload_with_optional_flags_named(
-            writer,
-            bytes,
-            default_ttl,
-            protect_path,
-            md5sig,
-            flags,
-            ip_id_mode,
-            action,
-            strategy_family,
-            fallback,
-            bytes_committed,
-        )?;
-        Ok((ttl_modified, committed))
     }
 }
 

@@ -5,12 +5,11 @@ use ripdpi_packets::{OracleRng, tls_marker_info};
 use ripdpi_proxy_config::ProxyDirectPathCapability;
 use ripdpi_session::OutboundProgress;
 
-use super::invariant::validate_transparent_tls_family;
+use super::invariant::{
+    TWO_PHASE_FIRST_WRITE_MAX, TWO_PHASE_FIRST_WRITE_MIN, TWO_PHASE_GAP_MS_MAX, TWO_PHASE_GAP_MS_MIN,
+    TransparentTlsFamilyError, validate_transparent_tls_family,
+};
 
-pub(crate) const TWO_PHASE_FIRST_WRITE_MIN: usize = 64;
-pub(crate) const TWO_PHASE_FIRST_WRITE_MAX: usize = 256;
-pub(crate) const TWO_PHASE_GAP_MS_MIN: u16 = 5;
-pub(crate) const TWO_PHASE_GAP_MS_MAX: u16 = 15;
 const TRANSPARENT_TLS_RUNTIME_INVARIANT_ENABLED: bool = cfg!(debug_assertions);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,13 +17,6 @@ pub(crate) struct TransparentTlsVariant {
     pub(crate) offset_delta: i64,
     pub(crate) first_write_len: Option<usize>,
     pub(crate) phase_gap_ms: Option<u16>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum TransparentTlsFamilyError {
-    UnsupportedPayload,
-    InvalidBoundary,
-    ByteInvariantViolation,
 }
 
 pub(crate) fn transparent_tls_family_strategy(

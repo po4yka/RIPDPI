@@ -1,6 +1,6 @@
 use super::{TcpPlanStepExecContext, TcpPlanStepInput};
 use crate::strategy_family::{log_ipfrag2_flow_fallback, should_fallback_ipfrag2_tcp_error};
-use crate::tcp_fake_family::TcpStepControl;
+use crate::tcp_plan::decision::TcpStepControl;
 use crate::tcp_plan::flags::step_original_tcp_flags;
 use crate::transport_io::{send_ip_fragmented_tcp_action_named, write_strategy_payload_with_optional_flags_named};
 use crate::types::OutboundSendError;

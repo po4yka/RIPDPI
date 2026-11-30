@@ -2,15 +2,16 @@ use crate::activation::pad_fake_payload;
 use ripdpi_config::TcpChainStep;
 use ripdpi_desync::build_fake_region_bytes;
 
-use crate::emissions::{build_ordered_fake_split_emissions, ordered_segments_from_emissions};
+use crate::tcp_plan::emissions::{build_ordered_fake_split_emissions, ordered_segments_from_emissions};
 use crate::transport_io::{
     await_writable_action_named, send_fake_tcp_action_named, send_ordered_fake_segments_action_named,
     write_strategy_payload_with_optional_flags_named,
 };
 use crate::types::OutboundSendError;
 
+use super::TcpFakeFamilyExecContext;
 use super::options::FakeStepOptions;
-use super::{TcpFakeFamilyExecContext, TcpStepControl};
+use crate::tcp_plan::decision::TcpStepControl;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn execute(

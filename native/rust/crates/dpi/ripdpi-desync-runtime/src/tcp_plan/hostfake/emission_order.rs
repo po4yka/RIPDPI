@@ -1,7 +1,7 @@
 use ripdpi_config::{FakeOrder, FakeSeqMode, TcpChainStep};
 
-use crate::emissions::{FakeEmission, FakeEmissionRole, build_ordered_fake_split_emissions};
 use crate::platform;
+use crate::tcp_plan::emissions::{FakeEmission, FakeEmissionRole, build_ordered_fake_split_emissions};
 
 pub(super) fn needs_custom_ordering(configured_step: &TcpChainStep, midhost: Option<usize>) -> bool {
     let ordering = configured_step.fake_ordering();

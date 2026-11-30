@@ -1,3 +1,5 @@
+mod actions;
+
 use std::borrow::Cow;
 use std::net::TcpStream;
 use std::time::Duration;
@@ -8,11 +10,11 @@ use ripdpi_desync::{
 };
 use ripdpi_session::OutboundProgress;
 
+use self::actions::execute_tcp_actions_with_ttl_state;
 use crate::strategy_family::{
     effective_tcp_strategy_family, primary_tcp_strategy_family, strategy_fallback_family, ttl_less_family,
 };
 use crate::sync::AtomicBool;
-use crate::tcp_actions::execute_tcp_actions_with_ttl_state;
 use crate::tcp_plan::{
     TcpPlanStrategyContext, execute_tcp_plan, requires_special_tcp_execution, validate_multi_disorder_tcp_settings,
 };
@@ -312,8 +314,6 @@ fn has_tcp_actions(group: &DesyncGroup, context: ActivationContext) -> bool {
         || group.actions.tlsminor.is_some()
 }
 
-#[cfg(all(test, not(feature = "loom")))]
-pub(crate) use crate::tcp_fake_family::*;
 #[cfg(all(test, not(feature = "loom")))]
 pub(crate) use crate::tcp_plan::*;
 

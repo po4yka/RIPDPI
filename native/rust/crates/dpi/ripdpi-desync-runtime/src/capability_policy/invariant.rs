@@ -5,7 +5,17 @@ use ripdpi_session::OutboundProgress;
 use crate::DESYNC_SEED_BASE;
 use crate::activation::activation_context_from_progress;
 
-use super::transparent_tls::{TWO_PHASE_GAP_MS_MAX, TWO_PHASE_GAP_MS_MIN, TransparentTlsFamilyError};
+pub(crate) const TWO_PHASE_FIRST_WRITE_MIN: usize = 64;
+pub(crate) const TWO_PHASE_FIRST_WRITE_MAX: usize = 256;
+pub(crate) const TWO_PHASE_GAP_MS_MIN: u16 = 5;
+pub(crate) const TWO_PHASE_GAP_MS_MAX: u16 = 15;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TransparentTlsFamilyError {
+    UnsupportedPayload,
+    InvalidBoundary,
+    ByteInvariantViolation,
+}
 
 pub(crate) fn validate_transparent_tls_family(
     payload: &[u8],

@@ -4,7 +4,6 @@ use ripdpi_config::{DesyncGroup, TcpChainStep, TcpChainStepKind, TcpFakeOrdering
 use ripdpi_desync::{DesyncPlan, PlannedStep};
 
 use super::flags::tcp_step_has_flag_overrides;
-use crate::tcp_fake_family::TcpStepControl;
 
 pub(crate) fn fake_approximation_step_requires_terminal_lowering(step: &PlannedStep, payload_len: usize) -> bool {
     step.end == payload_len as i64
@@ -36,6 +35,14 @@ pub(crate) fn requires_special_tcp_execution(
             && (supports_fake_retransmit
                 || fake_approximation_step_requires_terminal_lowering(step, plan.tampered.len()))
     })
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TcpStepControl {
+    ContinueAt(usize),
+    ContinueAtWithFallback(usize, Option<&'static str>),
+    BreakPlan,
+    BreakPlanWithFallback(Option<&'static str>),
 }
 
 pub(crate) enum TcpPlanLoopControl {

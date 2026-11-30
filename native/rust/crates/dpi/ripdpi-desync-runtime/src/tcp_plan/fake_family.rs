@@ -9,16 +9,10 @@ use ripdpi_config::{DesyncGroup, RuntimeConfig, TcpChainStep, TcpChainStepKind};
 use ripdpi_desync::DesyncPlan;
 
 use crate::tcp_lowering::TcpLoweringCapabilities;
-use crate::tcp_plan::BuiltFakePackets;
 use crate::types::OutboundSendError;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum TcpStepControl {
-    ContinueAt(usize),
-    ContinueAtWithFallback(usize, Option<&'static str>),
-    BreakPlan,
-    BreakPlanWithFallback(Option<&'static str>),
-}
+use super::decision::TcpStepControl;
+use super::fake_packets::BuiltFakePackets;
 
 pub(crate) struct TcpFakeFamilyExecContext<'a> {
     pub(crate) writer: &'a mut TcpStream,
@@ -71,7 +65,7 @@ fn write_entropy_fallback(
         ctx.config.network.default_ttl,
         ctx.config.process.protect_path.as_deref(),
         ctx.md5sig,
-        crate::tcp_plan::step_original_tcp_flags(configured_step),
+        super::flags::step_original_tcp_flags(configured_step),
         ctx.group.actions.ip_id_mode,
         "write_entropy_split",
         step_family,
@@ -94,7 +88,7 @@ fn write_entropy_fallback(
             ctx.config.network.default_ttl,
             ctx.config.process.protect_path.as_deref(),
             ctx.md5sig,
-            crate::tcp_plan::step_original_tcp_flags(configured_step),
+            super::flags::step_original_tcp_flags(configured_step),
             ctx.group.actions.ip_id_mode,
             "write_entropy_split",
             step_family,

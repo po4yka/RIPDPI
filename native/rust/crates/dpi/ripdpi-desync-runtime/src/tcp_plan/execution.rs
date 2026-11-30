@@ -21,8 +21,8 @@ use crate::strategy_family::{
     effective_tcp_strategy_family, strategy_fallback_family, ttl_less_family, write_action_name,
 };
 use crate::sync::AtomicBool;
-use crate::tcp_fake_family::TcpStepControl;
 use crate::tcp_lowering::TcpLoweringCapabilities;
+use crate::tcp_plan::decision::TcpStepControl;
 use crate::transport_io::{set_stream_ttl, write_strategy_payload_named};
 use crate::types::OutboundSendError;
 

@@ -2,12 +2,13 @@ use crate::activation::pad_fake_payload;
 use ripdpi_config::TcpChainStep;
 use ripdpi_desync::FakePacketPlan;
 
-use crate::emissions::{build_plain_fake_emissions, ordered_segments_from_emissions};
+use crate::tcp_plan::emissions::{build_plain_fake_emissions, ordered_segments_from_emissions};
 use crate::transport_io::{send_fake_tcp_action_named, send_ordered_fake_segments_action_named};
 use crate::types::OutboundSendError;
 
+use super::TcpFakeFamilyExecContext;
 use super::options::FakeStepOptions;
-use super::{TcpFakeFamilyExecContext, TcpStepControl};
+use crate::tcp_plan::decision::TcpStepControl;
 
 /// A plain fake always starts at its own `fake_offset`, whatever the position of the real chunk.
 fn plain_fake_chunks(

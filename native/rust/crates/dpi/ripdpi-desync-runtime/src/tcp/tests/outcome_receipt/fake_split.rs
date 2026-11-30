@@ -96,7 +96,7 @@ fn fake_split_second_region_failure_preserves_step_context_and_progress() {
         .push_back(FaultSpec::FakePayload { bytes: b"DEF".to_vec(), kind: io::ErrorKind::ConnectionReset });
 
     let error = crate::platform::with_tcp_desync_platform(&platform, || {
-        let mut context = crate::tcp_fake_family::TcpFakeFamilyExecContext {
+        let mut context = crate::tcp_plan::TcpFakeFamilyExecContext {
             writer: &mut client,
             config: &config,
             group: &group,
@@ -106,7 +106,7 @@ fn fake_split_second_region_failure_preserves_step_context_and_progress() {
             lowering: &mut lowering,
             md5sig: false,
         };
-        crate::tcp_fake_family::execute_tcp_fake_family_step(
+        crate::tcp_plan::execute_tcp_fake_family_step(
             &mut context,
             TcpChainStepKind::FakeSplit,
             &step,
