@@ -92,7 +92,7 @@ RULE (runtime-wiring containment): `ripdpi-runtime-services` is the sole concret
 
    ```bash
    grep -rn 'RuntimePolicy\|AdaptivePlannerResolver\|AdaptiveFakeTtlResolver\|RetryPacer\|StrategyEvolutionResolver\|DirectPathLearningState' \
-     native/rust/crates/ripdpi-proxy-runtime/src/ \
+     native/rust/crates/runtime/ripdpi-proxy-runtime/src/ \
      | grep -v '#\[cfg(test)\]\|//\|_policy:'
    ```
 

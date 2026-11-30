@@ -193,7 +193,7 @@ Before shipping a catalog update:
 
 ## Telegram DC table review
 
-The Telegram DC address classifier in `native/rust/crates/ripdpi-ws-transport-port/src/dc.rs` must be re-verified against TDLib's current bootstrap endpoints on a quarterly cadence. Exact bootstrap addresses take priority over broad range fallbacks. The constant `TELEGRAM_DC_IPV4_TABLE_LAST_REVIEWED` and the `dc_ipv4_table_provenance` unit test assert the review date is present and well-formed; the review itself is a human obligation.
+The Telegram DC address classifier in `native/rust/crates/foundation/ripdpi-ws-transport-port/src/dc.rs` must be re-verified against TDLib's current bootstrap endpoints on a quarterly cadence. Exact bootstrap addresses take priority over broad range fallbacks. The constant `TELEGRAM_DC_IPV4_TABLE_LAST_REVIEWED` and the `dc_ipv4_table_provenance` unit test assert the review date is present and well-formed; the review itself is a human obligation.
 
 - **Owner role:** native-runtime maintainer.
 - **Cadence:** quarterly, or sooner if the upstream-spec-watch job flags Telegram-side changes.

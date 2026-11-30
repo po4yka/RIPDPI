@@ -62,7 +62,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
         relay = (scripts / "run-rust-relay-interoperability.sh").read_text()
         self.assertIn("--run-ignored ignored-only", relay)
         self.assertIn("-- --ignored --nocapture", relay)
-        network_tests = (ROOT / "native/rust/crates/ripdpi-proxy-runtime/tests/network_e2e.rs").read_text()
+        network_tests = (ROOT / "native/rust/crates/runtime/ripdpi-proxy-runtime/tests/network_e2e.rs").read_text()
         self.assertEqual(6, network_tests.count('#[ignore = "run by the relay interoperability lane"]'))
         self.assertNotIn("nested_proxy_e2e_enabled", network_tests)
         combined = (scripts / "run-rust-native-checks.sh").read_text()
@@ -222,7 +222,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
         )
         self.assertIsNotNone(guard)
         script = textwrap.dedent(guard[1])
-        inventories = sorted(ROOT.glob("native/rust/crates/*/jni-symbols.baseline"))
+        inventories = sorted(ROOT.glob("native/rust/crates/android/*/jni-symbols.baseline"))
         self.assertEqual(5, len(inventories))
         cases = [(str(path.relative_to(ROOT)), 0) for path in inventories]
         benchmark_source = (
@@ -235,9 +235,9 @@ class NativeDependencyGraphTest(unittest.TestCase):
         cases.extend((path, 1) for path in (
             "app/detekt-baseline.xml", "app/lint-baseline.xml",
             "config/file-loc-baseline.json", "config/architecture-health-baseline.json",
-            "native/rust/crates/unknown/jni-symbols.baseline",
-            "native/rust/crates/ripdpi-relay-android/jni-symbols.baseline.backup",
-            "other/native/rust/crates/ripdpi-relay-android/jni-symbols.baseline",
+            "native/rust/crates/android/unknown/jni-symbols.baseline",
+            "native/rust/crates/android/ripdpi-relay-android/jni-symbols.baseline.backup",
+            "other/native/rust/crates/android/ripdpi-relay-android/jni-symbols.baseline",
             "baselineprofile/baseline.json", "baselineprofile/lint-baseline.xml",
             "baselineprofile/src/benchmark/performance.baseline",
             "baselineprofile/build.gradle.kts.backup", f"{benchmark_source}.backup",
@@ -291,7 +291,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
             ("ripdpi-amneziawg", "ripdpi-amneziawg-android"),
         ):
             self.assertIn(f"{library} {crate}\n", step)
-            outputs = routing_outputs([f"native/rust/crates/{crate}/jni-symbols.baseline"])
+            outputs = routing_outputs([f"native/rust/crates/android/{crate}/jni-symbols.baseline"])
             self.assertEqual("true", outputs["run_rust_native_ci"])
         required = job_source("ci-required")
         self.assertIn("      - rust-native-packaging\n", required)

@@ -123,10 +123,10 @@
       "suggestion": "Use suppressions as a refactor marker and split the suppressed surface."
     },
     {
-      "id": "dependency-hub:native-rust-crates-ripdpi-diagnostics-runner-cargo.toml:ripdpi-diagnostics-runner",
+      "id": "dependency-hub:native-rust-crates-diagnostics-ripdpi-diagnostics-runner-cargo.toml:ripdpi-diagnostics-runner",
       "rule": "dependency-hub",
       "priority": 3,
-      "path": "native/rust/crates/ripdpi-diagnostics-runner/Cargo.toml",
+      "path": "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/Cargo.toml",
       "message": "ripdpi-diagnostics-runner links 12 internal crates",
       "metricName": "internalDependencyCount",
       "baselineValue": 12,

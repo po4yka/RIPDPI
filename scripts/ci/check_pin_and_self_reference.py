@@ -47,7 +47,7 @@ rather than disabling the guard wholesale.
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/src/**`. Excludes
+Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes
 `tests/`, `benches/`, `examples/`, `test_*.rs`, `tests.rs`.
 
 EXIT CODES
@@ -174,7 +174,7 @@ def scan_file(path: Path) -> list[PinHit]:
 
 def collect() -> list[PinHit]:
     out: list[PinHit] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/src/**/*.rs")):
+    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))

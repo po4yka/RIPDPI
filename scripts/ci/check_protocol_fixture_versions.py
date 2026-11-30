@@ -22,12 +22,12 @@ PROTOCOL_FIXTURES = [
     ProtocolFixtureSpec(
         name="hysteria2",
         fixture_dir=Path("contract-fixtures/hysteria2"),
-        spec_version=Path("native/rust/crates/ripdpi-hysteria2/SPEC_VERSION.md"),
+        spec_version=Path("native/rust/crates/protocols/ripdpi-hysteria2/SPEC_VERSION.md"),
     ),
     ProtocolFixtureSpec(
         name="vless",
         fixture_dir=Path("contract-fixtures/vless"),
-        spec_version=Path("native/rust/crates/ripdpi-vless/SPEC_VERSION.md"),
+        spec_version=Path("native/rust/crates/protocols/ripdpi-vless/SPEC_VERSION.md"),
         local_fixture_dirs=("sing-mux-6fb501d",),
     ),
 ]

@@ -4,7 +4,7 @@
 
 ## Context
 
-These decisions moved out of source comments in `ripdpi-trojan`, `ripdpi-anytls`, and `ripdpi-shadowtls`. Paths are relative to `native/rust/crates/`.
+These decisions moved out of source comments in `ripdpi-trojan`, `ripdpi-anytls`, and `ripdpi-shadowtls`. Paths are relative to `native/rust/crates/<group>/`.
 
 ## Decisions
 

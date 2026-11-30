@@ -74,8 +74,8 @@ when implementation changes"). The **Decision** above is unchanged — only the 
 not-yet-implemented" status aside for SSH and Mieru is now stale. Status derived from code at
 this point, not from intent:
 
-- **SSH — implemented and relay-wired.** Native crate `native/rust/crates/ripdpi-ssh` (real
-  `russh` engine); loopback-verified by `native/rust/crates/ripdpi-ssh/tests/loopback.rs`
+- **SSH — implemented and relay-wired.** Native crate `native/rust/crates/protocols/ripdpi-ssh` (real
+  `russh` engine); loopback-verified by `native/rust/crates/protocols/ripdpi-ssh/tests/loopback.rs`
   (stands up a `russh` echo server on `127.0.0.1`, password auth, `direct-tcpip` channel,
   byte round-trip). Native relay builder has a real arm
   (`ripdpi-relay-core/src/backend/builder/builders/ssh.rs` → `RelayBackend::Ssh`, not the
@@ -83,7 +83,7 @@ this point, not from intent:
   `ProxyProfile.Ssh` (→ `RelayKindSsh` + credentials) and `SshProfileScreen` is a complete
   editor. No "not implemented" status is shown in the UI (correctly).
 
-- **Mieru — native carrier implemented, loopback-verified, and profile-activated.** Native crate `native/rust/crates/ripdpi-mieru` (XChaCha20-Poly1305 wire
+- **Mieru — native carrier implemented, loopback-verified, and profile-activated.** Native crate `native/rust/crates/protocols/ripdpi-mieru` (XChaCha20-Poly1305 wire
   engine); loopback-verified by `ripdpi-mieru/src/loopback.rs::client_round_trips_one_mib_through_spec_faithful_loopback`
   (1 MiB TCP round-trip) with `udp_protocol_is_rejected` enforcing the UDP gate. The resolver
   builds a `mieruSection()`, `RelayProfileActivator` handles `ProxyProfile.Mieru`, and `MieruProfileScreen` exposes the editor. UDP relay remains intentionally capability-gated; the current supported path is TCP.

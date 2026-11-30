@@ -92,12 +92,12 @@ class NightlyCoverageSelectionTest(unittest.TestCase):
             if not path or path.startswith("#"):
                 continue
             parts = Path(path).parts
-            self.assertGreaterEqual(len(parts), 4, f"unexpected critical path: {path}")
+            self.assertGreaterEqual(len(parts), 5, f"unexpected critical path: {path}")
             self.assertEqual(parts[:3], ("native", "rust", "crates"))
             self.assertIn(
-                parts[3],
+                parts[4],
                 default_packages,
-                f"critical file owner {parts[3]} is absent from default coverage packages",
+                f"critical file owner {parts[4]} is absent from default coverage packages",
             )
 
     def test_kotlin_only_jobs_do_not_provision_rust_or_ndk(self) -> None:

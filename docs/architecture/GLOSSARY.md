@@ -14,13 +14,13 @@ fails for a specific reason (TCP reset, TLS error, HTTP redirect, connect
 failure), automatically re-evaluates and ranks alternative transport arms
 instead of staying on a dead strategy. Gated by the `adaptive_fallback_*`
 fields in `app_settings.proto`; the ranking logic lives in
-`native/rust/crates/ripdpi-runtime-adaptive`. Distinct from a **strategy
+`native/rust/crates/runtime/ripdpi-runtime-adaptive`. Distinct from a **strategy
 chain**, which is a fixed ordered list; adaptive fallback *chooses between*
 options at runtime.
 
 **candidate** — One concrete **strategy** configuration that a strategy
 **probe** tests during a diagnostics scan. The current TCP and QUIC suites are
-planned by `native/rust/crates/ripdpi-diagnostics-candidates` (see
+planned by `native/rust/crates/diagnostics/ripdpi-diagnostics-candidates` (see
 [`DIAGNOSTICS_ARCHITECTURE.md`](DIAGNOSTICS_ARCHITECTURE.md) § Probe & candidate
 registration flow); exact membership
 depends on the selected suite and runtime capability probes. A candidate is
@@ -42,7 +42,7 @@ call per packet would be a measurable bottleneck. Contrast **control plane**.
 packet sequence (segment splitting, disorder, fake-packet injection, OOB bytes,
 TLS-record fragmentation, IP fragmentation) so a Deep Packet Inspection
 middlebox cannot match or block the flow. Planning lives in
-`native/rust/crates/ripdpi-desync`; execution in `ripdpi-desync-runtime`. See
+`native/rust/crates/dpi/ripdpi-desync`; execution in `ripdpi-desync-runtime`. See
 the `desync-engine` skill.
 
 **exact config replay** — Replaying a previously validated network's strategy
@@ -62,7 +62,7 @@ Selected by the scan request path mode `in_path`. Contrast
 engine — there is a TCP lane and a QUIC lane, and strategy-probe progress
 reports the active lane plus the candidate index within it. The diagnostics
 probe crates are adapted into lanes by
-`native/rust/crates/ripdpi-monitor-lane-adapter` and driven by
+`native/rust/crates/diagnostics/ripdpi-monitor-lane-adapter` and driven by
 `ripdpi-monitor-engine`.
 
 **native handle** — An opaque `jlong` returned by a `jniCreate` export that
@@ -86,7 +86,7 @@ profile** and not the UI's starter `PresetCard`.
 
 **privileged operation** — A raw-socket, `TCP_REPAIR`, or IP-fragmentation
 operation that requires `uid 0` (FakeRst, MultiDisorder, raw IPv4/IPv6 emit,
-…). Primitives live in `native/rust/crates/ripdpi-privileged-ops`; each is
+…). Primitives live in `native/rust/crates/platform/ripdpi-privileged-ops`; each is
 dispatched to the **root helper** when available and **must** fall back to a
 local non-privileged path otherwise. Opt-in behind `root_mode_authorized`.
 
@@ -99,7 +99,7 @@ iterates **candidates**; the scan pipeline ends in a **verdict**.
 **protect callback** — The mechanism by which native Rust asks the Android side
 to call `VpnService.protect(fd)` on an outbound socket so its traffic bypasses
 the **TUN** device (preventing a routing loop). Defined as the `ProtectCallback`
-trait in `native/rust/crates/ripdpi-native-protect`; satisfied either by a JNI
+trait in `native/rust/crates/foundation/ripdpi-native-protect`; satisfied either by a JNI
 callback (`ripdpi-android-vpn-protect-adapter`) or a Unix-socket fallback
 (`VpnProtectSocketServer.kt`). See
 [`.claude/rules/vpnservice-protect-invariant.md`](../../.claude/rules/vpnservice-protect-invariant.md)
@@ -127,7 +127,7 @@ subscription). The active relay kind is the `relay_kind` string (see
 [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) §5).
 
 **root helper** — `ripdpi-root-helper`, a standalone privileged ELF binary
-(crate `native/rust/crates/ripdpi-root-helper`, not a `.so`) extracted from APK
+(crate `native/rust/crates/helpers/ripdpi-root-helper`, not a `.so`) extracted from APK
 assets, launched via `su`, and reached over Unix-socket IPC. It executes
 **privileged operations** on rooted devices. Opt-in behind `root_mode_authorized`;
 the app must fully function on non-rooted devices without it. Lifecycle owner:
@@ -142,7 +142,7 @@ modes themselves. See [`ARCHITECTURE.md`](ARCHITECTURE.md) §2.
 **SOCKS endpoint** — The local SOCKS5 proxy listener. In proxy mode it is a
 configured localhost port and apps connect to it directly. In VPN mode it is a
 private owner-only Unix socket, and the TUN-to-SOCKS bridge forwards device traffic into it. SOCKS protocol primitives live in
-`native/rust/crates/ripdpi-socks5-core`.
+`native/rust/crates/foundation/ripdpi-socks5-core`.
 
 **strategy** — A single packet-mutation technique. For TCP this is a chain-step
 *kind* (`split`, `disorder`, `tlsrec`, `fake`, `hostfake`, `oob`, `ipfrag2`, …);
@@ -161,7 +161,7 @@ payload size, stream-byte range). Stored as `tcp_chain_steps` /
 **telemetry event** — A discrete runtime event (lifecycle change, route
 decision, retry, DNS failover, …) recorded into a fixed-capacity bounded ring
 and drained by the Kotlin side on its ~1 Hz poll. Native event records, routing,
-and drain helpers live in `native/rust/crates/android-support/src/events.rs`;
+and drain helpers live in `native/rust/crates/android/android-support/src/events.rs`;
 `monitor` aliases `diagnostics`, and `amneziawg` aliases the WARP-family ring.
 `ripdpi-telemetry` owns the separate process-global metrics recorder. Telemetry
 payloads are golden-locked contracts; no packet payloads are recorded.
@@ -186,7 +186,7 @@ The user-facing verdicts: `TRANSPARENT_WORKS` (raw path works),
 ## See also
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — module map, runtime modes, control/data plane
-- [`NATIVE_RUST.md`](NATIVE_RUST.md) — the crates named above, by layer
+- [`NATIVE_RUST.md`](NATIVE_RUST.md) — the crate groups and the dependency direction
 - [`JNI_CONTRACT.md`](JNI_CONTRACT.md) — native handles, protect callback, TUN fd
 - [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) — strategy chains, stable identifiers, config replay
 - [`FEATURE_EXTENSION_GUIDE.md`](FEATURE_EXTENSION_GUIDE.md) — adding strategies, relays, probes, settings

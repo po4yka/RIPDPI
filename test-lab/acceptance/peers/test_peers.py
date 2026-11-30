@@ -55,7 +55,7 @@ class ExactExecutionTest(unittest.TestCase):
     def test_catalog_tests_exist_in_source(self):
         for identifier, case in catalog.SCENARIOS.items():
             if case["driver"] == "cargo":
-                root = runner.RUST / "crates" / case["package"]
+                root = next((runner.RUST / "crates").glob(f"*/{case['package']}"))
                 if case["target"] == "lib":
                     self.assertTrue((root / "src/lib.rs").is_file(), identifier)
                 elif case["target"] == "bin":
@@ -68,7 +68,7 @@ class ExactExecutionTest(unittest.TestCase):
 
     def test_relay_registry_has_an_explicit_evidence_tier(self):
         source = (
-            runner.RUST / "crates/ripdpi-relay-core/src/config/backend.rs"
+            runner.RUST / "crates/relay/ripdpi-relay-core/src/config/backend.rs"
         ).read_text()
         registered = set(re.findall(r'Self::\w+\(_\) => "([a-z0-9_]+)"', source))
         self.assertTrue(registered)

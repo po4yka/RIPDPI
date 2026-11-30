@@ -3,120 +3,120 @@ resolver = "2"
 exclude = ["vendor/shadowsocks", "vendor/quinn-proto", "vendor/russh", "vendor/tungstenite"]
 members = [
     "vendor/paste",
-    "crates/android-support",
-    "crates/feature-contract-harness",
-    "crates/golden-test-support",
-    "crates/ripdpi-dns-resolver",
-    "crates/ripdpi-dns-morph",
-    "crates/ripdpi-failure-classifier",
-    "crates/ripdpi-hysteria2",
-    "crates/local-network-fixture",
-    "crates/native-soak-support",
-    "crates/quic-mtu-test-util",
-    "crates/ripdpi-proxy-config",
-    "crates/ripdpi-diagnostics-candidates",
-    "crates/ripdpi-diagnostics-classification",
-    "crates/ripdpi-diagnostics-contracts",
-    "crates/ripdpi-diagnostics-dns",
-    "crates/ripdpi-diagnostics-fat-header",
-    "crates/ripdpi-diagnostics-http",
-    "crates/ripdpi-diagnostics-probes",
-    "crates/ripdpi-diagnostics-runner",
-    "crates/ripdpi-diagnostics-telegram",
-    "crates/ripdpi-diagnostics-tls",
-    "crates/ripdpi-diagnostics-transport",
-    "crates/ripdpi-ech-dns",
-    "crates/ripdpi-geo",
-    "crates/ripdpi-monitor-engine",
-    "crates/ripdpi-monitor-lane-adapter",
-    "crates/ripdpi-monitor-proxy-runtime",
-    "crates/ripdpi-proxy-runtime-desync-adapter",
-    "crates/ripdpi-proxy-runtime-adapter",
-    "crates/ripdpi-proxy-runtime",
-    "crates/ripdpi-quality",
-    "crates/ripdpi-runtime-api",
-    "crates/ripdpi-runtime-adaptive",
-    "crates/ripdpi-runtime-dns-cache",
-    "crates/ripdpi-runtime-decision-engine",
-    "crates/ripdpi-runtime-decision-ports",
-    "crates/ripdpi-runtime-policy",
-    "crates/ripdpi-runtime-services",
-    "crates/ripdpi-runtime-platform",
-    "crates/ripdpi-runtime-strategy",
-    "crates/ripdpi-shared-priors",
-    "crates/ripdpi-ws-bootstrap",
-    "crates/ripdpi-ws-transport-port",
-    "crates/ripdpi-telemetry",
-    "crates/ripdpi-native-protect",
-    "crates/ripdpi-flow-app-attribution",
-    "crates/ripdpi-android-bridge-support",
-    "crates/ripdpi-android-telemetry-adapter",
-    "crates/ripdpi-android-proxy-adapter",
-    "crates/ripdpi-android-diagnostics-adapter",
-    "crates/ripdpi-android-fetch-adapter",
-    "crates/ripdpi-android-platform-adapter",
-    "crates/ripdpi-android-vpn-protect-adapter",
-    "crates/ripdpi-android",
-    "crates/ripdpi-amneziawg-android",
-    "crates/ripdpi-relay-core",
-    "crates/ripdpi-tor",
-    "crates/ripdpi-relay-tls-transports",
-    "crates/ripdpi-relay-android",
-    "crates/ripdpi-anytls",
-    "crates/ripdpi-apps-script-core",
-    "crates/ripdpi-warp-core",
-    "crates/ripdpi-warp-android",
-    "crates/ripdpi-packets",
-    "crates/ripdpi-pcap",
-    "crates/ripdpi-ipfrag",
-    "crates/ripdpi-session",
-    "crates/ripdpi-session-limit",
-    "crates/ripdpi-socks5-core",
-    "crates/ripdpi-ws-tunnel",
-    "crates/ripdpi-subprocess-protect",
-    "crates/ripdpi-config",
-    "crates/ripdpi-desync",
-    "crates/ripdpi-desync-runtime",
-    "crates/ripdpi-tunnel-config",
-    "crates/ripdpi-tun-driver",
-    "crates/ripdpi-tunnel-intercept",
-    "crates/ripdpi-tunnel-core",
-    "crates/ripdpi-tunnel-android",
-    "crates/ripdpi-cli",
-    "crates/ripdpi-bench",
-    "crates/ripdpi-capabilities",
-    "crates/ripdpi-privileged-ops",
-    "crates/ripdpi-protocol-detect",
-    "crates/ripdpi-protocol-loopback",
-    "crates/ripdpi-root-helper-protocol",
-    "crates/ripdpi-root-helper",
-    "crates/ripdpi-relay-mux",
-    "crates/ripdpi-strategy-config",
-    "crates/ripdpi-strategy-core",
-    "crates/ripdpi-strategy-http",
-    "crates/ripdpi-strategy-ipv6",
-    "crates/ripdpi-strategy-lua",
-    "crates/ripdpi-strategy-registry",
-    "crates/ripdpi-strategy-trait",
-    "crates/ripdpi-strategy-udp",
-    "crates/ripdpi-strategy-window",
-    "crates/ripdpi-vless",
-    "crates/ripdpi-shadowsocks",
-    "crates/ripdpi-shadowtls",
-    "crates/ripdpi-masque",
-    "crates/ripdpi-tuic",
-    "crates/ripdpi-naiveproxy",
-    "crates/ripdpi-cloudflare-origin",
-    "crates/ripdpi-tls-profiles",
-    "crates/ripdpi-webtunnel",
-    "crates/ripdpi-xhttp",
-    "crates/ripdpi-trojan",
-    "crates/ripdpi-snell",
-    "crates/ripdpi-mieru",
-    "crates/ripdpi-ssh",
-    "crates/ripdpi-network-time",
-    "crates/ripdpi-wireguard-ws",
-    "crates/soundness-canaries",
+    "crates/android/android-support",
+    "crates/dev/feature-contract-harness",
+    "crates/dev/golden-test-support",
+    "crates/dns/ripdpi-dns-resolver",
+    "crates/dns/ripdpi-dns-morph",
+    "crates/foundation/ripdpi-failure-classifier",
+    "crates/protocols/ripdpi-hysteria2",
+    "crates/dev/local-network-fixture",
+    "crates/dev/native-soak-support",
+    "crates/dev/quic-mtu-test-util",
+    "crates/dpi/ripdpi-proxy-config",
+    "crates/diagnostics/ripdpi-diagnostics-candidates",
+    "crates/diagnostics/ripdpi-diagnostics-classification",
+    "crates/diagnostics/ripdpi-diagnostics-contracts",
+    "crates/diagnostics/ripdpi-diagnostics-dns",
+    "crates/diagnostics/ripdpi-diagnostics-fat-header",
+    "crates/diagnostics/ripdpi-diagnostics-http",
+    "crates/diagnostics/ripdpi-diagnostics-probes",
+    "crates/diagnostics/ripdpi-diagnostics-runner",
+    "crates/diagnostics/ripdpi-diagnostics-telegram",
+    "crates/diagnostics/ripdpi-diagnostics-tls",
+    "crates/diagnostics/ripdpi-diagnostics-transport",
+    "crates/dns/ripdpi-ech-dns",
+    "crates/runtime/ripdpi-geo",
+    "crates/diagnostics/ripdpi-monitor-engine",
+    "crates/diagnostics/ripdpi-monitor-lane-adapter",
+    "crates/diagnostics/ripdpi-monitor-proxy-runtime",
+    "crates/runtime/ripdpi-proxy-runtime-desync-adapter",
+    "crates/runtime/ripdpi-proxy-runtime-adapter",
+    "crates/runtime/ripdpi-proxy-runtime",
+    "crates/host/ripdpi-quality",
+    "crates/runtime/ripdpi-runtime-api",
+    "crates/runtime/ripdpi-runtime-adaptive",
+    "crates/runtime/ripdpi-runtime-dns-cache",
+    "crates/runtime/ripdpi-runtime-decision-engine",
+    "crates/runtime/ripdpi-runtime-decision-ports",
+    "crates/runtime/ripdpi-runtime-policy",
+    "crates/runtime/ripdpi-runtime-services",
+    "crates/platform/ripdpi-runtime-platform",
+    "crates/runtime/ripdpi-runtime-strategy",
+    "crates/dpi/ripdpi-shared-priors",
+    "crates/runtime/ripdpi-ws-bootstrap",
+    "crates/foundation/ripdpi-ws-transport-port",
+    "crates/runtime/ripdpi-telemetry",
+    "crates/foundation/ripdpi-native-protect",
+    "crates/tunnel/ripdpi-flow-app-attribution",
+    "crates/android/ripdpi-android-bridge-support",
+    "crates/android/ripdpi-android-telemetry-adapter",
+    "crates/android/ripdpi-android-proxy-adapter",
+    "crates/android/ripdpi-android-diagnostics-adapter",
+    "crates/android/ripdpi-android-fetch-adapter",
+    "crates/android/ripdpi-android-platform-adapter",
+    "crates/android/ripdpi-android-vpn-protect-adapter",
+    "crates/android/ripdpi-android",
+    "crates/android/ripdpi-amneziawg-android",
+    "crates/relay/ripdpi-relay-core",
+    "crates/protocols/ripdpi-tor",
+    "crates/relay/ripdpi-relay-tls-transports",
+    "crates/android/ripdpi-relay-android",
+    "crates/protocols/ripdpi-anytls",
+    "crates/protocols/ripdpi-apps-script-core",
+    "crates/wireguard/ripdpi-warp-core",
+    "crates/android/ripdpi-warp-android",
+    "crates/foundation/ripdpi-packets",
+    "crates/tunnel/ripdpi-pcap",
+    "crates/foundation/ripdpi-ipfrag",
+    "crates/foundation/ripdpi-session",
+    "crates/foundation/ripdpi-session-limit",
+    "crates/foundation/ripdpi-socks5-core",
+    "crates/protocols/ripdpi-ws-tunnel",
+    "crates/foundation/ripdpi-subprocess-protect",
+    "crates/dpi/ripdpi-config",
+    "crates/dpi/ripdpi-desync",
+    "crates/dpi/ripdpi-desync-runtime",
+    "crates/tunnel/ripdpi-tunnel-config",
+    "crates/tunnel/ripdpi-tun-driver",
+    "crates/tunnel/ripdpi-tunnel-intercept",
+    "crates/tunnel/ripdpi-tunnel-core",
+    "crates/android/ripdpi-tunnel-android",
+    "crates/dev/ripdpi-cli",
+    "crates/dev/ripdpi-bench",
+    "crates/platform/ripdpi-capabilities",
+    "crates/platform/ripdpi-privileged-ops",
+    "crates/dpi/ripdpi-protocol-detect",
+    "crates/dev/ripdpi-protocol-loopback",
+    "crates/platform/ripdpi-root-helper-protocol",
+    "crates/helpers/ripdpi-root-helper",
+    "crates/relay/ripdpi-relay-mux",
+    "crates/dpi/ripdpi-strategy-config",
+    "crates/dpi/ripdpi-strategy-core",
+    "crates/dpi/ripdpi-strategy-http",
+    "crates/dpi/ripdpi-strategy-ipv6",
+    "crates/dpi/ripdpi-strategy-lua",
+    "crates/dpi/ripdpi-strategy-registry",
+    "crates/dpi/ripdpi-strategy-trait",
+    "crates/dpi/ripdpi-strategy-udp",
+    "crates/dpi/ripdpi-strategy-window",
+    "crates/protocols/ripdpi-vless",
+    "crates/protocols/ripdpi-shadowsocks",
+    "crates/protocols/ripdpi-shadowtls",
+    "crates/protocols/ripdpi-masque",
+    "crates/protocols/ripdpi-tuic",
+    "crates/helpers/ripdpi-naiveproxy",
+    "crates/helpers/ripdpi-cloudflare-origin",
+    "crates/foundation/ripdpi-tls-profiles",
+    "crates/helpers/ripdpi-webtunnel",
+    "crates/protocols/ripdpi-xhttp",
+    "crates/protocols/ripdpi-trojan",
+    "crates/protocols/ripdpi-snell",
+    "crates/protocols/ripdpi-mieru",
+    "crates/protocols/ripdpi-ssh",
+    "crates/foundation/ripdpi-network-time",
+    "crates/wireguard/ripdpi-wireguard-ws",
+    "crates/dev/soundness-canaries",
 ]
 
 [workspace.package]
@@ -130,104 +130,104 @@ prost = "0.14.6"
 prost-build = "0.14.6"
 protoc-bin-vendored = "3.3.0"
 ipnet = "2.12.2"
-android-support = { path = "crates/android-support" }
-golden-test-support = { path = "crates/golden-test-support" }
-local-network-fixture = { path = "crates/local-network-fixture" }
-native-soak-support = { path = "crates/native-soak-support" }
-quic-mtu-test-util = { path = "crates/quic-mtu-test-util" }
-ripdpi-protocol-loopback = { path = "crates/ripdpi-protocol-loopback" }
-ripdpi-dns-resolver = { path = "crates/ripdpi-dns-resolver" }
-ripdpi-dns-morph = { path = "crates/ripdpi-dns-morph" }
-ripdpi-failure-classifier = { path = "crates/ripdpi-failure-classifier" }
-ripdpi-hysteria2 = { path = "crates/ripdpi-hysteria2" }
-ripdpi-proxy-config = { path = "crates/ripdpi-proxy-config", default-features = false }
-ripdpi-diagnostics-candidates = { path = "crates/ripdpi-diagnostics-candidates", default-features = false }
-ripdpi-diagnostics-classification = { path = "crates/ripdpi-diagnostics-classification" }
-ripdpi-diagnostics-contracts = { path = "crates/ripdpi-diagnostics-contracts", default-features = false }
-ripdpi-diagnostics-dns = { path = "crates/ripdpi-diagnostics-dns" }
-ripdpi-diagnostics-fat-header = { path = "crates/ripdpi-diagnostics-fat-header" }
-ripdpi-diagnostics-http = { path = "crates/ripdpi-diagnostics-http" }
-ripdpi-diagnostics-probes = { path = "crates/ripdpi-diagnostics-probes" }
-ripdpi-diagnostics-runner = { path = "crates/ripdpi-diagnostics-runner" }
-ripdpi-diagnostics-telegram = { path = "crates/ripdpi-diagnostics-telegram" }
-ripdpi-diagnostics-tls = { path = "crates/ripdpi-diagnostics-tls" }
-ripdpi-diagnostics-transport = { path = "crates/ripdpi-diagnostics-transport" }
-ripdpi-ech-dns = { path = "crates/ripdpi-ech-dns" }
-ripdpi-geo = { path = "crates/ripdpi-geo" }
-ripdpi-monitor-engine = { path = "crates/ripdpi-monitor-engine", default-features = false }
-ripdpi-monitor-lane-adapter = { path = "crates/ripdpi-monitor-lane-adapter", default-features = false }
-ripdpi-monitor-proxy-runtime = { path = "crates/ripdpi-monitor-proxy-runtime" }
-ripdpi-proxy-runtime-desync-adapter = { path = "crates/ripdpi-proxy-runtime-desync-adapter", default-features = false }
-ripdpi-proxy-runtime-adapter = { path = "crates/ripdpi-proxy-runtime-adapter", default-features = false }
-ripdpi-proxy-runtime = { path = "crates/ripdpi-proxy-runtime", default-features = false }
-ripdpi-quality = { path = "crates/ripdpi-quality" }
-ripdpi-runtime-api = { path = "crates/ripdpi-runtime-api" }
-ripdpi-runtime-adaptive = { path = "crates/ripdpi-runtime-adaptive" }
-ripdpi-runtime-dns-cache = { path = "crates/ripdpi-runtime-dns-cache" }
-ripdpi-runtime-decision-engine = { path = "crates/ripdpi-runtime-decision-engine" }
-ripdpi-runtime-decision-ports = { path = "crates/ripdpi-runtime-decision-ports" }
-ripdpi-runtime-policy = { path = "crates/ripdpi-runtime-policy" }
-ripdpi-runtime-services = { path = "crates/ripdpi-runtime-services", default-features = false }
-ripdpi-runtime-platform = { path = "crates/ripdpi-runtime-platform", default-features = false }
-ripdpi-runtime-strategy = { path = "crates/ripdpi-runtime-strategy" }
-ripdpi-shared-priors = { path = "crates/ripdpi-shared-priors" }
-ripdpi-ws-bootstrap = { path = "crates/ripdpi-ws-bootstrap" }
-ripdpi-ws-transport-port = { path = "crates/ripdpi-ws-transport-port" }
-ripdpi-telemetry = { path = "crates/ripdpi-telemetry" }
-ripdpi-native-protect = { path = "crates/ripdpi-native-protect" }
-ripdpi-flow-app-attribution = { path = "crates/ripdpi-flow-app-attribution" }
-ripdpi-android-bridge-support = { path = "crates/ripdpi-android-bridge-support" }
-ripdpi-android-telemetry-adapter = { path = "crates/ripdpi-android-telemetry-adapter" }
-ripdpi-android-proxy-adapter = { path = "crates/ripdpi-android-proxy-adapter", default-features = false }
-ripdpi-android-diagnostics-adapter = { path = "crates/ripdpi-android-diagnostics-adapter", default-features = false }
-ripdpi-android-fetch-adapter = { path = "crates/ripdpi-android-fetch-adapter" }
-ripdpi-android-platform-adapter = { path = "crates/ripdpi-android-platform-adapter" }
-ripdpi-android-vpn-protect-adapter = { path = "crates/ripdpi-android-vpn-protect-adapter" }
-ripdpi-relay-core = { path = "crates/ripdpi-relay-core" }
-ripdpi-tor = { path = "crates/ripdpi-tor" }
-ripdpi-relay-tls-transports = { path = "crates/ripdpi-relay-tls-transports" }
-ripdpi-relay-mux = { path = "crates/ripdpi-relay-mux" }
-ripdpi-anytls = { path = "crates/ripdpi-anytls" }
-ripdpi-apps-script-core = { path = "crates/ripdpi-apps-script-core" }
-ripdpi-warp-core = { path = "crates/ripdpi-warp-core" }
-ripdpi-packets = { path = "crates/ripdpi-packets" }
-ripdpi-pcap = { path = "crates/ripdpi-pcap" }
-ripdpi-ipfrag = { path = "crates/ripdpi-ipfrag" }
-ripdpi-session = { path = "crates/ripdpi-session" }
-ripdpi-session-limit = { path = "crates/ripdpi-session-limit" }
-ripdpi-socks5-core = { path = "crates/ripdpi-socks5-core" }
-ripdpi-ws-tunnel = { path = "crates/ripdpi-ws-tunnel" }
-ripdpi-subprocess-protect = { path = "crates/ripdpi-subprocess-protect" }
-ripdpi-config = { path = "crates/ripdpi-config", default-features = false }
-ripdpi-desync = { path = "crates/ripdpi-desync" }
-ripdpi-desync-runtime = { path = "crates/ripdpi-desync-runtime" }
-ripdpi-capabilities = { path = "crates/ripdpi-capabilities", default-features = false }
-ripdpi-privileged-ops = { path = "crates/ripdpi-privileged-ops", default-features = false }
-ripdpi-protocol-detect = { path = "crates/ripdpi-protocol-detect" }
-ripdpi-root-helper-protocol = { path = "crates/ripdpi-root-helper-protocol" }
-ripdpi-strategy-config = { path = "crates/ripdpi-strategy-config" }
-ripdpi-strategy-core = { path = "crates/ripdpi-strategy-core" }
-ripdpi-strategy-http = { path = "crates/ripdpi-strategy-http" }
-ripdpi-strategy-ipv6 = { path = "crates/ripdpi-strategy-ipv6" }
-ripdpi-strategy-lua = { path = "crates/ripdpi-strategy-lua" }
-ripdpi-strategy-registry = { path = "crates/ripdpi-strategy-registry" }
-ripdpi-strategy-trait = { path = "crates/ripdpi-strategy-trait" }
-ripdpi-strategy-udp = { path = "crates/ripdpi-strategy-udp" }
-ripdpi-strategy-window = { path = "crates/ripdpi-strategy-window" }
-ripdpi-vless = { path = "crates/ripdpi-vless" }
-ripdpi-shadowsocks = { path = "crates/ripdpi-shadowsocks" }
-ripdpi-shadowtls = { path = "crates/ripdpi-shadowtls" }
-ripdpi-masque = { path = "crates/ripdpi-masque" }
-ripdpi-tuic = { path = "crates/ripdpi-tuic" }
-ripdpi-tls-profiles = { path = "crates/ripdpi-tls-profiles" }
-ripdpi-webtunnel = { path = "crates/ripdpi-webtunnel" }
-ripdpi-xhttp = { path = "crates/ripdpi-xhttp" }
-ripdpi-trojan = { path = "crates/ripdpi-trojan" }
-ripdpi-snell = { path = "crates/ripdpi-snell" }
-ripdpi-mieru = { path = "crates/ripdpi-mieru" }
-ripdpi-network-time = { path = "crates/ripdpi-network-time" }
-ripdpi-wireguard-ws = { path = "crates/ripdpi-wireguard-ws" }
-ripdpi-ssh = { path = "crates/ripdpi-ssh" }
+android-support = { path = "crates/android/android-support" }
+golden-test-support = { path = "crates/dev/golden-test-support" }
+local-network-fixture = { path = "crates/dev/local-network-fixture" }
+native-soak-support = { path = "crates/dev/native-soak-support" }
+quic-mtu-test-util = { path = "crates/dev/quic-mtu-test-util" }
+ripdpi-protocol-loopback = { path = "crates/dev/ripdpi-protocol-loopback" }
+ripdpi-dns-resolver = { path = "crates/dns/ripdpi-dns-resolver" }
+ripdpi-dns-morph = { path = "crates/dns/ripdpi-dns-morph" }
+ripdpi-failure-classifier = { path = "crates/foundation/ripdpi-failure-classifier" }
+ripdpi-hysteria2 = { path = "crates/protocols/ripdpi-hysteria2" }
+ripdpi-proxy-config = { path = "crates/dpi/ripdpi-proxy-config", default-features = false }
+ripdpi-diagnostics-candidates = { path = "crates/diagnostics/ripdpi-diagnostics-candidates", default-features = false }
+ripdpi-diagnostics-classification = { path = "crates/diagnostics/ripdpi-diagnostics-classification" }
+ripdpi-diagnostics-contracts = { path = "crates/diagnostics/ripdpi-diagnostics-contracts", default-features = false }
+ripdpi-diagnostics-dns = { path = "crates/diagnostics/ripdpi-diagnostics-dns" }
+ripdpi-diagnostics-fat-header = { path = "crates/diagnostics/ripdpi-diagnostics-fat-header" }
+ripdpi-diagnostics-http = { path = "crates/diagnostics/ripdpi-diagnostics-http" }
+ripdpi-diagnostics-probes = { path = "crates/diagnostics/ripdpi-diagnostics-probes" }
+ripdpi-diagnostics-runner = { path = "crates/diagnostics/ripdpi-diagnostics-runner" }
+ripdpi-diagnostics-telegram = { path = "crates/diagnostics/ripdpi-diagnostics-telegram" }
+ripdpi-diagnostics-tls = { path = "crates/diagnostics/ripdpi-diagnostics-tls" }
+ripdpi-diagnostics-transport = { path = "crates/diagnostics/ripdpi-diagnostics-transport" }
+ripdpi-ech-dns = { path = "crates/dns/ripdpi-ech-dns" }
+ripdpi-geo = { path = "crates/runtime/ripdpi-geo" }
+ripdpi-monitor-engine = { path = "crates/diagnostics/ripdpi-monitor-engine", default-features = false }
+ripdpi-monitor-lane-adapter = { path = "crates/diagnostics/ripdpi-monitor-lane-adapter", default-features = false }
+ripdpi-monitor-proxy-runtime = { path = "crates/diagnostics/ripdpi-monitor-proxy-runtime" }
+ripdpi-proxy-runtime-desync-adapter = { path = "crates/runtime/ripdpi-proxy-runtime-desync-adapter", default-features = false }
+ripdpi-proxy-runtime-adapter = { path = "crates/runtime/ripdpi-proxy-runtime-adapter", default-features = false }
+ripdpi-proxy-runtime = { path = "crates/runtime/ripdpi-proxy-runtime", default-features = false }
+ripdpi-quality = { path = "crates/host/ripdpi-quality" }
+ripdpi-runtime-api = { path = "crates/runtime/ripdpi-runtime-api" }
+ripdpi-runtime-adaptive = { path = "crates/runtime/ripdpi-runtime-adaptive" }
+ripdpi-runtime-dns-cache = { path = "crates/runtime/ripdpi-runtime-dns-cache" }
+ripdpi-runtime-decision-engine = { path = "crates/runtime/ripdpi-runtime-decision-engine" }
+ripdpi-runtime-decision-ports = { path = "crates/runtime/ripdpi-runtime-decision-ports" }
+ripdpi-runtime-policy = { path = "crates/runtime/ripdpi-runtime-policy" }
+ripdpi-runtime-services = { path = "crates/runtime/ripdpi-runtime-services", default-features = false }
+ripdpi-runtime-platform = { path = "crates/platform/ripdpi-runtime-platform", default-features = false }
+ripdpi-runtime-strategy = { path = "crates/runtime/ripdpi-runtime-strategy" }
+ripdpi-shared-priors = { path = "crates/dpi/ripdpi-shared-priors" }
+ripdpi-ws-bootstrap = { path = "crates/runtime/ripdpi-ws-bootstrap" }
+ripdpi-ws-transport-port = { path = "crates/foundation/ripdpi-ws-transport-port" }
+ripdpi-telemetry = { path = "crates/runtime/ripdpi-telemetry" }
+ripdpi-native-protect = { path = "crates/foundation/ripdpi-native-protect" }
+ripdpi-flow-app-attribution = { path = "crates/tunnel/ripdpi-flow-app-attribution" }
+ripdpi-android-bridge-support = { path = "crates/android/ripdpi-android-bridge-support" }
+ripdpi-android-telemetry-adapter = { path = "crates/android/ripdpi-android-telemetry-adapter" }
+ripdpi-android-proxy-adapter = { path = "crates/android/ripdpi-android-proxy-adapter", default-features = false }
+ripdpi-android-diagnostics-adapter = { path = "crates/android/ripdpi-android-diagnostics-adapter", default-features = false }
+ripdpi-android-fetch-adapter = { path = "crates/android/ripdpi-android-fetch-adapter" }
+ripdpi-android-platform-adapter = { path = "crates/android/ripdpi-android-platform-adapter" }
+ripdpi-android-vpn-protect-adapter = { path = "crates/android/ripdpi-android-vpn-protect-adapter" }
+ripdpi-relay-core = { path = "crates/relay/ripdpi-relay-core" }
+ripdpi-tor = { path = "crates/protocols/ripdpi-tor" }
+ripdpi-relay-tls-transports = { path = "crates/relay/ripdpi-relay-tls-transports" }
+ripdpi-relay-mux = { path = "crates/relay/ripdpi-relay-mux" }
+ripdpi-anytls = { path = "crates/protocols/ripdpi-anytls" }
+ripdpi-apps-script-core = { path = "crates/protocols/ripdpi-apps-script-core" }
+ripdpi-warp-core = { path = "crates/wireguard/ripdpi-warp-core" }
+ripdpi-packets = { path = "crates/foundation/ripdpi-packets" }
+ripdpi-pcap = { path = "crates/tunnel/ripdpi-pcap" }
+ripdpi-ipfrag = { path = "crates/foundation/ripdpi-ipfrag" }
+ripdpi-session = { path = "crates/foundation/ripdpi-session" }
+ripdpi-session-limit = { path = "crates/foundation/ripdpi-session-limit" }
+ripdpi-socks5-core = { path = "crates/foundation/ripdpi-socks5-core" }
+ripdpi-ws-tunnel = { path = "crates/protocols/ripdpi-ws-tunnel" }
+ripdpi-subprocess-protect = { path = "crates/foundation/ripdpi-subprocess-protect" }
+ripdpi-config = { path = "crates/dpi/ripdpi-config", default-features = false }
+ripdpi-desync = { path = "crates/dpi/ripdpi-desync" }
+ripdpi-desync-runtime = { path = "crates/dpi/ripdpi-desync-runtime" }
+ripdpi-capabilities = { path = "crates/platform/ripdpi-capabilities", default-features = false }
+ripdpi-privileged-ops = { path = "crates/platform/ripdpi-privileged-ops", default-features = false }
+ripdpi-protocol-detect = { path = "crates/dpi/ripdpi-protocol-detect" }
+ripdpi-root-helper-protocol = { path = "crates/platform/ripdpi-root-helper-protocol" }
+ripdpi-strategy-config = { path = "crates/dpi/ripdpi-strategy-config" }
+ripdpi-strategy-core = { path = "crates/dpi/ripdpi-strategy-core" }
+ripdpi-strategy-http = { path = "crates/dpi/ripdpi-strategy-http" }
+ripdpi-strategy-ipv6 = { path = "crates/dpi/ripdpi-strategy-ipv6" }
+ripdpi-strategy-lua = { path = "crates/dpi/ripdpi-strategy-lua" }
+ripdpi-strategy-registry = { path = "crates/dpi/ripdpi-strategy-registry" }
+ripdpi-strategy-trait = { path = "crates/dpi/ripdpi-strategy-trait" }
+ripdpi-strategy-udp = { path = "crates/dpi/ripdpi-strategy-udp" }
+ripdpi-strategy-window = { path = "crates/dpi/ripdpi-strategy-window" }
+ripdpi-vless = { path = "crates/protocols/ripdpi-vless" }
+ripdpi-shadowsocks = { path = "crates/protocols/ripdpi-shadowsocks" }
+ripdpi-shadowtls = { path = "crates/protocols/ripdpi-shadowtls" }
+ripdpi-masque = { path = "crates/protocols/ripdpi-masque" }
+ripdpi-tuic = { path = "crates/protocols/ripdpi-tuic" }
+ripdpi-tls-profiles = { path = "crates/foundation/ripdpi-tls-profiles" }
+ripdpi-webtunnel = { path = "crates/helpers/ripdpi-webtunnel" }
+ripdpi-xhttp = { path = "crates/protocols/ripdpi-xhttp" }
+ripdpi-trojan = { path = "crates/protocols/ripdpi-trojan" }
+ripdpi-snell = { path = "crates/protocols/ripdpi-snell" }
+ripdpi-mieru = { path = "crates/protocols/ripdpi-mieru" }
+ripdpi-network-time = { path = "crates/foundation/ripdpi-network-time" }
+ripdpi-wireguard-ws = { path = "crates/wireguard/ripdpi-wireguard-ws" }
+ripdpi-ssh = { path = "crates/protocols/ripdpi-ssh" }
 # russh 0.62.4 exact-pins the SSH relay's RustCrypto graph. Some transitive
 # primitives (rsa, ssh-key, ssh-cipher) remain release candidates and ship in every
 # build via the always-on SSH relay. Track the remaining upstream stabilization in
@@ -237,10 +237,10 @@ criterion = { version = "0.8", features = ["html_reports"] }
 enum-map = "3"
 arti-client = { version = "0.48.0", default-features = false, features = ["tokio", "rustls", "pt-client", "bridge-client", "onion-service-client", "static-sqlite"] }
 
-ripdpi-tun-driver = { path = "crates/ripdpi-tun-driver" }
-ripdpi-tunnel-intercept = { path = "crates/ripdpi-tunnel-intercept", default-features = false }
-ripdpi-tunnel-config = { path = "crates/ripdpi-tunnel-config", default-features = false }
-ripdpi-tunnel-core = { path = "crates/ripdpi-tunnel-core", default-features = false }
+ripdpi-tun-driver = { path = "crates/tunnel/ripdpi-tun-driver" }
+ripdpi-tunnel-intercept = { path = "crates/tunnel/ripdpi-tunnel-intercept", default-features = false }
+ripdpi-tunnel-config = { path = "crates/tunnel/ripdpi-tunnel-config", default-features = false }
+ripdpi-tunnel-core = { path = "crates/tunnel/ripdpi-tunnel-core", default-features = false }
 
 hdrhistogram = "7"
 aes = "0.9"
@@ -568,18 +568,25 @@ debug = "line-tables-only"
 # off for the local-dev Android profile and tank rebuild speed.
 incremental = true
 
-[workspace.metadata.ripdpi]
-# Crates that are test/bench/debug infrastructure only.
-# They must never appear as non-dev dependencies of production crates.
-test-support-crates = [
-    "golden-test-support",
-    "local-network-fixture",
-    "native-soak-support",
-    "ripdpi-bench",
-]
-local-debug-crates = [
-    "ripdpi-cli",
-]
+# The group of a crate is its directory: crates/<group>/<crate>. A production
+# dependency from a crate in one group to a crate in another group needs the
+# target group in the row of the source group. No row holds `dev`: a `dev`
+# crate is a dev-dependency only. docs/architecture/NATIVE_RUST.md gives the rules.
+[workspace.metadata.ripdpi.group-dependencies]
+foundation = []
+dns = ["foundation"]
+protocols = ["foundation", "dns"]
+wireguard = ["foundation"]
+relay = ["foundation", "protocols"]
+dpi = ["foundation"]
+platform = ["foundation", "dpi"]
+runtime = ["foundation", "dns", "dpi", "platform"]
+tunnel = ["foundation", "dns", "dpi", "platform", "runtime"]
+diagnostics = ["foundation", "dns", "dpi", "platform", "runtime"]
+host = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics"]
+android = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host"]
+helpers = ["foundation", "protocols", "platform"]
+dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "android", "helpers"]
 
 [patch.crates-io]
 paste = { path = "vendor/paste" }

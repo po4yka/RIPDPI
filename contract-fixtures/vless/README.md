@@ -12,7 +12,7 @@ Two fixture families are enforced differently: pinned upstream `.bin` frames are
 contract-fixtures/vless/<upstream-tag>/mux/<framing>/<vector-name>.bin
 ```
 
-- `<upstream-tag>` matches the pin in `native/rust/crates/ripdpi-vless/SPEC_VERSION.md` (e.g. `v1.260206.0`).
+- `<upstream-tag>` matches the pin in `native/rust/crates/protocols/ripdpi-vless/SPEC_VERSION.md` (e.g. `v1.260206.0`).
 - `<framing>` is `yamux` for the current checked-in vectors. Use `sing_mux` when adding sing-mux fixtures and a matching fixture walker.
 - `<vector-name>` is descriptive, lowercase-kebab; no extension collisions because every file ends in `.bin`.
 

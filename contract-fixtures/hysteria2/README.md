@@ -10,7 +10,7 @@ Wire-format byte vectors for Hysteria 2 obfuscation paths, exercised by:
 contract-fixtures/hysteria2/<upstream-tag>/salamander/<vector-name>.{bin,plain,psk}
 ```
 
-- `<upstream-tag>` matches the pin in `native/rust/crates/ripdpi-hysteria2/SPEC_VERSION.md`.
+- `<upstream-tag>` matches the pin in `native/rust/crates/protocols/ripdpi-hysteria2/SPEC_VERSION.md`.
 - `<vector-name>.bin` is one datagram as upstream writes it: `salt(8 bytes) + ciphertext`.
 - `<vector-name>.plain` is the payload upstream obfuscated.
 - `<vector-name>.psk` is the obfuscation password bytes.

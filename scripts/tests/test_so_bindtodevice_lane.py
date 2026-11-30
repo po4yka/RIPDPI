@@ -16,7 +16,7 @@ BUILD_WRAPPER = ROOT / "scripts/ci/build-so-bindtodevice-e2e.sh"
 RUNTIME_WRAPPER = ROOT / "scripts/ci/run-so-bindtodevice-e2e.sh"
 RUST_TEST = (
     ROOT
-    / "native/rust/crates/ripdpi-tunnel-core/tests/so_bindtodevice_e2e.rs"
+    / "native/rust/crates/tunnel/ripdpi-tunnel-core/tests/so_bindtodevice_e2e.rs"
 )
 WORKFLOW = ROOT / ".github/workflows/ci.yml"
 PHASES = (

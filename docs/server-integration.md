@@ -226,7 +226,7 @@ asks the bridge for the subscription body over UDP. Only the subscriber that
 holds the token can get an answer, an observer cannot read the body, and the
 app installs it only if the bridge's Ed25519 signature verifies. The channel
 is off unless the latest accepted bundle declares it. Bootstrap (single-use)
-subscriptions never use it. The client is `native/rust/crates/ripdpi-dns-morph`
+subscriptions never use it. The client is `native/rust/crates/dns/ripdpi-dns-morph`
 (`fetch`); its `Responder` is the bridge side and the reference for a server
 build.
 

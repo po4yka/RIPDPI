@@ -35,7 +35,7 @@ DNS probe, resolver survey, or background task that issues DNS queries.
 | Rust monitor engine | The `doh_json_survey` stage reads domains only from the explicit scan's `dns_targets`. It uses the scan's direct or proxied transport and stops new resolver requests on cancellation or deadline. |
 
 The regression guard
-`native/rust/crates/ripdpi-diagnostics-probes/tests/dns_measurement_consent.rs`
+`native/rust/crates/diagnostics/ripdpi-diagnostics-probes/tests/dns_measurement_consent.rs`
 drives the survey runners with a recording HTTP client and asserts that every
 request targets the supplied host and never a preloaded destination. Keep it
 green; if a new measurement runner is added, extend the guard to cover it.
@@ -77,5 +77,5 @@ refactor.
 
 - `.claude/rules/network-fingerprint-privacy.md` — scope-hash recipe and
   forbidden identifiers.
-- `native/rust/crates/ripdpi-diagnostics-probes/tests/dns_measurement_consent.rs`
+- `native/rust/crates/diagnostics/ripdpi-diagnostics-probes/tests/dns_measurement_consent.rs`
   — the regression guard for this rule.

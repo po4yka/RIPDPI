@@ -813,7 +813,7 @@ private class SharedCandidateHttpFixture(
     }
 }
 
-/** Mirrors native/rust/crates/ripdpi-shadowsocks/src/{cipher,tcp}.rs SIP004 framing. */
+/** Mirrors native/rust/crates/protocols/ripdpi-shadowsocks/src/{cipher,tcp}.rs SIP004 framing. */
 internal class FixtureAead(
     salt: ByteArray,
 ) {

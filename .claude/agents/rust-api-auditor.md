@@ -20,7 +20,7 @@ You are a Rust API quality auditor for RIPDPI's native Rust workspace at `native
 For each crate, analyze exports:
 
 ```bash
-rg 'pub fn|pub struct|pub enum|pub trait|pub type' native/rust/crates/<name>/src/ --type rust -c
+rg 'pub fn|pub struct|pub enum|pub trait|pub type' native/rust/crates/<group>/<name>/src/ --type rust -c
 ```
 
 - Count `pub` items in each crate. Flag crates with > 20 public items (API surface too broad).
@@ -47,9 +47,9 @@ rg 'pub trait' native/rust/ --type rust -n
 For each crate:
 
 ```bash
-rg 'anyhow::Error|Box<dyn.*Error' native/rust/crates/<name>/src/ --type rust -n
-rg '\.unwrap\(\)|\.expect\(' native/rust/crates/<name>/src/ --type rust -c
-rg 'panic!\(|todo!\(|unimplemented!\(' native/rust/crates/<name>/src/ --type rust -n
+rg 'anyhow::Error|Box<dyn.*Error' native/rust/crates/<group>/<name>/src/ --type rust -n
+rg '\.unwrap\(\)|\.expect\(' native/rust/crates/<group>/<name>/src/ --type rust -c
+rg 'panic!\(|todo!\(|unimplemented!\(' native/rust/crates/<group>/<name>/src/ --type rust -n
 ```
 
 - Check if a crate-level error type exists (e.g., `Error` enum in `error.rs`).
@@ -64,11 +64,11 @@ rg 'panic!\(|todo!\(|unimplemented!\(' native/rust/crates/<name>/src/ --type rus
 Focus on `ripdpi-proxy-runtime`, `ripdpi-runtime-services`, and `ripdpi-relay-core`:
 
 ```bash
-rg 'Arc<Mutex' native/rust/crates/ripdpi-proxy-runtime/src/ --type rust -n
-rg 'Arc<Mutex' native/rust/crates/ripdpi-runtime-services/src/ --type rust -n
-rg 'Arc<Mutex' native/rust/crates/ripdpi-relay-core/src/ --type rust -n
-rg '\.lock\(\)' native/rust/crates/ripdpi-proxy-runtime/src/ --type rust -n
-rg '\.lock\(\)' native/rust/crates/ripdpi-runtime-services/src/ --type rust -n
+rg 'Arc<Mutex' native/rust/crates/runtime/ripdpi-proxy-runtime/src/ --type rust -n
+rg 'Arc<Mutex' native/rust/crates/runtime/ripdpi-runtime-services/src/ --type rust -n
+rg 'Arc<Mutex' native/rust/crates/relay/ripdpi-relay-core/src/ --type rust -n
+rg '\.lock\(\)' native/rust/crates/runtime/ripdpi-proxy-runtime/src/ --type rust -n
+rg '\.lock\(\)' native/rust/crates/runtime/ripdpi-runtime-services/src/ --type rust -n
 ```
 
 - Count `Arc<Mutex<...>>` usage. Flag on hot paths (per-connection or per-packet code).
@@ -82,7 +82,7 @@ rg '\.lock\(\)' native/rust/crates/ripdpi-runtime-services/src/ --type rust -n
 Find enums with > 5 variants that delegate identical method calls:
 
 ```bash
-rg 'match self' native/rust/crates/ripdpi-relay-core/src/ --type rust -n
+rg 'match self' native/rust/crates/relay/ripdpi-relay-core/src/ --type rust -n
 ```
 
 - Flag cases where an `enum_dispatch` macro or trait object would reduce boilerplate.
@@ -94,7 +94,7 @@ rg 'match self' native/rust/crates/ripdpi-relay-core/src/ --type rust -n
 For each crate:
 
 ```bash
-rg '^pub mod|^mod ' native/rust/crates/<name>/src/lib.rs --type rust -c
+rg '^pub mod|^mod ' native/rust/crates/<group>/<name>/src/lib.rs --type rust -c
 ```
 
 - Flag crates where `src/lib.rs` has > 15 module declarations (too many concerns).
@@ -119,7 +119,7 @@ Verify Platform/JNI crates do not expose internal types upward:
 
 ```bash
 rg 'ripdpi-android|ripdpi-tunnel-android|ripdpi-warp-android|ripdpi-relay-android' \
-  native/rust/crates/*/Cargo.toml --type toml -l
+  native/rust/crates/*/*/Cargo.toml --type toml -l
 ```
 
 - `-android` crates should only export `extern "system" fn Java_*` functions.
@@ -137,7 +137,7 @@ rg 'fn .+\(&String|fn .+\(&Vec<|fn .+\(&PathBuf' native/rust/ --type rust -n
 rg "struct .+<'.+>" native/rust/ --type rust -n
 
 # Flag fn(T) -> T on large structs (check manually for struct size > 4 pointer fields)
-rg 'fn \w+\(.+\) -> \w+' native/rust/crates/ripdpi-proxy-runtime/src/ --type rust -n
+rg 'fn \w+\(.+\) -> \w+' native/rust/crates/runtime/ripdpi-proxy-runtime/src/ --type rust -n
 ```
 
 - **WARNING**: `&String`, `&Vec<T>`, or `&PathBuf` as function parameters — prefer `&str`, `&[T]`, `&Path`, or `impl AsRef<...>`.

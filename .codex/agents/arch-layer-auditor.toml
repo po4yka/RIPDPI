@@ -31,7 +31,7 @@ Platform/JNI:   ripdpi-android, ripdpi-android-proxy-adapter, ripdpi-android-tel
 4. Circular dependency check: Detect cycles using DFS. Report any cycle with full path.
 5. Coupling metrics: For each module/crate compute fan-out and fan-in. Flag modules with fan-out > 5 (Kotlin) or > 8 (Rust). Flag modules with fan-in > 10.
 6. proxy-runtime isolation check:
-   Structural check (MUST pass): grep -rn 'RuntimePolicy\|AdaptivePlannerResolver\|AdaptiveFakeTtlResolver\|RetryPacer\|StrategyEvolutionResolver\|DirectPathLearningState\|DnsHostnameCache' native/rust/crates/ripdpi-proxy-runtime/src/ | grep -v '#\[cfg(test)\]\|//\|_policy:'
+   Structural check (MUST pass): grep -rn 'RuntimePolicy\|AdaptivePlannerResolver\|AdaptiveFakeTtlResolver\|RetryPacer\|StrategyEvolutionResolver\|DirectPathLearningState\|DnsHostnameCache' native/rust/crates/runtime/ripdpi-proxy-runtime/src/ | grep -v '#\[cfg(test)\]\|//\|_policy:'
    Any output is a VIOLATION.
    Dep graph check (MUST pass): cd native/rust && cargo tree --locked -p ripdpi-proxy-runtime --depth 1 --edges normal --prefix none | grep '^ripdpi-' | sort -u
    FAIL if any of these appear: ripdpi-runtime-strategy, ripdpi-runtime-dns-cache.

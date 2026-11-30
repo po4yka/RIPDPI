@@ -65,7 +65,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                 "test-lab/scripts/android-device-session.py",
                 "scripts/tests/test_android_device_session.py",
             ],
-            ROUTE_RUST_NATIVE: ["native/rust/crates/ripdpi-packets/src/lib.rs"],
+            ROUTE_RUST_NATIVE: ["native/rust/crates/foundation/ripdpi-packets/src/lib.rs"],
             ROUTE_RELEASE_BUILD_LOGIC: ["build-logic/convention/build.gradle.kts"],
             ROUTE_FIXTURES: [
                 "contract-fixtures/phase16_lab_matrix.json",
@@ -116,7 +116,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
             "contract-fixtures/hysteria2/v2/handshake.bin",
             "contract-fixtures/vless/v1.260206.0/mux/yamux/frame.bin",
             "core/diagnostics/src/test/resources/golden/report.json",
-            "native/rust/crates/ripdpi-desync/tests/goldens/packet.bin",
+            "native/rust/crates/dpi/ripdpi-desync/tests/goldens/packet.bin",
             "app/src/androidTest/assets/fixtures/device.json",
         ):
             with self.subTest(path=path):
@@ -155,7 +155,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                 "openspec/changes/example/tasks.md",
             ],
             ROUTE_RUST_NATIVE: [
-                "native/rust/crates/ripdpi-packets/src/lib.rs",
+                "native/rust/crates/foundation/ripdpi-packets/src/lib.rs",
                 "README.md",
             ],
             ROUTE_RELEASE_BUILD_LOGIC: [
@@ -208,7 +208,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
     def test_coverage_switches_follow_source_ownership(self) -> None:
         cases = {
             "app/src/main/kotlin/com/poyka/ripdpi/MainActivity.kt": ("true", "false"),
-            "native/rust/crates/ripdpi-packets/src/lib.rs": ("false", "true"),
+            "native/rust/crates/foundation/ripdpi-packets/src/lib.rs": ("false", "true"),
             "build-logic/convention/build.gradle.kts": ("true", "true"),
             "scripts/ci/unclassified_new_check.py": ("true", "true"),
             "contract-fixtures/tunnel_config_fields.json": ("true", "true"),

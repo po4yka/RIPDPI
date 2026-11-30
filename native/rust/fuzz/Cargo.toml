@@ -10,19 +10,19 @@ edition = "2024"
 cargo-fuzz = true
 
 [dependencies]
-ripdpi-ech-dns = { path = "../crates/ripdpi-ech-dns" }
+ripdpi-ech-dns = { path = "../crates/dns/ripdpi-ech-dns" }
 libfuzzer-sys = "0.4"
-ripdpi-config = { path = "../crates/ripdpi-config" }
-ripdpi-desync = { path = "../crates/ripdpi-desync" }
-ripdpi-failure-classifier = { path = "../crates/ripdpi-failure-classifier" }
-ripdpi-dns-resolver = { path = "../crates/ripdpi-dns-resolver" }
-ripdpi-packets = { path = "../crates/ripdpi-packets" }
-ripdpi-proxy-config = { path = "../crates/ripdpi-proxy-config" }
-ripdpi-session = { path = "../crates/ripdpi-session" }
-ripdpi-tunnel-config = { path = "../crates/ripdpi-tunnel-config" }
-ripdpi-vless = { path = "../crates/ripdpi-vless" }
-ripdpi-ws-tunnel = { path = "../crates/ripdpi-ws-tunnel" }
-ripdpi-xhttp = { path = "../crates/ripdpi-xhttp" }
+ripdpi-config = { path = "../crates/dpi/ripdpi-config" }
+ripdpi-desync = { path = "../crates/dpi/ripdpi-desync" }
+ripdpi-failure-classifier = { path = "../crates/foundation/ripdpi-failure-classifier" }
+ripdpi-dns-resolver = { path = "../crates/dns/ripdpi-dns-resolver" }
+ripdpi-packets = { path = "../crates/foundation/ripdpi-packets" }
+ripdpi-proxy-config = { path = "../crates/dpi/ripdpi-proxy-config" }
+ripdpi-session = { path = "../crates/foundation/ripdpi-session" }
+ripdpi-tunnel-config = { path = "../crates/tunnel/ripdpi-tunnel-config" }
+ripdpi-vless = { path = "../crates/protocols/ripdpi-vless" }
+ripdpi-ws-tunnel = { path = "../crates/protocols/ripdpi-ws-tunnel" }
+ripdpi-xhttp = { path = "../crates/protocols/ripdpi-xhttp" }
 thiserror = "2"
 
 [patch.crates-io]

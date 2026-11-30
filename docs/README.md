@@ -14,7 +14,7 @@ Choose the row matching the change or failure you are investigating. Read the en
 | Fix a local build, slow Gradle/Cargo build, or worktree contention | [Build performance](contributor/build-performance.md) | [Checkout discovery and setup](../AGENTS.md#source-of-truth); current build inputs in [Gradle properties](../gradle.properties) and the [Rust workspace manifest](../native/rust/Cargo.toml) |
 | Diagnose a failed CI job | [Short CI triage route](contributor/ci-triage.md) | Exact run/attempt/job logs, then the failing workflow's command and artifacts |
 | Select tests | [Testing](testing.md) | [Feature test checklist](feature-test-checklist.md) for feature and combination coverage |
-| Change module ownership or Rust crate boundaries | [Architecture overview](architecture/ARCHITECTURE.md) | [Native Rust workspace](architecture/NATIVE_RUST.md) for layering; [architecture quality gates](architecture/quality-gates.md) for validation |
+| Change module ownership or Rust crate boundaries | [Architecture overview](architecture/ARCHITECTURE.md) | [Native Rust workspace](architecture/NATIVE_RUST.md) for crate groups; [architecture quality gates](architecture/quality-gates.md) for validation |
 | Change a Kotlin/Rust payload, JNI method, or wire schema | [JNI contract](architecture/JNI_CONTRACT.md) | [Config contracts](architecture/CONFIG_CONTRACTS.md) for serialization and compatibility; [diagnostics architecture](architecture/DIAGNOSTICS_ARCHITECTURE.md) for scan payloads |
 | Add or change a persisted setting | [Config contracts](architecture/CONFIG_CONTRACTS.md) | [Protobuf/DataStore mapping](../.agents/skills/protobuf-datastore/SKILL.md); [protobuf schema evolution](../.agents/skills/protobuf-schema-evolution/SKILL.md) for field changes |
 | Investigate VPN/proxy startup, shutdown, or network handover | [Runtime modes](architecture/RUNTIME_MODES.md) | [Service lifecycle](../.agents/skills/service-lifecycle/SKILL.md) and [service session scope](service-session-scope.md) for ownership; [runtime debugging](native/debug-runtime-issue.md) for evidence collection |
@@ -34,7 +34,7 @@ New developers should read these in order:
 
 1. [Architecture overview](architecture/ARCHITECTURE.md) — what RIPDPI is, the module map, the control/data-plane boundary
 2. [Runtime modes](architecture/RUNTIME_MODES.md) — proxy, VPN/TUN, diagnostics, relay, optional root helper
-3. [Native Rust workspace](architecture/NATIVE_RUST.md) — crate taxonomy and dependency direction
+3. [Native Rust workspace](architecture/NATIVE_RUST.md) — crate groups and dependency direction
 4. [JNI contract](architecture/JNI_CONTRACT.md) — the Kotlin ↔ Rust boundary
 5. [Config contracts](architecture/CONFIG_CONTRACTS.md) — protobuf, native JSON, and Rust config compatibility
 6. [Feature extension guide](architecture/FEATURE_EXTENSION_GUIDE.md) — adding strategies, relays, probes, settings
@@ -55,7 +55,7 @@ Related records: [`xray-protos` schema choice](architecture/xray-protos-schema-c
 - [Debug a runtime issue](native/debug-runtime-issue.md)
 - [Cloudflare Tunnel operations](native/cloudflare-tunnel-operations.md)
 - [WARP profile setup and ready-profile import](native/warp-profile-setup.md)
-- [MASQUE conformance audit](../native/rust/crates/ripdpi-masque/CONFORMANCE.md)
+- [MASQUE conformance audit](../native/rust/crates/protocols/ripdpi-masque/CONFORMANCE.md)
 - [NaiveProxy runtime](native/relay-naiveproxy-runtime.md)
 - [Apps Script relay contract and trust](native/apps-script-relay.md)
 - [Finalmask compatibility and example configs](native/finalmask-compatibility.md)

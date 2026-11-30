@@ -3,7 +3,7 @@
 This document gives the AmneziaWG 3.x ("protocol 3.1") rules that `ripdpi-warp-core` implements.
 The reference is `amneziawg-go` v3.1.20260828 (commit `b5928ef`). File references are to that tree
 unless the line names another repository. The Rust code is in
-`native/rust/crates/ripdpi-warp-core/src/awg_v3.rs`.
+`native/rust/crates/wireguard/ripdpi-warp-core/src/awg_v3.rs`.
 
 ## Configuration keys
 

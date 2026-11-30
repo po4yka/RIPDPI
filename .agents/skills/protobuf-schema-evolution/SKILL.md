@@ -53,7 +53,7 @@ The first command prints every `reserved` block (there may be more than one, eac
 Rust (`ripdpi-diagnostics-contracts`, re-exported by `ripdpi-monitor-engine`) and Kotlin exchange JSON wire messages. Schema version
 is tracked by a constant that must be equal on both sides:
 
-- Rust: `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs`
+- Rust: `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`
 - Kotlin: `DiagnosticsEngineSchemaVersion` in `core/diagnostics/.../contract/engine/EngineContract.kt`
 
 `DiagnosticsContractGovernanceTest` enforces equality by parsing the Rust

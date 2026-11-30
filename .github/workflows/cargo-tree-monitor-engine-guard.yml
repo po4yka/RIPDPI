@@ -17,14 +17,14 @@ on:
     paths:
       - "native/rust/Cargo.toml"
       - "native/rust/Cargo.lock"
-      - "native/rust/crates/ripdpi-monitor-engine/**"
+      - "native/rust/crates/diagnostics/ripdpi-monitor-engine/**"
       - ".github/workflows/cargo-tree-monitor-engine-guard.yml"
   push:
     branches: [main]
     paths:
       - "native/rust/Cargo.toml"
       - "native/rust/Cargo.lock"
-      - "native/rust/crates/ripdpi-monitor-engine/**"
+      - "native/rust/crates/diagnostics/ripdpi-monitor-engine/**"
       - ".github/workflows/cargo-tree-monitor-engine-guard.yml"
   workflow_dispatch:
 

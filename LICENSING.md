@@ -30,11 +30,11 @@ Commits before the license change were released under the BSD 3-Clause License. 
 
 ## Third-party components
 
-Bundled third-party code keeps its own license. Its notices stay in the files or directories that contain it, for example `native/rust/vendor/`, `native/rust/crates/ripdpi-socks5-core/LICENSE`, and `core/engine/src/main/assets/lua/LICENSE.zapret2.txt`.
+Bundled third-party code keeps its own license. Its notices stay in the files or directories that contain it, for example `native/rust/vendor/`, `native/rust/crates/foundation/ripdpi-socks5-core/LICENSE`, and `core/engine/src/main/assets/lua/LICENSE.zapret2.txt`.
 
-Parts of the native desync engine are derived from [byedpi](https://github.com/hufrea/byedpi), Copyright (c) 2024 hufrea, under the MIT License. This includes the command-line option set and constants in `native/rust/crates/ripdpi-config` and the default fake TLS ClientHello in `native/rust/crates/ripdpi-packets`. The license text is in [LICENSES/byedpi-MIT.txt](LICENSES/byedpi-MIT.txt).
+Parts of the native desync engine are derived from [byedpi](https://github.com/hufrea/byedpi), Copyright (c) 2024 hufrea, under the MIT License. This includes the command-line option set and constants in `native/rust/crates/dpi/ripdpi-config` and the default fake TLS ClientHello in `native/rust/crates/foundation/ripdpi-packets`. The license text is in [LICENSES/byedpi-MIT.txt](LICENSES/byedpi-MIT.txt).
 
-The Snell client in `native/rust/crates/ripdpi-snell` is a port of [sagernet/sing-snell](https://github.com/SagerNet/sing-snell), Copyright (C) 2022 by nekohasekai, under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`). GPLv3 section 13 permits its combination with the AGPL-3.0 code. That crate is excluded from the commercial license: a build under the commercial license must remove it together with the `snell` relay kind. The license text and notice are in [LICENSES/sing-snell-GPL-3.0-or-later.txt](LICENSES/sing-snell-GPL-3.0-or-later.txt).
+The Snell client in `native/rust/crates/protocols/ripdpi-snell` is a port of [sagernet/sing-snell](https://github.com/SagerNet/sing-snell), Copyright (C) 2022 by nekohasekai, under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`). GPLv3 section 13 permits its combination with the AGPL-3.0 code. That crate is excluded from the commercial license: a build under the commercial license must remove it together with the `snell` relay kind. The license text and notice are in [LICENSES/sing-snell-GPL-3.0-or-later.txt](LICENSES/sing-snell-GPL-3.0-or-later.txt).
 
 ## Contributions
 

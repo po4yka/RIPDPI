@@ -1829,7 +1829,7 @@ val buildRustRootHelper =
             },
         )
         nativeSources.from(
-            fileTree(rustWorkspaceDir.resolve("crates/ripdpi-root-helper")) {
+            fileTree(rustWorkspaceDir.resolve("crates/helpers/ripdpi-root-helper")) {
                 exclude("**/target/**")
             },
         )

@@ -71,7 +71,7 @@ def fixture_repo():
 
 
 def write_spec(root: Path, crate: str, upstream_tag: str) -> None:
-    path = root / f"native/rust/crates/{crate}/SPEC_VERSION.md"
+    path = root / f"native/rust/crates/protocols/{crate}/SPEC_VERSION.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         "\n".join(

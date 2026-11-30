@@ -6,11 +6,11 @@ run-android-e2e:
 run-tun-e2e:
   - changed-files:
     - any-glob-to-any-file:
-      - 'native/rust/crates/ripdpi-tunnel-*/**'
-      - 'native/rust/crates/ripdpi-tun-*/**'
-      - 'native/rust/crates/ripdpi-packets/**'
+      - 'native/rust/crates/*/ripdpi-tunnel-*/**'
+      - 'native/rust/crates/*/ripdpi-tun-*/**'
+      - 'native/rust/crates/foundation/ripdpi-packets/**'
 
 run-bench:
   - changed-files:
     - any-glob-to-any-file:
-      - 'native/rust/crates/ripdpi-bench/**'
+      - 'native/rust/crates/dev/ripdpi-bench/**'

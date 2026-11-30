@@ -66,5 +66,5 @@ NO-GO ⇒ no follow-up epic; this ADR is the artifact and the decision should no
 - `.claude/rules/vpnservice-protect-invariant.md` — the two valid `protect(fd)` implementations; UDS+SCM_RIGHTS is the cross-process-capable one.
 - `.claude/rules/android-vpn-lifecycle.md` — LMK SIGKILL, tokio shutdown self-deadlock, SIGPIPE, Android 17 memory-cap accounting.
 - `.claude/rules/llm-rust-prompts.md` — AI-authorship panic/UB surface that motivates the question.
-- `native/rust/crates/ripdpi-tunnel-core/` — the in-process smoltcp data plane on the per-packet hot path.
+- `native/rust/crates/tunnel/ripdpi-tunnel-core/` — the in-process smoltcp data plane on the per-packet hot path.
 - Existing supervised external PTs (`naiveproxy`, `snowflake`, `obfs4`) — the precedent subprocess boundary, scoped to foreign binaries.

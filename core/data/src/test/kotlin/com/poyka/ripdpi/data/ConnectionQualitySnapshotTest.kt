@@ -46,7 +46,7 @@ class ConnectionQualitySnapshotTest {
     fun `native runtime snapshot accepts the exact wire shape produced by rust ripdpi-quality`() {
         // Verify the Kotlin decoder tolerates the exact JSON shape the Rust
         // producer emits — mirrors the producer's serialisation test in
-        // native/rust/crates/ripdpi-quality (snake_case TransportKind +
+        // native/rust/crates/host/ripdpi-quality (snake_case TransportKind +
         // camelCase ConnectionQualitySnapshot fields).
         val rustWire =
             """

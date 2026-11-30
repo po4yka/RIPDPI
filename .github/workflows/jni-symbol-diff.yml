@@ -4,11 +4,11 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "native/rust/crates/ripdpi-android/**"
-      - "native/rust/crates/ripdpi-tunnel-android/**"
-      - "native/rust/crates/ripdpi-relay-android/**"
-      - "native/rust/crates/ripdpi-warp-android/**"
-      - "native/rust/crates/ripdpi-amneziawg-android/**"
+      - "native/rust/crates/android/ripdpi-android/**"
+      - "native/rust/crates/android/ripdpi-tunnel-android/**"
+      - "native/rust/crates/android/ripdpi-relay-android/**"
+      - "native/rust/crates/android/ripdpi-warp-android/**"
+      - "native/rust/crates/android/ripdpi-amneziawg-android/**"
       - ".github/workflows/jni-symbol-diff.yml"
       - ".github/scripts/check-jni-symbols.sh"
   workflow_dispatch:
@@ -59,7 +59,7 @@ jobs:
           while read -r library crate; do
             bash .github/scripts/check-jni-symbols.sh \
               "${JNI_LIB_DIR}/lib${library}.so" \
-              "native/rust/crates/${crate}/jni-symbols.baseline"
+              "native/rust/crates/android/${crate}/jni-symbols.baseline"
           done <<'EOF'
           ripdpi ripdpi-android
           ripdpi-tunnel ripdpi-tunnel-android

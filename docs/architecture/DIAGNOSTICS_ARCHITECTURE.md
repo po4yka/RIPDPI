@@ -5,7 +5,7 @@ verdict — and how the diagnostics and monitor crates are layered, registered,
 and bound to the Android service lifecycle.
 
 Companion docs: [`ARCHITECTURE.md`](ARCHITECTURE.md),
-[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate taxonomy),
+[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate groups),
 [`RUNTIME_MODES.md`](RUNTIME_MODES.md) §3 (raw-path vs in-path scans),
 [`JNI_CONTRACT.md`](JNI_CONTRACT.md) (the Kotlin/Rust boundary),
 [`FEATURE_EXTENSION_GUIDE.md`](FEATURE_EXTENSION_GUIDE.md) §3 (adding a probe).
@@ -389,12 +389,12 @@ and transport, never on the runner or the monitor engine.
 ## Wire contract & golden discipline
 
 `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in
-`native/rust/crates/ripdpi-diagnostics-contracts/src/wire.rs` versions the
+`native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs` versions the
 `ScanRequest`/`ScanReport`/progress payloads. New fields need compatibility
 defaults. Optional additive fields can preserve the current schema version when
 old payloads and omitted-field output remain compatible. Breaking shape changes
 require a schema bump and an authorized golden update, as defined in the owning
-[`ripdpi-diagnostics-contracts` README](../../native/rust/crates/ripdpi-diagnostics-contracts/README.md).
+[`ripdpi-diagnostics-contracts` README](../../native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/README.md).
 The JVM `DiagnosticsContractGovernanceTest` checks the shared contract. See
 [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) §9 and
 [`.claude/rules/golden-bless-discipline.md`](../../.claude/rules/golden-bless-discipline.md).

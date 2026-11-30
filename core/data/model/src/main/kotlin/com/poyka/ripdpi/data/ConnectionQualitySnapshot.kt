@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  *
  * Serialises as snake_case (`"tcp_proxy"` / `"tcp_tunnel"` / `"udp_relay"`)
  * matching the Rust producer's `#[serde(rename_all = "snake_case")]` directive
- * in `native/rust/crates/ripdpi-quality/src/snapshot.rs`.
+ * in `native/rust/crates/host/ripdpi-quality/src/snapshot.rs`.
  *
  * Per `TELEMETRY_CONTRACT.md` stable-identifiers rules this is a closed enum;
  * adding a variant requires a contract bump on both sides simultaneously.

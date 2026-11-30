@@ -30,7 +30,7 @@ discipline") is:
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/src/**`. Excludes
+Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes
 `tests/`, `benches/`, `examples/`, `test_*.rs`, `tests.rs`. Test
 fixtures may use `repr(packed)` for parser-input construction;
 production code may not.
@@ -137,7 +137,7 @@ def scan_file(path: Path) -> list[PackedHit]:
 
 def collect() -> list[PackedHit]:
     out: list[PackedHit] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/src/**/*.rs")):
+    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))

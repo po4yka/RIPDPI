@@ -44,11 +44,11 @@ DesyncAction::SetMd5Sig { key_len }
   → tcp_actions.rs:98  PrivilegedActionExecutor::set_md5sig(writer, *key_len, &context, &accounting)?
   → strategy_actions.rs:239-250  raw_socket::set_tcp_md5sig(stream, key_len)
       wrapped via strategy_result() → OutboundSendError::StrategyExecution
-  → crates/ripdpi-privileged-ops/src/linux/socket_options.rs:128-139
+  → crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs:128-139
       unsafe { setsockopt_raw(fd, libc::IPPROTO_TCP, libc::TCP_MD5SIG, &md5) }
 ```
 
-Dispatch goes through `RuntimeTcpDesyncPlatform::set_tcp_md5sig` at `crates/ripdpi-proxy-runtime-desync-adapter/src/desync_platform/socket_options.rs:11-25` — there is no root-helper dispatch on this call path; it is a direct `setsockopt` on the live stream fd (confirmed: `peer_addr(fd)` then `setsockopt_raw` on `stream.as_raw_fd()`).
+Dispatch goes through `RuntimeTcpDesyncPlatform::set_tcp_md5sig` at `crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/desync_platform/socket_options.rs:11-25` — there is no root-helper dispatch on this call path; it is a direct `setsockopt` on the live stream fd (confirmed: `peer_addr(fd)` then `setsockopt_raw` on `stream.as_raw_fd()`).
 
 ### Syscall
 
@@ -56,13 +56,13 @@ Dispatch goes through `RuntimeTcpDesyncPlatform::set_tcp_md5sig` at `crates/ripd
 setsockopt(fd, IPPROTO_TCP, TCP_MD5SIG, &tcp_md5sig_struct, sizeof(tcp_md5sig_struct))
 ```
 
-The `#[cfg(any(target_os = "linux", target_os = "android"))]` gate at `crates/ripdpi-privileged-ops/src/linux/socket_options.rs:23` ensures this compiles in for Android targets.
+The `#[cfg(any(target_os = "linux", target_os = "android"))]` gate at `crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs:23` ensures this compiles in for Android targets.
 
 ### Capability gap
 
 `CAP_NET_ADMIN` is required by the Linux kernel (`net/ipv4/tcp.c`) for `TCP_MD5SIG`. There is no capability pre-probe in the RIPDPI codebase for this option:
 
-- `RuntimeCapability` enum (`crates/ripdpi-capabilities/src/lib.rs:4-15`) has no `Md5Sig` variant. The full enum is: `TtlWrite`, `RawTcpFakeSend`, `RawUdpFragmentation`, `ReplacementSocket`, `RootHelperAvailable`, `VpnProtect`, `VpnProtectCallback`, `VpnMode`, `TcpWindowClamp`, `NetworkBinding`.
+- `RuntimeCapability` enum (`crates/platform/ripdpi-capabilities/src/lib.rs:4-15`) has no `Md5Sig` variant. The full enum is: `TtlWrite`, `RawTcpFakeSend`, `RawUdpFragmentation`, `ReplacementSocket`, `RootHelperAvailable`, `VpnProtect`, `VpnProtectCallback`, `VpnMode`, `TcpWindowClamp`, `NetworkBinding`.
 - No `CapabilityOutcome` probe analogous to `try_set_stream_ttl_with_outcome` exists for `TCP_MD5SIG` anywhere in the codebase.
 
 The setsockopt is therefore attempted unconditionally whenever `group.actions.md5sig` is true.
@@ -109,13 +109,13 @@ setsockopt(fd, IPPROTO_IPV6, IPV6_UNICAST_HOPS, &ttl, sizeof(ttl))   // IPv6 pat
 
 Stream-write path (in scope for this document):
 
-- `crates/ripdpi-privileged-ops/src/linux/raw_packet/fake_tcp.rs:62` — `try_set_stream_ttl_with_outcome(stream, ttl)` called before splice
-- `crates/ripdpi-privileged-ops/src/linux/socket_options.rs:297-300` — `set_stream_ttl` calls `socket2::SockRef::set_ttl_v4(ttl)` / `set_unicast_hops_v6(ttl)`
-- `crates/ripdpi-privileged-ops/src/linux/socket_options.rs:321-329` — `try_set_stream_ttl_with_outcome` maps `EACCES | EPERM` → `CapabilityOutcome::Unavailable { capability: RuntimeCapability::TtlWrite, reason: CapabilityUnavailable::PermissionDenied }`
+- `crates/platform/ripdpi-privileged-ops/src/linux/raw_packet/fake_tcp.rs:62` — `try_set_stream_ttl_with_outcome(stream, ttl)` called before splice
+- `crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs:297-300` — `set_stream_ttl` calls `socket2::SockRef::set_ttl_v4(ttl)` / `set_unicast_hops_v6(ttl)`
+- `crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs:321-329` — `try_set_stream_ttl_with_outcome` maps `EACCES | EPERM` → `CapabilityOutcome::Unavailable { capability: RuntimeCapability::TtlWrite, reason: CapabilityUnavailable::PermissionDenied }`
 
 DesyncAction path (tcp_lowering, separate from fake_tcp):
 
-- `crates/ripdpi-desync-runtime/src/tcp_lowering.rs:65` — `set_stream_ttl(stream, ttl)` called directly
+- `crates/dpi/ripdpi-desync-runtime/src/tcp_lowering.rs:65` — `set_stream_ttl(stream, ttl)` called directly
 
 ### Capability gap
 
@@ -123,9 +123,9 @@ None on standard desktop Linux — `IP_TTL` setsockopt does not require `CAP_NET
 
 ### Error handling — two separate code paths
 
-**Stream-write (fake_tcp.rs) path:** `try_set_stream_ttl_with_outcome` returns a typed `CapabilityOutcome`. When `Unavailable { reason: PermissionDenied }` or `Unsupported` is returned, `fake_tcp.rs:66-77` returns `Err(io::Error::from_raw_os_error(...))`. The caller (`crates/ripdpi-runtime-platform/src/fake_send/fake_tcp.rs:44`) checks `should_fallback_raw_fake_tcp`, which matches `PermissionDenied` and `Unsupported` — this triggers `send_fake_tcp_via_raw_packets` (the raw socket path), which itself requires `SOCK_RAW`+`TCP_REPAIR` and will also fail with `EPERM` on a non-rooted UID. The error is propagated, not silently swallowed on this path.
+**Stream-write (fake_tcp.rs) path:** `try_set_stream_ttl_with_outcome` returns a typed `CapabilityOutcome`. When `Unavailable { reason: PermissionDenied }` or `Unsupported` is returned, `fake_tcp.rs:66-77` returns `Err(io::Error::from_raw_os_error(...))`. The caller (`crates/platform/ripdpi-runtime-platform/src/fake_send/fake_tcp.rs:44`) checks `should_fallback_raw_fake_tcp`, which matches `PermissionDenied` and `Unsupported` — this triggers `send_fake_tcp_via_raw_packets` (the raw socket path), which itself requires `SOCK_RAW`+`TCP_REPAIR` and will also fail with `EPERM` on a non-rooted UID. The error is propagated, not silently swallowed on this path.
 
-**DesyncAction / tcp\_lowering path:** `crates/ripdpi-desync-runtime/src/tcp_lowering.rs:102-107`:
+**DesyncAction / tcp\_lowering path:** `crates/dpi/ripdpi-desync-runtime/src/tcp_lowering.rs:102-107`:
 ```rust
 #[cfg(any(test, target_os = "android"))]
 pub(crate) fn should_ignore_android_ttl_error(err: &io::Error) -> bool {
@@ -142,13 +142,13 @@ Restore is double-guarded: inside the closure at `fake_tcp.rs:112` (`set_stream_
 
 ### TTL value selection
 
-If `group.actions.auto_ttl` is set, `AdaptiveFakeTtlResolver::resolve()` (`crates/ripdpi-runtime-adaptive/src/adaptive_fake_ttl.rs:33`) computes the fake TTL anchored to the detected DPI hop distance. The seed comes from `detected_from_observed_ttl` at `adaptive_fake_ttl.rs:113`:
+If `group.actions.auto_ttl` is set, `AdaptiveFakeTtlResolver::resolve()` (`crates/runtime/ripdpi-runtime-adaptive/src/adaptive_fake_ttl.rs:33`) computes the fake TTL anchored to the detected DPI hop distance. The seed comes from `detected_from_observed_ttl` at `adaptive_fake_ttl.rs:113`:
 ```rust
 let reference: u8 = if observed <= 64 { 64 } else if observed <= 128 { 128 } else { 255 };
 let hops = reference.saturating_sub(observed);
 hops.saturating_sub(1).max(1)   // one less than measured hop count
 ```
-This is refined per-connection by success/failure feedback. If `auto_ttl` is not set, the static `group.actions.ttl` value is used. The observed TTL is read via `getsockopt(IPPROTO_IP, IP_TTL)` at `crates/ripdpi-diagnostics-transport/src/platform_ttl.rs:11`.
+This is refined per-connection by success/failure feedback. If `auto_ttl` is not set, the static `group.actions.ttl` value is used. The observed TTL is read via `getsockopt(IPPROTO_IP, IP_TTL)` at `crates/diagnostics/ripdpi-diagnostics-transport/src/platform_ttl.rs:11`.
 
 ### Wire behavior
 
@@ -168,18 +168,18 @@ When the kernel rejects it (EPERM on Android):
 
 ### Execution owners
 
-`crates/ripdpi-desync-runtime/src/tcp_plan/execution/dispatcher.rs` routes `FakeSplit`
+`crates/dpi/ripdpi-desync-runtime/src/tcp_plan/execution/dispatcher.rs` routes `FakeSplit`
 and `FakeDisorder` to the fake-family executor. The `FakeDisorder` executor is
-`crates/ripdpi-desync-runtime/src/tcp_fake_family/fake_disorder.rs`.
+`crates/dpi/ripdpi-desync-runtime/src/tcp_fake_family/fake_disorder.rs`.
 `MultiDisorder` uses a separate executor. It must not be used as evidence for
 `fakeddisorder` behavior.
 
 | Selected path | Implementation | Permission and behavior boundary |
 |---|---|---|
-| Default order and duplicate sequence mode, without raw-only options | `crates/ripdpi-privileged-ops/src/linux/raw_packet/fake_tcp.rs::send_fake_tcp` | The Linux/Android stream path uses an anonymous mapping, `vmsplice`, `splice`, TTL changes, and replacement of queued fake bytes with real bytes. It does not require `TCP_REPAIR` or `SOCK_RAW`. |
+| Default order and duplicate sequence mode, without raw-only options | `crates/platform/ripdpi-privileged-ops/src/linux/raw_packet/fake_tcp.rs::send_fake_tcp` | The Linux/Android stream path uses an anonymous mapping, `vmsplice`, `splice`, TTL changes, and replacement of queued fake bytes with real bytes. It does not require `TCP_REPAIR` or `SOCK_RAW`. |
 | Secondary fake or timestamp modifier | `send_fake_tcp_via_raw_packets` in the same file | These configured modifiers select raw transport. If the sender cannot apply them, it returns the raw-path error instead of silently dropping the selected feature and using the stream path. |
 | Fake/original flag overrides or an explicit raw requirement | `send_fake_tcp_via_raw_packets` | These options require the exact raw path. Its errors are returned instead of silently replacing the requested flags with an ordinary write. |
-| Non-default fake order or sequential sequence mode | `crates/ripdpi-desync-runtime/src/tcp_fake_family/options.rs`, then `crates/ripdpi-privileged-ops/src/linux/raw_packet/tcp_payload.rs::send_ordered_tcp_segments` | The ordered sender uses `TCP_REPAIR` and `SOCK_RAW`. Genuine bytes remain in the TCP send queue for retransmission. Failure to enter repair mode returns an error before the batch is sent. |
+| Non-default fake order or sequential sequence mode | `crates/dpi/ripdpi-desync-runtime/src/tcp_fake_family/options.rs`, then `crates/platform/ripdpi-privileged-ops/src/linux/raw_packet/tcp_payload.rs::send_ordered_tcp_segments` | The ordered sender uses `TCP_REPAIR` and `SOCK_RAW`. Genuine bytes remain in the TCP send queue for retransmission. Failure to enter repair mode returns an error before the batch is sent. |
 | Terminal split boundary | `fake_disorder.rs::execute_boundary_fallback` | No second region exists, so this path sends no fake. It uses a TTL-sensitive ordinary write and wait. Its receipt must describe the lowered operation. |
 
 For `fakeddisorder`, TTL 1 initially suppresses the first real region on a routed
@@ -190,12 +190,12 @@ fake, so a successful loopback TLS exchange is not a suitable fake-expiry test.
 
 ### Runtime dispatch and capability gates
 
-`crates/ripdpi-runtime-platform/src/fake_send/fake_tcp.rs` first uses a reachable
+`crates/platform/ripdpi-runtime-platform/src/fake_send/fake_tcp.rs` first uses a reachable
 registered root helper, then uses the local privileged-operations implementation
 when no helper is selected. Root mode is opt-in. A helper is one route to raw
 permissions, not the only possible runtime capability signal.
 
-`supports_fake_retransmit()` in `crates/ripdpi-runtime-platform/src/retransmit.rs` is a
+`supports_fake_retransmit()` in `crates/platform/ripdpi-runtime-platform/src/retransmit.rs` is a
 compile-time Linux/Android flag. It is not a probe of raw permissions. It causes
 fake-family plans to use their specialized executor on those platforms.
 `seqovl_supported()` requires TCP repair and raw access to at least one IP family;
@@ -209,7 +209,7 @@ fallback label is diagnostic metadata; it does not itself execute that fallback.
 ### What host probes establish
 
 The host tests in
-`crates/ripdpi-proxy-runtime-desync-adapter/tests/desync_primitive_audit_probe.rs`
+`crates/runtime/ripdpi-proxy-runtime-desync-adapter/tests/desync_primitive_audit_probe.rs`
 check individual socket operations and small in-memory layouts. In particular:
 
 - `tcp_repair_setsockopt_fails_without_cap_net_admin` observes one repair request.
@@ -291,4 +291,4 @@ The following claims cannot be settled from source code analysis on a developer 
 
 ## Audit method
 
-Generated by a multi-agent workflow (`android-desync-primitive-audit`, 2026-05-29): three independent readers (one per primitive) located every `setsockopt`/`send` call site and its error handling; a dedicated agent authored and ran host-side instrumentation tests (`crates/ripdpi-proxy-runtime-desync-adapter/tests/desync_primitive_audit_probe.rs`, 10 tests, all passing on host); three adversarial verifiers re-read the cited code independently and attempted to refute each verdict. The original report conflated the default stream path with the ordered raw path. The 2026-11-12 correction above replaces that conclusion with the current execution owners and evidence limits. Every runtime claim that depends on Android kernel/SELinux policy for an unprivileged UID is flagged needs-device rather than asserted from host behavior.
+Generated by a multi-agent workflow (`android-desync-primitive-audit`, 2026-05-29): three independent readers (one per primitive) located every `setsockopt`/`send` call site and its error handling; a dedicated agent authored and ran host-side instrumentation tests (`crates/runtime/ripdpi-proxy-runtime-desync-adapter/tests/desync_primitive_audit_probe.rs`, 10 tests, all passing on host); three adversarial verifiers re-read the cited code independently and attempted to refute each verdict. The original report conflated the default stream path with the ordered raw path. The 2026-11-12 correction above replaces that conclusion with the current execution owners and evidence limits. Every runtime claim that depends on Android kernel/SELinux policy for an unprivileged UID is flagged needs-device rather than asserted from host behavior.

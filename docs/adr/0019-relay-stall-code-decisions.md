@@ -4,7 +4,7 @@
 
 ## Context
 
-On one Russian mobile segment in late November 2026, a TCP and TLS handshake completed, the client application got about one full TLS record, and then the path went silent with no RST and no FIN. The cut also acted from client to server. Many short connections passed while one long connection froze. These decisions explain how the proxy relay detects and ends such a stall. Paths are relative to `native/rust/crates/`.
+On one Russian mobile segment in late November 2026, a TCP and TLS handshake completed, the client application got about one full TLS record, and then the path went silent with no RST and no FIN. The cut also acted from client to server. Many short connections passed while one long connection froze. These decisions explain how the proxy relay detects and ends such a stall. Paths are relative to `native/rust/crates/<group>/`.
 
 ## Decisions
 

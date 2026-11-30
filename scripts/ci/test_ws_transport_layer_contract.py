@@ -20,21 +20,38 @@ class WsTransportLayerContractTests(unittest.TestCase):
             "ripdpi-ws-tunnel": set(),
         }
         manifest_paths = {
-            crate: Path(f"native/rust/crates/{crate}/Cargo.toml")
+            crate: Path(f"native/rust/crates/group/{crate}/Cargo.toml")
             for crate in bad_graph
         }
 
         bad_violations = sut.ws_transport_layer_violations(bad_graph, manifest_paths)
         bad_messages = [violation.message for violation in bad_violations]
 
-        self.assertEqual(len(bad_violations), 6)
+        self.assertEqual(len(bad_violations), 4)
         self.assertTrue(any("dependency-free contract boundary" in message for message in bad_messages))
-        self.assertEqual(sum("must not depend on ripdpi-ws-tunnel" in message for message in bad_messages), 2)
         self.assertEqual(sum("must not depend on ripdpi-ws-transport-port" in message for message in bad_messages), 3)
 
-        graph, manifest_paths = sut.production_dependency_graph(sut.REPO_ROOT)
+        workspace = sut.read_toml(sut.REPO_ROOT / sut.WORKSPACE_MANIFEST)["workspace"]
+        graph, _, manifest_paths = sut.production_dependency_graph(sut.REPO_ROOT, workspace["dependencies"])
 
         violations = sut.ws_transport_layer_violations(graph, manifest_paths)
+        table = workspace["metadata"]["ripdpi"]["group-dependencies"]
+        for consumer in ("ripdpi-ws-bootstrap", "ripdpi-diagnostics-telegram"):
+            graph[consumer].add("ripdpi-ws-tunnel")
+        concrete_coupling = [
+            violation.message
+            for violation in sut.group_edge_violations(graph, manifest_paths, table, workspace["members"])
+        ]
+
+        self.assertEqual(
+            concrete_coupling,
+            [
+                "ripdpi-diagnostics-telegram (group `diagnostics`) must not depend on ripdpi-ws-tunnel "
+                f"(group `protocols`): `diagnostics` can depend only on: {', '.join(table['diagnostics'])}",
+                "ripdpi-ws-bootstrap (group `runtime`) must not depend on ripdpi-ws-tunnel "
+                f"(group `protocols`): `runtime` can depend only on: {', '.join(table['runtime'])}",
+            ],
+        )
 
         self.assertEqual(
             violations,

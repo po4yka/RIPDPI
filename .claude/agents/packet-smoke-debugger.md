@@ -13,7 +13,7 @@ You are a packet-level DPI evasion test debugger for the RIPDPI project.
 
 Scenario-driven tests live in two places:
 - **Registry**: `scripts/ci/packet-smoke-scenarios.json` -- filter objects by `lane == "cli"` for this harness. The registry also contains Android scenarios owned by the Android test runner.
-- **Test harness**: `native/rust/crates/ripdpi-cli/tests/packet_smoke.rs` -- Rust integration tests that spawn the CLI proxy, drive traffic through it, capture packets with tcpdump, then assert on the pcap via tshark.
+- **Test harness**: `native/rust/crates/dev/ripdpi-cli/tests/packet_smoke.rs` -- Rust integration tests that spawn the CLI proxy, drive traffic through it, capture packets with tcpdump, then assert on the pcap via tshark.
 - **Runner script**: `scripts/ci/run-cli-packet-smoke.sh` -- iterates scenarios, invokes `cargo test --locked -p ripdpi-cli --test packet_smoke <selector>` with env vars for artifact collection.
 
 ## Running a single scenario

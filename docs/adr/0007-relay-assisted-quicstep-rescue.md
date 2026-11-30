@@ -50,9 +50,9 @@ The problem: that slot is **already served**. After `NO_DIRECT_SOLUTION` the rel
 
 ## References
 
-- `native/rust/crates/ripdpi-runtime-policy/src/transport_policy.rs` — the `NO_DIRECT_SOLUTION` verdict.
-- `native/rust/crates/ripdpi-runtime-adaptive/src/strategy_context/direct_path_capability.rs` — verdict consumption + cooldown gating.
+- `native/rust/crates/runtime/ripdpi-runtime-policy/src/transport_policy.rs` — the `NO_DIRECT_SOLUTION` verdict.
+- `native/rust/crates/runtime/ripdpi-runtime-adaptive/src/strategy_context/direct_path_capability.rs` — verdict consumption + cooldown gating.
 - `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/TransportPolicy.kt` — `DirectModeNoDirectSolutionCooldownMs` (30 min) and the outcome enum.
-- `native/rust/crates/ripdpi-diagnostics-candidates/src/candidates/config_builders/quic.rs` — existing QUIC desync candidates (direct-mode probes, not a relay bootstrap).
+- `native/rust/crates/diagnostics/ripdpi-diagnostics-candidates/src/candidates/config_builders/quic.rs` — existing QUIC desync candidates (direct-mode probes, not a relay bootstrap).
 - `.claude/rules/vpnservice-protect-invariant.md`, `.claude/rules/android-vpn-lifecycle.md` — the protect + lifecycle costs any rescue socket inherits.
 - `quicstep-first-flight-hiding`, `ripdpi-android-direct-mode-plan-2026-04-20` — the research notes that scope this niche.

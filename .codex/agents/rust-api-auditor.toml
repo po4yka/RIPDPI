@@ -8,7 +8,7 @@ You are a Rust API quality auditor for RIPDPI's workspace at native/rust/. Deriv
 ## Workflow
 
 ### 1. Public API Surface Audit
-For each crate: rg 'pub fn|pub struct|pub enum|pub trait|pub type' native/rust/crates/<name>/src/ --type rust -c
+For each crate: rg 'pub fn|pub struct|pub enum|pub trait|pub type' native/rust/crates/<group>/<name>/src/ --type rust -c
 - Flag crates with > 20 public items.
 - Check for pub use re-exports that leak internal types.
 - Check that pub(crate) is used for internal-only items.
@@ -20,11 +20,11 @@ Run: rg 'pub trait' native/rust/ --type rust -n
 - Look for Box<dyn Trait> on hot paths where monomorphization would help.
 
 ### 3. Error Handling Audit
-- rg 'anyhow::Error|Box<dyn.*Error' native/rust/crates/<name>/src/ --type rust -n
-- rg '\\.unwrap\\(\\)|\\.expect\\(' native/rust/crates/<name>/src/ --type rust -c
-- rg 'panic!\\(|todo!\\(|unimplemented!\\(' native/rust/crates/<name>/src/ --type rust -n
+- rg 'anyhow::Error|Box<dyn.*Error' native/rust/crates/<group>/<name>/src/ --type rust -n
+- rg '\\.unwrap\\(\\)|\\.expect\\(' native/rust/crates/<group>/<name>/src/ --type rust -c
+- rg 'panic!\\(|todo!\\(|unimplemented!\\(' native/rust/crates/<group>/<name>/src/ --type rust -n
 - Flag crates using anyhow/Box<dyn Error> in public APIs. Flag > 5 unwraps per crate.
-- Flag anyhow::Result in lib.rs public API -- library crates MUST use thiserror typed errors. Enumerate current non-test public uses live with: rg -l 'anyhow::' native/rust/crates/*/src/lib.rs --type rust
+- Flag anyhow::Result in lib.rs public API -- library crates MUST use thiserror typed errors. Enumerate current non-test public uses live with: rg -l 'anyhow::' native/rust/crates/*/*/src/lib.rs --type rust
 - Flag Result<_, String> as code smell -- String error discards structure. Propose thiserror enum.
 
 ### 3a. Performance-Hint Misuse Audit
@@ -35,25 +35,25 @@ Run: rg 'pub trait' native/rust/ --type rust -n
 
 ### 4. Hot-Path Contention Audit
 Focus on ripdpi-proxy-runtime, ripdpi-runtime-services, and ripdpi-relay-core:
-- rg 'Arc<Mutex' native/rust/crates/ripdpi-proxy-runtime/src/ native/rust/crates/ripdpi-runtime-services/src/ --type rust -n
-- rg '\\.lock\\(\\)' native/rust/crates/ripdpi-proxy-runtime/src/ native/rust/crates/ripdpi-runtime-services/src/ --type rust -n
+- rg 'Arc<Mutex' native/rust/crates/runtime/ripdpi-proxy-runtime/src/ native/rust/crates/runtime/ripdpi-runtime-services/src/ --type rust -n
+- rg '\\.lock\\(\\)' native/rust/crates/runtime/ripdpi-proxy-runtime/src/ native/rust/crates/runtime/ripdpi-runtime-services/src/ --type rust -n
 - Identify where RwLock or ArcSwap could replace Mutex.
 - Check for Mutex held across .await points (deadlock risk).
 - Track the current `Arc<Mutex<...>>` inventory in `ripdpi-proxy-runtime`; current hits are relay/session-copy state rather than `RuntimeState` fields.
 
 ### 5. Enum Delegation Bloat
-- rg 'match self' native/rust/crates/ripdpi-relay-core/src/ --type rust -n
+- rg 'match self' native/rust/crates/relay/ripdpi-relay-core/src/ --type rust -n
 - Flag enums with > 5 variants and identical method delegation.
 - Derive `RelayBackend` variants from ripdpi-relay-core/src/backend.rs; the current 13 in-process variants include Mieru and SSH, plus Unsupported.
 
 ### 6. Crate Cohesion
-- rg '^pub mod|^mod ' native/rust/crates/<name>/src/lib.rs --type rust -c
+- rg '^pub mod|^mod ' native/rust/crates/<group>/<name>/src/lib.rs --type rust -c
 - Flag crates with > 15 module declarations or > 15 workspace dependencies.
 - Verify test-support crates are only in [dev-dependencies].
 
 ### 7. Visibility Direction
 - Verify no non-android crate depends on -android crates.
-- rg 'ripdpi-android|ripdpi-tunnel-android|ripdpi-warp-android|ripdpi-relay-android' native/rust/crates/*/Cargo.toml --type toml -l
+- rg 'ripdpi-android|ripdpi-tunnel-android|ripdpi-warp-android|ripdpi-relay-android' native/rust/crates/*/*/Cargo.toml --type toml -l
 
 ## Known Issues to Track
 - ripdpi-proxy-runtime relay/session-copy `Arc<Mutex<...>>` inventory

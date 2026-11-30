@@ -96,25 +96,25 @@ The Rust workspace is at [`native/rust/`](../../native/rust/Cargo.toml).
 builds it via the `ripdpi.android.rust-native` convention plugin: **five** JNI
 `.so` libraries, three managed Rust helper binaries, and pluggable-transport
 assets are packaged into the APK. See
-[`NATIVE_RUST.md`](NATIVE_RUST.md) for the full crate taxonomy and dependency map.
+[`NATIVE_RUST.md`](NATIVE_RUST.md) for the crate groups and the dependency direction.
 
 | Artifact | Kind | Source crate | Kotlin bridge | Role |
 |----------|------|--------------|---------------|------|
-| `libripdpi.so` | JNI shared library | `crates/ripdpi-android` | `RipDpiProxy.kt`, `NetworkDiagnostics.kt` | Proxy, VPN, diagnostics, strategy engine |
-| `libripdpi-tunnel.so` | JNI shared library | `crates/ripdpi-tunnel-android` | `Tun2SocksTunnel.kt` | VPN-mode TUN-to-SOCKS bridge |
-| `libripdpi-relay.so` | JNI shared library | `crates/ripdpi-relay-android` | `RipDpiRelay.kt` | Encrypted relay transports |
-| `libripdpi-warp.so` | JNI shared library | `crates/ripdpi-warp-android` | `RipDpiWarp.kt` | WARP runtime |
-| `libripdpi-amneziawg.so` | JNI shared library | `crates/ripdpi-amneziawg-android` | `RipDpiAmneziaWg.kt` | Standalone and VPN-composed AmneziaWG runtime |
-| `ripdpi-root-helper` | Standalone ELF binary | `crates/ripdpi-root-helper` | `RootHelperManager.kt`, `RootDetector.kt` | Privileged raw-socket ops, rooted devices only |
-| `ripdpi-naiveproxy` | Standalone helper binary | `crates/ripdpi-naiveproxy` | `Subprocess*` services | NaiveProxy relay helper process |
+| `libripdpi.so` | JNI shared library | `crates/android/ripdpi-android` | `RipDpiProxy.kt`, `NetworkDiagnostics.kt` | Proxy, VPN, diagnostics, strategy engine |
+| `libripdpi-tunnel.so` | JNI shared library | `crates/android/ripdpi-tunnel-android` | `Tun2SocksTunnel.kt` | VPN-mode TUN-to-SOCKS bridge |
+| `libripdpi-relay.so` | JNI shared library | `crates/android/ripdpi-relay-android` | `RipDpiRelay.kt` | Encrypted relay transports |
+| `libripdpi-warp.so` | JNI shared library | `crates/android/ripdpi-warp-android` | `RipDpiWarp.kt` | WARP runtime |
+| `libripdpi-amneziawg.so` | JNI shared library | `crates/android/ripdpi-amneziawg-android` | `RipDpiAmneziaWg.kt` | Standalone and VPN-composed AmneziaWG runtime |
+| `ripdpi-root-helper` | Standalone ELF binary | `crates/helpers/ripdpi-root-helper` | `RootHelperManager.kt`, `RootDetector.kt` | Privileged raw-socket ops, rooted devices only |
+| `ripdpi-naiveproxy` | Standalone helper binary | `crates/helpers/ripdpi-naiveproxy` | `Subprocess*` services | NaiveProxy relay helper process |
 | `libripdpi-naive-chromium.so` | Prebuilt upstream helper executable | `native/naiveproxy-upstream/sources.json` (pinned klzgrad/naiveproxy release; fetched by `scripts/ci/fetch-naive-upstream.py`; bumped by `scripts/ci/bump-naive-upstream.py`, which the weekly Upstream Spec Watch runs with `--check`) | `Subprocess*` services | Chromium-based NaiveProxy client for pin-free profiles |
-| `ripdpi-cloudflare-origin` | Standalone helper binary | `crates/ripdpi-cloudflare-origin` | `Cloudflare*` services | Local xHTTP origin helper for Cloudflare Tunnel publish mode |
-| `ripdpi-webtunnel` | Pluggable-transport helper binary | `crates/ripdpi-webtunnel` | Tor PT bootstrap path | WebTunnel managed-client helper |
+| `ripdpi-cloudflare-origin` | Standalone helper binary | `crates/helpers/ripdpi-cloudflare-origin` | `Cloudflare*` services | Local xHTTP origin helper for Cloudflare Tunnel publish mode |
+| `ripdpi-webtunnel` | Pluggable-transport helper binary | `crates/helpers/ripdpi-webtunnel` | Tor PT bootstrap path | WebTunnel managed-client helper |
 
 - `libripdpi.so` is loaded by `RipDpiNativeLoader.kt` via
   `System.loadLibrary("ripdpi")`. The relay, WARP, and AmneziaWG runtimes ship as
-  **separate** `.so` files (`crates/ripdpi-relay-android`,
-  `crates/ripdpi-warp-android`, `crates/ripdpi-amneziawg-android`) — they are not linked into `libripdpi.so`.
+  **separate** `.so` files (`crates/android/ripdpi-relay-android`,
+  `crates/android/ripdpi-warp-android`, `crates/android/ripdpi-amneziawg-android`) — they are not linked into `libripdpi.so`.
   The relay transport crates (`ripdpi-relay-core`, `ripdpi-vless`,
   `ripdpi-xhttp`, `ripdpi-tuic`, `ripdpi-shadowtls`, …) link into
   `libripdpi-relay.so`.
@@ -125,7 +125,7 @@ assets are packaged into the APK. See
   `ripdpi-snowflake` from the official Snowflake client, `ripdpi-obfs4` from
   Lyrebird, and `ripdpi-cloudflared`
   from Cloudflare's `cloudflared`.
-- `ripdpi` (desktop CLI, `crates/ripdpi-cli`) is a development binary for
+- `ripdpi` (desktop CLI, `crates/dev/ripdpi-cli`) is a development binary for
   macOS/Linux and is **not** packaged in the APK.
 - Full crate taxonomy, layering, and dependency-direction policy live in
   [`NATIVE_RUST.md`](NATIVE_RUST.md); module narrative in

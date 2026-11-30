@@ -16,21 +16,21 @@ This directory documents the in-repository Rust native modules used by RIPDPI an
 
 | Native module | Built artifact | Used in app | Main Kotlin bridge | Methods actually reached from app |
 | --- | --- | --- | --- | --- |
-| `native/rust/crates/ripdpi-cli` | `ripdpi` binary | Desktop development (macOS/Linux) | N/A -- standalone CLI | `ripdpi_config::parse_cli`, `runtime::run_proxy`, `ProcessGuard::prepare`, `install_runtime_telemetry` |
-| `native/rust/crates/ripdpi-android` | `libripdpi.so` | Proxy mode, VPN mode, diagnostics | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxy.kt`, `core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt` | `ripdpi_config::parse_cli`, `ripdpi_config::parse_hosts_spec`, `runtime::create_listener`, `runtime::run_proxy_with_embedded_control`, `EmbeddedProxyControl::request_shutdown`, `platform::detect_default_ttl`, `MonitorSession::*`, proxy telemetry polling, `jniRegisterVpnProtect` / `jniUnregisterVpnProtect` for VPN socket protection JNI callback |
-| `native/rust/crates/ripdpi-tunnel-android` | `libripdpi-tunnel.so` | VPN mode only | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt` | `ripdpi_tunnel_core::run_tunnel`, `CancellationToken::cancel`, `Stats::snapshot`, tunnel telemetry polling |
-| `native/rust/crates/ripdpi-warp-android` | `libripdpi-warp.so` | WARP profile runtime | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiWarp.kt` | Cloudflare WARP WireGuard runtime lifecycle, endpoint probe/provisioning, quality telemetry, readiness callback, VPN socket protection |
-| `native/rust/crates/ripdpi-amneziawg-android` | `libripdpi-amneziawg.so` | AmneziaWG profile runtime | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiAmneziaWg.kt` | Generic AmneziaWG lifecycle over the shared `ripdpi-warp-core` data plane, UDP or WS carrier selection, telemetry polling, readiness callback, VPN socket protection |
-| `native/rust/crates/ripdpi-monitor-engine` | linked into `libripdpi.so` | Diagnostics scans | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt` | DNS integrity probes across UDP and encrypted resolvers, DNS tampering detection (8 anomaly signals + record-level comparison + compression pointer validation), response parser framework (HTTP/TLS/SSH with `FieldObserver` emission), TLS/HTTP reachability probes, TCP fat-header probes, allowlist-SNI retries, strategy-probe progress/report state |
-| `native/rust/crates/ripdpi-dns-resolver` | linked into existing native libraries | Diagnostics scans, VPN-mode encrypted DNS | none directly | `EncryptedDnsResolver::*` through `ripdpi-monitor-engine` and `ripdpi-tunnel-core` for DoH/DoT/DNSCrypt/DoQ exchange, metadata collection, and IP answer extraction |
-| `native/rust/crates/ripdpi-packets` | linked into proxy runtime, monitor engine, and desync crates | Protocol detection, packet mutation, classification | none directly | `ProtocolClassifier` trait + `ClassifierRegistry` for unified protocol detection, `ProtocolField` + `FieldObserver` for callback-based field extraction, TLS/HTTP/QUIC marker info for desync offset resolution |
-| `native/rust/crates/ripdpi-failure-classifier` | linked into proxy runtime and monitor/diagnostics crates | Failure analysis, block signal detection | none directly | `classify_from_fields()` uses `FieldCache` for response analysis without re-parsing, failure-page CSV fingerprints, TLS alert classification |
-| `native/rust/crates/ripdpi-root-helper` | `ripdpi-root-helper` binary | Rooted devices only (opt-in) | `core/service/.../RootHelperManager.kt` | Standalone privileged process spawned via `su`; Unix socket IPC with SCM_RIGHTS: `probe_capabilities`, `send_fake_rst`, `send_seqovl_tcp`, `send_multi_disorder_tcp`, `send_ip_fragmented_tcp`, `send_ip_fragmented_udp`, `send_raw_ip_packet` |
-| `native/rust/crates/android-support` | linked into ripdpi-android, ripdpi-tunnel-android, ripdpi-tunnel-core, ripdpi-packets | Generic data structures, logging, JNI support | none directly | `EnumMap<K,V>` for O(1) registry dispatch, `HandleRegistry<T>` for JNI handle management |
+| `native/rust/crates/dev/ripdpi-cli` | `ripdpi` binary | Desktop development (macOS/Linux) | N/A -- standalone CLI | `ripdpi_config::parse_cli`, `runtime::run_proxy`, `ProcessGuard::prepare`, `install_runtime_telemetry` |
+| `native/rust/crates/android/ripdpi-android` | `libripdpi.so` | Proxy mode, VPN mode, diagnostics | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxy.kt`, `core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt` | `ripdpi_config::parse_cli`, `ripdpi_config::parse_hosts_spec`, `runtime::create_listener`, `runtime::run_proxy_with_embedded_control`, `EmbeddedProxyControl::request_shutdown`, `platform::detect_default_ttl`, `MonitorSession::*`, proxy telemetry polling, `jniRegisterVpnProtect` / `jniUnregisterVpnProtect` for VPN socket protection JNI callback |
+| `native/rust/crates/android/ripdpi-tunnel-android` | `libripdpi-tunnel.so` | VPN mode only | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt` | `ripdpi_tunnel_core::run_tunnel`, `CancellationToken::cancel`, `Stats::snapshot`, tunnel telemetry polling |
+| `native/rust/crates/android/ripdpi-warp-android` | `libripdpi-warp.so` | WARP profile runtime | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiWarp.kt` | Cloudflare WARP WireGuard runtime lifecycle, endpoint probe/provisioning, quality telemetry, readiness callback, VPN socket protection |
+| `native/rust/crates/android/ripdpi-amneziawg-android` | `libripdpi-amneziawg.so` | AmneziaWG profile runtime | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiAmneziaWg.kt` | Generic AmneziaWG lifecycle over the shared `ripdpi-warp-core` data plane, UDP or WS carrier selection, telemetry polling, readiness callback, VPN socket protection |
+| `native/rust/crates/diagnostics/ripdpi-monitor-engine` | linked into `libripdpi.so` | Diagnostics scans | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt` | DNS integrity probes across UDP and encrypted resolvers, DNS tampering detection (8 anomaly signals + record-level comparison + compression pointer validation), response parser framework (HTTP/TLS/SSH with `FieldObserver` emission), TLS/HTTP reachability probes, TCP fat-header probes, allowlist-SNI retries, strategy-probe progress/report state |
+| `native/rust/crates/dns/ripdpi-dns-resolver` | linked into existing native libraries | Diagnostics scans, VPN-mode encrypted DNS | none directly | `EncryptedDnsResolver::*` through `ripdpi-monitor-engine` and `ripdpi-tunnel-core` for DoH/DoT/DNSCrypt/DoQ exchange, metadata collection, and IP answer extraction |
+| `native/rust/crates/foundation/ripdpi-packets` | linked into proxy runtime, monitor engine, and desync crates | Protocol detection, packet mutation, classification | none directly | `ProtocolClassifier` trait + `ClassifierRegistry` for unified protocol detection, `ProtocolField` + `FieldObserver` for callback-based field extraction, TLS/HTTP/QUIC marker info for desync offset resolution |
+| `native/rust/crates/foundation/ripdpi-failure-classifier` | linked into proxy runtime and monitor/diagnostics crates | Failure analysis, block signal detection | none directly | `classify_from_fields()` uses `FieldCache` for response analysis without re-parsing, failure-page CSV fingerprints, TLS alert classification |
+| `native/rust/crates/helpers/ripdpi-root-helper` | `ripdpi-root-helper` binary | Rooted devices only (opt-in) | `core/service/.../RootHelperManager.kt` | Standalone privileged process spawned via `su`; Unix socket IPC with SCM_RIGHTS: `probe_capabilities`, `send_fake_rst`, `send_seqovl_tcp`, `send_multi_disorder_tcp`, `send_ip_fragmented_tcp`, `send_ip_fragmented_udp`, `send_raw_ip_packet` |
+| `native/rust/crates/android/android-support` | linked into ripdpi-android, ripdpi-tunnel-android, ripdpi-tunnel-core, ripdpi-packets | Generic data structures, logging, JNI support | none directly | `EnumMap<K,V>` for O(1) registry dispatch, `HandleRegistry<T>` for JNI handle management |
 
 ## Shared Strategy Bridge
 
-The Android UI mode, diagnostics recommendation flow, and native monitor candidate overlays now share one config-translation path through `native/rust/crates/ripdpi-proxy-config`.
+The Android UI mode, diagnostics recommendation flow, and native monitor candidate overlays now share one config-translation path through `native/rust/crates/dpi/ripdpi-proxy-config`.
 
 That crate is not built as a standalone `.so`, but it is a first-class part of the native surface because it keeps:
 
@@ -52,20 +52,20 @@ The same bridge also carries the runtime context used by the service layer:
 
 The relay layer is keyed by the Kotlin `RelayKindDescriptors` table and the Rust `ripdpi-relay-core` transport registry. The native registry currently wires in-process backends for Hysteria2, TUIC v5, VLESS Reality TCP/xHTTP, Cloudflare Tunnel consume mode, chain relay, MASQUE, ShadowTLS v3, Trojan, AnyTLS, Shadowsocks, Tor, Mieru, and SSH; NaiveProxy is intentionally a subprocess fallback. WebTunnel, Snowflake and obfs4 are Tor bridge helpers, not standalone relay-core backends; Arti owns their supported runtime path. Google Apps Script is an in-repository Rust Apps Script relay runtime selected by service orchestration, not a relay-core descriptor row. WARP and AmneziaWG are separate VPN/tunnel profile surfaces rather than `relay_kind` values.
 
-- `native/rust/crates/ripdpi-relay-core` is the shared relay backend and pooling layer used by Android service orchestration.
-- `native/rust/crates/ripdpi-relay-mux` provides reusable relay-session pooling and stream-lease logic for reusable transports.
-- `native/rust/crates/ripdpi-xhttp` implements the xHTTP transport used by VLESS xHTTP and Cloudflare Tunnel relay profiles.
-- `native/rust/crates/ripdpi-cloudflare-origin` is the local xHTTP origin helper used by Cloudflare Tunnel publish mode.
-- `native/rust/crates/ripdpi-tuic` implements TUIC v5 TCP and UDP relay behavior.
-- `native/rust/crates/ripdpi-shadowtls` implements ShadowTLS v3 stream camouflage.
-- `native/rust/crates/ripdpi-trojan`, `native/rust/crates/ripdpi-anytls`, and `native/rust/crates/ripdpi-shadowsocks` implement native relay-core backends for their matching `relay_kind` values.
-- `native/rust/crates/ripdpi-tor` implements the opt-in Arti-backed Tor relay backend with bridge and pluggable-transport bootstrap support.
-- `native/rust/crates/ripdpi-masque` implements HTTP/2 classic CONNECT for MASQUE TCP and HTTP/3 CONNECT-UDP for MASQUE UDP; HTTP/3 TCP fails closed until a conformant classic-CONNECT encoder is available.
-- `native/rust/crates/ripdpi-naiveproxy` is a standalone helper binary used through the Android subprocess manager rather than JNI embedding.
-- `native/rust/crates/ripdpi-apps-script-core` provides the Rust Apps Script relay runtime used by the `google_apps_script` profile path.
-- `native/rust/crates/ripdpi-warp-core` and `native/rust/crates/ripdpi-warp-android` provide the native WARP runtime used by the Kotlin service and settings stack.
-- `native/rust/crates/ripdpi-amneziawg-android` drives standalone or VPN-composed AmneziaWG profiles through the same `ripdpi-warp-core` WireGuard + AWG codec data plane; the Kotlin service translates `AwgActivationRequest` into the native config and starts `AmneziaWgRuntimeSupervisor`. The AWG 3.x envelope (header protection, trailers, content padding, timer ranges) follows [AmneziaWG 3.x wire semantics](amneziawg-3x-wire-semantics.md).
-- `native/rust/crates/ripdpi-wireguard-ws` is the JNI-free carrier crate used by `ripdpi-warp-core` when an AmneziaWG profile selects the WS carrier; it owns datagram framing and the protect-before-connect carrier socket seam, while the runtime owns WireGuard/AWG crypto and telemetry counters.
+- `native/rust/crates/relay/ripdpi-relay-core` is the shared relay backend and pooling layer used by Android service orchestration.
+- `native/rust/crates/relay/ripdpi-relay-mux` provides reusable relay-session pooling and stream-lease logic for reusable transports.
+- `native/rust/crates/protocols/ripdpi-xhttp` implements the xHTTP transport used by VLESS xHTTP and Cloudflare Tunnel relay profiles.
+- `native/rust/crates/helpers/ripdpi-cloudflare-origin` is the local xHTTP origin helper used by Cloudflare Tunnel publish mode.
+- `native/rust/crates/protocols/ripdpi-tuic` implements TUIC v5 TCP and UDP relay behavior.
+- `native/rust/crates/protocols/ripdpi-shadowtls` implements ShadowTLS v3 stream camouflage.
+- `native/rust/crates/protocols/ripdpi-trojan`, `native/rust/crates/protocols/ripdpi-anytls`, and `native/rust/crates/protocols/ripdpi-shadowsocks` implement native relay-core backends for their matching `relay_kind` values.
+- `native/rust/crates/protocols/ripdpi-tor` implements the opt-in Arti-backed Tor relay backend with bridge and pluggable-transport bootstrap support.
+- `native/rust/crates/protocols/ripdpi-masque` implements HTTP/2 classic CONNECT for MASQUE TCP and HTTP/3 CONNECT-UDP for MASQUE UDP; HTTP/3 TCP fails closed until a conformant classic-CONNECT encoder is available.
+- `native/rust/crates/helpers/ripdpi-naiveproxy` is a standalone helper binary used through the Android subprocess manager rather than JNI embedding.
+- `native/rust/crates/protocols/ripdpi-apps-script-core` provides the Rust Apps Script relay runtime used by the `google_apps_script` profile path.
+- `native/rust/crates/wireguard/ripdpi-warp-core` and `native/rust/crates/android/ripdpi-warp-android` provide the native WARP runtime used by the Kotlin service and settings stack.
+- `native/rust/crates/android/ripdpi-amneziawg-android` drives standalone or VPN-composed AmneziaWG profiles through the same `ripdpi-warp-core` WireGuard + AWG codec data plane; the Kotlin service translates `AwgActivationRequest` into the native config and starts `AmneziaWgRuntimeSupervisor`. The AWG 3.x envelope (header protection, trailers, content padding, timer ranges) follows [AmneziaWG 3.x wire semantics](amneziawg-3x-wire-semantics.md).
+- `native/rust/crates/wireguard/ripdpi-wireguard-ws` is the JNI-free carrier crate used by `ripdpi-warp-core` when an AmneziaWG profile selects the WS carrier; it owns datagram framing and the protect-before-connect carrier socket seam, while the runtime owns WireGuard/AWG crypto and telemetry counters.
 - In Tor mode, Arti starts PT helpers using binary descriptors from `PluggableTransportManager`. WebTunnel uses the repository Rust helper; Snowflake and obfs4 use pinned Lyrebird. Standalone PT relay activation is rejected. See the [PT stream boundary](../relay-profile-examples.md#stream-termination-boundary) and [Snowflake no-go decision](../architecture/snowflake-native-rust-decision.md).
 
 ### Relay protocols
@@ -278,7 +278,7 @@ Testing commands and CI mapping are documented in [../testing.md](../testing.md)
 
 For runtime refactors, treat the checked-in benchmark and native-size baselines as part of the review surface:
 
-- `scripts/ci/rust-bench-baseline.json` for Criterion output from `native/rust/crates/ripdpi-bench`
+- `scripts/ci/rust-bench-baseline.json` for Criterion output from `native/rust/crates/dev/ripdpi-bench`
 - `scripts/ci/native-size-baseline.json` for packaged `.so` size growth
 - `scripts/ci/native-bloat-baseline.json` for top text-section and symbol growth
 
@@ -304,37 +304,37 @@ Structured telemetry, diagnostics-event payloads, and strategy-probe progress/re
 
 ## Direct Native Modules
 
-- `native/rust/crates/ripdpi-cli` (desktop CLI binary -- macOS/Linux)
-- `native/rust/crates/ripdpi-android`
-- `native/rust/crates/ripdpi-tunnel-android`
-- `native/rust/crates/ripdpi-monitor-engine` (plus the `ripdpi-monitor-*` and `ripdpi-diagnostics-*` families)
-- `native/rust/crates/ripdpi-dns-resolver`
-- `native/rust/crates/ripdpi-proxy-config`
-- `native/rust/crates/ripdpi-config` -- shared core runtime/CLI config model and parsing
-- `native/rust/crates/ripdpi-proxy-runtime`
-- `native/rust/crates/ripdpi-telemetry` -- telemetry data structures and contracts
-- `native/rust/crates/ripdpi-tunnel-config` -- tunnel configuration
-- `native/rust/crates/ripdpi-relay-core` -- shared relay backend orchestration and capability surface
-- `native/rust/crates/ripdpi-relay-mux` -- reusable relay pooling and multiplex lease management
-- `native/rust/crates/ripdpi-xhttp` -- xHTTP transport client for relay mode and Cloudflare Tunnel profiles
-- `native/rust/crates/ripdpi-cloudflare-origin` -- local xHTTP origin helper for Cloudflare Tunnel publish mode
-- `native/rust/crates/ripdpi-tuic` -- TUIC v5 relay client
-- `native/rust/crates/ripdpi-shadowtls` -- ShadowTLS v3 camouflage client
-- `native/rust/crates/ripdpi-naiveproxy` -- NaiveProxy helper binary used via subprocess management
-- `native/rust/crates/ripdpi-warp-core` -- native WARP runtime plus generic AmneziaWG runtime and codec
-- `native/rust/crates/ripdpi-wireguard-ws` -- WireGuard-over-WebSocket carrier framing and protected-carrier socket seam
-- `native/rust/crates/ripdpi-warp-android` -- JNI bridge for WARP runtime lifecycle
-- `native/rust/crates/ripdpi-ws-tunnel` -- MTProto WebSocket tunnel for Telegram traffic through official web gateways
-- `native/rust/crates/ripdpi-ipfrag` -- IP-level packet fragmentation for path optimization (TCP and UDP/QUIC)
-- `native/rust/crates/ripdpi-desync` -- packet strategy planning
-- `native/rust/crates/ripdpi-failure-classifier` -- connection failure classification and block signal detection
-- `native/rust/crates/ripdpi-session` -- session state machine and policy store
-- `native/rust/crates/ripdpi-bench` -- benchmarking tools
-- `native/rust/crates/ripdpi-packets` -- packet parsing utilities (TLS, HTTP, QUIC markers)
-- `native/rust/crates/ripdpi-tun-driver` -- raw TUN socket handling
-- `native/rust/crates/ripdpi-root-helper` -- standalone privileged helper binary for rooted devices (raw sockets, TCP_REPAIR, IP fragmentation via Unix socket IPC)
-- `native/rust/crates/ripdpi-relay-android` -- Android bridge layer for relay-native integration tests and support code
-- `native/rust/crates/android-support`
+- `native/rust/crates/dev/ripdpi-cli` (desktop CLI binary -- macOS/Linux)
+- `native/rust/crates/android/ripdpi-android`
+- `native/rust/crates/android/ripdpi-tunnel-android`
+- `native/rust/crates/diagnostics/ripdpi-monitor-engine` (plus the `ripdpi-monitor-*` and `ripdpi-diagnostics-*` families)
+- `native/rust/crates/dns/ripdpi-dns-resolver`
+- `native/rust/crates/dpi/ripdpi-proxy-config`
+- `native/rust/crates/dpi/ripdpi-config` -- shared core runtime/CLI config model and parsing
+- `native/rust/crates/runtime/ripdpi-proxy-runtime`
+- `native/rust/crates/runtime/ripdpi-telemetry` -- telemetry data structures and contracts
+- `native/rust/crates/tunnel/ripdpi-tunnel-config` -- tunnel configuration
+- `native/rust/crates/relay/ripdpi-relay-core` -- shared relay backend orchestration and capability surface
+- `native/rust/crates/relay/ripdpi-relay-mux` -- reusable relay pooling and multiplex lease management
+- `native/rust/crates/protocols/ripdpi-xhttp` -- xHTTP transport client for relay mode and Cloudflare Tunnel profiles
+- `native/rust/crates/helpers/ripdpi-cloudflare-origin` -- local xHTTP origin helper for Cloudflare Tunnel publish mode
+- `native/rust/crates/protocols/ripdpi-tuic` -- TUIC v5 relay client
+- `native/rust/crates/protocols/ripdpi-shadowtls` -- ShadowTLS v3 camouflage client
+- `native/rust/crates/helpers/ripdpi-naiveproxy` -- NaiveProxy helper binary used via subprocess management
+- `native/rust/crates/wireguard/ripdpi-warp-core` -- native WARP runtime plus generic AmneziaWG runtime and codec
+- `native/rust/crates/wireguard/ripdpi-wireguard-ws` -- WireGuard-over-WebSocket carrier framing and protected-carrier socket seam
+- `native/rust/crates/android/ripdpi-warp-android` -- JNI bridge for WARP runtime lifecycle
+- `native/rust/crates/protocols/ripdpi-ws-tunnel` -- MTProto WebSocket tunnel for Telegram traffic through official web gateways
+- `native/rust/crates/foundation/ripdpi-ipfrag` -- IP-level packet fragmentation for path optimization (TCP and UDP/QUIC)
+- `native/rust/crates/dpi/ripdpi-desync` -- packet strategy planning
+- `native/rust/crates/foundation/ripdpi-failure-classifier` -- connection failure classification and block signal detection
+- `native/rust/crates/foundation/ripdpi-session` -- session state machine and policy store
+- `native/rust/crates/dev/ripdpi-bench` -- benchmarking tools
+- `native/rust/crates/foundation/ripdpi-packets` -- packet parsing utilities (TLS, HTTP, QUIC markers)
+- `native/rust/crates/tunnel/ripdpi-tun-driver` -- raw TUN socket handling
+- `native/rust/crates/helpers/ripdpi-root-helper` -- standalone privileged helper binary for rooted devices (raw sockets, TCP_REPAIR, IP fragmentation via Unix socket IPC)
+- `native/rust/crates/android/ripdpi-relay-android` -- Android bridge layer for relay-native integration tests and support code
+- `native/rust/crates/android/android-support`
 
 ### Crate dependency graph
 
@@ -384,9 +384,9 @@ flowchart TD
 
 ## Native Test Support Crates
 
-- `native/rust/crates/golden-test-support`
-- `native/rust/crates/local-network-fixture`
-- `native/rust/crates/native-soak-support`
+- `native/rust/crates/dev/golden-test-support`
+- `native/rust/crates/dev/local-network-fixture`
+- `native/rust/crates/dev/native-soak-support`
 
 ## Runtime ELF Dependencies
 

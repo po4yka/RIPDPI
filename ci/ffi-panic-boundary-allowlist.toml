@@ -25,7 +25,7 @@
 # Never lower the lint or skip the scanner to suppress findings.
 
 [[entries]]
-file = "native/rust/crates/ripdpi-root-helper/src/main.rs"
+file = "native/rust/crates/helpers/ripdpi-root-helper/src/main.rs"
 function = "signal_handler"
 reason = """\
 Body is a single `RUNNING.store(false, Ordering::SeqCst)` -- AtomicBool::store \
@@ -39,7 +39,7 @@ owner = "infra"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/ripdpi-runtime-platform/src/process.rs"
+file = "native/rust/crates/platform/ripdpi-runtime-platform/src/process.rs"
 function = "handle_shutdown_signal"
 reason = """\
 Body is one `SHUTDOWN_REQUESTED.store(true, Ordering::Release)`. AtomicBool::store \
@@ -51,7 +51,7 @@ owner = "runtime-platform"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
 function = "SSL_handshake_get_x25519_private_key"
 reason = """\
 Stub gated by `#[cfg(feature = \"miri-stubs\")]`. Body is \
@@ -63,7 +63,7 @@ owner = "tls"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
 function = "SSL_CTX_set_client_hello_cb"
 reason = """\
 Stub gated by `#[cfg(feature = \"miri-stubs\")]`. Body is empty (records the \
@@ -74,7 +74,7 @@ owner = "tls"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
 function = "SSL_get_SSL_CTX"
 reason = """\
 Stub gated by `#[cfg(feature = \"miri-stubs\")]`. Body returns \

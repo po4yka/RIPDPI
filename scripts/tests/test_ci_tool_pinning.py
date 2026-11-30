@@ -115,13 +115,14 @@ class CiToolPinningTest(unittest.TestCase):
         for library, crate in libraries.items():
             with self.subTest(library=library):
                 self.assertIn(f"{library} {crate}", source)
-                self.assertIn(f'"native/rust/crates/{crate}/**"', source)
+                self.assertIn(f'"native/rust/crates/android/{crate}/**"', source)
                 self.assertTrue(
                     (
                         ROOT
                         / "native"
                         / "rust"
                         / "crates"
+                        / "android"
                         / crate
                         / "jni-symbols.baseline"
                     ).is_file(),

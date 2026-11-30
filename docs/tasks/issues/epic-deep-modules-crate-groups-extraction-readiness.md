@@ -1,0 +1,67 @@
+---
+id: EPC-1796024149053262
+title: Epic - Deep modules, crate groups, and extraction readiness
+kind: epic
+status: doing
+area: epic
+priority: high
+owner: Architecture integrator
+parent: null
+blocked_by: []
+spec_mode: required
+openspec_change: epc-1796024149053262-epic-deep-modules-crate-groups-extraction-readiness
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+## Goal
+
+Each native crate is in one group directory with one table of allowed group edges. Structure gates (`wide-directory`, `module-cycle`, `tangle`, `field-leak`, `shallow-module`) enforce deep modules with no baseline and no allowlist. The network groups compile without the engine groups, the JNI crates only marshal, and the engine groups use platform ports. This prepares a separate network repository, an engine AAR, and an iOS host.
+
+## Why now
+
+The workspace has 114 crates in one directory and a dependency chain 15 crates deep. The layer rules live in three places. Line budgets cause mechanical splits because no gate measures module depth. The iOS application needs the Rust logic without JNI and without direct Linux calls.
+
+## Key decisions
+
+The design, the group table, the gate definitions, and the rollout rule are in the change `design.md`. In short:
+
+- The directory is the group. One table lists the allowed edges.
+- The gates are implemented in this repository. The ideas come from the MIT-licensed `deslop-please` linter.
+- No baseline and no allowlist. A gate reports first, then enforces one scope at a time until all scopes are enforced.
+- Each fix starts from the intended structure, with the before and after written down. A move that only hides a violation is rejected.
+
+## Ownership and serialized lanes
+
+- Each writer has its own worktree and `CARGO_TARGET_DIR`. No writer uses `git stash`. The integrator merges one branch at a time.
+- Step A: new files `scripts/ci/check_structure.py`, its tests, and its fixtures.
+- Step B: `ripdpi-ech-dns`, and the minimum edit in `ripdpi-diagnostics-contracts`, `ripdpi-diagnostics-transport`, and the crate that receives the moved code.
+- Step C: the only writer in `native/rust` while it runs. Serialized lane: workspace `Cargo.toml`, `Cargo.lock`, the two layer scripts, `docs/architecture/NATIVE_RUST.md`, and the path entries in the current baseline and allowlist files.
+- Step D: no tracked file.
+- Wave 1 and later: a session owns its group directories or its Gradle module. Crate additions and removals are rebased one at a time by the integrator.
+
+## Acceptance criteria
+
+- [ ] `REQ-STRUCT-GROUPS`, `REQ-STRUCT-NET-ENGINE`: the native architecture gate enforces the edge table with zero exceptions.
+- [ ] `REQ-STRUCT-WIDE-DIR`, `REQ-STRUCT-CYCLES`: enforced for `native/rust/crates`, `app`, and `core`.
+- [ ] `REQ-STRUCT-DEPTH`: enforced for all Rust groups.
+- [ ] `REQ-STRUCT-NO-EXCEPTIONS`: the scope switch is removed.
+- [ ] `REQ-STRUCT-JNI-THIN`, `REQ-STRUCT-PLATFORM-PORT`: enforced.
+- [ ] `REQ-STRUCT-BEHAVIOR`: JNI contract tests, golden contracts, and device smoke pass on the final tree.
+
+## Wave 0 results (2026-11-30)
+
+- Step A (`f4651d2f35`, `4949c31564`): `scripts/ci/check_structure.py` in report mode, 54 tests. Counts at `62b6612a08`: 101 wide directories (39 Rust, 32 `app`, 30 `core`) and 71 sibling cycles (63 Rust in 34 crates, 8 Kotlin). The gate does not catch a cycle that is hidden by moving one module below its sibling.
+- scip verdict: the `rust-analyzer` index has no read or write role. It is sufficient for `tangle` and `shallow-module`. `field-leak` also needs the source tokens at each occurrence. One whole-workspace index takes about 280 s and 6.8 GB of memory, so the gate must index one time for each run.
+- Step B (`14ee4ec018`): `ripdpi-ech-dns` depends only on `ripdpi-dns-resolver` and `ripdpi-tls-profiles`. No production edge goes from the network groups to the engine groups.
+- Step D (no commit): 96 of 99 probed crates pass `cargo check` for `aarch64-apple-ios`. `ripdpi-tor`, `ripdpi-relay-tls-transports`, and `ripdpi-relay-core` are blocked only by the third-party crate `sysinfo` 0.38.4, which arrives through `tor-memquota`. Test binaries link when `IPHONEOS_DEPLOYMENT_TARGET` is set for Rust and the C builds. Nothing was run on a device or a simulator. No workspace crate has an iOS `cfg` branch; iOS gets the non-Linux fallbacks, and the socket-protection fallback reports success without an action.
+
+- Step C (`89640e13e4`, `afeb4945a4`, `e080a1fa73`): 114 crates are in 14 group directories. `[workspace.metadata.ripdpi.group-dependencies]` in `native/rust/Cargo.toml` is the table of allowed edges, and `check_native_architecture_contracts.py` enforces it with zero exceptions. The baseline and allowlist files changed in paths only. Not verified: a device or emulator run, the Linux-only lanes, and ABIs other than arm64-v8a. About 110 crate README files still carry an old `Layer: L0..L8` label; the group sessions remove it.
+
+## Child tasks
+
+Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
+
+## Dependencies
+
+None.

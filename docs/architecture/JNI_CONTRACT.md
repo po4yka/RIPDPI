@@ -6,7 +6,7 @@ crosses it, who owns each side, and the invariants every JNI method must
 honor. Treat a violation of any rule here as a release blocker.
 
 Companion docs: [`ARCHITECTURE.md`](ARCHITECTURE.md) (whole-app),
-[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate taxonomy),
+[`NATIVE_RUST.md`](NATIVE_RUST.md) (crate groups),
 [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) (the config JSON that crosses this
 boundary), [`FEATURE_EXTENSION_GUIDE.md`](FEATURE_EXTENSION_GUIDE.md) (adding
 features).
@@ -21,11 +21,11 @@ Five JNI `cdylib` libraries are loaded into the app process. Each has its own
 
 | Library | Source crate | Loaded by (Kotlin) | `JNI_OnLoad` location |
 |---------|--------------|--------------------|-----------------------|
-| `libripdpi.so` | `ripdpi-android` | `RipDpiNativeLoader` → `System.loadLibrary("ripdpi")` | `native/rust/crates/ripdpi-android/src/lib.rs` |
-| `libripdpi-tunnel.so` | `ripdpi-tunnel-android` | `Tun2SocksNativeLoader` → `System.loadLibrary("ripdpi-tunnel")` | `native/rust/crates/ripdpi-tunnel-android/src/lib.rs` |
-| `libripdpi-relay.so` | `ripdpi-relay-android` | `RipDpiRelayNativeLoader` → `System.loadLibrary("ripdpi-relay")` | `native/rust/crates/ripdpi-relay-android/src/lib.rs` |
-| `libripdpi-warp.so` | `ripdpi-warp-android` | `RipDpiWarpNativeLoader` → `System.loadLibrary("ripdpi-warp")` | `native/rust/crates/ripdpi-warp-android/src/lib.rs` |
-| `libripdpi-amneziawg.so` | `ripdpi-amneziawg-android` | `RipDpiAmneziaWgNativeLoader` → `System.loadLibrary("ripdpi-amneziawg")` | `native/rust/crates/ripdpi-amneziawg-android/src/lib.rs` |
+| `libripdpi.so` | `ripdpi-android` | `RipDpiNativeLoader` → `System.loadLibrary("ripdpi")` | `native/rust/crates/android/ripdpi-android/src/lib.rs` |
+| `libripdpi-tunnel.so` | `ripdpi-tunnel-android` | `Tun2SocksNativeLoader` → `System.loadLibrary("ripdpi-tunnel")` | `native/rust/crates/android/ripdpi-tunnel-android/src/lib.rs` |
+| `libripdpi-relay.so` | `ripdpi-relay-android` | `RipDpiRelayNativeLoader` → `System.loadLibrary("ripdpi-relay")` | `native/rust/crates/android/ripdpi-relay-android/src/lib.rs` |
+| `libripdpi-warp.so` | `ripdpi-warp-android` | `RipDpiWarpNativeLoader` → `System.loadLibrary("ripdpi-warp")` | `native/rust/crates/android/ripdpi-warp-android/src/lib.rs` |
+| `libripdpi-amneziawg.so` | `ripdpi-amneziawg-android` | `RipDpiAmneziaWgNativeLoader` → `System.loadLibrary("ripdpi-amneziawg")` | `native/rust/crates/android/ripdpi-amneziawg-android/src/lib.rs` |
 
 `JNI_OnLoad` behavior:
 
@@ -123,7 +123,7 @@ Native sessions are passed across the boundary as an opaque `jlong` **handle**,
 never a raw pointer.
 
 - **Registry.** `android_support::HandleRegistry<T>`
-  (`native/rust/crates/android-support/src/handles.rs`) is
+  (`native/rust/crates/android/android-support/src/handles.rs`) is
   `AtomicU64 next` (starts at `1`) + `Mutex<HashMap<u64, Arc<T>>>`. `insert`
   returns a handle, keeping it inside positive `i64` range; `get` clones the
   `Arc`; `remove` retires it.
@@ -215,7 +215,7 @@ panics.
 
 - **Every `Java_*` export** wraps its delegate in
   `android_support::ffi_boundary(default_on_panic, || …)`
-  (`native/rust/crates/android-support/src/ffi_boundary.rs`), which
+  (`native/rust/crates/android/android-support/src/ffi_boundary.rs`), which
   `catch_unwind`s and substitutes the sentinel. In `ripdpi-android` the
   `export_jni!` macro (`src/ffi.rs`) applies this uniformly; `ripdpi-tunnel-android`,
   `ripdpi-warp-android`, and `ripdpi-relay-android` call `ffi_boundary` per
@@ -501,7 +501,7 @@ receives fds via `SCM_RIGHTS`, calls `VpnService::protect`, and writes a 1-byte
 ack.
 
 **Registry & selection.** `ripdpi_native_protect`
-(`native/rust/crates/ripdpi-native-protect/src/lib.rs`) holds a global
+(`native/rust/crates/foundation/ripdpi-native-protect/src/lib.rs`) holds a global
 `RwLock<Option<Arc<dyn ProtectCallback>>>` with `register_protect_callback`,
 `unregister_protect_callback`, `has_protect_callback`, and
 `protect_socket_via_callback`. `ripdpi-runtime-platform` picks Mechanism A when
@@ -623,7 +623,7 @@ granularity.
 9. **Hot path.** Confirm the method is lifecycle/telemetry/control, not
    per-packet ([§12](#12-data-plane-work-must-not-cross-jni-frequently)).
 10. **Symbol baseline.** Adding a `#[no_mangle]` export changes
-    `native/rust/crates/ripdpi-android/jni-symbols.baseline`, and a unit test in
+    `native/rust/crates/android/ripdpi-android/jni-symbols.baseline`, and a unit test in
     `ripdpi-android/src/lib.rs` (`jni_baseline_is_non_empty_and_contains_expected_symbols`)
     plus the `jni_facade_exports_stable_native_entrypoints` test guard the
     symbol set. **Note:** `jni-symbols.baseline` matches the hook-protected

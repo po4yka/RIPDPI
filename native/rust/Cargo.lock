@@ -6004,8 +6004,6 @@ version = "0.1.0"
 dependencies = [
  "hickory-proto",
  "proptest",
- "ripdpi-diagnostics-contracts",
- "ripdpi-diagnostics-transport",
  "ripdpi-dns-resolver",
  "ripdpi-tls-profiles",
  "url",

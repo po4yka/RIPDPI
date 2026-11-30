@@ -40,7 +40,7 @@
 # Entries below document the production raw slice conversions that remain.
 
 [[entries]]
-file = "native/rust/crates/ripdpi-privileged-ops/src/linux/experimental_tier3/icmp_wrapped_udp.rs"
+file = "native/rust/crates/platform/ripdpi-privileged-ops/src/linux/experimental_tier3/icmp_wrapped_udp.rs"
 pattern = "from_raw_parts"
 line = 68
 reason = "Constructs `&[u8]` view over the bytes a `recv_from` syscall initialized."
@@ -73,7 +73,7 @@ owner = "transport-team"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/ripdpi-vless/src/reality_hook.rs"
+file = "native/rust/crates/protocols/ripdpi-vless/src/reality_hook.rs"
 pattern = "from_raw_parts_mut"
 line = 386
 reason = "Constructs `&mut [u8]` view over a buffer BoringSSL passes through a callback."

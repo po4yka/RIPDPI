@@ -15,7 +15,7 @@ Confirm package names with `cargo metadata --manifest-path native/rust/Cargo.tom
 
 ## Benchmark Infrastructure
 
-- **Criterion benchmarks**: derive every `[[bench]]` target from `native/rust/crates/ripdpi-bench/Cargo.toml` before selecting a benchmark.
+- **Criterion benchmarks**: derive every `[[bench]]` target from `native/rust/crates/dev/ripdpi-bench/Cargo.toml` before selecting a benchmark.
 - **Soak tests**: `scripts/ci/run-rust-native-soak.sh` (stability under sustained load)
 - **Load tests**: `scripts/ci/run-rust-native-load.sh` (peak throughput measurement)
 

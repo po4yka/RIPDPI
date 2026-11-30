@@ -262,7 +262,11 @@ class RelayKindDescriptorDriftTest {
 
     @Test
     fun `rust descriptor parsing rejects a row with an unsupported capability expression`() {
-        val source = File(repoRoot(), "native/rust/crates/ripdpi-relay-core/src/transport_descriptor.rs").readText()
+        val source =
+            File(
+                repoRoot(),
+                "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
+            ).readText()
         val unsupported = source.replaceFirst("tcp: true,", "tcp: capability_expression(),")
 
         assertThrows(AssertionError::class.java) { parseRustDescriptorCapabilities(unsupported) }
@@ -274,7 +278,7 @@ class RelayKindDescriptorDriftTest {
         source: String =
             File(
                 repoRoot(),
-                "native/rust/crates/ripdpi-relay-core/src/transport_descriptor.rs",
+                "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
             ).readText(),
     ): Map<String, List<Boolean>> {
         val descriptorPattern =

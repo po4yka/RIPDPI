@@ -47,7 +47,7 @@ bodies for any of the blocking-primitive call patterns below.
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/src/**`. Excludes
+Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes
 `tests/`, `benches/`, `examples/`, `test_*.rs`, `tests.rs`.
 
 EXIT CODES
@@ -252,7 +252,7 @@ def scan_file(path: Path) -> list[AsyncHit]:
 
 def collect() -> list[AsyncHit]:
     out: list[AsyncHit] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/src/**/*.rs")):
+    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))

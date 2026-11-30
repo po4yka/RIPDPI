@@ -37,7 +37,7 @@ This guard enforces a documentation-and-allowlist discipline:
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/src/**`. Excludes
+Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes
 anything inside `tests/`, `benches/`, `examples/`, `test_*.rs`,
 and `tests.rs`. The intent is to police PRODUCTION teardown
 discipline -- test fixtures may choose simpler patterns.
@@ -337,7 +337,7 @@ def scan_file(path: Path) -> list[DropCandidate]:
 
 def collect() -> list[DropCandidate]:
     out: list[DropCandidate] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/src/**/*.rs")):
+    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))

@@ -241,7 +241,7 @@ class LinuxTunWrapperTest(unittest.TestCase):
 
     def test_manifest_registers_separate_e2e_and_soak_targets(self) -> None:
         manifest = tomllib.loads(
-            (ROOT / "native/rust/crates/ripdpi-tunnel-core/Cargo.toml").read_text(encoding="utf-8")
+            (ROOT / "native/rust/crates/tunnel/ripdpi-tunnel-core/Cargo.toml").read_text(encoding="utf-8")
         )
         targets = {target["name"]: target["path"] for target in manifest.get("test", [])}
         self.assertEqual(targets["linux_tun_e2e"], "tests/linux_tun_e2e.rs")
