@@ -1,7 +1,5 @@
 # ripdpi-geo
 
-**Layer:** L1 -- protocol / core.
-
 `ripdpi-geo` owns GeoIP/geosite lookup helpers used by `ripdpi-proxy-runtime` for runtime geosite matching and native geo database metadata reporting.
 
 ## Boundaries

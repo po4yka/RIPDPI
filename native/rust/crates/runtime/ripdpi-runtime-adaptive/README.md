@@ -1,7 +1,5 @@
 # ripdpi-runtime-adaptive
 
-**Layer:** L3 — domain logic.
-
 ## Responsibility
 
 Adaptive runtime tuning: it adjusts strategy parameters at runtime in response

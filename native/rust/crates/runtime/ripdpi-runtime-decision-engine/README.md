@@ -1,7 +1,5 @@
 # ripdpi-runtime-decision-engine
 
-**Layer:** L3 -- domain logic.
-
 `ripdpi-runtime-decision-engine` is the decision boundary that composes policy, adaptive, and direct-path inputs into runtime decision outputs.
 
 ## Dependencies

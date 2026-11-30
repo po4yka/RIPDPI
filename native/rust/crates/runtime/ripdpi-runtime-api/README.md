@@ -1,7 +1,5 @@
 # ripdpi-runtime-api
 
-**Layer:** L2 — contracts / config.
-
 ## Responsibility
 
 The runtime API / port surface shared between the proxy runtime and everything

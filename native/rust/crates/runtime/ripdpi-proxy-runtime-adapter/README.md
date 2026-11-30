@@ -1,7 +1,5 @@
 # ripdpi-proxy-runtime-adapter
 
-**Layer:** L4 — runtime / application.
-
 ## Responsibility
 
 The composition / wiring adapter for the local SOCKS5 proxy runtime. It binds

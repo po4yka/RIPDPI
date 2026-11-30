@@ -1,7 +1,5 @@
 # ripdpi-proxy-runtime-desync-adapter
 
-**Layer:** L4 -- runtime / application.
-
 `ripdpi-proxy-runtime-desync-adapter` adapts desync planning and execution types into the proxy runtime boundary.
 
 ## Dependencies

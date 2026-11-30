@@ -1,7 +1,5 @@
 # ripdpi-runtime-services
 
-**Layer:** L4 — runtime / application.
-
 ## Responsibility
 
 The runtime decision-services composition layer. It wires the L3 decision

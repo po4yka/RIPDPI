@@ -1,7 +1,5 @@
 # ripdpi-ws-bootstrap
 
-**Layer:** L4 -- runtime / application.
-
 `ripdpi-ws-bootstrap` coordinates WebSocket-tunnel bootstrap flows, combining
 encrypted DNS resolution, proxy config, and platform protection without
 depending on the concrete MTProto tunnel implementation.

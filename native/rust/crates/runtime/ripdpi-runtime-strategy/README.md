@@ -1,7 +1,5 @@
 # ripdpi-runtime-strategy
 
-**Layer:** L3 — domain logic.
-
 ## Responsibility
 
 Strategy selection, scoring, and evolution for the runtime. It holds the

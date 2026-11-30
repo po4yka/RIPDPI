@@ -1,7 +1,5 @@
 # ripdpi-runtime-dns-cache
 
-**Layer:** L4 -- runtime / application.
-
 `ripdpi-runtime-dns-cache` contains runtime DNS cache primitives for route-aware native DNS policy work. `ripdpi-ws-bootstrap` consumes it when coordinating WebSocket tunnel bootstrap.
 
 ## Boundaries

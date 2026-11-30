@@ -1,7 +1,5 @@
 # ripdpi-runtime-policy
 
-**Layer:** L3 — domain logic.
-
 ## Responsibility
 
 The runtime policy engine: it decides *which* transport and strategy a

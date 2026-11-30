@@ -1,7 +1,5 @@
 # ripdpi-telemetry
 
-**Layer:** L2 -- contracts / config.
-
 `ripdpi-telemetry` defines shared native telemetry data structures consumed by runtime, diagnostics, and Android projection adapters.
 
 ## Boundaries

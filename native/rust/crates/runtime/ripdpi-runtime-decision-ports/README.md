@@ -1,7 +1,5 @@
 # ripdpi-runtime-decision-ports
 
-**Layer:** L2 -- contracts / config.
-
 `ripdpi-runtime-decision-ports` defines narrow selected-decision traits and DTOs for socket runtime execution.
 
 ## Dependencies
