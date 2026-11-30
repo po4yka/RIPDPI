@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 pub const MIN_SESSION_NONCE_BYTES: usize = 32;
 pub const MAX_SESSION_NONCE_BYTES: usize = 128;
+pub(crate) const MAX_MESSAGE_BYTES: usize = 8192;
 
 /// Wire-protocol version stamped by the helper on every response.
 ///

@@ -8,8 +8,8 @@ use nix::sys::socket::{self, ControlMessage, ControlMessageOwned, MsgFlags};
 
 use crate::request_limits::{MAX_BULK_REQUEST_BYTES, validate_request_envelope, validate_request_message};
 use crate::response_limits::response_limit;
+use crate::wire::MAX_MESSAGE_BYTES;
 
-pub const MAX_MESSAGE_BYTES: usize = 8192;
 const FRAME_HEADER_BYTES: usize = size_of::<u32>();
 // Receive the whole supported AF_UNIX descriptor envelope before enforcing
 // our one-fd contract. Linux/Android cap SCM_RIGHTS at 253 descriptors; XNU

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::response_limits::{MAX_ICMP_RESPONSE_BYTES, validate_response_support};
-use crate::scm_rights::MAX_MESSAGE_BYTES;
+use crate::wire::MAX_MESSAGE_BYTES;
 use crate::{
     CMD_SEND_FAKE_TCP, CMD_SEND_MULTI_DISORDER_TCP, CMD_SEND_ORDERED_TCP_SEGMENTS, FakeTcpParams, HelperRequest,
     MultiDisorderParams, OrderedTcpSegmentsParams,

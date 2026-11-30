@@ -2,7 +2,7 @@ use std::io;
 
 use serde_json::Value;
 
-use crate::{CMD_RECV_ICMP_WRAPPED_UDP, scm_rights::MAX_MESSAGE_BYTES};
+use crate::{CMD_RECV_ICMP_WRAPPED_UDP, wire::MAX_MESSAGE_BYTES};
 
 // JSON arrays use at most four bytes per octet; metadata has only bounded scalar fields.
 pub(crate) const MAX_ICMP_RESPONSE_BYTES: usize = 4 * u16::MAX as usize + 1024;
