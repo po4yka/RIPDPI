@@ -4,8 +4,6 @@ use std::net::{SocketAddr, TcpStream};
 
 use ripdpi_session_limit::ExitIpSessionGuard;
 
-use crate::runtime::desync::{EvolutionAttempt, FakeTtlAttempt, OutboundSendError};
-use crate::runtime::failure::{RuntimeClassifiedFailure, RuntimeFailureAction, RuntimeFailureClass};
 use crate::runtime::relay::failure_retry::retry_logic::{
     classify_bounded_first_write_failure, classify_first_write_failure, should_retry_syn_data_without_tfo,
 };
@@ -14,7 +12,9 @@ use crate::runtime::routing::{
     advance_route_for_failure, emit_failure_classified, reconnect_target, reconnect_target_without_tfo,
 };
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::desync::{EvolutionAttempt, FakeTtlAttempt, OutboundSendError};
+use crate::runtime::state::model::failure::{RuntimeClassifiedFailure, RuntimeFailureAction, RuntimeFailureClass};
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 
 #[derive(Default)]
 pub(super) struct RouteRetryState {
@@ -192,8 +192,8 @@ fn reconnect_route(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
-    use crate::runtime::failure::RuntimeFailureStage;
+    use crate::runtime::state::model::config::RuntimeConfig;
+    use crate::runtime::state::model::failure::RuntimeFailureStage;
     use std::io::Read;
     use std::net::{Ipv4Addr, TcpListener};
     use std::time::Duration;

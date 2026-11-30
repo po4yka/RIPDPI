@@ -3,12 +3,12 @@ use std::thread;
 
 use ripdpi_proxy_runtime_adapter::model::services::ReprobeResetHandle;
 
-use super::super::failure::RuntimeProbeResult;
 use super::super::state::RuntimeState;
 use super::cache_flush::flush_runtime_cache_after_handover;
 use super::reset_policy::reset_after_baseline_failures;
 use super::target_catalog::{PROBE_TARGETS, TOTAL_DEADLINE};
 use super::tls_probe::probe_tls_handshake;
+use crate::runtime::state::model::failure::RuntimeProbeResult;
 
 /// Checks the current network snapshot and spawns a background reprobe thread
 /// if the network identity changed. Called from the listener accept loop.

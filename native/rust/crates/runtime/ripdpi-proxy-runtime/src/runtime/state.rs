@@ -14,7 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// sessions through [`ExitIpSessionLimiter`].
 const EXIT_SESSION_TRANSPORT_TCP: &str = "tcp";
 
-use super::config::{
+use crate::runtime::state::model::config::{
     DETECT_CONNECT, DelayedConnectSettings, FirstResponseSettings, ListenerSettings, NetworkReprobeSettings,
     ProxyHandshakeSettings, ProxyProtocolMode, RelayGroupSettingsTable, ResponseFailureEvidenceSettings,
     RoutePayloadMatcher, RuntimeConfig, RuntimeConfigProjection, TcpRouteConnectSettingsTable, TcpRouteSynDataSettings,
@@ -25,8 +25,8 @@ use super::config::{
     should_rebind_udp_source_port_with, tcp_rotation_seed_with, tcp_route_connect_settings_with, udp_flow_at_capacity,
     udp_group_settings_with,
 };
-use super::destination_routing::{DestinationEgress, DestinationRoutingEvaluator};
-use super::desync::{
+use crate::runtime::state::model::destination_routing::{DestinationEgress, DestinationRoutingEvaluator};
+use crate::runtime::state::model::desync::{
     DesyncSendRequest, EvolutionAttempt, OutboundSendError, OutboundSendOutcome, RuntimeDesyncProjection,
     TcpDesyncExecutionContext, TcpDesyncExecutor, TcpExecutionDisposition, TcpExecutionReceipt, TcpFallbackReason,
     TcpOffsetMarkerBase, TcpStrategyFamily, TcpTerminalReason, UdpActionExecContext, UdpDesyncAction, UdpDesyncPlan,
@@ -34,7 +34,7 @@ use super::desync::{
     execute_udp_actions, execute_udp_payload_plan, plan_udp_actions_for_runtime, runtime_desync_projection,
     send_tcp_desync_payload,
 };
-use super::failure::{
+use crate::runtime::state::model::failure::{
     RuntimeBlockSignal, RuntimeClassifiedFailure, RuntimeDnsTamperingEvidence, RuntimeFailureAction,
     RuntimeFailureClass, RuntimeFailureStage, RuntimeFreezeStallPoint, RuntimeProbeResult,
     runtime_block_signal_from_failure, runtime_classify_first_response_closed_before_response,
@@ -46,21 +46,23 @@ use super::failure::{
     runtime_classify_warmup_send_error, runtime_response_requires_dns_tampering_evidence,
     runtime_should_track_strategy_target,
 };
-use super::payload::{
+use crate::runtime::state::model::payload::{
     RuntimeFirstResponseBoundaryTracker, runtime_build_probe_client_hello, runtime_first_response_boundary_tracker,
     runtime_outbound_request_assembler,
 };
-use super::ports::{
+use crate::runtime::state::model::ports::{
     AdaptiveContextPort, AdaptiveFeedbackPort, DirectPathLearningObserver, DirectPathLearningPort, PolicyLearningPort,
     PolicySelectionPort, PreferredTargetSuppressionReason, RetryPacingPort,
 };
-use super::response::{
+use crate::runtime::state::model::response::{
     RuntimeFirstResponseExchangePolicy, RuntimeResponseProjection, runtime_failure_penalizes_strategy,
     runtime_failure_trigger_mask, runtime_first_response_exchange_required, runtime_response_projection,
 };
 #[cfg(test)]
-use super::response::{RuntimeTriggerEvent, runtime_response_trigger_flag, runtime_response_trigger_supported};
-use super::session::{
+use crate::runtime::state::model::response::{
+    RuntimeTriggerEvent, runtime_response_trigger_flag, runtime_response_trigger_supported,
+};
+use crate::runtime::state::model::session::{
     FirstOutboundPayloadPolicy, HttpConnectFailure, HttpConnectHead, OutboundPayloadInfo, ParsedSocks5UdpPacket,
     PayloadHostExtractor, ProxyReply, RuntimeSessionProjection, S_ATP_I4, S_ATP_I6, S_AUTH_BAD, S_AUTH_NONE,
     S_AUTH_USERPASS, S_ER_CMD, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser,
@@ -72,18 +74,18 @@ use super::session::{
     runtime_classify_udp_payload, runtime_parse_socks5_udp_packet_with_host, runtime_session_projection,
 };
 #[cfg(test)]
-use super::session::{encode_socks5_udp_packet, runtime_parse_socks5_udp_packet};
-use super::types::{
+use crate::runtime::state::model::session::{encode_socks5_udp_packet, runtime_parse_socks5_udp_packet};
+use crate::runtime::state::model::types::{
     RuntimeClientRequest, RuntimeConnectionRoute, RuntimeOutboundProgress, RuntimeProxyProtocolMode,
     RuntimeRelayGroupSettings, RuntimeRelayRotationSeed, RuntimeRelayTimeouts, RuntimeRetrySelectionPenalty,
     RuntimeRouteAdvance, RuntimeSessionError, RuntimeSessionState, RuntimeTransportProtocol,
     runtime_classify_first_outbound_payload, runtime_client_request, runtime_outbound_progress, runtime_session_error,
 };
-use super::udp::{
+use crate::runtime::state::model::udp::{
     RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
     runtime_udp_packet_settings,
 };
-use super::ws::{
+use crate::runtime::state::model::ws::{
     RuntimeEncryptedDnsIpAnswers, RuntimeTelegramDc, RuntimeWsTunnelConfig, WsSeedClassification,
     runtime_classify_mtproto_seed, runtime_detect_telegram_dc, runtime_encrypted_dns_ip_answers_for_host,
     runtime_relay_ws_tunnel, runtime_resolve_host_via_encrypted_dns,
@@ -162,7 +164,7 @@ pub(super) struct RuntimeState {
         reason = "owned-stack connectors use the learned profile key; browser pass-through routes intentionally use the fallback key"
     )]
     selected_tls_profile: String,
-    pcap_hook: Option<super::desync::PcapHook>,
+    pcap_hook: Option<crate::runtime::state::model::desync::PcapHook>,
     ws_transport: std::sync::Arc<dyn WsTransport>,
 }
 
@@ -188,6 +190,7 @@ mod direct_path;
 mod failure;
 mod handshake;
 mod listener;
+pub(in crate::runtime) mod model;
 mod payload;
 mod relay;
 mod retry;
@@ -201,7 +204,7 @@ mod upstream_socks;
 mod warmup;
 mod ws;
 
-pub(super) use listener::{ActiveSocketRegistry, ClientSlotGuard};
+pub(super) use listener::{ActiveSocketRegistry, ClientSlotGuard, close_rejected_client, is_device_local_target_for};
 
 pub(in crate::runtime) fn now_epoch_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or_default(|duration| duration.as_millis() as u64)
@@ -308,7 +311,7 @@ impl RuntimeState {
         if let Some(ref sink) = telemetry {
             sink.on_runtime_decision_snapshot(&runtime_decision.snapshot);
         }
-        let geo_matcher = super::geo::load_runtime_geo_matcher(&config);
+        let geo_matcher = crate::runtime::state::model::geo::load_runtime_geo_matcher(&config);
         let destination_routing = DestinationRoutingEvaluator::compile(&config.destination_routing);
 
         let RuntimeConfigProjection {
@@ -847,7 +850,7 @@ mod state_coverage_tests {
         assert_eq!(
             RuntimeState::classify_relay_connection_freeze(
                 RuntimeFreezeStallPoint {
-                    direction: crate::runtime::failure::RuntimeStallDirection::Upload,
+                    direction: crate::runtime::state::model::failure::RuntimeStallDirection::Upload,
                     bytes: 10,
                     tls_records: None,
                     post_handshake: false,

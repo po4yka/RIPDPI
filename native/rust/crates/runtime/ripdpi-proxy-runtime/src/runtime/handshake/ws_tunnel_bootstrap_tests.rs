@@ -1,6 +1,6 @@
 use super::tests::{build_test_init_packet, connected_pair};
 use super::*;
-use crate::runtime::config::RuntimeConfig;
+use crate::runtime::state::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
 use ripdpi_ws_transport_port::ClientStream;
 use std::net::{Ipv4Addr, TcpListener, TcpStream};

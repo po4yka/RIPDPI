@@ -21,7 +21,7 @@ use ripdpi_session_limit::ExitIpSessionGuard;
 use self::execution::{RelayResultContext, record_relay_result, relay_established_streams};
 use self::failure_retry::{PreparedRelay, prepare_relay};
 use super::state::RuntimeState;
-use super::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 
 #[inline(never)]
 pub(super) fn relay(
@@ -74,20 +74,20 @@ mod tests {
 
     use ripdpi_proxy_runtime_adapter::desync_platform::{TcpExecutionReceipt, TcpTerminalReason};
 
-    use super::super::config::{
+    use super::failure_retry::retry_logic::classify_first_write_failure;
+    use super::first_exchange::{first_response_timeout, timeout_count_limit};
+    use super::*;
+    use crate::runtime::state::model::config::{
         DETECT_CONNECT, DETECT_HTTP_LOCAT, DETECT_TLS_HANDSHAKE_FAILURE, DETECT_TORST, RuntimeConfig,
         first_response_settings,
     };
-    use super::super::failure::{RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage};
-    use super::super::payload::{
+    use crate::runtime::state::model::failure::{RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage};
+    use crate::runtime::state::model::payload::{
         RUNTIME_DEFAULT_FAKE_TLS, RUNTIME_FIRST_TLS_CLIENT_HELLO_ASSEMBLY_TIMEOUT,
         RUNTIME_FIRST_TLS_CLIENT_HELLO_BYTES_LIMIT, RuntimeFirstResponseBoundaryTracker,
         RuntimeOutboundTlsClientHelloAssembler, RuntimeTlsRecordBoundaryTracker,
     };
-    use super::super::response::RuntimeTriggerEvent;
-    use super::failure_retry::retry_logic::classify_first_write_failure;
-    use super::first_exchange::{first_response_timeout, timeout_count_limit};
-    use super::*;
+    use crate::runtime::state::model::response::RuntimeTriggerEvent;
 
     mod rust_packet_seeds {
         include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../foundation/ripdpi-packets/tests/rust_packet_seeds.rs"));
@@ -95,16 +95,17 @@ mod tests {
 
     #[test]
     fn first_write_desync_capability_errors_classify_as_strategy_execution_failures() {
-        let failure = classify_first_write_failure(&super::super::desync::OutboundSendError::StrategyExecution {
-            action: "set_ttl",
-            strategy_family: "disorder",
-            fallback: Some("split"),
-            bytes_committed: 0,
-            payload_commit_uncertain: false,
-            source_errno: Some(libc::EINVAL),
-            execution_receipt: test_strategy_execution_receipt("disorder", 0),
-            source: io::Error::from_raw_os_error(libc::EINVAL),
-        });
+        let failure =
+            classify_first_write_failure(&crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
+                action: "set_ttl",
+                strategy_family: "disorder",
+                fallback: Some("split"),
+                bytes_committed: 0,
+                payload_commit_uncertain: false,
+                source_errno: Some(libc::EINVAL),
+                execution_receipt: test_strategy_execution_receipt("disorder", 0),
+                source: io::Error::from_raw_os_error(libc::EINVAL),
+            });
 
         assert_eq!(failure.class, RuntimeFailureClass::StrategyExecutionFailure);
         assert_eq!(failure.stage, RuntimeFailureStage::FirstWrite);
@@ -114,16 +115,17 @@ mod tests {
 
     #[test]
     fn first_write_desync_unsupported_actions_classify_as_strategy_execution_failures() {
-        let failure = classify_first_write_failure(&super::super::desync::OutboundSendError::StrategyExecution {
-            action: "await_writable_split",
-            strategy_family: "split",
-            fallback: None,
-            bytes_committed: 0,
-            payload_commit_uncertain: false,
-            source_errno: None,
-            execution_receipt: test_strategy_execution_receipt("split", 0),
-            source: io::Error::new(io::ErrorKind::Unsupported, "only supported on Linux/Android"),
-        });
+        let failure =
+            classify_first_write_failure(&crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
+                action: "await_writable_split",
+                strategy_family: "split",
+                fallback: None,
+                bytes_committed: 0,
+                payload_commit_uncertain: false,
+                source_errno: None,
+                execution_receipt: test_strategy_execution_receipt("split", 0),
+                source: io::Error::new(io::ErrorKind::Unsupported, "only supported on Linux/Android"),
+            });
 
         assert_eq!(failure.class, RuntimeFailureClass::StrategyExecutionFailure);
         assert_eq!(failure.stage, RuntimeFailureStage::FirstWrite);
@@ -133,16 +135,17 @@ mod tests {
 
     #[test]
     fn first_write_desync_failures_preserve_fallback_metadata() {
-        let failure = classify_first_write_failure(&super::super::desync::OutboundSendError::StrategyExecution {
-            action: "write_disorder",
-            strategy_family: "disorder",
-            fallback: Some("split"),
-            bytes_committed: 0,
-            payload_commit_uncertain: false,
-            source_errno: Some(libc::EROFS),
-            execution_receipt: test_strategy_execution_receipt("disorder", 0),
-            source: io::Error::from_raw_os_error(libc::EROFS),
-        });
+        let failure =
+            classify_first_write_failure(&crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
+                action: "write_disorder",
+                strategy_family: "disorder",
+                fallback: Some("split"),
+                bytes_committed: 0,
+                payload_commit_uncertain: false,
+                source_errno: Some(libc::EROFS),
+                execution_receipt: test_strategy_execution_receipt("disorder", 0),
+                source: io::Error::from_raw_os_error(libc::EROFS),
+            });
 
         assert_eq!(failure.class, RuntimeFailureClass::StrategyExecutionFailure);
         assert!(failure.evidence.summary.contains("fallback=split"));
@@ -151,16 +154,17 @@ mod tests {
 
     #[test]
     fn zero_byte_split_first_write_failures_retry_matching_group() {
-        let failure = classify_first_write_failure(&super::super::desync::OutboundSendError::StrategyExecution {
-            action: "write_split",
-            strategy_family: "split",
-            fallback: None,
-            bytes_committed: 0,
-            payload_commit_uncertain: false,
-            source_errno: Some(libc::EROFS),
-            execution_receipt: test_strategy_execution_receipt("split", 0),
-            source: io::Error::from_raw_os_error(libc::EROFS),
-        });
+        let failure =
+            classify_first_write_failure(&crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
+                action: "write_split",
+                strategy_family: "split",
+                fallback: None,
+                bytes_committed: 0,
+                payload_commit_uncertain: false,
+                source_errno: Some(libc::EROFS),
+                execution_receipt: test_strategy_execution_receipt("split", 0),
+                source: io::Error::from_raw_os_error(libc::EROFS),
+            });
 
         assert_eq!(failure.class, RuntimeFailureClass::StrategyExecutionFailure);
         assert_eq!(failure.action, RuntimeFailureAction::RetryWithMatchingGroup);
@@ -170,16 +174,17 @@ mod tests {
 
     #[test]
     fn partial_first_write_failures_do_not_retry_matching_group() {
-        let failure = classify_first_write_failure(&super::super::desync::OutboundSendError::StrategyExecution {
-            action: "write_split",
-            strategy_family: "split",
-            fallback: None,
-            bytes_committed: 3,
-            payload_commit_uncertain: false,
-            source_errno: Some(libc::EROFS),
-            execution_receipt: test_strategy_execution_receipt("split", 3),
-            source: io::Error::from_raw_os_error(libc::EROFS),
-        });
+        let failure =
+            classify_first_write_failure(&crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
+                action: "write_split",
+                strategy_family: "split",
+                fallback: None,
+                bytes_committed: 3,
+                payload_commit_uncertain: false,
+                source_errno: Some(libc::EROFS),
+                execution_receipt: test_strategy_execution_receipt("split", 3),
+                source: io::Error::from_raw_os_error(libc::EROFS),
+            });
 
         assert_eq!(failure.class, RuntimeFailureClass::StrategyExecutionFailure);
         assert_eq!(failure.action, RuntimeFailureAction::SurfaceOnly);
@@ -188,7 +193,7 @@ mod tests {
 
     #[test]
     fn uncertain_fake_commit_disables_replay_without_changing_exact_bytes() {
-        let error = super::super::desync::OutboundSendError::StrategyExecution {
+        let error = crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
             action: "send_fake",
             strategy_family: "fake",
             fallback: None,
@@ -207,7 +212,7 @@ mod tests {
 
     #[test]
     fn partial_transport_first_write_failures_do_not_retry_matching_group() {
-        let error = super::super::desync::OutboundSendError::transport(io::Error::new(
+        let error = crate::runtime::state::model::desync::OutboundSendError::transport(io::Error::new(
             io::ErrorKind::TimedOut,
             "partial write",
         ))
@@ -220,8 +225,10 @@ mod tests {
     #[test]
     fn closed_first_write_errors_do_not_replay_without_reported_progress() {
         for error in [
-            super::super::desync::OutboundSendError::transport(io::Error::from(io::ErrorKind::BrokenPipe)),
-            super::super::desync::OutboundSendError::StrategyExecution {
+            crate::runtime::state::model::desync::OutboundSendError::transport(io::Error::from(
+                io::ErrorKind::BrokenPipe,
+            )),
+            crate::runtime::state::model::desync::OutboundSendError::StrategyExecution {
                 action: "write_split",
                 strategy_family: "split",
                 fallback: None,
@@ -240,7 +247,9 @@ mod tests {
 
     #[test]
     fn zero_progress_reset_first_write_keeps_syn_data_retry() {
-        let error = super::super::desync::OutboundSendError::transport(io::Error::from(io::ErrorKind::ConnectionReset));
+        let error = crate::runtime::state::model::desync::OutboundSendError::transport(io::Error::from(
+            io::ErrorKind::ConnectionReset,
+        ));
         let failure = classify_first_write_failure(&error);
         assert_eq!(failure.action, RuntimeFailureAction::RetryWithMatchingGroup);
         assert!(RuntimeState::first_write_failure_retries_syn_data_without_tfo(true, &failure, false));

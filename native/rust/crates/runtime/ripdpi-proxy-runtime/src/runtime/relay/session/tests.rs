@@ -79,14 +79,14 @@ fn an_overlapping_attempt_claims_fake_feedback_once_with_the_observed_ttl() {
 
 #[test]
 fn neutral_evolution_response_closes_only_its_delayed_receipt() {
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
     use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
     let mut config = RuntimeConfig::default();
     config.adaptive.strategy_evolution = true;
     config.adaptive.evolution_epsilon_permil = 0;
     let state = RuntimeState::test(config.clone());
     let target = "127.0.0.1:443".parse().unwrap();
-    let payload = crate::runtime::payload::RUNTIME_DEFAULT_FAKE_TLS;
+    let payload = crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
     let resolve = |attempt| {
         state
             .test_services()

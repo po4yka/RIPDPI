@@ -5,7 +5,7 @@ use std::net::{Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
 use std::thread;
 use std::time::Duration;
 
-use crate::runtime::config::RuntimeConfig;
+use crate::runtime::state::model::config::RuntimeConfig;
 use crate::runtime::udp::flow::UdpClientPacket;
 use crate::runtime::udp::flow_selection::ensure_udp_flow_selected;
 use crate::runtime::udp::upstream_send::send_udp_flow_payload;

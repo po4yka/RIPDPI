@@ -3,9 +3,9 @@ use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener};
 use std::time::Duration;
 
-use crate::runtime::config::RuntimeConfig;
 use crate::runtime::relay::failure_retry::prepare_relay;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::config::RuntimeConfig;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::config::{RotationCandidate, RotationPolicy};
 
 fn pair() -> (TcpStream, TcpStream) {

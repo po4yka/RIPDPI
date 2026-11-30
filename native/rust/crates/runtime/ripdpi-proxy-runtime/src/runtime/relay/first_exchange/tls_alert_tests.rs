@@ -1,7 +1,7 @@
 use super::tests::pair;
 use super::*;
-use crate::runtime::config::RuntimeConfig;
-use crate::runtime::payload::RUNTIME_DEFAULT_FAKE_TLS;
+use crate::runtime::state::model::config::RuntimeConfig;
+use crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
 use std::io::{self, Read, Write};
 use std::sync::Arc;
@@ -86,7 +86,7 @@ fn independent_tls_flight(
 fn late_tcp_freeze_does_not_pin_the_strategy_after_forwarding_an_accepted_response() {
     use crate::runtime::relay::RelayFlow;
     use crate::runtime::routing::select_route;
-    use crate::runtime::types::RuntimeConnectionRoute;
+    use crate::runtime::state::model::types::RuntimeConnectionRoute;
     use ripdpi_proxy_runtime_adapter::model::config::DesyncGroup;
     use std::sync::mpsc;
 

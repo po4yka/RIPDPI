@@ -71,7 +71,7 @@ pub(super) fn normal_after_carrier_failure(
         |client, upstream, buffer_size| {
             use super::super::ws_tunnel::classify_seed_for_target;
             use crate::runtime::relay::{FirstOutboundRead, read_first_client_payload};
-            use crate::runtime::ws::WsSeedClassification;
+            use crate::runtime::state::model::ws::WsSeedClassification;
             let mut watched_upstream = Some(upstream);
             let mut seed = loop {
                 match read_first_client_payload(
@@ -146,7 +146,7 @@ pub(super) fn run_ws_before_reply<Write>(
     client: &mut ClientStream,
     target: SocketAddr,
     state: &RuntimeState,
-    dc: crate::runtime::ws::RuntimeTelegramDc,
+    dc: crate::runtime::state::model::ws::RuntimeTelegramDc,
     reply: &SuccessReply,
     seed_request: Option<Vec<u8>>,
     write: &mut Write,
@@ -250,7 +250,7 @@ fn always_ws_outcome(result: WsTunnelResult) -> AlwaysWsOutcome {
 mod tests {
     use super::*;
     use crate::runtime::handshake::connect_relay::reply::write_success_reply;
-    use crate::runtime::ws::RuntimeTelegramDc;
+    use crate::runtime::state::model::ws::RuntimeTelegramDc;
     use std::io::{Read, Write};
     use std::net::{Ipv4Addr, TcpListener};
     use std::time::Duration;
@@ -318,7 +318,7 @@ mod tests {
     }
     #[test]
     fn failed_ws_carrier_keeps_normal_traffic_but_never_leaks_validated_mtproto() {
-        use crate::runtime::config::RuntimeConfig;
+        use crate::runtime::state::model::config::RuntimeConfig;
         let http = b"GET / HTTP/1.0\r\nX-Fixture: abcdefghijklmnopqrstuvwxyz0123456789abcdef\r\n\r\n".to_vec();
         let mtproto = super::super::super::ws_tunnel::tests::build_test_init_packet(2);
         for (payload, blocked, server_first) in
@@ -378,7 +378,7 @@ mod tests {
     }
     #[test]
     fn ws_dns_preparation_stops_on_owner_cancel_and_shared_deadline_before_ack() {
-        use crate::runtime::config::RuntimeConfig;
+        use crate::runtime::state::model::config::RuntimeConfig;
         use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
         use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
         use std::sync::{Arc, mpsc};
@@ -458,7 +458,7 @@ mod tests {
     }
     #[test]
     fn normal_fallback_preserves_origin_fin_before_client_payload() {
-        use crate::runtime::config::RuntimeConfig;
+        use crate::runtime::state::model::config::RuntimeConfig;
         let origin = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
         let target = origin.local_addr().unwrap();
         let payload = b"GET / HTTP/1.0\r\nX-Fixture: abcdefghijklmnopqrstuvwxyz0123456789abcdef\r\n\r\n";

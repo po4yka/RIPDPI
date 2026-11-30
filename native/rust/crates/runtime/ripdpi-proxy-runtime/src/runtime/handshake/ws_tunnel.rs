@@ -4,7 +4,9 @@ use std::net::SocketAddr;
 use std::time::Instant;
 
 use super::super::state::RuntimeState;
-use super::super::ws::{RuntimeTelegramDc, RuntimeWsTunnelConfig, WsSeedClassification, runtime_exact_telegram_dc};
+use crate::runtime::state::model::ws::{
+    RuntimeTelegramDc, RuntimeWsTunnelConfig, WsSeedClassification, runtime_exact_telegram_dc,
+};
 
 /// Check if WS tunnel should be tried first (Always mode).
 pub(super) fn should_ws_tunnel_first(target: SocketAddr, state: &RuntimeState) -> Option<RuntimeTelegramDc> {
@@ -288,8 +290,8 @@ mod bootstrap_tests;
 pub(super) mod tests {
     use super::*;
 
-    use crate::runtime::config::{RuntimeConfig, WsTunnelMode};
     use crate::runtime::state::RuntimeState;
+    use crate::runtime::state::model::config::{RuntimeConfig, WsTunnelMode};
     use aes::Aes256;
     use aes::cipher::{KeyIvInit, StreamCipher};
     use std::net::{IpAddr, Ipv4Addr, TcpListener, TcpStream};

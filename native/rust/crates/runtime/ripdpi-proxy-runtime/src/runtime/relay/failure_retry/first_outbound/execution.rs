@@ -1,9 +1,9 @@
 use std::net::{SocketAddr, TcpStream};
 
-use crate::runtime::desync::{DesyncSendRequest, OutboundSendError};
 use crate::runtime::relay::session::FirstOutboundSession;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::desync::{DesyncSendRequest, OutboundSendError};
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 pub(super) fn execute_first_write(

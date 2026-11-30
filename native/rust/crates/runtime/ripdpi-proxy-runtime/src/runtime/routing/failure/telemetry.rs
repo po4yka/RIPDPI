@@ -2,10 +2,10 @@ use std::net::SocketAddr;
 
 use std::collections::BTreeMap;
 
-use crate::runtime::failure::RuntimeClassifiedFailure;
 use crate::runtime::retry::maybe_emit_candidate_diversification;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeRetrySelectionPenalty};
+use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeRetrySelectionPenalty};
 
 pub(in crate::runtime) fn emit_failure_classified(
     state: &RuntimeState,
@@ -53,8 +53,8 @@ mod tests {
     use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
-    use crate::runtime::failure::{RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage};
+    use crate::runtime::state::model::config::RuntimeConfig;
+    use crate::runtime::state::model::failure::{RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage};
 
     #[derive(Default)]
     struct Recorder(Mutex<usize>);

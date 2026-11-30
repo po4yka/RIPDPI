@@ -1,6 +1,6 @@
 use super::plan::connect_target_candidates_via_group;
-use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::state::RuntimeState;
+use crate::runtime::state::model::destination_routing::DestinationEgress;
 use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, RuntimeConfig, UpstreamSocksConfig};
 use ripdpi_session_limit::DEFAULT_EXIT_IP_SESSION_CAP;
 use std::io::{self, Read, Write};

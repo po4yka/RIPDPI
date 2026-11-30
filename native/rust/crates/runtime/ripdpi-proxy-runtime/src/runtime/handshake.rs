@@ -26,8 +26,8 @@ use protocol_io::{
     read_socks4_request, read_socks5_request,
 };
 
-use super::state::{HANDSHAKE_TIMEOUT, RuntimeState};
-use super::types::{RuntimeClientRequest, RuntimeProxyProtocolMode, RuntimeSessionError};
+use super::state::{HANDSHAKE_TIMEOUT, RuntimeState, is_device_local_target_for};
+use crate::runtime::state::model::types::{RuntimeClientRequest, RuntimeProxyProtocolMode, RuntimeSessionError};
 
 const OWNED_STACK_REQUIRED_HTTP_REPLY: &[u8] =
     b"HTTP/1.1 403 Forbidden\r\nX-RIPDPI-Reason: OWNED_STACK_REQUIRED\r\nContent-Length: 0\r\n\r\n";
@@ -124,7 +124,7 @@ fn handle_transparent(mut client: ClientStream, state: &RuntimeState) -> io::Res
         Ok(()) => Ok(()),
         Err(err) => {
             if matches!(err.kind(), io::ErrorKind::ConnectionRefused | io::ErrorKind::TimedOut) {
-                super::listeners::close_rejected_client(&client);
+                super::state::close_rejected_client(&client);
             }
             Err(err.into_io_error())
         }
@@ -438,18 +438,6 @@ fn forbidden_target_reason(
     peer.ip()
         .is_some_and(|peer_ip| is_device_local_target_for(peer_ip, target_ip))
         .then_some("proxy target is device-local and the client is not")
-}
-
-/// True when a client at `peer_ip`, which is not on this device, targets a loopback,
-/// unspecified or link-local address of the device. Shared by TCP and UDP targets.
-pub(super) fn is_device_local_target_for(peer_ip: IpAddr, target_ip: IpAddr) -> bool {
-    if peer_ip.to_canonical().is_loopback() {
-        return false;
-    }
-    match target_ip.to_canonical() {
-        IpAddr::V4(ip) => ip.is_loopback() || ip.is_unspecified() || ip.is_link_local(),
-        IpAddr::V6(ip) => ip.is_loopback() || ip.is_unspecified() || ip.is_unicast_link_local(),
-    }
 }
 
 fn handle_socks4_connect_error(client: &mut ClientStream, err: ConnectRelayError) -> io::Result<()> {

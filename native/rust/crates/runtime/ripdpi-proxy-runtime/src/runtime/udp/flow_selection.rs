@@ -11,11 +11,13 @@ use super::session::UdpFlowSession;
 use super::sockets::build_udp_upstream_socket;
 use super::upstream_send::send_udp_flow_payload;
 use super::upstream_socks::{UpstreamUdpSocks, open_upstream_udp_associate};
-use super::{RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy};
-use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::routing::{preferred_targets_for_transport, select_route_for_transport};
+use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+use crate::runtime::state::model::udp::{
+    RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
+};
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 pub(super) struct UdpFlowSelection {

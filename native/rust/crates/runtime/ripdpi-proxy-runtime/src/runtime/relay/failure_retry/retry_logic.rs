@@ -4,13 +4,13 @@ use std::net::SocketAddr;
 use crate::runtime::adaptive::{
     note_adaptive_fake_ttl_success, note_adaptive_tcp_success, note_direct_path_tcp_success, note_server_ttl_for_route,
 };
-use crate::runtime::desync::OutboundSendError;
-use crate::runtime::failure::RuntimeClassifiedFailure;
 use crate::runtime::relay::session::AdaptiveFeedbackAttempts;
 use crate::runtime::retry::note_retry_success;
 use crate::runtime::routing::{note_route_success, preferred_targets_for_transport};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+use crate::runtime::state::model::desync::OutboundSendError;
+use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
 pub(crate) fn record_stream_relay_success(
     state: &RuntimeState,

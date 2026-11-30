@@ -3,11 +3,11 @@ use std::io::{self, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::time::Instant;
 
-use crate::runtime::failure::RuntimeClassifiedFailure;
 use crate::runtime::relay::first_exchange::PendingFirstResponse;
 use crate::runtime::relay::first_exchange::{FirstResponse, FirstResponseReader, read_first_response};
 use crate::runtime::relay::session::FirstOutboundSession;
 use crate::runtime::state::RuntimeState;
+use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 
 pub(super) enum FirstResponseDecision {
     Complete,
@@ -81,11 +81,11 @@ pub(super) fn handle_first_response(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
-    use crate::runtime::payload::RUNTIME_DEFAULT_FAKE_TLS;
     use crate::runtime::relay::execution::{RelayResultContext, record_relay_result};
     use crate::runtime::routing::select_route;
-    use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+    use crate::runtime::state::model::config::RuntimeConfig;
+    use crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
+    use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
     use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
     use ripdpi_proxy_runtime_adapter::model::config::{DETECT_TLS_ALERT, DesyncGroup};
     use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
@@ -239,12 +239,14 @@ mod tests {
             let result = if frozen {
                 Err(io::Error::new(
                     io::ErrorKind::TimedOut,
-                    crate::runtime::relay::stream_copy::RelayFreeze(crate::runtime::failure::RuntimeFreezeStallPoint {
-                        direction: crate::runtime::failure::RuntimeStallDirection::Download,
-                        bytes: response.len() as u64,
-                        tls_records: None,
-                        post_handshake: false,
-                    }),
+                    crate::runtime::relay::stream_copy::RelayFreeze(
+                        crate::runtime::state::model::failure::RuntimeFreezeStallPoint {
+                            direction: crate::runtime::state::model::failure::RuntimeStallDirection::Download,
+                            bytes: response.len() as u64,
+                            tls_records: None,
+                            post_handshake: false,
+                        },
+                    ),
                 ))
             } else {
                 Ok(session.into_relay_session())

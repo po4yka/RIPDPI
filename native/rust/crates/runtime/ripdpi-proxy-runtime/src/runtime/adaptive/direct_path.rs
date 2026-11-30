@@ -3,7 +3,7 @@ use std::net::SocketAddr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::RuntimeTransportProtocol;
+use crate::runtime::state::model::types::RuntimeTransportProtocol;
 
 pub(in crate::runtime) fn now_millis() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |value| value.as_millis() as i64)

@@ -3,7 +3,7 @@ use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 use super::RuntimeState;
-use crate::runtime::desync::DesyncSendRequest;
+use crate::runtime::state::model::desync::DesyncSendRequest;
 use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::model::proxy_config::ProxyRuntimeContext;
 use ripdpi_proxy_runtime_adapter::model::session::OutboundProgress;
@@ -41,7 +41,7 @@ fn send(
     writer: &mut TcpStream,
     flow: &ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow,
     bytes: &[u8],
-) -> crate::runtime::desync::OutboundSendOutcome {
+) -> crate::runtime::state::model::desync::OutboundSendOutcome {
     state
         .send_tcp_desync_payload(
             writer,

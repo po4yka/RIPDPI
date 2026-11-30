@@ -103,7 +103,7 @@ fn quic_retry_is_forwarded_and_only_initial_progress_trains_the_route() {
                     Some(&original),
                     None,
                     true,
-                    crate::runtime::types::RuntimeTransportProtocol::Udp,
+                    crate::runtime::state::model::types::RuntimeTransportProtocol::Udp,
                 )
                 .expect("route choice")
                 .group_index

@@ -1,8 +1,8 @@
 use std::net::SocketAddr;
 
 #[cfg(test)]
-pub(super) use ripdpi_proxy_runtime_adapter::model::session::encode_socks5_udp_packet;
-pub(super) use ripdpi_proxy_runtime_adapter::model::session::{
+pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::session::encode_socks5_udp_packet;
+pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::session::{
     FirstOutboundPayloadPolicy, HttpConnectFailure, HttpConnectHead, OutboundPayloadInfo, ParsedSocks5UdpPacket,
     PayloadHostExtractor, ProxyReply, S_ATP_I4, S_ATP_I6, S_AUTH_BAD, S_AUTH_NONE, S_AUTH_USERPASS, S_ER_CMD,
     S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser, UdpPayloadClassifier,
@@ -21,14 +21,14 @@ use ripdpi_proxy_runtime_adapter::model::session::{
     payload_host_extractor, udp_packet_parser, udp_payload_classifier,
 };
 
-pub(super) struct RuntimeSessionProjection {
-    pub(super) udp_packet_parser: UdpPacketParser,
-    pub(super) udp_payload_classifier: UdpPayloadClassifier,
-    pub(super) relay_host_extractor: PayloadHostExtractor,
-    pub(super) first_outbound_payload_policy: FirstOutboundPayloadPolicy,
+pub(in crate::runtime) struct RuntimeSessionProjection {
+    pub(in crate::runtime) udp_packet_parser: UdpPacketParser,
+    pub(in crate::runtime) udp_payload_classifier: UdpPayloadClassifier,
+    pub(in crate::runtime) relay_host_extractor: PayloadHostExtractor,
+    pub(in crate::runtime) first_outbound_payload_policy: FirstOutboundPayloadPolicy,
 }
 
-pub(super) fn runtime_session_projection(config: &RuntimeConfig) -> RuntimeSessionProjection {
+pub(in crate::runtime) fn runtime_session_projection(config: &RuntimeConfig) -> RuntimeSessionProjection {
     RuntimeSessionProjection {
         udp_packet_parser: udp_packet_parser(config),
         udp_payload_classifier: udp_payload_classifier(config),

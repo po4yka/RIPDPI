@@ -5,11 +5,11 @@ use std::net::{Shutdown, SocketAddr, TcpStream};
 use super::ConnectRelayError;
 use super::reply::{SuccessReply, write_success_reply};
 use super::routes::{acquire_same_sni_guard, connect_delayed_route, connect_provisional_route};
-use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::relay::{FirstOutboundRead, read_first_client_payload};
 use crate::runtime::state::RouteConnectPolicy;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
 pub(super) enum DelayConnect {
     Immediate { success_reply_sent: bool },
@@ -22,7 +22,7 @@ pub(super) fn connect(
     client: &mut ClientStream,
     state: &RuntimeState,
     target: SocketAddr,
-    route: crate::runtime::types::RuntimeConnectionRoute,
+    route: crate::runtime::state::model::types::RuntimeConnectionRoute,
     host_hint: Option<&str>,
     reply: &SuccessReply,
 ) -> Result<DelayConnect, ConnectRelayError> {
@@ -61,7 +61,7 @@ pub(super) fn connect_with(
     client: &mut ClientStream,
     state: &RuntimeState,
     target: SocketAddr,
-    route: crate::runtime::types::RuntimeConnectionRoute,
+    route: crate::runtime::state::model::types::RuntimeConnectionRoute,
     host_hint: Option<&str>,
     reply: &SuccessReply,
     mut read_payload: impl FnMut(&mut ClientStream, &TcpStream, usize) -> io::Result<FirstOutboundRead<Vec<u8>>>,

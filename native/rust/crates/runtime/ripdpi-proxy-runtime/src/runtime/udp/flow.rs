@@ -9,10 +9,12 @@ use super::remote_feedback::{Nonce, send_frame, udp_feedback};
 use super::session::UdpFlowSession;
 use super::sockets::ClientDatagrams;
 use super::upstream_socks::UpstreamUdpSocks;
-use super::{RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy};
-use crate::runtime::destination_routing::DestinationEgress;
+use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::udp::{
+    RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy,
+};
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
-use crate::runtime::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
 
@@ -65,7 +67,7 @@ pub(super) struct UdpFlowActivationState {
     pub(super) source_rebind_policy: RuntimeUdpSourceRebindPolicy,
     pub(super) execution_family: Option<&'static str>,
     pub(super) attempt_token: Option<AttemptCorrelationId>,
-    pub(super) evolution_attempt: Option<crate::runtime::desync::EvolutionAttempt>,
+    pub(super) evolution_attempt: Option<crate::runtime::state::model::desync::EvolutionAttempt>,
     pub(super) host: Option<String>,
     pub(super) payload: Vec<u8>,
     pub(super) awaiting_response: bool,

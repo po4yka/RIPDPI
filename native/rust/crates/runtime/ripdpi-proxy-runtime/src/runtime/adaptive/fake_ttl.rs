@@ -1,8 +1,8 @@
 use std::io;
 use std::net::SocketAddr;
 
-use crate::runtime::desync::FakeTtlAttempt;
 use crate::runtime::state::RuntimeState;
+use crate::runtime::state::model::desync::FakeTtlAttempt;
 
 pub(in crate::runtime) fn note_adaptive_fake_ttl_success(
     state: &RuntimeState,

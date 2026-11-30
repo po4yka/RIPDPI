@@ -1,10 +1,10 @@
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
-use super::super::failure::RuntimeProbeResult;
 use super::super::routing::connect_socket;
 use super::super::state::RuntimeState;
 use super::target_catalog::PROBE_TIMEOUT;
+use crate::runtime::state::model::failure::RuntimeProbeResult;
 
 /// Send a baseline TLS ClientHello and check for a ServerHello.
 /// This probe does not apply the current desync strategy or complete an authenticated handshake.

@@ -70,7 +70,7 @@ produces a `DesyncPlan` containing a `Vec<DesyncAction>`. No I/O happens here
 Files:
 - `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp.rs`
 - `native/rust/crates/dpi/ripdpi-desync-runtime/src/tcp_plan/`
-- `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/desync.rs`
+- `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/model/desync.rs`
 
 The proxy runtime builds the runtime desync context and delegates TCP execution to `ripdpi-desync-runtime`, which takes the `DesyncPlan` and executes `DesyncAction` variants against a real `TcpStream`, calling platform-specific socket operations (TTL, MD5 sig, window clamp, IP fragmentation).
 

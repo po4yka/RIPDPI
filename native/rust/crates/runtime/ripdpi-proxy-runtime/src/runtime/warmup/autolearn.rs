@@ -1,11 +1,11 @@
-use crate::runtime::desync::FakeTtlAttempt;
+use crate::runtime::state::model::desync::FakeTtlAttempt;
 use std::io;
 use std::net::SocketAddr;
 
-use crate::runtime::failure::RuntimeClassifiedFailure;
 use crate::runtime::routing::{advance_route_for_failure, note_route_success};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 
 pub(crate) fn flush_updates(state: &RuntimeState) {
     // The policy port handles autolearn flushing internally on every mutating
@@ -48,8 +48,8 @@ pub(crate) fn advance_after_failure(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
-    use crate::runtime::failure::{RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage};
+    use crate::runtime::state::model::config::RuntimeConfig;
+    use crate::runtime::state::model::failure::{RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage};
     use std::net::{IpAddr, Ipv4Addr};
 
     #[test]

@@ -9,8 +9,8 @@ use super::connect::{
 };
 use super::failure::{advance_route_for_failure, emit_failure_classified, note_block_signal_for_failure};
 use super::policy::{preferred_targets_for_transport, select_route};
-use crate::runtime::destination_routing::DestinationEgress;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 use ripdpi_session_limit::ExitIpSessionGuard;
 
 pub(in crate::runtime) fn connect_target(
@@ -239,8 +239,8 @@ fn reconnect_target_with_tfo_mode(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
-    use crate::runtime::failure::{
+    use crate::runtime::state::model::config::RuntimeConfig;
+    use crate::runtime::state::model::failure::{
         RuntimeClassifiedFailure, RuntimeFailureAction, RuntimeFailureClass, RuntimeFailureStage,
     };
     use ripdpi_proxy_runtime_adapter::model::config::{

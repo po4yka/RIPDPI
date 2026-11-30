@@ -2,13 +2,13 @@ use crate::sync::{Arc, Mutex};
 
 use std::io;
 
-use crate::runtime::desync::{EvolutionAttempt, FakeTtlAttempt};
+use crate::runtime::state::model::desync::{EvolutionAttempt, FakeTtlAttempt};
 
 use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
 
 use super::first_exchange::{PendingFirstResponse, ResponseOwner};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeOutboundProgress, RuntimeRelayRotationSeed, RuntimeSessionState};
+use crate::runtime::state::model::types::{RuntimeOutboundProgress, RuntimeRelayRotationSeed, RuntimeSessionState};
 
 mod evolution_feedback;
 mod fake_ttl_feedback;

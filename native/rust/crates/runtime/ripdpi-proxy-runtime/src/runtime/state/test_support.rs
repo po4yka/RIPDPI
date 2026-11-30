@@ -50,7 +50,7 @@ impl RuntimeState {
     ) -> Self {
         let ws_transport = std::sync::Arc::new(ripdpi_ws_tunnel::TelegramWsTransport);
         let handle = new_services_handle(config.clone(), telemetry.clone(), runtime_context.clone());
-        let geo_matcher = super::super::geo::load_runtime_geo_matcher(&config);
+        let geo_matcher = crate::runtime::state::model::geo::load_runtime_geo_matcher(&config);
         let destination_routing = DestinationRoutingEvaluator::compile(&config.destination_routing);
         let RuntimeConfigProjection {
             listener_settings,

@@ -9,8 +9,7 @@ use super::parse_socks5_udp_packet_with_host;
 use super::remote_feedback::{FeedbackBudget, Nonce, udp_feedback};
 use super::sockets::ClientDatagrams;
 use super::upstream_send::send_udp_flow_payload;
-use crate::runtime::handshake::is_device_local_target_for;
-use crate::runtime::state::RuntimeState;
+use crate::runtime::state::{RuntimeState, is_device_local_target_for};
 use crate::sync::{Arc, AtomicBool, Ordering};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
@@ -151,7 +150,7 @@ fn decode_udp_client_packet<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
     use std::net::{IpAddr, Ipv4Addr};
 
     #[test]

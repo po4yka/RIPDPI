@@ -3,7 +3,7 @@ use std::io;
 use std::net::SocketAddr;
 
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{
+use crate::runtime::state::model::types::{
     RuntimeConnectionRoute, RuntimeRetrySelectionPenalty, RuntimeRouteAdvance, RuntimeTransportProtocol,
 };
 

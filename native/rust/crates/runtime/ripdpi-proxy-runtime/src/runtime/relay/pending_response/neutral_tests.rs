@@ -1,7 +1,7 @@
 use super::*;
-use crate::runtime::config::RuntimeConfig;
 use crate::runtime::relay::first_exchange::FirstResponseReader;
 use crate::runtime::relay::session::FirstOutboundSession;
+use crate::runtime::state::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
 use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 use std::io::Read;
@@ -28,7 +28,7 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         config.adaptive.strategy_evolution = true;
         config.adaptive.evolution_epsilon_permil = 0;
         let state = RuntimeState::test(config.clone());
-        let request = crate::runtime::payload::RUNTIME_DEFAULT_FAKE_TLS;
+        let request = crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
         let response = [0x15, 3, 3, 0, 2, 1, 90];
         let (mut upstream, mut origin) = pair();
         let (client, mut app) = pair();
@@ -241,7 +241,7 @@ fn dpi38_partial_method_timeout_keeps_body_framing_and_learning_neutral() {
     use crate::runtime::relay::failure_retry::{RelayFlow, prepare_relay};
     use crate::runtime::relay::stream_copy::{RelayStreamSettings, relay_streams};
     use crate::runtime::routing::select_route;
-    use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+    use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
     use ripdpi_proxy_runtime_adapter::model::config::DesyncGroup;
     use std::net::Shutdown;
     use std::sync::mpsc;

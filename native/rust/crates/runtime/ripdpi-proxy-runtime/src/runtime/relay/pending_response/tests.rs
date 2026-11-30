@@ -6,12 +6,12 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use crate::runtime::desync::{
-    DesyncSendRequest, FakeTtlAttempt, OutboundSendError, OutboundSendOutcome, TcpExecutionDisposition,
-};
 use crate::runtime::relay::execution::{RelayResultContext, record_relay_result};
 use crate::runtime::relay::session::FirstOutboundSession;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::desync::{
+    DesyncSendRequest, FakeTtlAttempt, OutboundSendError, OutboundSendOutcome, TcpExecutionDisposition,
+};
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::config::{
     ActivationFilter, AutoTtlConfig, NumericRange, OffsetExpr, RuntimeConfig, TcpChainStep, TcpChainStepKind,
 };

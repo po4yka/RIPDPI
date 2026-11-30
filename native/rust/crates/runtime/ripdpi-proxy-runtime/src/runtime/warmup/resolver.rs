@@ -28,7 +28,7 @@ pub(crate) fn resolve_probe_target(state: &RuntimeState, domain: &str) -> io::Re
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
 
     #[test]
     fn resolve_probe_target_falls_back_to_system_resolution() {

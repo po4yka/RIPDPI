@@ -13,14 +13,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 use std::{fmt, thread};
 
-use super::super::failure::RuntimeFreezeStallPoint;
 use super::super::state::RuntimeState;
-use super::super::types::{RuntimeRelayGroupSettings, RuntimeRelayRotationSeed};
 use super::freeze::FreezeDetector;
 use super::half_close::RelayActivity;
 use super::pending_response::finish_pending_first_response;
 use super::platform as relay_platform;
 use super::session::RelaySession;
+use crate::runtime::state::model::failure::RuntimeFreezeStallPoint;
+use crate::runtime::state::model::types::{RuntimeRelayGroupSettings, RuntimeRelayRotationSeed};
 
 const RELAY_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 /// A write that makes no progress this long ends the relay: a peer that stops reading
@@ -194,7 +194,7 @@ mod client_cancel_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::failure::RuntimeStallDirection;
+    use crate::runtime::state::model::failure::RuntimeStallDirection;
     use ripdpi_proxy_runtime_adapter::platform::tcp::TcpAckProgress;
     use std::time::{Duration, Instant};
 
@@ -387,7 +387,7 @@ mod tests {
             thread::sleep(Duration::from_millis(150));
             origin.write_all(b"late response").expect("late response");
         });
-        let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
+        let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let relay = thread::spawn(move || {
             copy_inbound_half(
                 &mut upstream_reader,
@@ -428,7 +428,7 @@ mod tests {
         // A TLS record that announces 16 KiB and stops after 100 bytes: a mid-record freeze.
         origin.write_all(&[0x17, 0x03, 0x03, 0x40, 0x00]).expect("record header");
         origin.write_all(&[0u8; 100]).expect("partial record body");
-        let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
+        let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let signals = RelayHalfSignals::for_test(false);
         let freeze = signals.freeze.clone();
         let started = Instant::now();
@@ -476,7 +476,7 @@ mod tests {
         let (upstream, origin) = pair();
         let (mut feeder, mut stalled) = if stall_client { (origin, app) } else { (app, origin) };
         let client = ClientStream::Tcp(client);
-        let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
+        let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let settings = RelayStreamSettings {
             group: state.relay_group(0).expect("relay group"),
             rotation_seed: state.relay_rotation_seed(0).expect("rotation seed"),

@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use ripdpi_proxy_runtime_adapter::platform::tcp::TcpAckProgress;
 use ripdpi_proxy_runtime_adapter::protocol_payload::TlsRecordCursor;
 
-use super::super::failure::{RuntimeFreezeStallPoint, RuntimeStallDirection};
+use crate::runtime::state::model::failure::{RuntimeFreezeStallPoint, RuntimeStallDirection};
 
 pub(in crate::runtime::relay) struct FreezeDetector {
     pub(super) window_ms: u64,

@@ -3,7 +3,6 @@ mod client_job;
 mod proxy_listener;
 mod worker_pool;
 
-use ripdpi_ws_transport_port::ClientStream;
 use std::io;
 use std::sync::Arc as StdArc;
 
@@ -19,8 +18,8 @@ use crate::process;
 
 use self::accept_loop::run_accept_loop;
 pub use self::proxy_listener::{ProxyListener, UnixProxyListener};
-use super::config::RuntimeConfig;
 use super::state::RuntimeState;
+use crate::runtime::state::model::config::RuntimeConfig;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProxyRuntimeCleanupReceipt {
@@ -150,12 +149,6 @@ pub(super) fn run_proxy_with_listener_internal(
     );
     state.flush_host_store();
     result
-}
-
-pub(super) fn close_rejected_client(client: &ClientStream) {
-    if let Some(tcp) = client.as_tcp() {
-        listener_platform::close_rejected_client(tcp);
-    }
 }
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]

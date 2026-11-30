@@ -4,16 +4,16 @@ use std::net::{SocketAddr, TcpStream};
 use std::time::Instant;
 
 #[cfg(test)]
-use super::super::config::{
+use crate::runtime::state::model::config::{
     FirstResponseSettings, first_response_timeout as projected_first_response_timeout,
     first_response_timeout_count_limit,
 };
-use super::super::payload::RuntimeFirstResponseBoundaryTracker;
+use crate::runtime::state::model::payload::RuntimeFirstResponseBoundaryTracker;
 
-use super::super::failure::RuntimeClassifiedFailure;
 use super::super::routing::{classify_response_failure, note_block_signal_for_failure};
 use super::super::state::RuntimeState;
 use super::platform as relay_platform;
+use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 
 #[cfg(test)]
 mod http_response_tests;

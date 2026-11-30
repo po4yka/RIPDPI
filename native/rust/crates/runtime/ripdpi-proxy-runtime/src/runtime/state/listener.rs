@@ -218,6 +218,22 @@ impl Drop for ClientSlotGuard {
     }
 }
 
+pub(in crate::runtime) fn close_rejected_client(client: &ClientStream) {
+    if let Some(tcp) = client.as_tcp() {
+        ripdpi_proxy_runtime_adapter::platform::listener::close_rejected_client(tcp);
+    }
+}
+
+pub(in crate::runtime) fn is_device_local_target_for(peer_ip: IpAddr, target_ip: IpAddr) -> bool {
+    if peer_ip.to_canonical().is_loopback() {
+        return false;
+    }
+    match target_ip.to_canonical() {
+        IpAddr::V4(ip) => ip.is_loopback() || ip.is_unspecified() || ip.is_link_local(),
+        IpAddr::V6(ip) => ip.is_loopback() || ip.is_unspecified() || ip.is_unicast_link_local(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::io::Read;

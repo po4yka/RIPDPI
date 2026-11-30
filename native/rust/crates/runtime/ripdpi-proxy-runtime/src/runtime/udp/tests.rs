@@ -26,15 +26,15 @@ use super::session::UdpFlowSession;
 #[cfg(unix)]
 use super::upstream_pump::ready_udp_poll_keys;
 use super::upstream_pump::{UdpUpstreamPollScratch, pump_udp_upstream_responses};
-use super::{
-    RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, build_udp_relay_sockets,
-    encode_socks5_udp_packet, parse_socks5_udp_packet, sockets,
-};
-use crate::runtime::destination_routing::DestinationEgress;
+use super::{build_udp_relay_sockets, encode_socks5_udp_packet, parse_socks5_udp_packet, sockets};
 use crate::runtime::routing::preferred_targets_for_transport;
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::UDP_FLOW_IDLE_TIMEOUT;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::udp::{
+    RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy,
+};
 
 fn test_runtime_state(config: RuntimeConfig) -> RuntimeState {
     test_runtime_state_with_context(config, None)

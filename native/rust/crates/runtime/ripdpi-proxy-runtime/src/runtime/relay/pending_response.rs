@@ -2,12 +2,12 @@ use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Write};
 use std::net::TcpStream;
 
-use super::super::failure::{RuntimeFailureAction, RuntimeFailureClass};
 use super::super::routing::emit_failure_classified;
 use super::super::state::RuntimeState;
 use super::first_exchange::{FirstResponse, PendingFirstResponse, read_first_response};
 use super::freeze::FreezeDetector;
 use super::session::{FirstResponseOutcome, RelaySharedSession};
+use crate::runtime::state::model::failure::{RuntimeFailureAction, RuntimeFailureClass};
 
 pub(super) fn finish_pending_first_response(
     pending: PendingFirstResponse,

@@ -4,9 +4,9 @@ use std::net::{Ipv4Addr, SocketAddr, TcpListener};
 use std::os::fd::AsRawFd;
 use std::time::Duration;
 
-use crate::runtime::config::RuntimeConfig;
 use crate::runtime::relay::failure_retry::prepare_relay;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::config::RuntimeConfig;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 
@@ -216,7 +216,12 @@ fn run_rotation(end: RotationEnd) -> Option<String> {
     .expect("real first exchange accepted");
     assert_eq!(prepared.success_host.as_deref(), Some("fixture.test"));
     // One prior signal is unconfirmed. Cancellation must not provide its second confirmation.
-    state.note_block_signal("fixture.test", crate::runtime::failure::RuntimeBlockSignal::TcpReset, None, true);
+    state.note_block_signal(
+        "fixture.test",
+        crate::runtime::state::model::failure::RuntimeBlockSignal::TcpReset,
+        None,
+        true,
+    );
     assert_eq!(state.test_services().autolearn_state().last_block_signal, None);
     let stopping_state = state.clone();
     let app_thread = thread::spawn(move || {

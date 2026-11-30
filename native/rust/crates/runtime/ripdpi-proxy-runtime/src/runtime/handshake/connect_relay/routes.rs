@@ -3,7 +3,7 @@ use std::net::{SocketAddr, TcpStream};
 use super::super::super::state::RuntimeState;
 use super::ConnectRelayError;
 use crate::SameSniProfileGuard;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_session_limit::ExitIpSessionGuard;
 
 pub(super) struct UpstreamRoute {

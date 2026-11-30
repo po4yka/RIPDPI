@@ -10,7 +10,7 @@ use crate::runtime::retry::{
 };
 use crate::runtime::routing::{note_block_signal_for_failure, note_route_success_for_transport};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeRouteAdvance, RuntimeTransportProtocol};
+use crate::runtime::state::model::types::{RuntimeRouteAdvance, RuntimeTransportProtocol};
 
 pub(super) fn note_udp_first_response_success(
     state: &RuntimeState,
@@ -111,12 +111,14 @@ fn is_quic_long_header(payload: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
-    use crate::runtime::destination_routing::DestinationEgress;
-    use crate::runtime::types::RuntimeConnectionRoute;
+    use crate::runtime::state::model::config::RuntimeConfig;
+    use crate::runtime::state::model::destination_routing::DestinationEgress;
+    use crate::runtime::state::model::types::RuntimeConnectionRoute;
+    use crate::runtime::state::model::udp::{
+        RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy,
+    };
     use crate::runtime::udp::flow::UdpFlowActivationState;
     use crate::runtime::udp::session::UdpFlowSession;
-    use crate::runtime::udp::{RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy};
     use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
     use std::time::Instant;
 
@@ -208,7 +210,7 @@ mod tests {
         fn on_failure_classified(
             &self,
             _target: SocketAddr,
-            _failure: &crate::runtime::failure::RuntimeClassifiedFailure,
+            _failure: &crate::runtime::state::model::failure::RuntimeClassifiedFailure,
             _host: Option<&str>,
         ) {
         }

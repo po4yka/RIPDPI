@@ -13,12 +13,12 @@ use ripdpi_proxy_runtime_adapter::desync_platform::tcp_desync_executor;
 use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::udp_desync::udp_desync_planner;
 
-pub(super) struct RuntimeDesyncProjection {
-    pub(super) tcp_desync_executor: TcpDesyncExecutor,
-    pub(super) udp_desync_planner: UdpDesyncPlanner,
+pub(in crate::runtime) struct RuntimeDesyncProjection {
+    pub(in crate::runtime) tcp_desync_executor: TcpDesyncExecutor,
+    pub(in crate::runtime) udp_desync_planner: UdpDesyncPlanner,
 }
 
-pub(super) fn runtime_desync_projection(config: &RuntimeConfig) -> RuntimeDesyncProjection {
+pub(in crate::runtime) fn runtime_desync_projection(config: &RuntimeConfig) -> RuntimeDesyncProjection {
     RuntimeDesyncProjection {
         tcp_desync_executor: tcp_desync_executor(config),
         udp_desync_planner: udp_desync_planner(config),

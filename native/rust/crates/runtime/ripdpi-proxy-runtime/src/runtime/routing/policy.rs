@@ -3,7 +3,7 @@ use std::net::SocketAddr;
 
 use super::super::adaptive::now_millis;
 use super::super::state::RuntimeState;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
 pub(in crate::runtime) fn select_route(
     state: &RuntimeState,

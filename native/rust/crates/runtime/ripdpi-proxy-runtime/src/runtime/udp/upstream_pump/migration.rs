@@ -67,7 +67,7 @@ pub(in crate::runtime::udp) fn maybe_rebind_udp_source_port(
 #[cfg(test)]
 mod tests {
     use crate::runtime::state::RuntimeState;
-    use crate::runtime::udp::RuntimeUdpSourceRebindPolicy;
+    use crate::runtime::state::model::udp::RuntimeUdpSourceRebindPolicy;
 
     #[test]
     fn udp_source_rebind_waits_for_short_header_after_two_rounds() {

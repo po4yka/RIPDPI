@@ -1,9 +1,9 @@
 use super::*;
 
-use crate::runtime::config::{RuntimeConfig, WsTunnelMode};
-use crate::runtime::failure::RuntimeClassifiedFailure;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::ws::RuntimeTelegramDc;
+use crate::runtime::state::model::config::{RuntimeConfig, WsTunnelMode};
+use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
+use crate::runtime::state::model::ws::RuntimeTelegramDc;
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyDirectPathCapability, ProxyRuntimeContext};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use std::net::Ipv4Addr;

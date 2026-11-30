@@ -229,7 +229,9 @@ mod tests {
         controller.observe_round_failure(
             None,
             None,
-            RotationFailureReason::ResponseClassified(crate::runtime::failure::RuntimeFailureClass::TlsAlert),
+            RotationFailureReason::ResponseClassified(
+                crate::runtime::state::model::failure::RuntimeFailureClass::TlsAlert,
+            ),
             0,
         );
         let config = RuntimeConfig::default();
@@ -237,7 +239,7 @@ mod tests {
             first_response_settings(&config),
             2,
             0,
-            crate::runtime::payload::RUNTIME_DEFAULT_FAKE_TLS,
+            crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS,
             None,
             None,
             None,
@@ -265,7 +267,9 @@ mod tests {
         rotation.observe_round_failure(
             None,
             None,
-            RotationFailureReason::ResponseClassified(crate::runtime::failure::RuntimeFailureClass::TlsAlert),
+            RotationFailureReason::ResponseClassified(
+                crate::runtime::state::model::failure::RuntimeFailureClass::TlsAlert,
+            ),
             0,
         );
         rotation.start_round(first_response_settings(&config), 4, 0, b"GET / HTTP/1.1\r\n\r\n", None, None, None);
@@ -310,7 +314,7 @@ mod tests {
                 first_response_settings(&config),
                 1,
                 0,
-                crate::runtime::payload::RUNTIME_DEFAULT_FAKE_TLS,
+                crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS,
                 None,
                 None,
                 None,

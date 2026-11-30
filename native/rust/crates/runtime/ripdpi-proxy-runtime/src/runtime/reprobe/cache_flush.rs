@@ -10,7 +10,7 @@ pub(crate) fn flush_runtime_cache_after_handover(state: &RuntimeState) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
 
     #[test]
     fn flush_runtime_cache_after_handover_is_safe_when_cache_is_empty() {

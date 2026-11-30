@@ -16,7 +16,7 @@ use crate::runtime::relay::first_exchange::needs_first_exchange;
 use crate::runtime::relay::session::{FirstOutboundSession, RelaySession};
 use crate::runtime::routing::reconnect_target_without_tfo;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_connect_active;
 use ripdpi_session_limit::ExitIpSessionGuard;

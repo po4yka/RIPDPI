@@ -7,7 +7,7 @@ use super::super::super::state::RuntimeState;
 use super::super::protocol_io::HandshakeKind;
 use super::ConnectRelayError;
 use super::socks_delay::DelayConnect;
-use crate::runtime::types::{RuntimeProxyProtocolMode, RuntimeTransportProtocol};
+use crate::runtime::state::model::types::{RuntimeProxyProtocolMode, RuntimeTransportProtocol};
 
 enum FirstRequestRead {
     Payload(Vec<u8>),
@@ -155,7 +155,7 @@ fn read_first_request(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
     use ripdpi_proxy_runtime_adapter::model::config::{
         DestinationDomainMatcher, DestinationDomainMatcherKind, DestinationRoutingAction, DestinationRoutingNetwork,
         DestinationRoutingPolicy, DestinationRoutingRule, DesyncGroup,

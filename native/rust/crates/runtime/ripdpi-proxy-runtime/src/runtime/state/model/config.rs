@@ -1,4 +1,4 @@
-pub(super) use ripdpi_proxy_runtime_adapter::model::config::{
+pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::config::{
     DETECT_CONNECT, DelayedConnectSettings, FirstResponseSettings, ListenerSettings, NetworkReprobeSettings,
     ProxyHandshakeSettings, ProxyProtocolMode, RelayGroupSettingsTable, ResponseFailureEvidenceSettings,
     RoutePayloadMatcher, RuntimeConfig, TcpRouteConnectSettingsTable, TcpRouteSynDataSettings, UdpGroupSettingsTable,
@@ -10,7 +10,7 @@ pub(super) use ripdpi_proxy_runtime_adapter::model::config::{
     udp_group_settings_with,
 };
 #[cfg(all(test, not(feature = "loom")))]
-pub(super) use ripdpi_proxy_runtime_adapter::model::config::{
+pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::config::{
     DETECT_HTTP_LOCAT, DETECT_TLS_HANDSHAKE_FAILURE, DETECT_TORST, WsTunnelMode, first_response_settings,
 };
 use ripdpi_proxy_runtime_adapter::model::services::GeoMatcher;
@@ -23,24 +23,24 @@ use ripdpi_proxy_runtime_adapter::model::config::{
     warmup_probe_settings, ws_tunnel_settings,
 };
 
-pub(super) struct RuntimeConfigProjection {
-    pub(super) listener_settings: ListenerSettings,
-    pub(super) handshake_settings: ProxyHandshakeSettings,
-    pub(super) delayed_connect_settings: DelayedConnectSettings,
-    pub(super) network_reprobe_settings: NetworkReprobeSettings,
-    pub(super) ws_tunnel_settings: WsTunnelSettings,
-    pub(super) warmup_probe_settings: WarmupProbeSettings,
-    pub(super) route_syn_data_settings: TcpRouteSynDataSettings,
-    pub(super) route_connect_settings: TcpRouteConnectSettingsTable,
-    pub(super) udp_group_settings: UdpGroupSettingsTable,
-    pub(super) route_payload_matcher: RoutePayloadMatcher,
-    pub(super) udp_flow_limit: usize,
-    pub(super) relay_group_settings: RelayGroupSettingsTable,
-    pub(super) relay_first_response: FirstResponseSettings,
-    pub(super) response_failure_evidence_settings: ResponseFailureEvidenceSettings,
+pub(in crate::runtime) struct RuntimeConfigProjection {
+    pub(in crate::runtime) listener_settings: ListenerSettings,
+    pub(in crate::runtime) handshake_settings: ProxyHandshakeSettings,
+    pub(in crate::runtime) delayed_connect_settings: DelayedConnectSettings,
+    pub(in crate::runtime) network_reprobe_settings: NetworkReprobeSettings,
+    pub(in crate::runtime) ws_tunnel_settings: WsTunnelSettings,
+    pub(in crate::runtime) warmup_probe_settings: WarmupProbeSettings,
+    pub(in crate::runtime) route_syn_data_settings: TcpRouteSynDataSettings,
+    pub(in crate::runtime) route_connect_settings: TcpRouteConnectSettingsTable,
+    pub(in crate::runtime) udp_group_settings: UdpGroupSettingsTable,
+    pub(in crate::runtime) route_payload_matcher: RoutePayloadMatcher,
+    pub(in crate::runtime) udp_flow_limit: usize,
+    pub(in crate::runtime) relay_group_settings: RelayGroupSettingsTable,
+    pub(in crate::runtime) relay_first_response: FirstResponseSettings,
+    pub(in crate::runtime) response_failure_evidence_settings: ResponseFailureEvidenceSettings,
 }
 
-pub(super) fn runtime_config_projection_with_geo(
+pub(in crate::runtime) fn runtime_config_projection_with_geo(
     config: &RuntimeConfig,
     geo: Option<Arc<dyn GeoMatcher + Send + Sync>>,
 ) -> RuntimeConfigProjection {

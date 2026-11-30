@@ -1,5 +1,5 @@
 use super::*;
-use crate::runtime::desync::OutboundSendOutcome;
+use crate::runtime::state::model::desync::OutboundSendOutcome;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
 use ripdpi_proxy_runtime_adapter::model::config::OffsetBase;
 

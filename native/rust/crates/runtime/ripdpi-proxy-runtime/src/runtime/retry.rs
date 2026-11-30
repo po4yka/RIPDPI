@@ -4,7 +4,9 @@ use std::net::SocketAddr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::state::RuntimeState;
-use super::types::{RuntimeConnectionRoute, RuntimeRetrySelectionPenalty, RuntimeTransportProtocol};
+use crate::runtime::state::model::types::{
+    RuntimeConnectionRoute, RuntimeRetrySelectionPenalty, RuntimeTransportProtocol,
+};
 
 pub(super) fn now_millis() -> u64 {
     SystemTime::now()

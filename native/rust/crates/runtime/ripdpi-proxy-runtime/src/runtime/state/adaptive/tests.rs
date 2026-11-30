@@ -3,7 +3,7 @@ use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 use super::*;
-use crate::runtime::desync::{DesyncSendRequest, TcpExecutionDisposition};
+use crate::runtime::state::model::desync::{DesyncSendRequest, TcpExecutionDisposition};
 use ripdpi_proxy_runtime_adapter::model::config::{
     ActivationFilter, AutoTtlConfig, DesyncGroup, NumericRange, OffsetExpr, RuntimeConfig, TcpChainStep,
     TcpChainStepKind,

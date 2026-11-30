@@ -1,25 +1,14 @@
 mod adaptive;
 mod client_identity;
-mod config;
-mod destination_routing;
-mod desync;
-mod failure;
-mod geo;
 mod handshake;
 mod listeners;
-mod payload;
-mod ports;
 mod relay;
 mod reprobe;
-mod response;
 mod retry;
 mod routing;
-mod session;
 mod state;
-mod types;
 mod udp;
 mod warmup;
-mod ws;
 
 use std::io;
 use std::sync::Arc;
@@ -30,7 +19,9 @@ use ripdpi_ws_transport_port::WsTransport;
 pub use self::listeners::{ProxyListener, ProxyRuntimeCleanupReceipt, UnixProxyListener};
 use self::listeners::{build_listener, run_proxy_with_listener_internal};
 use self::state::RuntimeState;
-pub use geo::{RuntimeGeoDatabaseVersions, RuntimeGeoIpMetadata, load_geo_database_versions, load_geoip_metadata};
+pub use crate::runtime::state::model::geo::{
+    RuntimeGeoDatabaseVersions, RuntimeGeoIpMetadata, load_geo_database_versions, load_geoip_metadata,
+};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
 
 pub fn run_proxy(config: RuntimeConfig, ws_transport: Arc<dyn WsTransport>) -> io::Result<()> {
@@ -89,9 +80,9 @@ mod tests {
     use super::{
         ProxyRuntimeCleanupReceipt, create_listener, ordinary_proxy_result, run_proxy_with_embedded_control_receipt,
     };
-    use crate::runtime::desync::DesyncSendRequest;
     use crate::runtime::routing::{advance_route_for_failure, select_route};
     use crate::runtime::state::RuntimeState;
+    use crate::runtime::state::model::desync::DesyncSendRequest;
     use crate::sync::{Arc, AtomicUsize};
     use ripdpi_proxy_runtime_adapter::model::config::{
         DETECT_CONNECT, DETECT_HTTP_LOCAT, DesyncGroup, OffsetExpr, RuntimeConfig, TcpChainStep, TcpChainStepKind,

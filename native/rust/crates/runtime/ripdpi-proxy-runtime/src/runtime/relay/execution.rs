@@ -8,7 +8,7 @@ use super::super::state::RuntimeState;
 use super::failure_retry::record_stream_relay_success;
 use super::session::RelaySession;
 use super::stream_copy::{RelayStreamSettings, relay_freeze_point, relay_streams};
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeRelayTimeouts};
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeRelayTimeouts};
 
 #[inline(never)]
 pub(super) fn relay_established_streams(

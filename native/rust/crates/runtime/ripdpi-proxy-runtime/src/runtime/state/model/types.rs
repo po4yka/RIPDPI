@@ -11,11 +11,11 @@ use ripdpi_proxy_runtime_adapter::model::session::{
     classify_first_outbound_payload,
 };
 
-pub(super) type RuntimeConnectionRoute = ConnectionRoute;
-pub(super) type RuntimeRetrySelectionPenalty = RetrySelectionPenalty;
-pub(super) type RuntimeRouteAdvance<'a> = RouteAdvance<'a>;
-pub(super) type RuntimeTransportProtocol = TransportProtocol;
-pub(super) fn runtime_classify_first_outbound_payload(
+pub(in crate::runtime) type RuntimeConnectionRoute = ConnectionRoute;
+pub(in crate::runtime) type RuntimeRetrySelectionPenalty = RetrySelectionPenalty;
+pub(in crate::runtime) type RuntimeRouteAdvance<'a> = RouteAdvance<'a>;
+pub(in crate::runtime) type RuntimeTransportProtocol = TransportProtocol;
+pub(in crate::runtime) fn runtime_classify_first_outbound_payload(
     policy: &FirstOutboundPayloadPolicy,
     payload: &[u8],
 ) -> OutboundPayloadInfo {
@@ -23,7 +23,7 @@ pub(super) fn runtime_classify_first_outbound_payload(
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum RuntimeProxyProtocolMode {
+pub(in crate::runtime) enum RuntimeProxyProtocolMode {
     Transparent,
     HttpConnect,
     Mixed { shadowsocks_enabled: bool },
@@ -31,13 +31,13 @@ pub(super) enum RuntimeProxyProtocolMode {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct RuntimeTarget {
-    pub(super) addr: SocketAddr,
-    pub(super) host: Option<String>,
+pub(in crate::runtime) struct RuntimeTarget {
+    pub(in crate::runtime) addr: SocketAddr,
+    pub(in crate::runtime) host: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum RuntimeClientRequest {
+pub(in crate::runtime) enum RuntimeClientRequest {
     Socks4Connect(RuntimeTarget),
     Socks5Connect(RuntimeTarget),
     Socks5UdpAssociate(SocketAddr),
@@ -45,50 +45,50 @@ pub(super) enum RuntimeClientRequest {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct RuntimeSessionError {
-    pub(super) code: u8,
+pub(in crate::runtime) struct RuntimeSessionError {
+    pub(in crate::runtime) code: u8,
 }
 
 #[derive(Clone)]
-pub(super) struct RuntimeSessionState(pub(super) SessionState);
+pub(in crate::runtime) struct RuntimeSessionState(pub(in crate::runtime) SessionState);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct RuntimeOutboundProgress {
-    pub(super) round: u32,
-    pub(super) payload_size: usize,
-    pub(super) stream_start: usize,
-    pub(super) stream_end: usize,
+pub(in crate::runtime) struct RuntimeOutboundProgress {
+    pub(in crate::runtime) round: u32,
+    pub(in crate::runtime) payload_size: usize,
+    pub(in crate::runtime) stream_start: usize,
+    pub(in crate::runtime) stream_end: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct RuntimeRelayTimeouts {
-    pub(super) freeze_window_ms: u32,
-    pub(super) freeze_min_bytes: u32,
-    pub(super) freeze_max_stalls: u32,
+pub(in crate::runtime) struct RuntimeRelayTimeouts {
+    pub(in crate::runtime) freeze_window_ms: u32,
+    pub(in crate::runtime) freeze_min_bytes: u32,
+    pub(in crate::runtime) freeze_max_stalls: u32,
 }
 
-pub(super) type RuntimeRelayRotationSeed = (DesyncGroup, RotationPolicy);
+pub(in crate::runtime) type RuntimeRelayRotationSeed = (DesyncGroup, RotationPolicy);
 
 #[derive(Clone)]
-pub(super) struct RuntimeRelayGroupSettings {
+pub(in crate::runtime) struct RuntimeRelayGroupSettings {
     inner: RelayGroupSettings,
 }
 
 impl RuntimeRelayGroupSettings {
-    pub(super) fn from_adapter(inner: RelayGroupSettings) -> Self {
+    pub(in crate::runtime) fn from_adapter(inner: RelayGroupSettings) -> Self {
         Self { inner }
     }
 
-    pub(super) fn drop_sack(&self) -> bool {
+    pub(in crate::runtime) fn drop_sack(&self) -> bool {
         self.inner.drop_sack
     }
 
-    pub(super) fn timeouts(&self) -> RuntimeRelayTimeouts {
+    pub(in crate::runtime) fn timeouts(&self) -> RuntimeRelayTimeouts {
         runtime_relay_timeouts(self.inner.timeouts)
     }
 }
 
-pub(super) fn runtime_relay_timeouts(settings: RuntimeTimeoutSettings) -> RuntimeRelayTimeouts {
+pub(in crate::runtime) fn runtime_relay_timeouts(settings: RuntimeTimeoutSettings) -> RuntimeRelayTimeouts {
     RuntimeRelayTimeouts {
         freeze_window_ms: settings.freeze_window_ms,
         freeze_min_bytes: settings.freeze_min_bytes,
@@ -97,7 +97,7 @@ pub(super) fn runtime_relay_timeouts(settings: RuntimeTimeoutSettings) -> Runtim
 }
 
 impl RuntimeRelayTimeouts {
-    pub(super) fn into_adapter(self) -> RuntimeTimeoutSettings {
+    pub(in crate::runtime) fn into_adapter(self) -> RuntimeTimeoutSettings {
         RuntimeTimeoutSettings {
             freeze_window_ms: self.freeze_window_ms,
             freeze_min_bytes: self.freeze_min_bytes,
@@ -107,7 +107,7 @@ impl RuntimeRelayTimeouts {
     }
 }
 
-pub(super) fn runtime_client_request(request: ClientRequest) -> RuntimeClientRequest {
+pub(in crate::runtime) fn runtime_client_request(request: ClientRequest) -> RuntimeClientRequest {
     match request {
         ClientRequest::Socks4Connect(target) => {
             RuntimeClientRequest::Socks4Connect(RuntimeTarget { addr: target.addr, host: target.host })
@@ -122,11 +122,11 @@ pub(super) fn runtime_client_request(request: ClientRequest) -> RuntimeClientReq
     }
 }
 
-pub(super) fn runtime_session_error(error: SessionError) -> RuntimeSessionError {
+pub(in crate::runtime) fn runtime_session_error(error: SessionError) -> RuntimeSessionError {
     RuntimeSessionError { code: error.code }
 }
 
-pub(super) fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOutboundProgress {
+pub(in crate::runtime) fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOutboundProgress {
     RuntimeOutboundProgress {
         round: progress.round,
         payload_size: progress.payload_size,
@@ -136,7 +136,7 @@ pub(super) fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOu
 }
 
 impl RuntimeOutboundProgress {
-    pub(super) fn into_adapter(self) -> OutboundProgress {
+    pub(in crate::runtime) fn into_adapter(self) -> OutboundProgress {
         OutboundProgress {
             round: self.round,
             payload_size: self.payload_size,

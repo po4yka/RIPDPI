@@ -6,7 +6,7 @@ use super::error::ConnectAttemptError;
 use super::post_connect::{apply_group_socket_options, bound_deferred_first_write, record_connect_telemetry};
 use super::socket::connect_socket_detailed_observed;
 use super::socks::connect_via_socks;
-use crate::runtime::destination_routing::DestinationEgress;
+use crate::runtime::state::model::destination_routing::DestinationEgress;
 
 pub(in crate::runtime::routing) fn connect_target_candidates_via_group(
     targets: &[SocketAddr],
@@ -188,7 +188,7 @@ mod tests {
 #[cfg(all(test, not(feature = "loom")))]
 mod exit_ip_cap_wiring_tests {
     use super::*;
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
     use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, UpstreamSocksConfig};
     use ripdpi_session_limit::DEFAULT_EXIT_IP_SESSION_CAP;
     use std::io::{Read, Write};

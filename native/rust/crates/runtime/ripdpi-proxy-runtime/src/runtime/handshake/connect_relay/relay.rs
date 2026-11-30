@@ -6,7 +6,7 @@ use super::ConnectRelayError;
 use super::reply::{SuccessReply, write_success_reply};
 use super::routes::{UpstreamRoute, connect_delayed_route, connect_immediate_route, connect_ws_seed_route};
 use crate::runtime::relay::RelayFlow;
-use crate::runtime::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 pub(super) fn immediate_connect_relay(

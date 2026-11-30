@@ -4,7 +4,7 @@ use ripdpi_proxy_runtime_adapter::udp_desync::{
 };
 
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeOutboundProgress, RuntimeSessionState};
+use crate::runtime::state::model::types::{RuntimeOutboundProgress, RuntimeSessionState};
 
 struct TrackedInitial {
     context: QuicInitialResponseContext,

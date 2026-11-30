@@ -1,5 +1,5 @@
 use super::*;
-use crate::runtime::config::RuntimeConfig;
+use crate::runtime::state::model::config::RuntimeConfig;
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, TcpListener};
 use std::thread;

@@ -4,7 +4,6 @@ mod flow;
 mod flow_selection;
 mod remote_feedback;
 mod session;
-mod settings;
 mod sockets;
 mod upstream_pump;
 mod upstream_send;
@@ -25,10 +24,6 @@ use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use self::client_receive::{UdpClientReceiveConfig, receive_and_forward_udp_client_packet};
 use self::flow::{UdpFlowActivationState, UdpFlowExpirySchedule, UdpFlowKey};
 use self::flow_selection::expire_udp_flows;
-pub(in crate::runtime) use self::settings::{
-    RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
-    runtime_udp_packet_settings,
-};
 pub(crate) use self::sockets::{ClientDatagrams, UNIX_CLIENT_ADDR, build_udp_relay_sockets};
 use self::upstream_pump::{UdpUpstreamPollScratch, pump_udp_upstream_responses};
 use super::adaptive::emit_due_direct_path_learning_timeouts;

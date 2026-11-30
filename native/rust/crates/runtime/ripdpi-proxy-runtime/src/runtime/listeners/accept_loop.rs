@@ -2,12 +2,12 @@ use ripdpi_ws_transport_port::ClientStream;
 use std::io;
 use std::time::{Duration, Instant};
 
-use crate::runtime::state::RuntimeState;
+use crate::runtime::state::{RuntimeState, close_rejected_client};
 
 use super::ProxyListener;
+use super::RuntimeShutdown;
 use super::client_job::ClientJob;
 use super::worker_pool::{ClientWorkerPool, WorkerDrainOutcome};
-use super::{RuntimeShutdown, close_rejected_client};
 
 const ACCEPT_IDLE_SLEEP: Duration = Duration::from_millis(25);
 const ACCEPT_BATCH_LIMIT: usize = 64;

@@ -10,30 +10,30 @@ use ripdpi_proxy_runtime_adapter::ws_bootstrap::{
     should_tunnel_fallback_with, should_tunnel_first_with, telegram_dc_host,
 };
 
-pub(super) type RuntimeEncryptedDnsIpAnswers = EncryptedDnsIpAnswers;
+pub(in crate::runtime) type RuntimeEncryptedDnsIpAnswers = EncryptedDnsIpAnswers;
 
-pub(super) fn runtime_should_ws_tunnel_first(
+pub(in crate::runtime) fn runtime_should_ws_tunnel_first(
     target: SocketAddr,
     settings: &WsTunnelSettings,
 ) -> Option<RuntimeTelegramDc> {
     should_tunnel_first_with(target, settings).map(RuntimeTelegramDc::from_adapter)
 }
 
-pub(super) fn runtime_should_ws_tunnel_fallback(
+pub(in crate::runtime) fn runtime_should_ws_tunnel_fallback(
     target: SocketAddr,
     settings: &WsTunnelSettings,
 ) -> Option<RuntimeTelegramDc> {
     should_tunnel_fallback_with(target, settings).map(RuntimeTelegramDc::from_adapter)
 }
 
-pub(super) fn runtime_ws_tunnel_config(
+pub(in crate::runtime) fn runtime_ws_tunnel_config(
     settings: &WsTunnelSettings,
     resolved_addr: Option<SocketAddr>,
 ) -> RuntimeWsTunnelConfig {
     RuntimeWsTunnelConfig::from_adapter(ws_tunnel_config_with(settings, resolved_addr))
 }
 
-pub(super) fn runtime_resolve_host_via_encrypted_dns(
+pub(in crate::runtime) fn runtime_resolve_host_via_encrypted_dns(
     host: &str,
     runtime_context: Option<&ProxyRuntimeContext>,
     protect_path: Option<&str>,
@@ -42,7 +42,7 @@ pub(super) fn runtime_resolve_host_via_encrypted_dns(
     resolve_host_via_encrypted_dns(host, runtime_context, protect_path, ipv6_enabled)
 }
 
-pub(super) fn runtime_resolve_host_via_encrypted_dns_with_cancel(
+pub(in crate::runtime) fn runtime_resolve_host_via_encrypted_dns_with_cancel(
     host: &str,
     runtime_context: Option<&ProxyRuntimeContext>,
     protect_path: Option<&str>,
@@ -52,7 +52,7 @@ pub(super) fn runtime_resolve_host_via_encrypted_dns_with_cancel(
     resolve_host_via_encrypted_dns_with_cancel(host, runtime_context, protect_path, ipv6_enabled, should_cancel)
 }
 
-pub(super) fn runtime_encrypted_dns_ip_answers_for_host(
+pub(in crate::runtime) fn runtime_encrypted_dns_ip_answers_for_host(
     host: &str,
     runtime_context: Option<&ProxyRuntimeContext>,
     protect_path: Option<&str>,
@@ -60,37 +60,37 @@ pub(super) fn runtime_encrypted_dns_ip_answers_for_host(
     encrypted_dns_ip_answers_for_host(host, runtime_context, protect_path)
 }
 
-pub(super) fn runtime_detect_telegram_dc(target: SocketAddr) -> Option<u8> {
+pub(in crate::runtime) fn runtime_detect_telegram_dc(target: SocketAddr) -> Option<u8> {
     detect_telegram_dc(target)
 }
 
 /// DC of `target` only when it is one of Telegram's exact bootstrap
 /// addresses; never a subnet guess.
-pub(super) fn runtime_exact_telegram_dc(target: SocketAddr) -> Option<RuntimeTelegramDc> {
+pub(in crate::runtime) fn runtime_exact_telegram_dc(target: SocketAddr) -> Option<RuntimeTelegramDc> {
     ripdpi_ws_transport_port::exact_dc_from_ip(target.ip()).map(RuntimeTelegramDc::from_adapter)
 }
 
-pub(super) fn runtime_telegram_dc_host(dc: u8) -> String {
+pub(in crate::runtime) fn runtime_telegram_dc_host(dc: u8) -> String {
     telegram_dc_host(dc)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct RuntimeTelegramDc(TelegramDc);
+pub(in crate::runtime) struct RuntimeTelegramDc(TelegramDc);
 
 impl RuntimeTelegramDc {
-    pub(super) fn number(self) -> u8 {
+    pub(in crate::runtime) fn number(self) -> u8 {
         self.0.number()
     }
 
-    pub(super) fn raw(self) -> i32 {
+    pub(in crate::runtime) fn raw(self) -> i32 {
         self.0.raw()
     }
 
-    pub(super) fn class(self) -> impl std::fmt::Debug {
+    pub(in crate::runtime) fn class(self) -> impl std::fmt::Debug {
         self.0.class()
     }
 
-    pub(super) fn into_adapter(self) -> TelegramDc {
+    pub(in crate::runtime) fn into_adapter(self) -> TelegramDc {
         self.0
     }
 
@@ -99,22 +99,22 @@ impl RuntimeTelegramDc {
     }
 
     #[cfg(test)]
-    pub(super) fn production(dc: u8) -> Self {
+    pub(in crate::runtime) fn production(dc: u8) -> Self {
         Self(TelegramDc::production(dc))
     }
 
     #[cfg(test)]
-    pub(super) fn from_raw(raw_dc: i32) -> Option<Self> {
+    pub(in crate::runtime) fn from_raw(raw_dc: i32) -> Option<Self> {
         TelegramDc::from_raw(raw_dc).map(Self)
     }
 }
 
-pub(super) struct RuntimeWsTunnelConfig {
+pub(in crate::runtime) struct RuntimeWsTunnelConfig {
     inner: WsTunnelConfig,
     #[cfg(test)]
-    pub(super) resolved_addr: Option<SocketAddr>,
+    pub(in crate::runtime) resolved_addr: Option<SocketAddr>,
     #[cfg(test)]
-    pub(super) connect_timeout: Option<std::time::Duration>,
+    pub(in crate::runtime) connect_timeout: Option<std::time::Duration>,
 }
 
 impl RuntimeWsTunnelConfig {
@@ -128,11 +128,11 @@ impl RuntimeWsTunnelConfig {
         }
     }
 
-    pub(super) fn connect_timeout(&self) -> Option<std::time::Duration> {
+    pub(in crate::runtime) fn connect_timeout(&self) -> Option<std::time::Duration> {
         self.inner.connect_timeout
     }
 
-    pub(super) fn with_connect_timeout(mut self, timeout: std::time::Duration) -> Self {
+    pub(in crate::runtime) fn with_connect_timeout(mut self, timeout: std::time::Duration) -> Self {
         self.inner.connect_timeout = Some(timeout);
         #[cfg(test)]
         {
@@ -141,18 +141,21 @@ impl RuntimeWsTunnelConfig {
         self
     }
 
-    pub(super) fn as_adapter(&self) -> &WsTunnelConfig {
+    pub(in crate::runtime) fn as_adapter(&self) -> &WsTunnelConfig {
         &self.inner
     }
 }
 
-pub(super) enum WsSeedClassification {
+pub(in crate::runtime) enum WsSeedClassification {
     NotMtproto,
     UnmappableDc { raw_dc: i32, dc: Option<RuntimeTelegramDc> },
     ValidatedMtproto { dc: RuntimeTelegramDc },
 }
 
-pub(super) fn runtime_classify_mtproto_seed(transport: &dyn WsTransport, seed: &[u8]) -> WsSeedClassification {
+pub(in crate::runtime) fn runtime_classify_mtproto_seed(
+    transport: &dyn WsTransport,
+    seed: &[u8],
+) -> WsSeedClassification {
     match transport.classify_mtproto_seed(seed) {
         MtprotoSeedClassification::NotMtproto => WsSeedClassification::NotMtproto,
         MtprotoSeedClassification::UnmappableDc { raw_dc, dc } => {
@@ -164,7 +167,7 @@ pub(super) fn runtime_classify_mtproto_seed(transport: &dyn WsTransport, seed: &
     }
 }
 
-pub(super) fn runtime_relay_ws_tunnel(
+pub(in crate::runtime) fn runtime_relay_ws_tunnel(
     transport: &dyn WsTransport,
     client: ClientStream,
     dc: RuntimeTelegramDc,

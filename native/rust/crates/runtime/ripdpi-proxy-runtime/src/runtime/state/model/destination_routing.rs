@@ -9,14 +9,14 @@ use ripdpi_proxy_runtime_adapter::model::decision::TransportProtocol;
 use ripdpi_proxy_runtime_adapter::model::services::GeoMatcher;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum DestinationEgress {
+pub(in crate::runtime) enum DestinationEgress {
     Tunneled,
     Direct,
     Block,
 }
 
 #[derive(Clone)]
-pub(super) struct DestinationRoutingEvaluator {
+pub(in crate::runtime) struct DestinationRoutingEvaluator {
     rules: Box<[CompiledRule]>,
 }
 
@@ -44,20 +44,20 @@ enum MatchState {
 }
 
 impl DestinationRoutingEvaluator {
-    pub(super) fn compile(policy: &DestinationRoutingPolicy) -> Self {
+    pub(in crate::runtime) fn compile(policy: &DestinationRoutingPolicy) -> Self {
         let rules = policy.rules.iter().filter_map(CompiledRule::compile).collect::<Vec<_>>().into_boxed_slice();
         Self { rules }
     }
 
-    pub(super) fn is_active(&self) -> bool {
+    pub(in crate::runtime) fn is_active(&self) -> bool {
         !self.rules.is_empty()
     }
 
-    pub(super) fn may_need_host(&self) -> bool {
+    pub(in crate::runtime) fn may_need_host(&self) -> bool {
         self.rules.iter().any(|rule| !rule.domains.is_empty())
     }
 
-    pub(super) fn evaluate(
+    pub(in crate::runtime) fn evaluate(
         &self,
         target: SocketAddr,
         host: Option<&str>,
@@ -67,7 +67,12 @@ impl DestinationRoutingEvaluator {
         self.evaluate_target(Some(target.ip()), target.port(), host, transport, geo)
     }
 
-    pub(super) fn evaluate_unresolved(&self, host: &str, port: u16, geo: Option<&dyn GeoMatcher>) -> DestinationEgress {
+    pub(in crate::runtime) fn evaluate_unresolved(
+        &self,
+        host: &str,
+        port: u16,
+        geo: Option<&dyn GeoMatcher>,
+    ) -> DestinationEgress {
         self.evaluate_target(None, port, Some(host), TransportProtocol::Tcp, geo)
     }
 

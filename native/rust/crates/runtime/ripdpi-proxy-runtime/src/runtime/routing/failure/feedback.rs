@@ -1,15 +1,15 @@
-use crate::runtime::desync::{EvolutionAttempt, FakeTtlAttempt};
+use crate::runtime::state::model::desync::{EvolutionAttempt, FakeTtlAttempt};
 use std::io;
 use std::net::SocketAddr;
 
 use crate::runtime::adaptive::{
     note_adaptive_fake_ttl_failure, note_adaptive_tcp_failure, note_direct_path_tls_post_client_hello_failure,
 };
-use crate::runtime::failure::{RuntimeClassifiedFailure, RuntimeFailureClass};
 use crate::runtime::retry::note_retry_failure;
 use crate::runtime::routing::policy::preferred_targets_for_transport;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+use crate::runtime::state::model::failure::{RuntimeClassifiedFailure, RuntimeFailureClass};
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
 pub(super) fn record_failure_feedback(
     state: &RuntimeState,
@@ -52,7 +52,7 @@ pub(super) fn record_failure_feedback(
 mod tests {
     use super::*;
     use crate::runtime::adaptive::note_direct_path_tcp_success;
-    use crate::runtime::config::RuntimeConfig;
+    use crate::runtime::state::model::config::RuntimeConfig;
     use std::net::{IpAddr, Ipv4Addr};
     use std::sync::Arc;
 
@@ -93,7 +93,7 @@ mod tests {
         fn on_failure_classified(
             &self,
             _target: SocketAddr,
-            _failure: &crate::runtime::failure::RuntimeClassifiedFailure,
+            _failure: &crate::runtime::state::model::failure::RuntimeClassifiedFailure,
             _host: Option<&str>,
         ) {
         }

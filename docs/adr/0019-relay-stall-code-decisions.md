@@ -24,7 +24,7 @@ Only silence (no data, no RST, no FIN) while data was expected is evidence of a 
 
 The cursor follows TLS record boundaries in one direction of a stream. A record header with a type from 20 to 23 and a 0x03 major version (RFC 8446 section 5.1) is TLS; any other header marks the stream as not TLS for good, because an encrypted stream cannot be resynchronized. Data is in flight when the stream rests inside a record, or right after a record of at least 2^14 bytes, the largest TLS plaintext fragment. The proxy relay, the tunnel TCP splice, and the relay-core SOCKS relay share this one cursor.
 
-### ripdpi-proxy-runtime/src/runtime/relay/stream_copy/freeze.rs#FreezeDetector
+### ripdpi-proxy-runtime/src/runtime/relay/freeze.rs#FreezeDetector
 
 A window is stalled when fewer than `min_bytes` move in a direction that has data in flight. For a download, data is in flight when the stream rests inside a TLS record, or right after a record of at least 2^14 bytes (the largest TLS plaintext fragment, RFC 8446 section 5.1): a sender cuts a longer stream into full records, so more data almost always follows a full one. For an upload, data is in flight when the upstream socket has unacknowledged segments. An idle keepalive, a long poll, and a slow reader rest at a small record boundary with nothing unacknowledged, so they never count. A request that waits for its response is not data in flight, because a long poll looks the same. The first acknowledgement sample only sets the baseline, because an earlier window may have acknowledged data. The first response feeds the detector too, so that record tracking starts at the first server byte. A stream whose first bytes are not a TLS record header is not tracked.
 

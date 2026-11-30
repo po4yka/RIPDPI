@@ -1,5 +1,5 @@
 use super::*;
-use crate::runtime::config::RuntimeConfig;
+use crate::runtime::state::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::model::config::DesyncGroup;
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener};

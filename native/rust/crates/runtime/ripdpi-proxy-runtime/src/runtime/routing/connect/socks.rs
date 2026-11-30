@@ -121,7 +121,7 @@ mod tests {
         let upstream = listener.local_addr().expect("upstream address");
         let control = Arc::new(EmbeddedProxyControl::new(None));
         let state = RuntimeState::new(
-            crate::runtime::config::RuntimeConfig::default(),
+            crate::runtime::state::model::config::RuntimeConfig::default(),
             Some(control.clone()),
             Arc::new(ripdpi_ws_tunnel::TelegramWsTransport),
         )
@@ -162,7 +162,7 @@ mod tests {
         });
 
         let started = Instant::now();
-        let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
+        let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let err = connect_via_socks(
             target,
             upstream,
@@ -195,7 +195,7 @@ mod tests {
         });
 
         let started = Instant::now();
-        let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
+        let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let err = connect_via_socks(
             target,
             upstream,
@@ -227,7 +227,7 @@ mod tests {
             stream.write_all(&[0x05, 0, 0, 0x01, 127, 0, 0, 1, 0x1f, 0x90]).expect("write connect success");
         });
 
-        let state = RuntimeState::test(crate::runtime::config::RuntimeConfig::default());
+        let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let stream = connect_via_socks(
             target,
             upstream,
@@ -262,7 +262,7 @@ mod tests {
             stream.write_all(&[0x05, 0, 0, 0x01, 127, 0, 0, 1, 0x1f, 0x90]).expect("write connect success");
             (greeting, userpass)
         });
-        let mut config = crate::runtime::config::RuntimeConfig::default();
+        let mut config = crate::runtime::state::model::config::RuntimeConfig::default();
         config.groups[0].policy.ext_socks = Some(ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksConfig {
             addr: upstream,
             auth: Some(ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksAuth {
@@ -301,7 +301,7 @@ mod tests {
             stream.read_exact(&mut userpass).expect("read RFC 1929 request");
             stream.write_all(&[0x01, 0x01]).expect("reject credentials");
         });
-        let mut config = crate::runtime::config::RuntimeConfig::default();
+        let mut config = crate::runtime::state::model::config::RuntimeConfig::default();
         config.groups[0].policy.ext_socks = Some(ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksConfig {
             addr: upstream,
             auth: Some(ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksAuth {

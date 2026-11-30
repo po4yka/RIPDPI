@@ -150,7 +150,7 @@ mod tests {
     use std::thread;
 
     fn test_state(ipv6: bool, resolve: bool) -> RuntimeState {
-        let mut config = crate::runtime::config::RuntimeConfig::default();
+        let mut config = crate::runtime::state::model::config::RuntimeConfig::default();
         config.network.ipv6 = ipv6;
         config.network.resolve = resolve;
         RuntimeState::test(config)
@@ -220,7 +220,7 @@ mod tests {
             let _ = stream.read(&mut sink);
             (greeting, userpass)
         });
-        let mut config = crate::runtime::config::RuntimeConfig::default();
+        let mut config = crate::runtime::state::model::config::RuntimeConfig::default();
         config.groups[0].policy.ext_socks = Some(ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksConfig {
             addr: upstream,
             auth: Some(ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksAuth {
