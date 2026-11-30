@@ -5,15 +5,16 @@ use std::time::Instant;
 
 use crate::sync::{Arc, AtomicBool, Ordering};
 
-use super::feedback::note_udp_flow_timeout_failure;
-use super::flow_selection::try_advance_udp_preferred_target;
+use super::remote_feedback::{Nonce, send_frame, udp_feedback};
 use super::session::UdpFlowSession;
+use super::sockets::ClientDatagrams;
 use super::upstream_socks::UpstreamUdpSocks;
 use super::{RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy};
 use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
 use crate::runtime::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 /// A flow is one client endpoint talking to one target. The payload-derived host is
@@ -27,6 +28,28 @@ pub(super) struct UdpFlowKey {
     pub(super) target: SocketAddr,
     pub(super) preserve_host_in_response: bool,
     pub(super) authoritative_host: Option<String>,
+}
+
+pub(super) struct UdpClientPacket<'a> {
+    pub(super) sender: SocketAddr,
+    pub(super) original_target: SocketAddr,
+    pub(super) payload: &'a [u8],
+    pub(super) host: Option<String>,
+    pub(super) preserve_host_in_response: bool,
+    pub(super) cache_host: bool,
+    /// `host` came from the SOCKS5 header, not from the payload.
+    pub(super) host_is_authoritative: bool,
+}
+
+impl UdpClientPacket<'_> {
+    pub(super) fn flow_key(&self) -> UdpFlowKey {
+        UdpFlowKey {
+            client: self.sender,
+            target: self.original_target,
+            preserve_host_in_response: self.preserve_host_in_response,
+            authoritative_host: self.host.clone().filter(|_| self.host_is_authoritative),
+        }
+    }
 }
 
 pub(super) struct UdpFlowActivationState {
@@ -108,63 +131,42 @@ pub(super) fn udp_flow_at_capacity<T>(
     RuntimeState::udp_flow_at_capacity(flow_state.contains_key(flow_key), flow_state.len(), flow_limit)
 }
 
-pub(super) fn expire_udp_flows(
-    state: &RuntimeState,
-    flow_state: &mut HashMap<UdpFlowKey, UdpFlowActivationState>,
-    protect_path: Option<&str>,
-    now: Instant,
-    expired: &mut Vec<UdpFlowKey>,
-) -> io::Result<()> {
-    expired.clear();
-    expired.extend(
-        flow_state
-            .iter()
-            .filter(|(_, value)| now.duration_since(value.last_used) >= UDP_FLOW_IDLE_TIMEOUT)
-            .map(|(key, _)| key.clone()),
-    );
-
-    for key in expired.iter() {
-        let Some(mut entry) = flow_state.remove(key) else {
-            continue;
-        };
-        if !entry.is_active(state)
-            || !entry.awaiting_response
-            || !entry.session.feedback_is_eligible()
-            || entry.session.has_unverifiable_client_offer()
-            || entry.session.has_provisional_retry()
-        {
-            state.discard_evolver_attempt(entry.evolution_attempt);
-            continue;
-        }
-        if try_advance_udp_preferred_target(state, protect_path, &mut entry, now)? {
-            flow_state.insert(key.clone(), entry);
-            continue;
-        }
-        note_udp_flow_timeout_failure(state, &entry)?;
-    }
-    Ok(())
-}
-
-/// Handles a hard send or receive error on one flow like an unanswered expiry: move to the
-/// next target candidate (for example IPv6 to IPv4 when the device has no IPv6 route), or
-/// record the failure and drop the flow. Other flows of the association keep running.
-pub(super) fn retire_failed_udp_flow(
-    state: &RuntimeState,
-    flow_state: &mut HashMap<UdpFlowKey, UdpFlowActivationState>,
+pub(super) fn drain_errors(
+    state: &crate::runtime::state::RuntimeState,
+    client_relay: &impl ClientDatagrams,
     key: &UdpFlowKey,
-    protect_path: Option<&str>,
-    now: Instant,
-) -> io::Result<()> {
-    let Some(mut entry) = flow_state.remove(key) else {
-        return Ok(());
+    entry: &mut UdpFlowActivationState,
+    nonce: Option<&Nonce>,
+) -> io::Result<bool> {
+    let Some(nonce) = nonce else { return Ok(false) };
+    if !entry.remote_feedback.enabled || !entry.is_active(state) {
+        return Ok(false);
+    }
+    let Ok(errors) = udp_error_queue::drain(&entry.upstream) else {
+        entry.remote_feedback.reset_socket();
+        return Ok(false);
     };
-    if !entry.is_active(state) {
-        state.discard_evolver_attempt(entry.evolution_attempt);
-        return Ok(());
+    let progressed = !errors.is_empty();
+    for error in errors {
+        if error.target != entry.current_target
+            || error.source.is_ipv4() != entry.logical_target.is_ipv4()
+            || entry.current_target.is_ipv4() != entry.logical_target.is_ipv4()
+        {
+            continue;
+        }
+        let Some(id) = entry.remote_feedback.matching_id(&error.payload_prefix) else { continue };
+        let error = udp_feedback::RemoteError {
+            source: error.source,
+            target: entry.logical_target,
+            icmp_type: error.icmp_type,
+            icmp_code: error.icmp_code,
+            info: error.info,
+        };
+        let Ok(frame) = udp_feedback::encode_error(nonce, id, &error) else { continue };
+        if !entry.is_active(state) {
+            break;
+        }
+        send_frame(client_relay, key.client, &frame)?;
     }
-    if try_advance_udp_preferred_target(state, protect_path, &mut entry, now)? {
-        flow_state.insert(key.clone(), entry);
-        return Ok(());
-    }
-    note_udp_flow_timeout_failure(state, &entry)
+    Ok(progressed)
 }

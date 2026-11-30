@@ -6,8 +6,9 @@ use std::thread;
 use std::time::Duration;
 
 use crate::runtime::config::RuntimeConfig;
-use crate::runtime::udp::client_receive::UdpClientPacket;
+use crate::runtime::udp::flow::UdpClientPacket;
 use crate::runtime::udp::flow_selection::ensure_udp_flow_selected;
+use crate::runtime::udp::upstream_send::send_udp_flow_payload;
 use crate::sync::{Arc, AtomicBool};
 use ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksConfig;
 
@@ -83,7 +84,7 @@ fn closed_control_retirement_and_expiry_do_not_replay_cached_payload_to_a_fallba
             }
         });
         if expiry {
-            crate::runtime::udp::flow::expire_udp_flows(
+            crate::runtime::udp::flow_selection::expire_udp_flows(
                 &state,
                 &mut flows,
                 None,

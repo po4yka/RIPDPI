@@ -6,7 +6,6 @@ use std::rc::Rc;
 pub(super) use ripdpi_proxy_runtime_adapter::model::session::udp_feedback::{self, Nonce};
 use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
 
-use super::flow::{UdpFlowActivationState, UdpFlowKey};
 use super::sockets::ClientDatagrams;
 
 const PREFIX_LEN: usize = 64;
@@ -32,7 +31,7 @@ pub(super) struct FlowFeedback {
     budget: Option<FeedbackBudget>,
     history: Vec<SentDatagram>,
     poisoned: bool,
-    enabled: bool,
+    pub(super) enabled: bool,
     pending_id: Option<u64>,
 }
 
@@ -94,7 +93,7 @@ impl FlowFeedback {
         });
     }
 
-    fn matching_id(&mut self, quoted: &[u8]) -> Option<u64> {
+    pub(super) fn matching_id(&mut self, quoted: &[u8]) -> Option<u64> {
         if self.poisoned {
             return None;
         }
@@ -113,46 +112,6 @@ impl Drop for FlowFeedback {
     fn drop(&mut self) {
         self.release();
     }
-}
-
-pub(super) fn drain_errors(
-    state: &crate::runtime::state::RuntimeState,
-    client_relay: &impl ClientDatagrams,
-    key: &UdpFlowKey,
-    entry: &mut UdpFlowActivationState,
-    nonce: Option<&Nonce>,
-) -> io::Result<bool> {
-    let Some(nonce) = nonce else { return Ok(false) };
-    if !entry.remote_feedback.enabled || !entry.is_active(state) {
-        return Ok(false);
-    }
-    let Ok(errors) = udp_error_queue::drain(&entry.upstream) else {
-        entry.remote_feedback.reset_socket();
-        return Ok(false);
-    };
-    let progressed = !errors.is_empty();
-    for error in errors {
-        if error.target != entry.current_target
-            || error.source.is_ipv4() != entry.logical_target.is_ipv4()
-            || entry.current_target.is_ipv4() != entry.logical_target.is_ipv4()
-        {
-            continue;
-        }
-        let Some(id) = entry.remote_feedback.matching_id(&error.payload_prefix) else { continue };
-        let error = udp_feedback::RemoteError {
-            source: error.source,
-            target: entry.logical_target,
-            icmp_type: error.icmp_type,
-            icmp_code: error.icmp_code,
-            info: error.info,
-        };
-        let Ok(frame) = udp_feedback::encode_error(nonce, id, &error) else { continue };
-        if !entry.is_active(state) {
-            break;
-        }
-        send_frame(client_relay, key.client, &frame)?;
-    }
-    Ok(progressed)
 }
 
 pub(super) fn send_frame(socket: &impl ClientDatagrams, client: SocketAddr, frame: &[u8]) -> io::Result<()> {

@@ -10,16 +10,19 @@ use ripdpi_proxy_runtime_adapter::platform::udp as udp_platform;
 
 use super::encode_socks5_udp_packet_with_resolved_host_into;
 use super::feedback::note_udp_first_response_success;
-use super::flow::{UdpFlowActivationState, UdpFlowKey, retire_failed_udp_flow};
-use super::migration::maybe_rebind_udp_source_port;
-use super::remote_feedback::{self, Nonce, udp_feedback};
+use super::flow::{UdpFlowActivationState, UdpFlowKey, drain_errors};
+use super::flow_selection::retire_failed_udp_flow;
+use super::remote_feedback::{Nonce, udp_feedback};
 use super::session::UpstreamResponse;
 use super::sockets::ClientDatagrams;
+use super::upstream_send::ensure_udp_flow_active;
 use crate::runtime::state::RuntimeState;
-use ripdpi_proxy_runtime_adapter::udp_desync::UdpDesyncAction;
 
+mod migration;
 #[cfg(all(test, not(feature = "loom")))]
 mod tests;
+
+pub(super) use self::migration::maybe_rebind_udp_source_port;
 
 #[derive(Default)]
 pub(super) struct UdpUpstreamPollScratch {
@@ -50,7 +53,7 @@ pub(super) fn pump_udp_upstream_responses(
             flow_state.remove(&key);
             continue;
         }
-        made_progress |= remote_feedback::drain_errors(state, client_relay, &key, entry, feedback_nonce)?;
+        made_progress |= drain_errors(state, client_relay, &key, entry, feedback_nonce)?;
         match entry.upstream.recv(upstream_buffer) {
             Ok(n) => {
                 made_progress = true;
@@ -194,129 +197,6 @@ pub(super) fn ready_udp_poll_keys(
             .filter(|(_, pollfd)| pollfd.revents & READY_EVENTS != 0)
             .map(|((key, _), _)| key.clone()),
     );
-    Ok(())
-}
-
-pub(super) fn send_udp_flow_payload(
-    state: &RuntimeState,
-    entry: &mut UdpFlowActivationState,
-    payload: &[u8],
-    now: Instant,
-    protect_path: Option<&str>,
-) -> io::Result<()> {
-    ensure_udp_flow_active(state, entry)?;
-    entry.last_used = now;
-    entry.payload.clear();
-    entry.payload.extend_from_slice(payload);
-    let progress = entry.session.observe_datagram_outbound(payload);
-    let context = entry.session.prepare_initial(payload, !entry.answered);
-    entry.awaiting_response = !entry.answered && entry.session.feedback_is_eligible();
-    if let Some(flow) = &entry.lua_flow
-        && let Some(plan) =
-            flow.plan(entry.upstream.local_addr()?, entry.current_target, "udp", payload, entry.host.as_deref(), None)?
-    {
-        state.discard_evolver_attempt(entry.evolution_attempt);
-        entry.remote_feedback.poison();
-        ensure_udp_flow_active(state, entry)?;
-        let outcome = RuntimeState::execute_lua_udp_plan(
-            &entry.upstream,
-            entry.current_target,
-            entry.packet_settings,
-            entry.socks_framed(),
-            &plan,
-        );
-        let outcome = match outcome {
-            Ok(outcome) => outcome,
-            Err(error) => {
-                if error.outcome.real_writes_committed > 0 {
-                    entry.session.register_sent_initial(context);
-                }
-                return Err(error.into_io_error());
-            }
-        };
-        if outcome.real_writes_committed > 0 {
-            entry.session.register_sent_initial(context);
-        }
-        entry.awaiting_response =
-            !entry.answered && entry.session.feedback_is_eligible() && outcome.real_writes_committed > 0;
-        return Ok(());
-    }
-    let had_evolution_attempt = entry.evolution_attempt.is_some();
-    let plan = state.plan_udp_flow_actions(
-        entry.route.group_index,
-        payload,
-        progress,
-        entry.host.as_deref(),
-        entry.current_target,
-        entry.packet_settings.default_ttl,
-        entry.evolution_attempt,
-    )?;
-    entry.evolution_attempt = plan.evolution_attempt;
-    let actions = plan.actions;
-    if !feedback_safe_actions(&actions, payload) {
-        entry.remote_feedback.poison();
-    }
-    ensure_udp_flow_active(state, entry)?;
-    let outcome = match RuntimeState::execute_udp_desync_actions(
-        &entry.upstream,
-        entry.current_target,
-        entry.packet_settings,
-        protect_path,
-        entry.socks_framed(),
-        &actions,
-        payload,
-    ) {
-        Ok(outcome) => outcome,
-        Err(error) => {
-            if error.outcome.real_writes_committed > 0 {
-                entry.session.register_sent_initial(context);
-            }
-            entry.remote_feedback.execution_failed(error.outcome.real_writes_committed);
-            state.discard_evolver_attempt(entry.evolution_attempt);
-            state.record_udp_desync_failure_evidence(
-                entry.attempt_token.as_ref(),
-                entry.execution_family,
-                error.outcome,
-            );
-            return Err(error.into_io_error());
-        }
-    };
-    if outcome.real_writes_committed == 0
-        || outcome.payload_bytes_committed == 0
-        || outcome.fallback_reason.is_some()
-        || (!had_evolution_attempt && outcome.technique_actions_completed == 0)
-    {
-        state.discard_evolver_attempt(entry.evolution_attempt);
-    }
-    if outcome.real_writes_committed > 0 {
-        entry.session.register_sent_initial(context);
-    }
-    entry.awaiting_response =
-        !entry.answered && entry.session.feedback_is_eligible() && outcome.real_writes_committed > 0;
-    if !entry.awaiting_response {
-        state.discard_evolver_attempt(entry.evolution_attempt);
-    }
-    entry.remote_feedback.record_send(payload);
-    state.record_udp_desync_execution_evidence(entry.attempt_token.as_ref(), entry.execution_family, outcome);
-    Ok(())
-}
-
-fn feedback_safe_actions(actions: &[UdpDesyncAction], payload: &[u8]) -> bool {
-    let mut writes = 0;
-    for action in actions {
-        match action {
-            UdpDesyncAction::Write(bytes) if bytes == payload => writes += 1,
-            UdpDesyncAction::SetTtl(_) | UdpDesyncAction::Delay(_) | UdpDesyncAction::RestoreDefaultTtl => {}
-            _ => return false,
-        }
-    }
-    writes == 1
-}
-
-fn ensure_udp_flow_active(state: &RuntimeState, entry: &UdpFlowActivationState) -> io::Result<()> {
-    if !entry.is_active(state) {
-        return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "UDP association control closed"));
-    }
     Ok(())
 }
 

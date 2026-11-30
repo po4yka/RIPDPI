@@ -108,7 +108,7 @@ fn quic_retry_is_forwarded_and_only_initial_progress_trains_the_route() {
                 .expect("route choice")
                 .group_index
         };
-        super::super::upstream_pump::send_udp_flow_payload(
+        super::super::upstream_send::send_udp_flow_payload(
             &state,
             flows.get_mut(&key).expect("flow"),
             &original,
@@ -127,7 +127,7 @@ fn quic_retry_is_forwarded_and_only_initial_progress_trains_the_route() {
         let real_seed = parse_quic_initial_seed(&original).expect("decode original");
         assert_ne!(decoy_seed.scid, real_seed.scid);
         let follow_up = b"\x40client-follow-up";
-        super::super::upstream_pump::send_udp_flow_payload(
+        super::super::upstream_send::send_udp_flow_payload(
             &state,
             flows.get_mut(&key).expect("flow"),
             follow_up,
@@ -183,7 +183,7 @@ fn quic_retry_is_forwarded_and_only_initial_progress_trains_the_route() {
         assert_eq!(chosen_group(), 0, "Retry alone must not pin a route");
         if let Some(fallback) = &fallback {
             let now = entry.last_used + crate::runtime::state::UDP_FLOW_IDLE_TIMEOUT;
-            crate::runtime::udp::flow::expire_udp_flows(&state, &mut flows, None, now, &mut Vec::new())
+            crate::runtime::udp::flow_selection::expire_udp_flows(&state, &mut flows, None, now, &mut Vec::new())
                 .expect("Retry-only expiry is neutral");
             assert!(flows.is_empty());
             assert_eq!(chosen_group(), 0, "no route success after Retry-only expiry");
@@ -326,7 +326,7 @@ fn assert_ambiguous_flow_policy(hard_error: bool) {
     entry.target_candidates.push(fallback.local_addr().unwrap());
     let pending = entry.pending_payload().to_vec();
     let state = test_runtime_state(RuntimeConfig::default());
-    super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, b"\x40real-data", Instant::now(), None)
+    super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, b"\x40real-data", Instant::now(), None)
         .expect("send real data");
     assert!(!entry.awaiting_response, "later sends must not re-arm ambiguous failure evidence");
     let mut sent = [0u8; 64];
@@ -364,7 +364,7 @@ fn assert_ambiguous_flow_policy(hard_error: bool) {
     assert!(!entry.answered);
     assert!(!entry.awaiting_response);
     if hard_error {
-        super::super::flow::retire_failed_udp_flow(&state, &mut flows, &key, None, Instant::now()).unwrap();
+        super::super::flow_selection::retire_failed_udp_flow(&state, &mut flows, &key, None, Instant::now()).unwrap();
         let mut actual = [0; 2048];
         let n = fallback.recv(&mut actual).unwrap();
         assert_eq!(&actual[..n], pending);
@@ -373,7 +373,7 @@ fn assert_ambiguous_flow_policy(hard_error: bool) {
         return;
     }
     let expiry = entry.last_used + UDP_FLOW_IDLE_TIMEOUT + Duration::from_millis(1);
-    super::super::flow::expire_udp_flows(&state, &mut flows, None, expiry, &mut Vec::new())
+    super::super::flow_selection::expire_udp_flows(&state, &mut flows, None, expiry, &mut Vec::new())
         .expect("expire ambiguous flow");
     assert!(flows.is_empty());
 }

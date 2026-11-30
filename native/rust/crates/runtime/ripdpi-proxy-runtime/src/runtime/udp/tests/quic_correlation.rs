@@ -79,20 +79,20 @@ fn assert_accounting_with_second_initial(
     let state = test_runtime_state(RuntimeConfig::default());
     let mut flows = HashMap::from([(key.clone(), flow_entry_for(upstream, target))]);
     let entry = flows.get_mut(&key).unwrap();
-    super::super::upstream_pump::send_udp_flow_payload(&state, entry, request, Instant::now(), None).unwrap();
+    super::super::upstream_send::send_udp_flow_payload(&state, entry, request, Instant::now(), None).unwrap();
     let mut received = [0; 65535];
     assert_eq!(peer.recv(&mut received).unwrap(), request.len());
     if follow_up {
-        super::super::upstream_pump::send_udp_flow_payload(&state, entry, b"\x40follow-up", Instant::now(), None)
+        super::super::upstream_send::send_udp_flow_payload(&state, entry, b"\x40follow-up", Instant::now(), None)
             .unwrap();
         peer.recv(&mut received).unwrap();
         let mut malformed = request.to_vec();
         *malformed.last_mut().unwrap() ^= 1;
-        super::super::upstream_pump::send_udp_flow_payload(&state, entry, &malformed, Instant::now(), None).unwrap();
+        super::super::upstream_send::send_udp_flow_payload(&state, entry, &malformed, Instant::now(), None).unwrap();
         peer.recv(&mut received).unwrap();
     }
     if let Some(next) = second {
-        super::super::upstream_pump::send_udp_flow_payload(&state, entry, next, Instant::now(), None).unwrap();
+        super::super::upstream_send::send_udp_flow_payload(&state, entry, next, Instant::now(), None).unwrap();
         peer.recv(&mut received).unwrap();
     }
     let expected_pending = second.unwrap_or(request);
@@ -242,8 +242,8 @@ fn assert_neutral_expiry_and_fallback(request: &[u8], response: &[u8]) {
         let state = test_runtime_state(RuntimeConfig::default());
         let mut entry = flow_entry_for(upstream, target);
         entry.target_candidates.push(fallback.local_addr().unwrap());
-        super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
-        super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, b"follow-up", Instant::now(), None)
+        super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
+        super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, b"follow-up", Instant::now(), None)
             .unwrap();
         entry.last_used = Instant::now() - UDP_FLOW_IDLE_TIMEOUT;
         let mut flows = HashMap::from([(key.clone(), entry)]);
@@ -272,7 +272,7 @@ fn assert_neutral_expiry_and_fallback(request: &[u8], response: &[u8]) {
         let mut malformed = request.to_vec();
         *malformed.last_mut().unwrap() ^= 1;
         let entry = flows.get_mut(&key).unwrap();
-        super::super::upstream_pump::send_udp_flow_payload(&state, entry, &malformed, Instant::now(), None).unwrap();
+        super::super::upstream_send::send_udp_flow_payload(&state, entry, &malformed, Instant::now(), None).unwrap();
         entry.last_used = Instant::now() - UDP_FLOW_IDLE_TIMEOUT;
         assert_eq!(entry.session.pending_initial(), Some(request));
         assert!(entry.session.has_unverifiable_client_offer());
@@ -283,7 +283,7 @@ fn assert_neutral_expiry_and_fallback(request: &[u8], response: &[u8]) {
             ))
             .as_slice();
             let entry = flows.get_mut(&key).unwrap();
-            super::super::upstream_pump::send_udp_flow_payload(&state, entry, next, Instant::now(), None).unwrap();
+            super::super::upstream_send::send_udp_flow_payload(&state, entry, next, Instant::now(), None).unwrap();
             entry.last_used = Instant::now() - UDP_FLOW_IDLE_TIMEOUT;
             assert!(!entry.session.has_unverifiable_client_offer());
             // A delayed unknown-offer response to A cannot make the pending B neutral.
@@ -310,12 +310,14 @@ fn assert_neutral_expiry_and_fallback(request: &[u8], response: &[u8]) {
             request
         };
         if hard_error {
-            super::super::flow::retire_failed_udp_flow(&state, &mut flows, &key, None, Instant::now()).unwrap();
+            super::super::flow_selection::retire_failed_udp_flow(&state, &mut flows, &key, None, Instant::now())
+                .unwrap();
             let n = fallback.recv(&mut buffer).unwrap();
             assert_eq!(&buffer[..n], expected_request, "retry Initial instead of the latest follow-up");
             assert!(!flows.get(&key).unwrap().session.has_unverifiable_client_offer());
         } else {
-            super::super::flow::expire_udp_flows(&state, &mut flows, None, Instant::now(), &mut Vec::new()).unwrap();
+            super::super::flow_selection::expire_udp_flows(&state, &mut flows, None, Instant::now(), &mut Vec::new())
+                .unwrap();
             if new_connection {
                 let n = fallback.recv(&mut buffer).unwrap();
                 assert_eq!(&buffer[..n], expected_request);
@@ -350,8 +352,8 @@ fn dpi24_decoy_vn_does_not_suppress_expiry_after_follow_up() {
     let state = test_runtime_state(RuntimeConfig::default());
     let mut entry = flow_entry_for(upstream, target);
     entry.target_candidates.push(fallback.local_addr().unwrap());
-    super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
-    super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, b"follow-up", Instant::now(), None).unwrap();
+    super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
+    super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, b"follow-up", Instant::now(), None).unwrap();
     entry.last_used = Instant::now() - UDP_FLOW_IDLE_TIMEOUT;
     let mut flows = HashMap::from([(key.clone(), entry)]);
     peer.send(&vn_reply(request, true)).unwrap();
@@ -375,7 +377,7 @@ fn dpi24_decoy_vn_does_not_suppress_expiry_after_follow_up() {
         assert!(Instant::now() < receive_deadline, "loopback response did not become readable");
         std::thread::yield_now();
     }
-    super::super::flow::expire_udp_flows(&state, &mut flows, None, Instant::now(), &mut Vec::new()).unwrap();
+    super::super::flow_selection::expire_udp_flows(&state, &mut flows, None, Instant::now(), &mut Vec::new()).unwrap();
     let n = fallback.recv(&mut buffer).unwrap();
     assert_eq!(&buffer[..n], request);
     assert!(flows.get(&key).unwrap().awaiting_response);
@@ -447,14 +449,14 @@ fn dpi24_failed_initial_write_falls_back_with_attempted_initial() {
     let mut entry = flow_entry_for(upstream, target);
     entry.target_candidates.push(fallback.local_addr().unwrap());
     let (first, first_reply, _) = rfc_packets(false);
-    super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, first, Instant::now(), None).unwrap();
+    super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, first, Instant::now(), None).unwrap();
     std::thread::sleep(Duration::from_millis(50));
     let next = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
     ));
     assert!(
-        super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, next, Instant::now(), None).is_err()
+        super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, next, Instant::now(), None).is_err()
     );
     assert_eq!(entry.pending_payload(), next);
     assert!(entry.session.response_matches_outbound(first_reply), "a failed B write does not register or evict A");
@@ -465,7 +467,7 @@ fn dpi24_failed_initial_write_falls_back_with_attempted_initial() {
         authoritative_host: None,
     };
     let mut flows = HashMap::from([(key.clone(), entry)]);
-    super::super::flow::retire_failed_udp_flow(&state, &mut flows, &key, None, Instant::now()).unwrap();
+    super::super::flow_selection::retire_failed_udp_flow(&state, &mut flows, &key, None, Instant::now()).unwrap();
     let mut actual = [0; 2048];
     let n = fallback.recv(&mut actual).unwrap();
     assert_eq!(&actual[..n], next);
@@ -493,7 +495,7 @@ fn dpi24_unsent_lua_drop_initial_never_records_response_success() {
     let mut entry = flow_entry_for(upstream, target);
     entry.lua_flow = state.new_lua_flow();
     let (request, initial, retry) = rfc_packets(false);
-    super::super::upstream_pump::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
+    super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
     let mut wire = [0; 2048];
     assert!(peer.recv(&mut wire).is_err(), "Lua Drop has no real write");
     let last_used = entry.last_used;
@@ -532,7 +534,7 @@ fn dpi24_unsent_lua_drop_initial_never_records_response_success() {
     }
     let entry = flows.get_mut(&key).unwrap();
     entry.lua_flow = None;
-    super::super::upstream_pump::send_udp_flow_payload(&state, entry, request, Instant::now(), None).unwrap();
+    super::super::upstream_send::send_udp_flow_payload(&state, entry, request, Instant::now(), None).unwrap();
     let n = peer.recv(&mut wire).unwrap();
     assert_eq!(&wire[..n], request);
     assert!(

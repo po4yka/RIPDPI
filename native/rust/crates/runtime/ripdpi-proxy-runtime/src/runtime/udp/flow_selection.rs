@@ -5,16 +5,16 @@ use std::time::Instant;
 
 use crate::sync::{Arc, AtomicBool, Ordering};
 
-use super::client_receive::UdpClientPacket;
-use super::flow::{UdpFlowActivationState, UdpFlowKey, udp_flow_at_capacity};
+use super::feedback::note_udp_flow_timeout_failure;
+use super::flow::{UdpClientPacket, UdpFlowActivationState, UdpFlowKey, udp_flow_at_capacity};
 use super::session::UdpFlowSession;
 use super::sockets::build_udp_upstream_socket;
-use super::upstream_pump::send_udp_flow_payload;
+use super::upstream_send::send_udp_flow_payload;
 use super::upstream_socks::{UpstreamUdpSocks, open_upstream_udp_associate};
 use super::{RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy};
 use crate::runtime::destination_routing::DestinationEgress;
 use crate::runtime::routing::{preferred_targets_for_transport, select_route_for_transport};
-use crate::runtime::state::RuntimeState;
+use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
 use crate::runtime::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
@@ -362,4 +362,62 @@ fn ensure_running(state: &RuntimeState, running: &AtomicBool) -> io::Result<()> 
         return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "UDP association stopped"));
     }
     Ok(())
+}
+
+pub(super) fn expire_udp_flows(
+    state: &RuntimeState,
+    flow_state: &mut HashMap<UdpFlowKey, UdpFlowActivationState>,
+    protect_path: Option<&str>,
+    now: Instant,
+    expired: &mut Vec<UdpFlowKey>,
+) -> io::Result<()> {
+    expired.clear();
+    expired.extend(
+        flow_state
+            .iter()
+            .filter(|(_, value)| now.duration_since(value.last_used) >= UDP_FLOW_IDLE_TIMEOUT)
+            .map(|(key, _)| key.clone()),
+    );
+
+    for key in expired.iter() {
+        let Some(mut entry) = flow_state.remove(key) else {
+            continue;
+        };
+        if !entry.is_active(state)
+            || !entry.awaiting_response
+            || !entry.session.feedback_is_eligible()
+            || entry.session.has_unverifiable_client_offer()
+            || entry.session.has_provisional_retry()
+        {
+            state.discard_evolver_attempt(entry.evolution_attempt);
+            continue;
+        }
+        if try_advance_udp_preferred_target(state, protect_path, &mut entry, now)? {
+            flow_state.insert(key.clone(), entry);
+            continue;
+        }
+        note_udp_flow_timeout_failure(state, &entry)?;
+    }
+    Ok(())
+}
+
+pub(super) fn retire_failed_udp_flow(
+    state: &RuntimeState,
+    flow_state: &mut HashMap<UdpFlowKey, UdpFlowActivationState>,
+    key: &UdpFlowKey,
+    protect_path: Option<&str>,
+    now: Instant,
+) -> io::Result<()> {
+    let Some(mut entry) = flow_state.remove(key) else {
+        return Ok(());
+    };
+    if !entry.is_active(state) {
+        state.discard_evolver_attempt(entry.evolution_attempt);
+        return Ok(());
+    }
+    if try_advance_udp_preferred_target(state, protect_path, &mut entry, now)? {
+        flow_state.insert(key.clone(), entry);
+        return Ok(());
+    }
+    note_udp_flow_timeout_failure(state, &entry)
 }

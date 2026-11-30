@@ -1,6 +1,6 @@
 use super::*;
 use crate::runtime::udp::feedback::note_udp_first_response_success;
-use crate::runtime::udp::upstream_pump::send_udp_flow_payload;
+use crate::runtime::udp::upstream_send::send_udp_flow_payload;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
 use ripdpi_proxy_runtime_adapter::model::config::{
     ActivationFilter, NumericRange, QuicFakeProfile, UdpChainStep, UdpChainStepKind,

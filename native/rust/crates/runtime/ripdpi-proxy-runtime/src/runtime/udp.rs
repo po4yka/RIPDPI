@@ -2,12 +2,12 @@ mod client_receive;
 mod feedback;
 mod flow;
 mod flow_selection;
-mod migration;
 mod remote_feedback;
 mod session;
 mod settings;
 mod sockets;
 mod upstream_pump;
+mod upstream_send;
 mod upstream_socks;
 
 #[cfg(all(test, not(feature = "loom")))]
@@ -23,7 +23,8 @@ use crate::sync::{Arc, AtomicBool, Ordering};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 use self::client_receive::{UdpClientReceiveConfig, receive_and_forward_udp_client_packet};
-use self::flow::{UdpFlowActivationState, UdpFlowExpirySchedule, UdpFlowKey, expire_udp_flows};
+use self::flow::{UdpFlowActivationState, UdpFlowExpirySchedule, UdpFlowKey};
+use self::flow_selection::expire_udp_flows;
 pub(in crate::runtime) use self::settings::{
     RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
     runtime_udp_packet_settings,

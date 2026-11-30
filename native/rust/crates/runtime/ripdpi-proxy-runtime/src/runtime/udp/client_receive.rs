@@ -3,38 +3,16 @@ use std::io;
 use std::net::{IpAddr, SocketAddr};
 use std::time::Instant;
 
-use super::flow::{UdpFlowActivationState, UdpFlowKey, retire_failed_udp_flow};
-use super::flow_selection::ensure_udp_flow_selected;
+use super::flow::{UdpClientPacket, UdpFlowActivationState, UdpFlowKey, drain_errors};
+use super::flow_selection::{ensure_udp_flow_selected, retire_failed_udp_flow};
 use super::parse_socks5_udp_packet_with_host;
-use super::remote_feedback::{self, FeedbackBudget, Nonce, udp_feedback};
+use super::remote_feedback::{FeedbackBudget, Nonce, udp_feedback};
 use super::sockets::ClientDatagrams;
-use super::upstream_pump::send_udp_flow_payload;
+use super::upstream_send::send_udp_flow_payload;
 use crate::runtime::handshake::is_device_local_target_for;
 use crate::runtime::state::RuntimeState;
 use crate::sync::{Arc, AtomicBool, Ordering};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
-
-pub(super) struct UdpClientPacket<'a> {
-    pub(super) sender: SocketAddr,
-    pub(super) original_target: SocketAddr,
-    pub(super) payload: &'a [u8],
-    pub(super) host: Option<String>,
-    pub(super) preserve_host_in_response: bool,
-    pub(super) cache_host: bool,
-    /// `host` came from the SOCKS5 header, not from the payload.
-    pub(super) host_is_authoritative: bool,
-}
-
-impl UdpClientPacket<'_> {
-    pub(super) fn flow_key(&self) -> UdpFlowKey {
-        UdpFlowKey {
-            client: self.sender,
-            target: self.original_target,
-            preserve_host_in_response: self.preserve_host_in_response,
-            authoritative_host: self.host.clone().filter(|_| self.host_is_authoritative),
-        }
-    }
-}
 
 pub(super) struct UdpClientReceiveConfig<'a> {
     pub(super) running: Arc<AtomicBool>,
@@ -105,15 +83,14 @@ pub(super) fn receive_and_forward_udp_client_packet(
                 .ok_or_else(|| io::Error::other("udp flow entry missing after selection"))?;
             if datagram_id.is_some() && !entry.socks_framed() {
                 entry.remote_feedback.begin(&entry.upstream, datagram_id, &config.feedback_budget);
-                remote_feedback::drain_errors(state, client_relay, &packet.flow_key(), entry, config.feedback_nonce)?;
+                drain_errors(state, client_relay, &packet.flow_key(), entry, config.feedback_nonce)?;
             }
             let send_result = send_udp_flow_payload(state, entry, packet.payload, now, protect_path);
             if send_result.is_ok() {
                 state.note_application_traffic(packet.payload.len() as u64, 0);
             }
             if let Err(err) = send_result {
-                if remote_feedback::drain_errors(state, client_relay, &packet.flow_key(), entry, config.feedback_nonce)?
-                {
+                if drain_errors(state, client_relay, &packet.flow_key(), entry, config.feedback_nonce)? {
                     return Ok(true);
                 }
                 // A send error belongs to this flow only (EAGAIN on a saturated uplink, a

@@ -1,10 +1,10 @@
 use std::io;
 
-use super::flow::UdpFlowActivationState;
-use super::sockets::build_udp_upstream_socket;
 use crate::runtime::state::RuntimeState;
+use crate::runtime::udp::flow::UdpFlowActivationState;
+use crate::runtime::udp::sockets::build_udp_upstream_socket;
 
-pub(super) fn maybe_rebind_udp_source_port(
+pub(in crate::runtime::udp) fn maybe_rebind_udp_source_port(
     state: &RuntimeState,
     entry: &mut UdpFlowActivationState,
     inbound_payload: &[u8],

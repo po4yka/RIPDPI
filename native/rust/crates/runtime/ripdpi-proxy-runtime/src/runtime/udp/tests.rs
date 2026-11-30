@@ -19,7 +19,7 @@ use ripdpi_proxy_runtime_adapter::model::decision::{ExtractedHost, HostSource, T
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
 use ripdpi_proxy_runtime_adapter::model::session::S_ATP_I4;
 
-use super::client_receive::UdpClientPacket;
+use super::flow::UdpClientPacket;
 use super::flow::{UdpFlowActivationState, UdpFlowExpirySchedule, UdpFlowKey, udp_flow_at_capacity};
 use super::flow_selection::ensure_udp_flow_selected;
 use super::session::UdpFlowSession;
@@ -551,7 +551,7 @@ fn udp_flow_round_trips_through_upstream_socks5_relay() {
     entry.source_rebind_policy = RuntimeUdpSourceRebindPolicy::after_handshake(true);
     entry.session.observe_datagram_outbound(b"first");
     entry.session.observe_datagram_outbound(b"second");
-    super::migration::maybe_rebind_udp_source_port(&state, entry, b"\x40reply", None).expect("rebind");
+    super::upstream_pump::maybe_rebind_udp_source_port(&state, entry, b"\x40reply", None).expect("rebind");
     assert_eq!(entry.upstream.peer_addr().expect("rebound peer"), relay_addr);
 
     relay_echo.join().expect("join relay echo");
@@ -884,7 +884,7 @@ fn lua_nonroot_udp_modify_uses_existing_datagram_socket() {
         cache_host: false,
         upstream_socks: None,
     };
-    super::upstream_pump::send_udp_flow_payload(&state, &mut entry, b"original", Instant::now(), None).unwrap();
+    super::upstream_send::send_udp_flow_payload(&state, &mut entry, b"original", Instant::now(), None).unwrap();
     let mut bytes = [0; 32];
     let count = peer.recv(&mut bytes).unwrap();
     assert_eq!(&bytes[..count], b"new");
@@ -973,7 +973,7 @@ fn source_rebind_changes_the_live_upstream_tuple() {
     entry.session.observe_datagram_outbound(b"second");
     let state = test_runtime_state(RuntimeConfig::default());
 
-    super::migration::maybe_rebind_udp_source_port(&state, &mut entry, b"\x40reply", None).expect("rebind");
+    super::upstream_pump::maybe_rebind_udp_source_port(&state, &mut entry, b"\x40reply", None).expect("rebind");
 
     let replacement_source = entry.upstream.local_addr().expect("replacement source");
     assert!(entry.quic_migrated);
@@ -1119,7 +1119,7 @@ fn answered_flow_is_not_rearmed_as_unanswered_by_later_client_datagrams() {
     let mut flow_state = HashMap::new();
     flow_state.insert(key.clone(), flow_entry_for(upstream, target));
     let entry = flow_state.get_mut(&key).expect("flow");
-    super::upstream_pump::send_udp_flow_payload(&state, entry, b"request", Instant::now(), None).expect("send");
+    super::upstream_send::send_udp_flow_payload(&state, entry, b"request", Instant::now(), None).expect("send");
     assert!(entry.awaiting_response, "a new flow waits for its first response");
     peer.send(b"response").expect("peer response");
 
@@ -1142,7 +1142,7 @@ fn answered_flow_is_not_rearmed_as_unanswered_by_later_client_datagrams() {
         std::thread::sleep(Duration::from_millis(5));
     }
     let entry = flow_state.get_mut(&key).expect("flow");
-    super::upstream_pump::send_udp_flow_payload(&state, entry, b"client-ack", Instant::now(), None).expect("send");
+    super::upstream_send::send_udp_flow_payload(&state, entry, b"client-ack", Instant::now(), None).expect("send");
 
     assert!(!entry.awaiting_response, "a flow that already got a response must not look unanswered at idle expiry");
 }
@@ -1181,7 +1181,7 @@ fn default_fake_burst_covers_only_the_first_datagram_of_a_flow() {
 
     for payload in [&b"\x40first"[..], &b"\x40second"[..]] {
         let entry = flow_state.get_mut(&key).expect("flow");
-        super::upstream_pump::send_udp_flow_payload(&state, entry, payload, Instant::now(), None).expect("send");
+        super::upstream_send::send_udp_flow_payload(&state, entry, payload, Instant::now(), None).expect("send");
     }
     drain(&mut received);
 
