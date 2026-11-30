@@ -39,7 +39,7 @@ impl Config {
 
     /// Validate values before the runtime adopts file descriptors or allocates buffers.
     pub fn validate(&self) -> Result<(), ConfigError> {
-        validation::validate_values(self)
+        validation::validate_values(&self.tunnel, &self.socks5, self.mapdns.as_ref(), &self.misc)
     }
 }
 

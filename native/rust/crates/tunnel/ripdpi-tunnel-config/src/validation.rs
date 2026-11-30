@@ -2,10 +2,12 @@ use ipnet::Ipv4Net;
 use ripdpi_packets::ip::parse_cidr;
 use std::net::{IpAddr, Ipv4Addr};
 
-use crate::Config;
 use crate::errors::ConfigError;
+use crate::mapdns::MapDnsConfig;
+use crate::misc::MiscConfig;
 use crate::raw::{RawConfig, SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION};
 use crate::socks5::Socks5Config;
+use crate::tunnel::TunnelConfig;
 
 const MAX_ALLOCATION_SIZE: u32 = 16_777_216;
 const MAX_DNS_CACHE_SIZE: u32 = 65_536;
@@ -23,14 +25,19 @@ pub(crate) fn validate_envelope(raw: &RawConfig) -> Result<(), ConfigError> {
     }
 }
 
-pub(crate) fn validate_values(config: &Config) -> Result<(), ConfigError> {
-    non_blank("tunnel.name", &config.tunnel.name)?;
-    in_range("tunnel.mtu", config.tunnel.mtu, 68, 65_535)?;
-    validate_tunnel_ip("tunnel.ipv4", config.tunnel.ipv4.as_deref(), true)?;
-    validate_tunnel_ip("tunnel.ipv6", config.tunnel.ipv6.as_deref(), false)?;
+pub(crate) fn validate_values(
+    tunnel: &TunnelConfig,
+    socks5: &Socks5Config,
+    mapdns: Option<&MapDnsConfig>,
+    misc: &MiscConfig,
+) -> Result<(), ConfigError> {
+    non_blank("tunnel.name", &tunnel.name)?;
+    in_range("tunnel.mtu", tunnel.mtu, 68, 65_535)?;
+    validate_tunnel_ip("tunnel.ipv4", tunnel.ipv4.as_deref(), true)?;
+    validate_tunnel_ip("tunnel.ipv6", tunnel.ipv6.as_deref(), false)?;
 
-    validate_socks5_upstream(&config.socks5)?;
-    match (&config.socks5.username, &config.socks5.password) {
+    validate_socks5_upstream(socks5)?;
+    match (&socks5.username, &socks5.password) {
         (Some(_), None) | (None, Some(_)) => return Err(ConfigError::MismatchedCredentials),
         (Some(username), Some(password)) => {
             for (field, value) in [("socks5.username", username), ("socks5.password", password)] {
@@ -42,23 +49,23 @@ pub(crate) fn validate_values(config: &Config) -> Result<(), ConfigError> {
         _ => {}
     }
 
-    in_range("misc.task-stack-size", config.misc.task_stack_size, 8_192, MAX_ALLOCATION_SIZE)?;
-    in_range("misc.tcp-buffer-size", config.misc.tcp_buffer_size, 1, MAX_ALLOCATION_SIZE)?;
-    in_range("misc.udp-recv-buffer-size", config.misc.udp_recv_buffer_size, 1, MAX_ALLOCATION_SIZE)?;
-    in_range("misc.udp-copy-buffer-nums", config.misc.udp_copy_buffer_nums, 1, 4_096)?;
-    in_range("misc.max-session-count", config.misc.max_session_count, 1, 100_000)?;
-    in_range("misc.connect-timeout", config.misc.connect_timeout, 1, MAX_TIMEOUT_MS)?;
-    in_range("misc.tcp-read-write-timeout", config.misc.tcp_read_write_timeout, 1, MAX_TIMEOUT_MS)?;
-    in_range("misc.udp-read-write-timeout", config.misc.udp_read_write_timeout, 1, MAX_TIMEOUT_MS)?;
-    in_range("misc.limit-nofile", config.misc.limit_nofile, 64, 1_048_576)?;
-    if !matches!(config.misc.uid_policy_mode.as_str(), "disarmed" | "allowlist" | "denylist") {
+    in_range("misc.task-stack-size", misc.task_stack_size, 8_192, MAX_ALLOCATION_SIZE)?;
+    in_range("misc.tcp-buffer-size", misc.tcp_buffer_size, 1, MAX_ALLOCATION_SIZE)?;
+    in_range("misc.udp-recv-buffer-size", misc.udp_recv_buffer_size, 1, MAX_ALLOCATION_SIZE)?;
+    in_range("misc.udp-copy-buffer-nums", misc.udp_copy_buffer_nums, 1, 4_096)?;
+    in_range("misc.max-session-count", misc.max_session_count, 1, 100_000)?;
+    in_range("misc.connect-timeout", misc.connect_timeout, 1, MAX_TIMEOUT_MS)?;
+    in_range("misc.tcp-read-write-timeout", misc.tcp_read_write_timeout, 1, MAX_TIMEOUT_MS)?;
+    in_range("misc.udp-read-write-timeout", misc.udp_read_write_timeout, 1, MAX_TIMEOUT_MS)?;
+    in_range("misc.limit-nofile", misc.limit_nofile, 64, 1_048_576)?;
+    if !matches!(misc.uid_policy_mode.as_str(), "disarmed" | "allowlist" | "denylist") {
         return invalid("misc.uid-policy-mode", "must be disarmed, allowlist, or denylist");
     }
-    if config.misc.uid_policy_uids.len() > 4_096 {
+    if misc.uid_policy_uids.len() > 4_096 {
         return invalid("misc.uid-policy-uids", "must contain at most 4096 entries");
     }
 
-    if let Some(mapdns) = &config.mapdns {
+    if let Some(mapdns) = mapdns {
         parse_ipv4("mapdns.address", &mapdns.address)?;
         non_zero("mapdns.port", u32::from(mapdns.port))?;
         match &mapdns.network {
