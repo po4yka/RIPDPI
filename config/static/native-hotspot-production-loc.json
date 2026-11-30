@@ -261,11 +261,11 @@
       "maxProductionLoc": 57
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/circumvention.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/circumvention.rs",
       "maxProductionLoc": 46
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/dns.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/dns.rs",
       "maxProductionLoc": 46
     },
     {
@@ -273,19 +273,19 @@
       "maxProductionLoc": 69
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/quic.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/quic.rs",
       "maxProductionLoc": 46
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/service.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/service.rs",
       "maxProductionLoc": 46
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/support.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/support.rs",
       "maxProductionLoc": 49
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/tcp.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/tcp.rs",
       "maxProductionLoc": 46
     },
     {
@@ -293,11 +293,11 @@
       "maxProductionLoc": 44
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/throughput.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/throughput.rs",
       "maxProductionLoc": 46
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/web.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/web.rs",
       "maxProductionLoc": 46
     },
     {
@@ -322,19 +322,19 @@
       "maxProductionLoc": 124
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit_assessment.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit/assessment.rs",
       "maxProductionLoc": 70
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit_confidence.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit/confidence.rs",
       "maxProductionLoc": 61
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit_counts.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit/counts.rs",
       "maxProductionLoc": 63
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit_scoring.rs",
+      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/strategy/support/audit/scoring.rs",
       "maxProductionLoc": 39
     },
     {

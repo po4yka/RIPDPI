@@ -12,10 +12,10 @@ native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/listeners.rs
 native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop.rs
 native/rust/crates/tunnel/ripdpi-tunnel-core/src/tunnel_api.rs
 native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/telegram.rs
-native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/dns.rs
-native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/tcp.rs
-native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/quic.rs
-native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/web.rs
+native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/dns.rs
+native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/tcp.rs
+native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/quic.rs
+native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/family/web.rs
 native/rust/crates/diagnostics/ripdpi-monitor-engine/src/execution/lanes.rs
 native/rust/crates/diagnostics/ripdpi-monitor-engine/src/execution/runtime.rs
 native/rust/crates/diagnostics/ripdpi-monitor-engine/src/execution/scoring/summary/execution.rs

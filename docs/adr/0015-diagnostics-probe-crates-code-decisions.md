@@ -102,7 +102,7 @@ DNS names compare without case (RFC 4343).
 
 The function gives useful results for malformed packets. The raw byte layer always reads the header flags and the section counts from the first 12 bytes.
 
-### native/rust/crates/diagnostics/ripdpi-diagnostics-dns/src/dns_analysis/scoring.rs#compute_tampering_score
+### native/rust/crates/diagnostics/ripdpi-diagnostics-dns/src/dns_analysis/response.rs#compute_tampering_score
 
 The diagnostic query asks for EDNS metadata. A missing OPT record, or an empty additional section alone, does not prove tampering. The score does not count them.
 
@@ -408,7 +408,7 @@ The Display texts are byte for byte the same as the old `Result<_, String>` mess
 
 The relay probe is cancellable. The code prepares a new context for each socket or association. Plain Direct can send the second datagram in the same context before the receive deadline. The matcher and the returned request use the first datagram as the context for both sends. The cancel flag uses Acquire order to see the flag that the scan owner published. A valid UDP datagram can be larger than the path MTU after IP reassembly, so the receive buffer has the maximum UDP size.
 
-### native/rust/crates/diagnostics/ripdpi-diagnostics-transport/src/transport/udp/correlation_tests.rs#timing tests
+### native/rust/crates/diagnostics/ripdpi-diagnostics-transport/src/transport/dispatch.rs#timing tests
 
 The server is still preparing the second byte. The client must close its control stream by the shared deadline, even though each single read could still wait. The test keeps the UDP socket open, so only the closure of the TCP association wakes the client. The test keeps the first receiver open until the exchange has really waited for a reply.
 
