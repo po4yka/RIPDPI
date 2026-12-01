@@ -35,7 +35,7 @@ value = 4
     assert_eq!(strategy.on_fail, OnFail::FallbackPlain);
     assert_eq!(strategy.matcher.proto, [ProtocolName::Tls, ProtocolName::Http]);
     assert_eq!(strategy.matcher.port, [443, 80]);
-    assert_eq!(strategy.matcher.hosts, ["example.com", "example.org"]);
+    assert_eq!(strategy.matcher.filters.hosts, ["example.com", "example.org"]);
     assert_eq!(strategy.steps[0].kind, StepType::Split);
     assert_eq!(strategy.steps[0].pos.as_deref(), Some("sni+1"));
     assert_eq!(strategy.steps[1].kind, StepType::HttpDomcase);
@@ -71,7 +71,7 @@ delta = 4
 
     let parsed = load_config_file(&config_path).expect("load toml config");
 
-    assert_eq!(parsed.strategies[0].matcher.hosts, ["example.net"]);
+    assert_eq!(parsed.strategies[0].matcher.filters.hosts, ["example.net"]);
     assert_eq!(parsed.strategies[0].steps[0].kind, StepType::Udplen);
     assert_eq!(parsed.strategies[0].steps[0].delta, Some(4));
     let _ = std::fs::remove_dir_all(dir);

@@ -172,6 +172,7 @@ fn build_fallback_group(
 ) -> DesyncGroup {
     let mut g = DesyncGroup::new(id);
     g.matches.proto = primary.matches.proto;
+    g.matches.filters = primary.matches.filters.clone();
     g.actions.tcp_chain = tcp_chain;
     g.actions.auto_ttl = primary.actions.auto_ttl;
     g.actions.ttl = primary.actions.ttl;

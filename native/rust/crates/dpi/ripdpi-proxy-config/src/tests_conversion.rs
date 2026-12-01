@@ -75,7 +75,10 @@ fn ui_payload_parses_hostfake_and_quic_profile() {
 
 #[test]
 fn ui_payload_without_preset_still_gets_fallback_groups() {
-    let ui = minimal_ui();
+    let mut ui = minimal_ui();
+    ui.hosts.mode = "blacklist".into();
+    ui.hosts.entries = Some("example.test !sub.example.test !2001:db8::/32".into());
+    ui.protocols.desync_udp = true;
     let config = runtime_config_from_payload(ui_payload(ui)).expect("runtime config");
     // Primary group + 3 fallback groups + CONNECT passthrough = at least 5
     assert!(
@@ -84,6 +87,15 @@ fn ui_payload_without_preset_still_gets_fallback_groups() {
         config.groups.len(),
     );
     let labels: Vec<&str> = config.groups.iter().map(|g| g.policy.label.as_str()).collect();
+    for group in config
+        .groups
+        .iter()
+        .filter(|group| !group.actions.tcp_chain.is_empty() || group.matches.proto == ripdpi_packets::IS_UDP)
+    {
+        assert!(group.matches.filters.hosts_match("www.example.test"));
+        assert!(!group.matches.filters.hosts_match("sub.example.test"));
+        assert!(!group.matches.filters.ipset_match("2001:db8::1".parse().unwrap()));
+    }
     assert!(labels.contains(&"tlsrec_disorder"), "missing tlsrec_disorder fallback: {labels:?}");
     assert!(labels.contains(&"disorder_host"), "missing disorder_host fallback: {labels:?}");
     assert!(labels.contains(&"split_host"), "missing split_host fallback: {labels:?}");

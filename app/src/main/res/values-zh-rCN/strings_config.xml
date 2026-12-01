@@ -847,7 +847,8 @@ fakeddisorder endhost</string>
     <string name="host_pack_preset_body">%1$s
 来源:%2$s</string>
     <string name="host_pack_refresh_in_progress">正在获取最新列表</string>
-    <string name="host_pack_semantics_note">RIPDPI 主机过滤器按后缀匹配。因此,转换后的 full: geosite 条目将应用于精确主机及其子域。</string>
+    <string name="host_pack_semantics_note">这些列表中的域名均包含子域名，包括从 geosite 的 full: 规则转换而来的域名。</string>
+    <string name="ripdpi_hosts_rule_syntax">域名规则包含子域名。用 ^ 匹配完整域名，用 ! 排除域名及其子域名，用 !^ 仅排除该域名。网络使用 CIDR 格式（192.0.2.0/24），用 ! 排除网络。同时设置域名和网络规则时，两者都必须匹配。</string>
     <string name="host_pack_target_whitelist">白名单</string>
     <string name="http_fake_profile_interaction">仅解析器、split、disorder 和 hostfake 步骤不会消费此完整 HTTP 载荷配置文件。</string>
     <string name="http_fake_profile_scope_ready">当 TCP 链为 HTTP 流量加入完整 fake 步骤时即可就绪。</string>

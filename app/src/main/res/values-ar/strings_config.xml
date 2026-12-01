@@ -843,7 +843,8 @@ fakeddisorder endhost</string>
     <string name="host_pack_badge_bundled">مدمج</string>
     <string name="host_pack_badge_checksum_verified">تم التحقق SHA-256</string>
     <string name="host_pack_badge_offline_snapshot">لقطة غير متصلة</string>
-    <string name="host_pack_semantics_note">تطابق مرشحات مضيفي RIPDPI لاحقة اسم المضيف. لذلك تنطبق إدخالات geosite من النوع full: بعد تحويلها على المضيف المحدد ونطاقاته الفرعية.</string>
+    <string name="host_pack_semantics_note">تشمل نطاقات هذه الحزم نطاقاتها الفرعية، بما فيها النطاقات المحوّلة من قواعد \u2066full:\u2069 في geosite.</string>
+    <string name="ripdpi_hosts_rule_syntax">يشمل النطاق نطاقاته الفرعية. استخدم \u2066^\u2069 للاسم المطابق تمامًا، و\u2066!\u2069 لاستثناء النطاق ونطاقاته الفرعية، و\u2066!^\u2069 لاستثناء ذلك الاسم فقط. أدخل الشبكات بصيغة CIDR ‏(\u2066192.0.2.0/24\u2069). استخدم \u2066!\u2069 لاستثناء شبكة. عند إدخال قواعد للنطاق والشبكة معًا، يجب أن يتحقق الشرطان.</string>
     <string name="host_pack_apply_dialog_title">تطبيق حزمة %1$s</string>
     <string name="host_pack_apply_dialog_message">اختر وجهة هذه القائمة المنسّقة. يتغير حقل النص المحدد فقط.</string>
     <string name="host_pack_target_title">القائمة المستهدفة</string>

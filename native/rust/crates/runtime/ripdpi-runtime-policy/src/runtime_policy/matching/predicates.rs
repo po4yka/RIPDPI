@@ -74,7 +74,7 @@ pub(super) fn matches_l34_with_geo(
             return false;
         }
     }
-    if !group.matches.filters.ipset.is_empty() && !group.matches.filters.ipset_match(dest.ip()) {
+    if group.matches.filters.has_ipset() && !group.matches.filters.ipset_match(dest.ip()) {
         return false;
     }
     if !group.matches.filters.geoip_countries.is_empty()
@@ -94,7 +94,7 @@ pub(super) fn matches_facts(group: &DesyncGroup, facts: &MatchFacts) -> bool {
 
 pub(super) fn matches_facts_with_geo(group: &DesyncGroup, facts: &MatchFacts, geo: Option<&dyn GeoMatcher>) -> bool {
     if group.matches.any_protocol {
-        return matches_host_filter(group, facts, geo);
+        return matches_host_filter(group, facts.host.as_ref().map(|host| host.host.as_str()), geo);
     }
     if group.matches.proto != 0 {
         let l7 = group.matches.proto & !(IS_TCP | IS_UDP | IS_IPV4);
@@ -102,7 +102,7 @@ pub(super) fn matches_facts_with_geo(group: &DesyncGroup, facts: &MatchFacts, ge
             return false;
         }
     }
-    matches_host_filter(group, facts, geo)
+    matches_host_filter(group, facts.host.as_ref().map(|host| host.host.as_str()), geo)
 }
 
 fn matches_l7(group: &DesyncGroup, facts: &MatchFacts, l7: u32) -> bool {
@@ -112,19 +112,20 @@ fn matches_l7(group: &DesyncGroup, facts: &MatchFacts, l7: u32) -> bool {
     ((l7 & IS_HTTP) != 0 && http) || ((l7 & IS_HTTPS) != 0 && tls)
 }
 
-fn matches_host_filter(group: &DesyncGroup, facts: &MatchFacts, geo: Option<&dyn GeoMatcher>) -> bool {
+pub(super) fn matches_host_filter(group: &DesyncGroup, host: Option<&str>, geo: Option<&dyn GeoMatcher>) -> bool {
     if group.matches.filters.host_filters_empty() {
         return true;
     }
-    facts.host.as_ref().is_some_and(|host| {
-        group.matches.filters.hosts_match(host.host.as_str())
-            || geo.is_some_and(|matcher| {
+    host.is_some_and(|host| {
+        group.matches.filters.host_rule_decision(host).unwrap_or_else(|| {
+            geo.is_some_and(|matcher| {
                 group
                     .matches
                     .filters
                     .geosite_categories
                     .iter()
-                    .any(|category| matcher.geosite_matches_host(category, host.host.as_str()))
+                    .any(|category| matcher.geosite_matches_host(category, host))
             })
+        })
     })
 }

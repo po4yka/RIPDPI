@@ -11,6 +11,37 @@ use crate::runtime_policy::{
 };
 
 #[test]
+fn combined_filters_select_the_expected_route_for_each_address_family() {
+    let mut filtered = DesyncGroup::new(0);
+    filtered.matches.filters = ripdpi_config::FilterSet::from_profile_entries(
+        "example.test !private.example.test ^one.private.example.test !192.0.2.0/24 !2001:db8::/32",
+    )
+    .unwrap();
+    let config = config_with_groups(vec![filtered, DesyncGroup::new(1)]);
+    let mut policy = RuntimePolicy::load(&config);
+    for (dest, host, expected) in [
+        ("[2001:db9::1]:80", "one.private.example.test", 0),
+        ("[2001:db8::1]:80", "one.private.example.test", 1),
+        ("198.51.100.1:80", "child.one.private.example.test", 1),
+        ("198.51.100.1:80", "www.example.test", 0),
+        ("192.0.2.1:80", "www.example.test", 1),
+    ] {
+        let payload = format!("GET / HTTP/1.1\r\nHost: {host}\r\n\r\n");
+        let route = policy
+            .select_initial(
+                dest.parse().unwrap(),
+                Some(payload.as_bytes()),
+                None,
+                false,
+                TransportProtocol::Tcp,
+                &config,
+            )
+            .unwrap();
+        assert_eq!(route.group_index, expected, "{dest} {host}");
+    }
+}
+
+#[test]
 fn select_initial_group_skips_detect_only_groups() {
     let mut first = DesyncGroup::new(0);
     first.matches.detect = DETECT_RECONN;

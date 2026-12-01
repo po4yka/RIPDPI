@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::io;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -38,6 +38,14 @@ pub trait TunPacketInjector {
 pub trait TunEgressPacketHandler: Send {
     fn handle_packet(&mut self, packet: &[u8]) -> bool;
 
+    fn handle_packet_with_resolver(
+        &mut self,
+        packet: &[u8],
+        _resolve: &mut dyn FnMut(IpAddr) -> Option<IpAddr>,
+    ) -> bool {
+        self.handle_packet(packet)
+    }
+
     /// Releases state when the tunnel closes an exact transport flow.
     fn close_flow(&mut self, _protocol: u8, _src: SocketAddr, _dst: SocketAddr) {}
 
@@ -71,6 +79,7 @@ impl TunPacketInjector for RawTunPacketInjector {
 
 pub struct TunEgressInterceptor<I> {
     rules: Vec<EgressRule>,
+    has_ip_filters: bool,
     injector: I,
     http_first_payloads: http::HttpFirstPayloads,
 }
@@ -101,10 +110,15 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
     ) -> io::Result<Self> {
         let rules =
             strategy_yaml.map(|yaml| parse_rules(yaml, base_dir, lua_socket_owned)).transpose()?.unwrap_or_default();
-        Ok(Self { rules, injector, http_first_payloads: http::HttpFirstPayloads::default() })
+        let has_ip_filters = rules.iter().any(|rule| !rule.matcher.filters.ip_filters_empty());
+        Ok(Self { rules, has_ip_filters, injector, http_first_payloads: http::HttpFirstPayloads::default() })
     }
 
     pub fn handle_packet(&mut self, packet: &[u8]) -> bool {
+        self.handle_resolved_packet(packet, &mut Some)
+    }
+
+    fn handle_resolved_packet(&mut self, packet: &[u8], resolve: &mut dyn FnMut(IpAddr) -> Option<IpAddr>) -> bool {
         if self.rules.is_empty() {
             return false;
         }
@@ -122,14 +136,17 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
         let host = self
             .rules
             .iter()
-            .any(|rule| !rule.matcher.hosts.is_empty())
+            .any(|rule| !rule.matcher.filters.host_filters_empty())
             .then(|| packet_host(meta.transport, meta.payload(packet), inspect_http))
             .flatten();
+        let destination = if self.has_ip_filters { resolve(meta.dst_addr().ip()) } else { None };
         let mut consumed = false;
         for rule in &mut self.rules {
-            if !rule.matcher.matches(
+            if !matches_packet(
+                &rule.matcher,
                 meta,
                 &udp_protocol,
+                destination,
                 host.as_ref().map(|(protocol, host)| (*protocol, host.as_str())),
             ) {
                 continue;
@@ -215,6 +232,14 @@ impl<I: TunPacketInjector + Send> TunEgressPacketHandler for TunEgressIntercepto
         TunEgressInterceptor::handle_packet(self, packet)
     }
 
+    fn handle_packet_with_resolver(
+        &mut self,
+        packet: &[u8],
+        resolve: &mut dyn FnMut(IpAddr) -> Option<IpAddr>,
+    ) -> bool {
+        self.handle_resolved_packet(packet, resolve)
+    }
+
     fn close_flow(&mut self, protocol: u8, src: SocketAddr, dst: SocketAddr) {
         TunEgressInterceptor::close_flow(self, protocol, src, dst);
     }
@@ -253,7 +278,7 @@ fn parse_rules(strategy_yaml: &str, base_dir: &Path, lua_socket_owned: bool) -> 
                 continue;
             }
             if let Some(action) = EgressRuleAction::from_step(step, &config.base_dir, strategy.on_fail)? {
-                rules.push(EgressRule { matcher: PacketMatcher::from_strategy(strategy), action });
+                rules.push(EgressRule { matcher: strategy.matcher.clone(), action });
             }
         }
     }
@@ -261,7 +286,7 @@ fn parse_rules(strategy_yaml: &str, base_dir: &Path, lua_socket_owned: bool) -> 
 }
 
 struct EgressRule {
-    matcher: PacketMatcher,
+    matcher: StrategyMatch,
     action: EgressRuleAction,
 }
 
@@ -719,64 +744,48 @@ fn inject_raw_packet<I: TunPacketInjector>(mut injection: Vec<u8>, ttl: Option<u
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct PacketMatcher {
-    proto: Vec<ProtocolName>,
-    ports: Vec<u16>,
-    hosts: Vec<String>,
+fn matches_packet(
+    matcher: &StrategyMatch,
+    meta: PacketMeta,
+    udp_protocol: &L7Protocol,
+    destination: Option<IpAddr>,
+    host: Option<(ProtocolName, &str)>,
+) -> bool {
+    if !matcher.port.is_empty() && !matcher.port.contains(&meta.src_port) && !matcher.port.contains(&meta.dst_port) {
+        return false;
+    }
+    if !matcher.filters.host_filters_empty()
+        && let Some((protocol, _)) = host
+        && !matcher.proto.is_empty()
+        && !matcher.proto.contains(&ProtocolName::Any)
+        && !matcher.proto.contains(&protocol)
+    {
+        return false;
+    }
+    matches_proto(&matcher.proto, meta, udp_protocol)
+        && matcher.matches_destination(host.map(|(_, name)| name), destination)
 }
 
-impl PacketMatcher {
-    fn from_strategy(strategy: &LoadedStrategy) -> Self {
-        Self {
-            proto: strategy.matcher.proto.clone(),
-            ports: strategy.matcher.port.clone(),
-            hosts: strategy.matcher.hosts.iter().map(|host| host.trim_end_matches('.').to_ascii_lowercase()).collect(),
-        }
-    }
-
-    fn matches(&self, meta: PacketMeta, udp_protocol: &L7Protocol, host: Option<(ProtocolName, &str)>) -> bool {
-        self.matches_port(meta) && self.matches_proto(meta, udp_protocol) && self.matches_host(host)
-    }
-
-    fn matches_host(&self, host: Option<(ProtocolName, &str)>) -> bool {
-        if self.hosts.is_empty() {
-            return true;
-        }
-        let Some((protocol, host)) = host else { return false };
-        if !self.proto.is_empty() && !self.proto.contains(&ProtocolName::Any) && !self.proto.contains(&protocol) {
-            return false;
-        }
-        self.hosts
-            .iter()
-            .any(|rule| host == rule || host.strip_suffix(rule).is_some_and(|prefix| prefix.ends_with('.')))
-    }
-
-    fn matches_port(&self, meta: PacketMeta) -> bool {
-        self.ports.is_empty() || self.ports.iter().any(|port| *port == meta.src_port || *port == meta.dst_port)
-    }
-
-    fn matches_proto(&self, meta: PacketMeta, udp_protocol: &L7Protocol) -> bool {
-        self.proto.is_empty()
-            || self.proto.iter().any(|proto| {
-                if meta.transport == Transport::Udp {
-                    return matches!(
-                        (proto, udp_protocol),
-                        (ProtocolName::Any, _)
-                            | (ProtocolName::Quic, L7Protocol::Quic(_))
-                            | (ProtocolName::Dtls, L7Protocol::Dtls(_))
-                            | (ProtocolName::Stun, L7Protocol::Stun(_))
-                            | (ProtocolName::Dht, L7Protocol::Dht(_))
-                            | (ProtocolName::Wireguard, L7Protocol::WireGuard(_))
-                    );
-                }
-                matches!(
-                    (proto, meta.transport),
+fn matches_proto(protocols: &[ProtocolName], meta: PacketMeta, udp_protocol: &L7Protocol) -> bool {
+    protocols.is_empty()
+        || protocols.iter().any(|proto| {
+            if meta.transport == Transport::Udp {
+                return matches!(
+                    (proto, udp_protocol),
                     (ProtocolName::Any, _)
-                        | (ProtocolName::Tls | ProtocolName::Http | ProtocolName::Mtproto, Transport::Tcp)
-                )
-            })
-    }
+                        | (ProtocolName::Quic, L7Protocol::Quic(_))
+                        | (ProtocolName::Dtls, L7Protocol::Dtls(_))
+                        | (ProtocolName::Stun, L7Protocol::Stun(_))
+                        | (ProtocolName::Dht, L7Protocol::Dht(_))
+                        | (ProtocolName::Wireguard, L7Protocol::WireGuard(_))
+                );
+            }
+            matches!(
+                (proto, meta.transport),
+                (ProtocolName::Any, _)
+                    | (ProtocolName::Tls | ProtocolName::Http | ProtocolName::Mtproto, Transport::Tcp)
+            )
+        })
 }
 
 #[cfg(test)]

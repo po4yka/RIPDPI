@@ -87,6 +87,16 @@ class HostPackCatalogTest {
     }
 
     @Test
+    fun `merge preserves manual filter rules and adds missing plain pack domains`() {
+        val existing = "^Example.com\n!private.test\n!^only.test\n192.0.2.0/24\n!2001:db8::/32\nkept.test"
+
+        assertEquals(
+            "$existing\nexample.com",
+            mergeHostPackHosts(existing, listOf("example.com", "KEPT.TEST")),
+        )
+    }
+
+    @Test
     fun `replace updates only blacklist target`() {
         val result =
             applyCuratedHostPack(

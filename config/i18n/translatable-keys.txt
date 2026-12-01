@@ -3920,6 +3920,7 @@ app:ripdpi_hostfake_summary_template_random
 app:ripdpi_hostfake_summary_transport
 app:ripdpi_hosts_blacklist_setting
 app:ripdpi_hosts_mode_setting
+app:ripdpi_hosts_rule_syntax
 app:ripdpi_hosts_whitelist_setting
 app:ripdpi_http_host_extra_space_setting
 app:ripdpi_http_host_pad_setting

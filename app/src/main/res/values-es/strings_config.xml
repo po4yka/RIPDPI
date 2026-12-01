@@ -89,7 +89,8 @@
     <string name="host_pack_invalid_snapshot_status_body">RIPDPI verificó la descarga, pero la instantánea remota de geosite no se ensambló en un catálogo curado completo de host-pack. La instantánea actual siguió activa.</string>
     <string name="host_pack_last_refresh_attempt_never">Aún no intentado</string>
     <string name="host_pack_refresh_action">Obtener la lista más reciente</string>
-    <string name="host_pack_semantics_note">Los filtros de host de RIPDPI coinciden por sufijo. Las entradas convertidas full: de geosite se aplican por tanto al host exacto y a sus subdominios.</string>
+    <string name="host_pack_semantics_note">Los dominios de estos paquetes incluyen sus subdominios, incluso los que proceden de reglas full: de geosite.</string>
+    <string name="ripdpi_hosts_rule_syntax">Un dominio incluye sus subdominios. Usa ^ para el nombre exacto, ! para excluir el dominio y sus subdominios, y !^ para excluir solo ese nombre. Introduce las redes en formato CIDR (192.0.2.0/24). Usa ! para excluir una red. Si añades reglas de dominio y de red, deben cumplirse ambas.</string>
     <string name="host_pack_verification_failed_status_body">La actualización más reciente del host-pack se rechazó durante la verificación de la suma. RIPDPI mantuvo la instantánea actual del dispositivo.</string>
     <string name="http_fake_profile_scope_live">Se usa para paquetes HTTP fake completos en la cadena actual.</string>
     <string name="quic_fake_host_builtin_body">El preajuste realista seguirá usando el host fake integrado de RIPDPI hasta que guardes una anulación personalizada.</string>

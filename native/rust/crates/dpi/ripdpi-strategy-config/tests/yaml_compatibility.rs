@@ -11,8 +11,8 @@ fn preserves_anchors_aliases_and_numeric_scalars() {
     );
     let parsed = parse_yaml_str(&yaml, ".").expect("anchors and YAML numeric forms");
     assert_eq!(parsed.strategies[0].matcher.port, [443, 16, 65535]);
-    assert_eq!(parsed.strategies[0].matcher.hosts, ["example.com", "on", "00123"]);
-    assert_eq!(parsed.strategies[1].matcher.hosts, parsed.strategies[0].matcher.hosts);
+    assert_eq!(parsed.strategies[0].matcher.filters.hosts, ["example.com", "on", "00123"]);
+    assert_eq!(parsed.strategies[1].matcher.filters.hosts, parsed.strategies[0].matcher.filters.hosts);
     assert_eq!(parsed.strategies[1].steps, parsed.strategies[0].steps);
     assert_eq!(parsed.strategies[0].steps[0].ttl, Some(255));
     assert_eq!(parsed.strategies[0].steps[0].delta, Some(-4));
@@ -82,7 +82,23 @@ fn rejects_multiple_documents_and_invalid_integer_width() {
 fn preserves_untagged_host_scalar_and_null() {
     for (hosts, expected) in [("on", vec!["on"]), ("null", vec![])] {
         let yaml = strategy(&format!("    match: {{hosts: {hosts}}}\n    steps: []\n"));
-        assert_eq!(parse_yaml_str(&yaml, ".").expect("host form").strategies[0].matcher.hosts, expected);
+        assert_eq!(parse_yaml_str(&yaml, ".").expect("host form").strategies[0].matcher.filters.hosts, expected);
+    }
+}
+
+#[test]
+fn invalid_explicit_host_filters_do_not_enable_a_wildcard() {
+    for hosts in [
+        "['']",
+        "['#comment']",
+        "['a.test b.test']",
+        "['^']",
+        "['!']",
+        "['192.0.2.1/99']",
+        "['bad?host', '!192.0.2.0/24']",
+    ] {
+        let yaml = strategy(&format!("    match: {{hosts: {hosts}}}\n    steps: []\n"));
+        assert!(matches!(parse_yaml_str(&yaml, "."), Err(StrategyConfigError::InvalidHostFilter)), "{hosts}");
     }
 }
 

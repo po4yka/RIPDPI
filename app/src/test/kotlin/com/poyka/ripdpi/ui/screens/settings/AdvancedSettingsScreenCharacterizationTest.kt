@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performTextReplacement
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -226,13 +227,19 @@ class AdvancedSettingsScreenCharacterizationTest {
     // -- Host editors show based on mode --
 
     @Test
-    fun `blacklist editor shown when mode is blacklist`() {
+    fun `blacklist editor saves domain and network rules together`() {
+        val rules = "example.com\n^login.test\n!private.example.com\n!^www.test\n192.0.2.0/24\n!2001:db8::/32"
+        var confirmed: Pair<AdvancedTextSetting, String>? = null
         setScreen(
-            uiState = SettingsUiState(hostsMode = "blacklist", hostsBlacklist = "example.com"),
+            uiState = SettingsUiState(hostsMode = "blacklist"),
+            onTextConfirmed = { setting, value -> confirmed = setting to value },
         )
 
         scrollToKey("advanced_hosts")
-        composeRule.onNodeWithTag(RipDpiTestTags.advancedInput(AdvancedTextSetting.HostsBlacklist)).assertExists()
+        val setting = AdvancedTextSetting.HostsBlacklist
+        composeRule.onNodeWithTag(RipDpiTestTags.advancedInput(setting)).performTextReplacement(rules)
+        composeRule.onNodeWithTag(RipDpiTestTags.advancedSave(setting)).performScrollTo().performClick()
+        assertEquals(setting to rules, confirmed)
     }
 
     @Test

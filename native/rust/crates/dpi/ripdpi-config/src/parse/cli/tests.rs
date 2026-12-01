@@ -54,6 +54,66 @@ fn parse_ipset_spec_defaults_and_rejects_oversized_prefixes() {
 }
 
 #[test]
+fn host_scope_uses_the_closest_applicable_label_and_first_duplicate() {
+    let filters = parse_host_filter_spec(
+        "Example.COM !branch.example.com ^Leaf.Branch.Example.Com !^one.example.com ^!two.example.com ^only.test only.test _svc.example.org",
+    ).unwrap();
+    for (host, expected) in [
+        ("example.com", true),
+        ("OTHER.Example.Com.", true),
+        ("notexample.com", false),
+        ("branch.example.com", false),
+        ("x.branch.example.com", false),
+        ("leaf.branch.example.com", true),
+        ("x.leaf.branch.example.com", false),
+        ("one.example.com", false),
+        ("x.one.example.com", true),
+        ("two.example.com", false),
+        ("only.test", true),
+        ("_svc.example.org", true),
+        ("x.only.test", false),
+        ("unknown.test", false),
+    ] {
+        assert_eq!(filters.hosts_match(host), expected, "{host}");
+    }
+}
+
+#[test]
+fn exclusion_networks_veto_even_a_more_specific_include() {
+    let filters =
+        parse_host_filter_spec("example.test 192.0.2.0/24 !192.0.2.0/25 192.0.2.42/32 2001:db8::/32 !2001:db8:1::/48")
+            .unwrap();
+    for (ip, expected) in [
+        ("192.0.2.42", false),
+        ("192.0.2.128", true),
+        ("192.0.3.1", false),
+        ("2001:db8:1::5", false),
+        ("2001:db8:2::5", true),
+        ("::1", false),
+    ] {
+        assert_eq!(filters.ipset_match(ip.parse().unwrap()), expected, "{ip}");
+    }
+}
+
+#[test]
+fn repeated_cli_filters_keep_the_first_domain_scope_and_all_ip_exclusions() {
+    let args =
+        ["-H", ":^One.Test", "--hosts", ":one.test !bad.test", "-j", ":!192.0.2.1", "--ipset", ":!2001:db8::/32"]
+            .map(str::to_owned);
+    let ParseResult::Run(config) = parse_cli(&args, &StartupEnv::default()).unwrap() else { panic!("expected config") };
+    let filters = &config.groups[0].matches.filters;
+    assert!(filters.hosts_match("one.test"));
+    assert!(!filters.hosts_match("x.one.test"));
+    assert!(!filters.ipset_match("192.0.2.1".parse().unwrap()));
+    assert!(!filters.ipset_match("2001:db8::1".parse().unwrap()));
+    assert!(filters.ipset_match("192.0.2.2".parse().unwrap()));
+    assert!(filters.ipset_match("2001:db9::1".parse().unwrap()));
+    for bad in ["!", "^^host", "!bad?host", "!2001:db8::/129"] {
+        assert!(parse_host_filter_spec(&format!("ok.test {bad}")).is_err(), "{bad}");
+    }
+}
+
+#[test]
 fn seconds_to_millis_negative_rejected() {
     assert!(seconds_to_millis("-1").is_err());
 }

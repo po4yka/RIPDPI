@@ -192,6 +192,30 @@ strategies:
 }
 
 #[test]
+fn tun_destination_profile_uses_the_packet_destination_and_observed_host() {
+    let packet = tcp_stream_packet(101, false, b"GET / HTTP/1.1\r\nHost: ok.private.example.test\r\n\r\n");
+    let opaque = tcp_stream_packet(101, false, b"opaque");
+    for (entries, use_http, matches) in [
+        ("'example.test', '!private.example.test', '^ok.private.example.test', '93.184.216.0/24'", true, true),
+        ("'example.test', '!private.example.test', '93.184.216.0/24'", true, false),
+        ("'^private.example.test'", true, false),
+        ("'example.test', '!93.184.216.34/32'", true, false),
+        ("'example.test'", false, false),
+        ("'93.184.216.0/24'", false, true),
+        ("'10.0.0.0/8'", false, false),
+    ] {
+        let yaml = format!(
+            "version: 1\nstrategies:\n  - id: destination\n    match: {{hosts: [{entries}]}}\n    steps: [{{type: fake, ttl: 5}}]\n"
+        );
+        let mut interceptor = TunEgressInterceptor::new(Some(&yaml), RecordingInjector::default()).unwrap();
+        interceptor.handle_packet(&tcp_stream_packet(100, true, b""));
+        let before = interceptor.injector.packets.len();
+        interceptor.handle_packet(if use_http { &packet } else { &opaque });
+        assert_eq!(interceptor.injector.packets.len() - before, usize::from(matches), "{entries}");
+    }
+}
+
+#[test]
 fn host_rule_only_injects_for_matching_host() {
     let yaml = r#"
 version: 1

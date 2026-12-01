@@ -4,7 +4,6 @@ mod profiles;
 mod tls_modifiers;
 
 pub use self::bytes::{data_from_str, file_or_inline_bytes};
-pub(crate) use self::hosts::lower_host_char;
 pub use self::hosts::{normalize_fake_host_template, normalize_quic_fake_host};
 pub use self::profiles::{
     parse_http_fake_profile, parse_quic_fake_profile, parse_tls_fake_profile, parse_udp_fake_profile,
@@ -13,6 +12,7 @@ pub(crate) use self::tls_modifiers::apply_fake_tls_mod_token;
 
 #[cfg(test)]
 mod tests {
+    use super::hosts::lower_host_char;
     use super::*;
     use crate::QuicFakeProfile;
     use ripdpi_packets::{HttpFakeProfile, TlsFakeProfile, UdpFakeProfile};

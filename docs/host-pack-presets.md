@@ -31,7 +31,7 @@ Runtime refresh behavior:
 - RIPDPI streams `geosite.dat` to a temporary file while computing SHA-256 locally.
 - The app refuses to replace the current curated packs unless the computed digest matches the published checksum exactly.
 - Only safe `ROOT_DOMAIN` and `FULL` geosite rules are converted into host-list entries.
-- `PLAIN` and `REGEX` rules are skipped because RIPDPI host filters only support plain host suffix matching.
+- `PLAIN` and `REGEX` rules are skipped because the pack importer accepts domain names.
 - The verified result is cached in app-private storage and survives restarts.
 
 ## Normalization Rules
@@ -43,4 +43,19 @@ Runtime refresh behavior:
 
 ## Matching Caveat
 
-RIPDPI host filtering is suffix-based. Because the current engine has no exact-host rule type, converted `full:` entries behave like the exact host plus matching subdomains.
+Pack domains match the name and its subdomains. This also applies to converted `full:` entries. Merging a pack keeps the existing manual rules and appends missing pack domains.
+
+In the advanced host editor, separate rules with spaces or newlines. The CLI accepts the same entries with `--hosts` and accepts addresses and networks with `--ipset`. In YAML or TOML strategy files, put each entry in `match.hosts`. Quote entries that start with `!` in YAML.
+
+| Entry | Match |
+| --- | --- |
+| `example.com` | The domain and its subdomains |
+| `^login.example.com` | The exact domain name |
+| `!private.example.com` | Exclude the domain and its subdomains |
+| `!^login.example.com` | Exclude only the exact domain name |
+| `192.0.2.0/24` | Addresses in the IPv4 network |
+| `!2001:db8::/32` | Exclude addresses in the IPv6 network |
+
+The closest matching domain rule wins. A more specific name can re-enable a host within an excluded subtree. If two entries name the same domain, the first entry sets its scope and action. A list containing only domain exceptions selects no names. An excluded network always wins over an included network.
+
+If both domain and network rules are present, both conditions must match. If a list contains only excluded networks, addresses outside those networks match.

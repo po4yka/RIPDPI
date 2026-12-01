@@ -843,7 +843,8 @@ Fonte: %2$s</string>
     <string name="host_pack_badge_bundled">Incluído</string>
     <string name="host_pack_badge_checksum_verified">SHA-256 verificado</string>
     <string name="host_pack_badge_offline_snapshot">Snapshot offline</string>
-    <string name="host_pack_semantics_note">Os filtros de hosts do RIPDPI fazem correspondência por sufixo. Por isso, as entradas geosite do tipo full: convertidas aplicam-se ao host exato e aos subdomínios dele.</string>
+    <string name="host_pack_semantics_note">Os domínios destes pacotes incluem seus subdomínios, mesmo quando vêm de regras full: do geosite.</string>
+    <string name="ripdpi_hosts_rule_syntax">Um domínio inclui seus subdomínios. Use ^ para o nome exato, ! para excluir o domínio e seus subdomínios e !^ para excluir apenas esse nome. Informe as redes em formato CIDR (192.0.2.0/24). Use ! para excluir uma rede. Se houver regras de domínio e de rede, as duas condições devem ser atendidas.</string>
     <string name="host_pack_apply_dialog_title">Aplicar pacote %1$s</string>
     <string name="host_pack_apply_dialog_message">Escolha para onde esta lista de hosts curada deve ir. Apenas o campo de texto selecionado muda.</string>
     <string name="host_pack_target_title">Lista de destino</string>

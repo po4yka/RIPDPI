@@ -28,6 +28,25 @@ pub fn group_requires_payload(group: &DesyncGroup) -> bool {
     group_requires_payload_predicate(group)
 }
 
+pub fn delayed_tcp_route_matches(
+    config: &RuntimeConfig,
+    group_index: usize,
+    dest: SocketAddr,
+    payload: &[u8],
+    host_hint: Option<&str>,
+    geo: Option<&dyn GeoMatcher>,
+) -> bool {
+    let Some(group) = config.groups.get(group_index) else { return false };
+    if !predicates::matches_l34_with_geo(group, dest, TransportProtocol::Tcp, geo) {
+        return false;
+    }
+    let facts = facts::MatchFacts::from_payload(config, payload);
+    if facts.host.is_none() && host_hint.is_some() && predicates::payload_proto_known(group) {
+        return predicates::matches_host_filter(group, host_hint, geo);
+    }
+    predicates::matches_facts_with_geo(group, &facts, geo)
+}
+
 pub fn route_matches_payload(
     config: &RuntimeConfig,
     group_index: usize,

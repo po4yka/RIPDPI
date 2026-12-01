@@ -57,6 +57,8 @@ pub fn group_requires_payload(group: &DesyncGroup) -> bool {
     ripdpi_runtime_policy::group_requires_payload(group)
 }
 
+pub use ripdpi_runtime_policy::delayed_tcp_route_matches;
+
 pub fn route_matches_payload(
     config: &RuntimeConfig,
     group_index: usize,

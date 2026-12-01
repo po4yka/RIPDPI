@@ -9,8 +9,6 @@ use crate::types::{
     ProxyUiProtocolConfig, ProxyUiQuicConfig,
 };
 
-use super::shared::parse_hosts;
-
 #[derive(Clone, Copy)]
 pub(crate) struct GroupProtocolState {
     pub(crate) tcp_proto: u32,
@@ -32,13 +30,18 @@ pub(crate) fn apply_protocol_section(
     Ok(())
 }
 
+fn profile_filters(hosts: &ProxyUiHostsConfig) -> Result<ripdpi_config::FilterSet, ProxyConfigError> {
+    ripdpi_config::FilterSet::from_profile_entries(hosts.entries.as_deref().unwrap_or_default())
+        .map_err(|_| ProxyConfigError::InvalidConfig("Invalid hosts list".to_owned()))
+}
+
 pub(crate) fn append_whitelist_group(
     groups: &mut Vec<DesyncGroup>,
     hosts: &ProxyUiHostsConfig,
 ) -> Result<(), ProxyConfigError> {
     if hosts.mode == HOSTS_WHITELIST {
         let mut whitelist = DesyncGroup::new(groups.len());
-        whitelist.matches.filters.hosts = parse_hosts(hosts.entries.as_deref())?;
+        whitelist.matches.filters = profile_filters(hosts)?;
         groups.push(whitelist);
     }
     Ok(())
@@ -55,7 +58,7 @@ pub(crate) fn build_primary_group(
     match hosts.mode.as_str() {
         HOSTS_DISABLE | HOSTS_WHITELIST => {}
         HOSTS_BLACKLIST => {
-            group.matches.filters.hosts = parse_hosts(hosts.entries.as_deref())?;
+            group.matches.filters = profile_filters(hosts)?;
         }
         _ => return Err(ProxyConfigError::InvalidConfig("Unknown hostsMode".to_string())),
     }
@@ -92,6 +95,7 @@ pub(crate) fn append_udp_group(
 
     let mut udp_group = DesyncGroup::new(groups.len());
     udp_group.matches.proto = IS_UDP;
+    udp_group.matches.filters = primary_group.matches.filters.clone();
     udp_group.actions.ttl = if fixed_fake_ttl > 0 {
         Some(u8::try_from(fixed_fake_ttl).map_err(|_| ProxyConfigError::InvalidConfig("Invalid fakeTtl".to_string()))?)
     } else {

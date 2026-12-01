@@ -34,6 +34,6 @@ fn reload_if_changed_reloads_referenced_host_list() {
     fs::write(&hosts, "two.example\n").expect("update hosts");
 
     assert!(reloader.reload_if_changed().expect("reload referenced hosts"));
-    assert_eq!(reloader.current().strategies[0].matcher.hosts, ["two.example"]);
+    assert_eq!(reloader.current().strategies[0].matcher.filters.hosts, ["two.example"]);
     let _ = fs::remove_dir_all(base);
 }

@@ -19,9 +19,11 @@
 
 use std::fmt;
 use std::fs;
+use std::net::IpAddr;
 use std::path::{Component, Path, PathBuf};
 use std::time::SystemTime;
 
+use ripdpi_config::FilterSet;
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer};
 use thiserror::Error;
@@ -34,6 +36,8 @@ pub enum StrategyConfigError {
     TomlParse(#[from] toml::de::Error),
     #[error("failed to read host list {path}: {source}")]
     HostListRead { path: PathBuf, source: std::io::Error },
+    #[error("invalid destination rule in strategy match.hosts")]
+    InvalidHostFilter,
     #[error("strategy config file {path} could not be read: {source}")]
     ConfigRead { path: PathBuf, source: std::io::Error },
     #[error("strategy config metadata for {path} could not be read: {source}")]
@@ -102,7 +106,14 @@ impl LoadedStrategy {
 pub struct StrategyMatch {
     pub proto: Vec<ProtocolName>,
     pub port: Vec<u16>,
-    pub hosts: Vec<String>,
+    pub filters: FilterSet,
+}
+
+impl StrategyMatch {
+    pub fn matches_destination(&self, host: Option<&str>, ip: Option<IpAddr>) -> bool {
+        (self.filters.ip_filters_empty() || ip.is_some_and(|address| self.filters.ipset_match(address)))
+            && (self.filters.host_filters_empty() || host.is_some_and(|name| self.filters.hosts_match(name)))
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
@@ -405,10 +416,15 @@ fn load_raw(raw: RawConfig, base_dir: &Path) -> Result<LoadedStrategyConfig, Str
                     return Err(StrategyConfigError::UnsupportedIpv6ExtensionType(value.to_owned()));
                 }
             }
-            let hosts = resolve_hosts(strategy.matcher.hosts, base_dir)?;
+            let entries = resolve_hosts(strategy.matcher.hosts, base_dir)?;
+            if entries.iter().any(|entry| entry.is_empty() || entry.chars().any(char::is_whitespace)) {
+                return Err(StrategyConfigError::InvalidHostFilter);
+            }
+            let filters = FilterSet::from_profile_entries(&entries.join("\n"))
+                .map_err(|_| StrategyConfigError::InvalidHostFilter)?;
             Ok(LoadedStrategy {
                 id: strategy.id,
-                matcher: StrategyMatch { proto: strategy.matcher.proto, port: strategy.matcher.port, hosts },
+                matcher: StrategyMatch { proto: strategy.matcher.proto, port: strategy.matcher.port, filters },
                 steps: strategy.steps,
                 on_fail: strategy.on_fail,
             })

@@ -68,17 +68,14 @@ pub fn delayed_route_matches_payload(
     payload: &[u8],
     host_hint: Option<&str>,
 ) -> bool {
-    if route_matches_transport_payload(config, group_index, target, payload, TransportProtocol::Tcp) {
-        return true;
-    }
-
-    let Some(host) = host_hint else {
-        return false;
-    };
-    let Some(group) = selected_desync_group(config, group_index) else {
-        return false;
-    };
-    group.matches.filters.hosts_match(host) && crate::protocol_payload::group_accepts_any_or_non_http_tls(group)
+    ripdpi_runtime_services::decision_helpers::delayed_tcp_route_matches(
+        config,
+        group_index,
+        target,
+        payload,
+        host_hint,
+        None,
+    )
 }
 
 pub fn delayed_route_matches_payload_with(
@@ -88,7 +85,14 @@ pub fn delayed_route_matches_payload_with(
     payload: &[u8],
     host_hint: Option<&str>,
 ) -> bool {
-    delayed_route_matches_payload(&matcher.config, group_index, target, payload, host_hint)
+    ripdpi_runtime_services::decision_helpers::delayed_tcp_route_matches(
+        &matcher.config,
+        group_index,
+        target,
+        payload,
+        host_hint,
+        matcher.geo.as_deref().map(|geo| geo as &dyn GeoMatcher),
+    )
 }
 
 #[cfg(test)]
@@ -99,6 +103,24 @@ mod tests {
     use ripdpi_runtime_decision_ports::policy_ports::TransportProtocol;
 
     use super::*;
+
+    #[test]
+    fn delayed_host_hint_respects_the_observed_name_and_address() {
+        let mut config = RuntimeConfig { groups: vec![DesyncGroup::new(0)], ..Default::default() };
+        config.groups[0].matches.filters =
+            ripdpi_config::FilterSet::from_profile_entries("example.test !private.example.test !192.0.2.2/32").unwrap();
+        let hint = Some("ok.example.test");
+        let allowed = "192.0.2.1:443".parse().unwrap();
+        assert!(delayed_route_matches_payload(&config, 0, allowed, b"opaque", hint));
+        assert!(!delayed_route_matches_payload(&config, 0, "192.0.2.2:443".parse().unwrap(), b"opaque", hint));
+        assert!(!delayed_route_matches_payload(
+            &config,
+            0,
+            allowed,
+            b"GET / HTTP/1.1\r\nHost: private.example.test\r\n\r\n",
+            hint
+        ));
+    }
 
     #[test]
     fn route_payload_matcher_preserves_payload_matching() {

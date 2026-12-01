@@ -353,7 +353,15 @@ fn retire_denied_tcp_flow(state: &mut LoopState, key: TcpFlowKey) {
 }
 
 fn intercept_packet(packet: &[u8], state: &mut LoopState) -> bool {
-    let consumed = state.runtime.tun_egress_interceptor.handle_packet(packet);
+    let consumed = state.runtime.tun_egress_interceptor.handle_packet_with_resolver(packet, &mut |ip| {
+        let (Some(cache), IpAddr::V4(v4)) = (state.dns_cache.as_mut(), ip) else { return Some(ip) };
+        let address = u32::from(v4);
+        if !cache.contains_mapped_ip(address) {
+            return Some(ip);
+        }
+        sync_direct_dns_mapping_generation(Some(cache), &mut state.active_direct_dns_generation);
+        cache.mapped_real_ip(address).map(|real| IpAddr::V4(Ipv4Addr::from(real)))
+    });
     if consumed {
         state.stats.record_tun_interceptor_drop();
     }

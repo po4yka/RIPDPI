@@ -67,15 +67,7 @@ impl SocketLuaStrategies {
                 continue;
             }
             let skip_packet_rule = !SUPPORTS_EXTERNAL_PACKET_BACKEND && strategy.requires_external_packet_backend();
-            let matcher = StrategyMatch {
-                hosts: strategy
-                    .matcher
-                    .hosts
-                    .iter()
-                    .map(|host| host.trim_end_matches('.').to_ascii_lowercase())
-                    .collect(),
-                ..strategy.matcher.clone()
-            };
+            let matcher = strategy.matcher.clone();
             let isolated = LoadedStrategyConfig {
                 version: config.version,
                 base_dir: config.base_dir.clone(),
@@ -101,6 +93,7 @@ impl SocketLuaStrategies {
             flow_id: FlowId(NEXT_FLOW_ID.fetch_add(1, Ordering::Relaxed)),
             packet_count: AtomicU64::new(0),
             tcp_target: OnceLock::new(),
+            tcp_host: OnceLock::new(),
             tcp_payload_seen: OnceLock::new(),
             window: Mutex::new(StreamWindow { open: true, prefix: Vec::new() }),
         }
@@ -113,6 +106,7 @@ pub struct SocketLuaFlow {
     flow_id: FlowId,
     packet_count: AtomicU64,
     tcp_target: OnceLock<SocketAddr>,
+    tcp_host: OnceLock<String>,
     tcp_payload_seen: OnceLock<()>,
     window: Mutex<StreamWindow>,
 }
@@ -176,7 +170,14 @@ impl SocketLuaFlow {
             dissect_payload(src, dst, false, payload, Some(payload), false)
         };
         dissect.tcp_mss = if tcp { tcp_mss } else { None };
-        let host = host.or(detected_host.as_deref()).map(|host| host.trim_end_matches('.').to_ascii_lowercase());
+        let host = if tcp {
+            if let Some(name) = detected_host {
+                let _ = self.tcp_host.set(name);
+            }
+            self.tcp_host.get().map(String::as_str).or(host)
+        } else {
+            detected_host.as_deref().or(host)
+        };
         let conn =
             ConnectionState { packet_count: self.packet_count.fetch_add(1, Ordering::Relaxed).saturating_add(1) };
         let caps = Capabilities::default();
@@ -189,7 +190,7 @@ impl SocketLuaFlow {
             direction: FlowDirection::Outbound,
         };
         for rule in &self.strategies.rules {
-            if !matches_rule(&rule.matcher, src.port(), dst.port(), protocol, host.as_deref()) {
+            if !matches_rule(&rule.matcher, src.port(), dst, protocol, host) {
                 continue;
             }
             let registry = if tcp { &rule.tcp } else { &rule.udp };
@@ -227,21 +228,15 @@ fn invalid_config(error: impl std::fmt::Display) -> io::Error {
 fn matches_rule(
     matcher: &StrategyMatch,
     src: u16,
-    dst: u16,
+    dst: SocketAddr,
     protocol: Option<ProtocolName>,
     host: Option<&str>,
 ) -> bool {
-    (matcher.port.is_empty() || matcher.port.contains(&src) || matcher.port.contains(&dst))
+    (matcher.port.is_empty() || matcher.port.contains(&src) || matcher.port.contains(&dst.port()))
         && (matcher.proto.is_empty()
             || matcher.proto.contains(&ProtocolName::Any)
             || protocol.is_some_and(|proto| matcher.proto.contains(&proto)))
-        && (matcher.hosts.is_empty()
-            || host.is_some_and(|host| {
-                matcher
-                    .hosts
-                    .iter()
-                    .any(|rule| host == rule || host.strip_suffix(rule).is_some_and(|prefix| prefix.ends_with('.')))
-            }))
+        && matcher.matches_destination(host, Some(dst.ip()))
 }
 
 fn dissect_payload(
@@ -493,6 +488,33 @@ mod tests {
                 } else {
                     assert!(result.unwrap().is_none());
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn lua_rule_checks_the_target_host_and_destination_subnet() {
+        let scripts = Scripts::new("function write(d) return 'matched' end");
+        let matcher = "    match:\n      hosts: ['example.test', '!private.example.test', '^ok.private.example.test', '192.0.2.0/24', '!192.0.2.8/32']\n";
+        let strategies = scripts.load(&rule("scoped", "write", "drop", matcher));
+        let src = "192.0.2.2:1234".parse().unwrap();
+        let flow = strategies.open_flow();
+        let dst = "192.0.2.2:443".parse().unwrap();
+        let request = b"GET / HTTP/1.1\r\nHost: private.example.test\r\n\r\n";
+        for payload in [request.as_slice(), b"later"] {
+            assert!(flow.plan(src, dst, "tcp", payload, Some("example.test"), None).unwrap().is_none());
+        }
+        for (host, dst, matched) in [
+            (Some("ok.private.example.test"), "192.0.2.2:443", true),
+            (Some("sub.ok.private.example.test"), "192.0.2.2:443", false),
+            (Some("Example.Test."), "192.0.2.8:443", false),
+            (Some("Example.Test."), "198.51.100.2:443", false),
+            (None, "192.0.2.2:443", false),
+        ] {
+            let plan = strategies.open_flow().plan(src, dst.parse().unwrap(), "tcp", b"data", host, None).unwrap();
+            assert_eq!(plan.is_some(), matched, "{host:?} {dst}");
+            if let Some(plan) = plan {
+                assert_eq!(plan.actions, vec![DesyncAction::Write(b"matched".to_vec())]);
             }
         }
     }

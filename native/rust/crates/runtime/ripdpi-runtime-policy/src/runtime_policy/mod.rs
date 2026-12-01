@@ -24,8 +24,8 @@ pub use response_failure::{classify_response_failure, response_requires_dns_tamp
 
 #[doc(hidden)]
 pub use matching::{
-    GeoMatcher, extract_host, extract_host_info, group_requires_payload, is_tls_client_hello_payload,
-    route_matches_payload, route_matches_payload_with_geo,
+    GeoMatcher, delayed_tcp_route_matches, extract_host, extract_host_info, group_requires_payload,
+    is_tls_client_hello_payload, route_matches_payload, route_matches_payload_with_geo,
 };
 
 const HOST_AUTOLEARN_STORE_VERSION: u32 = 1;

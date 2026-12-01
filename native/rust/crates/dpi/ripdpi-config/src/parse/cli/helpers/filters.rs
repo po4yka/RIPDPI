@@ -1,49 +1,99 @@
+use std::collections::HashSet;
+
 use ipnet::IpNet;
 use ripdpi_packets::ip::parse_cidr;
 
 use crate::{ConfigError, FilterSet};
 
-use super::super::super::fake_profiles::lower_host_char;
-
 pub fn parse_hosts_spec(spec: &str) -> Result<Vec<String>, ConfigError> {
-    let hosts = parse_host_filter_spec(spec)?.hosts;
-    if !spec.trim().is_empty() && hosts.is_empty() {
+    let filters = parse_host_filter_spec(spec)?;
+    if filters.has_ipset() || (!spec.trim().is_empty() && filters.hosts.is_empty()) {
         return Err(ConfigError::invalid("--hosts", Some(spec)));
     }
-    Ok(hosts)
+    Ok(filters.hosts)
+}
+
+impl FilterSet {
+    pub fn from_profile_entries(spec: &str) -> Result<Self, ConfigError> {
+        parse_profile_entries(spec, false)
+    }
+
+    pub(crate) fn extend_profile(&mut self, other: Self) {
+        self.hosts.extend(other.hosts);
+        unique_host_rules(&mut self.hosts);
+        self.ipset.extend(other.ipset);
+        self.excluded_ipset.extend(other.excluded_ipset);
+        self.geoip_countries.extend(other.geoip_countries);
+        self.geosite_categories.extend(other.geosite_categories);
+    }
+
+    pub(crate) fn add_ipset_entries(&mut self, spec: &str) -> Result<(), ConfigError> {
+        for token in spec.split_whitespace() {
+            self.add_network(token)?;
+        }
+        Ok(())
+    }
+
+    fn add_network(&mut self, token: &str) -> Result<(), ConfigError> {
+        if let Some(excluded) = token.strip_prefix('!') {
+            self.excluded_ipset.push(parse_ip_token(excluded)?);
+        } else {
+            self.ipset.push(parse_ip_token(token)?);
+        }
+        Ok(())
+    }
 }
 
 pub fn parse_host_filter_spec(spec: &str) -> Result<FilterSet, ConfigError> {
+    parse_profile_entries(spec, true)
+}
+
+fn parse_profile_entries(spec: &str, allow_geo: bool) -> Result<FilterSet, ConfigError> {
     let mut filters = FilterSet::default();
+    let strict =
+        !allow_geo || spec.split_whitespace().any(|token| token.starts_with(['!', '^']) || token.contains('/'));
     for token in spec.split_whitespace() {
-        if let Some(country) = token.strip_prefix("geoip:") {
+        if allow_geo && let Some(country) = token.strip_prefix("geoip:") {
             filters.geoip_countries.push(normalize_geo_token(country, "geoip")?);
-            continue;
-        }
-        if let Some(category) = token.strip_prefix("geosite:") {
+        } else if allow_geo && let Some(category) = token.strip_prefix("geosite:") {
             filters.geosite_categories.push(normalize_geo_token(category, "geosite")?);
-            continue;
-        }
-        if let Some(host) = normalize_host_token(token) {
+        } else if token.contains('/') {
+            filters.add_network(token)?;
+        } else if let Some(host) = normalize_host_token(token)? {
             filters.hosts.push(host);
+        } else if strict {
+            return Err(ConfigError::invalid("--hosts", Some(token)));
         }
     }
-    if !spec.trim().is_empty()
-        && filters.hosts.is_empty()
-        && filters.geoip_countries.is_empty()
-        && filters.geosite_categories.is_empty()
-    {
+    if !spec.trim().is_empty() && filters.host_filters_empty() && filters.ip_filters_empty() {
         return Err(ConfigError::invalid("--hosts", Some(spec)));
     }
+    unique_host_rules(&mut filters.hosts);
     Ok(filters)
 }
 
-fn normalize_host_token(token: &str) -> Option<String> {
-    let mut normalized = String::with_capacity(token.len());
-    for ch in token.chars() {
-        normalized.push(lower_host_char(ch)?);
+fn unique_host_rules(hosts: &mut Vec<String>) {
+    let mut seen = HashSet::with_capacity(hosts.len());
+    hosts.retain(|host| seen.insert(host.trim_start_matches(['!', '^']).to_owned()));
+}
+
+fn normalize_host_token(token: &str) -> Result<Option<String>, ConfigError> {
+    let name = token.trim_start_matches(['!', '^']);
+    let flags = &token[..token.len() - name.len()];
+    let prefix = match flags {
+        "" | "!" | "^" => flags,
+        "!^" | "^!" => "!^",
+        _ => return Err(ConfigError::invalid("--hosts", Some(token))),
+    };
+    let name = name.trim_end_matches('.');
+    if name.is_empty() || !name.bytes().all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'.' | b'_')) {
+        return if prefix.is_empty() { Ok(None) } else { Err(ConfigError::invalid("--hosts", Some(token))) };
     }
-    (!normalized.is_empty()).then_some(normalized)
+    let mut result = String::with_capacity(prefix.len() + name.len());
+    result.push_str(prefix);
+    result.push_str(name);
+    result.make_ascii_lowercase();
+    Ok(Some(result))
 }
 
 fn normalize_geo_token(token: &str, prefix: &str) -> Result<String, ConfigError> {

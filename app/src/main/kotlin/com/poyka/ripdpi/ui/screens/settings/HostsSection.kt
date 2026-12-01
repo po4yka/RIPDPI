@@ -102,6 +102,7 @@ internal fun LazyListScope.hostsSection(
                             AdvancedTextSetting(
                                 title = stringResource(R.string.ripdpi_hosts_blacklist_setting),
                                 value = uiState.hostsBlacklist,
+                                description = stringResource(R.string.ripdpi_hosts_rule_syntax),
                                 enabled = visualEditorEnabled,
                                 multiline = true,
                                 disabledMessage =
@@ -117,6 +118,7 @@ internal fun LazyListScope.hostsSection(
                             AdvancedTextSetting(
                                 title = stringResource(R.string.ripdpi_hosts_whitelist_setting),
                                 value = uiState.hostsWhitelist,
+                                description = stringResource(R.string.ripdpi_hosts_rule_syntax),
                                 enabled = visualEditorEnabled,
                                 multiline = true,
                                 disabledMessage =
