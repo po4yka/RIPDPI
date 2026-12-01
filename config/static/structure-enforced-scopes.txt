@@ -1,5 +1,9 @@
+native/rust/crates/android
+native/rust/crates/dev
 native/rust/crates/diagnostics
+native/rust/crates/dns
 native/rust/crates/dpi
+native/rust/crates/foundation
 native/rust/crates/helpers
 native/rust/crates/platform
 native/rust/crates/protocols
@@ -17,9 +21,5 @@ native/rust/crates/runtime/ripdpi-runtime-services
 native/rust/crates/runtime/ripdpi-runtime-strategy
 native/rust/crates/runtime/ripdpi-telemetry
 native/rust/crates/runtime/ripdpi-ws-bootstrap
-native/rust/crates/dns
-native/rust/crates/foundation
-native/rust/crates/wireguard
-native/rust/crates/android
-native/rust/crates/dev
 native/rust/crates/tunnel
+native/rust/crates/wireguard
