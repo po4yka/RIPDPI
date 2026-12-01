@@ -81,6 +81,14 @@ Serialized files, resolved by the integrator on the combined tree: `config/stati
 - Combined tree after the merge: `cargo fmt`, `cargo check --workspace --all-targets`, and workspace clippy pass; 8535 workspace tests pass with the CI filter. `ripdpi-masque` `tests::h2_connect_to_a_silent_proxy_times_out` failed one time with `AddrInUse` under load: its `silent_proxy` helper binds UDP to the port number that the TCP listener got, and that helper is the same as on `main`. Three reruns passed.
 - Not verified: Android cross-builds, device or emulator runs, the semantic CI job, and the Linux-only test lanes.
 
+## Wave 1 second batch results (2026-12-01)
+
+- `dpi`, `platform`, `foundation`, `dns`, `wireguard`, `tunnel`, `android`, and `dev` are at zero `module-cycle` and `wide-directory` findings and enforced. With the first batch, every Rust group is enforced except `runtime/ripdpi-proxy-runtime` (the `state/` directory, moved to wave 2).
+- hyper 1.13.0 (`f3e6b3cb7a`) removed `Content-Length` from a parsed response that also has `Transfer-Encoding`, so the DoH and apps-script framing checks could not fire. The new `foundation/ripdpi-http1-framing` crate checks the raw head before hyper reads it, for manual DoH, the apps-script fronter, and the fetch adapter. The reqwest DoH path cannot be wrapped and stays open.
+- `check_comment_ratchet.py` lost rename detection when a range changed more files than the git rename limit, and reported moved files as new comment lines. It now passes `-l0`.
+- `core/service` (3 cycles and wide directories to 0) is not merged: against its base it raises comment counts in 21 files, mostly where a split moved a KDoc into a file that git does not see as a rename. The branch is kept as `structure/w1-core-service`.
+- Combined tree: Python gates, `just ci-gates`, workspace `cargo check` and clippy, fuzz check, an `aarch64-linux-android` check of the `android`, `platform`, and `tunnel` crates, 8539 workspace tests, and the `core/service`, `core/engine`, and `app` Gradle unit tests with `staticAnalysis` and lint passed. The Gradle run included `core/service`. Not verified: device or emulator runs.
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
