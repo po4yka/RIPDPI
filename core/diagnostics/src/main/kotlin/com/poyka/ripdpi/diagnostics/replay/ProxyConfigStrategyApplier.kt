@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.replay
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.core.applyToSettings
+import com.poyka.ripdpi.core.preferences.applyToSettings
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.proto.AppSettings
 

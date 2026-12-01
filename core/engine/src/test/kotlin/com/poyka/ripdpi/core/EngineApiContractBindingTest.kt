@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.core
 
+import com.poyka.ripdpi.core.runtime.RipDpiRelay
+import com.poyka.ripdpi.core.runtime.RipDpiWarp
+import com.poyka.ripdpi.core.runtime.probe.NetworkDiagnostics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

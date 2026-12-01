@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.core
 
+import com.poyka.ripdpi.core.codec.relayNativeBaseFixture
+import com.poyka.ripdpi.core.codec.relayNativePlaceholder
+import com.poyka.ripdpi.core.codec.relayNativeThreeHopChainFixture
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

@@ -2,11 +2,11 @@ package com.poyka.ripdpi.e2e
 
 import android.os.ParcelFileDescriptor
 import com.poyka.ripdpi.core.RipDpiListenConfig
-import com.poyka.ripdpi.core.RipDpiProxy
 import com.poyka.ripdpi.core.RipDpiProxyNativeBindings
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.Tun2SocksNativeBindings
+import com.poyka.ripdpi.core.runtime.RipDpiProxy
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

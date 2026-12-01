@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.check.ownedstack
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.http.HttpEngine
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsCallTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsCallTimeoutMs
 import com.poyka.ripdpi.service.platform.io.readBoundedBytes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers

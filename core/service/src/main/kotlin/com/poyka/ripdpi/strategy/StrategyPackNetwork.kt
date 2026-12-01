@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.strategy
 
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsCallTimeoutMs
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsConnectTimeoutMs
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsMaxRedirects
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsReadTimeoutMs
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpFetcher
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpRequest
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsCallTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsConnectTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsMaxRedirects
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsReadTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpFetcher
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpRequest
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
 import dagger.Binds
 import dagger.Module
@@ -69,7 +69,7 @@ class DefaultStrategyPackDownloadService
 
         private fun verifyOwnedTlsEchSelection(
             selection: com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection,
-            response: com.poyka.ripdpi.core.NativeOwnedTlsHttpResult,
+            response: com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpResult,
         ) {
             if (!selection.tlsTemplateEchCapable) {
                 return

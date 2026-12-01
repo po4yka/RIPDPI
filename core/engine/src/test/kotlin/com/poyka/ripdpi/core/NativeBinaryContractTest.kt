@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.core
 
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.data.LatencyDistributions
 import com.poyka.ripdpi.data.LatencyPercentiles
 import com.poyka.ripdpi.data.NativeRuntimeEvent

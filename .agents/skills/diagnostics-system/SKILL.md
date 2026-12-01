@@ -418,7 +418,7 @@ The contract test framework ensures Rust and Kotlin stay in sync:
 
 ### Golden file support
 
-`GoldenContractSupport.kt` provides `assertJsonGolden()` and
+`GoldenContractSupport` (in `core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeTelemetryGoldenTest.kt`) provides `assertJsonGolden()` and
 `assertTextGolden()`. To regenerate, follow the `golden-test-management` skill, which requires explicit user authorization for the fixture family. Diff
 artifacts are written to `core/diagnostics/build/golden-diffs/`.
 

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.session.config
 
-import com.poyka.ripdpi.core.ProcessGlobalStrategyEngineBindings
 import com.poyka.ripdpi.core.StrategyEngineBindings
+import com.poyka.ripdpi.core.runtime.probe.ProcessGlobalStrategyEngineBindings
 
 interface StrategyConfigRuntime {
     fun validateLuaScript(path: String): String?

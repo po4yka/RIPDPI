@@ -11,6 +11,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class FakeRipDpiSshHostKeyBindings : RipDpiSshHostKeyBindings {
     var resultCode: Int = 6
@@ -712,5 +714,23 @@ private fun CompletableDeferred<Unit>.awaitBlocking(label: String) {
         }
     } catch (error: TimeoutCancellationException) {
         throw AssertionError("$label blocked for more than 60000ms", error)
+    }
+}
+
+class FakeRipDpiProxyBindingsTest {
+    @Test
+    fun blockedStartFailsFastInsteadOfHanging() {
+        val bindings =
+            FakeRipDpiProxyBindings().apply {
+                startBlocker = CompletableDeferred()
+                startBlockTimeoutMillis = 1L
+            }
+
+        val error =
+            runCatching {
+                bindings.start(handle = 1L)
+            }.exceptionOrNull()
+
+        assertTrue(error is AssertionError)
     }
 }

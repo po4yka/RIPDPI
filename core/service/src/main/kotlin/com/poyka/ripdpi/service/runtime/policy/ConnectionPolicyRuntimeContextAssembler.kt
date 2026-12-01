@@ -2,18 +2,18 @@ package com.poyka.ripdpi.service.runtime.policy
 
 import android.content.Context
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.core.RipDpiDirectPathCapability
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.core.RipDpiRuntimeContext
-import com.poyka.ripdpi.core.applyStrategyToSettings
+import com.poyka.ripdpi.core.codec.RipDpiDirectPathCapability
+import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
+import com.poyka.ripdpi.core.codec.toRipDpiMorphPolicy
+import com.poyka.ripdpi.core.codec.toRipDpiRuntimeContext
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
+import com.poyka.ripdpi.core.preferences.applyStrategyToSettings
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
 import com.poyka.ripdpi.core.storage.resolveHostAutolearnStorePath
-import com.poyka.ripdpi.core.toRipDpiMorphPolicy
-import com.poyka.ripdpi.core.toRipDpiRuntimeContext
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore

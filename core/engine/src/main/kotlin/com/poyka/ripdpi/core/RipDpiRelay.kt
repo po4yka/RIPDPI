@@ -1,17 +1,5 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.core.lifetime.HandleReservation
-import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.status.NativeError
-import com.poyka.ripdpi.serialization.RipDpiJson
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.job
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
-import kotlinx.serialization.encodeToString
 import javax.inject.Inject
 
 /**
@@ -169,155 +157,35 @@ class RipDpiRelayNativeBindings
         private external fun jniUnregisterReadinessListener(handle: Long)
     }
 
-private val relayJson = RipDpiJson
-
-/**
- * Coroutine-friendly owner of a single native relay handle (see
- * [RipDpiRelayBindings] for the raw JNI contract).
- *
- * Holds at most one live handle and uses [HandleReservation] to let telemetry
- * reservations overlap while lifecycle mutations drain them before clearing or
- * destroying the native session. [start] keeps the blocking
- * [RipDpiRelayBindings.start] on `Dispatchers.IO` and `destroy`s the handle in
- * a `finally` block once it returns, so callers never call `destroy` directly.
- * [stop] drains in-flight telemetry, then clears the handle field and runs
- * `stop` + `destroy` — both are idempotent native no-ops, so a redundant [stop]
- * is harmless. A second [start] while a handle is live throws
- * `NativeError.AlreadyRunning`.
- *
- * See `docs/architecture/JNI_CONTRACT.md` §4 (handle lifecycle).
- */
-class RipDpiRelay(
-    private val nativeBindings: RipDpiRelayBindings,
-) : RipDpiRelayRuntime {
-    private companion object {
-        private const val ReadyPollIntervalMs = 50L
-    }
-
-    private val reservations = HandleReservation()
-
-    @Volatile private var readinessSignal: CompletableDeferred<Unit>? = null
-
-    @Volatile private var handle = 0L
-
-    @Suppress("TooGenericExceptionCaught")
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    override suspend fun start(config: ResolvedRipDpiRelayConfig): Int {
-        require(config.schemaVersion == RelayNativeConfigSchemaVersion) {
-            "Unsupported relay native config schema version: ${config.schemaVersion}"
-        }
-        val startupSignal = CompletableDeferred<Unit>()
-        val createdHandle =
-            reservations.withExclusive {
-                if (handle != 0L) {
-                    throw NativeError.AlreadyRunning("relay")
-                }
-                readinessSignal = startupSignal
-                try {
-                    val newHandle =
-                        withContext(NonCancellable) {
-                            withContext(Dispatchers.IO) {
-                                nativeBindings.create(relayJson.encodeToString(config))
-                            }.also { if (it != 0L) handle = it }
-                        }
-                    if (newHandle == 0L) {
-                        throw NativeError.SessionCreationFailed("relay")
-                    }
-                    newHandle
-                } catch (error: Exception) {
-                    readinessSignal = null
-                    startupSignal.completeExceptionally(error)
-                    throw error
-                }
-            }
-
-        try {
-            // Install the native readiness push (ADR 0003) before the blocking
-            // start() so the listener completes the startup signal the moment the
-            // relay binds, instead of waiting out a poll interval. Falls back to
-            // polling when the native push is unavailable (returns 0).
-            withContext(Dispatchers.IO) {
-                nativeBindings.registerReadinessListener(createdHandle) { startupSignal.complete(Unit) }
-            }
-
-            yield()
-
-            val completionHandle =
-                currentCoroutineContext().job.invokeOnCompletion {
-                    try {
-                        if (handle == createdHandle && createdHandle != 0L) {
-                            nativeBindings.stop(createdHandle)
-                        }
-                    } catch (_: IllegalStateException) {
-                    }
-                }
-            return try {
-                withContext(Dispatchers.IO) { nativeBindings.start(createdHandle) }
-            } finally {
-                completionHandle.dispose()
-            }
-        } catch (error: Exception) {
-            startupSignal.completeExceptionally(error)
-            throw error
-        } finally {
-            reservations.withExclusiveNonCancellable {
-                // Release the readiness listener (and its native GlobalRef)
-                // before the session is destroyed. No-op when no push was active.
-                runCatching { nativeBindings.unregisterReadinessListener(createdHandle) }
-                if (handle == createdHandle) {
-                    try {
-                        nativeBindings.destroy(createdHandle)
-                    } finally {
-                        handle = 0L
-                    }
-                }
-                if (!startupSignal.isCompleted) {
-                    startupSignal.completeExceptionally(IllegalStateException("Relay exited before becoming ready"))
-                }
-                // Clear the readiness signal once this session's handle is
-                // retired, regardless of how the startup signal completed. An
-                // exceptionally completed signal left behind would make a
-                // later awaitReady() resurface this dead session's failure
-                // instead of reporting NotRunning.
-                if (readinessSignal === startupSignal) {
-                    readinessSignal = null
-                }
-            }
-        }
-    }
-
-    override suspend fun awaitReady(timeoutMillis: Long) {
-        val startupSignal = readinessSignal ?: throw NativeError.NotRunning("relay")
-        awaitRuntimeReady(
-            startupSignal = startupSignal,
-            timeoutMillis = timeoutMillis,
-            pollIntervalMillis = ReadyPollIntervalMs,
-            timeoutMessagePrefix = "Relay readiness timed out",
-            pollTelemetry = { pollTelemetry() },
-        )
-    }
-
-    override suspend fun stop() {
-        // Drain in-flight reservations before signalling native stop.
-        // The active start still owns the handle and its destruction.
-        reservations.withExclusiveNonCancellable {
-            val activeHandle = handle
-            if (activeHandle != 0L) {
-                withContext(Dispatchers.IO) { nativeBindings.stop(activeHandle) }
-            }
-        }
-    }
-
-    override suspend fun pollTelemetry(): NativeRuntimeSnapshot {
-        // Reserve the active handle, then run the JNI call without holding the
-        // exclusive lifecycle section, so telemetry polls overlap.
-        val telemetryJson =
-            reservations.withReservationOrNull({ handle }) { currentHandle ->
-                withContext(Dispatchers.IO) { nativeBindings.pollTelemetry(currentHandle) }
-            }
-        return telemetryJson
-            ?.takeIf { it.isNotBlank() }
-            ?.let(relayJson::decodeNativeRuntimeSnapshot)
-            ?: NativeRuntimeSnapshot.idle(source = "relay")
-    }
+interface RipDpiSshHostKeyBindings {
+    fun probeHostKey(
+        addressLiteral: String,
+        port: Int,
+        timeoutMillis: Int,
+        socketController: SshProbeSocketController,
+        observationOut: Array<String?>,
+    ): Int
 }
+
+class RipDpiSshHostKeyNativeBindings
+    @Inject
+    constructor() : RipDpiSshHostKeyBindings {
+        override fun probeHostKey(
+            addressLiteral: String,
+            port: Int,
+            timeoutMillis: Int,
+            socketController: SshProbeSocketController,
+            observationOut: Array<String?>,
+        ): Int {
+            RipDpiRelayNativeLoader.ensureLoaded()
+            return jniProbeHostKey(addressLiteral, port, timeoutMillis, socketController, observationOut)
+        }
+
+        private external fun jniProbeHostKey(
+            addressLiteral: String,
+            port: Int,
+            timeoutMillis: Int,
+            socketController: Any,
+            observationOut: Array<String?>,
+        ): Int
+    }

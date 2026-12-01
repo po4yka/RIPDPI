@@ -1,14 +1,5 @@
 package com.poyka.ripdpi.core.codec
 
-import com.poyka.ripdpi.core.LocalProxySessionOverrides
-import com.poyka.ripdpi.core.RipDpiConnectionConcurrencyPolicy
-import com.poyka.ripdpi.core.RipDpiDirectPathCapability
-import com.poyka.ripdpi.core.RipDpiEncryptedDnsContext
-import com.poyka.ripdpi.core.RipDpiLogContext
-import com.poyka.ripdpi.core.RipDpiMorphPolicy
-import com.poyka.ripdpi.core.RipDpiRuntimeContext
-import com.poyka.ripdpi.core.normalizeLogContext
-import com.poyka.ripdpi.core.normalizeRuntimeContext
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModeOutcome
 import com.poyka.ripdpi.data.network.DirectModeReasonCode

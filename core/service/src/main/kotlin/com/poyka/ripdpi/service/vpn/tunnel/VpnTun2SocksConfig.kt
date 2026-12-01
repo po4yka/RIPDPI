@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
-import com.poyka.ripdpi.core.RipDpiLogContext
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.Tun2SocksSplitDnsDomainMatcher
 import com.poyka.ripdpi.core.Tun2SocksSplitDnsPolicy
 import com.poyka.ripdpi.core.Tun2SocksSplitDnsRule
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.core.defaultTun2SocksTunnelMtu
 import com.poyka.ripdpi.core.routing.DestinationDomainMatcherKind
 import com.poyka.ripdpi.core.routing.DestinationRoutingAction

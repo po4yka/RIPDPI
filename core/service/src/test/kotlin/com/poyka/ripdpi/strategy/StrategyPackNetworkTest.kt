@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.strategy
 
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpFetcher
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpRequest
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpResult
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpFetcher
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpRequest
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpResult
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
 import com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection
 import kotlinx.coroutines.test.runTest

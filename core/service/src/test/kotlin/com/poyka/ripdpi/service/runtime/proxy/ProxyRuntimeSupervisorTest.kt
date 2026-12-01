@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
-import com.poyka.ripdpi.core.LocalProxySessionOverrides
 import com.poyka.ripdpi.core.ProxyForwardingEvidence
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
+import com.poyka.ripdpi.core.codec.LocalProxySessionOverrides
 import com.poyka.ripdpi.core.withLocalProxySessionOverrides
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch

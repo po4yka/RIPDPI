@@ -103,7 +103,7 @@ assert_text_golden(env!("CARGO_MANIFEST_DIR"), "tests/golden/data.json", &canoni
 
 ### Kotlin: `GoldenContractSupport` Object
 
-Located in `core/engine/src/test/kotlin/com/poyka/ripdpi/core/GoldenContractSupport.kt`:
+Located in `core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeTelemetryGoldenTest.kt`:
 
 ```kotlin
 // JSON comparison with canonical key ordering
@@ -224,5 +224,5 @@ If the new golden is needed for Android instrumentation tests:
 
 - `docs/testing.md` -- Full test stack documentation including golden contracts section
 - `native/rust/crates/dev/golden-test-support/src/lib.rs` -- Rust support library source
-- `core/engine/src/test/kotlin/.../GoldenContractSupport.kt` -- Kotlin support library source
+- `core/engine/src/test/kotlin/.../NativeTelemetryGoldenTest.kt` (`GoldenContractSupport`) -- Kotlin support library source
 - `scripts/tests/bless-telemetry-goldens.sh` -- Blessing script

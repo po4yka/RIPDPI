@@ -3,6 +3,7 @@ package com.poyka.ripdpi.core
 import com.poyka.ripdpi.core.codec.AdaptiveSectionCodec
 import com.poyka.ripdpi.core.codec.ChainCodec
 import com.poyka.ripdpi.core.codec.DestinationRoutingSectionCodec
+import com.poyka.ripdpi.core.codec.LocalProxySessionOverrides
 import com.poyka.ripdpi.core.codec.NativeProxyConfig
 import com.poyka.ripdpi.core.codec.NativeProxyConfigValidation
 import com.poyka.ripdpi.core.codec.NetworkSectionCodec
@@ -11,11 +12,14 @@ import com.poyka.ripdpi.core.codec.PacketCodec
 import com.poyka.ripdpi.core.codec.ProxyLogContextCodec
 import com.poyka.ripdpi.core.codec.ProxyRuntimeContextCodec
 import com.poyka.ripdpi.core.codec.RelaySectionCodec
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
+import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.codec.SessionOverrideCodec
 import com.poyka.ripdpi.core.codec.WarpSectionCodec
 import com.poyka.ripdpi.core.codec.WsTunnelSectionCodec
 import com.poyka.ripdpi.core.codec.decodeEnvironmentKind
 import com.poyka.ripdpi.core.codec.insertWireFields
+import com.poyka.ripdpi.core.preferences.NativeProxyCreateRequest
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.serialization.RipDpiNativeProxyJson
 import kotlinx.serialization.ExperimentalSerializationApi

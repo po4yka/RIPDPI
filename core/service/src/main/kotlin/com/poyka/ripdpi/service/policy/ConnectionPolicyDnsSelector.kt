@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.policy
 
-import com.poyka.ripdpi.core.RipDpiDirectPathCapability
+import com.poyka.ripdpi.core.codec.RipDpiDirectPathCapability
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.DnsProviderAdGuard

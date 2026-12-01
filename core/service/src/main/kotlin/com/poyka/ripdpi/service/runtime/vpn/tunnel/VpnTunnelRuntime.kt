@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.runtime.vpn.tunnel
 
 import android.os.Build
-import com.poyka.ripdpi.core.RipDpiLogContext
 import com.poyka.ripdpi.core.Tun2SocksBridge
 import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.TunForwardingEvidence
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings

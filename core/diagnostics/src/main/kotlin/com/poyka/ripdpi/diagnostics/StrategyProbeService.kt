@@ -2,9 +2,9 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.core.ProcessGlobalStrategyEngineBindings
 import com.poyka.ripdpi.core.StrategyEngineBindings
 import com.poyka.ripdpi.core.StrategyProbeResultDto
+import com.poyka.ripdpi.core.runtime.probe.ProcessGlobalStrategyEngineBindings
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.strategy.setRawStrategyChainDsl
 import com.poyka.ripdpi.proto.AppSettings

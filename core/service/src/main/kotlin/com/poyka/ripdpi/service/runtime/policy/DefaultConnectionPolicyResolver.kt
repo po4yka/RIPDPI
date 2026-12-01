@@ -2,11 +2,11 @@ package com.poyka.ripdpi.service.runtime.policy
 
 import android.content.Context
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.core.RipDpiConnectionConcurrencyPolicy
-import com.poyka.ripdpi.core.RipDpiDirectPathCapability
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
-import com.poyka.ripdpi.core.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.awgConfigOrNull
+import com.poyka.ripdpi.core.codec.RipDpiConnectionConcurrencyPolicy
+import com.poyka.ripdpi.core.codec.RipDpiDirectPathCapability
+import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags

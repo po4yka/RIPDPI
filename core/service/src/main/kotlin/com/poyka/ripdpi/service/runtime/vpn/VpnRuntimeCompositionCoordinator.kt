@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.core.LocalProxySessionOverrides
-import com.poyka.ripdpi.core.RipDpiLogContext
 import com.poyka.ripdpi.core.awgConfigOrNull
+import com.poyka.ripdpi.core.codec.LocalProxySessionOverrides
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.core.isUdpAssociateEnabled
 import com.poyka.ripdpi.core.relayConfigOrNull
 import com.poyka.ripdpi.core.withLocalProxySessionOverrides

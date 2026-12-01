@@ -7,10 +7,10 @@ import android.net.VpnService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.core.RipDpiSshHostKeyNativeBindings
-import com.poyka.ripdpi.core.RipDpiSshHostKeyProbe
 import com.poyka.ripdpi.core.SshHostKeyProbeFailure
 import com.poyka.ripdpi.core.SshHostKeyProbeRequest
 import com.poyka.ripdpi.core.SshHostKeyProbeResult
+import com.poyka.ripdpi.core.runtime.probe.RipDpiSshHostKeyProbe
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObserver
 import dagger.hilt.android.testing.HiltAndroidRule

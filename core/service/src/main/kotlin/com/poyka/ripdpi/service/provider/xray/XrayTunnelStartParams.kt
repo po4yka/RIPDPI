@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.xray
 
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.core.RipDpiLogContext
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.service.vpn.dns.ValidatedSplitStrictDnsPolicy
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelConfigurationInput

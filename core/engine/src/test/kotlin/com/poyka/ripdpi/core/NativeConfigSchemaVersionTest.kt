@@ -2,6 +2,8 @@ package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.codec.NativeProxyConfig
 import com.poyka.ripdpi.core.codec.NativeProxyConfigSchemaVersion
+import com.poyka.ripdpi.core.runtime.RipDpiRelay
+import com.poyka.ripdpi.core.runtime.Tun2SocksTunnel
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

@@ -167,7 +167,7 @@ intended posture:
   version.
 
 These guarantees are locked by forward-compatibility tests in
-`core/data/src/test/.../data/NativeRuntimeSnapshotTest.kt` — unknown top-level
+`core/data/model/src/test/.../data/NativeRuntimeSnapshotTest.kt` — unknown top-level
 field, unknown nested-event field, unknown event `kind`, and unknown
 direct-path learning event all decode cleanly.
 

@@ -1,12 +1,24 @@
 package com.poyka.ripdpi.core
 
+import android.content.Context
+import com.poyka.ripdpi.core.runtime.RipDpiAmneziaWg
+import com.poyka.ripdpi.core.runtime.RipDpiProxy
+import com.poyka.ripdpi.core.runtime.RipDpiRelay
+import com.poyka.ripdpi.core.runtime.RipDpiWarp
+import com.poyka.ripdpi.core.runtime.Tun2SocksTunnel
+import com.poyka.ripdpi.core.runtime.probe.NetworkDiagnostics
+import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
+import javax.inject.Qualifier
 import javax.inject.Singleton
 
 interface RipDpiProxyFactory {
@@ -237,4 +249,29 @@ abstract class NetworkDiagnosticsBindingsModule {
     @Binds
     @Singleton
     abstract fun bindNetworkDiagnosticsBindings(bindings: NetworkDiagnosticsNativeBindings): NetworkDiagnosticsBindings
+}
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class XrayDatDir
+
+@Module
+@InstallIn(SingletonComponent::class)
+object XrayBridgeModule {
+    @Provides
+    @Singleton
+    fun provideXrayRuntimeOwner(bridge: XrayNativeBridge): XrayRuntimeOwner = XrayRuntimeOwner(bridge)
+
+    @Provides
+    @Singleton
+    @XrayDatDir
+    fun provideXrayDatDir(
+        @ApplicationContext context: Context,
+    ): String = resolveGeoDatabasePaths(context).geoDirPath
+
+    @Provides
+    @Singleton
+    fun provideXrayNativeBridge(
+        @XrayDatDir datDir: String,
+    ): XrayNativeBridge = XrayNativeBridgeLibXrayImpl(datDir)
 }

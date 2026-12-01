@@ -8,11 +8,11 @@ import android.net.VpnService
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.core.RipDpiSshHostKeyProbe
 import com.poyka.ripdpi.core.SshHostKeyProbeFailure
 import com.poyka.ripdpi.core.SshHostKeyProbeRequest
 import com.poyka.ripdpi.core.SshHostKeyProbeResult
 import com.poyka.ripdpi.core.SshProbeSocketController
+import com.poyka.ripdpi.core.runtime.probe.RipDpiSshHostKeyProbe
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation

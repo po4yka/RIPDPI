@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.check.ownedstack
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsCallTimeoutMs
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsConnectTimeoutMs
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsMaxRedirects
-import com.poyka.ripdpi.core.DefaultNativeOwnedTlsReadTimeoutMs
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpFetcher
-import com.poyka.ripdpi.core.NativeOwnedTlsHttpRequest
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsCallTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsConnectTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsMaxRedirects
+import com.poyka.ripdpi.core.runtime.probe.DefaultNativeOwnedTlsReadTimeoutMs
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpFetcher
+import com.poyka.ripdpi.core.runtime.probe.NativeOwnedTlsHttpRequest
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory

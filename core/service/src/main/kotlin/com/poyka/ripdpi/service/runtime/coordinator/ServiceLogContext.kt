@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.coordinator
 
-import com.poyka.ripdpi.core.RipDpiLogContext
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
+import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.core.withProxyLogContext
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeSession

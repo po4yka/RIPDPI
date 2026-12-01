@@ -46,7 +46,7 @@ On mismatch, support libraries write `{name}.expected`, `{name}.actual`, and `{n
 
 ## Key files
 
-- `core/engine/src/test/kotlin/.../GoldenContractSupport.kt` -- Kotlin support (checks `RIPDPI_BLESS_GOLDENS` env)
+- `core/engine/src/test/kotlin/.../NativeTelemetryGoldenTest.kt` (`GoldenContractSupport`) -- Kotlin support (checks `RIPDPI_BLESS_GOLDENS` env)
 - `native/rust/crates/dev/golden-test-support/src/lib.rs` -- Rust support (`assert_text_golden`, `assert_contract_fixture`)
 - `scripts/tests/bless-telemetry-goldens.sh` -- orchestrates full bless + instrumentation sync
 - `build-logic/convention/src/main/kotlin/ripdpi.android.roborazzi.gradle.kts` -- Roborazzi config (output: `src/test/screenshots/`)

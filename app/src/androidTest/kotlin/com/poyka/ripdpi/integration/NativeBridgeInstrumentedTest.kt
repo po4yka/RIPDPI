@@ -4,15 +4,15 @@ import com.poyka.ripdpi.core.NativeEchTlsHandshakeBridge
 import com.poyka.ripdpi.core.NativeWarpKeyPairGenerator
 import com.poyka.ripdpi.core.NetworkDiagnosticsNativeBindings
 import com.poyka.ripdpi.core.RipDpiListenConfig
-import com.poyka.ripdpi.core.RipDpiProxy
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.RipDpiProxyNativeBindings
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiWarpNativeBindings
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.Tun2SocksNativeBindings
-import com.poyka.ripdpi.core.Tun2SocksTunnel
 import com.poyka.ripdpi.core.WarpProbeSocketController
+import com.poyka.ripdpi.core.runtime.RipDpiProxy
+import com.poyka.ripdpi.core.runtime.Tun2SocksTunnel
 import com.poyka.ripdpi.data.TunnelStats
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
