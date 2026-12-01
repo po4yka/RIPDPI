@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.core.detection.Recommendation
-import com.poyka.ripdpi.core.detection.RecommendationDestination
+import com.poyka.ripdpi.core.detection.verdict.Recommendation
+import com.poyka.ripdpi.core.detection.verdict.RecommendationDestination
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

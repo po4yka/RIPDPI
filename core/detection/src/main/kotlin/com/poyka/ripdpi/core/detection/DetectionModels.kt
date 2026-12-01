@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.core.detection
 
-import com.poyka.ripdpi.core.detection.consensus.IpConsensusResult
 import com.poyka.ripdpi.core.detection.probe.LocalScanStatus
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
 import com.poyka.ripdpi.core.detection.probe.XrayApiScanResult
+import com.poyka.ripdpi.core.detection.verdict.IpConsensusResult
 
 enum class EvidenceConfidence {
     LOW,

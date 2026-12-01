@@ -19,10 +19,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.core.detection.Verdict
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
-import com.poyka.ripdpi.core.detection.ui.DetectionVisualState
-import com.poyka.ripdpi.core.detection.ui.StatusShapeVariant
-import com.poyka.ripdpi.core.detection.ui.StatusVisualResolver
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionVisualState
+import com.poyka.ripdpi.core.detection.presentation.StatusShapeVariant
+import com.poyka.ripdpi.core.detection.presentation.StatusVisualResolver
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlin.math.max
 import kotlin.math.min

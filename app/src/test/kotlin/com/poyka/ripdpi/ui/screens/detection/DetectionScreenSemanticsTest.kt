@@ -23,9 +23,9 @@ import com.poyka.ripdpi.core.detection.IcmpSpoofingResult
 import com.poyka.ripdpi.core.detection.IcmpSpoofingState
 import com.poyka.ripdpi.core.detection.RttTriangulationResult
 import com.poyka.ripdpi.core.detection.RttTriangulationState
-import com.poyka.ripdpi.core.detection.StealthScore
 import com.poyka.ripdpi.core.detection.Verdict
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.verdict.StealthScore
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

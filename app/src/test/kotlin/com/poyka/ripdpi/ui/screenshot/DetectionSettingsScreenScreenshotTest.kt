@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
 import com.poyka.ripdpi.ui.screens.detection.DetectionDnsPreset
 import com.poyka.ripdpi.ui.screens.detection.DetectionDnsResolverMode
 import com.poyka.ripdpi.ui.screens.detection.DetectionPortRangeMode

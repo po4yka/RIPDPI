@@ -108,7 +108,7 @@ internal data class DetectionSettingsActions(
     val onTlsKeylogPathChange: (String) -> Unit = {},
     val onPrivacyModeChange: (Boolean) -> Unit = {},
     val onDebugModeChange: (Boolean) -> Unit = {},
-    val onColorVisionModeChange: (com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode) -> Unit = {},
+    val onColorVisionModeChange: (com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode) -> Unit = {},
 )
 
 @Composable
@@ -512,7 +512,7 @@ private fun DetectionPrivacyAppearanceSection(
     state: DetectionSettingsUiState,
     onPrivacyModeChange: (Boolean) -> Unit,
     onDebugModeChange: (Boolean) -> Unit,
-    onColorVisionModeChange: (com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode) -> Unit,
+    onColorVisionModeChange: (com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode) -> Unit,
 ) {
     SettingsSection(title = stringResource(R.string.detection_settings_section_privacy_status)) {
         SettingsRow(
@@ -528,9 +528,9 @@ private fun DetectionPrivacyAppearanceSection(
         )
         ChipSelector(
             title = stringResource(R.string.detection_status_visuals_title),
-            entries = com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode.entries,
+            entries = com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode.entries,
             selected = state.colorVisionMode,
-            label = com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode::displayName,
+            label = com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode::displayName,
             onSelect = onColorVisionModeChange,
         )
         StatusVisualPreviewRow(mode = state.colorVisionMode)

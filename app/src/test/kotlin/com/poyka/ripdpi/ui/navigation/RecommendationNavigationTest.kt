@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.navigation
 
-import com.poyka.ripdpi.core.detection.RecommendationDestination
+import com.poyka.ripdpi.core.detection.verdict.RecommendationDestination
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -3,6 +3,8 @@ package com.poyka.ripdpi.core.detection.checker
 import com.poyka.ripdpi.core.detection.DetectionScope
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceSource
+import com.poyka.ripdpi.core.detection.checker.stun.WebRtcLeakChecker
+import com.poyka.ripdpi.core.detection.checker.timing.TimingAnalysisChecker
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

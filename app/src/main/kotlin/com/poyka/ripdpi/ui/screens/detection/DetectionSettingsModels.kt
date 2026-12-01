@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.detection
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.BypassPortRange
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
 import com.poyka.ripdpi.data.dns.BundledDnsProviderCatalog
 import com.poyka.ripdpi.data.dns.DnsProviderCatalogEntry
 import com.poyka.ripdpi.data.dns.DnsProviderCustom

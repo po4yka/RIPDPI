@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.core.detection.BlockLayerDiagnosis
+import com.poyka.ripdpi.core.detection.verdict.BlockLayerDiagnosis
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate

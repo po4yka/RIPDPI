@@ -3,7 +3,7 @@ package com.poyka.ripdpi
 import android.app.Application
 import androidx.work.Configuration
 import com.poyka.ripdpi.backup.ResetEventRecorder
-import com.poyka.ripdpi.core.detection.DetectionObservationStarter
+import com.poyka.ripdpi.core.detection.pipeline.DetectionObservationStarter
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository

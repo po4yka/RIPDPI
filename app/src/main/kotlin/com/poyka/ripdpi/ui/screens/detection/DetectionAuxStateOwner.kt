@@ -6,11 +6,11 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.DetectionCheckResult
 import com.poyka.ripdpi.core.detection.DetectionHistoryEntry
 import com.poyka.ripdpi.core.detection.DetectionHistoryRepository
-import com.poyka.ripdpi.core.detection.DetectionReportFormatter
 import com.poyka.ripdpi.core.detection.community.CommunityStatsRepository
-import com.poyka.ripdpi.core.detection.debug.DetectionDebugFormatter
 import com.poyka.ripdpi.core.detection.hasIncompleteChecks
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionReportFormatter
+import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugFormatter
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider

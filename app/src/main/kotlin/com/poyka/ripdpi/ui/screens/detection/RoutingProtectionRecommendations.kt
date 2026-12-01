@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.detection
 import com.poyka.ripdpi.core.detection.DetectionCheckResult
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceSource
-import com.poyka.ripdpi.core.detection.Recommendation
-import com.poyka.ripdpi.core.detection.RecommendationDestination
+import com.poyka.ripdpi.core.detection.verdict.Recommendation
+import com.poyka.ripdpi.core.detection.verdict.RecommendationDestination
 import com.poyka.ripdpi.data.strategy.DhtMitigationModeOff
 import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode

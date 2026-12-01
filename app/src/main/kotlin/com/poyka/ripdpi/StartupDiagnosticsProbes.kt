@@ -1,7 +1,7 @@
 package com.poyka.ripdpi
 
 import com.poyka.ripdpi.backup.ResetEventRecorder
-import com.poyka.ripdpi.core.detection.DetectionObservationStarter
+import com.poyka.ripdpi.core.detection.pipeline.DetectionObservationStarter
 import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
 import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStartupReconciler

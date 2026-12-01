@@ -9,6 +9,10 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceItem
 import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Finding
+import com.poyka.ripdpi.core.detection.checker.stun.MtProtoProber
+import com.poyka.ripdpi.core.detection.checker.stun.Socks5MtProtoProber
+import com.poyka.ripdpi.core.detection.checker.stun.Socks5StunClient
+import com.poyka.ripdpi.core.detection.checker.stun.Socks5UdpAssociateStunClient
 import com.poyka.ripdpi.core.detection.probe.IfconfigClient
 import com.poyka.ripdpi.core.detection.probe.KnownLocalServices
 import com.poyka.ripdpi.core.detection.probe.LocalScanResult

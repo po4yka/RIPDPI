@@ -2,7 +2,7 @@ package com.poyka.ripdpi.core.detection.vpn
 
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceSource
-import com.poyka.ripdpi.core.detection.checker.IndirectDumpsysSignals
+import com.poyka.ripdpi.core.detection.checker.indirect.IndirectDumpsysSignals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.blockcheck
 
-import com.poyka.ripdpi.core.detection.BlockLayer
-import com.poyka.ripdpi.core.detection.BlockLayerDiagnosis
-import com.poyka.ripdpi.core.detection.BypassStrategyClass
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
+import com.poyka.ripdpi.core.detection.verdict.BlockLayer
+import com.poyka.ripdpi.core.detection.verdict.BlockLayerDiagnosis
+import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateProvider
 import com.poyka.ripdpi.diagnostics.StrategyProbeConfig

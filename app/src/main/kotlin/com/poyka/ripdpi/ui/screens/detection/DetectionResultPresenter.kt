@@ -3,12 +3,12 @@ package com.poyka.ripdpi.ui.screens.detection
 import com.poyka.ripdpi.core.detection.BypassPortRange
 import com.poyka.ripdpi.core.detection.BypassScanOptions
 import com.poyka.ripdpi.core.detection.DetectionCheckResult
-import com.poyka.ripdpi.core.detection.DetectionRecommendations
-import com.poyka.ripdpi.core.detection.DetectionReportFormatter
 import com.poyka.ripdpi.core.detection.DetectionRunnerConfig
-import com.poyka.ripdpi.core.detection.Recommendation
-import com.poyka.ripdpi.core.detection.debug.DetectionDebugFormatter
-import com.poyka.ripdpi.core.detection.debug.DetectionDebugSettings
+import com.poyka.ripdpi.core.detection.presentation.DetectionReportFormatter
+import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugFormatter
+import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugSettings
+import com.poyka.ripdpi.core.detection.verdict.DetectionRecommendations
+import com.poyka.ripdpi.core.detection.verdict.Recommendation
 import com.poyka.ripdpi.detection.RoutingProtectionRecommendationStrings
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings

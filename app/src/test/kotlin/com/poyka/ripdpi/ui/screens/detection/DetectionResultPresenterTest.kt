@@ -198,7 +198,7 @@ class DetectionResultPresenterTest {
             )
         // Empty snapshot contributes no routing recommendations; the list equals the generated set.
         val generated =
-            com.poyka.ripdpi.core.detection.DetectionRecommendations
+            com.poyka.ripdpi.core.detection.verdict.DetectionRecommendations
                 .generate(result)
         assertEquals(generated, recommendations)
     }

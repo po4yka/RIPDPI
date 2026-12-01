@@ -4,8 +4,11 @@ import com.poyka.ripdpi.core.detection.BypassScanOptions
 import com.poyka.ripdpi.core.detection.CategoryResult
 import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Verdict
+import com.poyka.ripdpi.core.detection.checker.stun.MtProtoProber
+import com.poyka.ripdpi.core.detection.checker.stun.Socks5StunClient
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
 import com.poyka.ripdpi.core.detection.probe.ProxyType
+import com.poyka.ripdpi.core.detection.verdict.VerdictEngine
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher

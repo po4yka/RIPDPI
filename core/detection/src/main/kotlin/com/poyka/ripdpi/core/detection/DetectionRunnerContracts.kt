@@ -2,8 +2,8 @@ package com.poyka.ripdpi.core.detection
 
 import android.content.Context
 import com.poyka.ripdpi.core.detection.checker.BypassChecker
-import com.poyka.ripdpi.core.detection.consensus.IpConsensusResult
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
+import com.poyka.ripdpi.core.detection.verdict.IpConsensusResult
 import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
 
 data class DetectionRunnerConfig(

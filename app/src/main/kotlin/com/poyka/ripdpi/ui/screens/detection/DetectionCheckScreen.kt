@@ -43,11 +43,11 @@ import com.poyka.ripdpi.core.detection.DetectionCheckResult
 import com.poyka.ripdpi.core.detection.DetectionHistoryEntry
 import com.poyka.ripdpi.core.detection.DetectionPermissionPlanner
 import com.poyka.ripdpi.core.detection.MethodologyVersion
-import com.poyka.ripdpi.core.detection.Recommendation
-import com.poyka.ripdpi.core.detection.RecommendationDestination
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.core.detection.community.CommunityStats
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.verdict.Recommendation
+import com.poyka.ripdpi.core.detection.verdict.RecommendationDestination
 import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.platform.withoutBidiIsolates
 import com.poyka.ripdpi.ui.components.LifecycleEventEffect

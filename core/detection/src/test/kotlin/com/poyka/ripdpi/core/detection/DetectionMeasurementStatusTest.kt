@@ -1,15 +1,17 @@
 package com.poyka.ripdpi.core.detection
 
-import com.poyka.ripdpi.core.detection.checker.IcmpSpoofingChecker
-import com.poyka.ripdpi.core.detection.checker.PingProbeResult
-import com.poyka.ripdpi.core.detection.checker.PingProber
-import com.poyka.ripdpi.core.detection.checker.RttTriangulationChecker
-import com.poyka.ripdpi.core.detection.checker.TimingAnalysisChecker
-import com.poyka.ripdpi.core.detection.debug.DetectionDebugFormatter
-import com.poyka.ripdpi.core.detection.export.DetectionExportMetadata
-import com.poyka.ripdpi.core.detection.export.DetectionJsonExportFormatter
-import com.poyka.ripdpi.core.detection.export.DetectionMarkdownExportFormatter
-import com.poyka.ripdpi.core.detection.export.detectionExportFixture
+import com.poyka.ripdpi.core.detection.checker.timing.IcmpSpoofingChecker
+import com.poyka.ripdpi.core.detection.checker.timing.PingProbeResult
+import com.poyka.ripdpi.core.detection.checker.timing.PingProber
+import com.poyka.ripdpi.core.detection.checker.timing.RttTriangulationChecker
+import com.poyka.ripdpi.core.detection.checker.timing.TimingAnalysisChecker
+import com.poyka.ripdpi.core.detection.presentation.DetectionReportFormatter
+import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugFormatter
+import com.poyka.ripdpi.core.detection.presentation.export.DetectionExportMetadata
+import com.poyka.ripdpi.core.detection.presentation.export.DetectionJsonExportFormatter
+import com.poyka.ripdpi.core.detection.presentation.export.DetectionMarkdownExportFormatter
+import com.poyka.ripdpi.core.detection.presentation.export.detectionExportFixture
+import com.poyka.ripdpi.core.detection.verdict.DetectionRecommendations
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

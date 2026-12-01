@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.detection
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
-import com.poyka.ripdpi.core.detection.ui.DetectionVisualState
+import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
+import com.poyka.ripdpi.core.detection.presentation.DetectionVisualState
 
 /**
  * App-layer @Composable bridge mapping the Android-free core/detection enums to localized labels.

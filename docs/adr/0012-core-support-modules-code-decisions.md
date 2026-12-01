@@ -100,15 +100,15 @@ Only a dead process releases its ownership lock. The lock file is separate from 
 
 The reader type mirrors `ripdpi_pcap::PcapRecord`. It does not use the UI packet type, so `:core:pcap-export` stays UI-agnostic. The reader accepts only classic PCAP 2.4 little-endian raw IP captures with microsecond timestamps. The constructor consumes the 24-byte global header and validates it. A partial record throws `EOFException`.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/DetectionCheckScheduler.kt#DetectionCheckScheduler
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/pipeline/DetectionCheckScheduler.kt#DetectionCheckScheduler
 
 `collectLatest` cancels the check in flight when the state leaves Running, and a restart gets its own check. A handover check belongs to the Running session. A handover during the start check waits for it, so two checks never save results at once. An automatic check uses local checks only. It must not send the public IP to a third-party GeoIP or IP-echo service. The user runs those lookups from the Detection screen. The launcher activity reads the notification link, because `core:detection` cannot reference the activity class of the app.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/BypassProxyProbes.kt#relayHostOrNull
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/stun/BypassProxyProbes.kt#relayHostOrNull
 
 An IPv6 literal goes as ATYP 4. A host name stays a domain, so the proxy resolves it. A wildcard relay address (0.0.0.0 or ::) means the address of the proxy itself (RFC 1928 section 6). For a domain target, the connected relay owns DNS, so its numeric origin must be usable.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/DetectionHostResolver.kt#DetectionHostResolver
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/timing/DetectionHostResolver.kt#DetectionHostResolver
 
 `getaddrinfo` cannot be interrupted. The resolver keeps its lease until the call returns and detaches the caller. A cancelled queued lookup is dropped. An active blocking lookup keeps its slot until its `finally` block runs. `StunProbeIo` uses the same rule: a cancelled caller must not free admission while its blocking platform lookup still runs.
 
@@ -116,7 +116,7 @@ An IPv6 literal goes as ATYP 4. A host name stays a domain, so the proxy resolve
 
 Android can rethrow Binder failures as `RuntimeException`, so the code catches the generic exception. `VpnInventoryBudget.readPackageManager` follows the same rule.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/IndirectDumpsysSignals.kt#reportedPackages
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/indirect/IndirectDumpsysSignals.kt#reportedPackages
 
 VPN management can report a prepared package. A service record also does not prove a live tunnel.
 
@@ -124,15 +124,15 @@ VPN management can report a prepared package. A service record also does not pro
 
 A Finding string never holds the raw BSSID. It holds only a presence flag. The raw value is forbidden in any persisted or serialized artifact (see `.claude/rules/network-fingerprint-privacy.md`).
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/ProcNetTcpProxyScanner.kt#ProcNetTcpProxyScanner
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/indirect/ProcNetTcpProxyScanner.kt#ProcNetTcpProxyScanner
 
 Linux prints each native-order 32-bit word separately, also in tcp6. The decoder reads the words in native byte order.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/StunBindingResponseDecoder.kt#StunBindingResponseDecoder
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/stun/StunBindingResponseDecoder.kt#StunBindingResponseDecoder
 
 The decoder follows RFC 8489 sections 14.1 and 14.2 and validates the complete message before it returns an address. Legacy MAPPED-ADDRESS is an extraction-only compatibility fallback. A valid Binding response still requires XOR-MAPPED-ADDRESS. The known attributes that carry authentication data do not authenticate anything in this unauthenticated probe.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/SystemPingProber.kt#parseRttMs
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/checker/timing/SystemPingProber.kt#parseRttMs
 
 The summary average (iputils and toybox) wins. Without it, the mean of all replies is used, so a slow first reply (radio wake-up) does not stand for the whole sample. iputils prints `mdev` and toybox does not, so `parseJitterMs` derives it from the replies as a population deviation. A failure to close a stream must not replace cancellation or the probe outcome.
 
@@ -140,7 +140,7 @@ The summary average (iputils and toybox) wins. Without it, the mean of all repli
 
 The app has no built-in endpoint. Without a user-configured URL, the comparison stays local.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/consensus/IpConsensusBuilder.kt#resolveConcurrently
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/verdict/IpConsensusBuilder.kt#resolveConcurrently
 
 The GeoIP check already fetched the ASN data of its IP, so the providers are not queried again. All IPs resolve at once, and an IP that does not resolve within `AsnResolutionBudgetMs` gets no ASN data. The budget equals the per-request GeoIP timeout, so one slow provider round does not cut a normal lookup.
 
@@ -148,7 +148,7 @@ The GeoIP check already fetched the ASN data of its IP, so the providers are not
 
 Android wraps ENETUNREACH, ECONNRESET, and ECONNREFUSED alike in `ConnectException`, so the errno text decides first and the exception class is only the fallback. A TLS alert that names a certificate the server rejected (`bad_certificate`, `certificate_required`) is the answer of the server and not an interception.
 
-### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/privacy/DetectionReportPrivacy.kt#DetectionReportPrivacy
+### core/detection/src/main/kotlin/com/poyka/ripdpi/core/detection/presentation/privacy/DetectionReportPrivacy.kt#DetectionReportPrivacy
 
 Narrative rows are rebuilt from the private view, because the cached rows can contain app identities.
 
