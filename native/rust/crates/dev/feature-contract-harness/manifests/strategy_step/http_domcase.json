@@ -35,6 +35,6 @@
     "Contribute a StrategyStepRegistration to STRATEGY_STEP_REGISTRATIONS with the correct StrategyStepFactory variant.",
     "Add the matching StepType variant in ripdpi-strategy-config (variant, ALL list, registry_id(), from_wire() including any legacy aliases).",
     "If the strategy lives in a new crate, add `extern crate ripdpi_strategy_<name> as _;` to ripdpi-strategy-registry/src/lib.rs.",
-    "Existing drift tests in ripdpi-strategy-registry/tests/descriptor_drift.rs will catch any one-sided edit; verify they still pass."
+    "Existing drift tests in ripdpi-strategy-registry/tests/registration/descriptor_drift.rs will catch any one-sided edit; verify they still pass."
   ]
 }

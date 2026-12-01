@@ -40,7 +40,7 @@ fn loopback_pair() -> (TcpStream, TcpStream) {
 //
 // Code path under audit:
 //   desync_platform/socket_options.rs:11-25  →
-//   ripdpi-runtime-platform/src/socket_options.rs:24-25  →
+//   ripdpi-runtime-platform/src/socket/socket_options.rs:24-25  →
 //   ripdpi-privileged-ops/src/linux/socket_options.rs:128-139
 //
 // The setsockopt(IPPROTO_TCP, TCP_MD5SIG, ...) IS issued on Linux/Android
@@ -117,7 +117,7 @@ fn md5sig_setsockopt_is_not_silently_swallowed() {
         "non-Linux: setsockopt(TCP_MD5SIG) should fail with ENOPROTOOPT/EINVAL/EOPNOTSUPP, got errno={errno}"
     );
 
-    // Cross-check: the code in ripdpi-desync-runtime/src/tcp_actions.rs:98
+    // Cross-check: the code in ripdpi-desync-runtime/src/tcp/actions.rs:98
     // propagates this error with `?` (no `let _ = ...` pattern) so the
     // caller WILL receive the error.  The single discarded result at
     // ripdpi-privileged-ops/src/linux/raw_packet/fake_tcp.rs:117 is

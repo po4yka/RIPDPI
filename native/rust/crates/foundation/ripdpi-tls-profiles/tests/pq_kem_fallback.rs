@@ -7,7 +7,7 @@
 //! (group id `0x001d`).
 //!
 //! Fixture style mirrors the in-crate BoringSSL server in
-//! `ripdpi-tls-profiles/src/ech.rs` and `local-network-fixture/src/tls.rs`:
+//! `ripdpi-tls-profiles/src/ech.rs` and `local-network-fixture/src/stack/tls.rs`:
 //! a self-signed cert from `rcgen`, a `std::net` listener on a worker thread,
 //! and a synchronous client.
 
