@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
-import com.poyka.ripdpi.data.QuicFakeProfileDisabled
-import com.poyka.ripdpi.data.StrategyLaneFamilies
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.deriveStrategyLaneFamilies
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.network.EnvironmentKind
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
+import com.poyka.ripdpi.data.strategy.StrategyLaneFamilies
+import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies
 import com.poyka.ripdpi.data.strategy.formatChainSummary
 import com.poyka.ripdpi.data.toSettingsSections
 import com.poyka.ripdpi.proto.AppSettings

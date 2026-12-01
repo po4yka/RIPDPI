@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.StrategyPackSnapshot
 import com.poyka.ripdpi.data.StrategyPackStateStore
-import com.poyka.ripdpi.data.toStrategyPackSettingsModel
+import com.poyka.ripdpi.data.strategy.toStrategyPackSettingsModel
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

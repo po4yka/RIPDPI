@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.StrategyPackManifest
 import com.poyka.ripdpi.data.StrategyPackSnapshot
 import com.poyka.ripdpi.data.acceptedSequenceOrNull
+import com.poyka.ripdpi.data.backup.settings.toJson
 import com.poyka.ripdpi.data.checkCompatibility
 import com.poyka.ripdpi.data.normalizeStrategyPackChannel
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradation

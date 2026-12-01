@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.WarpCredentials
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointScanContext
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpRegisterDeviceRequest
 import kotlinx.coroutines.sync.Mutex

@@ -1,5 +1,24 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.FakePayloadProfileCompatDefault
+import com.poyka.ripdpi.data.strategy.HttpFakeProfileCloudflareGet
+import com.poyka.ripdpi.data.strategy.HttpFakeProfileIanaGet
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileBigsizeIana
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileGoogleChrome
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileGoogleChromeHrr
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileIanaFirefox
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileRutrackerKyber
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileSberbankChrome
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileVkChrome
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileDhtGetPeers
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileDnsQuery
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileStunBinding
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileWireguardInitiation
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileZero256
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileZero512
+import com.poyka.ripdpi.data.strategy.normalizeHttpFakeProfile
+import com.poyka.ripdpi.data.strategy.normalizeTlsFakeProfile
+import com.poyka.ripdpi.data.strategy.normalizeUdpFakeProfile
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

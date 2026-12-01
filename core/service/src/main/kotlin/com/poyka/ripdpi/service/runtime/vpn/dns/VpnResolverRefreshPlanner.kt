@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.vpn.dns
 
-import com.poyka.ripdpi.data.ResolverOverrideStore
-import com.poyka.ripdpi.data.TemporaryResolverOverride
+import com.poyka.ripdpi.data.dns.ResolverOverrideStore
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution

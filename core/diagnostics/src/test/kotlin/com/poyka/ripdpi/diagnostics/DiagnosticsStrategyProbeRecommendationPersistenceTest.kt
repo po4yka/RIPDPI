@@ -15,7 +15,7 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.strategyFamily
+import com.poyka.ripdpi.data.strategy.strategyFamily
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire

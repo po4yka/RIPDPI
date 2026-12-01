@@ -10,10 +10,11 @@ import com.poyka.ripdpi.data.StrategyPackChannelStable
 import com.poyka.ripdpi.data.StrategyPackManifest
 import com.poyka.ripdpi.data.StrategyPackSignatureAlgorithmSha256WithEcdsa
 import com.poyka.ripdpi.data.StrategyPackSnapshot
+import com.poyka.ripdpi.data.backup.settings.toJson
 import com.poyka.ripdpi.data.hintForProtocol
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
+import com.poyka.ripdpi.data.strategy.toStrategyPackSettingsModel
 import com.poyka.ripdpi.data.toJson
-import com.poyka.ripdpi.data.toStrategyPackSettingsModel
 import com.poyka.ripdpi.security.AppTrustedSigningKeyResolver
 import com.poyka.ripdpi.storage.AtomicTextFileWriter
 import com.poyka.ripdpi.storage.DefaultAtomicTextFileWriter

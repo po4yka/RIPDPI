@@ -3,11 +3,11 @@
 package com.poyka.ripdpi.service.routing.app
 
 import android.content.Context
-import com.poyka.ripdpi.data.AsnRoutingMapCatalog
-import com.poyka.ripdpi.data.AsnRoutingMapEntry
-import com.poyka.ripdpi.data.asnRoutingMapCatalogFromJson
 import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
 import com.poyka.ripdpi.data.network.normalizePreferredEdgeCandidates
+import com.poyka.ripdpi.data.strategy.AsnRoutingMapCatalog
+import com.poyka.ripdpi.data.strategy.AsnRoutingMapEntry
+import com.poyka.ripdpi.data.strategy.asnRoutingMapCatalogFromJson
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module

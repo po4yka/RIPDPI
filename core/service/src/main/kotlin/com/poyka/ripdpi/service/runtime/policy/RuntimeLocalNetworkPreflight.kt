@@ -7,9 +7,9 @@ import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.relayConfigOrNull
 import com.poyka.ripdpi.core.warpConfigOrNull
-import com.poyka.ripdpi.data.AndroidLocalNetworkAccess
-import com.poyka.ripdpi.data.WarpEndpointSelectionManual
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.network.AndroidLocalNetworkAccess
+import com.poyka.ripdpi.data.warp.WarpEndpointSelectionManual
 import com.poyka.ripdpi.service.platform.network.requireUrl
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 

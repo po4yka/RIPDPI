@@ -13,8 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.DefaultFakeSni
-import com.poyka.ripdpi.data.FakeTlsSniModeFixed
+import com.poyka.ripdpi.data.strategy.DefaultFakeSni
+import com.poyka.ripdpi.data.strategy.FakeTlsSniModeFixed
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard

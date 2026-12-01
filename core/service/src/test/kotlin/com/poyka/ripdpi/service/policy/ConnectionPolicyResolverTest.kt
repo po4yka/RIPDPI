@@ -11,8 +11,6 @@ import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.service.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AsnRoutingMapCatalog
-import com.poyka.ripdpi.data.AsnRoutingMapEntry
 import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.ServerCapabilityObservation
@@ -30,6 +28,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.dns.builtInEncryptedDnsPathCandidates
+import com.poyka.ripdpi.data.dns.toTemporaryResolverOverride
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModeOutcome
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
@@ -46,7 +45,8 @@ import com.poyka.ripdpi.data.network.TransportPolicy
 import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
-import com.poyka.ripdpi.data.toTemporaryResolverOverride
+import com.poyka.ripdpi.data.strategy.AsnRoutingMapCatalog
+import com.poyka.ripdpi.data.strategy.AsnRoutingMapEntry
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.dns.ResolverMappingCache
 import com.poyka.ripdpi.service.dns.ResolverMappingPolicy

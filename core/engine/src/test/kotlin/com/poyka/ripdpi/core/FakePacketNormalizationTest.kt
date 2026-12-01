@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultFakeSni
+import com.poyka.ripdpi.data.strategy.DefaultFakeSni
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.routing.app
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DhtMitigationModeBypass
-import com.poyka.ripdpi.data.DhtMitigationModeDropWarn
-import com.poyka.ripdpi.data.DhtTriggerCidrsCatalog
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeBypass
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeDropWarn
+import com.poyka.ripdpi.data.strategy.DhtTriggerCidrsCatalog
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

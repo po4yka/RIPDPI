@@ -5,8 +5,8 @@ import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.RelayXhttpModeStreamOne
-import com.poyka.ripdpi.data.RelayXhttpModeStreamUp
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamOne
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

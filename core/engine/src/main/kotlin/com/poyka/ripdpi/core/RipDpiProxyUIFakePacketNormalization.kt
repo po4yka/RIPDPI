@@ -1,27 +1,27 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlFallback
-import com.poyka.ripdpi.data.DefaultFakeSni
-import com.poyka.ripdpi.data.FakePayloadProfileCompatDefault
-import com.poyka.ripdpi.data.normalizeAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.normalizeAdaptiveFakeTtlFallback
-import com.poyka.ripdpi.data.normalizeAdaptiveFakeTtlMax
-import com.poyka.ripdpi.data.normalizeAdaptiveFakeTtlMin
-import com.poyka.ripdpi.data.normalizeFakeSni
-import com.poyka.ripdpi.data.normalizeFakeTlsSniMode
-import com.poyka.ripdpi.data.normalizeFakeTlsSource
-import com.poyka.ripdpi.data.normalizeHttpFakeProfile
-import com.poyka.ripdpi.data.normalizeIpIdMode
-import com.poyka.ripdpi.data.normalizeTlsFakeProfile
-import com.poyka.ripdpi.data.normalizeUdpFakeProfile
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlFallback
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingTargetPermil
 import com.poyka.ripdpi.data.strategy.DefaultFakeOffsetMarker
+import com.poyka.ripdpi.data.strategy.DefaultFakeSni
 import com.poyka.ripdpi.data.strategy.DefaultShannonEntropyTargetPermil
+import com.poyka.ripdpi.data.strategy.FakePayloadProfileCompatDefault
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlDelta
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlFallback
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlMax
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlMin
 import com.poyka.ripdpi.data.strategy.normalizeEntropyMode
+import com.poyka.ripdpi.data.strategy.normalizeFakeSni
+import com.poyka.ripdpi.data.strategy.normalizeFakeTlsSniMode
+import com.poyka.ripdpi.data.strategy.normalizeFakeTlsSource
+import com.poyka.ripdpi.data.strategy.normalizeHttpFakeProfile
+import com.poyka.ripdpi.data.strategy.normalizeIpIdMode
 import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
+import com.poyka.ripdpi.data.strategy.normalizeTlsFakeProfile
 import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.strategy.normalizeUdpFakeProfile
 
 private const val WsizeScaleMin = -1
 private const val WsizeScaleMax = 14

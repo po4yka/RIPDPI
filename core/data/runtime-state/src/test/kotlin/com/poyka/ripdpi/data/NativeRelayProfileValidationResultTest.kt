@@ -1,5 +1,9 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
+import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamOne
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

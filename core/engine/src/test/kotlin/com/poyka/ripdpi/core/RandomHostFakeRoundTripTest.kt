@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.appSettingsFromJson
+import com.poyka.ripdpi.data.backup.settings.appSettingsFromJson
+import com.poyka.ripdpi.data.backup.settings.toJson
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.formatStrategyChainDsl

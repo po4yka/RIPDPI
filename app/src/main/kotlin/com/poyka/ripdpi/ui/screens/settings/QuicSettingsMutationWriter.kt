@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.normalizeQuicFakeHost
+import com.poyka.ripdpi.data.strategy.normalizeQuicFakeHost
 
 internal class QuicSettingsMutationWriter(
     update: (String, String, SettingsMutation) -> Unit,

@@ -7,7 +7,6 @@ import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.WarpPayloadGenCatalog
 import com.poyka.ripdpi.data.network.NativeCellularSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
@@ -17,6 +16,7 @@ import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.warp.WarpPayloadGenCatalog
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus

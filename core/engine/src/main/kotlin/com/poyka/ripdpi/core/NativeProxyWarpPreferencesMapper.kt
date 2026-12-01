@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultWarpLocalSocksPort
-import com.poyka.ripdpi.data.toWarpSettingsModel
+import com.poyka.ripdpi.data.warp.DefaultWarpLocalSocksPort
+import com.poyka.ripdpi.data.warp.toWarpSettingsModel
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun buildWarpConfig(settings: AppSettings): RipDpiWarpConfig {

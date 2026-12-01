@@ -1,23 +1,23 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.data.AppRoutingPolicyModePrompt
-import com.poyka.ripdpi.data.DefaultWarpManualEndpointPort
-import com.poyka.ripdpi.data.DefaultWarpProfileId
-import com.poyka.ripdpi.data.DefaultWarpScannerMaxRttMs
-import com.poyka.ripdpi.data.DefaultWarpScannerParallelism
-import com.poyka.ripdpi.data.DhtMitigationModeOff
-import com.poyka.ripdpi.data.WarpAccountKindConsumerFree
-import com.poyka.ripdpi.data.WarpAmneziaPresetCustom
-import com.poyka.ripdpi.data.WarpEndpointSelectionAutomatic
-import com.poyka.ripdpi.data.WarpEndpointSelectionManual
-import com.poyka.ripdpi.data.WarpRouteModeOff
-import com.poyka.ripdpi.data.WarpRouteModeRules
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
-import com.poyka.ripdpi.data.WarpSetupStateNotConfigured
 import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.strategy.AppRoutingPolicyModePrompt
 import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnMaxHosts
 import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeOff
+import com.poyka.ripdpi.data.warp.DefaultWarpManualEndpointPort
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
+import com.poyka.ripdpi.data.warp.DefaultWarpScannerMaxRttMs
+import com.poyka.ripdpi.data.warp.DefaultWarpScannerParallelism
+import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
+import com.poyka.ripdpi.data.warp.WarpAmneziaPresetCustom
+import com.poyka.ripdpi.data.warp.WarpEndpointSelectionAutomatic
+import com.poyka.ripdpi.data.warp.WarpEndpointSelectionManual
+import com.poyka.ripdpi.data.warp.WarpRouteModeOff
+import com.poyka.ripdpi.data.warp.WarpRouteModeRules
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.WarpSetupStateNotConfigured
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

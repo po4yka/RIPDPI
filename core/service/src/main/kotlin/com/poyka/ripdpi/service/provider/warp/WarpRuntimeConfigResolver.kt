@@ -9,14 +9,14 @@ import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpAccountKindZeroTrust
 import com.poyka.ripdpi.data.WarpCredentialStore
 import com.poyka.ripdpi.data.WarpEndpointStore
 import com.poyka.ripdpi.data.WarpProfileStore
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
-import com.poyka.ripdpi.data.WarpScannerModeManual
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.WarpScannerModeManual
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointResolutionOrigin
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointScanContext
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointScanner

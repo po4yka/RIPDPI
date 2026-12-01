@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
+import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+
 data class SelectorRelayProfileMapping(
     val profile: RelayProfileRecord,
     val credentials: RelayCredentialRecord,
@@ -102,7 +105,7 @@ private fun ProxyProfile.vlessFlow(): String =
     when (this) {
         is ProxyProfile.Vless -> flow
         is ProxyProfile.VlessReality -> flow
-        else -> com.poyka.ripdpi.data.RelayVlessFlowVision
+        else -> com.poyka.ripdpi.data.relay.RelayVlessFlowVision
     }
 
 private fun ProxyProfile.vlessFingerprint(): String =
@@ -130,7 +133,7 @@ private fun ProxyProfile.vlessXhttpMode(): String =
     when (this) {
         is ProxyProfile.Vless -> xhttpMode
         is ProxyProfile.VlessReality -> xhttpMode
-        else -> com.poyka.ripdpi.data.RelayXhttpModeAuto
+        else -> com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
     }
 
 private fun relayEndpoint(profile: ProxyProfile): RelayActivationEndpoint =

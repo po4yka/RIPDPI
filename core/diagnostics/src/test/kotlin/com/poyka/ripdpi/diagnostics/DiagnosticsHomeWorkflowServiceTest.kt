@@ -9,10 +9,10 @@ import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiWarpAmneziaConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
-import com.poyka.ripdpi.data.WarpEndpointSelectionManual
-import com.poyka.ripdpi.data.WarpRouteModeRules
 import com.poyka.ripdpi.data.strategy.EntropyModeCombined
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.warp.WarpEndpointSelectionManual
+import com.poyka.ripdpi.data.warp.WarpRouteModeRules
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals

@@ -6,11 +6,20 @@ import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileCompatDefault
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
+import com.poyka.ripdpi.data.strategy.QuicInitialModeRouteAndCache
 import com.poyka.ripdpi.data.strategy.SeqOverlapFakeModeProfile
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.deriveQuicStrategyFamily
+import com.poyka.ripdpi.data.strategy.deriveTcpStrategyFamily
+import com.poyka.ripdpi.data.strategy.strategyFamily
+import com.poyka.ripdpi.data.strategy.strategyLabel
+import com.poyka.ripdpi.data.strategy.strategyLaneFamilyLabel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

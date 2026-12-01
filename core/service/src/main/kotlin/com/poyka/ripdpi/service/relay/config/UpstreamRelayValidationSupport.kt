@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.relay.config
 
 import com.poyka.ripdpi.core.RipDpiRelayConfig
-import com.poyka.ripdpi.data.NativeVlessCapabilities
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayFinalmaskTypeFragment
@@ -36,6 +35,7 @@ import com.poyka.ripdpi.data.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.isValidTuicUuid
 import com.poyka.ripdpi.data.isValidVlessUuid
 import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
+import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
 import com.poyka.ripdpi.data.relayProfileSupportsUdpAssociation
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException

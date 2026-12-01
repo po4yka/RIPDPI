@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.platform
 
 import com.poyka.ripdpi.data.advancedTcpSignatureRequested
-import com.poyka.ripdpi.data.appSettingsFromJson
+import com.poyka.ripdpi.data.backup.settings.appSettingsFromJson
+import com.poyka.ripdpi.data.backup.settings.toJson
 import com.poyka.ripdpi.data.toJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean

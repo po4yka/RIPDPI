@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.vpn.dns
 
-import com.poyka.ripdpi.data.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode

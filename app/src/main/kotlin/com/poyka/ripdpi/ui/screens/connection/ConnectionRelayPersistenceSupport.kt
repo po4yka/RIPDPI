@@ -21,13 +21,13 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.RelayXhttpModeStreamUp
 import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
 import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
 import com.poyka.ripdpi.data.parseNaiveExtraHeaders
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 
 internal fun ConnectionDraft.withRelayArtifacts(
     profile: RelayProfileRecord?,
@@ -467,7 +467,7 @@ internal suspend fun migrateLegacyChainHopProfile(
 
 internal fun ConnectionDraft.selectedVlessFlow(): String =
     relayVlessFlow ?: matchingSourceRelayProfile(relayProfileId.ifBlank { DefaultRelayProfileId })?.vlessFlow
-        ?: com.poyka.ripdpi.data.NativeVlessCapabilities.defaultFlow(
+        ?: com.poyka.ripdpi.data.relay.NativeVlessCapabilities.defaultFlow(
             if (relayKind == RelayKindVless) RelaySecurityLayerTls else com.poyka.ripdpi.data.RelaySecurityLayerReality,
             relayVlessTransport,
         )

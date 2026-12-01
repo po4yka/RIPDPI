@@ -1,23 +1,23 @@
 package com.poyka.ripdpi.service.testsupport
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.WarpAccountKindConsumerFree
 import com.poyka.ripdpi.data.WarpCredentialStore
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.WarpEndpointStore
 import com.poyka.ripdpi.data.WarpProfile
 import com.poyka.ripdpi.data.WarpProfileStore
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
-import com.poyka.ripdpi.data.WarpSetupStateNotConfigured
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.rollbackStoreMutation
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
+import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.WarpSetupStateNotConfigured
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.proto.AppSettings
 

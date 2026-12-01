@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.strategy.FakeOrderInterleaveRealFirst
 import com.poyka.ripdpi.data.strategy.FakeSeqModeSequential
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
-import com.poyka.ripdpi.data.toWarpSettingsModel
+import com.poyka.ripdpi.data.warp.toWarpSettingsModel
 import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone

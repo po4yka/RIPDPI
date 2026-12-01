@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.vpn.dns
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.network.CellularNetworkIdentityTuple
 import com.poyka.ripdpi.data.network.NetworkFingerprint

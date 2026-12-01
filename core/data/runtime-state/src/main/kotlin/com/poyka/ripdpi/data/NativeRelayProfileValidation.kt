@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
+import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import java.util.Base64
 
 internal const val MaxBoundedXhttpConnections = 4

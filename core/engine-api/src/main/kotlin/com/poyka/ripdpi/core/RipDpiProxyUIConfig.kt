@@ -1,31 +1,18 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlFallback
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlMax
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlMin
-import com.poyka.ripdpi.data.DefaultAdaptiveFallbackCachePrefixV4
-import com.poyka.ripdpi.data.DefaultAdaptiveFallbackCacheTtlSeconds
-import com.poyka.ripdpi.data.DefaultFakeSni
 import com.poyka.ripdpi.data.DefaultRelayLocalSocksHost
 import com.poyka.ripdpi.data.DefaultRelayLocalSocksPort
-import com.poyka.ripdpi.data.DefaultWarpLocalSocksPort
-import com.poyka.ripdpi.data.DefaultWarpManualEndpointPort
-import com.poyka.ripdpi.data.DefaultWarpScannerMaxRttMs
-import com.poyka.ripdpi.data.DefaultWarpScannerParallelism
-import com.poyka.ripdpi.data.FakePayloadProfileCompatDefault
-import com.poyka.ripdpi.data.FakeTlsSourceProfile
-import com.poyka.ripdpi.data.QuicFakeProfileDisabled
-import com.poyka.ripdpi.data.QuicInitialModeRouteAndCache
 import com.poyka.ripdpi.data.RelayCongestionControlBbr
 import com.poyka.ripdpi.data.RelayKindOff
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.SecretString
-import com.poyka.ripdpi.data.WarpAmneziaPresetOff
-import com.poyka.ripdpi.data.WarpEndpointSelectionAutomatic
-import com.poyka.ripdpi.data.WarpRouteModeOff
-import com.poyka.ripdpi.data.canonicalDefaultTcpChainSteps
 import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlDelta
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlFallback
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlMax
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlMin
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFallbackCachePrefixV4
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFallbackCacheTtlSeconds
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingTargetPermil
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
@@ -34,13 +21,26 @@ import com.poyka.ripdpi.data.strategy.DefaultEvolutionDecayHalfLifeMs
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionEpsilon
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionExperimentTtlMs
 import com.poyka.ripdpi.data.strategy.DefaultFakeOffsetMarker
+import com.poyka.ripdpi.data.strategy.DefaultFakeSni
 import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnMaxHosts
 import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnPenaltyTtlHours
 import com.poyka.ripdpi.data.strategy.DefaultShannonEntropyTargetPermil
 import com.poyka.ripdpi.data.strategy.EntropyModeDisabled
+import com.poyka.ripdpi.data.strategy.FakePayloadProfileCompatDefault
+import com.poyka.ripdpi.data.strategy.FakeTlsSourceProfile
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
+import com.poyka.ripdpi.data.strategy.QuicInitialModeRouteAndCache
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.canonicalDefaultTcpChainSteps
+import com.poyka.ripdpi.data.warp.DefaultWarpLocalSocksPort
+import com.poyka.ripdpi.data.warp.DefaultWarpManualEndpointPort
+import com.poyka.ripdpi.data.warp.DefaultWarpScannerMaxRttMs
+import com.poyka.ripdpi.data.warp.DefaultWarpScannerParallelism
+import com.poyka.ripdpi.data.warp.WarpAmneziaPresetOff
+import com.poyka.ripdpi.data.warp.WarpEndpointSelectionAutomatic
+import com.poyka.ripdpi.data.warp.WarpRouteModeOff
 import com.poyka.ripdpi.data.wireguard.AmneziaWgV3Parameters
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Required
@@ -241,11 +241,11 @@ data class RipDpiRelayConfig(
     val hysteriaRealm: com.poyka.ripdpi.data.Hysteria2Realm? = null,
     val realityPublicKey: String = "",
     val realityShortId: String = "",
-    val vlessFlow: String = com.poyka.ripdpi.data.RelayVlessFlowVision,
+    val vlessFlow: String = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
     val vlessTransport: String = RelayVlessTransportRealityTcp,
     val xhttpPath: String = "",
     val xhttpHost: String = "",
-    val xhttpMode: String = com.poyka.ripdpi.data.RelayXhttpModeAuto,
+    val xhttpMode: String = com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
     val xhttpMaxConnections: Int? = null,
     val vlessMuxProtocol: String = "",
     val vlessMuxMaxConcurrentStreams: Int = 0,

@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.HttpFakeProfileCloudflareGet
-import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
 import com.poyka.ripdpi.data.RelayKindMasque
-import com.poyka.ripdpi.data.WarpRouteModeRules
 import com.poyka.ripdpi.data.network.EnvironmentKind
+import com.poyka.ripdpi.data.strategy.HttpFakeProfileCloudflareGet
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
+import com.poyka.ripdpi.data.warp.WarpRouteModeRules
 import com.poyka.ripdpi.proto.AppSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

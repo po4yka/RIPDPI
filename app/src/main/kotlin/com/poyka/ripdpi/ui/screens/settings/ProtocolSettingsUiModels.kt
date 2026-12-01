@@ -1,12 +1,8 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.data.DefaultAdaptiveFallbackCachePrefixV4
-import com.poyka.ripdpi.data.DefaultAdaptiveFallbackCacheTtlSeconds
-import com.poyka.ripdpi.data.DefaultQuicFakeHost
-import com.poyka.ripdpi.data.QuicFakeProfileDisabled
-import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
-import com.poyka.ripdpi.data.QuicInitialModeRouteAndCache
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFallbackCachePrefixV4
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFallbackCacheTtlSeconds
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingTargetPermil
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
@@ -14,8 +10,12 @@ import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownMs
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionDecayHalfLifeMs
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionEpsilon
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionExperimentTtlMs
+import com.poyka.ripdpi.data.strategy.DefaultQuicFakeHost
 import com.poyka.ripdpi.data.strategy.DefaultShannonEntropyTargetPermil
 import com.poyka.ripdpi.data.strategy.EntropyModeDisabled
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
+import com.poyka.ripdpi.data.strategy.QuicInitialModeRouteAndCache
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 
 @Stable

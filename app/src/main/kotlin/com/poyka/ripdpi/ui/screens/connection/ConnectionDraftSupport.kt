@@ -33,9 +33,9 @@ import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayTrustDomainWarning
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
-import com.poyka.ripdpi.data.RelayXhttpModeAuto
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.StrategyChainSet
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel

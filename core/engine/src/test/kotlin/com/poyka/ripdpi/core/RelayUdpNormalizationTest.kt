@@ -9,10 +9,10 @@ import com.poyka.ripdpi.data.RelayKindSsh
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RelayVlessFlowVision
-import com.poyka.ripdpi.data.RelayVlessFlowVisionUdp443
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVisionUdp443
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.boolean

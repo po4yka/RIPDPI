@@ -31,11 +31,11 @@ internal data class NativeRelayConfig(
     val serverName: String = "",
     val realityPublicKey: String = "",
     val realityShortId: String = "",
-    val vlessFlow: String = com.poyka.ripdpi.data.RelayVlessFlowVision,
+    val vlessFlow: String = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
     val vlessTransport: String = "reality_tcp",
     val xhttpPath: String = "",
     val xhttpHost: String = "",
-    val xhttpMode: String = com.poyka.ripdpi.data.RelayXhttpModeAuto,
+    val xhttpMode: String = com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val xhttpMaxConnections: Int? = null,
     val cloudflareTunnelMode: String = com.poyka.ripdpi.data.RelayCloudflareTunnelModeConsumeExisting,

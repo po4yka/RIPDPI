@@ -1,5 +1,9 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
+import com.poyka.ripdpi.data.strategy.appRoutingPolicyCatalogFromJson
+import com.poyka.ripdpi.data.strategy.dhtTriggerCidrsCatalogFromJson
+import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

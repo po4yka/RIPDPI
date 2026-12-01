@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.platform.network
 
-import com.poyka.ripdpi.data.AndroidLocalNetworkAccess
+import com.poyka.ripdpi.data.network.AndroidLocalNetworkAccess
 import java.net.URI
 
 private const val HttpPort = 80

@@ -599,7 +599,7 @@ private fun buildVlessReality(
         fingerprint = reality.string("fingerprint"),
         xhttpPath = if (isXhttp) xhttp?.rawString("path").orEmpty() else null,
         xhttpHost = if (isXhttp) xhttp?.rawString("host") else null,
-        xhttpMode = xhttp?.rawString("mode") ?: com.poyka.ripdpi.data.RelayXhttpModeAuto,
+        xhttpMode = xhttp?.rawString("mode") ?: com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
         xhttpMaxConnections = xhttp?.xhttpMaxConnections(),
     )
 }
@@ -627,7 +627,7 @@ private fun buildPlainVless(
         fingerprint = tls?.string("fingerprint"),
         xhttpPath = xhttp?.rawString("path").orEmpty(),
         xhttpHost = xhttp?.rawString("host"),
-        xhttpMode = xhttp?.rawString("mode") ?: com.poyka.ripdpi.data.RelayXhttpModeAuto,
+        xhttpMode = xhttp?.rawString("mode") ?: com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
         xhttpMaxConnections = xhttp?.xhttpMaxConnections(),
     )
 }

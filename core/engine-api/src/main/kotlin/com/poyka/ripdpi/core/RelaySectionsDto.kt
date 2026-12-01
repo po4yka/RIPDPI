@@ -65,8 +65,8 @@ private val EmptyChainHopRef =
         serverName = "",
         publicKey = "",
         shortId = "",
-        flow = com.poyka.ripdpi.data.RelayVlessFlowVision,
-        xhttpMode = com.poyka.ripdpi.data.RelayXhttpModeAuto,
+        flow = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
+        xhttpMode = com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
         profileId = "",
         uuid = null,
     )

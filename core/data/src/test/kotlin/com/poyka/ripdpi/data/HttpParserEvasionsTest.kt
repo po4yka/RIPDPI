@@ -1,5 +1,13 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionDomainMixedCase
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionHostMixedCase
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionHostPad
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionHostRemoveSpaces
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionMethodEol
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionMethodSpace
+import com.poyka.ripdpi.data.strategy.HttpParserEvasionUnixEol
+import com.poyka.ripdpi.data.strategy.activeHttpParserEvasions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

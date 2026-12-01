@@ -5,7 +5,7 @@ import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.BuiltInWarpControlPlaneHosts
+import com.poyka.ripdpi.data.warp.BuiltInWarpControlPlaneHosts
 import java.net.ServerSocket
 import javax.inject.Inject
 

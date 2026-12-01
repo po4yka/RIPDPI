@@ -460,7 +460,7 @@ private fun mapVless(
                 fingerprint = (tlsObj?.get("utls") as? JsonObject)?.string("fingerprint"),
                 xhttpPath = if (xhttp != null) xhttp.rawString("path").orEmpty() else null,
                 xhttpHost = xhttp?.rawString("host"),
-                xhttpMode = xhttp?.rawString("mode") ?: com.poyka.ripdpi.data.RelayXhttpModeAuto,
+                xhttpMode = xhttp?.rawString("mode") ?: com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
                 xhttpMaxConnections = xhttp?.xhttpMaxConnections(),
             )
         }
@@ -493,9 +493,9 @@ private fun mapVlessReality(
         if (isXhttp) {
             transportObj.rawString(
                 "mode",
-            ) ?: com.poyka.ripdpi.data.RelayXhttpModeAuto
+            ) ?: com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
         } else {
-            com.poyka.ripdpi.data.RelayXhttpModeAuto
+            com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
         }
     return ProxyProfile.VlessReality(
         id = newId(),

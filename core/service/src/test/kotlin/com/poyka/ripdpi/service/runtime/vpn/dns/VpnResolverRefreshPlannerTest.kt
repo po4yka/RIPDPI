@@ -10,7 +10,6 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
@@ -18,6 +17,7 @@ import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
 import com.poyka.ripdpi.data.dns.DnsProviderGoogle
 import com.poyka.ripdpi.data.dns.DnsResolverPlane
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot

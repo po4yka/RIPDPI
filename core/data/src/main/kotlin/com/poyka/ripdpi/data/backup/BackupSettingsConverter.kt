@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data.backup
 
 import com.google.protobuf.InvalidProtocolBufferException
-import com.poyka.ripdpi.data.appSettingsFromJson
+import com.poyka.ripdpi.data.backup.settings.appSettingsFromJson
+import com.poyka.ripdpi.data.backup.settings.validatedForBackupRestore
 import com.poyka.ripdpi.data.decodeStoredAppSettings
-import com.poyka.ripdpi.data.validatedForBackupRestore
 import com.poyka.ripdpi.data.withoutDeviceScopedEditionSettings
 import com.poyka.ripdpi.proto.AppSettings
 import java.util.Base64

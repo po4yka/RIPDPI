@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.RipDpiDirectPathCapability
-import com.poyka.ripdpi.data.TemporaryResolverOverride
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
 import com.poyka.ripdpi.data.dns.DnsProviderDnsSb
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.builtInEncryptedDnsPathCandidates
 import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.dns.isAutomaticEncryptedDnsProvider

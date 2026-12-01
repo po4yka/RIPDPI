@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.strategy
 
-import com.poyka.ripdpi.data.StrategyPackSettingsModel
 import com.poyka.ripdpi.data.StrategyPackSnapshot
+import com.poyka.ripdpi.data.strategy.StrategyPackSettingsModel
 
 internal class StrategyPackRefreshExecutor(
     private val repository: StrategyPackRepository,

@@ -5,7 +5,7 @@ import com.poyka.ripdpi.data.WarpCredentialStore
 import com.poyka.ripdpi.data.WarpEndpointStore
 import com.poyka.ripdpi.data.WarpProfile
 import com.poyka.ripdpi.data.WarpProfileStore
-import com.poyka.ripdpi.data.WarpSetupStateNeedsAttention
+import com.poyka.ripdpi.data.warp.WarpSetupStateNeedsAttention
 import com.poyka.ripdpi.service.provider.warp.endpoint.lastScannerModeOrAutomatic
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject

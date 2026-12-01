@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.strategy
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.toStrategyPackSettingsModel
+import com.poyka.ripdpi.data.strategy.toStrategyPackSettingsModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged

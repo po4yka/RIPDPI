@@ -1,17 +1,6 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.codec.PacketBackendWire
-import com.poyka.ripdpi.data.DefaultFakeSni
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlFallback
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlMax
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlMin
-import com.poyka.ripdpi.data.effectiveFakeTlsSniMode
-import com.poyka.ripdpi.data.effectiveHttpFakeProfile
-import com.poyka.ripdpi.data.effectiveIpIdMode
-import com.poyka.ripdpi.data.effectiveTlsFakeProfile
-import com.poyka.ripdpi.data.effectiveUdpFakeProfile
-import com.poyka.ripdpi.data.normalizeFakeTlsSource
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingTargetPermil
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
@@ -19,15 +8,26 @@ import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownMs
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionDecayHalfLifeMs
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionEpsilon
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionExperimentTtlMs
+import com.poyka.ripdpi.data.strategy.DefaultFakeSni
 import com.poyka.ripdpi.data.strategy.DefaultShannonEntropyTargetPermil
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlDelta
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlFallback
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlMax
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlMin
 import com.poyka.ripdpi.data.strategy.effectiveFakeOffsetMarker
+import com.poyka.ripdpi.data.strategy.effectiveFakeTlsSniMode
 import com.poyka.ripdpi.data.strategy.effectiveGroupActivationFilter
+import com.poyka.ripdpi.data.strategy.effectiveHttpFakeProfile
+import com.poyka.ripdpi.data.strategy.effectiveIpIdMode
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
+import com.poyka.ripdpi.data.strategy.effectiveTlsFakeProfile
 import com.poyka.ripdpi.data.strategy.effectiveUdpChainSteps
+import com.poyka.ripdpi.data.strategy.effectiveUdpFakeProfile
 import com.poyka.ripdpi.data.strategy.entropyModeFromProto
 import com.poyka.ripdpi.data.strategy.isValidOobData
+import com.poyka.ripdpi.data.strategy.normalizeFakeTlsSource
 import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
-import com.poyka.ripdpi.data.toAdaptiveFallbackSettingsModel
+import com.poyka.ripdpi.data.strategy.toAdaptiveFallbackSettingsModel
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun buildChainConfig(settings: AppSettings): RipDpiChainConfig =

@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.FakeTlsSniModeRandomized
-import com.poyka.ripdpi.data.HttpFakeProfileCloudflareGet
-import com.poyka.ripdpi.data.QuicFakeProfileCompatDefault
-import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
-import com.poyka.ripdpi.data.TlsFakeProfileGoogleChrome
-import com.poyka.ripdpi.data.UdpFakeProfileDnsQuery
 import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.strategy.AdaptiveMarkerMethod
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlDelta
+import com.poyka.ripdpi.data.strategy.FakeTlsSniModeRandomized
+import com.poyka.ripdpi.data.strategy.HttpFakeProfileCloudflareGet
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileCompatDefault
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileGoogleChrome
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileDnsQuery
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
 import com.poyka.ripdpi.data.strategy.effectiveUdpChainSteps
 import com.poyka.ripdpi.data.strategy.isTlsPrelude

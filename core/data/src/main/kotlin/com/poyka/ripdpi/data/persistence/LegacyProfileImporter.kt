@@ -3,7 +3,6 @@ package com.poyka.ripdpi.data.persistence
 import android.content.Context
 import android.content.SharedPreferences
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.KeystoreProxyGroupBlobStore
 import com.poyka.ripdpi.data.KeystoreRelayCredentialStore
@@ -31,6 +30,7 @@ import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.awg.KeystoreAwgCredentialStore
 import com.poyka.ripdpi.data.ownsProviderSelection
 import com.poyka.ripdpi.data.resolveAppSettingsStoreFile
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.data.xray.KeystoreXrayProfileSecretStore
 import com.poyka.ripdpi.data.xray.SharedPreferencesXrayProviderSelectionStore
 import com.poyka.ripdpi.data.xray.XrayProfileMetadataRecord

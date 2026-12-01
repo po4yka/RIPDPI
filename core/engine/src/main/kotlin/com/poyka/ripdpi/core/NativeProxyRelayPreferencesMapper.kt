@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.NativeVlessCapabilities
 import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelaySecurityLayerReality
 import com.poyka.ripdpi.data.RelaySecurityLayerTls
+import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
 import com.poyka.ripdpi.data.toRelaySettingsModel
 import com.poyka.ripdpi.proto.AppSettings
 

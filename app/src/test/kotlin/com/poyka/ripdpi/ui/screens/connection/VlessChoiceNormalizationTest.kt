@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RelayVlessFlowVision
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.RelayXhttpModeAuto
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
+import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

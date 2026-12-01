@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.ProfileMutationOutcome
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.WarpProfile
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 
 data class WarpEnrollmentSnapshot(
     val profile: WarpProfile,

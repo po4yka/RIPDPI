@@ -2,14 +2,14 @@ package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpAccountKindZeroTrust
 import com.poyka.ripdpi.data.WarpCredentialStore
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointStore
 import com.poyka.ripdpi.data.WarpProfile
 import com.poyka.ripdpi.data.WarpProfileStore
-import com.poyka.ripdpi.data.WarpScannerModeManual
-import com.poyka.ripdpi.data.WarpSetupStateProvisioned
+import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
+import com.poyka.ripdpi.data.warp.WarpScannerModeManual
+import com.poyka.ripdpi.data.warp.WarpSetupStateProvisioned
 import com.poyka.ripdpi.service.provider.warp.endpoint.normalizeWarpProfileId
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject

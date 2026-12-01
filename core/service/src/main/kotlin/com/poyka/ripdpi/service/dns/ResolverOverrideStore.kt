@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.dns
 
-import com.poyka.ripdpi.data.ResolverOverrideStore
-import com.poyka.ripdpi.data.TemporaryResolverOverride
+import com.poyka.ripdpi.data.dns.ResolverOverrideStore
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

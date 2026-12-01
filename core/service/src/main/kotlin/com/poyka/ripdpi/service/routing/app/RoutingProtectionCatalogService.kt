@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.routing.app
 
-import com.poyka.ripdpi.data.AppRoutingPackageEntry
-import com.poyka.ripdpi.data.AppRoutingPolicyCatalog
-import com.poyka.ripdpi.data.AppRoutingPolicyPreset
+import com.poyka.ripdpi.data.strategy.AppRoutingPackageEntry
+import com.poyka.ripdpi.data.strategy.AppRoutingPolicyCatalog
+import com.poyka.ripdpi.data.strategy.AppRoutingPolicyPreset
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton

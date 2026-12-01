@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
 import com.poyka.ripdpi.data.network.toActiveDnsSettings
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.strategyFamily
+import com.poyka.ripdpi.data.strategy.strategyFamily
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds

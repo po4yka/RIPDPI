@@ -10,11 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppRoutingPolicyModeOff
-import com.poyka.ripdpi.data.AppRoutingPolicyModePrompt
-import com.poyka.ripdpi.data.DhtMitigationModeBypass
-import com.poyka.ripdpi.data.DhtMitigationModeDropWarn
-import com.poyka.ripdpi.data.DhtMitigationModeOff
+import com.poyka.ripdpi.data.strategy.AppRoutingPolicyModeOff
+import com.poyka.ripdpi.data.strategy.AppRoutingPolicyModePrompt
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeBypass
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeDropWarn
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeOff
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant

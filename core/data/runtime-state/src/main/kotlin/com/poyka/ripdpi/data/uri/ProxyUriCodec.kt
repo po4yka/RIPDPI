@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.data.uri
 
 import com.poyka.ripdpi.data.Hysteria2SalamanderMinKeyBytes
-import com.poyka.ripdpi.data.NativeVlessCapabilities
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelaySecurityLayerReality
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
@@ -9,6 +8,7 @@ import com.poyka.ripdpi.data.isShadowsocks2022Method
 import com.poyka.ripdpi.data.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.normalizeRelayVlessTransport
+import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
 import java.net.URI
 import java.net.URLDecoder
 import java.nio.ByteBuffer

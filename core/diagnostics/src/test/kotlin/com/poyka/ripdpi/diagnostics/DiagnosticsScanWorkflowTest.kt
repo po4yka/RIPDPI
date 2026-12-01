@@ -14,8 +14,8 @@ import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxEchStable
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
-import com.poyka.ripdpi.data.strategyFamily
-import com.poyka.ripdpi.data.strategyLabel
+import com.poyka.ripdpi.data.strategy.strategyFamily
+import com.poyka.ripdpi.data.strategy.strategyLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
+
 /** Kind-level UDP support shared by profile mapping, normalization and service admission. */
 fun relayKindSupportsUdpAssociation(kindId: String): Boolean =
     when (kindId) {

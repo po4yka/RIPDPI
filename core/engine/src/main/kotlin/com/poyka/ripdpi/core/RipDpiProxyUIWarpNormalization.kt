@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultWarpLocalSocksPort
-import com.poyka.ripdpi.data.DefaultWarpManualEndpointPort
-import com.poyka.ripdpi.data.WarpAmneziaPresetOff
 import com.poyka.ripdpi.data.awg.isAwgNumericAddress
-import com.poyka.ripdpi.data.normalizeWarpEndpointSelectionMode
-import com.poyka.ripdpi.data.normalizeWarpRouteMode
+import com.poyka.ripdpi.data.warp.DefaultWarpLocalSocksPort
+import com.poyka.ripdpi.data.warp.DefaultWarpManualEndpointPort
+import com.poyka.ripdpi.data.warp.WarpAmneziaPresetOff
+import com.poyka.ripdpi.data.warp.normalizeWarpEndpointSelectionMode
+import com.poyka.ripdpi.data.warp.normalizeWarpRouteMode
 
 internal fun normalizeWarpConfig(config: RipDpiWarpConfig): RipDpiWarpConfig {
     require(

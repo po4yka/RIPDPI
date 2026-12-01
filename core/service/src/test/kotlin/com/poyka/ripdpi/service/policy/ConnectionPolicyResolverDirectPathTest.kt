@@ -2,8 +2,6 @@ package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AsnRoutingMapCatalog
-import com.poyka.ripdpi.data.AsnRoutingMapEntry
 import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.StrategyPackMorphPolicy
@@ -23,6 +21,8 @@ import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
 import com.poyka.ripdpi.data.network.TransportPolicy
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.AsnRoutingMapCatalog
+import com.poyka.ripdpi.data.strategy.AsnRoutingMapEntry
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.platform.device.EnvironmentDetector
 import com.poyka.ripdpi.service.protect.testActiveProtectSocketPathProvider

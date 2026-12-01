@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpSetupStateProvisioned
+import com.poyka.ripdpi.data.warp.WarpSetupStateProvisioned
 import com.poyka.ripdpi.service.provider.warp.endpoint.DefaultWarpEndpointScanner
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpCredentialStore
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpEndpointProbe

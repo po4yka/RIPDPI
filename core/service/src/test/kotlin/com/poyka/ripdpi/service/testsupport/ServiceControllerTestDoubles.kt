@@ -39,7 +39,6 @@ import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.TemporaryResolverOverride
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
@@ -49,6 +48,7 @@ import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.CurrentTransportPolicyEnvelopeVersion
@@ -266,7 +266,7 @@ internal class TestPolicyHandoverEventStore : PolicyHandoverEventStore {
 
 internal class TestResolverOverrideStore(
     initial: TemporaryResolverOverride? = null,
-) : com.poyka.ripdpi.data.ResolverOverrideStore {
+) : com.poyka.ripdpi.data.dns.ResolverOverrideStore {
     private val state = MutableStateFlow(initial)
     override val override: StateFlow<TemporaryResolverOverride?> = state.asStateFlow()
     var setFailure: Exception? = null

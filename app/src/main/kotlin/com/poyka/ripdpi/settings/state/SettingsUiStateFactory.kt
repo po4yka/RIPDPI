@@ -2,14 +2,14 @@ package com.poyka.ripdpi.settings.state
 
 import com.poyka.ripdpi.activities.LauncherIconManager
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DefaultAppRoutingRussianPresetId
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.activeDnsSettings
-import com.poyka.ripdpi.data.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
+import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
+import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.proto.AppSettings

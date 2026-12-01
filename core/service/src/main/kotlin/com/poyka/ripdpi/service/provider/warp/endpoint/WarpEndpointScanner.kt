@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DefaultWarpScannerMaxRttMs
-import com.poyka.ripdpi.data.DefaultWarpScannerParallelism
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.MaxWarpScannerMaxRttMs
-import com.poyka.ripdpi.data.MaxWarpScannerParallelism
-import com.poyka.ripdpi.data.MinWarpScannerMaxRttMs
-import com.poyka.ripdpi.data.MinWarpScannerParallelism
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
-import com.poyka.ripdpi.data.normalizeWarpScannerMode
+import com.poyka.ripdpi.data.warp.DefaultWarpScannerMaxRttMs
+import com.poyka.ripdpi.data.warp.DefaultWarpScannerParallelism
+import com.poyka.ripdpi.data.warp.MaxWarpScannerMaxRttMs
+import com.poyka.ripdpi.data.warp.MaxWarpScannerParallelism
+import com.poyka.ripdpi.data.warp.MinWarpScannerMaxRttMs
+import com.poyka.ripdpi.data.warp.MinWarpScannerParallelism
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.normalizeWarpScannerMode
 import javax.inject.Inject
 import javax.inject.Singleton
 

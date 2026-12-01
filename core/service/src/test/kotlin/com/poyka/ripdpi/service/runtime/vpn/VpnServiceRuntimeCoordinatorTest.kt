@@ -26,7 +26,6 @@ import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceEvent
-import com.poyka.ripdpi.data.WarpRouteModeRules
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderGoogle
@@ -41,6 +40,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
+import com.poyka.ripdpi.data.warp.WarpRouteModeRules
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord

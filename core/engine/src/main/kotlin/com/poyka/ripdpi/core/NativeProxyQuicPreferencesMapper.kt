@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.effectiveQuicFakeHost
-import com.poyka.ripdpi.data.effectiveQuicFakeProfile
-import com.poyka.ripdpi.data.effectiveQuicInitialMode
-import com.poyka.ripdpi.data.effectiveQuicSupportV1
-import com.poyka.ripdpi.data.effectiveQuicSupportV2
+import com.poyka.ripdpi.data.strategy.effectiveQuicFakeHost
+import com.poyka.ripdpi.data.strategy.effectiveQuicFakeProfile
+import com.poyka.ripdpi.data.strategy.effectiveQuicInitialMode
+import com.poyka.ripdpi.data.strategy.effectiveQuicSupportV1
+import com.poyka.ripdpi.data.strategy.effectiveQuicSupportV2
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun buildQuicConfig(settings: AppSettings): RipDpiQuicConfig =

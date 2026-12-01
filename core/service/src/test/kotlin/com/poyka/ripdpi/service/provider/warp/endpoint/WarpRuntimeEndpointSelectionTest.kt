@@ -2,14 +2,14 @@ package com.poyka.ripdpi.service.provider.warp.endpoint
 
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
 import com.poyka.ripdpi.service.provider.warp.DefaultWarpRuntimeConfigResolver
 import com.poyka.ripdpi.service.provider.warp.RequestedWarpRuntimeReference
 import com.poyka.ripdpi.service.provider.warp.enrollment.DefaultWarpCredentialProfileMutationService
@@ -86,7 +86,7 @@ class WarpRuntimeEndpointSelectionTest {
             fixture.credentials.save(
                 fixture.profile.id,
                 fixture.material.copy(
-                    accountKind = com.poyka.ripdpi.data.WarpAccountKindZeroTrust,
+                    accountKind = com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust,
                     peerPublicKey = null,
                 ),
             )

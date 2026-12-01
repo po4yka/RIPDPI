@@ -7,8 +7,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.WarpAmneziaPresetCustom
-import com.poyka.ripdpi.data.WarpAmneziaPresetOff
+import com.poyka.ripdpi.data.warp.WarpAmneziaPresetCustom
+import com.poyka.ripdpi.data.warp.WarpAmneziaPresetOff
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption

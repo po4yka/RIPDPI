@@ -4,10 +4,10 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ResolverOverrideStore
 import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactQueryStore
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.dns.ResolverOverrideStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.isMeasuredOn
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable

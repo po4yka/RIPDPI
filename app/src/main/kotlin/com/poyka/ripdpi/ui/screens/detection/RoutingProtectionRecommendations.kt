@@ -5,9 +5,9 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Recommendation
 import com.poyka.ripdpi.core.detection.RecommendationDestination
-import com.poyka.ripdpi.data.DhtMitigationModeOff
-import com.poyka.ripdpi.data.effectiveAppRoutingEnabledPresetIds
-import com.poyka.ripdpi.data.normalizeDhtMitigationMode
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeOff
+import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
+import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode
 import com.poyka.ripdpi.detection.RoutingProtectionRecommendationStrings
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot

@@ -41,7 +41,6 @@ import com.poyka.ripdpi.data.RelayPresetSuggestion
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.RelayXhttpModeStreamOne
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServerCapabilityStore
@@ -57,6 +56,7 @@ import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamOne
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
@@ -183,7 +183,7 @@ class ConnectionViewModelTest {
                 serverPort = 443,
                 serverName = "relay.example",
                 realityPublicKey = validRealityPublicKey,
-                vlessFlow = com.poyka.ripdpi.data.RelayVlessFlowVision,
+                vlessFlow = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
             )
         val draft =
             defaultDraft.copy(
@@ -206,7 +206,7 @@ class ConnectionViewModelTest {
         assertEquals(null, validateConfigDraft(selected)[ConnectionFieldRelayVlessFlow])
         assertEquals("", selected.toRelayProfileRecord(source.id).vlessFlow)
         assertEquals(source.vlessFlow, selected.withRelayArtifacts(source, null).selectedVlessFlow())
-        assertEquals(com.poyka.ripdpi.data.RelayVlessFlowVision, source.vlessFlow)
+        assertEquals(com.poyka.ripdpi.data.relay.RelayVlessFlowVision, source.vlessFlow)
         assertEquals(
             null,
             validateConfigDraft(selected.copy(relayUdpEnabled = true))[ConnectionFieldRelayVlessFlow],

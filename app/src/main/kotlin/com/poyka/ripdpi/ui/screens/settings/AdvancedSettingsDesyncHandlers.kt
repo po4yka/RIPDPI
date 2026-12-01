@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.normalizeIpIdMode
 import com.poyka.ripdpi.data.strategy.DefaultFakeOffsetMarker
 import com.poyka.ripdpi.data.strategy.DefaultTlsRecordMarker
 import com.poyka.ripdpi.data.strategy.entropyModeToProto
 import com.poyka.ripdpi.data.strategy.normalizeFakeOrder
 import com.poyka.ripdpi.data.strategy.normalizeFakeSeqMode
+import com.poyka.ripdpi.data.strategy.normalizeIpIdMode
 import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
 
 internal val desyncToggleHandlers: Map<AdvancedToggleSetting, DesyncToggleHandler> =

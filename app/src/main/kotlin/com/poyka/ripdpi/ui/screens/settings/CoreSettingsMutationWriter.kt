@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.DefaultAppRoutingRussianPresetId
-import com.poyka.ripdpi.data.normalizeAppRoutingPolicyMode
-import com.poyka.ripdpi.data.normalizeDhtMitigationMode
+import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
+import com.poyka.ripdpi.data.strategy.normalizeAppRoutingPolicyMode
+import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode
 import com.poyka.ripdpi.ui.state.SettingsUiState
 
 internal class CoreSettingsMutationWriter(

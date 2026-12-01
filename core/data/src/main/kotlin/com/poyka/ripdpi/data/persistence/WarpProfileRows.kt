@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.UnreadableCredentialException
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.WarpProfile
 import com.poyka.ripdpi.data.logUnreadableCredential
-import com.poyka.ripdpi.data.normalizeWarpAccountKind
-import com.poyka.ripdpi.data.normalizeWarpSetupState
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
+import com.poyka.ripdpi.data.warp.normalizeWarpAccountKind
+import com.poyka.ripdpi.data.warp.normalizeWarpSetupState
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer

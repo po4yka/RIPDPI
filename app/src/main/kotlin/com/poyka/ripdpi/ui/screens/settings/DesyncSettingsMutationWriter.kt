@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlFallback
 import com.poyka.ripdpi.data.strategy.CanonicalDefaultSplitMarker
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlFallback
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.UdpChainStepKind

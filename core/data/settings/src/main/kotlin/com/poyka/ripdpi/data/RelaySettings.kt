@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamOne
+import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import com.poyka.ripdpi.proto.AppSettings
 
 const val RelayKindOff = "off"

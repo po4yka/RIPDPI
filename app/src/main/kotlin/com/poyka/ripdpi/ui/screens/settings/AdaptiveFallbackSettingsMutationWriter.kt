@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.normalizeAdaptiveFallbackCachePrefixV4
-import com.poyka.ripdpi.data.normalizeAdaptiveFallbackCacheTtlSeconds
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFallbackCachePrefixV4
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFallbackCacheTtlSeconds
 
 internal class AdaptiveFallbackSettingsMutationWriter(
     update: (String, String, SettingsMutation) -> Unit,

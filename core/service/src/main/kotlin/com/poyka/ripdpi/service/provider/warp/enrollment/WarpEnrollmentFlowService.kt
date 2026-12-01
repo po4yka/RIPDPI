@@ -1,18 +1,18 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpAccountKindConsumerFree
-import com.poyka.ripdpi.data.WarpAccountKindConsumerPlus
-import com.poyka.ripdpi.data.WarpAccountKindZeroTrust
 import com.poyka.ripdpi.data.WarpCredentialStore
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointStore
 import com.poyka.ripdpi.data.WarpProfile
 import com.poyka.ripdpi.data.WarpProfileStore
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
-import com.poyka.ripdpi.data.WarpSetupStateProvisioned
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
+import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
+import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerPlus
+import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.WarpSetupStateProvisioned
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointResolutionOrigin
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointScanContext
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointScanner

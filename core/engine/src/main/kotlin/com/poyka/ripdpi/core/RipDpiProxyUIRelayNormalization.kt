@@ -30,7 +30,7 @@ internal fun normalizeRelayConfig(config: RipDpiRelayConfig): RipDpiRelayConfig 
         vlessTransport = vlessTransport,
         xhttpPath = config.xhttpPath.trim(),
         xhttpHost = config.xhttpHost.trim(),
-        xhttpMode = config.xhttpMode.trim().ifBlank { com.poyka.ripdpi.data.RelayXhttpModeAuto },
+        xhttpMode = config.xhttpMode.trim().ifBlank { com.poyka.ripdpi.data.relay.RelayXhttpModeAuto },
         chainEntryServer = config.chainEntryServer.trim(),
         chainEntryPort = config.chainEntryPort.takeIf { it in 1..MaxValidPortNumber } ?: 443,
         chainEntryServerName = config.chainEntryServerName.trim(),

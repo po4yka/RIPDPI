@@ -3,7 +3,7 @@ package com.poyka.ripdpi.diagnostics
 import android.app.Application
 import android.net.ConnectivityManager
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.AndroidLocalNetworkAccess
+import com.poyka.ripdpi.data.network.AndroidLocalNetworkAccess
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskWire

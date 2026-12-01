@@ -9,6 +9,7 @@ import com.poyka.ripdpi.data.HostPackCatalogSourceBundled
 import com.poyka.ripdpi.data.HostPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.HostPackManifest
 import com.poyka.ripdpi.data.HostPackSource
+import com.poyka.ripdpi.data.backup.settings.toJson
 import com.poyka.ripdpi.data.curatedHostPackCatalogFromGeosite
 import com.poyka.ripdpi.data.hostPackCatalogFromJson
 import com.poyka.ripdpi.data.hostPackCatalogSnapshotFromJson

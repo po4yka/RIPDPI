@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.kind
 
 import com.poyka.ripdpi.data.RelayKindTor
-import com.poyka.ripdpi.data.torBridgeValidationError
+import com.poyka.ripdpi.data.relay.torBridgeValidationError
 import com.poyka.ripdpi.service.relay.config.RelayKindResolver
 import com.poyka.ripdpi.service.relay.config.RelayResolverRequest
 import com.poyka.ripdpi.service.relay.config.RelayResolverResult

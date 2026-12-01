@@ -1,5 +1,17 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileCompatDefault
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
+import com.poyka.ripdpi.data.strategy.QuicInitialModeDisabled
+import com.poyka.ripdpi.data.strategy.QuicInitialModeRoute
+import com.poyka.ripdpi.data.strategy.QuicInitialModeRouteAndCache
+import com.poyka.ripdpi.data.strategy.normalizeFakeSni
+import com.poyka.ripdpi.data.strategy.normalizeQuicFakeHost
+import com.poyka.ripdpi.data.strategy.normalizeQuicFakeProfile
+import com.poyka.ripdpi.data.strategy.normalizeQuicInitialMode
+import com.poyka.ripdpi.data.strategy.quicInitialModeCachesHosts
+import com.poyka.ripdpi.data.strategy.quicInitialModeUsesRouting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -2,7 +2,6 @@ package com.poyka.ripdpi.service.relay.resolver
 
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayConfig
-import com.poyka.ripdpi.data.AndroidLocalNetworkAccess
 import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindMasque
 import com.poyka.ripdpi.data.RelayKindObfs4
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.network.AndroidLocalNetworkAccess
 import com.poyka.ripdpi.service.platform.network.requireUrl
 import com.poyka.ripdpi.service.relay.config.LocalNetworkAwareRelayConfigResolution
 import com.poyka.ripdpi.service.relay.config.LocalNetworkAwareRelayRuntimeConfigResolver

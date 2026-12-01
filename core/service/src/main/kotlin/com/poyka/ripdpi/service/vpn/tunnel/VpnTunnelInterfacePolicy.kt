@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
-import com.poyka.ripdpi.data.normalizeDhtMitigationMode
+import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 

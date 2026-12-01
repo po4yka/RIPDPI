@@ -1,5 +1,10 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.DefaultFakeSni
+import com.poyka.ripdpi.data.strategy.FakeTlsSniModeFixed
+import com.poyka.ripdpi.data.strategy.FakeTlsSniModeRandomized
+import com.poyka.ripdpi.data.strategy.hasCustomFakeTlsProfile
+import com.poyka.ripdpi.data.strategy.normalizeFakeTlsSniMode
 import com.poyka.ripdpi.proto.AppSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -3,11 +3,11 @@
 package com.poyka.ripdpi.service.routing.app
 
 import android.content.Context
-import com.poyka.ripdpi.data.DhtMitigationModeBypass
-import com.poyka.ripdpi.data.DhtMitigationModeDropWarn
-import com.poyka.ripdpi.data.DhtTriggerCidrsCatalog
-import com.poyka.ripdpi.data.dhtTriggerCidrsCatalogFromJson
-import com.poyka.ripdpi.data.normalizeDhtMitigationMode
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeBypass
+import com.poyka.ripdpi.data.strategy.DhtMitigationModeDropWarn
+import com.poyka.ripdpi.data.strategy.DhtTriggerCidrsCatalog
+import com.poyka.ripdpi.data.strategy.dhtTriggerCidrsCatalogFromJson
+import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module

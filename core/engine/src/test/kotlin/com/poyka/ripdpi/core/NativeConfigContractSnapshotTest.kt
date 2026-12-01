@@ -1,18 +1,18 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.codec.PacketBackendWire
-import com.poyka.ripdpi.data.FakeTlsSniModeRandomized
-import com.poyka.ripdpi.data.HttpFakeProfileCloudflareGet
-import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
-import com.poyka.ripdpi.data.TlsFakeProfileGoogleChrome
-import com.poyka.ripdpi.data.UdpFakeProfileDnsQuery
 import com.poyka.ripdpi.data.strategy.ActivationFilterModel
 import com.poyka.ripdpi.data.strategy.EntropyModeCombined
+import com.poyka.ripdpi.data.strategy.FakeTlsSniModeRandomized
+import com.poyka.ripdpi.data.strategy.HttpFakeProfileCloudflareGet
 import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.TlsFakeProfileGoogleChrome
 import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpFakeProfileDnsQuery
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -949,11 +949,11 @@ class NativeConfigContractSnapshotTest {
         serverName: String = "",
         realityPublicKey: String = "",
         realityShortId: String = "",
-        vlessFlow: String = com.poyka.ripdpi.data.RelayVlessFlowVision,
+        vlessFlow: String = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
         vlessTransport: String = "reality_tcp",
         xhttpPath: String = "",
         xhttpHost: String = "",
-        xhttpMode: String = com.poyka.ripdpi.data.RelayXhttpModeAuto,
+        xhttpMode: String = com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
         cloudflareTunnelMode: String = com.poyka.ripdpi.data.RelayCloudflareTunnelModeConsumeExisting,
         cloudflarePublishLocalOriginUrl: String = "",
         cloudflareCredentialsRef: String = "",

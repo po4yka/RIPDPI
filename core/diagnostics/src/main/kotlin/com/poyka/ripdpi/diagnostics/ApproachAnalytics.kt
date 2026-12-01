@@ -2,41 +2,41 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
-import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.FakePayloadProfileCompatDefault
-import com.poyka.ripdpi.data.FakeTlsSniModeFixed
-import com.poyka.ripdpi.data.QuicFakeProfileDisabled
-import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
-import com.poyka.ripdpi.data.StrategyLaneFamilies
-import com.poyka.ripdpi.data.activeHttpParserEvasions
-import com.poyka.ripdpi.data.deriveStrategyLaneFamilies
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlFallback
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlMax
-import com.poyka.ripdpi.data.effectiveAdaptiveFakeTtlMin
-import com.poyka.ripdpi.data.effectiveFakeTlsSniMode
-import com.poyka.ripdpi.data.effectiveHttpFakeProfile
-import com.poyka.ripdpi.data.effectiveQuicFakeHost
-import com.poyka.ripdpi.data.effectiveQuicFakeProfile
-import com.poyka.ripdpi.data.effectiveTlsFakeProfile
-import com.poyka.ripdpi.data.effectiveUdpFakeProfile
-import com.poyka.ripdpi.data.hasCustomFakeTlsProfile
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlDelta
 import com.poyka.ripdpi.data.strategy.DefaultFakeOffsetMarker
+import com.poyka.ripdpi.data.strategy.FakePayloadProfileCompatDefault
+import com.poyka.ripdpi.data.strategy.FakeTlsSniModeFixed
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
+import com.poyka.ripdpi.data.strategy.QuicFakeProfileRealisticInitial
+import com.poyka.ripdpi.data.strategy.StrategyLaneFamilies
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.activeHttpParserEvasions
+import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlDelta
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlFallback
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlMax
+import com.poyka.ripdpi.data.strategy.effectiveAdaptiveFakeTtlMin
 import com.poyka.ripdpi.data.strategy.effectiveFakeOffsetMarker
+import com.poyka.ripdpi.data.strategy.effectiveFakeTlsSniMode
 import com.poyka.ripdpi.data.strategy.effectiveGroupActivationFilter
+import com.poyka.ripdpi.data.strategy.effectiveHttpFakeProfile
+import com.poyka.ripdpi.data.strategy.effectiveQuicFakeHost
+import com.poyka.ripdpi.data.strategy.effectiveQuicFakeProfile
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
+import com.poyka.ripdpi.data.strategy.effectiveTlsFakeProfile
 import com.poyka.ripdpi.data.strategy.effectiveUdpChainSteps
+import com.poyka.ripdpi.data.strategy.effectiveUdpFakeProfile
 import com.poyka.ripdpi.data.strategy.formatChainSummary
 import com.poyka.ripdpi.data.strategy.formatNumericRange
+import com.poyka.ripdpi.data.strategy.hasCustomFakeTlsProfile
 import com.poyka.ripdpi.data.strategy.primaryDesyncMethod
 import com.poyka.ripdpi.data.strategy.primaryTcpChainStep
+import com.poyka.ripdpi.data.strategy.strategyLaneFamilyLabel
 import com.poyka.ripdpi.data.strategy.tlsPreludeTcpChainStep
 import com.poyka.ripdpi.data.strategy.usesSeqOverlapFakeProfile
-import com.poyka.ripdpi.data.strategyLaneFamilyLabel
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import kotlinx.serialization.EncodeDefault
@@ -460,7 +460,7 @@ private fun resolvePreferencesHasCustomFakeTlsProfile(preferences: RipDpiProxyUI
         (
             preferences.fakePackets.fakeTlsSniMode == FakeTlsSniModeFixed &&
                 preferences.fakePackets.fakeSni.isNotBlank() &&
-                preferences.fakePackets.fakeSni != com.poyka.ripdpi.data.DefaultFakeSni
+                preferences.fakePackets.fakeSni != com.poyka.ripdpi.data.strategy.DefaultFakeSni
         )
 
 private fun resolvePreferencesFakeTtlMode(

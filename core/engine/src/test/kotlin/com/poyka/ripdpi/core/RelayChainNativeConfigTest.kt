@@ -66,8 +66,8 @@ class RelayChainNativeConfigTest {
                 serverName = "hop-sni.example",
                 publicKey = "",
                 shortId = "",
-                flow = com.poyka.ripdpi.data.RelayVlessFlowVision,
-                xhttpMode = com.poyka.ripdpi.data.RelayXhttpModeAuto,
+                flow = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
+                xhttpMode = com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
                 profileId = "hop-profile",
                 uuid = null,
             )

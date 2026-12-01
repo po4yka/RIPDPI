@@ -6,8 +6,6 @@ import com.poyka.ripdpi.data.NaiveExtraHeadersError
 import com.poyka.ripdpi.data.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.NativeMieruMultiplexingLevels
 import com.poyka.ripdpi.data.NativeMieruProtocols
-import com.poyka.ripdpi.data.NativeVlessCapabilities
-import com.poyka.ripdpi.data.NativeVlessChoice
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayKindAnyTls
 import com.poyka.ripdpi.data.RelayKindChainRelay
@@ -55,10 +53,12 @@ import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
 import com.poyka.ripdpi.data.parseNaiveExtraHeaders
+import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
+import com.poyka.ripdpi.data.relay.NativeVlessChoice
+import com.poyka.ripdpi.data.relay.torBridgeValidationError
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
-import com.poyka.ripdpi.data.torBridgeValidationError
 import com.poyka.ripdpi.platform.supportedInDistribution
 import com.poyka.ripdpi.utility.checkIp
 import com.poyka.ripdpi.utility.validateIntRange

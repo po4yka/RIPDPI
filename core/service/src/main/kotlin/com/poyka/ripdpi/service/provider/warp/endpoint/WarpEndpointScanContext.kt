@@ -5,8 +5,8 @@ import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpScannerModeAutomatic
-import com.poyka.ripdpi.data.normalizeWarpScannerMode
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.normalizeWarpScannerMode
 import com.poyka.ripdpi.proto.AppSettings
 
 /** Inputs belong to one profile revision and must not follow live settings during a scan. */

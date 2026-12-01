@@ -114,7 +114,7 @@ internal class DiagnosticsScanRequestFactory
     ) {
         suspend fun admitLocalNetworkAccess(prepared: PreparedDiagnosticsScan): PreparedDiagnosticsScan {
             val access =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.network
                     .AndroidLocalNetworkAccess(context)
             if (access.hasAccess()) return prepared
             val admission =

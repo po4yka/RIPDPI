@@ -1,5 +1,11 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlFallback
+import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlMin
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlDelta
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlFallback
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlMax
+import com.poyka.ripdpi.data.strategy.normalizeAdaptiveFakeTtlMin
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

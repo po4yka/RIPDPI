@@ -4,6 +4,13 @@ import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
+import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
+import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.WarpSetupStateNotConfigured
+import com.poyka.ripdpi.data.warp.normalizeWarpAccountKind
+import com.poyka.ripdpi.data.warp.normalizeWarpScannerMode
+import com.poyka.ripdpi.data.warp.normalizeWarpSetupState
 import com.poyka.ripdpi.data.xray.XrayProfileRecordPair
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.proto.AppSettings
