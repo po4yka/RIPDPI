@@ -10,7 +10,7 @@ id = "tls-default"
 on_fail = "fallback_plain"
 
 [strategies.match]
-proto = ["tls", "http"]
+proto = ["tls", "http", "dns"]
 port = [443, 80]
 hosts = ["example.com", "example.org"]
 
@@ -33,7 +33,7 @@ value = 4
     let strategy = &parsed.strategies[0];
     assert_eq!(strategy.id, "tls-default");
     assert_eq!(strategy.on_fail, OnFail::FallbackPlain);
-    assert_eq!(strategy.matcher.proto, [ProtocolName::Tls, ProtocolName::Http]);
+    assert_eq!(strategy.matcher.proto, [ProtocolName::Tls, ProtocolName::Http, ProtocolName::Dns]);
     assert_eq!(strategy.matcher.port, [443, 80]);
     assert_eq!(strategy.matcher.filters.hosts, ["example.com", "example.org"]);
     assert_eq!(strategy.steps[0].kind, StepType::Split);

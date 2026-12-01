@@ -341,6 +341,7 @@ fn protocol_name(proto: &L7Protocol) -> Option<ProtocolName> {
         L7Protocol::Dht(_) => Some(ProtocolName::Dht),
         L7Protocol::Mtproto(_) => Some(ProtocolName::Mtproto),
         L7Protocol::Stun(_) => Some(ProtocolName::Stun),
+        L7Protocol::Dns(_) => Some(ProtocolName::Dns),
         _ => None,
     }
 }
@@ -740,6 +741,29 @@ mod stream_window_regressions {
             [DesyncAction::Write(bytes)] => bytes.clone(),
             other => panic!("unexpected actions {other:?}"),
         })
+    }
+
+    #[test]
+    fn dns_profile_uses_the_tcp_prefix_and_each_udp_datagram() {
+        let (strategies, dir) = load("dns", "    match:\n      proto: [dns]\n");
+        let query = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x01a\x00\x00\x01\x00\x01";
+        let mut response = *query;
+        response[2] = 0x81;
+        let src = "127.0.0.1:53000".parse().unwrap();
+        let dst = "127.0.0.1:53".parse().unwrap();
+        let udp = strategies.open_flow();
+        for (body, subtype) in [(query.as_slice(), b"dns_query".as_slice()), (&response, b"dns_response")] {
+            let tcp = strategies.open_flow();
+            let framed = [&[0, 19][..], body].concat();
+            assert_eq!(write_to(&tcp, 53, &[]), None);
+            assert_eq!(write_to(&tcp, 53, &framed[..5]), None);
+            assert_eq!(write_to(&tcp, 53, &framed[5..]), Some(subtype.to_vec()));
+            let plan = udp.plan_udp(src, dst, body, None, None).unwrap().unwrap();
+            assert_eq!(plan.actions, vec![DesyncAction::Write(subtype.to_vec())]);
+        }
+        assert!(udp.plan_udp(src, dst, &[0; 12], None, None).unwrap().is_none());
+        assert!(udp.plan_udp(src, "127.0.0.1:443".parse().unwrap(), query, None, None).unwrap().is_none());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

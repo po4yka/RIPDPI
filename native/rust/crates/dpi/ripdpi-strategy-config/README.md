@@ -21,6 +21,13 @@ of `LoadedStrategy`, each a matcher plus ordered `StrategyStep`s), resolves
   schema. Renaming a variant, changing an accepted alias, or adding/removing a
   `StrategyStep` field changes the config schema.
 
+Use `match: {proto: [dns]}` in YAML, or `proto = ["dns"]` under
+`[strategies.match]` in TOML, to select plaintext DNS. The classifier expects
+source or destination port 53 or 5353 and a plausible DNS header. Both UDP
+paths evaluate each datagram. Socket TCP checks the initial stream prefix;
+TUN TCP checks the current packet. TCP requires the DNS length prefix. Lua
+receives `dns_query` or `dns_response` in `l7payload`.
+
 ## Not the Android settings path
 
 This crate is **not** the Android protobuf settings surface. Kotlin's

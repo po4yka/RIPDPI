@@ -32,7 +32,6 @@ fn udp_protocol_rules_do_not_inject_other_protocols_on_either_ip_family() {
                         let L7Protocol::Quic(quic) = dissect_packet(
                             meta,
                             payload,
-                            false,
                             &ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, true),
                         )
                         .proto
@@ -106,6 +105,35 @@ fn tun_lua_receives_existing_udp_protocol_and_subtype() {
         }
         assert!(interceptor.handle_packet(&udp_packet(ipv6, 49152, 500, &[0; 12])));
         assert_eq!(packet_payload(interceptor.injector.packets.last().unwrap()), b"unknown/unknown");
+    }
+}
+
+#[test]
+fn dns_profile_matches_only_classified_payloads_on_both_transports() {
+    let script = write_lua_script("dns-match", "function report(d) return d.l7payload end");
+    let yaml = format!(
+        "version: 1\nstrategies: [{{id: dns, match: {{proto: [dns]}}, steps: [{{type: lua, function: report, script_paths: [{}]}}]}}]",
+        script.display()
+    );
+    let mut interceptor =
+        TunEgressInterceptor::new_with_base_dir(Some(&yaml), script.dir(), RecordingInjector::default()).unwrap();
+    let query = b"\x00\x01\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x01a\x00\x00\x01\x00\x01";
+    let mut response = *query;
+    response[2] = 0x81;
+    for (body, subtype) in [(query.as_slice(), b"dns_query".as_slice()), (&response, b"dns_response")] {
+        for ipv6 in [false, true] {
+            assert!(interceptor.handle_packet(&udp_packet(ipv6, 5353, 5353, body)));
+            assert_eq!(packet_payload(interceptor.injector.packets.last().unwrap()), subtype);
+            assert!(!interceptor.handle_packet(&udp_packet(ipv6, 49152, 53, &[0; 12])));
+            assert!(!interceptor.handle_packet(&udp_packet(ipv6, 49152, 443, body)));
+        }
+        let framed = [&[0, 19][..], body].concat();
+        assert!(!interceptor.handle_packet(&tcp_stream_packet_to(53, 1, true, b"")));
+        assert!(!interceptor.handle_packet(&tcp_stream_packet_to(53, 2, false, b"")));
+        assert!(!interceptor.handle_packet(&tcp_stream_packet_to(53, 2, false, &framed[..8])));
+        assert!(interceptor.handle_packet(&tcp_stream_packet_to(53, 2, false, &framed)));
+        assert_eq!(packet_payload(interceptor.injector.packets.last().unwrap()), subtype);
+        assert!(!interceptor.handle_packet(&tcp_stream_packet_to(443, 2, false, &framed)));
     }
 }
 
@@ -627,7 +655,7 @@ fn quic_markers_are_raw_udp_payload_offsets() {
     let packet = ipv4_udp_packet(49152, 443, &payload);
     let meta = PacketMeta::parse(&packet).expect("packet metadata");
 
-    let dissect = dissect_packet(meta, meta.payload(&packet), false, &L7Protocol::Quic(QuicDissect { version: None }));
+    let dissect = dissect_packet(meta, meta.payload(&packet), &L7Protocol::Quic(QuicDissect { version: None }));
 
     let host = *dissect.markers.get(&MarkerName::Host).expect("host marker");
     let host_end = *dissect.markers.get(&MarkerName::HostEnd).expect("host end marker");
@@ -685,8 +713,7 @@ fn coalesced_quic_markers_point_into_the_second_initial_packet() {
     ] {
         let packet = ipv4_udp_packet(49152, 443, payload);
         let meta = PacketMeta::parse(&packet).expect("packet metadata");
-        let dissect =
-            dissect_packet(meta, meta.payload(&packet), false, &L7Protocol::Quic(QuicDissect { version: None }));
+        let dissect = dissect_packet(meta, meta.payload(&packet), &L7Protocol::Quic(QuicDissect { version: None }));
         assert_eq!(dissect.markers.get(&MarkerName::Host), Some(&638));
         assert_eq!(dissect.markers.get(&MarkerName::HostEnd), Some(&649));
         assert_eq!(dissect.markers.get(&MarkerName::SniExt), Some(&633));
@@ -1239,9 +1266,13 @@ fn tun_http_detection_requires_complete_first_data_after_syn() {
 }
 
 fn tcp_stream_packet(sequence: u32, syn: bool, payload: &[u8]) -> Vec<u8> {
+    tcp_stream_packet_to(80, sequence, syn, payload)
+}
+
+fn tcp_stream_packet_to(port: u16, sequence: u32, syn: bool, payload: &[u8]) -> Vec<u8> {
     let mut packet = Vec::new();
     let builder =
-        etherparse::PacketBuilder::ipv4([10, 0, 0, 2], [93, 184, 216, 34], 64).tcp(49152, 80, sequence, 65535);
+        etherparse::PacketBuilder::ipv4([10, 0, 0, 2], [93, 184, 216, 34], 64).tcp(49152, port, sequence, 65535);
     if syn {
         builder.syn().write(&mut packet, payload).unwrap();
     } else {
@@ -1255,7 +1286,7 @@ fn http_authority_metadata_preserves_raw_host_markers() {
     let payload = b"GET http://real.example/path HTTP/1.1\r\nHost: decoy.example\r\n\r\n";
     let packet = tcp_stream_packet(101, false, payload);
     let meta = PacketMeta::parse(&packet).unwrap();
-    let dissect = dissect_packet(meta, payload, true, &L7Protocol::Unknown);
+    let dissect = dissect_packet(meta, payload, &classify_tcp(meta, payload, true));
     assert!(
         matches!(dissect.proto, L7Protocol::Http(HttpDissect { host: Some(ref host), .. }) if host == "real.example")
     );

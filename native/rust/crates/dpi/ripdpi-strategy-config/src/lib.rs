@@ -128,9 +128,9 @@ pub enum OnFail {
 /// Protocol selector in a rule's `proto` filter. Meaning depends on the backend:
 /// - socket Lua: the class of the first classified block of the flow;
 /// - TUN UDP: the class of each datagram;
-/// - TUN TCP: a transport-level selector. `tls`, `http` and `mtproto` match any
-///   TCP packet, so packet-level strategies also see SYN and ACK packets. The
-///   Lua `dis.l7proto` of a TUN TCP packet is still classified from its payload.
+/// - TUN TCP: `dns` requires a classified DNS header in the current payload.
+///   The `tls`, `http` and `mtproto` selectors accept all TCP packets, including
+///   SYN and ACK. Lua receives the protocol detected from the payload.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum ProtocolName {
@@ -141,6 +141,7 @@ pub enum ProtocolName {
     Dtls,
     Dht,
     Mtproto,
+    Dns,
     Stun,
     Any,
 }

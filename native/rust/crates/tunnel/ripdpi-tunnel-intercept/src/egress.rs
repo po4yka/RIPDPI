@@ -1,3 +1,4 @@
+use std::cell::LazyCell;
 use std::collections::HashMap;
 use std::io;
 use std::net::{IpAddr, SocketAddr};
@@ -138,11 +139,11 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
         let hello = (meta.transport == Transport::Udp)
             .then(|| self.quic_hellos.observe((meta.src_addr(), meta.dst_addr()), payload, Instant::now()))
             .flatten();
-        let udp_protocol = match (&hello, meta.transport) {
+        let protocol = LazyCell::new(|| match (&hello, meta.transport) {
             (Some(hello), _) => L7Protocol::Quic(QuicDissect { version: Some(hello.version) }),
             (None, Transport::Udp) => ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, true),
-            _ => L7Protocol::Unknown,
-        };
+            (None, Transport::Tcp) => classify_tcp(meta, payload, inspect_http),
+        });
         let host = self
             .rules
             .iter()
@@ -155,18 +156,13 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
             if !matches_packet(
                 &rule.matcher,
                 meta,
-                &udp_protocol,
+                &protocol,
                 destination,
                 host.as_ref().map(|(protocol, host)| (*protocol, host.as_str())),
             ) {
                 continue;
             }
-            if rule.action.apply(
-                packet,
-                meta,
-                || dissect_packet(meta, payload, inspect_http, &udp_protocol),
-                &mut self.injector,
-            ) {
+            if rule.action.apply(packet, meta, || dissect_packet(meta, payload, &protocol), &mut self.injector) {
                 consumed = true;
                 break;
             }
@@ -537,13 +533,9 @@ fn execute_registry_action<I: TunPacketInjector>(
     pure_drop || (all_injected && ((injected && (drop_original || !forward_original)) || (drop_original && decoy_sent)))
 }
 
-fn dissect_packet(meta: PacketMeta, payload: &[u8], inspect_http: bool, udp_protocol: &L7Protocol) -> Dissect {
+fn dissect_packet(meta: PacketMeta, payload: &[u8], protocol: &L7Protocol) -> Dissect {
     let mut dissect = Dissect {
-        proto: if meta.transport == Transport::Udp {
-            udp_protocol.clone()
-        } else {
-            classify_tcp(meta, payload, inspect_http)
-        },
+        proto: protocol.clone(),
         src_port: meta.src_port,
         dst_port: meta.dst_port,
         is_ipv6: meta.is_ipv6,
@@ -766,7 +758,7 @@ fn inject_raw_packet<I: TunPacketInjector>(mut injection: Vec<u8>, ttl: Option<u
 fn matches_packet(
     matcher: &StrategyMatch,
     meta: PacketMeta,
-    udp_protocol: &L7Protocol,
+    protocol: &LazyCell<L7Protocol, impl FnOnce() -> L7Protocol>,
     destination: Option<IpAddr>,
     host: Option<(ProtocolName, &str)>,
 ) -> bool {
@@ -781,30 +773,32 @@ fn matches_packet(
     {
         return false;
     }
-    matches_proto(&matcher.proto, meta, udp_protocol)
+    matches_proto(&matcher.proto, meta.transport, protocol)
         && matcher.matches_destination(host.map(|(_, name)| name), destination)
 }
 
-fn matches_proto(protocols: &[ProtocolName], meta: PacketMeta, udp_protocol: &L7Protocol) -> bool {
-    protocols.is_empty()
-        || protocols.iter().any(|proto| {
-            if meta.transport == Transport::Udp {
-                return matches!(
-                    (proto, udp_protocol),
-                    (ProtocolName::Any, _)
-                        | (ProtocolName::Quic, L7Protocol::Quic(_))
-                        | (ProtocolName::Dtls, L7Protocol::Dtls(_))
-                        | (ProtocolName::Stun, L7Protocol::Stun(_))
-                        | (ProtocolName::Dht, L7Protocol::Dht(_))
-                        | (ProtocolName::Wireguard, L7Protocol::WireGuard(_))
-                );
-            }
-            matches!(
-                (proto, meta.transport),
-                (ProtocolName::Any, _)
-                    | (ProtocolName::Tls | ProtocolName::Http | ProtocolName::Mtproto, Transport::Tcp)
-            )
-        })
+fn matches_proto(
+    selectors: &[ProtocolName],
+    transport: Transport,
+    protocol: &LazyCell<L7Protocol, impl FnOnce() -> L7Protocol>,
+) -> bool {
+    if selectors.is_empty() || selectors.contains(&ProtocolName::Any) {
+        return true;
+    }
+    if transport == Transport::Tcp {
+        return selectors.iter().any(|p| matches!(p, ProtocolName::Tls | ProtocolName::Http | ProtocolName::Mtproto))
+            || (selectors.contains(&ProtocolName::Dns) && matches!(**protocol, L7Protocol::Dns(_)));
+    }
+    let selector = match **protocol {
+        L7Protocol::Quic(_) => ProtocolName::Quic,
+        L7Protocol::Dtls(_) => ProtocolName::Dtls,
+        L7Protocol::Stun(_) => ProtocolName::Stun,
+        L7Protocol::Dht(_) => ProtocolName::Dht,
+        L7Protocol::WireGuard(_) => ProtocolName::Wireguard,
+        L7Protocol::Dns(_) => ProtocolName::Dns,
+        _ => return false,
+    };
+    selectors.contains(&selector)
 }
 
 #[cfg(test)]
