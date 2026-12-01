@@ -1794,6 +1794,7 @@ dependencies = [
  "rand",
  "reqwest",
  "ring",
+ "ripdpi-http1-framing",
  "ripdpi-socks5-core",
  "ripdpi-tls-profiles",
  "rustls",
@@ -1825,6 +1826,14 @@ dependencies = [
  "libc",
  "ripdpi-packets",
  "serde",
+]
+
+[[package]]
+name = "ripdpi-http1-framing"
+version = "0.1.0"
+dependencies = [
+ "httparse",
+ "hyper",
 ]
 
 [[package]]
