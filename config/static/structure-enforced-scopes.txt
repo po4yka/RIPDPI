@@ -3,6 +3,9 @@ core/data/catalog
 core/data/model
 core/data/runtime-state
 core/data/settings
+core/detection
+core/diagnostics
+core/diagnostics-data
 core/engine
 core/engine-api
 core/pcap-export
