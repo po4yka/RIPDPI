@@ -289,10 +289,6 @@ internal fun <T> bindDirectDnsSocketLease(
         isCurrent(generation)
 }
 
-/**
- * Link-local resolvers need an interface scope that a numeric policy literal cannot carry, so the
- * split-DNS policy skips them; the lease compares only the remaining resolvers.
- */
 internal fun Set<InetAddress>.withoutLinkLocalResolvers(): Set<InetAddress> =
     filterNotTo(mutableSetOf()) { it is Inet6Address && it.isLinkLocalAddress }
 

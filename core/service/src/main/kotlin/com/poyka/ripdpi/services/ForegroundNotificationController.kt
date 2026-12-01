@@ -179,10 +179,6 @@ internal class ForegroundNotificationController(
     }
 }
 
-/**
- * Failures outlive the telemetry loop, which is already cancelled when a failed service stays alive.
- * This reads telemetry because `ServiceStateStore.events` delivers each failure once, to the UI.
- */
 internal fun CoroutineScope.observeConnectionFailures(
     store: ServiceStateStore,
     sender: Sender,

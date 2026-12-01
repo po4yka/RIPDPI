@@ -66,7 +66,6 @@ data class RelayCapabilityProbeResult(
     val failure: String?,
 )
 
-/** Per-capability evidence used by local acceptance diagnostics. */
 data class RelayCapabilityProbeEvidence(
     val tcpSucceeded: Boolean,
     val tcpStatusCode: Int?,
@@ -94,14 +93,11 @@ internal data class RelayTcpProbeResult(
     val succeeded: Boolean,
     val statusCode: Int? = null,
     val failure: RelayProbeFailure? = null,
-    /** The field-report stage of a failed request, when its exception type names one. */
     val failureStage: FieldFailureStage? = null,
-    /** The request hit its call, connect or read timeout. */
     val timedOut: Boolean = false,
     val receivedBytes: Long? = null,
     val stall: FieldStall? = null,
 ) {
-    /** No HTTP response arrived: a connection error or a timeout, which a lossy path can cause once. */
     val transient: Boolean get() = !succeeded && statusCode == null && failure == RelayProbeFailure.TcpConnect
 }
 
@@ -144,11 +140,6 @@ internal fun interface RelayUdpAssociateProbe {
     ): RelayUdpProbeResult
 }
 
-/**
- * Verifies the capabilities required by a VPN session through the candidate's
- * local SOCKS listener. TCP and UDP probes run concurrently so adding a UDP
- * requirement does not extend the initial-race deadline.
- */
 class RelayCapabilityProbe internal constructor(
     private val tcpProbe: RelayTcpProbe,
     private val udpProbe: RelayUdpAssociateProbe,
@@ -161,7 +152,10 @@ class RelayCapabilityProbe internal constructor(
         payloadHealthProbe = Socks5DnsUdpPayloadHealthProbe(),
     )
 
-    /** cancel-safe: child probes either expose cancellable calls or bounded blocking I/O. */
+    /**
+     * # Cancel safety:
+     * cancel-safe: child probes either expose cancellable calls or bounded blocking I/O.
+     */
     suspend fun probe(
         endpoint: RelayProbeEndpoint,
         url: String,
@@ -176,7 +170,10 @@ class RelayCapabilityProbe internal constructor(
         )
     }
 
-    /** cancel-safe: child probes either expose cancellable calls or bounded blocking I/O. */
+    /**
+     * # Cancel safety:
+     * cancel-safe: child probes either expose cancellable calls or bounded blocking I/O.
+     */
     suspend fun probeEvidence(
         endpoint: RelayProbeEndpoint,
         url: String,
@@ -219,7 +216,10 @@ class RelayCapabilityProbe internal constructor(
             )
         }
 
-    /** cancel-safe: the SOCKS UDP ladder uses bounded blocking socket deadlines. */
+    /**
+     * # Cancel safety:
+     * cancel-safe: the SOCKS UDP ladder uses bounded blocking socket deadlines.
+     */
     suspend fun probePayloadHealth(
         endpoint: RelayProbeEndpoint,
         families: Set<RelayUdpPayloadFamily>,
@@ -300,7 +300,6 @@ internal class OkHttpRelayTcpProbe(
                             }
                         }
                     } catch (error: java.io.InterruptedIOException) {
-                        // OkHttp reports its call timeout as a bare InterruptedIOException("timeout").
                         tcpConnectFailure(error, timedOut = true).copy(receivedBytes = received.takeIf { counting })
                     } catch (error: IOException) {
                         tcpConnectFailure(error, timedOut = false).copy(receivedBytes = received.takeIf { counting })
@@ -309,7 +308,6 @@ internal class OkHttpRelayTcpProbe(
             try {
                 reader.await()
             } finally {
-                // Cancellation must close the socket while the IO child is still reading its body.
                 if (!reader.isCompleted) call.cancel()
             }
         }
@@ -326,7 +324,6 @@ private fun tcpConnectFailure(
     timedOut = timedOut,
 )
 
-/** Exact bytes and digest; redirects, compression, partial ranges and truncated bodies never qualify. */
 internal fun consumeVerifiedPayload(
     response: Response,
     expected: PayloadProbeControl,
@@ -358,7 +355,6 @@ internal fun consumeVerifiedPayload(
     }
 }
 
-/** Success requires EOF, a complete declared body, and a bounded decoded payload. */
 private fun consumeBoundedPayload(response: Response): Boolean {
     val body = response.body
     val declaredSize = response.header("Content-Length")?.toLongOrNull() ?: body.contentLength()
@@ -384,6 +380,7 @@ internal class Socks5DnsUdpAssociateProbe internal constructor(
     )
 
     /**
+     * # Cancel safety:
      * cancel-safe at the coroutine boundary: all blocking socket operations
      * have a fixed deadline and every socket is closed before returning.
      */
@@ -460,7 +457,6 @@ private fun probeSingleDnsDatagram(
     }
 }
 
-/** Presents the session credentials the listener's owner registered; NO-AUTH when it registered none. */
 internal fun negotiateLocalSocksAuthentication(
     endpoint: RelayProbeEndpoint,
     input: DataInputStream,
@@ -586,7 +582,6 @@ private val SocksUdpAssociateRequest =
 
 private const val PayloadSuccessStatus = 200
 
-/** Routes OkHttp through the listener at [endpoint], presenting the session credentials its owner registered. */
 internal fun OkHttpClient.Builder.localSocksProxy(endpoint: RelayProbeEndpoint): OkHttpClient.Builder =
     localSocksProxy(endpoint.localSocksRoute())
 

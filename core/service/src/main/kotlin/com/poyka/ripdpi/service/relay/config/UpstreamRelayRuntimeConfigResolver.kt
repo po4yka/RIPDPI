@@ -104,11 +104,9 @@ internal class UnconfiguredTorPluggableTransportProvider : TorPluggableTransport
         error("Tor pluggable transport provider is not configured")
 }
 
-// Safe legacy IDs are ASCII, so character count equals the filename byte count.
 private const val MaxLegacyTorProfileLength = 255
 
 private fun torProfilePath(profileId: String): String {
-    // Legacy underscores also represent replaced characters, so their state has no proven owner.
     val dotSegment = profileId == "." || profileId == ".."
     if (profileId.length in 1..MaxLegacyTorProfileLength && !dotSegment &&
         profileId.matches(Regex("[a-zA-Z0-9.-]+"))
@@ -116,7 +114,6 @@ private fun torProfilePath(profileId: String): String {
         return "tor/$profileId"
     }
     val hasher = MessageDigest.getInstance("SHA-256")
-    // Encode raw code units: UTF-8 replaces distinct unpaired surrogates with the same byte.
     profileId.forEach { character ->
         hasher.update((character.code ushr Byte.SIZE_BITS).toByte())
         hasher.update(character.code.toByte())

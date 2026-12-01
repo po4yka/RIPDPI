@@ -13,7 +13,6 @@ internal interface ServiceCoordinatorHost {
 
     fun requestStopSelf(stopSelfStartId: Int?)
 
-    /** A failure stop: the service stops only if no session or pause remains once every queued command has run. */
     fun requestStopAfterQueuedCommands()
 }
 

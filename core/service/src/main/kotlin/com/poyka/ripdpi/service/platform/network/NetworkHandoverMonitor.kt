@@ -24,13 +24,6 @@ import com.poyka.ripdpi.data.NetworkHandoverMonitor as SharedNetworkHandoverMoni
 typealias NetworkHandoverEvent = SharedNetworkHandoverEvent
 typealias NetworkHandoverMonitor = SharedNetworkHandoverMonitor
 
-/**
- * Watches the underlying network via `ConnectivityManager` callbacks and emits
- * a `NetworkHandoverEvent` when a qualifying Wi-Fi ↔ cellular switch is
- * detected. `NetworkHandoverProcessor` consumes the event and drives a
- * retry-backed runtime restart. See this module's `README.md`,
- * "Network handover".
- */
 @Singleton
 class DefaultNetworkHandoverMonitor
     @Inject
@@ -148,8 +141,6 @@ internal fun classifyNetworkHandover(
 
         previous.transport != current.transport -> "transport_switch"
 
-        // Binder readiness can acquire or drop a lease token while the physical network is unchanged.
-        // A change between two valid leases still requires a runtime refresh.
         previous.copy(directDnsUnderlayGeneration = null) == current.copy(directDnsUnderlayGeneration = null) &&
             (previous.directDnsUnderlayGeneration == null || current.directDnsUnderlayGeneration == null) -> null
 

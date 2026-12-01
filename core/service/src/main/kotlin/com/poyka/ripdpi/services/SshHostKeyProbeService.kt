@@ -39,7 +39,6 @@ class SshHostKeyProbeService : VpnService() {
     }
 }
 
-/** Created before dispatching bind to Main, so cancellation cannot lose the unbind owner. */
 internal class SshProbeServiceBinding(
     private val context: Context,
     private val lease: SshProbeOperationLease,
@@ -88,7 +87,6 @@ internal class SshProbeServiceBinding(
             try {
                 context.unbindService(this)
             } catch (_: IllegalArgumentException) {
-                // A failed bind can leave no registration. No other connection is touched.
             }
         }
     }

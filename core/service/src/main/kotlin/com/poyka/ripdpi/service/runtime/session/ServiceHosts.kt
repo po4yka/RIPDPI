@@ -46,7 +46,6 @@ internal interface VpnCoordinatorHost :
 
     val activeRecoveryGeneration: String? get() = null
 
-    /** True when the system no longer holds this app's VPN consent. */
     fun isVpnConsentRevoked(): Boolean = true
 
     fun resolveHost(host: String): Array<String> =

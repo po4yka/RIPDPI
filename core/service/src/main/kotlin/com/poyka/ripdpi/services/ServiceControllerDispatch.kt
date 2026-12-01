@@ -305,7 +305,6 @@ internal class ServiceControllerDispatch(
     }
 }
 
-/** Sticky restart needs a current Running record; an Always-on start falls back to a stored-profile policy start. */
 internal fun createStickyRecoveryCommand(
     context: android.content.Context,
     authority: PauseIntentAuthority,

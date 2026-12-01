@@ -12,10 +12,6 @@ internal data class VpnTunnelRuntimeCallbacks(
 internal data class VpnTunnelRuntimeEnvironment(
     val protectPath: String? = null,
     val proxySocketDirectory: File? = null,
-    /**
-     * Absolute `<filesDir>/lua` directory the native TUN egress strategy loader
-     * jails `lua`-step `script_paths` to. `null` falls back to the process CWD.
-     */
     val luaScriptBaseDir: String? = null,
     val packetBackendSocketPathProvider: () -> String? = { null },
     val geositeDbPath: String? = null,

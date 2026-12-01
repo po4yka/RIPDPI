@@ -10,7 +10,6 @@ internal const val TerminalTelemetryAttemptTimeoutMillis = 2_000L
 
 internal const val TerminalTelemetryRetryDelayMillis = 50L
 
-/** Evaluated under the lifecycle mutex before any teardown side effect. */
 internal class RuntimeStopGuard(
     val isCurrent: () -> Boolean,
     val failureReason: FailureReason? = null,

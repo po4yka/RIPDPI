@@ -18,7 +18,6 @@ internal sealed interface SubprocessRelayOutputEvent {
         val message: String,
     ) : SubprocessRelayOutputEvent
 
-    /** An upstream open succeeded, first after start or after a reported failure. */
     data class UpstreamOk(
         val runtimeKind: String,
     ) : SubprocessRelayOutputEvent

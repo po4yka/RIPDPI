@@ -16,7 +16,6 @@ internal const val NaiveUpstreamVersionPrefix = "naive 154.0.8037.49"
 
 private const val NaiveUpstreamVersionTimeoutMillis = 5_000L
 
-/** Prints the first line of `<exe> --version`, or null when it cannot run. */
 internal fun interface NaiveUpstreamVersionProbe {
     suspend fun versionLine(binary: NaiveProxyBinaryRef): String?
 }
@@ -53,7 +52,6 @@ internal class DefaultNaiveUpstreamVersionProbe
             }
     }
 
-/** A DNS hostname (letters, digits, `-`, `.`) or an IP literal; anything else could inject config text. */
 internal fun isValidProxyHost(host: String): Boolean =
     isIpLiteralHost(host) ||
         (host.isNotEmpty() && host.split('.').all { label -> label.isNotEmpty() && label.all(::isHostnameChar) })
@@ -63,6 +61,5 @@ private fun isHostnameChar(char: Char): Boolean =
 
 internal fun isPinnedUpstreamVersion(line: String?): Boolean {
     val rest = line?.takeIf { it.startsWith(NaiveUpstreamVersionPrefix) }?.removePrefix(NaiveUpstreamVersionPrefix)
-    // "naive 154.0.8037.491" is another release, not the pinned one.
     return rest != null && (rest.isEmpty() || !(rest[0].isDigit() || rest[0] == '.'))
 }
