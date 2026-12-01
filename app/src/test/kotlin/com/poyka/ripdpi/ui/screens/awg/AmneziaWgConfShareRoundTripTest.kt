@@ -1,11 +1,12 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
-import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
-import com.poyka.ripdpi.data.profile.wireguard.toWgQuickConf
+import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.requireRuntimeReady
+import com.poyka.ripdpi.data.awg.toWgQuickConf
 import com.poyka.ripdpi.data.wireguard.AmneziaWgV3Parameters
 import com.poyka.ripdpi.data.wireguard.AwgHeaderProtectionKey
+import com.poyka.ripdpi.data.wireguard.toWgQuickConf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Base64

@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.profile.ProfileSelectionStore
 import com.poyka.ripdpi.data.profile.ProfileSelections
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
@@ -917,13 +917,13 @@ class StandaloneAmneziaWgActivatorTest {
 
         override suspend fun commitSubscriptionRefresh(
             expected: com.poyka.ripdpi.data.ProxyGroup,
-            prepare: suspend () -> com.poyka.ripdpi.data.PreparedSubscriptionRefresh,
+            prepare: suspend () -> com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh,
         ): Boolean = error("Subscription commit is outside this test boundary")
 
         override suspend fun upsertAwg(
             preparation: ProfileMutationPreparation,
             profile: com.poyka.ripdpi.data.awg.AwgProfileEntity,
-            secrets: com.poyka.ripdpi.data.profile.wireguard.AwgSecrets,
+            secrets: com.poyka.ripdpi.data.awg.AwgSecrets,
         ): ProfileMutationOutcome = unsupported()
 
         override suspend fun deleteAwg(
@@ -938,7 +938,7 @@ class StandaloneAmneziaWgActivatorTest {
             enabled: Boolean,
             settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
             settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
-            expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
+            expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState,
         ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = unsupported()
 
         override suspend fun upsertRelay(
@@ -950,7 +950,7 @@ class StandaloneAmneziaWgActivatorTest {
             settingsAfterImage: com.poyka.ripdpi.proto.AppSettings?,
             modeAfterImage: String?,
             xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
-            expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+            expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
             importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
         ): ProfileMutationOutcome = unsupported()
 

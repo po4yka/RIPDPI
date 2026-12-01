@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.xray
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.XrayProviderMutationCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
 import com.poyka.ripdpi.data.profile.xray.VpnProviderKind

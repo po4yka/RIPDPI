@@ -5,7 +5,7 @@ import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
 import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
 import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeCoordinator

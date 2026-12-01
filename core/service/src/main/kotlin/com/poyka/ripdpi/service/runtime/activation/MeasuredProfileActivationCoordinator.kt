@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.activation
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
-import com.poyka.ripdpi.data.ProfileUtilitySelectionResult
+import com.poyka.ripdpi.data.mutation.ProfileMutationRecoveryCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionResult
 import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.data.status.Mode

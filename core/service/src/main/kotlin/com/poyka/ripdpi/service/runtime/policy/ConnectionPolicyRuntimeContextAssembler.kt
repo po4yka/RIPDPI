@@ -15,11 +15,11 @@ import com.poyka.ripdpi.core.storage.resolveHostAutolearnStorePath
 import com.poyka.ripdpi.core.toRipDpiMorphPolicy
 import com.poyka.ripdpi.core.toRipDpiRuntimeContext
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.runtime.evidence.DirectPolicyEnvironment
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore

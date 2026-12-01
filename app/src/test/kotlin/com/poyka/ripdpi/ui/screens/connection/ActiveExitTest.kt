@@ -3,9 +3,8 @@ package com.poyka.ripdpi.ui.screens.connection
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.awg.SavedAwgProfile
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.profile.ProfileSelections
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
@@ -15,6 +14,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.ui.screens.awg.AwgPeerTestKey
 import org.junit.Assert.assertEquals

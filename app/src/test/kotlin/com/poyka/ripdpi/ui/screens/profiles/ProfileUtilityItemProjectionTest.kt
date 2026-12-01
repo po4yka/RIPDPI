@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.ProfileUtilityCatalog
-import com.poyka.ripdpi.data.ProfileUtilityCatalogEntry
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityState
@@ -16,6 +14,8 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.ProfileUtilityCatalog
+import com.poyka.ripdpi.data.store.ProfileUtilityCatalogEntry
 import com.poyka.ripdpi.data.testPauseAuthority
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

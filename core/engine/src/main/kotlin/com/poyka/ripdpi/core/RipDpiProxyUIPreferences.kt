@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.network.EnvironmentKind
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.strategy.QuicFakeProfileDisabled
 import com.poyka.ripdpi.data.strategy.StrategyLaneFamilies
 import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies

@@ -2,7 +2,6 @@ package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.profile.ProfileSelectionStore
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.profile.serverNames
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection
 import dagger.Binds

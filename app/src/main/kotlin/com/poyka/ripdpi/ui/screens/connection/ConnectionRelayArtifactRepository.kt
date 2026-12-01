@@ -2,12 +2,12 @@ package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.DefaultRelayProfileId
-import com.poyka.ripdpi.data.ExpectedRelayProfileState
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRepository
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.applyRelayAfterImage
+import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.applyRelayAfterImage
 import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

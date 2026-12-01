@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.awg.SavedAwgProfile
-import com.poyka.ripdpi.data.profile.wireguard.isConfExportable
+import com.poyka.ripdpi.data.awg.isConfExportable
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data.subscription.uri
 
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgParameters
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgProfile
-import com.poyka.ripdpi.data.profile.wireguard.ValidAmneziaWgMtu
+import com.poyka.ripdpi.data.awg.ValidAmneziaWgMtu
 import com.poyka.ripdpi.data.uri.hasValidUriEncoding
+import com.poyka.ripdpi.data.wireguard.AmneziaWgParameters
+import com.poyka.ripdpi.data.wireguard.AmneziaWgProfile
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import java.net.URI
 import java.net.URLDecoder

@@ -10,7 +10,7 @@ import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
@@ -18,12 +18,12 @@ import com.poyka.ripdpi.data.diagnostics.toPolicyJson
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.dns.ResolverMappingCache

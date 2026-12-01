@@ -5,17 +5,16 @@ import androidx.work.Configuration
 import com.poyka.ripdpi.backup.ResetEventRecorder
 import com.poyka.ripdpi.core.detection.DetectionObservationStarter
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
-import com.poyka.ripdpi.data.backup.BackupRestoreUseCase
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
@@ -24,6 +23,7 @@ import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.runtime.evidence.CdnEchPersistedCache
 import com.poyka.ripdpi.data.runtime.evidence.PersistedEchEntry
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.backup.BackupRestoreUseCase
 import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.exit.LastExitInspector

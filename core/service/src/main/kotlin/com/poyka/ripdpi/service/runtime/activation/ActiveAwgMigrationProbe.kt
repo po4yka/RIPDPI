@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.service.platform.network.CandidatePhysicalNetworkToken
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry

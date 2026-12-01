@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.backup
 
-import com.poyka.ripdpi.data.backup.BackupPreview
 import com.poyka.ripdpi.data.backup.BackupVariant
-import com.poyka.ripdpi.data.backup.RestoreSelection
+import com.poyka.ripdpi.data.store.backup.BackupPreview
+import com.poyka.ripdpi.data.store.backup.RestoreSelection
 
 data object BackupArchiveTooLarge :
     BackupExportEffect,

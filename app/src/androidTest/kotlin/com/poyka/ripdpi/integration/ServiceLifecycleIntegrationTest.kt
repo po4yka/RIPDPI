@@ -27,13 +27,13 @@ import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
-import com.poyka.ripdpi.data.persistence.AppSettingsRepositoryModule
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.store.AppSettingsRepositoryModule
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

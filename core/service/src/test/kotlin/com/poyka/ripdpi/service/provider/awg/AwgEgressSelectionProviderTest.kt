@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.provider.awg
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -74,7 +74,7 @@ class WarpEnrollmentOrchestratorTest {
             val backing = TestProfileMutationCoordinator(TestAppSettingsRepository(), profiles, credentials, endpoints)
             var outcome: com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome? = null
             val mutations =
-                object : com.poyka.ripdpi.data.ProfileMutationCoordinator by backing {
+                object : com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator by backing {
                     override suspend fun captureMutation(
                         origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
                     ) = com.poyka.ripdpi.data.profile

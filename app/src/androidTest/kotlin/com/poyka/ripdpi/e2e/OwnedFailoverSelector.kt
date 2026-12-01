@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.e2e
 
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
-import com.poyka.ripdpi.data.ProfileMutationStores
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.data.mutation.ProfileMutationRecoveryCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationStores
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore

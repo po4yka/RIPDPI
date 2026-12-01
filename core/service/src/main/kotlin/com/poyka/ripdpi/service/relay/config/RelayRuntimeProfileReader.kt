@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.relay.config
 
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import javax.inject.Inject
 import javax.inject.Singleton
 

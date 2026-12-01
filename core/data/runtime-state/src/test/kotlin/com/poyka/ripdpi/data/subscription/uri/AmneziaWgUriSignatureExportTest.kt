@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data.subscription.uri
 
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgParameters
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgProfile
+import com.poyka.ripdpi.data.wireguard.AmneziaWgParameters
+import com.poyka.ripdpi.data.wireguard.AmneziaWgProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

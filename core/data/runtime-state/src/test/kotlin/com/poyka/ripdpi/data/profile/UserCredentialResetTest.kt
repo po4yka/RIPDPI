@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.KeystoreRelayCredentialStore
 import com.poyka.ripdpi.data.SharedPreferencesRelayProfileStore
-import com.poyka.ripdpi.data.profile.wireguard.KeystoreAwgCredentialStore
+import com.poyka.ripdpi.data.awg.KeystoreAwgCredentialStore
 import com.poyka.ripdpi.data.profile.xray.KeystoreXrayProfileSecretStore
 import com.poyka.ripdpi.data.profile.xray.SharedPreferencesXrayProfileMetadataStore
 import com.poyka.ripdpi.data.profile.xray.SharedPreferencesXrayProviderSelectionStore

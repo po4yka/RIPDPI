@@ -2,8 +2,8 @@ package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.subscription.MigrationMetadata
 import com.poyka.ripdpi.data.subscription.MigrationTarget
 import com.poyka.ripdpi.data.subscription.migrationFingerprint
@@ -154,7 +154,7 @@ class DeviceMigrationCoordinatorTest : SubscriptionRefreshTestSupport() {
 
                             "recreated" -> {
                                 fixture.repository.delete(
-                                    com.poyka.ripdpi.data.testMutationPreparationSource().captureMutation(
+                                    com.poyka.ripdpi.data.testing.testMutationPreparationSource().captureMutation(
                                         com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
                                     ),
                                     Group,

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor

@@ -9,9 +9,9 @@ import androidx.annotation.Keep
 import androidx.lifecycle.lifecycleScope
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundCallKind
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundServiceType
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeLifecyclePhase

@@ -10,13 +10,13 @@ import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.awg.saveMigrationTargets
 import com.poyka.ripdpi.data.awg.toAwgSubscriptionProfile
 import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
 import com.poyka.ripdpi.data.profile.serverNames
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
+import com.poyka.ripdpi.data.store.awg.saveMigrationTargets
 import com.poyka.ripdpi.data.subscription.AmneziaWgSubscriptionProfile
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.ImportRejection

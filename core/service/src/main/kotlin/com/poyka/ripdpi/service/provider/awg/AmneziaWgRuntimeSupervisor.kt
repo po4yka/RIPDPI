@@ -8,11 +8,11 @@ import com.poyka.ripdpi.core.RipDpiAmneziaWgFactory
 import com.poyka.ripdpi.core.RipDpiAmneziaWgRuntime
 import com.poyka.ripdpi.core.RuntimeReadinessTimeoutException
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgCohortCatalog
+import com.poyka.ripdpi.data.awg.AwgCohortCatalogData
+import com.poyka.ripdpi.data.awg.handshakeAttemptsFor
 import com.poyka.ripdpi.data.network.NumericIp
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
-import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalog
-import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalogData
-import com.poyka.ripdpi.data.profile.wireguard.handshakeAttemptsFor
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException

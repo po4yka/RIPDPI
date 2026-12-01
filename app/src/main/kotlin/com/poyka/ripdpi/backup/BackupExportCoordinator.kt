@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.backup
 
 import com.poyka.ripdpi.data.backup.BackupArchiveTooLargeException
-import com.poyka.ripdpi.data.backup.BackupExportResult
-import com.poyka.ripdpi.data.backup.BackupExportUseCase
 import com.poyka.ripdpi.data.backup.BackupVariant
+import com.poyka.ripdpi.data.store.backup.BackupExportResult
+import com.poyka.ripdpi.data.store.backup.BackupExportUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

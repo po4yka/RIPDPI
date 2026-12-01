@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.proxyimport
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.rollbackStoreMutation
 import com.poyka.ripdpi.data.secret.loadReplaceableCredential
@@ -123,7 +123,7 @@ class TestDirectRelayProfileMutationCoordinator(
         enabled: Boolean,
         settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState,
     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
         // Test boundary: the edit is written whole; the production writer merges it field by field.
         upsertRelay(
@@ -147,7 +147,7 @@ class TestDirectRelayProfileMutationCoordinator(
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings?,
         modeAfterImage: String?,
         xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         if (expectedState != null) {
@@ -223,13 +223,13 @@ class TestDirectRelayProfileMutationCoordinator(
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,
-        prepare: suspend () -> com.poyka.ripdpi.data.PreparedSubscriptionRefresh,
+        prepare: suspend () -> com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh,
     ): Boolean = error("Subscription commit is outside this test boundary")
 
     override suspend fun upsertAwg(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: com.poyka.ripdpi.data.awg.AwgProfileEntity,
-        secrets: com.poyka.ripdpi.data.profile.wireguard.AwgSecrets,
+        secrets: com.poyka.ripdpi.data.awg.AwgSecrets,
     ) = unsupported()
 
     override suspend fun deleteAwg(

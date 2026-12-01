@@ -6,10 +6,10 @@ import com.poyka.ripdpi.data.backup.BackupArchiveTooLargeException
 import com.poyka.ripdpi.data.backup.BackupDecryptionException
 import com.poyka.ripdpi.data.backup.BackupEncryption
 import com.poyka.ripdpi.data.backup.BackupMaxArchiveBytes
-import com.poyka.ripdpi.data.backup.BackupPreviewResult
-import com.poyka.ripdpi.data.backup.BackupRestoreUseCase
-import com.poyka.ripdpi.data.backup.RestoreResult
-import com.poyka.ripdpi.data.backup.RestoreSelection
+import com.poyka.ripdpi.data.store.backup.BackupPreviewResult
+import com.poyka.ripdpi.data.store.backup.BackupRestoreUseCase
+import com.poyka.ripdpi.data.store.backup.RestoreResult
+import com.poyka.ripdpi.data.store.backup.RestoreSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

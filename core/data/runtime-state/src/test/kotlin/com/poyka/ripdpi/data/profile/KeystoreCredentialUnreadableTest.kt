@@ -3,7 +3,7 @@ package com.poyka.ripdpi.data.profile
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.KeystoreRelayCredentialStore
-import com.poyka.ripdpi.data.profile.wireguard.KeystoreAwgCredentialStore
+import com.poyka.ripdpi.data.awg.KeystoreAwgCredentialStore
 import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import kotlinx.coroutines.test.runTest

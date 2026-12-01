@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.data.subscription.uri
 
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
-import com.poyka.ripdpi.data.profile.wireguard.toWgQuickConf
+import com.poyka.ripdpi.data.awg.toWgQuickConf
+import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.wireguard.toWgQuickConf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

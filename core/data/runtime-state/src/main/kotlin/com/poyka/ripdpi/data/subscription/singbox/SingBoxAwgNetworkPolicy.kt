@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data.subscription.singbox
 
-import com.poyka.ripdpi.data.profile.wireguard.ValidAmneziaWgMtu
-import com.poyka.ripdpi.data.profile.wireguard.isIpv4Cidr
-import com.poyka.ripdpi.data.profile.wireguard.isIpv6Cidr
+import com.poyka.ripdpi.data.awg.ValidAmneziaWgMtu
+import com.poyka.ripdpi.data.awg.isIpv4Cidr
+import com.poyka.ripdpi.data.awg.isIpv6Cidr
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

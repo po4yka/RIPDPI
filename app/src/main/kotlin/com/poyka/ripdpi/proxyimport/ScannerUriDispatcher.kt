@@ -1,9 +1,10 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
-import com.poyka.ripdpi.data.profile.wireguard.defaultAwgAllowedIps
-import com.poyka.ripdpi.data.profile.wireguard.toWgQuickConf
+import com.poyka.ripdpi.data.awg.defaultAwgAllowedIps
+import com.poyka.ripdpi.data.awg.toWgQuickConf
 import com.poyka.ripdpi.data.subscription.uri.AmneziaWgUriCodec
+import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.wireguard.toWgQuickConf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 

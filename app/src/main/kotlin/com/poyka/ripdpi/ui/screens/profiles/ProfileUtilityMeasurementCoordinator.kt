@@ -34,14 +34,14 @@ internal class ProfileMeasurementLease internal constructor(
     override val reference: ProfileUtilityReference,
     override val catalogGeneration: Long,
     override val expectedAuthority: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
-    override val payload: com.poyka.ripdpi.data.ProfileUtilitySelectionPayload,
+    override val payload: com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload,
     private val refresh: suspend () -> Boolean,
     private val payloadCheck: suspend () -> Boolean,
     private val scopeCheck: () -> Boolean,
     private val externalRefresh: suspend () -> Boolean,
     private val externalCheck: () -> Boolean,
     private val recovery: ProfileMutationRecoveryAccess,
-) : com.poyka.ripdpi.data.ProfileUtilitySelectionLease {
+) : com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionLease {
     override suspend fun refreshEnvironment() = refresh()
 
     override suspend fun payloadMatches() = payloadCheck()
@@ -62,7 +62,7 @@ private class VerifiedMeasurementLease(
     scope: ProfileMeasurementLease,
     override val configurationProof: com.poyka.ripdpi.service.session.config.CandidateConfigurationProof,
 ) : com.poyka.ripdpi.service.session.config.MeasuredProfileSelectionLease,
-    com.poyka.ripdpi.data.ProfileUtilitySelectionLease by scope
+    com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionLease by scope
 
 @Singleton
 internal class ProfileUtilityMeasurementCoordinator
@@ -184,7 +184,7 @@ internal class ProfileUtilityMeasurementCoordinator
                             Payload.Native(
                                 profile,
                                 secret,
-                                com.poyka.ripdpi.data.ProfileUtilitySelectionPayload
+                                com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload
                                     .Native(profile, secret),
                             ) {
                                 profiles.load(reference.profileId) == profile &&
@@ -203,7 +203,7 @@ internal class ProfileUtilityMeasurementCoordinator
                             Payload.Native(
                                 mapped.profile,
                                 mapped.credentials,
-                                com.poyka.ripdpi.data.ProfileUtilitySelectionPayload.Selector(
+                                com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload.Selector(
                                     reference.groupId,
                                     reference.memberId,
                                     checkNotNull(member),
@@ -227,7 +227,7 @@ internal class ProfileUtilityMeasurementCoordinator
                                 )
                             Payload.Xray(
                                 profile,
-                                com.poyka.ripdpi.data.ProfileUtilitySelectionPayload.Xray(
+                                com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload.Xray(
                                     reference.profileId,
                                     records,
                                 ),
@@ -309,19 +309,19 @@ internal class ProfileUtilityMeasurementCoordinator
             }
 
         private sealed class Payload(
-            val selection: com.poyka.ripdpi.data.ProfileUtilitySelectionPayload,
+            val selection: com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload,
             val matches: suspend () -> Boolean,
         ) {
             class Native(
                 val profile: com.poyka.ripdpi.data.RelayProfileRecord,
                 val secret: com.poyka.ripdpi.data.RelayCredentialRecord,
-                selection: com.poyka.ripdpi.data.ProfileUtilitySelectionPayload,
+                selection: com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload,
                 matches: suspend () -> Boolean,
             ) : Payload(selection, matches)
 
             class Xray(
                 val profile: com.poyka.ripdpi.data.xray.XrayProfile,
-                selection: com.poyka.ripdpi.data.ProfileUtilitySelectionPayload,
+                selection: com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload,
                 matches: suspend () -> Boolean,
             ) : Payload(selection, matches)
 

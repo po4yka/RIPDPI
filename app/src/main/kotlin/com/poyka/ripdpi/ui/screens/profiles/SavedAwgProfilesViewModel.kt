@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.profiles
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.awg.SavedAwgProfile
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
+import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
 import dagger.hilt.android.lifecycle.HiltViewModel

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.proxyimport
 
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgProfile
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
 import com.poyka.ripdpi.data.subscription.uri.AmneziaWgUriCodec
+import com.poyka.ripdpi.data.wireguard.AmneziaWgProfile
+import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

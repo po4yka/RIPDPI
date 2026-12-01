@@ -906,7 +906,7 @@ class RelayActivationSelectorReloadTriggerTest {
                 applied = applied,
                 // The in-memory manual pick keeps no before-image; the Room-backed case covers the revert.
                 switches =
-                    object : com.poyka.ripdpi.data.RejectedSwitchReverter {
+                    object : com.poyka.ripdpi.data.mutation.RejectedSwitchReverter {
                         override suspend fun revertRejectedSwitch(receipt: DurableCommandReceipt) = false
                     },
                 failedSwitchRestorer = restorer(stateStore),

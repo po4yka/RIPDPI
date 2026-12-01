@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
+import com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.profile.ProfileTransactionGuard
 import com.poyka.ripdpi.data.profile.WarpCredentials
@@ -107,13 +110,13 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,
-        prepare: suspend () -> com.poyka.ripdpi.data.PreparedSubscriptionRefresh,
+        prepare: suspend () -> com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh,
     ): Boolean = error("Subscription commit is outside this test boundary")
 
     override suspend fun upsertAwg(
         preparation: ProfileMutationPreparation,
         profile: com.poyka.ripdpi.data.awg.AwgProfileEntity,
-        secrets: com.poyka.ripdpi.data.profile.wireguard.AwgSecrets,
+        secrets: com.poyka.ripdpi.data.awg.AwgSecrets,
     ): ProfileMutationOutcome = error("Persistence mutation is outside this test boundary")
 
     override suspend fun deleteAwg(
@@ -128,7 +131,7 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
         enabled: Boolean,
         settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState,
     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
         error("Persistence mutation is outside this test boundary")
 

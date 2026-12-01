@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.data.awg
 
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.profile.wireguard.AwgCredentialStore
-import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.rollbackStoreMutation
 
 class TestDirectAwgProfileMutationCoordinator(
@@ -107,7 +105,7 @@ class TestDirectAwgProfileMutationCoordinator(
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,
-        prepare: suspend () -> com.poyka.ripdpi.data.PreparedSubscriptionRefresh,
+        prepare: suspend () -> com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh,
     ): Boolean = error("Subscription commit is outside this test boundary")
 
     override suspend fun upsertAwg(
@@ -161,7 +159,7 @@ class TestDirectAwgProfileMutationCoordinator(
         enabled: Boolean,
         settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState,
     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = unsupported()
 
     override suspend fun upsertRelay(
@@ -173,7 +171,7 @@ class TestDirectAwgProfileMutationCoordinator(
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings?,
         modeAfterImage: String?,
         xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
     ) = unsupported()
 

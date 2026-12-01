@@ -16,7 +16,7 @@ import com.poyka.ripdpi.data.persistence.ProfileRecordEntity
 )
 @TypeConverters(RuleTypeConverters::class)
 abstract class RipDpiDatabase : RoomDatabase() {
-    abstract fun profileRoutingDao(): com.poyka.ripdpi.data.persistence.ProfileRoutingDao
+    abstract fun profileRoutingDao(): com.poyka.ripdpi.data.rules.ProfileRoutingDao
 
     abstract fun ruleDao(): RuleDao
 

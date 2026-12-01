@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.data.subscription
 
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgConfig
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgParameters
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfModel
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfig
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardPeer
 import com.poyka.ripdpi.data.secret.redacted
+import com.poyka.ripdpi.data.wireguard.AmneziaWgConfig
+import com.poyka.ripdpi.data.wireguard.AmneziaWgParameters
+import com.poyka.ripdpi.data.wireguard.WireGuardConfModel
+import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.wireguard.WireGuardConfig
+import com.poyka.ripdpi.data.wireguard.WireGuardPeer
 
 /**
  * One WireGuard profile produced from a single `[Peer]` of a WireGuard `.conf`
@@ -16,7 +16,7 @@ import com.poyka.ripdpi.data.secret.redacted
  * `ProxyProfile` (in `ProxyGroupStores.kt`) has no WireGuard variant and is
  * owned read-only by another file, so a WireGuard subscription profile is
  * modelled here as a standalone type, mirroring how
- * [com.poyka.ripdpi.data.profile.wireguard.WireGuardConfig] is a standalone model.
+ * [com.poyka.ripdpi.data.wireguard.WireGuardConfig] is a standalone model.
  *
  * [dns] and [allowedIps] configure the Android VPN interface. Presence flags
  * distinguish an omitted policy from an explicit empty list during refresh.
@@ -118,7 +118,7 @@ data class WireGuardIniSubscriptionResult(
  *
  * Detection marker is `[Interface]` header presence. The structural INI
  * scanning and per-key validation are delegated to the existing
- * [com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser]; this parser does not
+ * [com.poyka.ripdpi.data.wireguard.WireGuardConfParser]; this parser does not
  * reimplement INI scanning. To get per-peer failure isolation out of an
  * all-or-nothing config parser, the payload is split into its `[Interface]`
  * block plus one block per `[Peer]`, and each `[Interface] + [Peer]` pair is

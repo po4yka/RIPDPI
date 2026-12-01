@@ -1,8 +1,5 @@
 package com.poyka.ripdpi.data
 
-import android.content.Context
-import com.poyka.ripdpi.data.profile.KeystoreEncryptedPreferences
-import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.profile.migrateStoredHealthPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
@@ -14,18 +11,12 @@ import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
 import com.poyka.ripdpi.data.relay.migrateStoredHysteriaPortHopping
 import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
-import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
 import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
 import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.serialization.RipDpiJson
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -35,8 +26,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Type of a [ProxyGroup]. A [BASIC] group is a static, user-owned collection of
@@ -611,59 +600,6 @@ interface ProxyGroupRepository {
     fun groups(): Flow<List<ProxyGroup>>
 }
 
-@Singleton
-class DefaultProxyGroupRepository
-    @Inject
-    constructor(
-        private val catalog: ProxyGroupCatalog,
-        private val intentPreparation: PauseMutationPreparationSource,
-    ) : ProxyGroupRepository {
-        override suspend fun add(group: ProxyGroup) {
-            val preparation = intentPreparation.captureMutation(ProfileMutationOrigin.ImportOnly)
-            intentPreparation.mutateCatalog(preparation) {
-                catalog.add(group)
-            }
-        }
-
-        override suspend fun update(group: ProxyGroup) {
-            val preparation = intentPreparation.captureMutation(ProfileMutationOrigin.SavedEdit)
-            intentPreparation.mutateCatalog(preparation) {
-                catalog.update { groups -> groups.map { if (it.id == group.id) group else it } }
-            }
-        }
-
-        override suspend fun updateGroup(
-            id: String,
-            transform: (ProxyGroup) -> ProxyGroup,
-        ): ProxyGroup? {
-            val preparation = intentPreparation.captureMutation(ProfileMutationOrigin.SavedEdit)
-            return intentPreparation.mutateCatalog(preparation) { catalog.updateGroup(id, transform) }
-        }
-
-        override suspend fun delete(
-            preparation: ProfileMutationPreparation,
-            id: String,
-        ) {
-            intentPreparation.mutateCatalog(preparation) { catalog.update { it.filterNot { group -> group.id == id } } }
-        }
-
-        override suspend fun list(): List<ProxyGroup> = catalog.load()
-
-        override suspend fun replaceAll(
-            receipt: DurableCommandReceipt,
-            groups: List<ProxyGroup>,
-        ) {
-            intentPreparation.mutateReservedCatalog(receipt) { catalog.replace(groups) }
-        }
-
-        override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
-            val preparation = intentPreparation.captureMutation(ProfileMutationOrigin.Compensation)
-            intentPreparation.mutateCatalog(preparation) { catalog.replace(groups) }
-        }
-
-        override fun groups(): Flow<List<ProxyGroup>> = catalog.groups()
-    }
-
 /**
  * Persistence port for the serialized [ProxyGroup] collection. The blob embeds
  * member credentials (passwords, VLESS UUIDs, SSH private keys + passphrases) and
@@ -683,73 +619,4 @@ interface ProxyGroupBlobStore {
     suspend fun update(transform: (String?) -> String?): String?
 
     fun observe(): Flow<String?>
-}
-
-/**
- * AndroidKeyStore-backed [ProxyGroupBlobStore]. The group blob is AES-256-GCM
- * sealed via [KeystoreEncryptedPreferences] (the same primitive the WARP /
- * AmneziaWG credential stores use) under [SealedGroupsKey] in `proxy_group_cache`.
- * A pre-encryption install that still holds the legacy plaintext blob under
- * [GroupsKey] is migrated forward on first read and the plaintext erased.
- */
-@Singleton
-class KeystoreProxyGroupBlobStore
-    @Inject
-    constructor(
-        @ApplicationContext context: Context,
-    ) : ProxyGroupBlobStore {
-        private val preferences = context.getSharedPreferences(GroupsPrefsName, Context.MODE_PRIVATE)
-        private val secure =
-            KeystoreEncryptedPreferences(
-                preferences = preferences,
-                keyAlias = GroupsKeyAlias,
-                durableReads = true,
-            )
-
-        override suspend fun read(): String? =
-            secure.withDurableState {
-                val version = preferences.getInt(SchemaVersionKey, 1)
-                // Unreadable sealed reserves are not an empty catalogue. In particular,
-                // never revive obsolete plaintext after authentication or decoding fails.
-                val raw =
-                    secure.getStringStrict(SealedGroupsKey) ?: preferences.getString(GroupsKey, null)
-                        ?: return@withDurableState null
-                ProxyGroupSchema.read(raw, version) {}
-            }
-
-        override suspend fun write(json: String) = writeLegacy(json)
-
-        private fun writeLegacy(json: String) {
-            secure.putString(SealedGroupsKey, json) {
-                remove(GroupsKey)
-                putInt(SchemaVersionKey, ProxyGroupSchema.SCHEMA_VERSION)
-            }
-        }
-
-        override suspend fun clear() = secure.clear()
-
-        override suspend fun update(transform: (String?) -> String?): String? =
-            transform(read()).also { if (it == null) clear() else write(it) }
-
-        override fun observe(): Flow<String?> = kotlinx.coroutines.flow.flow { emit(read()) }
-
-        private companion object {
-            const val GroupsPrefsName = "proxy_group_cache"
-
-            /** Legacy plaintext key; read-and-migrate only, never written anew. */
-            const val GroupsKey = "proxy-groups"
-
-            /** AES-256-GCM ciphertext of the group blob (members + subscription token). */
-            const val SealedGroupsKey = "proxy-groups-sealed"
-            const val GroupsKeyAlias = "ripdpi_proxy_groups"
-            const val SchemaVersionKey = "proxy-groups-schema-version"
-        }
-    }
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class ProxyGroupStoreModule {
-    @Binds
-    @Singleton
-    abstract fun bindProxyGroupRepository(repository: DefaultProxyGroupRepository): ProxyGroupRepository
 }

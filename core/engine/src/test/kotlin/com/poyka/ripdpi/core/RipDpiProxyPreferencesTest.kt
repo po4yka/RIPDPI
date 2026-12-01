@@ -3,7 +3,7 @@ package com.poyka.ripdpi.core
 import com.poyka.ripdpi.data.RelayKindGoogleAppsScript
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
 import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
 import com.poyka.ripdpi.data.relay.MieruHandshakeStandard

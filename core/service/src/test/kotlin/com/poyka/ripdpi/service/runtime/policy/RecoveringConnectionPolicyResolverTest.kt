@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.service.runtime.policy
 
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
+import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.profile.WarpProfile
-import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
@@ -245,7 +245,7 @@ internal class RecoveryOnlyProfileMutationCoordinator(
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,
-        prepare: suspend () -> com.poyka.ripdpi.data.PreparedSubscriptionRefresh,
+        prepare: suspend () -> com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh,
     ): Boolean = error("Subscription commit is outside this test boundary")
 
     override suspend fun upsertAwg(
@@ -266,7 +266,7 @@ internal class RecoveryOnlyProfileMutationCoordinator(
         enabled: Boolean,
         settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState,
     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = unsupported()
 
     override suspend fun upsertRelay(
@@ -278,7 +278,7 @@ internal class RecoveryOnlyProfileMutationCoordinator(
         settingsAfterImage: AppSettings?,
         modeAfterImage: String?,
         xraySelectionAfterImage: XrayProviderSelectionRecord?,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
     ) = unsupported()
 

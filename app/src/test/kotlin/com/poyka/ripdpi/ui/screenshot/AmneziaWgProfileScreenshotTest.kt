@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
+import com.poyka.ripdpi.data.awg.AwgProfileForm
 import com.poyka.ripdpi.ui.screens.awg.AmneziaWgEditorState
 import com.poyka.ripdpi.ui.screens.awg.AmneziaWgProfileScreen
 import com.poyka.ripdpi.ui.screens.awg.AmneziaWgProfileUiState

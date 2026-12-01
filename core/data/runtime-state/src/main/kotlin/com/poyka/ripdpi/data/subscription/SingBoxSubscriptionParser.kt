@@ -3,7 +3,6 @@ package com.poyka.ripdpi.data.subscription
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlMap
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgParameters
 import com.poyka.ripdpi.data.relay.Hysteria2SalamanderMinKeyBytes
 import com.poyka.ripdpi.data.relay.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.relay.xhttpMaxConnections
@@ -25,6 +24,7 @@ import com.poyka.ripdpi.data.subscription.singbox.isNativeXhttpTls
 import com.poyka.ripdpi.data.subscription.singbox.isVerifiedNativeTrojanTls
 import com.poyka.ripdpi.data.subscription.singbox.naiveProfile
 import com.poyka.ripdpi.data.subscription.singbox.nativeSnellProfile
+import com.poyka.ripdpi.data.wireguard.AmneziaWgParameters
 import com.poyka.ripdpi.serialization.RipDpiLenientJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

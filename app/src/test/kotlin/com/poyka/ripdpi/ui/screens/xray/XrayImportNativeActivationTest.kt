@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.xray
 
 import com.poyka.ripdpi.data.DefaultRelayProfileId
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
@@ -20,6 +19,7 @@ import com.poyka.ripdpi.data.XrayProviderMutationCoordinator
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
 import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
@@ -1067,7 +1067,7 @@ private class FakeXrayProfileMutationCoordinator(
         settingsAfterImage: AppSettings?,
         modeAfterImage: String?,
         xraySelectionAfterImage: XrayProviderSelectionRecord?,
-        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         failure?.let { throw it }
@@ -1170,7 +1170,7 @@ class NativeRelayActivationFenceTest {
                 settings,
             )
         val real =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.profile
                 .DefaultProxyGroupRepository(
                     com.poyka.ripdpi.data
                         .ProxyGroupCatalog(MemoryGroupBlob()),
@@ -1201,7 +1201,7 @@ class NativeRelayActivationFenceTest {
                     settingsAfterImage: AppSettings?,
                     modeAfterImage: String?,
                     xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
-                    expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+                    expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
                     importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
                 ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = throw failure
             }
@@ -1235,7 +1235,7 @@ class NativeRelayActivationFenceTest {
                     settings,
                 )
             val repository =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile
                     .DefaultProxyGroupRepository(
                         com.poyka.ripdpi.data
                             .ProxyGroupCatalog(MemoryGroupBlob()),
@@ -1266,7 +1266,7 @@ class NativeRelayActivationFenceTest {
                         settingsAfterImage: AppSettings?,
                         modeAfterImage: String?,
                         xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
-                        expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
+                        expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState?,
                         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
                     ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
                         val metadata = repository.list().single()
@@ -1310,7 +1310,7 @@ class NativeRelayActivationFenceTest {
                     settings,
                 )
             val real =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile
                     .DefaultProxyGroupRepository(
                         com.poyka.ripdpi.data
                             .ProxyGroupCatalog(MemoryGroupBlob()),
@@ -1353,7 +1353,7 @@ class NativeRelayActivationFenceTest {
                 )
             val blob = MemoryGroupBlob().apply { failNextCommit = true }
             val repository =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile
                     .DefaultProxyGroupRepository(
                         com.poyka.ripdpi.data
                             .ProxyGroupCatalog(blob),

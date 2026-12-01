@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.core.RipDpiWarpConfig
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.profile.WarpCredentials

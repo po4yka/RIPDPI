@@ -1,6 +1,6 @@
 package com.poyka.ripdpi
 
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import javax.inject.Inject
 import javax.inject.Singleton
 

@@ -23,8 +23,6 @@ import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
-import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
-import com.poyka.ripdpi.data.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindHysteria2
@@ -35,6 +33,7 @@ import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore
+import com.poyka.ripdpi.data.mutation.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityStore
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
 import com.poyka.ripdpi.data.profile.xray.XrayListenerState
@@ -52,6 +51,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.displayMessage
+import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
 import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.data.xray.XrayImportParser
@@ -234,7 +234,7 @@ class XrayProviderE2ETest {
 
     @Inject lateinit var selectorActive: com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
 
-    @Inject lateinit var selectorMutationStores: com.poyka.ripdpi.data.ProfileMutationStores
+    @Inject lateinit var selectorMutationStores: com.poyka.ripdpi.data.mutation.ProfileMutationStores
 
     @Inject lateinit var utilityPause: TimedPauseController
 

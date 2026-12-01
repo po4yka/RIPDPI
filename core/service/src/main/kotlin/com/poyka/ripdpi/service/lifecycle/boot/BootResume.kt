@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.lifecycle.boot
 
 import android.content.Intent
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyGroupRepository
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.runtime.BootSessionPointer
 import com.poyka.ripdpi.data.status.Mode
 import dagger.Binds

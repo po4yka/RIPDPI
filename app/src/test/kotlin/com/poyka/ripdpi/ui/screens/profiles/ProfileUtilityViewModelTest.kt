@@ -11,7 +11,6 @@ import android.net.NetworkCapabilities
 import android.net.RouteInfo
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.network.NetworkFingerprint
@@ -37,6 +36,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult

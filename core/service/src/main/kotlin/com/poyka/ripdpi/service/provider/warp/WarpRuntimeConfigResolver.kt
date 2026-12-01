@@ -7,7 +7,7 @@ import com.poyka.ripdpi.core.ResolvedRipDpiWarpConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiWarpEndpoint
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.profile.WarpCredentialStore
 import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry

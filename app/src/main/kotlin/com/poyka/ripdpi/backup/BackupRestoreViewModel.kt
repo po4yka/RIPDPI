@@ -2,9 +2,9 @@ package com.poyka.ripdpi.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.backup.BackupExportUseCase
-import com.poyka.ripdpi.data.backup.BackupRestoreUseCase
 import com.poyka.ripdpi.data.backup.BackupVariant
+import com.poyka.ripdpi.data.store.backup.BackupExportUseCase
+import com.poyka.ripdpi.data.store.backup.BackupRestoreUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

@@ -2,9 +2,9 @@ package com.poyka.ripdpi.seed
 
 import android.content.Context
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.backup.BackupRestoreUseCase
-import com.poyka.ripdpi.data.backup.RestoreResult
-import com.poyka.ripdpi.data.backup.RestoreSelection
+import com.poyka.ripdpi.data.store.backup.BackupRestoreUseCase
+import com.poyka.ripdpi.data.store.backup.RestoreResult
+import com.poyka.ripdpi.data.store.backup.RestoreSelection
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

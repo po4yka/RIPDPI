@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.provider.awg
 
 import com.poyka.ripdpi.core.RipDpiWarpEndpointProbeBindings
 import com.poyka.ripdpi.core.WarpProbeSocketController
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

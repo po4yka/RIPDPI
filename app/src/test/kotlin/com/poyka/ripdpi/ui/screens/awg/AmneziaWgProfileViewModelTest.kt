@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.awg
 
 import app.cash.turbine.test
 import com.poyka.ripdpi.activities.runningOn
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgProfileForm
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
-import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi

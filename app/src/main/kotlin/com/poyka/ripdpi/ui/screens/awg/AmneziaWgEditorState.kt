@@ -2,12 +2,12 @@ package com.poyka.ripdpi.ui.screens.awg
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationInputException
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
-import com.poyka.ripdpi.data.profile.wireguard.AwgCohortPreset
-import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
-import com.poyka.ripdpi.data.profile.wireguard.applyCohortPreset
-import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
+import com.poyka.ripdpi.data.awg.AwgActivationInputException
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgCohortPreset
+import com.poyka.ripdpi.data.awg.AwgProfileForm
+import com.poyka.ripdpi.data.awg.applyCohortPreset
+import com.poyka.ripdpi.data.awg.requireRuntimeReady
 import com.poyka.ripdpi.data.wireguard.AmneziaWgV3Parameters
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import com.poyka.ripdpi.data.wireguard.AwgHeaderProtectionKey

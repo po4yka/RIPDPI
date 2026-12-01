@@ -34,6 +34,7 @@ import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity
@@ -57,7 +58,6 @@ import com.poyka.ripdpi.data.network.derivedFallbackRequired
 import com.poyka.ripdpi.data.network.derivedHandshakeFailureClass
 import com.poyka.ripdpi.data.network.derivedQuicUsable
 import com.poyka.ripdpi.data.network.derivedUdpUsable
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation

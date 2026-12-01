@@ -4,8 +4,8 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.RejectedSwitchReverter
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.mutation.RejectedSwitchReverter
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource

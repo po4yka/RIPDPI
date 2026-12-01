@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
+import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.proxyimport.subscriptionHost
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock

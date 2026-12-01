@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.WarpCredentialStore
 import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.profile.WarpEndpointStore

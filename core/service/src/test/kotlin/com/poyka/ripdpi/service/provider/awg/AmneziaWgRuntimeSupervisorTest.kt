@@ -6,8 +6,8 @@ import com.poyka.ripdpi.core.RipDpiAmneziaWgObfuscationConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgRuntime
 import com.poyka.ripdpi.core.RuntimeReadinessTimeoutException
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException

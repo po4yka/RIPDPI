@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.profiles
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.ProfileUtilityCatalogReader
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
+import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted

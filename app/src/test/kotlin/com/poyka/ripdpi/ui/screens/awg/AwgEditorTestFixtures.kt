@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalogData
-import com.poyka.ripdpi.data.profile.wireguard.AwgCohortPreset
+import com.poyka.ripdpi.data.awg.AwgCohortCatalogData
+import com.poyka.ripdpi.data.awg.AwgCohortPreset
 import com.poyka.ripdpi.service.relay.config.TunnelKeyPair
 import com.poyka.ripdpi.service.relay.config.TunnelKeyPairGenerator
 import java.util.Base64

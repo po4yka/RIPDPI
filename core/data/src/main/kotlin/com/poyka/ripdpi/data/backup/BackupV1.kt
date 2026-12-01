@@ -6,9 +6,9 @@ import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
+import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.profile.WarpProfile
-import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
 import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
 import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord

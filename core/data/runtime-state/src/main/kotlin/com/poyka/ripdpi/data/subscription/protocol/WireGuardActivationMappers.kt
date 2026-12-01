@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data.subscription.protocol
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.subscription.AmneziaWgSubscriptionProfile
 import com.poyka.ripdpi.data.subscription.WireGuardSubscriptionProfile
 

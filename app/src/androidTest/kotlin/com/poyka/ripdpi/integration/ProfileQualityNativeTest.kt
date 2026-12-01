@@ -9,7 +9,6 @@ import com.poyka.ripdpi.core.RipDpiRelayBindings
 import com.poyka.ripdpi.core.RipDpiRelayBindingsModule
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
-import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
@@ -19,6 +18,7 @@ import com.poyka.ripdpi.data.RelayKindShadowsocks
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.mutation.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudgetLedger
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecisionReason
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason

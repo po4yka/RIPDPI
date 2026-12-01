@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.provider.awg
 
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart

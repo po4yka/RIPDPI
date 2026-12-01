@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.session.config
 
-import com.poyka.ripdpi.data.ProfileUtilitySelectionPayload
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
+import com.poyka.ripdpi.data.mutation.ProfileUtilitySelectionPayload
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt

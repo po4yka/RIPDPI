@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.subscription
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.subscription.DeviceMigrationCoordinator
 import com.poyka.ripdpi.subscription.MigrationCheckResult
 import dagger.hilt.android.lifecycle.HiltViewModel

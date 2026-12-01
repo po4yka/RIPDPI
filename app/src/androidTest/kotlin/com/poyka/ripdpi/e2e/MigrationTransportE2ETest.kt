@@ -6,13 +6,12 @@ import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.Subscription
-import com.poyka.ripdpi.data.awg.AwgProfileRepository
+import com.poyka.ripdpi.data.mutation.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
@@ -22,6 +21,7 @@ import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver

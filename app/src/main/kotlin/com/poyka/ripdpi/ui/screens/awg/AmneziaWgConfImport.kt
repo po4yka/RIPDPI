@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgConfig
-import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgParameters
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
-import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalogData
-import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfModel
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
-import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfUnknownKeyException
-import com.poyka.ripdpi.data.profile.wireguard.matchCohortForConf
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.awg.AwgCohortCatalogData
+import com.poyka.ripdpi.data.awg.AwgProfileForm
+import com.poyka.ripdpi.data.awg.matchCohortForConf
+import com.poyka.ripdpi.data.wireguard.AmneziaWgConfig
+import com.poyka.ripdpi.data.wireguard.AmneziaWgParameters
+import com.poyka.ripdpi.data.wireguard.WireGuardConfModel
+import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.wireguard.WireGuardConfUnknownKeyException
 import com.poyka.ripdpi.proxyimport.isWithinImportTextLimit
 
 /**

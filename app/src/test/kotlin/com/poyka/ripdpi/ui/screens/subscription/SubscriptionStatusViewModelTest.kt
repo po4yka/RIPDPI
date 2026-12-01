@@ -6,11 +6,11 @@ import com.poyka.ripdpi.activities.runningOn
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
+import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.data.awg.TestDirectAwgProfileMutationCoordinator
 import com.poyka.ripdpi.data.awg.testAwgProfileRepository
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
-import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
