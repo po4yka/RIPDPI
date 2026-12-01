@@ -4,9 +4,9 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider

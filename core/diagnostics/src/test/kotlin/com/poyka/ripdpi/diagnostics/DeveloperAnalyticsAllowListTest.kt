@@ -3,10 +3,10 @@ package com.poyka.ripdpi.diagnostics
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.data.runtime.evidence.NoopStartupJournal
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveBuildInfoProvider
@@ -360,7 +360,7 @@ class DeveloperAnalyticsAllowListTest {
     private suspend fun seedSession(
         stores: FakeDiagnosticsHistoryStores,
         id: String,
-    ): com.poyka.ripdpi.data.diagnostics.ScanSessionEntity {
+    ): com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity {
         val session =
             diagnosticsSession(
                 id = id,

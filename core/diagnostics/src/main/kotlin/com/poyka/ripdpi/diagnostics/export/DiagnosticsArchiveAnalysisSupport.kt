@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
 import com.poyka.ripdpi.data.diagnostics.retryCount
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.diagnostics.CurrentStrategyVerdictEvaluator
 import com.poyka.ripdpi.diagnostics.ObservationFact
 import com.poyka.ripdpi.diagnostics.ResolverRecommendation

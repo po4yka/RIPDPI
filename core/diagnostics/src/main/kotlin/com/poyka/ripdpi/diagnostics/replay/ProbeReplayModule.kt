@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.replay
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.StrategyProbeActivator
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateProvider
 import com.poyka.ripdpi.diagnostics.StrategyProbeRunGuard

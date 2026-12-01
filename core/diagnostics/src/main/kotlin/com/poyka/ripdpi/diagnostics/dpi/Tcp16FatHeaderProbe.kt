@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTlsClientState
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 import com.poyka.ripdpi.diagnostics.dpich.RandomHostHeaderGenerator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

@@ -4,10 +4,10 @@ import com.poyka.ripdpi.core.detection.IpComparisonAddressFamily
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointDescriptor
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointGroup
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointStatus
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverMode
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverNetworkStack
-import com.poyka.ripdpi.data.diagnostics.DnsPreset
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverMode
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverNetworkStack
+import com.poyka.ripdpi.data.diagnostics.network.DnsPreset
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

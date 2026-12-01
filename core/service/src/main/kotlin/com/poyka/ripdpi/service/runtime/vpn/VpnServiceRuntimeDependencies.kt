@@ -4,9 +4,9 @@ import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsBlockedPathStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider

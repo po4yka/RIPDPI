@@ -2,7 +2,7 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 

@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
 import com.poyka.ripdpi.data.diagnostics.retryCount
 import com.poyka.ripdpi.data.diagnostics.rttBand
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.data.diagnostics.winningStrategyFamily
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsHighlight
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
@@ -28,7 +28,7 @@ class DiagnosticsSummaryProjector
         }
 
         fun project(
-            session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity?,
+            session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity?,
             report: DiagnosticsSessionProjection?,
             latestSnapshotModel: NetworkSnapshotModel?,
             latestContextModel: DiagnosticContextModel?,
@@ -65,7 +65,7 @@ class DiagnosticsSummaryProjector
             )
 
         private fun buildHeaderLines(
-            session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity?,
+            session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity?,
             report: DiagnosticsSessionProjection?,
         ): List<String> =
             buildList {

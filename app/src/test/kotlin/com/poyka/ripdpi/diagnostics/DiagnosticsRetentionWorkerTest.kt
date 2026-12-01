@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryRetentionStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryRetentionStore
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveClock
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFileStore
 import kotlinx.coroutines.test.runTest

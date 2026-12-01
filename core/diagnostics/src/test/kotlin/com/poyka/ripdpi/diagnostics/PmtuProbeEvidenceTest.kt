@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRedactor
 import com.poyka.ripdpi.diagnostics.finalization.revokePersistedNetworkScope
 import kotlinx.coroutines.test.runTest

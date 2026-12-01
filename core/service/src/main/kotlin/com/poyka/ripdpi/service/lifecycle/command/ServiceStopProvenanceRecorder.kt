@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.lifecycle.command
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.telemetry.evidence.AndroidRuntimeEvidenceClock
 import java.util.UUID

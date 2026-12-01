@@ -4,7 +4,7 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceHistoryEvent
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.status.AppStatus

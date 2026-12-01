@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.health
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton

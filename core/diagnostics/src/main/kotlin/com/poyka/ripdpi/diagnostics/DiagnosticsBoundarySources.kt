@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
-import com.poyka.ripdpi.data.diagnostics.BypassUsageHistoryStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactReadStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceRecordStore
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.BypassUsageHistoryStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactReadStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsBlockedPathStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.CoroutineScope

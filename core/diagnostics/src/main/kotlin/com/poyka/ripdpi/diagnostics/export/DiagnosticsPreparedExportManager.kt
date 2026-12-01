@@ -2,8 +2,8 @@ package com.poyka.ripdpi.diagnostics.export
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsExportRecordStore
-import com.poyka.ripdpi.data.diagnostics.ExportRecordEntity
+import com.poyka.ripdpi.data.diagnostics.schema.ExportRecordEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsExportRecordStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsArchiveException
 import com.poyka.ripdpi.diagnostics.DiagnosticsArchiveFailureCode
 import com.poyka.ripdpi.diagnostics.DiagnosticsLogRedactor

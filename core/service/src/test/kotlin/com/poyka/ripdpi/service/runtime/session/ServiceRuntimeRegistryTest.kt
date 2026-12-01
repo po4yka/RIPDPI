@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.session
 
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.status.Mode

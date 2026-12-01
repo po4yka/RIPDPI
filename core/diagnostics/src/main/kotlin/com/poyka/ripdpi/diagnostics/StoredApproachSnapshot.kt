@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.serialization.encodeToString

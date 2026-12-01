@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactQueryStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactReadStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactReadStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.DiagnosticsSummaryProjector
 import com.poyka.ripdpi.diagnostics.DiagnosticsSummaryTextRenderer

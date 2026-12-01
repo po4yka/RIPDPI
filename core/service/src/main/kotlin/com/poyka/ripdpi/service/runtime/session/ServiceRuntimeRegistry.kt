@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.runtime.session
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCommandStartAuthority

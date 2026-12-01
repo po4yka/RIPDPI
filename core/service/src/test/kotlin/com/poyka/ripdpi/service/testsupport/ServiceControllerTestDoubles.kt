@@ -35,12 +35,12 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkDnsPathPreferenceEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkEdgePreferenceEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.activeDnsSettings
@@ -360,7 +360,7 @@ internal class TestNetworkDnsPathPreferenceStore : NetworkDnsPathPreferenceStore
     }
 }
 
-internal class TestNetworkDnsBlockedPathStore : com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore {
+internal class TestNetworkDnsBlockedPathStore : com.poyka.ripdpi.data.diagnostics.store.NetworkDnsBlockedPathStore {
     private val blocked = mutableMapOf<String, MutableSet<String>>()
     val recorded = mutableListOf<Triple<String, String, String>>()
 

@@ -3,10 +3,10 @@ package com.poyka.ripdpi.diagnostics
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.status.RawPathExecutionSettlement

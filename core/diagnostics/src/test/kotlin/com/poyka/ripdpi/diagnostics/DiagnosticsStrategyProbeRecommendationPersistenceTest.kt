@@ -3,12 +3,14 @@ package com.poyka.ripdpi.diagnostics
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
-import com.poyka.ripdpi.data.diagnostics.decodedSource
-import com.poyka.ripdpi.data.diagnostics.toPolicyJson
+import com.poyka.ripdpi.data.NetworkFingerprint
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultRememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.decodedSource
+import com.poyka.ripdpi.data.diagnostics.store.toPolicyJson
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
@@ -526,8 +528,7 @@ private fun scanFinalizationService(
         resolverOverrideStore = FakeResolverOverrideStore(),
         rememberedNetworkPolicyStore = DefaultRememberedNetworkPolicyStore(stores, clock),
         networkEdgePreferenceStore =
-            com.poyka.ripdpi.data.diagnostics
-                .DefaultNetworkEdgePreferenceStore(stores, clock),
+            DefaultNetworkEdgePreferenceStore(stores, clock),
         networkDnsPathPreferenceStore = DefaultNetworkDnsPathPreferenceStore(stores, clock),
         serverCapabilityStore = FakeServerCapabilityStore(),
         rawPathSettlementBarrier =

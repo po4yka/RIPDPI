@@ -7,7 +7,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.system.ErrnoException
 import android.system.OsConstants
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull

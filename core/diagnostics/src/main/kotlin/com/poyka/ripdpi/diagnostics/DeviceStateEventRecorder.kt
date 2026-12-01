@@ -2,8 +2,8 @@ package com.poyka.ripdpi.diagnostics
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundOutcome

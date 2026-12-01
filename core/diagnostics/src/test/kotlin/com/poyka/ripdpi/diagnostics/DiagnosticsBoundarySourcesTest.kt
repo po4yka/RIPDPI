@@ -1,13 +1,14 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
-import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.NetworkFingerprint
+import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkDnsPathPreferenceEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
@@ -386,7 +387,7 @@ private class CountingNetworkDnsPathPreferenceStore : NetworkDnsPathPreferenceSt
     ): NetworkDnsPathPreferenceEntity = error("unused in test")
 }
 
-private class CountingNetworkDnsBlockedPathStore : com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore {
+private class CountingNetworkDnsBlockedPathStore : com.poyka.ripdpi.data.diagnostics.store.NetworkDnsBlockedPathStore {
     var clearAllCalls = 0
     val clearedFingerprints = mutableListOf<String>()
 
@@ -408,7 +409,7 @@ private class CountingNetworkDnsBlockedPathStore : com.poyka.ripdpi.data.diagnos
 }
 
 private class CountingNetworkEdgePreferenceRecordStore :
-    com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceRecordStore {
+    com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceRecordStore {
     val deletedFingerprints = mutableListOf<String>()
     var clearNetworkEdgeCalls = 0
 
@@ -416,14 +417,14 @@ private class CountingNetworkEdgePreferenceRecordStore :
         fingerprintHash: String,
         host: String,
         transportKind: String,
-    ): com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity? = null
+    ): com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkEdgePreferenceEntity? = null
 
     override suspend fun getNetworkEdgePreferencesForFingerprint(
         fingerprintHash: String,
-    ): List<com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity> = emptyList()
+    ): List<com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkEdgePreferenceEntity> = emptyList()
 
     override suspend fun upsertNetworkEdgePreference(
-        preference: com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity,
+        preference: com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkEdgePreferenceEntity,
     ): Long = 0L
 
     override suspend fun clearNetworkEdgePreferences() {

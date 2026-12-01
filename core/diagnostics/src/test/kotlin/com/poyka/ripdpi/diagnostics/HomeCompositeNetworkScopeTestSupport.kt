@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.HomeDiagnosticsRunEntity
-import com.poyka.ripdpi.data.diagnostics.HomeDiagnosticsRunStore
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.HomeDiagnosticsRunEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.store.HomeDiagnosticsRunStore
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsNetworkScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

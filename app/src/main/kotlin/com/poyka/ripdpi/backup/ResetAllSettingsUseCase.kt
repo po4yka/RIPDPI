@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.backup
 
 import android.util.Log
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryResetStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryResetStore
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext

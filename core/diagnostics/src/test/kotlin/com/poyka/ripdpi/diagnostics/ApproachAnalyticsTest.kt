@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.strategy.AdaptiveMarkerMethod
 import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlDelta
 import com.poyka.ripdpi.data.strategy.FakeTlsSniModeRandomized

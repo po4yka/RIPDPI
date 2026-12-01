@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.health
 
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.DatagramPacket

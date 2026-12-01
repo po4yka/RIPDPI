@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.ExportRecordEntity
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.ExportRecordEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
 import com.poyka.ripdpi.data.runtime.evidence.StartupJournal
 import com.poyka.ripdpi.data.runtime.evidence.StartupJournalSnapshot
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsArchiveExporter
@@ -155,7 +155,7 @@ internal abstract class DiagnosticsArchiveExporterTestBase {
 
     protected suspend fun seedSingleSessionStore(
         stores: FakeDiagnosticsHistoryStores,
-        session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
+        session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
     ) = seedSingleSessionStoreForArchiveTest(stores, session, json)
 
     protected suspend fun seedCompositeSessionStores(stores: FakeDiagnosticsHistoryStores) {

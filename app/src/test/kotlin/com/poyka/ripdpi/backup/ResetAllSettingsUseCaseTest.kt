@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryResetStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryResetStore
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin

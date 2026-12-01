@@ -4,7 +4,7 @@ import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
@@ -2105,7 +2105,7 @@ private class TestCoordinator(
     var finalTelemetryCalls: Int = 0
     var cancelFinalTelemetry: Boolean = false
     var readySnapshot: NativeRuntimeSnapshot = NativeRuntimeSnapshot(source = "proxy")
-    var rememberedPolicy: com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity? = null
+    var rememberedPolicy: com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity? = null
     var publishEvidenceGate: CompletableDeferred<Unit>? = null
     var readyReceipt: (suspend (ProxyRuntimeSession) -> Unit)? = null
     var completionReceipt: (

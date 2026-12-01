@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
-import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.diagnostics.TerminalPolicyDependencyDurableStatePrefix
-import com.poyka.ripdpi.data.diagnostics.decodedSource
+import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.TerminalPolicyDependencyDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.store.decodedSource
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyProofDurationMs
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyProofTransferBytes
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource

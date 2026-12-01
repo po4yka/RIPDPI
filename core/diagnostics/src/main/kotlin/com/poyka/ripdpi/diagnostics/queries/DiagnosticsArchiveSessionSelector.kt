@@ -2,14 +2,14 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsNativeEventArchiveClassCounts
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsNativeEventArchiveSource
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.DiagnosticsNativeEventArchiveClassCounts
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.DiagnosticsNativeEventArchiveSource
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveArchiveWideCounts
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveCompositeStageSelection

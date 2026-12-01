@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.backup
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryResetStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryResetStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

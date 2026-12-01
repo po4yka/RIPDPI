@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTlsClientState
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 
 enum class Tcp16Verdict {
     OK,

@@ -12,15 +12,15 @@ These decisions for `core/diagnostics-data`, `core/pcap-export`, `core/detection
 
 Robolectric must merge the test assets, which are the exported Room schema JSON files. Then `MigrationTestHelper` can create databases at old schema versions.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DetectionResolverNetworkStack.kt#executeCancellable
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/network/DetectionResolverNetworkStack.kt#executeCancellable
 
 An OkHttp failure is retried through the native curl bridge. When both transports fail, one diagnostic exception holds both errors. The cancellable path keeps OkHttp cancellation active through the bounded body read and does not use the native fallback. `resolveAddressesCancellable` cancels the calls that the resolver owns. A platform SYSTEM lookup can finish in the OS after cancellation.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsDatabaseMigrations.kt#DESTRUCTIVE_FROM_VERSIONS
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsDatabaseMigrations.kt#DESTRUCTIVE_FROM_VERSIONS
 
 Schema versions 1 to 3 (v0.0.8 and earlier) have no migration. They hold only disposable diagnostics history, so Room may drop and recreate the database from them. Never add a version to this list when a migration in `ALL` starts from that version.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsDatabaseMigrations.kt#migration4To5
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsDatabaseMigrations.kt#migration4To5
 
 Release v0.1.0 shipped schema 4. Release v0.1.1 relied on destructive fallback, so this step was missing for v0.1.0 upgrades. Both new columns are nullable INTEGER without a default, as in the exported schema 5.
 
@@ -28,51 +28,51 @@ Release v0.1.0 shipped schema 4. Release v0.1.1 relied on destructive fallback, 
 
 Schema 4 and later migrate in place. Schemas 1 to 3 have no migration and are recreated, because their diagnostics data is disposable. `fallbackToDestructiveMigrationOnDowngrade` resets `requireMigration` to true, so the destructive-upgrade opt-in must come after it. Cleanup uses `diagnosticsHistoryRetentionDays`. Do not add a TTL when the database opens.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsHistoryStores.kt#getBlockedPathKeys
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsHistoryStores.kt#getBlockedPathKeys
 
 A block that was seen during a short outage must not lower a resolver on this network forever.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsHistoryStores.kt#DefaultDiagnosticsRetentionStore
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsHistoryStores.kt#DefaultDiagnosticsRetentionStore
 
 Legacy terminal markers stay in `native_session_events` until the outbox store migrates them. Their JSON payload is opaque to SQL, so retention must fail closed. It must not delete a marker or related evidence. The policy delete runs under the policy lock, so a store update that read a row cannot write it back after the delete. A history clear takes the lock before the transaction, as the outbox does, so a policy update cannot undo the clear.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsRememberedPolicyDao.kt#DiagnosticsRememberedPolicyDao
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/policy/DiagnosticsRememberedPolicyDao.kt#DiagnosticsRememberedPolicyDao
 
 A replayable policy that also blocks automatic probing must pass all of these rules. A probe validated it; older builds validated session rows by time and traffic. It is within the maximum age and not in the future, because a bad clock would keep it forever. It has a measured TCP or QUIC lane to replay. A suppressed policy stays out until a probe validates it again, and `suppressedUntil` is not read.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsScanDao.kt#DiagnosticsScanDao
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsScanDao.kt#DiagnosticsScanDao
 
 A strategy test can be older than any row limit, so the stored report tells which scan was one. The query checks that the key exists and is not null, in compact or pretty JSON. The key cannot match inside a JSON string, because a quote is escaped there. The reader still decodes the report and decides. `ScanSessionProjection` projects `reportJson` through CASE and returns null for a payload above about 1.5 MB, because larger rows overflow the 2 MB Android CursorWindow. The limit is `DiagnosticsReportPersister.MaxInlineReportJsonBytes`.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DiagnosticsTerminalOutboxStore.kt#checkpointTerminalPolicy
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsTerminalOutboxStore.kt#checkpointTerminalPolicy
 
 The update reads the stored policy in the same transaction as the marker swap, so a concurrent store update is not overwritten. A missing row (the user deleted it) or a null update writes no policy. The marker is still replaced.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DirectDns.kt#DirectDns
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/network/DirectDns.kt#DirectDns
 
 The direct DNS reader ignores unrelated or invalid datagrams until the original request deadline. Cancellation stays terminal when the socket was already closed.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DnsMessages.kt#SizingOption
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/network/DnsMessages.kt#SizingOption
 
 RFC 7830 section 6 forbids the Padding option (code 12) on cleartext DNS. Size probes use a local-use option code (65001, RFC 6891 section 9). Android `rawQuery` owns its transaction ID, but the caller still owns the expected question. DNS wire parsing belongs to dnsjava. Network selection belongs to the caller.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/DnsRecordWire.kt#validateHttpsRdata
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/network/DnsRecordWire.kt#validateHttpsRdata
 
 dnsjava does not check the RFC 9460 wire constraints, so this code enforces them. For a truncated (TC) message, dnsjava lists only complete records, so the code does not read the partial record. The OPT TTL field is an unsigned control word, so RFC 2181 TTL clamping does not apply to it.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/OwnedDohDns.kt#OwnedDohDns
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/network/OwnedDohDns.kt#OwnedDohDns
 
 This class owns the DoH HTTP calls, because the upstream DNS cache keeps queries running after a subscriber is cancelled.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/RememberedNetworkPolicyStore.kt#rememberedNetworkPolicyWriteLock
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/RememberedNetworkPolicyStore.kt#rememberedNetworkPolicyWriteLock
 
 This lock serializes the read-modify-write operations on `remembered_network_policies`. The callers are the default store, the terminal outbox policy checkpoint, the history reset, and the retention delete. Callers hold entity snapshots from different coroutines, so each change reads the row again under the lock. A delete cannot fall between that read and the write. Lock order is this lock, then a Room transaction.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/RememberedNetworkPolicyStore.kt#mutateCurrent
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/RememberedNetworkPolicyStore.kt#mutateCurrent
 
 The transform applies to the stored row, not to the caller snapshot, so concurrent updates are not lost. Without a stored row, nothing is written and the snapshot is returned. Only the remember calls create a policy, so a missing row was deleted by the user or a clear. Writing the snapshot would bring it back or REPLACE a newer row of the same network.
 
-### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/RememberedNetworkPolicyStore.kt#deletePolicy
+### core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/RememberedNetworkPolicyStore.kt#deletePolicy
 
 The function returns the number of remembered policy rows that still use the same fingerprint hash in other modes. The value `0` means the network scope is forgotten, and the companion per-network learned state can be purged.
 

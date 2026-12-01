@@ -16,9 +16,9 @@ import com.poyka.ripdpi.core.detection.IpComparisonEndpointResult
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointStatus
 import com.poyka.ripdpi.core.detection.IpComparisonResult
 import com.poyka.ripdpi.core.detection.probe.publicIpOrNull
-import com.poyka.ripdpi.data.diagnostics.DetectionAddressFamily
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverNetworkStack
+import com.poyka.ripdpi.data.diagnostics.network.DetectionAddressFamily
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverNetworkStack
 import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CancellationException

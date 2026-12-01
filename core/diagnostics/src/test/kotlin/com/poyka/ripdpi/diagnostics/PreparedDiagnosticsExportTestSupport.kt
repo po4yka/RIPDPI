@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
 import android.content.Context
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsExportRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsExportRecordStore
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveZipWriter
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsPreparedExportManager
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsPreparedFileStore

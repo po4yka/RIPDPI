@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import kotlinx.serialization.json.Json
 import java.util.UUID

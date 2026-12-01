@@ -2,8 +2,12 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.NetworkHandoverEvent
+import com.poyka.ripdpi.data.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.VpnRouteAppRoutingShape
+import com.poyka.ripdpi.data.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.VpnRouteAppRoutingShape

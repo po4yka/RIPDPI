@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.diagnostics.finalization
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
-import com.poyka.ripdpi.data.diagnostics.RawPathSettlementDurableStatePrefix
-import com.poyka.ripdpi.data.diagnostics.RawPathSettlementQuarantineStatePrefix
-import com.poyka.ripdpi.data.diagnostics.RawPathSettlementStore
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.RawPathSettlementDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.store.RawPathSettlementQuarantineStatePrefix
+import com.poyka.ripdpi.data.diagnostics.store.RawPathSettlementStore
 import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome

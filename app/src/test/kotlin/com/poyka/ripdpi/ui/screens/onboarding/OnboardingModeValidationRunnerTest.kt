@@ -11,7 +11,7 @@ import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.SelectorFailover
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers

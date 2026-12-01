@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.pm.PackageInfoCompat
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.service.routing.attribution.FlowAppAttributionStore
 import dagger.hilt.android.qualifiers.ApplicationContext

@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.diagnostics
 
 import android.content.Context
-import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryClock
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
-import com.poyka.ripdpi.data.diagnostics.TargetPackVersionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.TargetPackVersionEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryClock
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.diagnostics.contract.profile.BundledDiagnosticProfileWire
 import com.poyka.ripdpi.diagnostics.contract.profile.BundledDiagnosticsCatalogWire
 import com.poyka.ripdpi.diagnostics.contract.profile.BundledDiagnosticsPackWire

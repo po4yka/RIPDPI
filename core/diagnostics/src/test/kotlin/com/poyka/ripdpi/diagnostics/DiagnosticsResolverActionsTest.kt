@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsResolverActions
@@ -167,7 +167,7 @@ class DiagnosticsResolverActionsTest {
 private fun diagnosticsSessionWithResolverRecommendation(
     sessionId: String,
     networkScopeKey: String? = FakeNetworkFingerprintProvider().capture().scopeKey(),
-): com.poyka.ripdpi.data.diagnostics.ScanSessionEntity {
+): com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity {
     val json = diagnosticsTestJson()
     return diagnosticsSession(
         id = sessionId,

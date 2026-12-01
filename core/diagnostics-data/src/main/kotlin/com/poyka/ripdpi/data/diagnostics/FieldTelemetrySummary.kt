@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data.diagnostics
 
+import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
+
 private val rttBandPriority =
     mapOf(
         "lt50" to 0,

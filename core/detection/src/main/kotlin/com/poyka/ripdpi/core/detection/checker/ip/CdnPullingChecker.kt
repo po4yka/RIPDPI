@@ -12,9 +12,9 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceItem
 import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Finding
-import com.poyka.ripdpi.data.diagnostics.DetectionAddressFamily
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverNetworkStack
+import com.poyka.ripdpi.data.diagnostics.network.DetectionAddressFamily
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverNetworkStack
 import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CancellationException

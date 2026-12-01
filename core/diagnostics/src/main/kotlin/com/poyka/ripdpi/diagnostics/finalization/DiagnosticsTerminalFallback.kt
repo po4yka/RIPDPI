@@ -2,7 +2,7 @@ package com.poyka.ripdpi.diagnostics.finalization
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.ActiveScanRegistry
 import com.poyka.ripdpi.diagnostics.ScanFinalizationService
 import com.poyka.ripdpi.diagnostics.ScanPathMode

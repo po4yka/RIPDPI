@@ -80,7 +80,7 @@ internal fun DiagnosticsManualScanResolution.startedSessionId(): String =
 internal fun FakeDiagnosticsHistoryStores.addAutomaticAuditProfile(json: kotlinx.serialization.json.Json) {
     profilesState.value =
         profilesState.value +
-        com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity(
+        com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity(
             id = "automatic-audit",
             name = "Automatic audit",
             source = "bundled",

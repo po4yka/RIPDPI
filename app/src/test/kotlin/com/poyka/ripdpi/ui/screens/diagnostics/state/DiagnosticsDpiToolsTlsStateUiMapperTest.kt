@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTlsClientState
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 import com.poyka.ripdpi.diagnostics.dpi.AttemptResult
 import com.poyka.ripdpi.diagnostics.dpi.AttemptStatus
 import com.poyka.ripdpi.diagnostics.dpi.DomainReachabilityResult

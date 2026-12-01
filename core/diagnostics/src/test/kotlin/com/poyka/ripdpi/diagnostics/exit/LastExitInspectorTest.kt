@@ -2,7 +2,7 @@ package com.poyka.ripdpi.diagnostics.exit
 
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.diagnostics.FakeDiagnosticsHistoryStores
 import com.poyka.ripdpi.diagnostics.exit.DefaultLastExitInspector.Companion.AndroidMemoryLimiterSubtype
 import com.poyka.ripdpi.diagnostics.exit.DefaultLastExitInspector.Companion.DescriptionMarker

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -423,8 +423,8 @@ class DiagnosticsTimelineSourceTest {
     private fun telemetrySample(
         id: String,
         connectionSessionId: String,
-    ): com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity =
-        com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity(
+    ): com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity =
+        com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity(
             id = id,
             sessionId = null,
             connectionSessionId = connectionSessionId,
@@ -443,8 +443,8 @@ class DiagnosticsTimelineSourceTest {
         id: String,
         connectionSessionId: String,
         snapshotKind: String,
-    ): com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity =
-        com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity(
+    ): com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity =
+        com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity(
             id = id,
             sessionId = null,
             connectionSessionId = connectionSessionId,
@@ -475,8 +475,8 @@ class DiagnosticsTimelineSourceTest {
         id: String,
         connectionSessionId: String,
         contextKind: String,
-    ): com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity =
-        com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity(
+    ): com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity =
+        com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity(
             id = id,
             sessionId = null,
             connectionSessionId = connectionSessionId,

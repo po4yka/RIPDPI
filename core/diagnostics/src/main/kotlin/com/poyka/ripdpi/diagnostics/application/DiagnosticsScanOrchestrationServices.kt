@@ -3,7 +3,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.NetworkDiagnosticsBridge
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
+import com.poyka.ripdpi.data.NetworkFingerprint
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
@@ -120,7 +121,7 @@ class ScanAdmissionService
             }
 
         @Suppress("ReturnCount")
-        suspend fun admitAutomaticProbe(): com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity? {
+        suspend fun admitAutomaticProbe(): com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity? {
             if (homeRunLease.isActive() || activeScanRegistry.hasActiveScan()) {
                 return null
             }
@@ -179,12 +180,12 @@ class ScanAdmissionService
 internal sealed interface ManualStartAdmission {
     data class Admitted(
         val settings: com.poyka.ripdpi.proto.AppSettings,
-        val profile: com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity,
+        val profile: com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity,
     ) : ManualStartAdmission
 
     data class HiddenAutomaticProbeConflict(
         val settings: com.poyka.ripdpi.proto.AppSettings,
-        val profile: com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity,
+        val profile: com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity,
     ) : ManualStartAdmission
 }
 

@@ -11,10 +11,10 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryClock
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyRecordStore
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.store.DefaultRememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryClock
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyRecordStore
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved

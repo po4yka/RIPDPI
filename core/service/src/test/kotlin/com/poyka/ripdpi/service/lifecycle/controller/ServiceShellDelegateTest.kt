@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.ExportRecordEntity
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.diagnostics.schema.ExportRecordEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
 import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity

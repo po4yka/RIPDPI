@@ -4,8 +4,8 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactQueryStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.isMeasuredOn
@@ -169,7 +169,7 @@ internal class DiagnosticsHomeAuditOutcomeBuilder
         internal fun build(
             sessionId: String,
             fingerprintHash: String?,
-            session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
+            session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
             report: ScanReport,
             strategyProbe: StrategyProbeReport?,
             strategyApplied: StrategyApplyResult?,

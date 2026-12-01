@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsNativeEventArchiveClass
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsNativeEventArchiveClassCounts
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsNativeEventArchiveSource
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.toNativeEventArchiveSource
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.DiagnosticsNativeEventArchiveClass
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.DiagnosticsNativeEventArchiveClassCounts
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.DiagnosticsNativeEventArchiveSource
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.toNativeEventArchiveSource
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import com.poyka.ripdpi.data.diagnostics.archiveEventClass as toDataArchiveEventClass
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.archiveEventClass as toDataArchiveEventClass
 
 @Serializable
 internal enum class DiagnosticsArchiveNativeEventClass {

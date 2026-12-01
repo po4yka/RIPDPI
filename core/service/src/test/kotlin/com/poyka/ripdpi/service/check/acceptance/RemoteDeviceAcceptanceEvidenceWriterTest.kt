@@ -1,8 +1,10 @@
 package com.poyka.ripdpi.service.check.acceptance
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalReason
+import com.poyka.ripdpi.data.DeviceRuntimeEvidence
+import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsDurableStateStore
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalOutcome
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalPhase
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalReason

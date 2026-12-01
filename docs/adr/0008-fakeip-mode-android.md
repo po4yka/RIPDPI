@@ -26,7 +26,7 @@ So the real question is not "build FakeIP" but "**expose MapDNS as a user-select
 mode**," and the spike's compatibility analysis must be read against that.
 
 The production default it would compete with is **Real IP + a route-aware cache**:
-[`ripdpi-runtime-dns-cache/src/route_aware_cache.rs`](../../native/rust/crates/runtime/ripdpi-runtime-dns-cache/src/route_aware_cache.rs) keys answers by `(domain, qtype, RouteDecision)` and stores the **real** IPs plus `ResolverPath` and `route_decision`. The "resolver-path metadata" the task says to compare against is `enum ResolverPath { BootstrapDirect, BootstrapProxy, TunneledDoh, SystemFallback }`, remembered per network-fingerprint scope key via [`NetworkDnsPathPreferenceStore.kt`](../../core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/NetworkDnsPathPreferenceStore.kt). This already delivers domain-aware routing **without** handing apps a synthetic IP.
+[`ripdpi-runtime-dns-cache/src/route_aware_cache.rs`](../../native/rust/crates/runtime/ripdpi-runtime-dns-cache/src/route_aware_cache.rs) keys answers by `(domain, qtype, RouteDecision)` and stores the **real** IPs plus `ResolverPath` and `route_decision`. The "resolver-path metadata" the task says to compare against is `enum ResolverPath { BootstrapDirect, BootstrapProxy, TunneledDoh, SystemFallback }`, remembered per network-fingerprint scope key via [`NetworkDnsPathPreferenceStore.kt`](../../core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/NetworkDnsPathPreferenceStore.kt). This already delivers domain-aware routing **without** handing apps a synthetic IP.
 
 ### Compatibility envelope (the spike's required flow coverage)
 

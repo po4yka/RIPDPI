@@ -2,6 +2,7 @@ package com.poyka.ripdpi.data.diagnostics
 
 import android.content.Context
 import androidx.room.Room
+import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDatabaseMigrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

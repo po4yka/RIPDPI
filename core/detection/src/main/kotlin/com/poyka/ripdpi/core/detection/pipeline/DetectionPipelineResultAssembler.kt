@@ -17,7 +17,7 @@ import com.poyka.ripdpi.core.detection.checker.ip.GeoIpChecker
 import com.poyka.ripdpi.core.detection.verdict.IpConsensusBuilder
 import com.poyka.ripdpi.core.detection.verdict.SuspendingIpAsnResolver
 import com.poyka.ripdpi.core.detection.verdict.VerdictEngine
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
 
 internal data class DetectionPipelineOutputs(
     val geoIp: CategoryResult,

@@ -5,8 +5,8 @@ import com.poyka.ripdpi.core.detection.DetectionRunnerConfig
 import com.poyka.ripdpi.core.detection.IpComparisonResult
 import com.poyka.ripdpi.core.detection.verdict.IpAsnInfo
 import com.poyka.ripdpi.core.detection.verdict.SuspendingIpAsnResolver
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverMode
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverMode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

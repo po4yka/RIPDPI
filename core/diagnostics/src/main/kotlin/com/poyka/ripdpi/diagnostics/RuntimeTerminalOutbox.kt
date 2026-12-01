@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.diagnostics.BypassUsageHistoryStore
-import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTerminalOutboxStore
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyRecordStore
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
-import com.poyka.ripdpi.data.diagnostics.TerminalOutboxDurableStatePrefix
-import com.poyka.ripdpi.data.diagnostics.TerminalPolicyDependencyDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
+import com.poyka.ripdpi.data.diagnostics.store.BypassUsageHistoryStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsTerminalOutboxStore
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.TerminalOutboxDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.store.TerminalPolicyDependencyDurableStatePrefix
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString

@@ -2,7 +2,7 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 
 internal object AutomaticProbeCoordinator {

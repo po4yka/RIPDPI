@@ -36,8 +36,8 @@ import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.core.detection.WebRtcLeakCheckerPort
 import com.poyka.ripdpi.core.detection.checker.BypassChecker
 import com.poyka.ripdpi.core.detection.verdict.IpConsensusResult
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverMode
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverMode
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

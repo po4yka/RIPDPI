@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.detection.DetectionScope
-import com.poyka.ripdpi.data.diagnostics.HomeDiagnosticsRunEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.HomeDiagnosticsRunEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

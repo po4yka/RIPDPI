@@ -8,7 +8,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryRetentionStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryRetentionStore
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFileStore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject

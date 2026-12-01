@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.runtime.status
 
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.runtime.evidence.NoopStartupJournal
 import com.poyka.ripdpi.data.runtime.evidence.StartupJournal

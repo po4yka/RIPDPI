@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics.export
 
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactQueryStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactReadStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactReadStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsShareService
 import com.poyka.ripdpi.diagnostics.ShareSummary
 import kotlinx.coroutines.Dispatchers

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
 import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
 import com.poyka.ripdpi.data.network.PreferredEdgeIpVersionV4
 import com.poyka.ripdpi.data.network.PreferredEdgeTransportQuic
@@ -584,7 +584,7 @@ class DiagnosticsScanRequestFactoryTargetSelectionTest {
         val prepared =
             factory.prepareScan(
                 profile =
-                    com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity(
+                    com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity(
                         id = profileId,
                         name = "Strategy probe",
                         source = "test",

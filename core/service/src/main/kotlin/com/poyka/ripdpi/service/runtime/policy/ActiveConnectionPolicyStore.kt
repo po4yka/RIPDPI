@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.policy
 
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
 
 internal const val MaxDoqBase64Length = (DnsMessages.MAX_MESSAGE_BYTES + 2) / 3 * 4
 

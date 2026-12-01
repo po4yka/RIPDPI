@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsDurableStateStore
 import com.poyka.ripdpi.service.check.acceptance.RemoteAcceptancePendingGenerationKey
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceEvidenceWriter
 import dagger.hilt.EntryPoint

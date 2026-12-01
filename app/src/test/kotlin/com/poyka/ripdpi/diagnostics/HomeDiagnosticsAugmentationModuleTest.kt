@@ -18,7 +18,7 @@ import com.poyka.ripdpi.core.detection.Finding
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.core.detection.VerdictExplanation
 import com.poyka.ripdpi.core.detection.VpnAppKind
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverMode
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverMode
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

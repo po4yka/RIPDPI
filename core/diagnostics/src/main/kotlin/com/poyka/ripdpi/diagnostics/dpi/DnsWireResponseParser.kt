@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
-import com.poyka.ripdpi.data.diagnostics.ipv6Address
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
+import com.poyka.ripdpi.data.diagnostics.network.ipv6Address
 import com.poyka.ripdpi.diagnostics.DnsResponseOutcome
 import com.poyka.ripdpi.diagnostics.DnsResponseSemantics
 import org.xbill.DNS.AAAARecord

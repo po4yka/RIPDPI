@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
 import com.poyka.ripdpi.diagnostics.ProbeDetail
 import com.poyka.ripdpi.diagnostics.deriveProbeRetryCount
 import kotlinx.serialization.builtins.ListSerializer
@@ -84,7 +84,7 @@ internal class DiagnosticsArchiveCsvEntryBuilder(
         }.getOrNull()?.let(::deriveProbeRetryCount)?.toString()
 
     private fun buildRelayAttemptTracesJsonl(
-        traceSourceEvents: List<com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity>,
+        traceSourceEvents: List<com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity>,
     ): String {
         val jsonLines = Json(json) { prettyPrint = false }
         val events = selectRelayAttemptTraceEvents(traceSourceEvents, emptyList())
@@ -123,8 +123,8 @@ internal class DiagnosticsArchiveCsvEntryBuilder(
     }
 
     private fun buildRelayHealthDecisionsJsonl(
-        primaryEvents: List<com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity>,
-        globalEvents: List<com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity>,
+        primaryEvents: List<com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity>,
+        globalEvents: List<com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity>,
     ): String {
         val jsonLines = Json(json) { prettyPrint = false }
         val events =
@@ -182,5 +182,6 @@ private fun String?.archiveLocalAlias(
         aliases.getOrPut(it) { "$prefix-${UUID.randomUUID().toString().replace("-", "")}" }
     } ?: "unavailable"
 
-private fun isRelayHealthDecisionEvent(event: com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity): Boolean =
-    event.subsystem == "relay_health_decision"
+private fun isRelayHealthDecisionEvent(
+    event: com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity,
+): Boolean = event.subsystem == "relay_health_decision"

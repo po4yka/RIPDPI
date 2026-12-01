@@ -3,8 +3,8 @@
 package com.poyka.ripdpi.service.platform.io
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHttpClientFactory
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTlsClientState
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsHttpClientFactory
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeDesktopStable

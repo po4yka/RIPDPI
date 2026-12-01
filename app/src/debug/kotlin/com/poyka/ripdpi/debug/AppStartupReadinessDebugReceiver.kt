@@ -8,8 +8,8 @@ import android.os.Bundle
 import android.os.Process
 import com.poyka.ripdpi.AppStartupInitializer
 import com.poyka.ripdpi.AppStartupReadinessState
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactQueryStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsDurableStateStore
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors

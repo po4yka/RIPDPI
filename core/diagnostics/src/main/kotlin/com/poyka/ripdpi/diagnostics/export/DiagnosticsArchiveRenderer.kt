@@ -120,8 +120,9 @@ class DiagnosticsArchiveRenderer
             selection: DiagnosticsArchiveSelection,
         ): String = jsonEntryBuilder.buildSummary(createdAt, selection)
 
-        internal fun buildProbeResultsCsv(results: List<com.poyka.ripdpi.data.diagnostics.ProbeResultEntity>): String =
-            csvEntryBuilder.buildProbeResultsCsv(results)
+        internal fun buildProbeResultsCsv(
+            results: List<com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity>,
+        ): String = csvEntryBuilder.buildProbeResultsCsv(results)
 
         private fun DiagnosticsArchiveSelection.withRedactedBoundedLogs(
             redactCorrelations: (String) -> String,

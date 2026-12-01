@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceStore
 
 private const val EffectivenessLedgerLimit = 5
 private const val EffectivenessIpDisplayLength = 24

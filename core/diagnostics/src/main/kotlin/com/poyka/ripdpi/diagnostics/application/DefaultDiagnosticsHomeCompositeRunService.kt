@@ -4,9 +4,9 @@ package com.poyka.ripdpi.diagnostics
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.VpnRouteEvidence

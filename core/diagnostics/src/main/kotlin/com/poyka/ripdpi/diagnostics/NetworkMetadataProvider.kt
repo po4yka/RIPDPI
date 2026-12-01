@@ -16,7 +16,7 @@ import android.telephony.ServiceState
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.data.NetworkMetadataCaptureScope
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHttpClientFactory
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsHttpClientFactory
 import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
 import com.poyka.ripdpi.data.network.NetworkPathObservation
 import com.poyka.ripdpi.data.network.VpnRouteEvidence

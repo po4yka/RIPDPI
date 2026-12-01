@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.data.network.DirectTransportClass

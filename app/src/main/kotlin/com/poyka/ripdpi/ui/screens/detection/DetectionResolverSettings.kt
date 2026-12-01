@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.detection
 
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverMode
-import com.poyka.ripdpi.data.diagnostics.DnsPreset
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverMode
+import com.poyka.ripdpi.data.diagnostics.network.DnsPreset
 import com.poyka.ripdpi.proto.AppSettings
 import java.net.URI
 

@@ -2,7 +2,7 @@ package com.poyka.ripdpi.diagnostics.dpi
 
 import com.poyka.ripdpi.core.detection.dpi.DpiProbeError
 import com.poyka.ripdpi.core.detection.dpi.ProbeStage
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTlsClientState
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer

@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.NetworkFingerprint
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.network.NetworkFingerprint

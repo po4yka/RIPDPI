@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 

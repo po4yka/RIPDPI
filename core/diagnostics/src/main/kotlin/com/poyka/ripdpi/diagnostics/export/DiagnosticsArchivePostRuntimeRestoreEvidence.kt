@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

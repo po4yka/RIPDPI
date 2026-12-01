@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFormat
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
@@ -181,7 +181,7 @@ internal class DiagnosticsArchiveRelayHydrationExporterTest : DiagnosticsArchive
 
 private data class RelayHydrationFixture(
     val stores: FakeDiagnosticsHistoryStores,
-    val session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
+    val session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
 )
 
 private fun relaySession(

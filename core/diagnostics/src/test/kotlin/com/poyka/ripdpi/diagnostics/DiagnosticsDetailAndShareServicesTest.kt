@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
-import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
-import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
+import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsShareService
@@ -331,7 +331,7 @@ class DiagnosticsDetailAndShareServicesTest {
 
     private suspend fun seedShareServiceStores(
         stores: FakeDiagnosticsHistoryStores,
-        session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
+        session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
     ) {
         stores.sessionsState.value = listOf(session)
         stores.replaceProbeResults(
@@ -483,8 +483,8 @@ class DiagnosticsDetailAndShareServicesTest {
 
     private suspend fun seedScopedSessionStores(
         stores: FakeDiagnosticsHistoryStores,
-        selectedSession: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
-        newerSession: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
+        selectedSession: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
+        newerSession: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
     ) {
         stores.sessionsState.value = listOf(newerSession, selectedSession)
         stores.replaceProbeResults(
@@ -681,7 +681,7 @@ private fun diagnosticsUsageSession(
     approachProfileName: String?,
     strategyId: String,
     strategyLabel: String,
-) = com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity(
+) = com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity(
     id = id,
     startedAt = 10L,
     finishedAt = 20L,

@@ -1,9 +1,11 @@
 package com.poyka.ripdpi.diagnostics
 
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+
 const val BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary =
     "Background automatic probing canceled to start manual diagnostics"
 
-internal fun com.poyka.ripdpi.data.diagnostics.ScanSessionEntity.hasAuthoritativeManualConflictCancellation(): Boolean =
+internal fun ScanSessionEntity.hasAuthoritativeManualConflictCancellation(): Boolean =
     status == "failed" && summary == BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 
 sealed interface DiagnosticsManualScanStartResult {

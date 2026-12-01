@@ -4,7 +4,7 @@ import android.content.Context
 import com.poyka.ripdpi.core.detection.checker.BypassChecker
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
 import com.poyka.ripdpi.core.detection.verdict.IpConsensusResult
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
 
 data class DetectionRunnerConfig(
     val ownProxyPort: Int? = null,

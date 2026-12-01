@@ -3,9 +3,9 @@ package com.poyka.ripdpi.service.relay.health
 import com.poyka.ripdpi.core.LocalSocks5Client
 import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.FieldStall
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
 import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.service.protect.isProxyUnixPath

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsTlsClientState
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 import com.poyka.ripdpi.diagnostics.dpi.DnsServerResult
 import com.poyka.ripdpi.diagnostics.dpi.DnsServerType
 import com.poyka.ripdpi.diagnostics.dpi.DomainReachabilityResult

@@ -40,7 +40,7 @@ ripdpi-telemetry recorder (counters/gauges/histograms) ─┤
 | Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/crates/android/ripdpi-android-telemetry-adapter` (`src/types.rs`, `src/snapshot.rs`, `src/observer.rs`) | `core/data/model/.../data/NativeRuntimeSnapshot.kt` |
 | Native event ring — `NativeEventRecord`, private `RingConfig` / `EventRing`, and string-based source routing | `native/rust/crates/android/android-support` (`src/events.rs`) | drained into `NativeRuntimeSnapshot.nativeEvents` |
 | Telemetry projection / enrichment | — | `core/service/.../service/telemetry/RuntimeTelemetryProjection.kt` |
-| Telemetry persistence | — | `core/diagnostics-data/.../data/diagnostics/DiagnosticsTelemetryEntities.kt` (`TelemetrySampleEntity`, `NativeSessionEventEntity`) |
+| Telemetry persistence | — | `core/diagnostics-data/.../data/diagnostics/schema/telemetry/DiagnosticsTelemetryEntities.kt` (`TelemetrySampleEntity`, `NativeSessionEventEntity`) |
 | Telemetry export (archive) | — | `core/diagnostics/.../diagnostics/export/DiagnosticsArchive*.kt` |
 
 > **Direction of authority.** Rust **produces** telemetry; Kotlin **consumes**

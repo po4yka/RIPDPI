@@ -3,7 +3,7 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsNetworkScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

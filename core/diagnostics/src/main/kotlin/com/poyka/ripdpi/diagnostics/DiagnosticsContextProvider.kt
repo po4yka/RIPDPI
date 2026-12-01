@@ -15,7 +15,7 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
@@ -98,7 +98,7 @@ class AndroidDiagnosticsContextProvider
         @Suppress("LongParameterList")
         private fun buildServiceContext(
             settings: com.poyka.ripdpi.proto.AppSettings,
-            profile: com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity?,
+            profile: com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity?,
             serviceStatus: com.poyka.ripdpi.data.status.AppStatus,
             activeMode: Mode,
             telemetry: com.poyka.ripdpi.data.ServiceTelemetrySnapshot,

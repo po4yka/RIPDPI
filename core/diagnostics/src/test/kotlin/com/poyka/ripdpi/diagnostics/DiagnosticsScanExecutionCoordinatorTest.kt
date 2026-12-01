@@ -3,10 +3,10 @@ package com.poyka.ripdpi.diagnostics
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkEdgePreferenceStore
-import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.diagnostics.RawPathSettlementDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultRememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.RawPathSettlementDurableStatePrefix
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
 import com.poyka.ripdpi.data.status.AppStatus
@@ -1623,9 +1623,8 @@ internal fun executionCoordinatorFixtures(
     resolverOverrideStore: FakeResolverOverrideStore = FakeResolverOverrideStore(),
     networkFingerprintProvider: com.poyka.ripdpi.data.network.NetworkFingerprintProvider =
         FakeNetworkFingerprintProvider(),
-    networkEdgePreferenceStore: com.poyka.ripdpi.data.diagnostics.DefaultNetworkEdgePreferenceStore =
-        com.poyka.ripdpi.data.diagnostics
-            .DefaultNetworkEdgePreferenceStore(stores, TestDiagnosticsHistoryClock()),
+    networkEdgePreferenceStore: DefaultNetworkEdgePreferenceStore =
+        DefaultNetworkEdgePreferenceStore(stores, TestDiagnosticsHistoryClock()),
     preferredPathStore: DefaultNetworkDnsPathPreferenceStore =
         DefaultNetworkDnsPathPreferenceStore(stores, TestDiagnosticsHistoryClock()),
     rememberedNetworkPolicyStore: DefaultRememberedNetworkPolicyStore =
@@ -1902,7 +1901,7 @@ internal suspend fun preparedDiagnosticsScan(
             reportJson = null,
         ),
     preScanSnapshot =
-        com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity(
+        com.poyka.ripdpi.data.diagnostics.schema.scan.NetworkSnapshotEntity(
             id = UUID.randomUUID().toString(),
             sessionId = sessionId,
             snapshotKind = "pre_scan",
@@ -1914,7 +1913,7 @@ internal suspend fun preparedDiagnosticsScan(
             capturedAt = 10L,
         ),
     preScanContext =
-        com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity(
+        com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity(
             id = UUID.randomUUID().toString(),
             sessionId = sessionId,
             contextKind = "pre_scan",

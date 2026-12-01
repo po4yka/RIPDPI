@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.policy
 
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
-import com.poyka.ripdpi.data.diagnostics.PolicyHandoverDeliveryDurableStatePrefix
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyRecordStore
-import com.poyka.ripdpi.data.diagnostics.TerminalPolicyDependencyDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsDurableStateStore
+import com.poyka.ripdpi.data.diagnostics.store.PolicyHandoverDeliveryDurableStatePrefix
+import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.TerminalPolicyDependencyDurableStatePrefix
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.runtime.evidence.policyHandoverDeliveryId

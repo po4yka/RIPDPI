@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.debug
 
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
-import com.poyka.ripdpi.data.diagnostics.ipv6Address
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
+import com.poyka.ripdpi.data.diagnostics.network.ipv6Address
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh

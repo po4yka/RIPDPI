@@ -207,7 +207,9 @@ private fun FakeDiagnosticsHistoryStores.typedRuntimeEvents(subsystem: String) =
 private fun FakeDiagnosticsHistoryStores.terminalRuntimeEvents() =
     nativeEventsState.value.filter { event -> event.id.startsWith("runtime_terminal_event:$ConnectionSessionId:") }
 
-private fun com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity.isTypedRecovery(subsystem: String): Boolean =
+private fun com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity.isTypedRecovery(
+    subsystem: String,
+): Boolean =
     this.subsystem == subsystem &&
         when (subsystem) {
             "dns" -> message.contains("state=recovered")

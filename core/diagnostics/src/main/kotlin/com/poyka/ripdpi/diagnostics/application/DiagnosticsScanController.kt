@@ -9,8 +9,8 @@ import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 import com.poyka.ripdpi.data.runtime.evidence.policyHandoverScanSessionId
@@ -559,7 +559,7 @@ private suspend fun runCleanupStep(
 }
 
 internal suspend fun persistPartialScanSession(
-    session: com.poyka.ripdpi.data.diagnostics.ScanSessionEntity,
+    session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
     partialReportJson: String,
     prepared: PreparedDiagnosticsScan?,
     scanRecordStore: DiagnosticsScanRecordStore,

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
@@ -57,7 +57,7 @@ class DiagnosticsVpnFailureEvidenceTest {
                 networkDnsPathPreferenceStore =
                     DefaultNetworkDnsPathPreferenceStore(stores, TestDiagnosticsHistoryClock()),
                 networkEdgePreferenceStore =
-                    com.poyka.ripdpi.data.diagnostics.DefaultNetworkEdgePreferenceStore(
+                    com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkEdgePreferenceStore(
                         stores,
                         TestDiagnosticsHistoryClock(),
                     ),

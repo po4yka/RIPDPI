@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultRememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin

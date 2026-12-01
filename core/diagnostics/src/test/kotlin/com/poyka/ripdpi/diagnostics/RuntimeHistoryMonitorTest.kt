@@ -8,10 +8,10 @@ import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
-import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
-import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultRememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
 import com.poyka.ripdpi.data.network.NetworkPathAssociationActiveDefault
 import com.poyka.ripdpi.data.network.NetworkPathAssociationServiceBinder
@@ -293,7 +293,9 @@ class RuntimeHistoryMonitorTest {
         )
     }
 
-    private fun assertRunningSessionFields(session: com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity) {
+    private fun assertRunningSessionFields(
+        session: com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity,
+    ) {
         assertEquals("Running", session.connectionState)
         assertEquals("VPN", session.serviceMode)
         assertEquals(1_024L, session.txBytes)
@@ -309,7 +311,7 @@ class RuntimeHistoryMonitorTest {
     }
 
     private fun assertCloudflaretelemetrySampleFields(
-        telemetrySample: com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity,
+        telemetrySample: com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity,
     ) {
         assertEquals("cloudflare", telemetrySample.resolverId)
         assertEquals("doh", telemetrySample.resolverProtocol)
@@ -392,8 +394,8 @@ class RuntimeHistoryMonitorTest {
     private fun applyHandoverPolicies(
         activePolicyStore: FakeActiveConnectionPolicyStore,
         stores: FakeDiagnosticsHistoryStores,
-        firstPolicy: com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity,
-        secondPolicy: com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity,
+        firstPolicy: com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity,
+        secondPolicy: com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity,
     ) {
         activePolicyStore.set(
             ActiveConnectionPolicy(

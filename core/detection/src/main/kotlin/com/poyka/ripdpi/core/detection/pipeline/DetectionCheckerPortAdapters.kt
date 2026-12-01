@@ -50,7 +50,7 @@ import com.poyka.ripdpi.core.detection.checker.timing.TimingAnalysisChecker
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
 import com.poyka.ripdpi.core.detection.verdict.IpConsensusResult
 import com.poyka.ripdpi.core.detection.verdict.VerdictEngine
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import javax.inject.Inject
 

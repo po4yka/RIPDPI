@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.vpn.dns
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsBlockedPathStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore

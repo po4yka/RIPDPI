@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.detection.DetectionScope
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryClock
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHomeDetectionLaunchOriginStorageValue
-import com.poyka.ripdpi.data.diagnostics.HomeDiagnosticsRunEntity
-import com.poyka.ripdpi.data.diagnostics.HomeDiagnosticsRunStore
-import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
-import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticsHomeDetectionLaunchOriginStorageValue
+import com.poyka.ripdpi.data.diagnostics.schema.scan.HomeDiagnosticsRunEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
+import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
+import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryClock
+import com.poyka.ripdpi.data.diagnostics.store.HomeDiagnosticsRunStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

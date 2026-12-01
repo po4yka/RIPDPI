@@ -347,7 +347,7 @@ class ServiceStatusReporterTest {
         val store = TestServiceStateStore()
         val reporter = testReporter(store = store, mode = Mode.VPN, sender = Sender.VPN, now = 123L)
         val policy =
-            com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy(
+            com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy(
                 mode = Mode.VPN,
                 policy = sampleRememberedPolicyJson(Mode.VPN),
                 matchedPolicy = null,

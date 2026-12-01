@@ -11,8 +11,8 @@ import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkDnsPathPreferenceEntity
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.network.NetworkFingerprint

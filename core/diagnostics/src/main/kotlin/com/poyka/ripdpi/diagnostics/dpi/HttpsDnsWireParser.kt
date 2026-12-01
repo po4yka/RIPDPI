@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.data.diagnostics.DnsMessages
+import com.poyka.ripdpi.data.diagnostics.network.DnsMessages
 import org.xbill.DNS.DClass
 import org.xbill.DNS.DNSInput
 import org.xbill.DNS.Flags

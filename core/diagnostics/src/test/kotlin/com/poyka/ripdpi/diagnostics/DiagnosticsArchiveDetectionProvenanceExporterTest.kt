@@ -243,7 +243,7 @@ internal class DiagnosticsArchiveDetectionProvenanceExporterTest : DiagnosticsAr
             seedCompositeSessionStores(stores)
             stores.homeRunsState.value =
                 listOf(
-                    com.poyka.ripdpi.data.diagnostics.HomeDiagnosticsRunEntity(
+                    com.poyka.ripdpi.data.diagnostics.schema.scan.HomeDiagnosticsRunEntity(
                         runId = "home-run-corrupt",
                         origin = "home_composite",
                         status = "completed",

@@ -5,8 +5,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.core.detection.DetectionScope
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDatabase
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHomeDetectionLaunchOriginStorageValue
-import com.poyka.ripdpi.data.diagnostics.RoomHomeDiagnosticsRunStore
+import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticsHomeDetectionLaunchOriginStorageValue
+import com.poyka.ripdpi.data.diagnostics.store.RoomHomeDiagnosticsRunStore
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
 import kotlinx.coroutines.flow.first

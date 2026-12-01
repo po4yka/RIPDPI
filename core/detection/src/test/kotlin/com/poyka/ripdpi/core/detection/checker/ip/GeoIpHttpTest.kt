@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core.detection.checker.ip
 
-import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
+import com.poyka.ripdpi.data.diagnostics.network.DetectionResolverConfig
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

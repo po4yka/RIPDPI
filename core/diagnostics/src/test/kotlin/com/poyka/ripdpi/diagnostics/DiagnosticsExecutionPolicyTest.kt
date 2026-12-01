@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.contract.profile.ProbePersistencePolicyWire
@@ -26,7 +26,7 @@ class DiagnosticsExecutionPolicyTest {
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
             stores.upsertProfile(
-                com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity(
+                com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity(
                     id = "profile-1",
                     name = "Policy profile",
                     source = "test",
@@ -158,7 +158,7 @@ class DiagnosticsExecutionPolicyTest {
                     networkDnsPathPreferenceStore =
                         DefaultNetworkDnsPathPreferenceStore(stores, TestDiagnosticsHistoryClock()),
                     networkEdgePreferenceStore =
-                        com.poyka.ripdpi.data.diagnostics.DefaultNetworkEdgePreferenceStore(
+                        com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkEdgePreferenceStore(
                             stores,
                             TestDiagnosticsHistoryClock(),
                         ),
@@ -205,7 +205,7 @@ class DiagnosticsExecutionPolicyTest {
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
             stores.upsertProfile(
-                com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity(
+                com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity(
                     id = "automatic-probing",
                     name = "Automatic probing",
                     source = "test",
@@ -260,7 +260,7 @@ class DiagnosticsExecutionPolicyTest {
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
             stores.upsertProfile(
-                com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity(
+                com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity(
                     id = "automatic-probing",
                     name = "Automatic probing",
                     source = "test",
@@ -329,7 +329,7 @@ class DiagnosticsExecutionPolicyTest {
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
             stores.upsertProfile(
-                com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity(
+                com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity(
                     id = "legacy",
                     name = "Legacy",
                     source = "bundled",

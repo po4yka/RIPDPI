@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.codec.RipDpiDirectPathCapability
-import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
 import com.poyka.ripdpi.data.dns.DnsProviderDnsSb
@@ -15,6 +15,7 @@ import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
 import com.poyka.ripdpi.data.network.toActiveDnsSettings
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.toActiveDnsSettings
 import com.poyka.ripdpi.service.dns.ResolvedMapping
 import com.poyka.ripdpi.service.dns.ResolverMappingCache
 import com.poyka.ripdpi.service.dns.ResolverMappingCandidate

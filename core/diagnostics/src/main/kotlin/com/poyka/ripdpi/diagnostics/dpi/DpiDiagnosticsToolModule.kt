@@ -3,7 +3,7 @@ package com.poyka.ripdpi.diagnostics.dpi
 import android.content.Context
 import com.poyka.ripdpi.core.RipDpiProxyBindings
 import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
-import com.poyka.ripdpi.data.diagnostics.DiagnosticsHttpClientFactory
+import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsHttpClientFactory
 import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistDetector
 import com.poyka.ripdpi.diagnostics.dpich.CompositeSubnetMetadataLookup
 import com.poyka.ripdpi.diagnostics.dpich.DohBootstrapSpoofingDetector
