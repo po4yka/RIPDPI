@@ -24,6 +24,9 @@ pub ripdpi_strategy_trait::DesyncAction::WriteFake::ttl: core::option::Option<u8
 pub ripdpi_strategy_trait::DesyncAction::WriteUrgent
 pub ripdpi_strategy_trait::DesyncAction::WriteUrgent::prefix: alloc::vec::Vec<u8>
 pub ripdpi_strategy_trait::DesyncAction::WriteUrgent::urgent_byte: u8
+pub enum ripdpi_strategy_trait::DiscordDissect
+pub ripdpi_strategy_trait::DiscordDissect::Request
+pub ripdpi_strategy_trait::DiscordDissect::Response
 pub enum ripdpi_strategy_trait::FlowDirection
 pub ripdpi_strategy_trait::FlowDirection::Inbound
 pub ripdpi_strategy_trait::FlowDirection::Outbound
@@ -81,6 +84,11 @@ pub enum ripdpi_strategy_trait::StrategyVerdict
 pub ripdpi_strategy_trait::StrategyVerdict::Apply
 pub ripdpi_strategy_trait::StrategyVerdict::Drop
 pub ripdpi_strategy_trait::StrategyVerdict::FallbackPlain
+pub enum ripdpi_strategy_trait::XmppDissect
+pub ripdpi_strategy_trait::XmppDissect::Features
+pub ripdpi_strategy_trait::XmppDissect::Proceed
+pub ripdpi_strategy_trait::XmppDissect::StartTls
+pub ripdpi_strategy_trait::XmppDissect::Stream
 pub struct ripdpi_strategy_trait::BitTorrentDissect
 pub struct ripdpi_strategy_trait::Capabilities
 pub ripdpi_strategy_trait::Capabilities::available: alloc::vec::Vec<ripdpi_strategy_trait::RuntimeCapability>
@@ -93,7 +101,6 @@ pub struct ripdpi_strategy_trait::DesyncPlan
 pub ripdpi_strategy_trait::DesyncPlan::actions: alloc::vec::Vec<ripdpi_strategy_trait::DesyncAction>
 pub ripdpi_strategy_trait::DesyncPlan::verdict: ripdpi_strategy_trait::StrategyVerdict
 pub struct ripdpi_strategy_trait::DhtDissect
-pub struct ripdpi_strategy_trait::DiscordDissect
 pub struct ripdpi_strategy_trait::Dissect
 pub ripdpi_strategy_trait::Dissect::dst_port: u16
 pub ripdpi_strategy_trait::Dissect::is_ipv6: bool
@@ -161,7 +168,6 @@ pub ripdpi_strategy_trait::TlsDissect::sni: core::option::Option<alloc::string::
 pub struct ripdpi_strategy_trait::UtpBitTorrentDissect
 pub struct ripdpi_strategy_trait::WireGuardDissect
 pub ripdpi_strategy_trait::WireGuardDissect::message_type: core::option::Option<u32>
-pub struct ripdpi_strategy_trait::XmppDissect
 pub static ripdpi_strategy_trait::STRATEGY_DESCRIPTOR_REGISTRATIONS: linkme::distributed_slice::DistributedSlice<[ripdpi_strategy_trait::StrategyDescriptorRegistration]>
 pub static ripdpi_strategy_trait::STRATEGY_STEP_REGISTRATIONS: linkme::distributed_slice::DistributedSlice<[ripdpi_strategy_trait::StrategyStepRegistration]>
 pub trait ripdpi_strategy_trait::DesyncStrategy: core::marker::Send + core::marker::Sync

@@ -1,13 +1,18 @@
 #![forbid(unsafe_code)]
 
+mod bittorrent;
+mod discord;
 mod udp;
+mod xmpp;
 
 pub use udp::{UdpProtocolHint, udp_protocol_hint};
+pub use xmpp::{XMPP_PREFIX_LIMIT, XmppPrefix, after_xmpp_features, classify_xmpp_prefix, xmpp_stream_tail};
 
 use aes::Aes256;
 use cipher::{KeyIvInit, StreamCipher};
 use ripdpi_strategy_trait::{
-    DhtDissect, DnsDissect, L7Protocol, MtprotoDissect, QuicDissect, StunDissect, TlsDissect, WireGuardDissect,
+    BitTorrentDissect, DhtDissect, DnsDissect, L7Protocol, MtprotoDissect, QuicDissect, StunDissect, TlsDissect,
+    UtpBitTorrentDissect, WireGuardDissect,
 };
 
 /// Classifies a TCP stream prefix or a complete UDP datagram without heap allocation.
@@ -15,14 +20,19 @@ use ripdpi_strategy_trait::{
 ///
 /// Dissect fields filled: `Quic.version`, `WireGuard.message_type`, `Dtls.is_client_hello`,
 /// `Dns.is_query`, and `Tls.is_client_hello` (always true). `Tls.sni` stays `None`: the
-/// backends parse the SNI from the payload themselves. `Stun`, `Dht`, and `Mtproto` carry no
-/// fields. Discord, XMPP, BitTorrent, and uTP have no detector.
+/// backends parse SNI themselves. Discord and XMPP carry the observed stage.
 pub fn classify_l7(payload: &[u8], src_port: u16, dst_port: u16, is_udp: bool) -> L7Protocol {
     if payload.len() < 2 {
         return L7Protocol::Unknown;
     }
 
     if is_udp {
+        if let Some(stage) = discord::discovery(payload) {
+            return L7Protocol::Discord(stage);
+        }
+        if bittorrent::utp_handshake(payload) {
+            return L7Protocol::UtpBitTorrent(UtpBitTorrentDissect);
+        }
         if let Some(version) = quic_initial_version(payload) {
             return L7Protocol::Quic(QuicDissect { version: Some(version) });
         }
@@ -38,6 +48,10 @@ pub fn classify_l7(payload: &[u8], src_port: u16, dst_port: u16, is_udp: bool) -
             Some(UdpProtocolHint::Stun) if udp::stun_message(payload) => return L7Protocol::Stun(StunDissect),
             _ => {}
         }
+    } else if bittorrent::handshake(payload) {
+        return L7Protocol::BitTorrent(BitTorrentDissect);
+    } else if let XmppPrefix::Stage(stage) = classify_xmpp_prefix(payload) {
+        return L7Protocol::Xmpp(stage);
     } else if is_tls_client_hello(payload) {
         return L7Protocol::Tls(TlsDissect { sni: None, is_client_hello: true });
     }
@@ -57,6 +71,13 @@ pub fn classify_l7(payload: &[u8], src_port: u16, dst_port: u16, is_udp: bool) -
     }
 
     L7Protocol::Unknown
+}
+
+/// Whether another write can complete an as-yet unclassified TCP stream prefix.
+pub fn tcp_prefix_pending(payload: &[u8]) -> bool {
+    payload.len() < 64
+        || (payload.len() < bittorrent::HANDSHAKE_LEN && payload.starts_with(bittorrent::SIGNATURE))
+        || classify_xmpp_prefix(payload) == XmppPrefix::Incomplete
 }
 
 fn is_tls_client_hello(payload: &[u8]) -> bool {

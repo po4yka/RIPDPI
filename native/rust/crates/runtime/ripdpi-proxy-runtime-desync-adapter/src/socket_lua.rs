@@ -1,10 +1,13 @@
 //! Payload-only Lua planning for existing protected proxy sockets.
 
+mod stream_window;
+
 use std::io;
 use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use stream_window::StreamWindow;
 
 use ripdpi_packets::{
     http_marker_info, parse_quic_initial, parse_quic_initial_layout, parse_tls, reassembled_tls_sni,
@@ -95,7 +98,7 @@ impl SocketLuaStrategies {
             tcp_target: OnceLock::new(),
             tcp_host: OnceLock::new(),
             tcp_payload_seen: OnceLock::new(),
-            window: Mutex::new(StreamWindow { open: true, prefix: Vec::new() }),
+            window: Mutex::new(StreamWindow::default()),
         }
     }
 }
@@ -109,33 +112,6 @@ pub struct SocketLuaFlow {
     tcp_host: OnceLock<String>,
     tcp_payload_seen: OnceLock<()>,
     window: Mutex<StreamWindow>,
-}
-
-/// Largest stream prefix any signature needs (MTProto obfuscated2 init).
-const CLASSIFY_WINDOW_BYTES: usize = 64;
-
-/// TCP classification window: open until a protocol is recognized or
-/// `CLASSIFY_WINDOW_BYTES` stream bytes were seen. Holds at most that many bytes.
-struct StreamWindow {
-    open: bool,
-    prefix: Vec<u8>,
-}
-
-impl StreamWindow {
-    /// Prefix plus current payload, or None once the window closed.
-    fn head(&self, payload: &[u8]) -> Option<Vec<u8>> {
-        self.open.then(|| [self.prefix.as_slice(), payload].concat())
-    }
-
-    fn advance(&mut self, head: Option<Vec<u8>>, decided: bool) {
-        let Some(head) = head else { return };
-        if decided || head.len() >= CLASSIFY_WINDOW_BYTES {
-            self.open = false;
-            self.prefix = Vec::new();
-        } else {
-            self.prefix = head;
-        }
-    }
 }
 
 impl SocketLuaFlow {
@@ -185,11 +161,8 @@ impl SocketLuaFlow {
             // so it cannot nest. Writes of one flow are sequential; the lock only guards
             // the shared handle.
             let mut window = self.window.lock().unwrap_or_else(PoisonError::into_inner);
-            let head = window.head(payload);
             let inspect_http = !payload.is_empty() && self.tcp_payload_seen.set(()).is_ok();
-            let result = dissect_payload(src, dst, true, payload, head.as_deref(), inspect_http);
-            window.advance(head, result.0.proto != L7Protocol::Unknown);
-            result
+            window.dissect(src, dst, payload, inspect_http)
         } else if let Some(hello) = hello {
             let (mut dissect, _, _) = dissect_payload(src, dst, false, payload, None, false);
             dissect.proto = L7Protocol::Quic(QuicDissect { version: Some(hello.version) });
@@ -763,6 +736,45 @@ mod stream_window_regressions {
         }
         assert!(udp.plan_udp(src, dst, &[0; 12], None, None).unwrap().is_none());
         assert!(udp.plan_udp(src, "127.0.0.1:443".parse().unwrap(), query, None, None).unwrap().is_none());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn socket_reports_split_peer_handshake_and_individual_xmpp_stages() {
+        let (strategies, dir) = load("negotiation", "");
+        let flow = strategies.open_flow();
+        let mut peer = b"\x13BitTorrent protocol".to_vec();
+        peer.extend_from_slice(&[0; 48]);
+        assert_eq!(write(&flow, &peer[..64]).as_deref(), Some(b"unknown".as_slice()));
+        assert_eq!(write(&flow, &peer[64..]).as_deref(), Some(b"bt_handshake".as_slice()));
+        assert_eq!(write(&flow, &peer).as_deref(), Some(b"unknown".as_slice()));
+
+        let flow = strategies.open_flow();
+        let opening = b"<?xml version='1.0'?><stream:stream xmlns='jabber:client' xmlns:stream='http://etherx.jabber.org/streams'>";
+        assert_eq!(write(&flow, &opening[..70]).as_deref(), Some(b"unknown".as_slice()));
+        assert_eq!(write(&flow, &opening[70..]).as_deref(), Some(b"xmpp_stream".as_slice()));
+        assert_eq!(write(&flow, b"<message/>").as_deref(), Some(b"unknown".as_slice()));
+        assert_eq!(write(&flow, b"<start").as_deref(), Some(b"unknown".as_slice()));
+        assert_eq!(
+            write(&flow, b"tls xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>").as_deref(),
+            Some(b"xmpp_starttls".as_slice())
+        );
+        assert_eq!(write(&flow, b"opaque").as_deref(), Some(b"unknown".as_slice()));
+        let features = b"<stream:features>";
+        let offer = b"<starttls xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>";
+        for split in [0, 7, features.len()] {
+            let receiver = strategies.open_flow();
+            let first = [opening.as_slice(), &features[..split]].concat();
+            assert_eq!(write(&receiver, &first).as_deref(), Some(b"xmpp_stream".as_slice()));
+            if split < features.len() {
+                assert_eq!(write(&receiver, &features[split..]).as_deref(), Some(b"xmpp_features".as_slice()));
+            }
+            assert_eq!(write(&receiver, offer).as_deref(), Some(b"unknown".as_slice()));
+            assert_eq!(write(&receiver, b"</stream:fea").as_deref(), Some(b"unknown".as_slice()));
+            let end = b"tures><proceed xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>";
+            assert_eq!(write(&receiver, end).as_deref(), Some(b"xmpp_proceed".as_slice()));
+            assert_eq!(write(&receiver, opening).as_deref(), Some(b"unknown".as_slice()));
+        }
         std::fs::remove_dir_all(dir).unwrap();
     }
 

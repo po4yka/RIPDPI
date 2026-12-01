@@ -1,5 +1,5 @@
 {
- "total": 45311,
+ "total": 45307,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2738,7 +2738,7 @@
   "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/protocol_payload.rs": 6,
   "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/protocol_payload/http_response.rs": 4,
   "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/protocol_payload/request.rs": 1,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/socket_lua.rs": 17,
+  "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/socket_lua.rs": 13,
   "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/tcp_rotation.rs": 5,
   "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/src/udp_desync.rs": 34,
   "native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter/tests/desync_primitive_audit_probe.rs": 269,

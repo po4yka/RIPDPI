@@ -18,8 +18,8 @@ mod enabled {
         Function, HookTriggers, Lua, LuaOptions, LuaString, RegistryKey, StdLib, Table, Value, Variadic, VmState,
     };
     use ripdpi_strategy_trait::{
-        DesyncAction, DesyncPlan, DesyncStrategy, FlowId, L7Protocol, RuntimeCapability, StrategyContext,
-        StrategyDescriptor, StrategyError, StrategyPlanOutcome, StrategyVerdict,
+        DesyncAction, DesyncPlan, DesyncStrategy, DiscordDissect, FlowId, L7Protocol, RuntimeCapability,
+        StrategyContext, StrategyDescriptor, StrategyError, StrategyPlanOutcome, StrategyVerdict, XmppDissect,
     };
     use thiserror::Error;
 
@@ -1523,7 +1523,14 @@ mod enabled {
                     "dns_response"
                 }
             }
-            L7Protocol::Xmpp(_) => "xmpp_stream",
+            L7Protocol::Discord(DiscordDissect::Request) => "discord_ip_discovery",
+            L7Protocol::Discord(DiscordDissect::Response) => "discord_ip_discovery_response",
+            L7Protocol::Xmpp(stage) => match stage {
+                XmppDissect::Stream => "xmpp_stream",
+                XmppDissect::Features => "xmpp_features",
+                XmppDissect::StartTls => "xmpp_starttls",
+                XmppDissect::Proceed => "xmpp_proceed",
+            },
             L7Protocol::Mtproto(_) => "mtproto_initial",
             L7Protocol::BitTorrent(_) => "bt_handshake",
             L7Protocol::UtpBitTorrent(_) => "utp_bt_handshake",

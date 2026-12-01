@@ -139,17 +139,27 @@ pub struct WireGuardDissect {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DhtDissect;
 
-/// Discord IP discovery packet dissection metadata.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct DiscordDissect;
+/// Stage of the Discord voice IP discovery exchange.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DiscordDissect {
+    #[default]
+    Request,
+    Response,
+}
 
 /// STUN packet dissection metadata.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StunDissect;
 
-/// XMPP stream packet dissection metadata.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct XmppDissect;
+/// XMPP element observed at the head of the plaintext payload.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum XmppDissect {
+    #[default]
+    Stream,
+    Features,
+    StartTls,
+    Proceed,
+}
 
 /// DNS query or response dissection metadata.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

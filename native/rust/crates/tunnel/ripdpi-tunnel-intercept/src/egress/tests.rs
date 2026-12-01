@@ -109,6 +109,39 @@ fn tun_lua_receives_existing_udp_protocol_and_subtype() {
 }
 
 #[test]
+fn tun_lua_observes_negotiation_stages_on_the_current_packet() {
+    let script = write_lua_script("tun-negotiation", "function report(d) return d.l7payload end");
+    let yaml = format!(
+        "version: 1\nstrategies: [{{id: report, steps: [{{type: lua, function: report, script_paths: [{}]}}]}}]",
+        script.display()
+    );
+    let mut tun =
+        TunEgressInterceptor::new_with_base_dir(Some(&yaml), script.dir(), RecordingInjector::default()).unwrap();
+    let mut discovery = [0; 74];
+    discovery[1] = 1;
+    discovery[3] = 70;
+    let mut answer = discovery;
+    answer[1] = 2;
+    answer[8..17].copy_from_slice(b"127.0.0.1");
+    answer[73] = 53;
+    let mut utp = vec![0; 20];
+    utp[0] = 1;
+    utp.extend_from_slice(b"\x13BitTorrent protocol");
+    utp.resize(88, 0);
+    for (packet, stage) in [
+        (ipv4_udp_packet(49152, 5000, &discovery), "discord_ip_discovery"),
+        (ipv4_udp_packet(5000, 49152, &answer), "discord_ip_discovery_response"),
+        (ipv4_udp_packet(49152, 5000, &utp), "utp_bt_handshake"),
+        (ipv4_tcp_packet(49152, 5000, &utp[20..]), "bt_handshake"),
+        (ipv4_tcp_packet(49152, 5222, b"<proceed xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>"), "xmpp_proceed"),
+        (ipv4_tcp_packet(49152, 5222, b"<message/>"), "unknown"),
+    ] {
+        assert!(tun.handle_packet(&packet), "{stage}");
+        assert_eq!(packet_payload(tun.injector.packets.last().unwrap()), stage.as_bytes());
+    }
+}
+
+#[test]
 fn dns_profile_matches_only_classified_payloads_on_both_transports() {
     let script = write_lua_script("dns-match", "function report(d) return d.l7payload end");
     let yaml = format!(
