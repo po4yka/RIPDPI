@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status
 
-import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 
 data class StatusPauseUiState(
     val available: Boolean = false,
@@ -8,6 +8,6 @@ data class StatusPauseUiState(
     val mode: com.poyka.ripdpi.data.status.Mode? = null,
     val deadlineWallMillis: Long? = null,
     val remainingMillis: Long? = null,
-    val failure: com.poyka.ripdpi.data.PauseFailure? = null,
+    val failure: com.poyka.ripdpi.data.runtime.state.PauseFailure? = null,
     val requestFailed: Boolean = false,
 )

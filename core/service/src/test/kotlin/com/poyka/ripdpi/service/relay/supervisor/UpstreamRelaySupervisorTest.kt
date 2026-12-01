@@ -151,7 +151,7 @@ class UpstreamRelaySupervisorTest {
             val exits = mutableListOf<SupervisorExitCause>()
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -229,7 +229,7 @@ class UpstreamRelaySupervisorTest {
                 runCatching {
                     supervisor.start(
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -259,7 +259,7 @@ class UpstreamRelaySupervisorTest {
                 )
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -289,7 +289,7 @@ class UpstreamRelaySupervisorTest {
                 )
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -335,7 +335,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs =
                         testRelayResolutionInputs(
@@ -372,7 +372,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs =
                         testRelayResolutionInputs(
@@ -404,7 +404,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs =
                         testRelayResolutionInputs(
@@ -436,7 +436,7 @@ class UpstreamRelaySupervisorTest {
                 runCatching {
                     supervisor.startRace(
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         plan = racePlan(),
@@ -483,7 +483,7 @@ class UpstreamRelaySupervisorTest {
                 runCatching {
                     pendingSupervisor.startRace(
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         plan = racePlan(),
@@ -528,7 +528,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.startRace(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 plan = racePlan(),
@@ -571,7 +571,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs =
                         testRelayResolutionInputs(
@@ -599,7 +599,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     plan = racePlan(cachedFallbackProfileId = RealityProfileId),
@@ -626,7 +626,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs =
                         testRelayResolutionInputs(
@@ -657,7 +657,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     plan = plan,
@@ -693,7 +693,7 @@ class UpstreamRelaySupervisorTest {
                 async {
                     supervisor.startRace(
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         plan = racePlan(),
@@ -723,7 +723,7 @@ class UpstreamRelaySupervisorTest {
                     override suspend fun resolve(
                         config: RipDpiRelayConfig,
                         inputs: RelayResolutionInputs,
-                        expectedSelection: com.poyka.ripdpi.data.RuntimeConfigurationSelection,
+                        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
                     ) = sampleResolvedRelayConfig(kind = config.kind, profileId = config.profileId).copy(
                         udpEnabled = config.kind == RelayKindHysteria2,
                     )
@@ -807,7 +807,7 @@ class UpstreamRelaySupervisorTest {
             val promoted =
                 supervisor.startRace(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs =
                         testRelayResolutionInputs(
@@ -841,7 +841,7 @@ class UpstreamRelaySupervisorTest {
                 runCatching {
                     supervisor.start(
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         config = RipDpiRelayConfig(enabled = true, kind = RelayKindVlessReality),
@@ -871,7 +871,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -899,7 +899,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -951,7 +951,7 @@ class UpstreamRelaySupervisorTest {
                     runCatching {
                         supervisor.start(
                             expectedSelection =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.runtime.state
                                     .RuntimeConfigurationSelection("native"),
                             inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                             requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -985,7 +985,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1015,7 +1015,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1047,7 +1047,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1063,7 +1063,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1101,7 +1101,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1173,7 +1173,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1255,7 +1255,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
                 config = requestedConfig,
@@ -1297,7 +1297,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1342,7 +1342,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
                 config =
@@ -1411,7 +1411,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs =
                     testRelayResolutionInputs(
@@ -1473,7 +1473,7 @@ class UpstreamRelaySupervisorTest {
             try {
                 supervisor.start(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1510,7 +1510,7 @@ class UpstreamRelaySupervisorTest {
             try {
                 supervisor.start(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1572,7 +1572,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1665,7 +1665,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1741,7 +1741,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1798,7 +1798,7 @@ class UpstreamRelaySupervisorTest {
             try {
                 supervisor.start(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1856,7 +1856,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1918,7 +1918,7 @@ class UpstreamRelaySupervisorTest {
             try {
                 supervisor.start(
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -1982,7 +1982,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs =
                     testRelayResolutionInputs(
@@ -2047,7 +2047,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs =
                     testRelayResolutionInputs(
@@ -2112,7 +2112,7 @@ class UpstreamRelaySupervisorTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs =
                     testRelayResolutionInputs(
@@ -2152,7 +2152,7 @@ class UpstreamRelaySupervisorTest {
     private suspend fun UpstreamRelaySupervisor.startEndpointFixture(): StartedRelayRuntime =
         start(
             expectedSelection =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationSelection("native"),
             inputs = testRelayResolutionInputs(),
             requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),

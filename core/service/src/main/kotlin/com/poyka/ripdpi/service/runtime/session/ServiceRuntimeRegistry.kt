@@ -64,7 +64,7 @@ abstract class ServiceRuntimeSession
                 is RuntimePolicyReloadIntent.Explicit -> {
                     kotlinx.coroutines.withContext(
                         RuntimeCommandStartAuthority(
-                            com.poyka.ripdpi.data.RuntimeAppliedIntent
+                            com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                                 .Activation(intent.receipt),
                         ),
                     ) { reloadPolicy(isCurrent) }
@@ -73,25 +73,25 @@ abstract class ServiceRuntimeSession
 
         private var autolearnActivationGeneration: Long = 0L
         private var configurationRevision: Long = 0L
-        internal lateinit var originalAppliedIntent: com.poyka.ripdpi.data.RuntimeAppliedIntent
+        internal lateinit var originalAppliedIntent: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
             private set
 
-        internal fun captureOriginalAppliedIntent(original: com.poyka.ripdpi.data.RuntimeAppliedIntent) {
+        internal fun captureOriginalAppliedIntent(original: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent) {
             check(!::originalAppliedIntent.isInitialized) { "Runtime intent was already captured" }
             originalAppliedIntent = original
         }
 
-        internal var pauseResumeIntent: com.poyka.ripdpi.data.PauseIntent? = null
-        internal var lastPositiveReceipt: com.poyka.ripdpi.data.RuntimeActivationReceipt? = null
-        internal var lastPositiveAppliedIdentity: com.poyka.ripdpi.data.RuntimeAppliedUseIdentity? = null
+        internal var pauseResumeIntent: com.poyka.ripdpi.data.runtime.state.PauseIntent? = null
+        internal var lastPositiveReceipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt? = null
+        internal var lastPositiveAppliedIdentity: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity? = null
 
-        internal fun nextAppliedIntent(): com.poyka.ripdpi.data.RuntimeAppliedIntent =
+        internal fun nextAppliedIntent(): com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent =
             lastPositiveAppliedIdentity?.let {
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Continuation(checkNotNull(lastPositiveReceipt), it)
             } ?: originalAppliedIntent
 
-        internal var configurationAttempt: com.poyka.ripdpi.data.RuntimeConfigurationAttempt? = null
+        internal var configurationAttempt: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt? = null
         internal var effectiveConfigurationIdentity: RuntimeConfigurationIdentity? = null
         internal var effectiveProviderIdentity: RuntimeConfigurationIdentity? = null
 
@@ -287,6 +287,6 @@ sealed interface RuntimePolicyReloadIntent {
     data object Automatic : RuntimePolicyReloadIntent
 
     data class Explicit(
-        val receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+        val receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
     ) : RuntimePolicyReloadIntent
 }

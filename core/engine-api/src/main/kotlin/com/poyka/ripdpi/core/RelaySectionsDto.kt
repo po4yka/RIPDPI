@@ -132,7 +132,7 @@ data class RelayMieruSection(
     val mieruMultiplexing: String,
     val mieruMtu: Int,
     val mieruHandshakeMode: String? = null,
-    val mieruTrafficPattern: com.poyka.ripdpi.data.MieruTrafficPattern? = null,
+    val mieruTrafficPattern: com.poyka.ripdpi.data.relay.MieruTrafficPattern? = null,
 )
 
 data class RelaySshSection(

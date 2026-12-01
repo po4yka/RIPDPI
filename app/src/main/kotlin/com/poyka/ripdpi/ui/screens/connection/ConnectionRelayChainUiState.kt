@@ -20,11 +20,11 @@ import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.RelayTrustDomain
-import com.poyka.ripdpi.data.RelayTrustDomainWarning
-import com.poyka.ripdpi.data.detectRelayChainTrustWarning
 import com.poyka.ripdpi.data.isSupportedChainEntryHop
 import com.poyka.ripdpi.data.isSupportedChainExitHop
+import com.poyka.ripdpi.data.relay.RelayTrustDomain
+import com.poyka.ripdpi.data.relay.RelayTrustDomainWarning
+import com.poyka.ripdpi.data.relay.detectRelayChainTrustWarning
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

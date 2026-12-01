@@ -22,42 +22,42 @@ import com.poyka.ripdpi.core.XrayNativeBridge
 import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.PauseAuthorityPersistence
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PausePhase
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
-import com.poyka.ripdpi.data.ProfileQualityStore
 import com.poyka.ripdpi.data.ProfileUtilityCatalogReader
-import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityStore
+import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
+import com.poyka.ripdpi.data.profile.xray.XrayListenerState
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeCoordinator
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
+import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.PausePhase
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.displayMessage
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
 import com.poyka.ripdpi.data.strategy.setStrategyChains
-import com.poyka.ripdpi.data.xray.DurableXrayProfileStore
 import com.poyka.ripdpi.data.xray.XrayImportParser
-import com.poyka.ripdpi.data.xray.XrayListenerState
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor
 import com.poyka.ripdpi.data.xray.XrayProviderBuildInfo
-import com.poyka.ripdpi.data.xray.XrayProviderProbeCoordinator
-import com.poyka.ripdpi.data.xray.XrayProviderProbeKind
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
@@ -230,9 +230,9 @@ class XrayProviderE2ETest {
 
     @Inject lateinit var selectorGroups: com.poyka.ripdpi.data.ProxyGroupRepository
 
-    @Inject lateinit var selectorSelections: com.poyka.ripdpi.data.selector.SelectorSelectionStore
+    @Inject lateinit var selectorSelections: com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 
-    @Inject lateinit var selectorActive: com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
+    @Inject lateinit var selectorActive: com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
 
     @Inject lateinit var selectorMutationStores: com.poyka.ripdpi.data.ProfileMutationStores
 
@@ -456,11 +456,11 @@ class XrayProviderE2ETest {
                 val parsed = XrayImportParser().parse(link, XrayProviderBuildInfo.upstreamTag)
                 check(parsed is XrayImportParser.Result.Accepted)
                 val policy =
-                    com.poyka.ripdpi.data.PayloadFailoverPolicy(
+                    com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy(
                         2,
                         "select",
                         listOf("quality-a.example.test", "quality-b.example.test").map { host ->
-                            com.poyka.ripdpi.data.PayloadProbeControl(
+                            com.poyka.ripdpi.data.profile.quality.PayloadProbeControl(
                                 "https://$host/quality-payload",
                                 manifest.getInt("qualityBytes"),
                                 manifest.getString("qualitySha256"),
@@ -472,7 +472,7 @@ class XrayProviderE2ETest {
                         2,
                         120,
                         900,
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.profile.quality
                             .ProfileQualityPolicy(2_097_152, 16_777_216, 3_600, 20, 50),
                     )
                 val probe =

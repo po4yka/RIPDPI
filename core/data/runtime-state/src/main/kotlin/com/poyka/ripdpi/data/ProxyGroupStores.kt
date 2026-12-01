@@ -1,12 +1,25 @@
 package com.poyka.ripdpi.data
 
 import android.content.Context
+import com.poyka.ripdpi.data.profile.KeystoreEncryptedPreferences
+import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.migrateStoredHealthPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
+import com.poyka.ripdpi.data.relay.Hysteria2Realm
+import com.poyka.ripdpi.data.relay.MaxNaiveConcurrency
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.relay.migrateStoredHysteriaPortHopping
+import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
 import dagger.Module
@@ -91,7 +104,7 @@ data class Subscription(
     /** Per-endpoint credentials, sealed together with the subscription blob. */
     val mirrors: SubscriptionMirrorSet = SubscriptionMirrorSet(),
     /** DNS-Morph delivery fallback declared by the latest accepted bundle. */
-    val dnsMorph: com.poyka.ripdpi.data.subscription.DnsMorphBridge? = null,
+    val dnsMorph: com.poyka.ripdpi.data.subscription.delivery.DnsMorphBridge? = null,
     val migration: com.poyka.ripdpi.data.subscription.MigrationDelivery? = null,
     /** Server tags of the locally imported bundle; a re-import with the same set updates this group. */
     val localBundleTags: Set<String> = emptySet(),

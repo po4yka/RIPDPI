@@ -22,8 +22,8 @@ import com.poyka.ripdpi.core.detection.checker.VerdictEngine
 import com.poyka.ripdpi.core.detection.checker.WebRtcLeakChecker
 import com.poyka.ripdpi.core.detection.consensus.IpConsensusResult
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import javax.inject.Inject
 
 class DefaultGeoIpCheckerPort

@@ -1,6 +1,16 @@
 package com.poyka.ripdpi.data
 
 import app.cash.turbine.test
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseReceipt
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerPlus
@@ -145,7 +155,7 @@ class ProfileMutationRecoveryCoordinatorTest : RoomProfileTest() {
             val original =
                 WarpCredentials(profileId = profile.id, deviceId = "device", accessToken = "original-fixture")
             coordinator.upsertWarp(
-                coordinator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+                coordinator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
                 profile,
                 original,
                 emptyList(),
@@ -154,7 +164,7 @@ class ProfileMutationRecoveryCoordinatorTest : RoomProfileTest() {
             )
             val capturedRevision = coordinator.warpRuntimeRevision(profile.id)
             coordinator.upsertWarp(
-                coordinator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+                coordinator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
                 profile.copy(id = "unrelated"),
                 original.copy(profileId = "unrelated"),
                 emptyList(),
@@ -163,7 +173,7 @@ class ProfileMutationRecoveryCoordinatorTest : RoomProfileTest() {
             )
             assertEquals(capturedRevision, coordinator.warpRuntimeRevision(profile.id))
             coordinator.upsertWarp(
-                coordinator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+                coordinator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
                 profile.copy(displayName = "user name"),
                 original.copy(displayName = "user name", license = "user-license"),
                 emptyList(),
@@ -264,7 +274,9 @@ class ProfileMutationRecoveryCoordinatorTest : RoomProfileTest() {
             val failure =
                 runCatching {
                     fixture.coordinator().upsertRelay(
-                        fixture.coordinator().captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+                        fixture.coordinator().captureMutation(
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
+                        ),
                         profile = original.copy(server = "edited.example"),
                         credentials = originalCredentials,
                         enabled = true,
@@ -301,7 +313,9 @@ class ProfileMutationRecoveryCoordinatorTest : RoomProfileTest() {
             fixture.settings.update { setWarpProfileId(profile.id) }
 
             fixture.coordinator().deleteWarp(
-                fixture.coordinator().captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion),
+                fixture.coordinator().captureMutation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                ),
                 profile.id,
                 clearActive = true,
             )
@@ -322,7 +336,7 @@ private suspend fun assertStaleProvisioningAfterUserAba(
     val updated = fixture.warpCredentials.load(profile.id)!!
     val updatedRevision = coordinator.warpRuntimeRevision(profile.id)
     coordinator.upsertWarp(
-        coordinator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+        coordinator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
         profile,
         updated.copy(accessToken = "user-other-fixture"),
         emptyList(),
@@ -330,7 +344,7 @@ private suspend fun assertStaleProvisioningAfterUserAba(
         WarpScannerModeAutomatic,
     )
     coordinator.upsertWarp(
-        coordinator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+        coordinator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
         profile,
         updated,
         emptyList(),

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.lifecycle.permission
 
-import com.poyka.ripdpi.data.ApplicationScope
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.service.platform.device.RuntimePermissionChecker
 import dagger.Binds
 import dagger.Module

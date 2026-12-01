@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+
 sealed interface ProfileUtilitySelectionResult {
     data object Superseded : ProfileUtilitySelectionResult
 

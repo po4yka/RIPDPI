@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.selector
 
-import com.poyka.ripdpi.data.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
 
 /** Group-qualified event. A manual reservation is captured at publication and never read afresh at dispatch. */
 data class SelectorReloadRequest(

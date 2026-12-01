@@ -2,11 +2,11 @@ package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerPlus
@@ -71,7 +71,7 @@ class DefaultWarpEnrollmentFlowService
         ): WarpEnrollmentSnapshot {
             val preparation =
                 profileMutations.captureMutation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation,
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
                 )
             val scanSettings = appSettingsRepository.snapshot()
             val normalizedProfileId = normalizeWarpProfileId(profileId, displayName)
@@ -166,7 +166,10 @@ class DefaultWarpEnrollmentFlowService
             check(activeProfile.accountKind != WarpAccountKindZeroTrust) {
                 "Zero Trust profiles require reenrollment instead of consumer refresh"
             }
-            val preparation = profileMutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit)
+            val preparation =
+                profileMutations.captureMutation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
+                )
             val scanSettings = appSettingsRepository.snapshot()
             val provisioning = refreshConsumerProvisioning(activeProfile, credentials, runtimeRevision)
             val refreshedCredentials = mergeRefreshedCredentials(activeProfile, credentials, provisioning)
@@ -253,17 +256,17 @@ class DefaultWarpEnrollmentFlowService
         private fun enrollmentEndpoints(
             profileId: String,
             networkScopeKey: String?,
-            endpoint: com.poyka.ripdpi.data.WarpEndpointCacheEntry?,
-        ): List<com.poyka.ripdpi.data.WarpEndpointCacheEntry> =
+            endpoint: com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry?,
+        ): List<com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry> =
             listOfNotNull(normalizeWarpEndpoint(profileId, networkScopeKey, endpoint))
                 .flatMap {
-                    listOf(it, it.copy(networkScopeKey = com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey))
+                    listOf(it, it.copy(networkScopeKey = com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey))
                 }.distinctBy { it.networkScopeKey }
 
         private suspend fun commitRuntimeProvisioning(
             profile: WarpProfile,
             refreshed: WarpCredentials,
-            endpoint: com.poyka.ripdpi.data.WarpEndpointCacheEntry?,
+            endpoint: com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry?,
             before: WarpCredentials,
             revision: Long,
         ) {

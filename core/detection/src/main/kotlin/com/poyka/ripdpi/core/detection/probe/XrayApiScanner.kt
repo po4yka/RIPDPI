@@ -2,7 +2,7 @@
 
 package com.poyka.ripdpi.core.detection.probe
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import io.grpc.Status
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.bootstrap
 
-import com.poyka.ripdpi.data.ApplicationIoScope
+import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.service.provider.warp.WarpBootstrapLoopbackPortAllocator
 import com.poyka.ripdpi.service.provider.warp.WarpBootstrapProxyRuntimePolicy
 import com.poyka.ripdpi.service.provider.warp.enrollment.WarpBootstrapProxyConfig

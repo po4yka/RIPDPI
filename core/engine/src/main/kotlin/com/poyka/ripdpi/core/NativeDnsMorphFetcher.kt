@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.subscription.DnsMorphBridge
-import com.poyka.ripdpi.data.subscription.DnsMorphFetcher
+import com.poyka.ripdpi.data.subscription.delivery.DnsMorphBridge
+import com.poyka.ripdpi.data.subscription.delivery.DnsMorphFetcher
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
 import dagger.Module

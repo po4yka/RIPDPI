@@ -1,20 +1,20 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.ProfileUtilityCatalogEntry
-import com.poyka.ripdpi.data.ProfileUtilityReference
-import com.poyka.ripdpi.data.ProfileUtilityState
-import com.poyka.ripdpi.data.RecentProfileUse
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeAppliedUseIdentity
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityState
+import com.poyka.ripdpi.data.runtime.state.RecentProfileUse
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import org.junit.Assert.assertEquals
@@ -33,16 +33,16 @@ class ProfileUtilityItemProjectionTest {
     @Test
     fun `quality budget joins only matching selector group`() {
         val budget =
-            com.poyka.ripdpi.data.ProfileQualityBudget(
+            com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget(
                 "first",
                 0,
                 8192,
                 8192,
                 5000,
-                com.poyka.ripdpi.data.ProfileQualityReason.BudgetExhausted,
+                com.poyka.ripdpi.data.profile.quality.ProfileQualityReason.BudgetExhausted,
             )
         val quality =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.profile.quality
                 .ProfileQualitySnapshot(budgets = mapOf("first" to budget))
         val items = profileUtilityItems(catalog(), state(), emptyMap(), emptyMap(), quality)
         assertEquals(budget, items.single { it.reference == firstMember }.quality?.budget)

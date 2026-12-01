@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.VpnService
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.startAction
@@ -48,7 +48,7 @@ import javax.inject.Singleton
 
 private data class UserIntentStartupFallbackLease(
     val generation: Long,
-    val snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+    val snapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
 ) : StartupFallbackLease
 
 @Singleton
@@ -56,7 +56,7 @@ class DefaultServiceController private constructor(
     private val context: Context,
     private val serviceStateStore: ServiceStateStore,
     private val serviceIntentArbiter: ServiceIntentArbiter,
-    private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+    private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     private val appSettings: com.poyka.ripdpi.data.AppSettingsRepository,
     private val profileRecovery: com.poyka.ripdpi.data.ProfileMutationRecoveryAccess,
     runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
@@ -81,7 +81,7 @@ class DefaultServiceController private constructor(
         bootSessionStateStore: BootSessionStateStore,
         runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
         serviceIntentArbiter: ServiceIntentArbiter,
-        pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+        pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
         appSettings: com.poyka.ripdpi.data.AppSettingsRepository,
         profileRecovery: com.poyka.ripdpi.data.ProfileMutationRecoveryAccess,
     ) : this(
@@ -104,15 +104,15 @@ class DefaultServiceController private constructor(
         ),
     )
 
-    override suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot =
+    override suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             profileRecovery.readRecovered { pauseAuthority.snapshotAuthority() }
         }
 
     override suspend fun authorizeBootPolicyStart(
         mode: Mode,
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): com.poyka.ripdpi.data.RuntimeActivationReceipt? =
+        expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+    ): com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt? =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             profileRecovery.readRecovered {
                 if (!appSettings.snapshot().startOnBoot || preflight(mode) is ServiceStartPreflightResult.Rejected) {
@@ -125,7 +125,7 @@ class DefaultServiceController private constructor(
 
     override fun startBootPolicy(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
     ): ServiceStartResult =
         dispatch.start(
             mode,
@@ -158,7 +158,7 @@ class DefaultServiceController private constructor(
     private fun dispatchRecoveryStart(
         mode: Mode,
         action: String,
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult =
         pauseAuthority.authorizeRecovery(mode, expected)?.let { receipt ->
             serviceIntentArbiter.dispatchExplicit(receipt)?.let { lease ->
@@ -169,7 +169,7 @@ class DefaultServiceController private constructor(
     override fun startForBootRecovery(
         mode: Mode,
         broadcastAction: String,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult =
         dispatchRecoveryStart(
             mode,
@@ -184,7 +184,7 @@ class DefaultServiceController private constructor(
     override fun startVpnTransport(
         requestId: Long,
         expectedTarget: TransportFailoverTarget,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     ): ServiceStartResult {
         val lease =
             serviceIntentArbiter.dispatchExplicit(receipt)
@@ -194,18 +194,18 @@ class DefaultServiceController private constructor(
 
     override fun startForProcessDeathRecovery(
         mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult = dispatchRecoveryStart(mode, processDeathRecoveryStartAction, reference)
 
     override fun startForDiagnostics(
         mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult = dispatchRecoveryStart(mode, diagnosticsStartAction, reference)
 
     override fun restartVpnForTransportFailover(
         requestId: Long,
         expectedTarget: TransportFailoverTarget,
-        reference: com.poyka.ripdpi.data.PauseAuthorityRef,
+        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
     ): ServiceStartResult =
         dispatch.start(
             mode = Mode.VPN,
@@ -251,13 +251,15 @@ class DefaultServiceController private constructor(
         }
     }
 
-    override fun stopForDiagnostics(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
+    override fun stopForDiagnostics(reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot) {
         if (pauseAuthority.snapshotAuthority() == reference) {
             dispatch.stop(diagnosticsStopAction, null, reference.reference, expectedSnapshot = reference)
         }
     }
 
-    override fun stopForDiagnosticsCompensation(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
+    override fun stopForDiagnosticsCompensation(
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+    ) {
         if (pauseAuthority.snapshotAuthority() == reference) {
             dispatch.stop(diagnosticsCompensatingStopAction, null, reference.reference, expectedSnapshot = reference)
         }

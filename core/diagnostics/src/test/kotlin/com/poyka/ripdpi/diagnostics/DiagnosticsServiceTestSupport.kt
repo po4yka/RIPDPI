@@ -13,12 +13,6 @@ import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
 import com.poyka.ripdpi.data.OrderedServiceStateStore
-import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
-import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.ServerCapabilityRecord
-import com.poyka.ripdpi.data.ServerCapabilityScope
-import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
@@ -69,6 +63,12 @@ import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
 import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityScope
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode

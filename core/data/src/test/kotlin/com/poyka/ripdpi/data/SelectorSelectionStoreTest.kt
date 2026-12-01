@@ -1,7 +1,10 @@
 package com.poyka.ripdpi.data
 
 import app.cash.turbine.test
-import com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

@@ -1,8 +1,12 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
+import com.poyka.ripdpi.data.profile.ProfileMutationJournalCorruptionException
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationPhase
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -130,7 +134,7 @@ class LegacyProfileImportTransactionTest : RoomProfileTest() {
                 )
                 val stop = authority.reserveStop()
                 val newer = XrayProviderSelectionRecord(XrayProviderSelectionRecord.ProviderKindXray, "newer")
-                com.poyka.ripdpi.data.xray
+                com.poyka.ripdpi.data.profile.xray
                     .SharedPreferencesXrayProviderSelectionStore(legacy.context)
                     .update(newer)
                 legacy.fixture.initialize()

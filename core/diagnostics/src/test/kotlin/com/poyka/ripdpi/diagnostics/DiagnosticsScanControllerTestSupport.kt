@@ -2,8 +2,8 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.toRipDpiRuntimeContext
-import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 import org.junit.Assert.fail
 
 internal fun FakeNetworkFingerprintProvider.transportSwitchHandoverEvent() =

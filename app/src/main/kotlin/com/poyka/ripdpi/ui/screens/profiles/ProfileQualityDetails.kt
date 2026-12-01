@@ -6,9 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.ProfileQualityDecisionReason
-import com.poyka.ripdpi.data.ProfileQualityReason
-import com.poyka.ripdpi.data.ProfileQualityStatus
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecisionReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityStatus
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

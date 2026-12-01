@@ -3,8 +3,8 @@ package com.poyka.ripdpi.service.provider.awg
 import com.poyka.ripdpi.core.ResolvedRipDpiAmneziaWgConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgCarrierKind
 import com.poyka.ripdpi.core.RipDpiAmneziaWgObfuscationConfig
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.awg.requireRuntimeReady
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
 import com.poyka.ripdpi.service.vpn.tunnel.effectiveDnsServers
 import com.poyka.ripdpi.service.vpn.tunnel.vpnProfileInterface
 import dagger.Binds
@@ -89,7 +89,8 @@ private fun String.toCarrierKind(): RipDpiAmneziaWgCarrierKind =
  * this stays a plain field map (including the additive `s3`/`s4` and the AWG 3.1
  * `i1`..`i5` special-junk templates).
  */
-private fun com.poyka.ripdpi.data.awg.AwgActivationObfuscation.toObfuscationConfig(): RipDpiAmneziaWgObfuscationConfig =
+private fun com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation.toObfuscationConfig():
+    RipDpiAmneziaWgObfuscationConfig =
     RipDpiAmneziaWgObfuscationConfig(
         wireProfile = wireProfile,
         jc = jc,

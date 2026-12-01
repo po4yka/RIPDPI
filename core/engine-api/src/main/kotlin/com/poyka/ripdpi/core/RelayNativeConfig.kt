@@ -2,8 +2,8 @@ package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.data.RelayCongestionControlBbr
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
-import com.poyka.ripdpi.data.effective
-import com.poyka.ripdpi.data.nativeMieruHandshakeMode
+import com.poyka.ripdpi.data.relay.effective
+import com.poyka.ripdpi.data.relay.nativeMieruHandshakeMode
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
@@ -193,9 +193,9 @@ data class ResolvedRipDpiRelayConfig(
     val mieruMultiplexing: String = com.poyka.ripdpi.data.RelayMieruMultiplexingMiddle,
     val mieruMtu: Int = com.poyka.ripdpi.data.RelayMieruMtuDefault,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val mieruHandshakeMode: String = com.poyka.ripdpi.data.MieruHandshakeStandard,
+    val mieruHandshakeMode: String = com.poyka.ripdpi.data.relay.MieruHandshakeStandard,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val mieruTrafficPattern: com.poyka.ripdpi.data.MieruTrafficPattern? = null,
+    val mieruTrafficPattern: com.poyka.ripdpi.data.relay.MieruTrafficPattern? = null,
     val sshHost: String = "",
     val sshPort: Int = 0,
     val sshUsername: String? = null,

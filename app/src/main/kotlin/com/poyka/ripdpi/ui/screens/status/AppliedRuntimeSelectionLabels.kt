@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun RuntimeConfigurationSelection.confirmedSelectionLabels(strings: StringResolver): List<String> =

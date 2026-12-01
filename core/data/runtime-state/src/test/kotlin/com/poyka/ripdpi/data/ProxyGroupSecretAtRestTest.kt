@@ -1,9 +1,15 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.fakes.FakeProxyGroupBlobStore
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.testMutationPreparationSource
+import com.poyka.ripdpi.data.runtime.testPauseAuthority
 import com.poyka.ripdpi.data.subscription.MigrationDelivery
 import com.poyka.ripdpi.data.subscription.MigrationMetadata
-import com.poyka.ripdpi.data.subscription.SubscriptionMirror
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirror
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -73,9 +79,9 @@ class ProxyGroupSecretAtRestTest {
                 DefaultProxyGroupRepository(
                     com.poyka.ripdpi.data
                         .ProxyGroupCatalog(blobStore),
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime
                         .testMutationPreparationSource(
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime
                                 .testPauseAuthority(),
                         ),
                 )
@@ -93,9 +99,9 @@ class ProxyGroupSecretAtRestTest {
                 DefaultProxyGroupRepository(
                     com.poyka.ripdpi.data
                         .ProxyGroupCatalog(blobStore),
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime
                         .testMutationPreparationSource(
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime
                                 .testPauseAuthority(),
                         ),
                 ).list().single()
@@ -114,18 +120,18 @@ class ProxyGroupSecretAtRestTest {
                 DefaultProxyGroupRepository(
                     com.poyka.ripdpi.data
                         .ProxyGroupCatalog(blobStore),
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime
                         .testMutationPreparationSource(
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime
                                 .testPauseAuthority(),
                         ),
                 )
             repo.add(sampleGroup())
 
             repo.delete(
-                com.poyka.ripdpi.data.ProfileMutationPreparation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion,
-                    com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 ),
                 "g1",

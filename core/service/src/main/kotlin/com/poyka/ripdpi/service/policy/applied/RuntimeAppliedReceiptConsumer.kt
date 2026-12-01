@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.service.policy.applied
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileUtilityReference
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeAppliedUseIdentity
-import com.poyka.ripdpi.data.RuntimeAppliedUseReceipt
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.session.config.CandidateConfigurationProof
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentity
@@ -235,7 +235,7 @@ private fun RuntimeConfigurationSelection.profileUtilityReferences(): List<Profi
 
 private fun AppliedRuntimeConfiguration.payloadFingerprint(): String {
     val payload =
-        com.poyka.ripdpi.data.RuntimeAppliedPayload(
+        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedPayload(
             requestedSelection,
             effectiveSelection,
             dns,

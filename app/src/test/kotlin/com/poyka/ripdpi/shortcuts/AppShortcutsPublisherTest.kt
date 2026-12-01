@@ -6,8 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,12 +140,12 @@ class AppShortcutsPublisherTest {
 }
 
 private class FakeSelectorSelectionStore : SelectorSelectionStore {
-    override fun manualReceipt(groupId: String): com.poyka.ripdpi.data.DurableCommandReceipt? = null
+    override fun manualReceipt(groupId: String): com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt? = null
 
     override suspend fun selectReserved(
         groupId: String,
         profileId: String,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     ): Boolean = error("Reserved activation is outside this fixture's scenario")
 
     private val flows = HashMap<String, MutableStateFlow<String?>>()
@@ -213,12 +213,12 @@ private class FlowBackedProxyGroupRepository(
     }
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         val preparation =
-            com.poyka.ripdpi.data.ProfileMutationPreparation(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+            com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                 receipt.authority,
             )
         list().forEach { delete(preparation, it.id) }
@@ -235,7 +235,7 @@ private class FlowBackedProxyGroupRepository(
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) {
         source.value = source.value.filterNot { it.id == id }

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 
 /**
  * Classifies a single proxy share-link URI into a [ProxyImportRequest].

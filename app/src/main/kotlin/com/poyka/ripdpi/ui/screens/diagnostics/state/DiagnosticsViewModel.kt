@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.xray.XrayProviderProbeCoordinator
-import com.poyka.ripdpi.data.xray.XrayProviderProbeReport
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeCoordinator
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.components.bufferForUiLifecycle

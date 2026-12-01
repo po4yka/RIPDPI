@@ -21,7 +21,7 @@ import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayKindWebTunnel
-import com.poyka.ripdpi.data.relayKindSupportsUdpAssociation
+import com.poyka.ripdpi.data.relay.relayKindSupportsUdpAssociation
 import com.poyka.ripdpi.service.relay.model.EgressRequirements
 
 /**

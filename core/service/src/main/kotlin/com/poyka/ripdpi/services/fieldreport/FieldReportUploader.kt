@@ -12,12 +12,12 @@ import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory

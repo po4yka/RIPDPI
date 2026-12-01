@@ -2,11 +2,7 @@ package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
-import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.StrategyPackMorphPolicy
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
-import com.poyka.ripdpi.data.StrategyPackStateStore
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModeOutcome
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
@@ -20,6 +16,10 @@ import com.poyka.ripdpi.data.network.PreferredStack
 import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
 import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.AsnRoutingMapCatalog
 import com.poyka.ripdpi.data.strategy.AsnRoutingMapEntry

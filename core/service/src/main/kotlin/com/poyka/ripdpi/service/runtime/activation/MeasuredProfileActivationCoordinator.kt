@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.activation
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
-import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProfileUtilitySelectionResult
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
@@ -51,7 +51,7 @@ class MeasuredProfileActivationCoordinator
             lease: MeasuredProfileSelectionLease,
             mode: Mode,
         ): MeasuredProfileActivationFailure? {
-            var bound: com.poyka.ripdpi.data.RuntimeActivationReceipt? = null
+            var bound: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt? = null
             val origin = failedSwitchRestorer.captureRunning()
             val outcome =
                 runCatching {
@@ -84,7 +84,7 @@ class MeasuredProfileActivationCoordinator
         }
 
         private suspend fun dispatchBound(
-            bound: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+            bound: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
             lease: MeasuredProfileSelectionLease,
             mode: Mode,
         ): MeasuredProfileActivationFailure? {
@@ -101,8 +101,8 @@ class MeasuredProfileActivationCoordinator
         }
 
         private fun cancelOwned(
-            selected: com.poyka.ripdpi.data.ProfileActivationReceipt,
-            bound: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            selected: com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt,
+            bound: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ) {
             try {
                 if (bound == null) {

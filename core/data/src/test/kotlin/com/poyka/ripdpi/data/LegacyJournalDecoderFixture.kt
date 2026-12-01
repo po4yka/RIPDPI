@@ -1,5 +1,11 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.PendingProfileMutation
+import com.poyka.ripdpi.data.profile.ProfileMutationFamily
+import com.poyka.ripdpi.data.profile.ProfileMutationJournal
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+
 /** Only tests pure legacy decoding; importer tests cover actual preference and Room persistence. */
 internal class LegacyJournalDecoderFixture {
     private var source: PendingProfileMutation? = null

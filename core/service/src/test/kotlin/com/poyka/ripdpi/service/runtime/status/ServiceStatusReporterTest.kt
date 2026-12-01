@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.runtime.status
 
-import com.poyka.ripdpi.data.DefaultStartupJournal
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.runtime.evidence.DefaultStartupJournal
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
@@ -451,7 +451,7 @@ class ServiceStatusReporterTest {
     @Test
     fun statusOnlyUpdatePreservesExistingXrayProviderSnapshot() {
         val existingSnapshot =
-            com.poyka.ripdpi.data.xray.XrayProviderSnapshot(
+            com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot(
                 xrayVersion = "25.1.0",
                 profileName = "edge-relay",
                 outboundProtocol = "vless",

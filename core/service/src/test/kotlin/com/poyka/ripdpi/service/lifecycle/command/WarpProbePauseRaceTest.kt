@@ -75,8 +75,8 @@ class WarpProbePauseRaceTest {
             protection.clear(owner)
         }
 
-    private object NoopBootSessionStateStore : com.poyka.ripdpi.data.boot.BootSessionStateStore {
-        override fun lastSession(): com.poyka.ripdpi.data.boot.BootSessionPointer? = null
+    private object NoopBootSessionStateStore : com.poyka.ripdpi.data.runtime.BootSessionStateStore {
+        override fun lastSession(): com.poyka.ripdpi.data.runtime.BootSessionPointer? = null
 
         override fun recordSession(
             profileId: String,

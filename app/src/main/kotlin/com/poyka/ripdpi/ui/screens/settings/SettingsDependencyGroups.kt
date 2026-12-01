@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.settings
 import com.poyka.ripdpi.core.detection.community.CommunityComparisonStore
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.StrategyPackStateStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.warp.WarpPayloadGenCatalog
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator

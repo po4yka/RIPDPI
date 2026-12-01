@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.data.backup
 
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.UnreadableCredentialException
-import com.poyka.ripdpi.data.logUnreadableCredential
 import com.poyka.ripdpi.data.persistence.ProfileDatabase
 import com.poyka.ripdpi.data.persistence.ProfileRows
-import com.poyka.ripdpi.data.xray.XrayProfileMetadataRecord
-import com.poyka.ripdpi.data.xray.XrayProfileSecretRecord
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
+import com.poyka.ripdpi.data.secret.logUnreadableCredential
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -20,9 +20,9 @@ interface BackupPrivateDataStore {
     suspend fun snapshot(): BackupPrivateDataV1
 
     suspend fun replaceAll(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         data: BackupPrivateDataV1,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 }
 
 /** Private profile backup reads and replacements use the shared Room transaction boundary. */
@@ -36,9 +36,9 @@ class DefaultBackupPrivateDataStore
         override suspend fun snapshot(): BackupPrivateDataV1 = database.read { it.privateBackupSnapshot() }
 
         override suspend fun replaceAll(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             data: BackupPrivateDataV1,
-        ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+        ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
             data.validateBackupPrivateData()
             return profileMutations.replacePrivateBackup(preparation, data)
         }

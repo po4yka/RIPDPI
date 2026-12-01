@@ -133,7 +133,7 @@ class FinalmaskCompatibilityTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(featureFlags = mapOf(StrategyFeatureFinalmask to true)),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
@@ -191,7 +191,7 @@ class FinalmaskCompatibilityTest {
 
             supervisor.start(
                 expectedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 inputs = testRelayResolutionInputs(featureFlags = mapOf(StrategyFeatureFinalmask to true)),
                 requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),

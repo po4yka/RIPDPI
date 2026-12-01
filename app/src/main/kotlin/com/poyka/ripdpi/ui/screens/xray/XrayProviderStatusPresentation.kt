@@ -3,10 +3,10 @@ package com.poyka.ripdpi.ui.screens.xray
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.xray.XrayConnectionStage
-import com.poyka.ripdpi.data.xray.XrayProviderFailureClass
-import com.poyka.ripdpi.data.xray.XrayProviderProbeKind
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
+import com.poyka.ripdpi.data.profile.xray.XrayConnectionStage
+import com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 

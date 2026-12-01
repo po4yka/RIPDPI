@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 
 internal object ProfileUtilityTestTags {
     const val Screen = "profile_utility-screen"

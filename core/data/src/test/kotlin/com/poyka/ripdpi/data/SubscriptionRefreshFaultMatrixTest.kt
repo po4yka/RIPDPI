@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
-import com.poyka.ripdpi.data.awg.AwgSecrets
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch

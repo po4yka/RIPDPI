@@ -125,7 +125,7 @@ class RecordingInstrumentedServiceController :
 
     override fun recordStart(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
     ): ServiceStartResult {
         startedModes += mode
         return receipt?.let(ServiceStartResult::Accepted) ?: ServiceStartResult.MaintenanceAccepted(mode)
@@ -150,7 +150,7 @@ class RecordingInstrumentedServiceController :
     ): ServiceStartResult? {
         if (!intentArbiter.isCurrent(lease)) return null
         val receipt =
-            lease.durable as? com.poyka.ripdpi.data.RuntimeActivationReceipt
+            lease.durable as? com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
                 ?: return ServiceStartResult.Rejected(mode, ServiceStartRejectionReason.Superseded)
         if (receipt.mode != mode) return ServiceStartResult.Rejected(mode, ServiceStartRejectionReason.Superseded)
         val preflight = preflight(mode)
@@ -179,15 +179,15 @@ class RecordingInstrumentedServiceController :
     override fun startVpnTransport(
         requestId: Long,
         expectedTarget: TransportFailoverTarget,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     ): ServiceStartResult {
         val activation =
             when (receipt) {
-                is com.poyka.ripdpi.data.RuntimeActivationReceipt -> {
+                is com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt -> {
                     receipt
                 }
 
-                is com.poyka.ripdpi.data.ProfileActivationReceipt -> {
+                is com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt -> {
                     testAuthority.bindProfileActivation(
                         receipt,
                         Mode.VPN,
@@ -217,7 +217,7 @@ class RecordingInstrumentedServiceController :
 
     private data class RecordingStartupFallbackLease(
         val generation: Long,
-        val snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        val snapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ) : StartupFallbackLease
 }
 

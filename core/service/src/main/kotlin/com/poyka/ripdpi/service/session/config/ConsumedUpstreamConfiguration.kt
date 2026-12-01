@@ -8,7 +8,7 @@ import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 /** Immutable service-private material captured from the exact configuration passed to start. */
 internal class ConsumedUpstreamConfiguration private constructor(
     private val canonical: String,
-    val selection: com.poyka.ripdpi.data.RuntimeConfigurationSelection,
+    val selection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
     val measuredInputProof: CandidateConfigurationProof?,
 ) {
     fun identityMaterial(): String = canonical
@@ -19,7 +19,7 @@ internal class ConsumedUpstreamConfiguration private constructor(
         fun relay(config: ResolvedRipDpiRelayConfig) =
             ConsumedUpstreamConfiguration(
                 RipDpiEncodeDefaultsJson.encodeToString(ResolvedRipDpiRelayConfig.serializer(), config),
-                com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                     "native",
                     relayKind = config.kind,
                     transport =
@@ -52,7 +52,7 @@ internal class ConsumedUpstreamConfiguration private constructor(
                         scannerMaxRttMs = 0,
                     ),
                 ),
-                com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                     "native",
                     transport = "wireguard",
                     relayKind = "warp",
@@ -64,7 +64,7 @@ internal class ConsumedUpstreamConfiguration private constructor(
         fun awg(config: ResolvedRipDpiAmneziaWgConfig) =
             ConsumedUpstreamConfiguration(
                 RipDpiEncodeDefaultsJson.encodeToString(ResolvedRipDpiAmneziaWgConfig.serializer(), config),
-                com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                     "native",
                     relayKind = "amneziawg",
                     transport = config.carrier.name.lowercase(),

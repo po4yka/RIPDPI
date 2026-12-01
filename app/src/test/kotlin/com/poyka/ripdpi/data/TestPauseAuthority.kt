@@ -1,5 +1,18 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseClock
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.PauseClockReading
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+
 fun testPauseAuthority(): PauseIntentAuthority =
     PauseIntentAuthority(
         object : PauseAuthorityPersistence {
@@ -14,7 +27,7 @@ fun testPauseAuthority(): PauseIntentAuthority =
         object : PauseClock {
             override fun read() = PauseClockReading(1_800_000_000_000L, 10_000L, 7)
         },
-        com.poyka.ripdpi.data
+        com.poyka.ripdpi.data.runtime
             .RuntimeIntentLinearizer(),
     ).apply { initializeAfterMigration() }
 
@@ -37,15 +50,18 @@ fun testMutationPreparationSource(): PauseMutationPreparationSource =
             ProfileMutationPreparation(origin, authority.reference())
 
         override suspend fun <T> mutateCatalog(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             block: suspend () -> T,
         ): T {
-            check(commitMutationIntent(preparation) != com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded)
+            check(
+                commitMutationIntent(preparation) !=
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Superseded,
+            )
             return block()
         }
 
         override suspend fun <T> mutateReservedCatalog(
-            receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+            receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
             block: suspend () -> T,
         ): T = block()
 
@@ -53,7 +69,7 @@ fun testMutationPreparationSource(): PauseMutationPreparationSource =
             preparation: ProfileMutationPreparation,
             groupId: String,
             memberId: String,
-            choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
+            choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
         ): ProfileMutationOutcome {
             val outcome = commitMutationIntent(preparation)
             val receipt = (outcome as? ProfileMutationOutcome.Reserved)?.receipt as? ProfileActivationReceipt
@@ -61,7 +77,7 @@ fun testMutationPreparationSource(): PauseMutationPreparationSource =
                 choice.commitMember(
                     groupId,
                     memberId,
-                    com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                    com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                         .Manual(receipt),
                 )
             }

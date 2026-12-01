@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
@@ -13,7 +11,9 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicyProofTransferBytes
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
-import com.poyka.ripdpi.data.policyHandoverDeliveryId
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
+import com.poyka.ripdpi.data.runtime.evidence.policyHandoverDeliveryId
 import com.poyka.ripdpi.data.status.Mode
 import kotlinx.serialization.Serializable
 import javax.inject.Inject

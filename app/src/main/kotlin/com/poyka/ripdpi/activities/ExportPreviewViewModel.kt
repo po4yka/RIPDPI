@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.ApplicationIoScope
+import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.diagnostics.export.CheckedDiagnosticsExportHandoff
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeasePhase

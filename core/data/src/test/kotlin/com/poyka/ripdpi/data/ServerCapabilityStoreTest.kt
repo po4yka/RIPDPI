@@ -10,6 +10,11 @@ import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
 import com.poyka.ripdpi.data.network.TransportPolicy
 import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityScope
+import com.poyka.ripdpi.data.runtime.evidence.effectiveTransportPolicyEnvelope
+import com.poyka.ripdpi.data.runtime.evidence.mergeCapabilityRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

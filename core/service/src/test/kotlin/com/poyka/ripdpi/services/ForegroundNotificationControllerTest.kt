@@ -4,10 +4,10 @@ import android.app.Notification
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import com.poyka.ripdpi.data.PauseIntent
-import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.runtime.state.PauseIntent
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.startAction
 import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationTarget

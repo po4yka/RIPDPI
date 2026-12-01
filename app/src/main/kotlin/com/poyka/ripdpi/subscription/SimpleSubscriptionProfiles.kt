@@ -2,9 +2,9 @@ package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.subscription.Base64SubscriptionParser
-import com.poyka.ripdpi.data.subscription.ClashSubscriptionParser
 import com.poyka.ripdpi.data.subscription.SingBoxSkipReason
 import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
+import com.poyka.ripdpi.data.subscription.format.ClashSubscriptionParser
 import com.poyka.ripdpi.data.subscription.splitNativeProfiles
 
 private val UriSchemePattern = Regex("[a-z][a-z0-9+.-]{1,15}")

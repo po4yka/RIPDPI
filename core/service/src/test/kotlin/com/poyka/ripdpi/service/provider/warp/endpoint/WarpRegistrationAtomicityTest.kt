@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.provider.warp.endpoint
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.service.provider.warp.enrollment.DefaultWarpEnrollmentFlowService

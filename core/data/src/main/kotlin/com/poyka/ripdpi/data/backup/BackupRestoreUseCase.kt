@@ -254,7 +254,7 @@ class BackupRestoreUseCase
             return try {
                 val preparation =
                     profileMutations.captureMutation(
-                        com.poyka.ripdpi.data.ProfileMutationOrigin.RestoreProfiles,
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.RestoreProfiles,
                     )
                 val outcome =
                     profileMutations.restoreBackup(
@@ -265,7 +265,7 @@ class BackupRestoreUseCase
                         staged.privateData,
                     )
                 check(
-                    outcome != com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded,
+                    outcome != com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Superseded,
                 ) { "Profile restore intent was superseded" }
                 Log.i(
                     LogTag,

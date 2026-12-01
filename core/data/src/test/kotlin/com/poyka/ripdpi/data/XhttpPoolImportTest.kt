@@ -18,7 +18,7 @@ class XhttpPoolImportTest {
             val profile = result.profiles.single() as ProxyProfile.Vless
             assertEquals(limit, profile.xhttpMaxConnections)
             org.junit.Assert.assertNull(
-                com.poyka.ripdpi.data.uri.ProxyUriCodec
+                com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
                     .encodeOrNull(profile),
             )
         }

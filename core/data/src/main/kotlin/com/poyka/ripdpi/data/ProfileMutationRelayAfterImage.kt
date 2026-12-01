@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module

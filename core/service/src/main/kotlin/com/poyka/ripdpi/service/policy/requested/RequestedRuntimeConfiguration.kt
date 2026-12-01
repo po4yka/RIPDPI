@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.policy.requested
 
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.service.relay.config.RelayResolutionInputs
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentity
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentityFactory

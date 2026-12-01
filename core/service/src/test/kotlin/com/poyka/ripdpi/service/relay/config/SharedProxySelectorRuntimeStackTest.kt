@@ -58,7 +58,7 @@ class SharedProxySelectorRuntimeStackTest {
             val result =
                 fixture.stack.start(
                     requestedSelection =
-                        com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                        com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                             "native",
                             relayKind = profile.kind,
                             profileId = profile.id,
@@ -98,7 +98,7 @@ class SharedProxySelectorRuntimeStackTest {
                 runCatching {
                     fixture.stack.start(
                         requestedSelection =
-                            com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                                 "native",
                                 relayKind = profile.kind,
                                 profileId = profile.id,

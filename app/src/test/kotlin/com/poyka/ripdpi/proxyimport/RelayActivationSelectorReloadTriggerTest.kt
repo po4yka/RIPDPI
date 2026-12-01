@@ -1,36 +1,36 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.PauseAuthorityPersistence
-import com.poyka.ripdpi.data.PauseAuthorityState
-import com.poyka.ripdpi.data.PauseClock
-import com.poyka.ripdpi.data.PauseClockReading
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PauseMutationPreparationSource
-import com.poyka.ripdpi.data.ProfileActivationReceipt
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileMutationPreparation
-import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.RuntimeActivationPhase
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeAppliedUseIdentity
-import com.poyka.ripdpi.data.RuntimeAppliedUseReceipt
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeIntentLinearizer
 import com.poyka.ripdpi.data.SelectorRelayProfileMapping
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
 import com.poyka.ripdpi.data.mapRelayProfile
-import com.poyka.ripdpi.data.selector.DefaultSelectorSelectionStore
-import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.selector.DefaultSelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseClock
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.PauseClockReading
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationPhase
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
@@ -296,7 +296,7 @@ class RelayActivationSelectorReloadTriggerTest {
     private suspend fun manualPickInRoom(
         refresher: RunningRelayRefresher,
         stateStore: FakeServiceStateStore = FakeServiceStateStore().apply { setStatus(AppStatus.Running, Mode.VPN) },
-        verify: suspend (com.poyka.ripdpi.data.selector.SelectorSelectionStore) -> Unit,
+        verify: suspend (com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore) -> Unit,
     ): List<Mode> {
         val persistence =
             com.poyka.ripdpi.data.testing.RoomProfileFixture(
@@ -349,7 +349,7 @@ class RelayActivationSelectorReloadTriggerTest {
 
         override fun recordStart(
             mode: Mode,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ): com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult {
             starts += mode
             return com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
@@ -378,8 +378,8 @@ class RelayActivationSelectorReloadTriggerTest {
         revision: Long = 1L,
     ) = mapOf(
         Mode.VPN to
-            com.poyka.ripdpi.data.RuntimeConfigurationApplication.Applied(
-                com.poyka.ripdpi.data.AppliedRuntimeConfiguration(
+            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication.Applied(
+                com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration(
                     runtimeId = "runtime",
                     revision = revision,
                     appliedAt = 1,
@@ -387,18 +387,18 @@ class RelayActivationSelectorReloadTriggerTest {
                     requestedSelection = liveSelection(memberId),
                     effectiveSelection = liveSelection(memberId),
                     dns =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationDns("plain", "system"),
                     strategy =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationStrategy(false),
-                    reason = com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.InitialStart,
+                    reason = com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.InitialStart,
                 ),
             ),
     )
 
     private fun liveSelection(memberId: String) =
-        com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+        com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
             provider = "native",
             relayKind = "trojan",
             profileId = memberId,
@@ -509,7 +509,7 @@ class RelayActivationSelectorReloadTriggerTest {
             fixture.activeGroup.commitMember(
                 "selector",
                 "b",
-                com.poyka.ripdpi.data.selector.SelectorChoiceOrigin.Reconstruction,
+                com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin.Reconstruction,
             )
             assertEquals(true, fixture.selections.snapshot("selector").isManual)
             assertEquals(null, fixture.selections.manualReceipt("selector"))
@@ -674,7 +674,7 @@ class RelayActivationSelectorReloadTriggerTest {
             fixture.activeGroup.commitMember(
                 "selector",
                 "a",
-                com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                     .Manual(receipt),
             )
             val captured = fixture.authority.snapshotAuthority()
@@ -816,20 +816,20 @@ class RelayActivationSelectorReloadTriggerTest {
                     ProfileMutationPreparation(origin, authority.reference())
 
                 override suspend fun activateSelector(
-                    preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                    preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                     groupId: String,
                     memberId: String,
-                    choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
-                ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+                    choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
+                ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
                     val outcome = commitMutationIntent(preparation)
                     val receipt =
-                        (outcome as? com.poyka.ripdpi.data.ProfileMutationOutcome.Reserved)?.receipt
-                            as? com.poyka.ripdpi.data.ProfileActivationReceipt
+                        (outcome as? com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Reserved)?.receipt
+                            as? com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
                     if (receipt != null) {
                         choice.commitMember(
                             groupId,
                             memberId,
-                            com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                            com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                                 .Manual(receipt),
                         )
                     }
@@ -1005,12 +1005,12 @@ class RelayActivationSelectorReloadTriggerTest {
         }
 
         override suspend fun replaceAll(
-            receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+            receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
             groups: List<ProxyGroup>,
         ) {
             val preparation =
-                com.poyka.ripdpi.data.ProfileMutationPreparation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+                com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                     receipt.authority,
                 )
             list().forEach { delete(preparation, it.id) }
@@ -1022,7 +1022,7 @@ class RelayActivationSelectorReloadTriggerTest {
         }
 
         override suspend fun delete(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             id: String,
         ) {
             state.value = state.value.filterNot { it.id == id }
@@ -1040,7 +1040,7 @@ private fun restorer(
         object : com.poyka.ripdpi.services.TestSynchronousServiceController() {
             override fun recordStart(
                 mode: Mode,
-                receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+                receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
             ) = error("Unexpected restart")
 
             override fun recordStop() = Unit

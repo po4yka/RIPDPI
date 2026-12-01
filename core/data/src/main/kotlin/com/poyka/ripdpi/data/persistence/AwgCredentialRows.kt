@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.awg.AwgSecrets
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 
 internal class AwgCredentialRows(

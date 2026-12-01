@@ -2,6 +2,7 @@ package com.poyka.ripdpi.data.awg
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 
 /**
  * A durably-persisted standalone AmneziaWG profile.

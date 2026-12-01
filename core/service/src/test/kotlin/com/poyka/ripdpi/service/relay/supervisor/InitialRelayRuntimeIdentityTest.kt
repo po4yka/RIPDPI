@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.relay.supervisor
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.relay.health.RelayHealthScope
 import com.poyka.ripdpi.service.relay.health.RelayProbePlan

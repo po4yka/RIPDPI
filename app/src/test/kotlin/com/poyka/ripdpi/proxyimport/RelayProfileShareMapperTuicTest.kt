@@ -4,7 +4,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

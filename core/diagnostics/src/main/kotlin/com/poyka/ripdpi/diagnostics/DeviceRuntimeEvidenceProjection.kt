@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalOutcome
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalPhase
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalReason
-import com.poyka.ripdpi.data.DeviceRuntimeDataPlaneDelta
-import com.poyka.ripdpi.data.DeviceRuntimeEvidence
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundCallKind
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundOutcome
-import com.poyka.ripdpi.data.DeviceRuntimeKillSwitchStatus
-import com.poyka.ripdpi.data.DeviceRuntimeLifecyclePhase
-import com.poyka.ripdpi.data.DeviceRuntimeMemoryPressure
-import com.poyka.ripdpi.data.DeviceRuntimeValue
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalOutcome
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalPhase
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalReason
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeDataPlaneDelta
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundCallKind
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundOutcome
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeKillSwitchStatus
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeLifecyclePhase
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeMemoryPressure
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeValue
 import com.poyka.ripdpi.data.status.Mode
 
 internal enum class DeviceStateTrigger(

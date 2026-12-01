@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import com.poyka.ripdpi.data.xray.XrayOutboundHealth
-import com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures
-import com.poyka.ripdpi.data.xray.XrayProviderReadiness
+import com.poyka.ripdpi.data.profile.xray.XrayOutboundHealth
+import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
+import com.poyka.ripdpi.data.profile.xray.XrayProviderReadiness
 import com.poyka.ripdpi.diagnostics.ScanKind
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport

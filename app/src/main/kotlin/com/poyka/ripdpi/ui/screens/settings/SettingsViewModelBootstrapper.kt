@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
-import com.poyka.ripdpi.data.StrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.security.PinVerifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collect

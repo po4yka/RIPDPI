@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
-import com.poyka.ripdpi.data.runningConfiguration
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.runningConfiguration
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment

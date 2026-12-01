@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpCredentialStore
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpEndpointStore
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
@@ -68,8 +68,8 @@ class WarpProfileActivationServiceTest {
 
         override suspend fun setActiveProfileIdOwned(
             profileId: String?,
-            authority: com.poyka.ripdpi.data.PauseIntentAuthority,
-            reference: com.poyka.ripdpi.data.PauseAuthorityRef,
+            authority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
+            reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
             commandId: String,
         ): Boolean =
             authority.intentLinearizer.serialize {

@@ -4,7 +4,7 @@ import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayFinalmaskConfig
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
-import com.poyka.ripdpi.data.validateMieruAdvancedSettings
+import com.poyka.ripdpi.data.relay.validateMieruAdvancedSettings
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 
@@ -77,7 +77,7 @@ internal data class NativeRelayConfig(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val mieruHandshakeMode: String? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val mieruTrafficPattern: com.poyka.ripdpi.data.MieruTrafficPattern? = null,
+    val mieruTrafficPattern: com.poyka.ripdpi.data.relay.MieruTrafficPattern? = null,
     val sshAuthType: String = com.poyka.ripdpi.data.RelaySshAuthTypePassword,
     val sshHostKeyFingerprint: String = "",
     val sshStrictHostKey: Boolean = false,

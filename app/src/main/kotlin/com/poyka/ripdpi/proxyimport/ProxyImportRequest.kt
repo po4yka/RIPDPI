@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.ProxyProfile
  * Outcome of classifying an inbound proxy share-link URI.
  *
  * A single share link (`vless://`, `ss://`, `trojan://`, …) maps to a concrete
- * [ProxyProfile] via [com.poyka.ripdpi.data.uri.ProxyUriCodec]; anything the codec
+ * [ProxyProfile] via [com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec]; anything the codec
  * cannot interpret resolves to [UnsupportedScheme] so callers surface a typed error
  * rather than crashing.
  */

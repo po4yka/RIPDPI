@@ -206,7 +206,7 @@ private fun homeRouteControlPlaneDependencies(): MainControlPlaneDependencies =
                         .HostPackCatalogUiStateStore(),
             ),
         strategyPackStateStore =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.runtime.evidence
                 .InMemoryStrategyPackStateStore(),
         proxyGroupRepository = TestEmptyProxyGroupRepository,
         subscriptionExpiryClock =

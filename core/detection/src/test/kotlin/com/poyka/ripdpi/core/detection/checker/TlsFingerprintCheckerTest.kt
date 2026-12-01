@@ -2,7 +2,7 @@ package com.poyka.ripdpi.core.detection.checker
 
 import com.poyka.ripdpi.core.detection.CategoryResult
 import com.poyka.ripdpi.core.detection.CheckExecutionStatus
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
 import com.poyka.ripdpi.service.runtime.activation.ProfileUtilityProbeFixtures
 import com.poyka.ripdpi.service.runtime.activation.reachableCandidateHttpProbe

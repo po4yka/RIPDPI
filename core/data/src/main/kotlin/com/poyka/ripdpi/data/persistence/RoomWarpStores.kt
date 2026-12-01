@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.PauseAuthorityRef
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
 import javax.inject.Inject
 import javax.inject.Singleton
 

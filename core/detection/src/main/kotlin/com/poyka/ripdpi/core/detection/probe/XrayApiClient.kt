@@ -4,7 +4,7 @@ package com.poyka.ripdpi.core.detection.probe
 
 import com.google.protobuf.ByteString
 import com.google.protobuf.InvalidProtocolBufferException
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.xray.app.proxyman.command.HandlerServiceGrpc
 import com.xray.app.proxyman.command.ListOutboundsRequest
 import com.xray.common.net.IPOrDomain

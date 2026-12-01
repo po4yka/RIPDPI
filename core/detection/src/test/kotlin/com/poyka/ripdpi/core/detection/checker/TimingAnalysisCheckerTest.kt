@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core.detection.checker
 
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

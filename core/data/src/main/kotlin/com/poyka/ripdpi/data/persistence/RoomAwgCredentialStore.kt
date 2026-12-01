@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.awg.AwgCredentialStore
-import com.poyka.ripdpi.data.awg.AwgSecrets
+import com.poyka.ripdpi.data.profile.wireguard.AwgCredentialStore
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
 import javax.inject.Inject
 import javax.inject.Singleton
 

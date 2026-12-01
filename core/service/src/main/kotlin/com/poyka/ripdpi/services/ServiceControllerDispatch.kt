@@ -5,9 +5,9 @@ import android.content.Intent
 import android.net.VpnService
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.startAction
 import com.poyka.ripdpi.data.status.stopAction
@@ -35,23 +35,23 @@ import java.util.Optional
 internal class PreparedServiceUserCommands(
     private val dispatch: ServiceControllerDispatch,
     private val profileRecovery: com.poyka.ripdpi.data.ProfileMutationRecoveryAccess,
-    private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+    private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     private val serviceIntentArbiter: ServiceIntentArbiter,
     private val runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
 ) : ServiceUserCommands {
-    override suspend fun prepareStart(mode: Mode): com.poyka.ripdpi.data.RuntimeActivationReceipt =
+    override suspend fun prepareStart(mode: Mode): com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             profileRecovery.readRecovered { pauseAuthority.reserveStart(mode) }
         }
 
-    override suspend fun prepareStop(): com.poyka.ripdpi.data.RuntimeStopReceipt =
+    override suspend fun prepareStop(): com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             profileRecovery.readRecovered { pauseAuthority.reserveStop() }
         }
 
     override suspend fun prepareStopIfCurrent(
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): com.poyka.ripdpi.data.RuntimeStopReceipt? =
+        expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+    ): com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt? =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             profileRecovery.readRecovered { pauseAuthority.reserveStopIfCurrent(expected) }
         }
@@ -60,7 +60,7 @@ internal class PreparedServiceUserCommands(
 
     override fun startProfileActivation(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.ProfileActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt,
     ): ServiceStartResult {
         val bound =
             pauseAuthority.bindProfileActivation(receipt, mode)
@@ -70,7 +70,7 @@ internal class PreparedServiceUserCommands(
 
     override fun startPrepared(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
     ): ServiceStartResult {
         val lease =
             if (receipt.mode == mode) serviceIntentArbiter.dispatchExplicit(receipt) else null
@@ -84,7 +84,7 @@ internal class PreparedServiceUserCommands(
         return result
     }
 
-    override fun stopPrepared(receipt: com.poyka.ripdpi.data.RuntimeStopReceipt): Boolean {
+    override fun stopPrepared(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt): Boolean {
         val lease = serviceIntentArbiter.dispatchExplicit(receipt) ?: return false
         val snapshot = pauseAuthority.snapshotAuthority()
         return if (snapshot.command?.commandId != receipt.commandId || snapshot.reference != receipt.authority) {
@@ -95,7 +95,7 @@ internal class PreparedServiceUserCommands(
         }
     }
 
-    override fun finishOwnedRuntime(receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt): Boolean {
+    override fun finishOwnedRuntime(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt): Boolean {
         val stopped = pauseAuthority.finishOwnedRuntime(receipt) ?: return false
         return stopPrepared(stopped)
     }
@@ -113,13 +113,15 @@ internal class ServiceControllerDispatch(
     private val bootSessionStateStore: BootSessionStateStore,
     private val runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
     private val serviceIntentArbiter: ServiceIntentArbiter,
-    private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+    private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
 ) {
     private fun acceptedDispatch(
         mode: Mode,
         lease: ServiceDispatchLease?,
     ): ServiceStartResult =
-        (lease?.durable as? com.poyka.ripdpi.data.RuntimeActivationReceipt)?.let(ServiceStartResult::Accepted)
+        (lease?.durable as? com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt)?.let(
+            ServiceStartResult::Accepted,
+        )
             ?: ServiceStartResult.MaintenanceAccepted(mode)
 
     @Suppress("ReturnCount")
@@ -129,7 +131,7 @@ internal class ServiceControllerDispatch(
         transportFailoverRequestId: Long? = null,
         transportFailoverTarget: TransportFailoverTarget? = null,
         dispatchLease: ServiceDispatchLease? = null,
-        expectedDurableReference: com.poyka.ripdpi.data.PauseAuthorityRef? = null,
+        expectedDurableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef? = null,
     ): ServiceStartResult {
         if (expectedDurableReference != null &&
             !serviceIntentArbiter.isDurableCurrent(expectedDurableReference)
@@ -169,7 +171,7 @@ internal class ServiceControllerDispatch(
         transportFailoverRequestId: Long? = null,
         transportFailoverTarget: TransportFailoverTarget? = null,
         dispatchLease: ServiceDispatchLease? = null,
-        expectedDurableReference: com.poyka.ripdpi.data.PauseAuthorityRef? = null,
+        expectedDurableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef? = null,
     ): ServiceStartResult {
         if (dispatchLease != null && !serviceIntentArbiter.isCurrent(dispatchLease)) {
             return ServiceStartResult.Rejected(mode, ServiceStartRejectionReason.Superseded)
@@ -236,7 +238,7 @@ internal class ServiceControllerDispatch(
         action: String,
         lease: ServiceDispatchLease?,
     ) {
-        (lease?.durable as? com.poyka.ripdpi.data.RuntimeActivationReceipt)?.let(::stampRuntimeActivation)
+        (lease?.durable as? com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt)?.let(::stampRuntimeActivation)
         if (lease != null) {
             putExtra(explicitUserIntentGenerationExtra, lease.processGeneration)
             putExtra(durableIntentGenerationExtra, lease.durable.authority.generation)
@@ -248,8 +250,8 @@ internal class ServiceControllerDispatch(
     fun stop(
         action: String,
         lease: ServiceDispatchLease?,
-        reference: com.poyka.ripdpi.data.PauseAuthorityRef,
-        expectedSnapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
+        expectedSnapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ) {
         if (!serviceIntentArbiter.isDurableCurrent(reference) ||
             (lease != null && !serviceIntentArbiter.isCurrent(lease))

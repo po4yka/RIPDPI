@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.policy.applied
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ApplicationScope
-import com.poyka.ripdpi.data.ProfileMutationGenerationSource
 import com.poyka.ripdpi.data.ProxyGroupRepository
+import com.poyka.ripdpi.data.profile.ProfileMutationGenerationSource
 import com.poyka.ripdpi.data.rules.RuleRepository
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfigurationCapture
 import com.poyka.ripdpi.service.provider.awg.AwgEgressSelectionProvider

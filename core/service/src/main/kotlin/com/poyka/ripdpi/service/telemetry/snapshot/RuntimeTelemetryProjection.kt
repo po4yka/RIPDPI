@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
@@ -12,7 +13,6 @@ import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.data.status.deriveRuntimeFieldTelemetry
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelectionProvider
 
@@ -39,7 +39,7 @@ internal class RuntimeTelemetryProjection(
         awgTelemetry: NativeRuntimeSnapshot?,
         telemetryStatuses: RuntimeTelemetryStatuses = RuntimeTelemetryStatuses(),
         failureReason: FailureReason?,
-        xrayProviderSnapshot: com.poyka.ripdpi.data.xray.XrayProviderSnapshot?,
+        xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot?,
     ): ServiceTelemetrySnapshot {
         val proxyTelemetry = statusSnapshot(newStatus, source = "proxy", currentTelemetry.proxyTelemetry)
         val tunnelTelemetry =

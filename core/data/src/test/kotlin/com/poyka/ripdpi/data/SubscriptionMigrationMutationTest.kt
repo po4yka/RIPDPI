@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data
 
 import app.cash.turbine.test
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.data.awg.toMigrationTarget
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.subscription.MigrationMetadata
 import com.poyka.ripdpi.data.subscription.receivedMigration
 import kotlinx.coroutines.test.runTest

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.naive
 
 import com.poyka.ripdpi.core.RelaySocketProtection
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.runInterruptible

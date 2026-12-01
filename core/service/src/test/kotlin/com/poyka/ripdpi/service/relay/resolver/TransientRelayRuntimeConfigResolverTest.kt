@@ -1,11 +1,6 @@
 package com.poyka.ripdpi.service.relay.resolver
 
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
-import com.poyka.ripdpi.data.MieruLowEntropyPattern
-import com.poyka.ripdpi.data.MieruNoncePattern
-import com.poyka.ripdpi.data.MieruPaddingPattern
-import com.poyka.ripdpi.data.MieruTcpFragment
-import com.poyka.ripdpi.data.MieruTrafficPattern
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindMieru
 import com.poyka.ripdpi.data.RelayKindSsh
@@ -14,6 +9,11 @@ import com.poyka.ripdpi.data.RelayMieruMultiplexingHigh
 import com.poyka.ripdpi.data.RelayMieruProtocolUdp
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelaySshAuthTypePrivateKey
+import com.poyka.ripdpi.data.relay.MieruLowEntropyPattern
+import com.poyka.ripdpi.data.relay.MieruNoncePattern
+import com.poyka.ripdpi.data.relay.MieruPaddingPattern
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.service.relay.config.UpstreamRelayRuntimeConfigResolverTestFixture
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore
@@ -103,7 +103,7 @@ class TransientRelayRuntimeConfigResolverTest : UpstreamRelayRuntimeConfigResolv
                     mieruProtocol = RelayMieruProtocolUdp,
                     mieruMultiplexing = RelayMieruMultiplexingHigh,
                     mieruMtu = 1300,
-                    mieruHandshakeMode = com.poyka.ripdpi.data.MieruHandshakeNoWait,
+                    mieruHandshakeMode = com.poyka.ripdpi.data.relay.MieruHandshakeNoWait,
                     mieruTrafficPattern = MieruTrafficPattern(seed = 42),
                 )
             val resolved =

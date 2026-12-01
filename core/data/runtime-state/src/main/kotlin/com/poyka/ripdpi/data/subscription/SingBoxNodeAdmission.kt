@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data.subscription
 
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.nativeVlessProfileRejection
-import com.poyka.ripdpi.data.validateNativeRelayProfileResult
+import com.poyka.ripdpi.data.relay.nativeVlessProfileRejection
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfileResult
 import com.poyka.ripdpi.serialization.RipDpiLenientJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

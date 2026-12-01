@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.MieruHandshakeNoWait
-import com.poyka.ripdpi.data.MieruLowEntropyPattern
-import com.poyka.ripdpi.data.MieruNoncePattern
-import com.poyka.ripdpi.data.MieruPaddingPattern
-import com.poyka.ripdpi.data.MieruTcpFragment
-import com.poyka.ripdpi.data.MieruTrafficPattern
+import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
+import com.poyka.ripdpi.data.relay.MieruLowEntropyPattern
+import com.poyka.ripdpi.data.relay.MieruNoncePattern
+import com.poyka.ripdpi.data.relay.MieruPaddingPattern
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals

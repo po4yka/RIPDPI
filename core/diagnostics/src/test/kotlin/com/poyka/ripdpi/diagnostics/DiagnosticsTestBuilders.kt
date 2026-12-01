@@ -3,12 +3,8 @@ package com.poyka.ripdpi.diagnostics
 import android.content.Context
 import com.poyka.ripdpi.core.NetworkDiagnosticsBridgeFactory
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DefaultDeviceRuntimeEvidenceStore
-import com.poyka.ripdpi.data.DeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
-import com.poyka.ripdpi.data.NoopStartupJournal
 import com.poyka.ripdpi.data.OrderedServiceStateStore
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
 import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
@@ -22,6 +18,10 @@ import com.poyka.ripdpi.data.dns.ResolverOverrideStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.evidence.DefaultDeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.NoopStartupJournal
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsRecommendationStore

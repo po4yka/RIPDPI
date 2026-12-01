@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.ProfileQualityBudget
-import com.poyka.ripdpi.data.ProfileQualityDecision
-import com.poyka.ripdpi.data.ProfileQualityKey
-import com.poyka.ripdpi.data.ProfileQualityObservation
-import com.poyka.ripdpi.data.ProfileQualitySnapshot
-import com.poyka.ripdpi.data.ProfileUtilityReference
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecision
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityKey
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityObservation
+import com.poyka.ripdpi.data.profile.quality.ProfileQualitySnapshot
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 
 internal data class ProfileQualityUiState(
     val observation: ProfileQualityObservation?,

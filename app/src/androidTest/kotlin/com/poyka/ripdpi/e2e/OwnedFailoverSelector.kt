@@ -1,22 +1,22 @@
 package com.poyka.ripdpi.e2e
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbeControl
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.ProfileMutationStores
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.SelectorFailover
-import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.relay.health.OwnedQualityProbeFactory
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
@@ -35,8 +35,8 @@ internal class OwnedFailoverSelector(
     private val active: SelectorActiveGroupStore,
     private val mutations: ProfileMutationRecoveryCoordinator,
     private val stores: ProfileMutationStores,
-    private val originalSelections: com.poyka.ripdpi.data.ProfileSelections,
-    private val authority: com.poyka.ripdpi.data.PauseIntentAuthority,
+    private val originalSelections: com.poyka.ripdpi.data.profile.ProfileSelections,
+    private val authority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     private val applied: AppliedRuntimeConfigurationSource,
     manifest: JSONObject,
     createMembers: (String, String, String) -> List<ProxyProfile>,
@@ -165,7 +165,7 @@ internal class OwnedFailoverSelector(
                 mutations.activateStandaloneAwg(
                     mutations.captureMutation(ProfileMutationOrigin.ExplicitActivation),
                     originalAwg,
-                ) is com.poyka.ripdpi.data.ProfileMutationOutcome.Reserved,
+                ) is com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Reserved,
             ) {
                 "A newer command owns the fixture selection"
             }
@@ -173,7 +173,7 @@ internal class OwnedFailoverSelector(
             val expected = authority.reference()
             check(
                 mutations.prepareStandaloneSelectionForStart(
-                    object : com.poyka.ripdpi.data.ProfileTransactionGuard {
+                    object : com.poyka.ripdpi.data.profile.ProfileTransactionGuard {
                         override fun runIfCurrent(action: () -> Unit): Boolean =
                             authority.intentLinearizer.serialize {
                                 if (authority.reference() != expected) {

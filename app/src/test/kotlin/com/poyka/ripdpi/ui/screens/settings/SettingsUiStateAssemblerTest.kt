@@ -4,7 +4,6 @@ import androidx.biometric.BiometricManager
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeServiceStateStore
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.NativeCellularSnapshot
@@ -14,6 +13,7 @@ import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.warp.WarpPayloadGenCatalog

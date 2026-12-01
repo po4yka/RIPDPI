@@ -3,7 +3,7 @@
 package com.poyka.ripdpi.core.detection.probe
 
 import com.poyka.ripdpi.core.detection.vpn.VpnAppCatalog
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope

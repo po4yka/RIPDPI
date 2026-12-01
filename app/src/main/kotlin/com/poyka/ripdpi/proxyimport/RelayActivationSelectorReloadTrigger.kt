@@ -1,18 +1,18 @@
 package com.poyka.ripdpi.proxyimport
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.PauseAuthorityRef
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RejectedSwitchReverter
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.runningConfiguration
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure
+import com.poyka.ripdpi.data.runtime.state.runningConfiguration
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadTrigger
@@ -63,8 +63,8 @@ class RelayActivationSelectorReloadTrigger
     @Inject
     constructor(
         private val groupRepository: ProxyGroupRepository,
-        private val selections: com.poyka.ripdpi.data.selector.SelectorSelectionStore,
-        private val authority: com.poyka.ripdpi.data.PauseIntentAuthority,
+        private val selections: com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore,
+        private val authority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
         private val stateStore: ServiceStateStore,
         private val relayRefresher: RunningRelayRefresher,
         private val selectionProvider: ActiveSelectorSelectionProvider,
@@ -247,10 +247,12 @@ class RelayActivationSelectorReloadTrigger
             request: com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest,
         ): com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent? {
             val manual = request.manualReceipt
-            if (manual?.origin is com.poyka.ripdpi.data.RuntimeCommandOrigin.MeasuredActivation) return null
+            if (manual?.origin is com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin.MeasuredActivation) {
+                return null
+            }
             val record = authority.snapshotAuthority().command
             return if (manual != null && authority.isCurrent(manual) &&
-                record?.phase == com.poyka.ripdpi.data.RuntimeActivationPhase.Unbound
+                record?.phase == com.poyka.ripdpi.data.runtime.state.RuntimeActivationPhase.Unbound
             ) {
                 val mode = stateStore.status.value.second
                 authority.bindProfileActivation(manual, mode)?.let {

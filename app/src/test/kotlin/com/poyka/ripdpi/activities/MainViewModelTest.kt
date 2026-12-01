@@ -7,22 +7,22 @@ import com.poyka.ripdpi.AppStartupReadiness
 import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ReadyAppStartupReadiness
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.FailureReason
@@ -120,7 +120,7 @@ class MainViewModelTest {
                 store.updateTelemetry(
                     ServiceTelemetrySnapshot(
                         xrayProviderSnapshot =
-                            com.poyka.ripdpi.data.xray.XrayProviderSnapshot(
+                            com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot(
                                 capturedAt = index.toLong() + 1,
                                 lastPingRttMs = index.toLong() + 1,
                             ),

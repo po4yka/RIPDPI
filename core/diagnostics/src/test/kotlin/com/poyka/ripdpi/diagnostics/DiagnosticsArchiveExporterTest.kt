@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.StartupJournal
-import com.poyka.ripdpi.data.StartupJournalSnapshot
 import com.poyka.ripdpi.data.diagnostics.ExportRecordEntity
 import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
+import com.poyka.ripdpi.data.runtime.evidence.StartupJournal
+import com.poyka.ripdpi.data.runtime.evidence.StartupJournalSnapshot
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveBuildInfoProvider
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveBuildProvenance

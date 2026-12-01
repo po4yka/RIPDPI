@@ -7,8 +7,8 @@ import com.poyka.ripdpi.core.testing.FaultOutcome
 import com.poyka.ripdpi.core.testing.FaultQueue
 import com.poyka.ripdpi.core.testing.FaultSpec
 import com.poyka.ripdpi.core.testing.faultThrowable
-import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
 import com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection
 import com.poyka.ripdpi.service.testsupport.TestNetworkFingerprintProvider

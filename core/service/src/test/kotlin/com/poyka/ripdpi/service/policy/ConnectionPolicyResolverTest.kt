@@ -11,11 +11,7 @@ import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.service.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
@@ -43,6 +39,10 @@ import com.poyka.ripdpi.data.network.RememberedConnectionConcurrencyPolicyJson
 import com.poyka.ripdpi.data.network.TcpFamily
 import com.poyka.ripdpi.data.network.TransportPolicy
 import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.strategy.AsnRoutingMapCatalog

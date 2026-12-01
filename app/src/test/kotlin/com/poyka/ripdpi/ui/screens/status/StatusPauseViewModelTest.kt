@@ -5,18 +5,18 @@ import android.content.ContextWrapper
 import android.content.Intent
 import androidx.lifecycle.ViewModelStore
 import com.poyka.ripdpi.activities.FakeServiceStateStore
-import com.poyka.ripdpi.data.DesiredRuntimeState
-import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.PauseAuthorityPersistence
-import com.poyka.ripdpi.data.PauseAuthorityState
-import com.poyka.ripdpi.data.PauseClock
-import com.poyka.ripdpi.data.PauseClockReading
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PausePhase
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileMutationPreparation
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
-import com.poyka.ripdpi.data.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseClock
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.PauseClockReading
+import com.poyka.ripdpi.data.runtime.state.PausePhase
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
@@ -214,33 +214,36 @@ class StatusPauseViewModelTest {
                     ProfileMutationPreparation(origin, authority.reference())
 
                 override suspend fun <T> mutateCatalog(
-                    preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                    preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                     block: suspend () -> T,
                 ): T {
-                    check(commitMutationIntent(preparation) != com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded)
+                    check(
+                        commitMutationIntent(preparation) !=
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Superseded,
+                    )
                     return block()
                 }
 
                 override suspend fun <T> mutateReservedCatalog(
-                    receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+                    receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
                     block: suspend () -> T,
                 ): T = block()
 
                 override suspend fun activateSelector(
-                    preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                    preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                     groupId: String,
                     memberId: String,
-                    choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
-                ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+                    choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
+                ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
                     val outcome = commitMutationIntent(preparation)
                     val receipt =
-                        (outcome as? com.poyka.ripdpi.data.ProfileMutationOutcome.Reserved)?.receipt
-                            as? com.poyka.ripdpi.data.ProfileActivationReceipt
+                        (outcome as? com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Reserved)?.receipt
+                            as? com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
                     if (receipt != null) {
                         choice.commitMember(
                             groupId,
                             memberId,
-                            com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                            com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                                 .Manual(receipt),
                         )
                     }
@@ -287,7 +290,7 @@ class StatusPauseViewModelTest {
                     null,
                     desired = DesiredRuntimeState.LegacyUnknown,
                     profileUtility =
-                        com.poyka.ripdpi.data.ProfileUtilityState
+                        com.poyka.ripdpi.data.runtime.state.ProfileUtilityState
                             .empty(),
                 )
             }

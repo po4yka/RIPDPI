@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.subscription
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.mapRelayProfile
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
 import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportLedger

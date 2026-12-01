@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
 import com.poyka.ripdpi.data.ProfileUtilityCatalog
-import com.poyka.ripdpi.data.ProfileUtilityReference
-import com.poyka.ripdpi.data.ProfileUtilityState
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityState
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.Mode
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -15,8 +15,8 @@ internal fun profileUtilityItems(
     utility: ProfileUtilityState,
     applications: Map<Mode, RuntimeConfigurationApplication>,
     measurements: Map<ProfileUtilityReference, ProfileMeasurementUiState>,
-    quality: com.poyka.ripdpi.data.ProfileQualitySnapshot =
-        com.poyka.ripdpi.data
+    quality: com.poyka.ripdpi.data.profile.quality.ProfileQualitySnapshot =
+        com.poyka.ripdpi.data.profile.quality
             .ProfileQualitySnapshot(),
 ): ImmutableList<ProfileUtilityItem> {
     if (!utility.catalogReady || catalog.generation != utility.catalogGeneration) return persistentListOf()

@@ -27,7 +27,7 @@ import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayMasqueAuthModeBearer
 import com.poyka.ripdpi.data.RelayMasqueAuthModeCloudflareMtls
-import com.poyka.ripdpi.data.RelayTrustDomainWarning
+import com.poyka.ripdpi.data.relay.RelayTrustDomainWarning
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassBuildStatus
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

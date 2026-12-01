@@ -19,8 +19,8 @@ import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.subscription.BootstrapConsumer
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
 import com.poyka.ripdpi.subscription.SubscriptionRefreshResult
 import com.poyka.ripdpi.ui.screens.proxyimport.ImportedServerSelectionResult
 import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmViewModel
@@ -1027,12 +1027,12 @@ internal class FakeProxyGroupRepository : ProxyGroupRepository {
     }
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         val preparation =
-            com.poyka.ripdpi.data.ProfileMutationPreparation(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+            com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                 receipt.authority,
             )
         list().forEach { delete(preparation, it.id) }
@@ -1049,7 +1049,7 @@ internal class FakeProxyGroupRepository : ProxyGroupRepository {
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) {
         state.value = state.value.filterNot { it.id == id }

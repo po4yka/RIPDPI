@@ -2,11 +2,11 @@ package com.poyka.ripdpi.service.runtime.wiring
 
 import com.poyka.ripdpi.data.DefaultServiceStateStore
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NoopWidgetNotifier
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.WidgetSnapshot
-import com.poyka.ripdpi.data.WidgetStateRepository
+import com.poyka.ripdpi.data.runtime.NoopWidgetNotifier
+import com.poyka.ripdpi.data.runtime.WidgetSnapshot
+import com.poyka.ripdpi.data.runtime.WidgetStateRepository
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode

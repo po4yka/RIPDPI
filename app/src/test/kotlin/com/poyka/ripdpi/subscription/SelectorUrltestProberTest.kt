@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.EndpointHealthStatus
-import com.poyka.ripdpi.data.subscription.SelectorUrltestGroupImport
-import com.poyka.ripdpi.data.subscription.SelectorUrltestImportResult
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy

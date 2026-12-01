@@ -20,7 +20,7 @@ import com.poyka.ripdpi.core.detection.probe.ScanPhase
 import com.poyka.ripdpi.core.detection.probe.XrayApiScanResult
 import com.poyka.ripdpi.core.detection.probe.XrayApiScanner
 import com.poyka.ripdpi.core.detection.vpn.VpnAppCatalog
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 

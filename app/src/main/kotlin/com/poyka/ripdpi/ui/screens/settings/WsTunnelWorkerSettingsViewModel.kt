@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.SecretString
-import com.poyka.ripdpi.data.WsTunnelWorkerTransportProvisioner
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerTransportProvisioner
 import com.poyka.ripdpi.ui.components.bufferForUiLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException

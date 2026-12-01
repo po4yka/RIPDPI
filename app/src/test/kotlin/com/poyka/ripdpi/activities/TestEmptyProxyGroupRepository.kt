@@ -11,12 +11,12 @@ internal object TestEmptyProxyGroupRepository : ProxyGroupRepository {
     override suspend fun update(group: ProxyGroup) = Unit
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         val preparation =
-            com.poyka.ripdpi.data.ProfileMutationPreparation(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+            com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                 receipt.authority,
             )
         list().forEach { delete(preparation, it.id) }
@@ -33,7 +33,7 @@ internal object TestEmptyProxyGroupRepository : ProxyGroupRepository {
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) = Unit
 

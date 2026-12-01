@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.ProfileQualityBudget
-import com.poyka.ripdpi.data.ProfileQualityDecision
-import com.poyka.ripdpi.data.ProfileQualityDecisionReason
-import com.poyka.ripdpi.data.ProfileQualityKey
-import com.poyka.ripdpi.data.ProfileQualityObservation
-import com.poyka.ripdpi.data.ProfileQualityReason
-import com.poyka.ripdpi.data.ProfileQualitySnapshot
-import com.poyka.ripdpi.data.ProfileQualityStatus
-import com.poyka.ripdpi.data.ProfileUtilityReference
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecision
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecisionReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityKey
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityObservation
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualitySnapshot
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityStatus
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

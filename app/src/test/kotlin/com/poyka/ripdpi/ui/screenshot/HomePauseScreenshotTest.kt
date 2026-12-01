@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import androidx.compose.ui.unit.LayoutDirection
-import com.poyka.ripdpi.data.PauseFailure
-import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.runtime.state.PauseFailure
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.screens.status.StatusPauseControls
 import com.poyka.ripdpi.ui.screens.status.StatusPauseUiState

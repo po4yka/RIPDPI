@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.session.config
 
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies
 import com.poyka.ripdpi.proto.AppSettings
@@ -43,7 +43,7 @@ internal fun vpnConfigurationMaterial(
         }
     }
 
-internal fun requestedWarpCredentialMaterial(credentials: com.poyka.ripdpi.data.WarpCredentials): List<String> =
+internal fun requestedWarpCredentialMaterial(credentials: com.poyka.ripdpi.data.profile.WarpCredentials): List<String> =
     with(credentials) {
         listOf(
             profileId,

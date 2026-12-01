@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.policy
 
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeSnapshot
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -3,7 +3,9 @@ package com.poyka.ripdpi.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
-import com.poyka.ripdpi.data.awg.AwgSecrets
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest

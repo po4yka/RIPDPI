@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun RuntimeConfigurationDns.confirmedDnsLabel(strings: StringResolver): String =

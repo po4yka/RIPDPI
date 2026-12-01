@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.screens.xray
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.DefaultRelayProfileId
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyGroup
@@ -21,15 +20,16 @@ import com.poyka.ripdpi.data.XrayProviderMutationCoordinator
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
+import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
+import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.subscription.XrayConfigImportParser
-import com.poyka.ripdpi.data.subscription.XrayConfigImportResult
-import com.poyka.ripdpi.data.xray.DefaultXrayProfileId
-import com.poyka.ripdpi.data.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.xray.VpnProviderKind
+import com.poyka.ripdpi.data.subscription.format.XrayConfigImportParser
+import com.poyka.ripdpi.data.subscription.format.XrayConfigImportResult
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proxyimport.RelayProfileActivator
@@ -52,7 +52,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore as DurableXrayProviderSelectionStore
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore as DurableXrayProviderSelectionStore
 
 /**
  * Integration coverage for the full Xray import path: parse an xray-core config
@@ -103,7 +103,7 @@ class XrayImportNativeActivationTest {
 
             assertTrue(activator.supports(profile))
             activator.activate(
-                activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 profile,
             )
 
@@ -144,7 +144,7 @@ class XrayImportNativeActivationTest {
                 """.trimIndent()
 
             activator.activate(
-                activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 firstProfile(config),
             )
 
@@ -197,7 +197,9 @@ class XrayImportNativeActivationTest {
             val error =
                 runCatching {
                     activator.activate(
-                        activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                        activator.captureMutation(
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                        ),
                         firstProfile(config),
                     )
                 }.exceptionOrNull()
@@ -249,7 +251,9 @@ class XrayImportNativeActivationTest {
             val error =
                 runCatching {
                     activator.activate(
-                        activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                        activator.captureMutation(
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                        ),
                         requested,
                     )
                 }.exceptionOrNull()
@@ -294,7 +298,7 @@ class XrayImportNativeActivationTest {
                 """.trimIndent()
 
             activator.activate(
-                activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 firstProfile(config),
             )
 
@@ -344,7 +348,9 @@ class XrayImportNativeActivationTest {
 
             assertTrue(
                 activator.activate(
-                    activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                    activator.captureMutation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                    ),
                     profile,
                 ),
             )
@@ -388,7 +394,9 @@ class XrayImportNativeActivationTest {
 
             assertTrue(
                 activator.activate(
-                    activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                    activator.captureMutation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                    ),
                     profile,
                 ),
             )
@@ -433,7 +441,9 @@ class XrayImportNativeActivationTest {
 
             assertTrue(
                 activator.activate(
-                    activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                    activator.captureMutation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                    ),
                     profile,
                 ),
             )
@@ -474,7 +484,7 @@ class XrayImportNativeActivationTest {
                 """.trimIndent()
 
             activator.activate(
-                activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 firstProfile(config),
             )
 
@@ -519,7 +529,7 @@ class XrayProviderPersistenceTest {
             val activator = NativeRelayProfileActivator(groups, RelayProfileActivator(mutations))
             val initial = firstProfile("trojan://saved-fixture@prior.example:8443#Saved")
             activator.activate(
-                activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 initial,
             )
             val beforeSettings = settings.snapshot()
@@ -941,12 +951,12 @@ private class FakeProxyGroupRepository : ProxyGroupRepository {
     }
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         val preparation =
-            com.poyka.ripdpi.data.ProfileMutationPreparation(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+            com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                 receipt.authority,
             )
         list().forEach { delete(preparation, it.id) }
@@ -963,7 +973,7 @@ private class FakeProxyGroupRepository : ProxyGroupRepository {
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) {
         state.value = state.value.filterNot { it.id == id }
@@ -1020,12 +1030,12 @@ private class FakeXrayProfileMutationCoordinator(
     override suspend fun <T> readRecovered(block: suspend () -> T): T = block()
 
     override suspend fun upsertXrayProvider(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         profile: XrayProfile,
         selection: XrayProviderSelectionRecord,
         modeAfterImage: String,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         failure?.let { throw it }
         durableProfileStore.save(profileId, profile)
         settingsRepository.update { setRipdpiMode(modeAfterImage) }
@@ -1036,10 +1046,10 @@ private class FakeXrayProfileMutationCoordinator(
     }
 
     override suspend fun selectNativeProvider(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         selection: XrayProviderSelectionRecord,
         modeAfterImage: String,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         failure?.let { throw it }
         settingsRepository.update { setRipdpiMode(modeAfterImage) }
         durableSelectionStore.update(selection)
@@ -1049,7 +1059,7 @@ private class FakeXrayProfileMutationCoordinator(
     }
 
     override suspend fun upsertRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
@@ -1059,7 +1069,7 @@ private class FakeXrayProfileMutationCoordinator(
         xraySelectionAfterImage: XrayProviderSelectionRecord?,
         expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         failure?.let { throw it }
         relayProfileStore?.save(profile)
         relayCredentialStore?.save(credentials)
@@ -1170,33 +1180,38 @@ class NativeRelayActivationFenceTest {
         val repository =
             object : ProxyGroupRepository by real {
                 override suspend fun delete(
-                    preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                    preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                     id: String,
                 ) {
-                    assertEquals(com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation, preparation.origin)
+                    assertEquals(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
+                        preparation.origin,
+                    )
                     throw cleanup
                 }
             }
         val rejected =
             object : ProfileMutationCoordinator by mutations {
                 override suspend fun upsertRelay(
-                    preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                    preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                     profile: RelayProfileRecord,
                     credentials: RelayCredentialRecord,
                     enabled: Boolean,
                     select: Boolean,
                     settingsAfterImage: AppSettings?,
                     modeAfterImage: String?,
-                    xraySelectionAfterImage: com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord?,
+                    xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
                     expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
                     importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
-                ): com.poyka.ripdpi.data.ProfileMutationOutcome = throw failure
+                ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = throw failure
             }
         val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(rejected))
         val actual =
             runCatching {
                 activator.activate(
-                    activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                    activator.captureMutation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                    ),
                     profile(),
                 )
             }.exceptionOrNull()
@@ -1230,11 +1245,11 @@ class NativeRelayActivationFenceTest {
                 com.poyka.ripdpi.data.fakes
                     .InMemorySelectorPersistence()
             val selections =
-                com.poyka.ripdpi.data.selector.DefaultSelectorSelectionStore(
+                com.poyka.ripdpi.data.profile.selector.DefaultSelectorSelectionStore(
                     selectorPersistence,
                     mutations,
                     mutations.testAuthority,
-                    com.poyka.ripdpi.data.selector.SelectorActiveGroupStore(
+                    com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore(
                         selectorPersistence,
                         mutations.testAuthority,
                     ),
@@ -1243,17 +1258,17 @@ class NativeRelayActivationFenceTest {
             val checked =
                 object : ProfileMutationCoordinator by mutations {
                     override suspend fun upsertRelay(
-                        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                         profile: RelayProfileRecord,
                         credentials: RelayCredentialRecord,
                         enabled: Boolean,
                         select: Boolean,
                         settingsAfterImage: AppSettings?,
                         modeAfterImage: String?,
-                        xraySelectionAfterImage: com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord?,
+                        xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
                         expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
                         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
-                    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+                    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
                         val metadata = repository.list().single()
                         assertFalse(metadata.isSelector)
                         assertTrue(metadata.members.isEmpty())
@@ -1275,7 +1290,7 @@ class NativeRelayActivationFenceTest {
                 }
             val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(checked))
             activator.activate(
-                activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 profile(),
             )
             assertEquals(1, publications)
@@ -1312,7 +1327,10 @@ class NativeRelayActivationFenceTest {
                     }
                 }
             val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(mutations))
-            val preparation = activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation)
+            val preparation =
+                activator.captureMutation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                )
             val activation = async { runCatching { activator.activate(preparation, profile()) } }
             entered.await()
             val newer = mutations.testAuthority.begin(Mode.Proxy, 900_000, mutations.testAuthority.snapshotAuthority())
@@ -1346,7 +1364,9 @@ class NativeRelayActivationFenceTest {
             assertTrue(
                 runCatching {
                     activator.activate(
-                        activator.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                        activator.captureMutation(
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                        ),
                         profile(),
                     )
                 }.isFailure,

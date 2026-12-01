@@ -14,10 +14,10 @@ import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.selector.DefaultSelectorSelectionStore
-import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.DefaultSelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.testMutationPreparationSource
@@ -62,7 +62,7 @@ class SelectorRelayRuntimeProfileResolverTest {
                 upstreamResolver(selector, nativeReads).resolve(
                     RipDpiRelayConfig(enabled = true, kind = RelayKindTrojan, profileId = "shared"),
                     testRelayResolutionInputs(),
-                    com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                    com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                         "native",
                         relayKind = RelayKindTrojan,
                         profileId = "shared",
@@ -84,7 +84,7 @@ class SelectorRelayRuntimeProfileResolverTest {
                 upstreamResolver(selector, nativeReads).resolve(
                     RipDpiRelayConfig(enabled = true, kind = RelayKindTrojan, profileId = "shared"),
                     testRelayResolutionInputs(),
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 )
             }
@@ -266,7 +266,7 @@ class SelectorRelayRuntimeProfileResolverTest {
                     RipDpiRelayConfig(enabled = false, profileId = "shared"),
                     testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig(bindLowPort = true)),
                     expectedSelection =
-                        com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                        com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                             "native",
                             relayKind = RelayKindTrojan,
                             profileId = "shared",
@@ -319,7 +319,7 @@ class SelectorRelayRuntimeProfileResolverTest {
                     RipDpiRelayConfig(enabled = false, profileId = "native", kind = RelayKindTrojan),
                     testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -351,7 +351,7 @@ class SelectorRelayRuntimeProfileResolverTest {
                     RipDpiRelayConfig(enabled = true, profileId = "shared", kind = RelayKindTrojan),
                     testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
             }
@@ -370,7 +370,7 @@ class SelectorRelayRuntimeProfileResolverTest {
                     if (groupId != null && memberId != null) {
                         mapOf(
                             groupId to
-                                com.poyka.ripdpi.data.selector
+                                com.poyka.ripdpi.data.profile.selector
                                     .SelectorSelectionSnapshot(memberId, false, 1L),
                         )
                     } else {

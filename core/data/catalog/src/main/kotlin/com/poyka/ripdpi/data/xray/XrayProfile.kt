@@ -125,7 +125,7 @@ data class XrayProfile(
 
     /**
      * Local SOCKS inbound the TUN forwarder dials. Defaults match
-     * [com.poyka.ripdpi.data.xray.XrayProviderConfig.localInboundPort].
+     * [com.poyka.ripdpi.data.profile.xray.XrayProviderConfig.localInboundPort].
      */
     @Serializable
     data class LocalInbound(
@@ -147,7 +147,7 @@ data class XrayProfile(
     )
 
     companion object {
-        /** Mirrors [com.poyka.ripdpi.data.xray.XrayProviderConfig.localInboundPort]. */
+        /** Mirrors [com.poyka.ripdpi.data.profile.xray.XrayProviderConfig.localInboundPort]. */
         const val DEFAULT_LOCAL_INBOUND_PORT: Int = 10808
     }
 }

@@ -8,10 +8,10 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi

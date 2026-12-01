@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.session
 
-import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
-import com.poyka.ripdpi.data.resolveTransport
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
+import com.poyka.ripdpi.data.relay.wstunnel.resolveTransport
 import com.poyka.ripdpi.proto.AppSettings
 import javax.inject.Inject
 import javax.inject.Singleton

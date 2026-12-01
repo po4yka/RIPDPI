@@ -24,7 +24,6 @@ import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
@@ -32,8 +31,11 @@ import com.poyka.ripdpi.data.dns.DnsProviderGoogle
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
@@ -41,9 +43,7 @@ import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.warp.WarpRouteModeRules
-import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.service.lifecycle.command.TestRuntimeCommandSource
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverEvent
@@ -1264,7 +1264,7 @@ class VpnServiceRuntimeCoordinatorTest {
             assertEquals(initialTunnelConfig.webrtcProtectionEnabled, refreshedTunnelConfig.webrtcProtectionEnabled)
             assertEquals(initialTunnelConfig.strategyChainYaml, refreshedTunnelConfig.strategyChainYaml)
             assertEquals(
-                com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus.SavedChangesPending,
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus.SavedChangesPending,
                 env.configurations.pendingChanges.value[Mode.VPN],
             )
         }
@@ -2865,7 +2865,7 @@ class VpnServiceRuntimeCoordinatorTest {
                 XraySelectedProfile(
                     selection,
                     if (selection.kind ==
-                        com.poyka.ripdpi.data.xray.VpnProviderKind.Xray
+                        com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray
                     ) {
                         profileStore.load(selection.activeProfileId)
                     } else {
@@ -3318,18 +3318,18 @@ class VpnServiceRuntimeCoordinatorTest {
                         ?.takeIf { it.enabled }
                         ?.profileId
                         ?.takeIf(String::isNotBlank)
-                        ?.let(com.poyka.ripdpi.data.ProfileUtilityReference::NativeRelay)
+                        ?.let(com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference::NativeRelay)
                 }.toSet() +
-                buildSet<com.poyka.ripdpi.data.ProfileUtilityReference> {
+                buildSet<com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference> {
                     if (resolutions.any { it.proxyPreferences.relayConfigOrNull()?.enabled == true }) {
                         add(
-                            com.poyka.ripdpi.data.ProfileUtilityReference
+                            com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
                                 .NativeRelay(relayRuntimeConfig.profileId),
                         )
                     }
                     if (xrayProviderSessionControllerFactory != null) {
                         add(
-                            com.poyka.ripdpi.data.ProfileUtilityReference
+                            com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
                                 .Xray("default"),
                         )
                     }

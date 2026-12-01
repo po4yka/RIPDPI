@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbePurpose
-import com.poyka.ripdpi.data.ProfileQualityBudget
-import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbePurpose
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.EndpointHealthStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi

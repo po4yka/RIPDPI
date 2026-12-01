@@ -2,12 +2,12 @@ package com.poyka.ripdpi.ui.screens.connection
 
 import androidx.compose.runtime.Immutable
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.currentNetworkScopeKey
 import com.poyka.ripdpi.data.network.isMeasuredOn
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
 import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult

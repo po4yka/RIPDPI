@@ -1,6 +1,9 @@
 package com.poyka.ripdpi.data.subscription
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirror
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorTransport
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

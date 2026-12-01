@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.warp.WarpPayloadGenSuggestion
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
 import com.poyka.ripdpi.diagnostics.mapPrivateDnsModeToStatus

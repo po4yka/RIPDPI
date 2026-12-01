@@ -2,10 +2,10 @@ package com.poyka.ripdpi.data.fleet
 
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.subscription.SelectorUrltestGroupImport
-import com.poyka.ripdpi.data.subscription.SelectorUrltestImportResult
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

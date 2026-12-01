@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.policy.requested
 
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
@@ -23,7 +23,7 @@ internal class RequestedRuntimeConfigurationCapture
         private val routing: DestinationRoutingPolicySource,
         private val secrets: ProxySessionSecretResolver,
         private val groups: ProxyGroupRepository,
-        private val authority: com.poyka.ripdpi.data.PauseIntentAuthority,
+        private val authority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
         private val experiments: RuntimeExperimentSelectionProvider,
         packetBackend: PacketBackendRuntime,
     ) : RequestedRuntimeConfigurationSource {

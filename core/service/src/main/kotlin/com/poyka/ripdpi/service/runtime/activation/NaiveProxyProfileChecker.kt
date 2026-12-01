@@ -3,9 +3,9 @@ package com.poyka.ripdpi.service.runtime.activation
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.relay.config.RelayRuntimeNetworkMode
 import com.poyka.ripdpi.service.relay.config.withNetworkMode

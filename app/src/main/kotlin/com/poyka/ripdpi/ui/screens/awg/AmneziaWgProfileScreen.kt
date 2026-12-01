@@ -24,8 +24,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.awg.AwgProfileForm
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
 import com.poyka.ripdpi.data.wireguard.AmneziaWgV3Parameters
 import com.poyka.ripdpi.security.AppPinCheck
 import com.poyka.ripdpi.security.SecretRevealPinViewModel

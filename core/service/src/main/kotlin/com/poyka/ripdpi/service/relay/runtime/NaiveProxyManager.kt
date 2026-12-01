@@ -3,10 +3,10 @@ package com.poyka.ripdpi.service.relay.runtime
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayRuntime
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
-import com.poyka.ripdpi.data.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
-import com.poyka.ripdpi.data.parseNaiveExtraHeaders
+import com.poyka.ripdpi.data.relay.NaiveExtraHeadersResult
+import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
+import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException

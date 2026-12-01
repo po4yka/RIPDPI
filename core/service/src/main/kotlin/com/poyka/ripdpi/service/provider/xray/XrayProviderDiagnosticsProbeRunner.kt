@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.provider.xray
 
-import com.poyka.ripdpi.data.xray.VpnProviderState
-import com.poyka.ripdpi.data.xray.XrayListenerState
-import com.poyka.ripdpi.data.xray.XrayProviderFailureClass
-import com.poyka.ripdpi.data.xray.XrayProviderProbeKind
-import com.poyka.ripdpi.data.xray.XrayProviderProbeReport
-import com.poyka.ripdpi.data.xray.XrayProviderProbeResult
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
+import com.poyka.ripdpi.data.profile.xray.VpnProviderState
+import com.poyka.ripdpi.data.profile.xray.XrayListenerState
+import com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeResult
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 
 /** Reports cached native-worker observations; never invokes JNI or claims outbound reachability. */
 internal class XrayProviderDiagnosticsProbeRunner {

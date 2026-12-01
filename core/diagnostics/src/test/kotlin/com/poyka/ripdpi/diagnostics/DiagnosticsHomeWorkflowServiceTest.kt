@@ -164,7 +164,7 @@ class DiagnosticsHomeWorkflowServiceTest {
                 fingerprint = fingerprint,
                 authority = "video.example",
                 observation =
-                    com.poyka.ripdpi.data.ServerCapabilityObservation(
+                    com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation(
                         quicUsable = true,
                         udpUsable = true,
                         fallbackRequired = true,

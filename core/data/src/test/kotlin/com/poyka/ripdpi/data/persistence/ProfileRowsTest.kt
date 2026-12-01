@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.data.persistence
 
 import android.database.sqlite.SQLiteException
-import com.poyka.ripdpi.data.UnreadableCredentialException
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
-import com.poyka.ripdpi.data.subscription.BootstrapConsumer
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.proxyimport.FakeProxyGroupRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async

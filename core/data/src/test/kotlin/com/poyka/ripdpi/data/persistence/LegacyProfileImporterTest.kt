@@ -3,12 +3,12 @@ package com.poyka.ripdpi.data.persistence
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.UnreadableCredentialException
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
 import com.poyka.ripdpi.data.resolveAppSettingsStoreFile
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
-import com.poyka.ripdpi.data.xray.XrayProfileMetadataRecord
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals

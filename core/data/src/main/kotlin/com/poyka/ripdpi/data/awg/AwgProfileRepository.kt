@@ -2,10 +2,14 @@ package com.poyka.ripdpi.data.awg
 
 import com.poyka.ripdpi.data.PreparedSubscriptionRefresh
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.SubscriptionAwgWrite
-import com.poyka.ripdpi.data.loadReplaceableCredential
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgCredentialStore
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import com.poyka.ripdpi.data.wireguard.AwgHeaderProtectionKey
 import com.poyka.ripdpi.serialization.RipDpiContractJson

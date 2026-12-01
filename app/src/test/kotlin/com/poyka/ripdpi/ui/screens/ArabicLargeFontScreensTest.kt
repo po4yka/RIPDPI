@@ -22,7 +22,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayMieruMultiplexingHigh
 import com.poyka.ripdpi.data.RelayMieruProtocolUdp
 import com.poyka.ripdpi.data.RelaySshAuthTypePassword
-import com.poyka.ripdpi.data.awg.AwgProfileForm
+import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
 import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserSupport
 import com.poyka.ripdpi.ui.localization.assertNoClippedText
 import com.poyka.ripdpi.ui.screens.anytls.AnyTlsEditorField

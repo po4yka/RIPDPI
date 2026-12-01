@@ -8,7 +8,7 @@ import com.poyka.ripdpi.core.detection.IpComparisonDnsRecords
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointDescriptor
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointGroup
 import com.poyka.ripdpi.core.detection.IpComparisonEndpointStatus
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest

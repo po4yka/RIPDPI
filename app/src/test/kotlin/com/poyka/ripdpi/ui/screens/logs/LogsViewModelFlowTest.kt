@@ -6,11 +6,11 @@ import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.RecordingLogInputList
 import com.poyka.ripdpi.activities.StubDiagnosticsTimelineSource
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.diagnostics.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.DiagnosticsBoundaryMapper
 import com.poyka.ripdpi.diagnostics.ScanProgress

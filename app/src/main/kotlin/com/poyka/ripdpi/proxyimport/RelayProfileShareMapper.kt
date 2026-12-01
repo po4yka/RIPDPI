@@ -18,9 +18,9 @@ import com.poyka.ripdpi.data.RelaySecurityLayerReality
 import com.poyka.ripdpi.data.RelaySshAuthTypePrivateKey
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.relayProfileSupportsUdpAssociation
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
-import com.poyka.ripdpi.data.validateNativeRelayProfileResult
+import com.poyka.ripdpi.data.relay.relayProfileSupportsUdpAssociation
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfileResult
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import java.util.UUID
 
 data class ShareableRelayProfile(

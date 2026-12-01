@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.awg.requireRuntimeReady
+import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
 import com.poyka.ripdpi.data.subscription.WireGuardIniSubscriptionParser
-import com.poyka.ripdpi.data.subscription.toActivationRequest
+import com.poyka.ripdpi.data.subscription.protocol.toActivationRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

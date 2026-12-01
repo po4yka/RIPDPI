@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
-import com.poyka.ripdpi.data.subscription.DnsMorphBridge
-import com.poyka.ripdpi.data.subscription.DnsMorphFetcher
+import com.poyka.ripdpi.data.subscription.delivery.DnsMorphBridge
+import com.poyka.ripdpi.data.subscription.delivery.DnsMorphFetcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

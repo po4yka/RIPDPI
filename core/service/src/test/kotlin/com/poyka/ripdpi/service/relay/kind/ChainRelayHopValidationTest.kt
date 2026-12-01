@@ -197,7 +197,7 @@ internal class ChainRelayHopValidationTest : ChainRelayTrustDomainResolverTestSu
         config = chainRelayConfig(),
         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig(), featureFlags = featureFlags),
         expectedSelection =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.runtime.state
                 .RuntimeConfigurationSelection("native"),
     )
 

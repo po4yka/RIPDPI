@@ -3,8 +3,8 @@ package com.poyka.ripdpi.subscription
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
-import com.poyka.ripdpi.data.subscription.SubscriptionMirror
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirror
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
 import com.poyka.ripdpi.data.subscription.migrationSha256
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse

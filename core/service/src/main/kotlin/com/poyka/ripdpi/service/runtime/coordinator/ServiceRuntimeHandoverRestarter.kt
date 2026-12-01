@@ -2,10 +2,10 @@ package com.poyka.ripdpi.service.runtime.coordinator
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.network.NetworkFingerprint
-import com.poyka.ripdpi.data.policyHandoverDeliveryId
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
+import com.poyka.ripdpi.data.runtime.evidence.policyHandoverDeliveryId
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverEvent
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution

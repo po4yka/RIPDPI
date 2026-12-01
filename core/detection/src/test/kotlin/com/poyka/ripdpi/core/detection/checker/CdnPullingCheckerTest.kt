@@ -5,7 +5,7 @@ import com.poyka.ripdpi.core.detection.CdnPullingEndpointDescriptor
 import com.poyka.ripdpi.core.detection.CdnPullingEndpointStatus
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceSource
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse

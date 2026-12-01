@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.subscription.FailoverPolicy
-import com.poyka.ripdpi.data.subscription.SelectorUrltestGroupImport
-import com.poyka.ripdpi.data.subscription.SelectorUrltestImportResult
 import com.poyka.ripdpi.data.subscription.SingBoxSkipReason
 import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
+import com.poyka.ripdpi.data.subscription.selector.FailoverPolicy
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

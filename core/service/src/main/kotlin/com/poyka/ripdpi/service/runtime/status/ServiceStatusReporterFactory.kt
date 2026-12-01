@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.runtime.status
 
 import android.content.Context
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.StartupJournal
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.evidence.StartupJournal
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.alert.showConnectionFailureAlert

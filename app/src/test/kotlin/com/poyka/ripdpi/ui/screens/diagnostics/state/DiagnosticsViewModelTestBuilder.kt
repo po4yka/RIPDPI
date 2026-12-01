@@ -6,13 +6,13 @@ import com.poyka.ripdpi.activities.StubDiagnosticsBootstrapper
 import com.poyka.ripdpi.activities.StubDiagnosticsDetailLoader
 import com.poyka.ripdpi.activities.StubDiagnosticsResolverActions
 import com.poyka.ripdpi.activities.StubDiagnosticsScanController
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsActiveConnectionPolicySource
@@ -124,7 +124,7 @@ internal fun createDiagnosticsViewModel(
             appSettingsRepository = appSettingsRepository,
             serviceStateStore = serviceStateStore,
             xrayProviderProbeCoordinator =
-                com.poyka.ripdpi.data.xray
+                com.poyka.ripdpi.data.profile.xray
                     .DefaultXrayProviderProbeCoordinator(),
             probeDependencies = probeDependencies,
             diagnosticsFiles = DiagnosticsFiles(appContext),

@@ -14,11 +14,12 @@ import javax.inject.Singleton
 class RuntimeResumeIntentTracker
     @Inject
     constructor(
-        private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+        private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     ) {
         private val lock = Any()
         private var state = State()
-        private val ownedRecovery = mutableMapOf<ResumeLease, com.poyka.ripdpi.data.RuntimeActivationReceipt>()
+        private val ownedRecovery =
+            mutableMapOf<ResumeLease, com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt>()
 
         internal fun captureResumeLease(): ResumeLease =
             synchronized(lock) {
@@ -94,11 +95,12 @@ class RuntimeResumeIntentTracker
 
         internal fun acceptOwnedRecovery(
             lease: ResumeLease,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
         ): Boolean =
             synchronized(lock) {
                 val origin =
-                    receipt.origin as? com.poyka.ripdpi.data.RuntimeCommandOrigin.Recovery ?: return@synchronized false
+                    receipt.origin as? com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin.Recovery
+                        ?: return@synchronized false
                 val previous = ownedRecovery[lease]?.commandId ?: lease.durableAuthority.command?.commandId
                 val predecessorChanged = origin.predecessorCommandId != previous || state.generation != lease.generation
                 if (predecessorChanged || state.intent == UserRuntimeIntent.Stopped ||
@@ -145,13 +147,13 @@ class RuntimeResumeIntentTracker
         private data class State(
             val generation: Long = 0,
             val intent: UserRuntimeIntent = UserRuntimeIntent.Unknown,
-            val durableAuthority: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot? = null,
+            val durableAuthority: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot? = null,
         )
     }
 
 internal data class ResumeLease(
     val generation: Long,
-    val durableAuthority: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+    val durableAuthority: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
 )
 
 internal sealed interface ResumeLeaseOwnership {
@@ -160,7 +162,7 @@ internal sealed interface ResumeLeaseOwnership {
     data class Superseded(
         val generation: Long,
         val intent: UserRuntimeIntent,
-        val durableAuthority: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        val durableAuthority: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ) : ResumeLeaseOwnership
 }
 

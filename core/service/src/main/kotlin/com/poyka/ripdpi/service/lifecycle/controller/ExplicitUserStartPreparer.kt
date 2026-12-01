@@ -10,9 +10,9 @@ import dagger.hilt.components.SingletonComponent
 class ExplicitUserStartGuard internal constructor(
     private val arbiter: ServiceIntentArbiter,
     private val generation: Long,
-    private val durable: com.poyka.ripdpi.data.PauseAuthorityRef,
-) : com.poyka.ripdpi.data.ProfileTransactionGuard {
-    internal val durableReference: com.poyka.ripdpi.data.PauseAuthorityRef get() = durable
+    private val durable: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
+) : com.poyka.ripdpi.data.profile.ProfileTransactionGuard {
+    internal val durableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef get() = durable
 
     fun isCurrent(): Boolean =
         arbiter.runIfExplicitUserIntentCurrent(generation) { arbiter.isDurableCurrent(durable) } == true

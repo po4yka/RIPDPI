@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.ProfileQualityBudget
-import com.poyka.ripdpi.data.ProfileQualityDecisionReason
-import com.poyka.ripdpi.data.ProfileQualityMeasurement
-import com.poyka.ripdpi.data.ProfileQualityPolicy
-import com.poyka.ripdpi.data.ProfileQualityReason
-import com.poyka.ripdpi.data.ProfileQualityStatus
-import com.poyka.ripdpi.data.ProfileQualityStore
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecisionReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityMeasurement
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityPolicy
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityStatus
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -298,10 +298,10 @@ class SelectorQualityTest {
             var time = 0L
             val delegate = ProbeTestSelectionStore().apply { set("g", "active") }
             val fenced =
-                object : com.poyka.ripdpi.data.selector.SelectorSelectionStore by delegate {
+                object : com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore by delegate {
                     override suspend fun selectAutomatically(
                         groupId: String,
-                        expected: com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot,
+                        expected: com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot,
                         profileId: String,
                         isCurrent: () -> Boolean,
                     ): Boolean {

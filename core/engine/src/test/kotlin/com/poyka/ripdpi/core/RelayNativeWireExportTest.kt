@@ -78,22 +78,22 @@ class RelayNativeWireExportTest {
                 listOf(
                     relayNativeThreeHopChainFixture(),
                     relayNativeBaseFixture("mieru").copy(
-                        mieruHandshakeMode = com.poyka.ripdpi.data.MieruHandshakeNoWait,
+                        mieruHandshakeMode = com.poyka.ripdpi.data.relay.MieruHandshakeNoWait,
                         mieruTrafficPattern =
-                            com.poyka.ripdpi.data.MieruTrafficPattern(
+                            com.poyka.ripdpi.data.relay.MieruTrafficPattern(
                                 seed = 42,
                                 unlockAll = false,
                                 tcpFragment =
-                                    com.poyka.ripdpi.data
+                                    com.poyka.ripdpi.data.relay
                                         .MieruTcpFragment(true, 1),
                                 nonce =
-                                    com.poyka.ripdpi.data
+                                    com.poyka.ripdpi.data.relay
                                         .MieruNoncePattern(3, false, 0, 12, listOf("00010203")),
                                 padding =
-                                    com.poyka.ripdpi.data
+                                    com.poyka.ripdpi.data.relay
                                         .MieruPaddingPattern(3, 4),
                                 lowEntropy =
-                                    com.poyka.ripdpi.data
+                                    com.poyka.ripdpi.data.relay
                                         .MieruLowEntropyPattern(4, 48),
                             ),
                     ),

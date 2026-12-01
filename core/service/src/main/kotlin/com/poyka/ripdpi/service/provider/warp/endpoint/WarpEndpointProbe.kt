@@ -8,8 +8,8 @@ import com.poyka.ripdpi.core.RipDpiWarpEndpointProbeBindings
 import com.poyka.ripdpi.core.WarpEndpointProbeNativeRequest
 import com.poyka.ripdpi.core.WarpEndpointProbeNativeResult
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.warp.MaxWarpScannerMaxRttMs
 import com.poyka.ripdpi.data.warp.MinWarpScannerMaxRttMs
 import com.poyka.ripdpi.serialization.RipDpiContractJson

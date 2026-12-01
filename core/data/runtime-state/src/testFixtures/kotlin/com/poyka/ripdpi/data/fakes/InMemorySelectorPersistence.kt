@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data.fakes
 
-import com.poyka.ripdpi.data.selector.SelectorPersistence
-import com.poyka.ripdpi.data.selector.SelectorRecords
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.selector.SelectorPersistence
+import com.poyka.ripdpi.data.profile.selector.SelectorRecords
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex

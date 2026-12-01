@@ -4,18 +4,18 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.data.subscription.MigrationMetadata
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
-import com.poyka.ripdpi.data.subscription.SelectorUrltestImportResult
 import com.poyka.ripdpi.data.subscription.SingBoxBundleErrorCode
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorSet
-import com.poyka.ripdpi.data.subscription.toSelectorFailover
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
+import com.poyka.ripdpi.data.subscription.selector.toSelectorFailover
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 
 internal fun bundleRejection(
     result: SingBoxParseResult,
@@ -118,7 +118,7 @@ internal sealed interface RefreshOutcome {
         val packageRoutingRules: List<PackageRoutingRule> = emptyList(),
         val clearRelayMembers: Boolean = false,
         val subscriptionMirrors: SubscriptionMirrorSet? = null,
-        val dnsMorph: com.poyka.ripdpi.data.subscription.DnsMorphBridge? = null,
+        val dnsMorph: com.poyka.ripdpi.data.subscription.delivery.DnsMorphBridge? = null,
         val cloudflareMemberIds: Set<String>? = null,
         val isSelector: Boolean = false,
         val initialMemberId: String? = null,

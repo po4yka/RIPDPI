@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.lifecycle.command
 
 import android.content.Intent
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.RuntimeActivationEnvelope
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeCommandOrigin
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationEnvelope
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -64,14 +64,14 @@ private fun capturedAppliedIntent(
 
 private const val RuntimeActivationEnvelopeExtra = "runtimeActivationEnvelope"
 
-internal fun Intent.stampRuntimeStop(snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
+internal fun Intent.stampRuntimeStop(snapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot) {
     putExtra(RuntimeStopSnapshotExtra, RipDpiContractJson.encodeToString(snapshot))
 }
 
-internal fun Intent?.capturedRuntimeStop(): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot? =
+internal fun Intent?.capturedRuntimeStop(): com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot? =
     this?.getStringExtra(RuntimeStopSnapshotExtra)?.let {
         runCatching {
-            RipDpiContractJson.decodeFromString<com.poyka.ripdpi.data.RuntimeAuthoritySnapshot>(
+            RipDpiContractJson.decodeFromString<com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot>(
                 it,
             )
         }.getOrNull()

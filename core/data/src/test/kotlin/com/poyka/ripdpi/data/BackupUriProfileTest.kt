@@ -2,6 +2,13 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.backup.BackupExporter
 import com.poyka.ripdpi.data.backup.BackupVariant
+import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
+import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
+import com.poyka.ripdpi.data.relay.MieruLowEntropyPattern
+import com.poyka.ripdpi.data.relay.MieruNoncePattern
+import com.poyka.ripdpi.data.relay.MieruPaddingPattern
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

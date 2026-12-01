@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.hosts
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController

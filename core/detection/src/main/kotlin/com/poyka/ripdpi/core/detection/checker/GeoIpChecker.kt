@@ -18,9 +18,9 @@ import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Finding
 import com.poyka.ripdpi.core.detection.consensus.IpAsnInfo
 import com.poyka.ripdpi.core.detection.probe.publicIpOrNull
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.diagnostics.DetectionResolverConfig
 import com.poyka.ripdpi.data.diagnostics.DetectionResolverNetworkStack
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

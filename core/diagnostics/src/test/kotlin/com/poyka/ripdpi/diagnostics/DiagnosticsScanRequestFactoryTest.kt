@@ -7,7 +7,6 @@ import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.toRipDpiRuntimeContext
-import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
@@ -20,6 +19,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.data.network.toActiveDnsSettings
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin

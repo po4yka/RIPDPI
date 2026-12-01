@@ -2,8 +2,9 @@ package com.poyka.ripdpi.data
 
 import app.cash.turbine.test
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
-import com.poyka.ripdpi.data.awg.AwgSecrets
-import com.poyka.ripdpi.data.awg.KeystoreAwgCredentialStore
+import com.poyka.ripdpi.data.profile.PendingProfileMutation
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.profile.wireguard.KeystoreAwgCredentialStore
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

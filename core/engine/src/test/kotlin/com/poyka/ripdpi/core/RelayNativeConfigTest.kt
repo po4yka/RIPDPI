@@ -2,12 +2,12 @@ package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.codec.RelaySectionCodec
 import com.poyka.ripdpi.data.DefaultRelayAppsScriptVerifySsl
-import com.poyka.ripdpi.data.MieruHandshakeDefault
-import com.poyka.ripdpi.data.MieruHandshakeNoWait
-import com.poyka.ripdpi.data.MieruHandshakeStandard
-import com.poyka.ripdpi.data.MieruPaddingPattern
-import com.poyka.ripdpi.data.MieruTcpFragment
-import com.poyka.ripdpi.data.MieruTrafficPattern
+import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
+import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
+import com.poyka.ripdpi.data.relay.MieruHandshakeStandard
+import com.poyka.ripdpi.data.relay.MieruPaddingPattern
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

@@ -11,11 +11,9 @@ import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.config.relay.resolveRelayPresetSuggestion
 import com.poyka.ripdpi.config.relay.toRelayPresetReason
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.DefaultRelayProfileId
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeSnapshot
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayCredentialRecord
@@ -41,9 +39,6 @@ import com.poyka.ripdpi.data.RelayPresetSuggestion
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.ServerCapabilityRecord
-import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
@@ -57,6 +52,11 @@ import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamOne
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
@@ -2013,7 +2013,7 @@ class ConnectionViewModelEditorSessionConcurrencyTest {
                     xrayNativeProviderSelection =
                         object : XrayNativeProviderSelection {
                             override suspend fun selectNativeMode(
-                                origin: com.poyka.ripdpi.data.ProfileMutationOrigin,
+                                origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
                                 mode: Mode,
                             ): Unit = error("provider selection failed")
                         },
@@ -2569,7 +2569,7 @@ internal class RecordingXrayNativeProviderSelection(
     val selectedModes = mutableListOf<Mode>()
 
     override suspend fun selectNativeMode(
-        origin: com.poyka.ripdpi.data.ProfileMutationOrigin,
+        origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
         mode: Mode,
     ) {
         failure?.let { throw it }

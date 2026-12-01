@@ -4,12 +4,12 @@ import android.content.Intent
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundCallKind
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundServiceType
-import com.poyka.ripdpi.data.DeviceRuntimeLifecyclePhase
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundCallKind
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundServiceType
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeLifecyclePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
@@ -96,7 +96,7 @@ class RipDpiProxyService :
 
     @Inject lateinit var pauseController: TimedPauseController
 
-    @Inject lateinit var pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority
+    @Inject lateinit var pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 
     private val activeOwnership = ActiveSessionOwnership()
     private val activeSessionAttached get() = activeOwnership.hasOwnership

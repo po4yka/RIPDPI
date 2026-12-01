@@ -1,6 +1,11 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
+import com.poyka.ripdpi.data.relay.MieruNoncePattern
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfile
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.serialization.RipDpiJson
 import org.junit.Assert.assertEquals

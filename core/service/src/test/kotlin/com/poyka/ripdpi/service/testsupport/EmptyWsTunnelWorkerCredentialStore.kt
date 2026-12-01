@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.testsupport
 
-import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
 
 internal object EmptyWsTunnelWorkerCredentialStore : WsTunnelWorkerCredentialStore {
     override suspend fun load(credentialRef: String): String? = null

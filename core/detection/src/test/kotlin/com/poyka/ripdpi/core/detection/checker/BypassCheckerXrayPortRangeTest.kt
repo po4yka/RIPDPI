@@ -3,7 +3,7 @@ package com.poyka.ripdpi.core.detection.checker
 import com.poyka.ripdpi.core.detection.BypassPortRange
 import com.poyka.ripdpi.core.detection.BypassScanOptions
 import com.poyka.ripdpi.core.detection.vpn.VpnAppCatalog
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

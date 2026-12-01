@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.runtime.status
 
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NoopStartupJournal
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.StartupJournal
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.evidence.NoopStartupJournal
+import com.poyka.ripdpi.data.runtime.evidence.StartupJournal
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
@@ -79,7 +79,7 @@ internal class ServiceStatusReporter(
         awgTelemetry: NativeRuntimeSnapshot? = null,
         telemetryStatuses: RuntimeTelemetryStatuses = RuntimeTelemetryStatuses(),
         failureReason: FailureReason? = null,
-        xrayProviderSnapshot: com.poyka.ripdpi.data.xray.XrayProviderSnapshot? = null,
+        xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,
     ) {
         when (publication) {
             ServiceStatusPublication.Apply -> statusPersistence.applyStatus(newStatus, failureReason)
@@ -137,7 +137,7 @@ internal class ServiceStatusReporter(
         telemetryStatuses: RuntimeTelemetryStatuses,
         tunnelRecoveryRetryCount: Long,
         failureReason: FailureReason? = null,
-        xrayProviderSnapshot: com.poyka.ripdpi.data.xray.XrayProviderSnapshot? = null,
+        xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,
     ) {
         val currentTelemetry = serviceStateStore.telemetry.value
 
@@ -170,7 +170,7 @@ internal class ServiceStatusReporter(
         currentNetworkHandoverState: () -> String?,
         proxyTelemetry: NativeRuntimeSnapshot,
         tunnelRecoveryRetryCount: Long,
-        xrayProviderSnapshot: com.poyka.ripdpi.data.xray.XrayProviderSnapshot? = null,
+        xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,
     ) {
         val currentTelemetry = serviceStateStore.telemetry.value
         val projected =

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.subscription.SubscriptionUserinfo
-import com.poyka.ripdpi.data.subscription.withUserinfoHeader
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionUserinfo
+import com.poyka.ripdpi.data.subscription.delivery.withUserinfoHeader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

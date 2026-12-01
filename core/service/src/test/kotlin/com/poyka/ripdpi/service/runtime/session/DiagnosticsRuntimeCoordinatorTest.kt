@@ -1390,7 +1390,7 @@ private class FakeServiceController(
 
     val runtimeResumeIntentTracker =
         RuntimeResumeIntentTracker(testAuthority)
-    val diagnosticStopReferences = mutableListOf<com.poyka.ripdpi.data.RuntimeAuthoritySnapshot>()
+    val diagnosticStopReferences = mutableListOf<com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot>()
     var stopFailure: Throwable? = null
     var stopAfterTransitionFailure: Throwable? = null
     var startFailure: Throwable? = null
@@ -1407,7 +1407,7 @@ private class FakeServiceController(
 
     override fun recordStart(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
     ): ServiceStartResult =
         runtimeResumeIntentTracker.withUserStart(
             action = { start(mode, "user-start", receipt) },
@@ -1416,7 +1416,7 @@ private class FakeServiceController(
 
     override fun startForDiagnostics(
         mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult {
         val receipt =
             testAuthority.authorizeRecovery(mode, reference)
@@ -1431,7 +1431,7 @@ private class FakeServiceController(
     private fun start(
         mode: Mode,
         operation: String,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
     ): ServiceStartResult {
         operations += operation
         startCount += 1
@@ -1449,12 +1449,14 @@ private class FakeServiceController(
         stop("user-stop")
     }
 
-    override fun stopForDiagnostics(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
+    override fun stopForDiagnostics(reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot) {
         diagnosticStopReferences += reference
         if (testAuthority.snapshotAuthority() == reference) stop("diagnostics-stop")
     }
 
-    override fun stopForDiagnosticsCompensation(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot) {
+    override fun stopForDiagnosticsCompensation(
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+    ) {
         if (testAuthority.snapshotAuthority() == reference) stop("diagnostics-stop")
     }
 

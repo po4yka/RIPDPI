@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.MieruHandshakeDefault
-import com.poyka.ripdpi.data.MieruHandshakeNoWait
-import com.poyka.ripdpi.data.MieruHandshakeStandard
-import com.poyka.ripdpi.data.MieruPaddingPattern
-import com.poyka.ripdpi.data.MieruTcpFragment
-import com.poyka.ripdpi.data.MieruTrafficPattern
 import com.poyka.ripdpi.data.RelayKindGoogleAppsScript
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
+import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
+import com.poyka.ripdpi.data.relay.MieruHandshakeStandard
+import com.poyka.ripdpi.data.relay.MieruPaddingPattern
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.data.strategy.ActivationFilterModel
 import com.poyka.ripdpi.data.strategy.AdaptiveMarkerMethod
 import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlDelta

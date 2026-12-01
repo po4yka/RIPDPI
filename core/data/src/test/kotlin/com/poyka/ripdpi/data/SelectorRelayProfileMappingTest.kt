@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVisionUdp443
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
@@ -16,7 +17,7 @@ class SelectorRelayProfileMappingTest {
     @Test
     fun `typed TUIC survives profile storage and maps all native options`() {
         val imported =
-            com.poyka.ripdpi.data.uri.ProxyUriCodec.parse(
+            com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec.parse(
                 "tuic://11111111-2222-3333-4444-555555555555:fixture@203.0.113.7:8443/" +
                     "?sni=tls.example&alpn=tuic%2Ch3&congestion_control=cubic#Node",
             ) as ProxyProfile.Tuic

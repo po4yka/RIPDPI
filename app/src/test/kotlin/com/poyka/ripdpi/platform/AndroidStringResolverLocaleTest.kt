@@ -324,7 +324,7 @@ class AndroidStringResolverLocaleTest {
             Class.forName("com.poyka.ripdpi.services.ForegroundNotificationControllerKt").getDeclaredMethod(
                 "startPausedForeground",
                 Service::class.java,
-                com.poyka.ripdpi.data.PauseIntent::class.java,
+                com.poyka.ripdpi.data.runtime.state.PauseIntent::class.java,
                 String::class.java,
                 Int::class.javaPrimitiveType,
             )
@@ -337,7 +337,7 @@ class AndroidStringResolverLocaleTest {
             )
             messages.forEach { (phase, expectedContent) ->
                 val intent =
-                    com.poyka.ripdpi.data.PauseIntent(
+                    com.poyka.ripdpi.data.runtime.state.PauseIntent(
                         generation = 1L,
                         token = "locale-fixture",
                         mode = "vpn",
@@ -357,8 +357,8 @@ class AndroidStringResolverLocaleTest {
                 assertEquals("На паузе", notification.extras.getString(Notification.EXTRA_TITLE))
                 assertEquals(expectedContent, notification.extras.getString(Notification.EXTRA_TEXT))
                 val actionLabels =
-                    if (phase == com.poyka.ripdpi.data.PausePhase.Paused ||
-                        phase == com.poyka.ripdpi.data.PausePhase.Deferred
+                    if (phase == com.poyka.ripdpi.data.runtime.state.PausePhase.Paused ||
+                        phase == com.poyka.ripdpi.data.runtime.state.PausePhase.Deferred
                     ) {
                         listOf("Возобновить сейчас", "Остановить")
                     } else {
@@ -381,15 +381,15 @@ class AndroidStringResolverLocaleTest {
         }
     }
 
-    private fun pausedNotificationMessages(): Map<com.poyka.ripdpi.data.PausePhase, String> =
+    private fun pausedNotificationMessages(): Map<com.poyka.ripdpi.data.runtime.state.PausePhase, String> =
         mapOf(
-            com.poyka.ripdpi.data.PausePhase.Paused to "До 13:30",
-            com.poyka.ripdpi.data.PausePhase.CleanupPending to
+            com.poyka.ripdpi.data.runtime.state.PausePhase.Paused to "До 13:30",
+            com.poyka.ripdpi.data.runtime.state.PausePhase.CleanupPending to
                 "Соединение ещё останавливается…",
-            com.poyka.ripdpi.data.PausePhase.Releasing to
+            com.poyka.ripdpi.data.runtime.state.PausePhase.Releasing to
                 "Соединение ещё останавливается…",
-            com.poyka.ripdpi.data.PausePhase.Resuming to "Возобновление соединения…",
-            com.poyka.ripdpi.data.PausePhase.Deferred to "Не удалось возобновить автоматически",
+            com.poyka.ripdpi.data.runtime.state.PausePhase.Resuming to "Возобновление соединения…",
+            com.poyka.ripdpi.data.runtime.state.PausePhase.Deferred to "Не удалось возобновить автоматически",
         )
 
     private fun selectLanguage(tag: String) {

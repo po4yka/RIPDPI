@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.ProfileMutationGenerationSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

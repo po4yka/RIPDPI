@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.policy
 
-import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyRecordStore
-import com.poyka.ripdpi.data.policyHandoverDeliveryId
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.policyHandoverDeliveryId
 import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

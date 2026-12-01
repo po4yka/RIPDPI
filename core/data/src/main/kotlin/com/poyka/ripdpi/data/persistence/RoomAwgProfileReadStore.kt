@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.UnreadableCredentialException
 import com.poyka.ripdpi.data.awg.AwgProfileDao
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgProfileReadStore
 import com.poyka.ripdpi.data.awg.AwgStoredRecord
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject

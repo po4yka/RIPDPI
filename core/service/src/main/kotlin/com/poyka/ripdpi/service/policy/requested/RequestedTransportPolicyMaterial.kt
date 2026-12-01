@@ -30,9 +30,9 @@ internal class CapturedTransportPolicy(
 ) {
     fun configuration(
         identity: RuntimeConfigurationIdentity,
-        selection: com.poyka.ripdpi.data.RuntimeConfigurationSelection,
-        dns: com.poyka.ripdpi.data.RuntimeConfigurationDns,
-        strategy: com.poyka.ripdpi.data.RuntimeConfigurationStrategy,
+        selection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
+        dns: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns,
+        strategy: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy,
         tunnelInput: VpnTunnelConfigurationInput,
         transportMaterial: List<String>,
         dnsMaterial: List<String>,

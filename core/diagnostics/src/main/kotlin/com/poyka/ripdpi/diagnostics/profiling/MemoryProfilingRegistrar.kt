@@ -7,10 +7,10 @@ import android.os.ProfilingResult
 import android.os.ProfilingTrigger
 import androidx.annotation.RequiresApi
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

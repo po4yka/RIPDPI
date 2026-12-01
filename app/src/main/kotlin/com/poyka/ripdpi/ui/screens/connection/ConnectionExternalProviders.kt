@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileSelectionStore
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
-import com.poyka.ripdpi.data.serverNames
+import com.poyka.ripdpi.data.profile.ProfileSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.serverNames
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection
 import dagger.Binds

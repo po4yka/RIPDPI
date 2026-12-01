@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

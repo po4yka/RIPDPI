@@ -145,7 +145,7 @@ class SelectorColdStartupTest {
                     object : com.poyka.ripdpi.services.TestSynchronousServiceController() {
                         override fun recordStart(
                             mode: com.poyka.ripdpi.data.status.Mode,
-                            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+                            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
                         ) = error("Unexpected restart")
 
                         override fun recordStop() = Unit

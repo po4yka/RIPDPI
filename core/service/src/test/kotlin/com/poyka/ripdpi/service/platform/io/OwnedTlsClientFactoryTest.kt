@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.platform.io
 
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeDesktopStable
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxEchStable

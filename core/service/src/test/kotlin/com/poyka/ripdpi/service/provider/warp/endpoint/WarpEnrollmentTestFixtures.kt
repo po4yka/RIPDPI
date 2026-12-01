@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.service.provider.warp.enrollment.WarpZeroTrustImportRequest
 
@@ -111,8 +111,8 @@ internal class FakeWarpProfileStore : WarpProfileStore {
 
     override suspend fun setActiveProfileIdOwned(
         profileId: String?,
-        authority: com.poyka.ripdpi.data.PauseIntentAuthority,
-        reference: com.poyka.ripdpi.data.PauseAuthorityRef,
+        authority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
+        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
         commandId: String,
     ): Boolean =
         authority.intentLinearizer.serialize {

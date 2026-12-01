@@ -4,7 +4,6 @@ import com.poyka.ripdpi.data.DefaultRelayLocalSocksPort
 import com.poyka.ripdpi.data.DefaultRelayProfileId
 import com.poyka.ripdpi.data.DefaultSnowflakeBrokerUrl
 import com.poyka.ripdpi.data.DefaultSnowflakeFrontDomain
-import com.poyka.ripdpi.data.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindAnyTls
@@ -21,13 +20,14 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
 import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
-import com.poyka.ripdpi.data.parseNaiveExtraHeaders
+import com.poyka.ripdpi.data.relay.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
+import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
+import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
 
 internal fun ConnectionDraft.withRelayArtifacts(
     profile: RelayProfileRecord?,
@@ -456,7 +456,7 @@ internal suspend fun migrateLegacyChainHopProfile(
             vlessUuid = vlessUuid.ifBlank { null },
         )
     profileMutations.upsertRelay(
-        profileMutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+        profileMutations.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
         profile,
         credentials,
         enabled = false,

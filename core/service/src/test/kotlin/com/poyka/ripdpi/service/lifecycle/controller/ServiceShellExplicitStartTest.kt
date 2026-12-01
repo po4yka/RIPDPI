@@ -91,7 +91,7 @@ class ServiceShellExplicitStartTest {
                 startAction,
                 1,
                 durableReference =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 activation = null,
                 stopSnapshot = fixture.stopSnapshot,
@@ -131,7 +131,7 @@ class ServiceShellExplicitStartTest {
                 notificationStopAction,
                 1,
                 durableReference =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 activation = null,
                 stopSnapshot = fixture.stopSnapshot,
@@ -218,8 +218,8 @@ class ServiceShellExplicitStartTest {
                 ioDispatcher = StandardTestDispatcher(scope.testScheduler),
             )
 
-        private val starts = mutableMapOf<Long, com.poyka.ripdpi.data.RuntimeActivationReceipt>()
-        private var stopped: com.poyka.ripdpi.data.RuntimeStopReceipt? = null
+        private val starts = mutableMapOf<Long, com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt>()
+        private var stopped: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt? = null
         var stopSnapshot = authority.snapshotAuthority()
             private set
 
@@ -249,7 +249,7 @@ class ServiceShellExplicitStartTest {
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                         .Activation(receipt),
                 stopSnapshot = null,
             )
@@ -263,7 +263,7 @@ class ServiceShellExplicitStartTest {
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                         .Activation(receipt),
                 stopSnapshot = null,
             )
@@ -282,7 +282,7 @@ class ServiceShellExplicitStartTest {
                     explicitUserIntentGeneration = generation,
                     durableReference = receipt.authority,
                     activation =
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Activation(receipt),
                     stopSnapshot = null,
                 )

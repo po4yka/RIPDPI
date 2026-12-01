@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.profile.xray.DefaultXrayProviderProbeCoordinator
+import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.xray.DefaultXrayProviderProbeCoordinator
-import com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures
-import com.poyka.ripdpi.data.xray.XrayProviderProbeReport
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderToolUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

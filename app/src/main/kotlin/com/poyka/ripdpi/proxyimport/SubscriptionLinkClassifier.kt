@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.subscription.isBootstrapUrl
+import com.poyka.ripdpi.data.subscription.delivery.isBootstrapUrl
 
 /**
  * Classifies user-entered, pasted, shared, or QR-decoded text as a subscription import request.

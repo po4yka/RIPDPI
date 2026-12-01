@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.RelayCredentialRepository
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.applyRelayAfterImage
-import com.poyka.ripdpi.data.loadReplaceableCredential
+import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -72,7 +72,7 @@ class ConnectionRelayArtifactRepository
         suspend fun selectProfile(profileId: String): ConnectionDraft {
             val preparation =
                 profileMutations.captureMutation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation,
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
                 )
             val captured =
                 readRecovered {
@@ -96,7 +96,7 @@ class ConnectionRelayArtifactRepository
         suspend fun deactivateActiveProfile(): ConnectionDraft {
             val preparation =
                 profileMutations.captureMutation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation,
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
                 )
             val profileId =
                 appSettingsRepository
@@ -134,7 +134,9 @@ class ConnectionRelayArtifactRepository
                     val settingsBaseImage = appSettingsRepository.snapshot()
                     val settingsAfterImage = settingsBaseImage.toBuilder().apply { applyConfigDraft(draft) }.build()
                     profileMutations.upsertRelayEdit(
-                        profileMutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+                        profileMutations.captureMutation(
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
+                        ),
                         profile = profile,
                         credentials = credentials,
                         enabled = draft.relayEnabled,

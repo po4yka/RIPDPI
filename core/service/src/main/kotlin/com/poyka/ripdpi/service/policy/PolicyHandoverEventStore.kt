@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.service.policy
 
-import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
 import com.poyka.ripdpi.data.diagnostics.PolicyHandoverDeliveryDurableStatePrefix
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyRecordStore
 import com.poyka.ripdpi.data.diagnostics.TerminalPolicyDependencyDurableStatePrefix
-import com.poyka.ripdpi.data.policyHandoverDeliveryId
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
+import com.poyka.ripdpi.data.runtime.evidence.policyHandoverDeliveryId
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import dagger.Binds
 import dagger.Module

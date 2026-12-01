@@ -157,7 +157,7 @@ class AutolearnActivationReceiptPublisherTest {
                     session,
                     resolution,
                     RuntimeStartEvidence.ProviderReady(
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("xray"),
                         RuntimeConfigurationIdentityFactory().capture(listOf("test-provider-config"), emptyList()),
                         RuntimeTunnelReadyEvidence(

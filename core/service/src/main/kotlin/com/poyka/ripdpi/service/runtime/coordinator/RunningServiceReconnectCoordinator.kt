@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.coordinator
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
@@ -137,7 +137,7 @@ class RunningServiceReconnectCoordinator
         }
 
         @Inject fun observeManualRuntimeAcknowledgments(
-            @com.poyka.ripdpi.data.ApplicationScope scope: kotlinx.coroutines.CoroutineScope,
+            @com.poyka.ripdpi.data.runtime.ApplicationScope scope: kotlinx.coroutines.CoroutineScope,
         ) {
             scope.launch {
                 configurations.applications.collect { applications ->
@@ -322,7 +322,7 @@ class RunningServiceReconnectCoordinator
                     application?.configuration?.let {
                         it.runtimeId == request.runtimeId && it.revision == request.revision &&
                             configurations.pendingChanges.value[request.mode] ==
-                            com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus.SavedChangesPending
+                            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus.SavedChangesPending
                     } == true
                 }
             }

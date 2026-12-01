@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.xray.XrayProfileMetadataRecord
-import com.poyka.ripdpi.data.xray.XrayProfileSecretRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
 import com.poyka.ripdpi.serialization.RipDpiJson
 
 internal class XrayMetadataRows(

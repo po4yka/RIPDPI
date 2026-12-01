@@ -2,11 +2,11 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.AppStartupReadiness
 import com.poyka.ripdpi.ReadyAppStartupReadiness
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.StrategyPackStateStore
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.NetworkPathValidationSource
@@ -30,7 +30,7 @@ class MainServiceDependencies
         val serviceController: ServiceController,
         val trafficStatsReader: TrafficStatsReader,
         val hardKillSwitchStateStore: AndroidHardKillSwitchStateStore,
-        val appliedConfigurationSource: com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource,
+        val appliedConfigurationSource: com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource,
         val reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
         val recentWarningTracker: RecentWarningTracker,
         val externalProviders: ConnectionExternalProviders,

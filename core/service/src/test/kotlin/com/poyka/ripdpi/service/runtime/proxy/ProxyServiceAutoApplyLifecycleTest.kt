@@ -11,7 +11,6 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryClock
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
@@ -21,6 +20,7 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.command.TestRuntimeCommandSource

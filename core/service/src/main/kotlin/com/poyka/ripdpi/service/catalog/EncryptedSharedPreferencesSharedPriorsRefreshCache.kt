@@ -6,8 +6,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.poyka.ripdpi.data.SharedPriorsRefreshCache
-import com.poyka.ripdpi.data.SharedPriorsRefreshState
+import com.poyka.ripdpi.data.runtime.evidence.SharedPriorsRefreshCache
+import com.poyka.ripdpi.data.runtime.evidence.SharedPriorsRefreshState
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

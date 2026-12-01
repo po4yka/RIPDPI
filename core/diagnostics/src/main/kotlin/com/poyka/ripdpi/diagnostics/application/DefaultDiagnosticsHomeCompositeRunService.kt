@@ -3,7 +3,6 @@
 package com.poyka.ripdpi.diagnostics
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.ApplicationIoScope
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
@@ -12,6 +11,7 @@ import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.VpnRouteEvidence
 import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsNetworkScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable

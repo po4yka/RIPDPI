@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.catalog
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.RipDpiCdnEchNativeBindings
-import com.poyka.ripdpi.data.CdnEchPersistedCache
+import com.poyka.ripdpi.data.runtime.evidence.CdnEchPersistedCache
 import javax.inject.Inject
 import javax.inject.Singleton
 

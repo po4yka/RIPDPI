@@ -3,11 +3,11 @@ package com.poyka.ripdpi.service.runtime.coordinator
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStatus
@@ -1596,36 +1596,36 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val intent = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
-            authority.transition(intent, com.poyka.ripdpi.data.PausePhase.Paused, null)
+            authority.transition(intent, com.poyka.ripdpi.data.runtime.state.PausePhase.Paused, null)
             val resumeReceipt = checkNotNull(authority.claimResume(intent, true))
             val store = AppliedRuntimeConfigurationStore(testRuntimeAppliedReceiptConsumer(authority))
-            var attempt: com.poyka.ripdpi.data.RuntimeConfigurationAttempt? = null
-            var applied: com.poyka.ripdpi.data.AppliedRuntimeConfiguration? = null
+            var attempt: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt? = null
+            var applied: com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration? = null
             env.coordinator.readyReceipt = { session ->
                 val next =
-                    com.poyka.ripdpi.data.RuntimeConfigurationAttempt(
+                    com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt(
                         session.runtimeId,
                         1,
                         Mode.Proxy,
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
-                        com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.InitialStart,
+                        com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.InitialStart,
                         originalIntent =
-                            com.poyka.ripdpi.data.RuntimeAppliedIntent
+                            com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                                 .Resume(intent, resumeReceipt),
                         catalogGeneration = 0,
                     )
                 val receipt =
-                    com.poyka.ripdpi.data.AppliedRuntimeConfiguration(
+                    com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration(
                         next.runtimeId,
                         next.revision,
                         1_000,
                         Mode.Proxy,
                         next.requestedSelection,
                         next.requestedSelection,
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationDns("plain", "system"),
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationStrategy(false),
                         next.reason,
                     )
@@ -1642,7 +1642,7 @@ class RetainedRuntimeCleanupTest {
             kotlinx.coroutines.withContext(
                 PauseResumeAuthority(authority, intent) +
                     RuntimeCommandStartAuthority(
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Resume(intent, resumeReceipt),
                     ),
             ) { env.coordinator.start() }
@@ -1665,7 +1665,7 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val intent = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
-            check(authority.transition(intent, com.poyka.ripdpi.data.PausePhase.Paused, null))
+            check(authority.transition(intent, com.poyka.ripdpi.data.runtime.state.PausePhase.Paused, null))
             val resumeReceipt = checkNotNull(authority.claimResume(intent, true))
             val store = AppliedRuntimeConfigurationStore(testRuntimeAppliedReceiptConsumer(authority))
             val lifecycle = RuntimeConfigurationLifecycle(store, RuntimeConfigurationIdentityFactory())
@@ -1685,7 +1685,7 @@ class RetainedRuntimeCleanupTest {
             kotlinx.coroutines.withContext(
                 PauseResumeAuthority(authority, intent) +
                     RuntimeCommandStartAuthority(
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Resume(intent, resumeReceipt),
                     ),
             ) { env.coordinator.start() }
@@ -1721,13 +1721,13 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val intent = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
-            authority.transition(intent, com.poyka.ripdpi.data.PausePhase.Paused, null)
+            authority.transition(intent, com.poyka.ripdpi.data.runtime.state.PausePhase.Paused, null)
             val resumeReceipt = checkNotNull(authority.claimResume(intent, true))
             env.coordinator.readyReceipt = {
                 check(
                     authority.claimActivation(
                         resumeReceipt,
-                        com.poyka.ripdpi.data.RuntimeAppliedUseIdentity(
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity(
                             "test-actual-resume",
                             1,
                             Mode.Proxy.preferenceValue,
@@ -1736,10 +1736,10 @@ class RetainedRuntimeCleanupTest {
                 )
                 check(
                     authority.acknowledgeApplied(
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Resume(intent, resumeReceipt),
-                        com.poyka.ripdpi.data.RuntimeAppliedUseReceipt(
-                            com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseReceipt(
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeAppliedUseIdentity("test-actual-resume", 1, Mode.Proxy.preferenceValue),
                             emptyList(),
                             1,
@@ -1754,7 +1754,7 @@ class RetainedRuntimeCleanupTest {
             kotlinx.coroutines.withContext(
                 PauseResumeAuthority(authority, intent) +
                     RuntimeCommandStartAuthority(
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Resume(intent, resumeReceipt),
                     ),
             ) { env.coordinator.start() }
@@ -1771,7 +1771,7 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val original =
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(authority.reserveStart(Mode.Proxy))
             env.coordinator.captureIntent = { original }
             env.coordinator.catalogGeneration =
@@ -1805,7 +1805,7 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val original =
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(authority.reserveStart(Mode.Proxy))
             env.coordinator.captureIntent = { original }
             val store = AppliedRuntimeConfigurationStore(testRuntimeAppliedReceiptConsumer(authority))
@@ -1833,7 +1833,7 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val original =
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(authority.reserveStart(Mode.Proxy))
             env.coordinator.captureIntent = { original }
             val store = AppliedRuntimeConfigurationStore(testRuntimeAppliedReceiptConsumer(authority))
@@ -1861,7 +1861,7 @@ class RetainedRuntimeCleanupTest {
                 com.poyka.ripdpi.data
                     .testPauseAuthority()
             val intent = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
-            check(authority.transition(intent, com.poyka.ripdpi.data.PausePhase.Paused, null))
+            check(authority.transition(intent, com.poyka.ripdpi.data.runtime.state.PausePhase.Paused, null))
             val resumeReceipt = checkNotNull(authority.claimResume(intent, true))
             val store = AppliedRuntimeConfigurationStore(testRuntimeAppliedReceiptConsumer(authority))
             val lifecycle = RuntimeConfigurationLifecycle(store, RuntimeConfigurationIdentityFactory())
@@ -1878,7 +1878,7 @@ class RetainedRuntimeCleanupTest {
             kotlinx.coroutines.withContext(
                 PauseResumeAuthority(authority, intent) +
                     RuntimeCommandStartAuthority(
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Resume(intent, resumeReceipt),
                     ),
             ) { env.coordinator.start() }
@@ -1891,42 +1891,42 @@ class RetainedRuntimeCleanupTest {
     fun `failed durable resume acknowledgment retains intent and cleans native startup`() =
         runTest {
             val env = newEnv()
-            var diskState: com.poyka.ripdpi.data.PauseAuthorityState? = null
+            var diskState: com.poyka.ripdpi.data.runtime.state.PauseAuthorityState? = null
             var fail = false
             val authority =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime
                     .PauseIntentAuthority(
-                        object : com.poyka.ripdpi.data.PauseAuthorityPersistence {
+                        object : com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence {
                             override fun read() = diskState
 
-                            override fun commit(state: com.poyka.ripdpi.data.PauseAuthorityState) {
+                            override fun commit(state: com.poyka.ripdpi.data.runtime.state.PauseAuthorityState) {
                                 check(!fail)
                                 diskState = state
                             }
                         },
-                        object : com.poyka.ripdpi.data.PauseClock {
+                        object : com.poyka.ripdpi.data.runtime.PauseClock {
                             override fun read() =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.runtime.state
                                     .PauseClockReading(1_800_000_000_000, 10_000, 7)
                         },
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime
                             .RuntimeIntentLinearizer(),
                     ).apply { initializeAfterMigration() }
             val intent = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
-            authority.transition(intent, com.poyka.ripdpi.data.PausePhase.Paused, null)
+            authority.transition(intent, com.poyka.ripdpi.data.runtime.state.PausePhase.Paused, null)
             val resumeReceipt = checkNotNull(authority.claimResume(intent, true))
             val consumer = testRuntimeAppliedReceiptConsumer(authority)
             env.coordinator.readyReceipt = { session ->
                 val attempt =
-                    com.poyka.ripdpi.data.RuntimeConfigurationAttempt(
+                    com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt(
                         session.runtimeId,
                         1,
                         Mode.Proxy,
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
-                        com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.InitialStart,
+                        com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.InitialStart,
                         originalIntent =
-                            com.poyka.ripdpi.data.RuntimeAppliedIntent
+                            com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                                 .Resume(intent, resumeReceipt),
                         catalogGeneration = 0,
                     )
@@ -1937,16 +1937,16 @@ class RetainedRuntimeCleanupTest {
                 fail = true
                 consumer.acknowledge(
                     attempt,
-                    com.poyka.ripdpi.data.AppliedRuntimeConfiguration(
+                    com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration(
                         attempt.runtimeId,
                         attempt.revision,
                         1_000,
                         attempt.mode,
                         attempt.requestedSelection,
                         attempt.requestedSelection,
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationDns("plain", "system"),
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationStrategy(false),
                         attempt.reason,
                     ),
@@ -1956,11 +1956,14 @@ class RetainedRuntimeCleanupTest {
             kotlinx.coroutines.withContext(
                 PauseResumeAuthority(authority, intent) +
                     RuntimeCommandStartAuthority(
-                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                             .Resume(intent, resumeReceipt),
                     ),
             ) { env.coordinator.start() }
-            assertEquals(intent.copy(phase = com.poyka.ripdpi.data.PausePhase.Resuming), authority.snapshot())
+            assertEquals(
+                intent.copy(phase = com.poyka.ripdpi.data.runtime.state.PausePhase.Resuming),
+                authority.snapshot(),
+            )
             assertNull(env.runtimeRegistry.current(Mode.Proxy))
             assertFalse(env.coordinator.statusTransitions.contains(ServiceStatus.Connected))
             assertEquals(1, env.coordinator.stopCalls)
@@ -2058,8 +2061,8 @@ private class TestCoordinator(
     private val fixtureAuthority =
         com.poyka.ripdpi.data
             .testPauseAuthority()
-    var captureIntent: () -> com.poyka.ripdpi.data.RuntimeAppliedIntent = {
-        com.poyka.ripdpi.data.RuntimeAppliedIntent
+    var captureIntent: () -> com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent = {
+        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
             .Activation(fixtureAuthority.reserveStart(Mode.Proxy))
     }
 

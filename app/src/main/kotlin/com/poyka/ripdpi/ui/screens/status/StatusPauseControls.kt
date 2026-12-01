@@ -16,8 +16,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.PauseFailure
-import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.runtime.state.PauseFailure
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.primaryActionWidth

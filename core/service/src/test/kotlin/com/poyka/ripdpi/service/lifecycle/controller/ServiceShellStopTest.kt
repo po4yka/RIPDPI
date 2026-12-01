@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
-import com.poyka.ripdpi.data.boot.BootSessionPointer
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionPointer
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.ResumeLeaseOwnership
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
@@ -57,7 +57,7 @@ class ServiceShellStopTest {
                 notificationStopAction,
                 12,
                 durableReference =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 activation = null,
                 stopSnapshot = authority.snapshotAuthority(),
@@ -112,7 +112,7 @@ class ServiceShellStopTest {
                 notificationStopAction,
                 13,
                 durableReference =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 activation = null,
                 stopSnapshot = authority.snapshotAuthority(),

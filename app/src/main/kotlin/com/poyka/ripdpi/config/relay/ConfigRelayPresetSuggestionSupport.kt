@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.config.relay
 
 import com.poyka.ripdpi.data.RelayPresetSuggestion
-import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.ui.screens.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.screens.connection.RelayPresetSuggestionUiState

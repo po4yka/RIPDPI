@@ -23,8 +23,6 @@ import com.poyka.ripdpi.core.TunForwardingEvidence
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.RelayCredentialRecord
@@ -32,15 +30,10 @@ import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.ServerCapabilityRecord
-import com.poyka.ripdpi.data.ServerCapabilityScope
-import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity
@@ -50,7 +43,6 @@ import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.dns.activeDnsSettings
-import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.CurrentTransportPolicyEnvelopeVersion
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
@@ -65,11 +57,19 @@ import com.poyka.ripdpi.data.network.derivedFallbackRequired
 import com.poyka.ripdpi.data.network.derivedHandshakeFailureClass
 import com.poyka.ripdpi.data.network.derivedQuicUsable
 import com.poyka.ripdpi.data.network.derivedUdpUsable
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityScope
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
+import com.poyka.ripdpi.data.runtime.evidence.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
@@ -691,14 +691,14 @@ internal class TestProxyGroupRepository(
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) {
         state.value = state.value.filterNot { it.id == id }
     }
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         state.value =
@@ -1053,7 +1053,7 @@ internal class TestUpstreamRelayRuntimeConfigResolver(
     override suspend fun resolve(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: com.poyka.ripdpi.data.RuntimeConfigurationSelection,
+        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
     ): ResolvedRipDpiRelayConfig {
         requests += config to inputs.quic
         failure?.let { throw it }
@@ -1063,7 +1063,7 @@ internal class TestUpstreamRelayRuntimeConfigResolver(
     override suspend fun resolveWithLocalNetworkDependency(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: com.poyka.ripdpi.data.RuntimeConfigurationSelection,
+        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
     ): LocalNetworkAwareRelayConfigResolution =
         LocalNetworkAwareRelayConfigResolution(
             config = resolve(config, inputs, expectedSelection),
@@ -1668,7 +1668,7 @@ internal fun sampleRequestedConfiguration(
     return RequestedRuntimeConfiguration(
         SampleRuntimeConfigurationIdentities.capture(transport, dnsMaterial),
         relayInputs,
-        com.poyka.ripdpi.data
+        com.poyka.ripdpi.data.runtime.state
             .RuntimeConfigurationSelection("native"),
         dns.runtimeDnsSummary(),
         settings.strategySummary(),
@@ -1689,7 +1689,7 @@ internal fun testRequestedRuntimeConfigurationCapture(
     val mutations =
         TestProfileMutationCoordinator(
             TestAppSettingsRepository(AppSettingsSerializer.defaultValue),
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.profile
                 .SharedPreferencesWarpProfileStore(context),
             credentials,
             FakeWarpEndpointStore(),

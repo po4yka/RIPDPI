@@ -1,8 +1,10 @@
 package com.poyka.ripdpi.data.awg
 
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.toActivationRequest
 import com.poyka.ripdpi.data.subscription.AmneziaWgSubscriptionProfile
 import com.poyka.ripdpi.data.subscription.WireGuardSubscriptionProfile
-import com.poyka.ripdpi.data.subscription.toActivationRequest
+import com.poyka.ripdpi.data.subscription.protocol.toActivationRequest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 

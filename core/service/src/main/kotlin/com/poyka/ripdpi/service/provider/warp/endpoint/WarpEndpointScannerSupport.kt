@@ -3,11 +3,11 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
 import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
 import com.poyka.ripdpi.data.warp.WarpScannerModeManual

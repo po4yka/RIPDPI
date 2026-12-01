@@ -3,10 +3,10 @@ package com.poyka.ripdpi.service.runtime.receipt
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.applied.AppliedRuntimeConfigurationStore
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
@@ -139,7 +139,7 @@ class RuntimeReadyReceiptFactoryTest {
             val resolution = sampleResolution(Mode.VPN)
             val session = VpnRuntimeSession("current")
             session.captureOriginalAppliedIntent(
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(authority.reserveStart(Mode.VPN)),
             )
             val tunnel =
@@ -175,7 +175,7 @@ class RuntimeReadyReceiptFactoryTest {
             RuntimeConfigurationSelection("native"),
             RuntimeConfigurationApplyReason.InitialStart,
             originalIntent =
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(
                         com.poyka.ripdpi.data
                             .testPauseAuthority()

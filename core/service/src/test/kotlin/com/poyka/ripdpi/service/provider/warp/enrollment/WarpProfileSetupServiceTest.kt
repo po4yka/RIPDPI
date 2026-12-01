@@ -3,9 +3,9 @@ package com.poyka.ripdpi.service.provider.warp.enrollment
 import com.poyka.ripdpi.core.WarpKeyPair
 import com.poyka.ripdpi.core.WarpKeyPairGenerator
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpProfile
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpProfile
 import com.poyka.ripdpi.data.warp.WarpSetupStateProvisioned
 import com.poyka.ripdpi.service.provider.warp.endpoint.DefaultWarpEndpointScanner
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpCredentialStore

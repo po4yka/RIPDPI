@@ -20,24 +20,24 @@ import com.poyka.ripdpi.data.RelayMasqueAuthModeBearer
 import com.poyka.ripdpi.data.RelayMasqueAuthModeCloudflareMtls
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.RelayTrustDomain
-import com.poyka.ripdpi.data.RelayTrustDomainWarning
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.detectRelayChainTrustWarning
 import com.poyka.ripdpi.data.isSupportedChainEntryHop
 import com.poyka.ripdpi.data.isSupportedChainExitHop
 import com.poyka.ripdpi.data.isSupportedChainNonEntryHop
-import com.poyka.ripdpi.data.isValidShadowsocksCredentials
-import com.poyka.ripdpi.data.isValidVlessUuid
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
-import com.poyka.ripdpi.data.parseTuicAlpn
+import com.poyka.ripdpi.data.relay.RelayTrustDomain
+import com.poyka.ripdpi.data.relay.RelayTrustDomainWarning
+import com.poyka.ripdpi.data.relay.detectRelayChainTrustWarning
+import com.poyka.ripdpi.data.relay.isValidShadowsocksCredentials
+import com.poyka.ripdpi.data.relay.isValidVlessUuid
+import com.poyka.ripdpi.data.relay.parseTuicAlpn
+import com.poyka.ripdpi.data.relay.toRelayTrustDomain
+import com.poyka.ripdpi.data.relay.validateVlessRealityEndpointFields
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
-import com.poyka.ripdpi.data.toRelayTrustDomain
-import com.poyka.ripdpi.data.validateVlessRealityEndpointFields
 
 internal data class ResolvedChainRelayHop(
     val profileId: String,

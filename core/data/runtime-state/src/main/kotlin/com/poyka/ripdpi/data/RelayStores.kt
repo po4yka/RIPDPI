@@ -1,8 +1,13 @@
 package com.poyka.ripdpi.data
 
 import android.content.Context
+import com.poyka.ripdpi.data.profile.KeystoreEncryptedPreferences
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
+import com.poyka.ripdpi.data.relay.Hysteria2Realm
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
 import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+import com.poyka.ripdpi.data.secret.commitOrThrow
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +45,7 @@ data class RelayProfileRecord(
     val mieruMultiplexing: String = "middle",
     val mieruMtu: Int = 1400,
     val mieruHandshakeMode: String? = null,
-    val mieruTrafficPattern: com.poyka.ripdpi.data.MieruTrafficPattern? = null,
+    val mieruTrafficPattern: com.poyka.ripdpi.data.relay.MieruTrafficPattern? = null,
     val cloudflareTunnelMode: String = RelayCloudflareTunnelModeConsumeExisting,
     val cloudflarePublishLocalOriginUrl: String = "",
     val cloudflareCredentialsRef: String = "",

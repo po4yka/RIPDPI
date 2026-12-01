@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.settings
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.StrategyPackCatalog
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.StrategyPackSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.testsupport
 
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeAuthoritySnapshot
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter

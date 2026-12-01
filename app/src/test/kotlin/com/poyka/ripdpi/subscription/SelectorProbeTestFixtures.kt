@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbePurpose
-import com.poyka.ripdpi.data.ProfileQualityBudget
-import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbePurpose
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,12 +78,12 @@ internal fun selectorTestGroup(
 )
 
 internal class ProbeTestSelectionStore : SelectorSelectionStore {
-    override fun manualReceipt(groupId: String): com.poyka.ripdpi.data.DurableCommandReceipt? = null
+    override fun manualReceipt(groupId: String): com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt? = null
 
     override suspend fun selectReserved(
         groupId: String,
         profileId: String,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     ): Boolean = error("Reserved activation is outside this fixture's scenario")
 
     private val flows = HashMap<String, MutableStateFlow<String?>>()

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.warp
 
 import com.poyka.ripdpi.core.ResolvedRipDpiWarpConfig
-import com.poyka.ripdpi.data.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpCredentials
 
 /** A committed automatic transform, scoped to this one resolved start and immutable profile. */
 internal class RuntimeWarpProvisioningPatch(

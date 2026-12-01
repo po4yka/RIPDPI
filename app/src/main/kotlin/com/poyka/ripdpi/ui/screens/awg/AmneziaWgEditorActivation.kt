@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.awg.AwgActivationField
-import com.poyka.ripdpi.data.awg.AwgActivationInputException
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.awg.AwgProfileForm
-import com.poyka.ripdpi.data.awg.isValidAwgMtu
-import com.poyka.ripdpi.data.awg.toActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationField
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationInputException
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
+import com.poyka.ripdpi.data.profile.wireguard.isValidAwgMtu
+import com.poyka.ripdpi.data.profile.wireguard.toActivationRequest
 import com.poyka.ripdpi.data.wireguard.AmneziaWgV3Parameters
 import java.util.Base64
 import java.util.Locale

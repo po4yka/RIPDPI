@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbeControl
-import com.poyka.ripdpi.data.ProfileQualityMeasurement
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.FieldStall
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityMeasurement
 import com.poyka.ripdpi.service.relay.health.OkHttpRelayTcpProbe
 import com.poyka.ripdpi.service.relay.health.QualityHttpPayloadProbe
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint

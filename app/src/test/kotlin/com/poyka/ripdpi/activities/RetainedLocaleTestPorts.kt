@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.ProfileMutationPreparation
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 

@@ -15,14 +15,14 @@ import com.poyka.ripdpi.activities.MainActivity
 import com.poyka.ripdpi.automation.AutomationLaunchContract
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.DefaultServiceStateStore
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
@@ -90,7 +90,7 @@ class HomeReconnectNetworkAcceptanceTest {
     private lateinit var ownedSettings: List<AppSettings>
     private lateinit var replacementDnsProtocol: String
     private var expectedAnimationsEnabled = true
-    private lateinit var initialReceipt: com.poyka.ripdpi.data.RuntimeActivationReceipt
+    private lateinit var initialReceipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
     private var originalVpnListener: String? = null
     private var baselineIds = emptySet<String>()
     private lateinit var fixtureClient: LocalFixtureClient
@@ -562,8 +562,8 @@ class HomeReconnectNetworkAcceptanceTest {
     private fun awaitCoherentAuthority(
         configuration: AppliedRuntimeConfiguration,
         expectedCommandId: String? = null,
-    ): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot {
-        var authority: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot? = null
+    ): com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot {
+        var authority: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot? = null
         HomeReconnectNetworkAcceptanceSupport.await("No coherent positive native/durable command pair", 15_000) {
             authority = runBlocking { serviceController.captureRuntimeSnapshot() }
             val current =

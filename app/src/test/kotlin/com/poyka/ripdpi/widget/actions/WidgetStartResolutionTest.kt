@@ -81,7 +81,7 @@ class WidgetStartResolutionTest {
 
         override fun recordStart(
             mode: Mode,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ): ServiceStartResult {
             startCount += 1
             return (receipt?.let(ServiceStartResult::Accepted) ?: ServiceStartResult.MaintenanceAccepted(mode))

@@ -13,8 +13,8 @@ import com.poyka.ripdpi.core.SshHostKeyProbeFailure
 import com.poyka.ripdpi.core.SshHostKeyProbeRequest
 import com.poyka.ripdpi.core.SshHostKeyProbeResult
 import com.poyka.ripdpi.core.SshProbeSocketController
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
-import com.poyka.ripdpi.data.ApplicationScope
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservationFailure
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObserver

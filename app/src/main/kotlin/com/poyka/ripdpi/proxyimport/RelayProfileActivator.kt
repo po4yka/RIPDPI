@@ -3,13 +3,13 @@ package com.poyka.ripdpi.proxyimport
 import com.poyka.ripdpi.data.DefaultRelayProfileId
 import com.poyka.ripdpi.data.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileMutationOutcome
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.mapRelayProfile
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,7 +34,7 @@ class RelayProfileActivator
     constructor(
         private val profileMutations: ProfileMutationCoordinator,
     ) {
-        suspend fun captureMutation(origin: com.poyka.ripdpi.data.ProfileMutationOrigin) =
+        suspend fun captureMutation(origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin) =
             profileMutations.captureMutation(origin)
 
         /** Saves a new share-link import without changing runtime selection. */
@@ -57,7 +57,7 @@ class RelayProfileActivator
         }
 
         suspend fun activate(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             profile: ProxyProfile,
             profileId: String = DefaultRelayProfileId,
             tlsFingerprintOverride: String? = null,

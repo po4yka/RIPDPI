@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
-import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
@@ -33,7 +33,7 @@ internal sealed interface ProfileUtilityCheckResult {
 internal class ProfileMeasurementLease internal constructor(
     override val reference: ProfileUtilityReference,
     override val catalogGeneration: Long,
-    override val expectedAuthority: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+    override val expectedAuthority: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     override val payload: com.poyka.ripdpi.data.ProfileUtilitySelectionPayload,
     private val refresh: suspend () -> Boolean,
     private val payloadCheck: suspend () -> Boolean,
@@ -75,9 +75,9 @@ internal class ProfileUtilityMeasurementCoordinator
         private val groups: ProxyGroupRepository,
         private val probe: CandidateRelayMeasurements,
         private val xrayProbe: com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements,
-        private val xrayProfiles: com.poyka.ripdpi.data.xray.DurableXrayProfileStore,
-        private val xrayMetadata: com.poyka.ripdpi.data.xray.XrayProfileMetadataStore,
-        private val xraySecrets: com.poyka.ripdpi.data.xray.XrayProfileSecretStore,
+        private val xrayProfiles: com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore,
+        private val xrayMetadata: com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataStore,
+        private val xraySecrets: com.poyka.ripdpi.data.profile.xray.XrayProfileSecretStore,
         private val network: NetworkFingerprintProvider,
         private val networkEpoch: PhysicalNetworkObserver,
         private val runtimes: ServiceRuntimeRegistry,
@@ -221,7 +221,7 @@ internal class ProfileUtilityMeasurementCoordinator
                     is ProfileUtilityReference.Xray -> {
                         xrayProfiles.load(reference.profileId)?.let { profile ->
                             val records =
-                                com.poyka.ripdpi.data.xray.XrayProfileRecordPair(
+                                com.poyka.ripdpi.data.profile.xray.XrayProfileRecordPair(
                                     checkNotNull(xrayMetadata.load(reference.profileId)),
                                     checkNotNull(xraySecrets.load(reference.profileId)),
                                 )

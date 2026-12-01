@@ -4,9 +4,9 @@ import android.content.Context
 import android.database.SQLException
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.backup.ResetEventName
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ProxyGroupRepository
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsRetentionWorker
 import com.poyka.ripdpi.diagnostics.traceStartupPhase

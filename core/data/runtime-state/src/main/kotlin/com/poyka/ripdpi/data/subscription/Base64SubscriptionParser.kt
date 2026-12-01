@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data.subscription
 
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import java.util.Base64
 
 /**

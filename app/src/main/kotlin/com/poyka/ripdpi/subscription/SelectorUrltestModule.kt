@@ -4,7 +4,7 @@ import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
@@ -42,8 +42,8 @@ abstract class SelectorUrltestModule {
             probe: MemberLatencyProbe,
             scopeProvider: CurrentSelectorProbeScopeProvider,
             vpn: SelectorVpnPayloadProbe,
-            qualityStore: com.poyka.ripdpi.data.ProfileQualityStore,
-            budgetLedger: com.poyka.ripdpi.data.ProfileQualityBudgetLedger,
+            qualityStore: com.poyka.ripdpi.data.profile.quality.ProfileQualityStore,
+            budgetLedger: com.poyka.ripdpi.data.profile.quality.ProfileQualityBudgetLedger,
         ): SelectorUrltestProber =
             SelectorUrltestProber(
                 selectionStore = selectionStore,
@@ -64,7 +64,7 @@ abstract class SelectorUrltestModule {
             network: com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver,
             settings: com.poyka.ripdpi.data.AppSettingsRepository,
             service: com.poyka.ripdpi.data.ServiceStateStore,
-            activeGroup: com.poyka.ripdpi.data.selector.SelectorActiveGroupStore,
+            activeGroup: com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore,
         ): SelectorUrltestCoordinator =
             SelectorUrltestCoordinator(
                 scope = scope,

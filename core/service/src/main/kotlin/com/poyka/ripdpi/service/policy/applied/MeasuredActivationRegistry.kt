@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.policy.applied
 
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileActivationReceipt
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.RuntimeCommandOrigin
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfigurationSource
 import com.poyka.ripdpi.service.session.config.CandidateConfigurationProof
 import com.poyka.ripdpi.service.session.config.MeasuredProfileSelectionLease
@@ -82,7 +82,7 @@ class MeasuredActivationRegistry
         ): Boolean {
             val original = attempt.originalIntent.receipt
             if (original.origin !is RuntimeCommandOrigin.MeasuredActivation ||
-                attempt.originalIntent is com.poyka.ripdpi.data.RuntimeAppliedIntent.Continuation
+                attempt.originalIntent is com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Continuation
             ) {
                 return true
             }
@@ -97,7 +97,7 @@ class MeasuredActivationRegistry
         ): Boolean {
             val original = attempt.originalIntent.receipt
             if (original.origin !is RuntimeCommandOrigin.MeasuredActivation ||
-                attempt.originalIntent is com.poyka.ripdpi.data.RuntimeAppliedIntent.Continuation
+                attempt.originalIntent is com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Continuation
             ) {
                 return true
             }

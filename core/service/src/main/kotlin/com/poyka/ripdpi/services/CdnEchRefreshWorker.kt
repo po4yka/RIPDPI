@@ -11,8 +11,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.RipDpiCdnEchNativeBindings
-import com.poyka.ripdpi.data.CdnEchPersistedCache
-import com.poyka.ripdpi.data.PersistedEchEntry
+import com.poyka.ripdpi.data.runtime.evidence.CdnEchPersistedCache
+import com.poyka.ripdpi.data.runtime.evidence.PersistedEchEntry
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit

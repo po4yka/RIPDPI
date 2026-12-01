@@ -2,6 +2,8 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.backup.validateBackupPrivateData
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.sync.withLock
 
@@ -15,7 +17,7 @@ interface ProfileBackupMutationCoordinator {
     ): ProfileMutationOutcome
 
     suspend fun replacePrivateBackup(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         data: BackupPrivateDataV1,
     ): ProfileMutationOutcome
 }

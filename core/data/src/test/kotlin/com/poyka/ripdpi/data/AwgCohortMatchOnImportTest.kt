@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.awg.decodeAwgCohortCatalog
-import com.poyka.ripdpi.data.awg.matchCohortForConf
-import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.profile.wireguard.decodeAwgCohortCatalog
+import com.poyka.ripdpi.data.profile.wireguard.matchCohortForConf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

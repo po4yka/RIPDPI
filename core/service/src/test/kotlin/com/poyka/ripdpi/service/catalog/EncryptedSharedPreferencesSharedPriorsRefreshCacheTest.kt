@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.catalog
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.poyka.ripdpi.data.SharedPriorsRefreshState
+import com.poyka.ripdpi.data.runtime.evidence.SharedPriorsRefreshState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

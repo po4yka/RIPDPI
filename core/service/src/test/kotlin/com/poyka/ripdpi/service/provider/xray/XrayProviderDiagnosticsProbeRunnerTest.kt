@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.provider.xray
 
-import com.poyka.ripdpi.data.xray.VpnProviderState
-import com.poyka.ripdpi.data.xray.XrayProviderProbeKind
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
+import com.poyka.ripdpi.data.profile.xray.VpnProviderState
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

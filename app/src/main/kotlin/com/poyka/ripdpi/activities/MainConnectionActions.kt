@@ -4,10 +4,10 @@ import android.os.SystemClock
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.PauseAuthorityRef
-import com.poyka.ripdpi.data.RuntimeCommandOrigin
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
+import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode

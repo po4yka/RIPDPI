@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.data.testPauseAuthority

@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.data.awg
 
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.UnreadableCredentialException
+import com.poyka.ripdpi.data.profile.wireguard.AwgCredentialStore
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import kotlinx.coroutines.flow.map
 
 /** Domain-test reads over test-owned stores; Room snapshot tests use the real database. */

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.backup
 
-import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

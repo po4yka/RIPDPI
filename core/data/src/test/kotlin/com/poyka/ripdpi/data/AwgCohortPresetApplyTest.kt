@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.awg.AwgProfileForm
-import com.poyka.ripdpi.data.awg.applyCohortPreset
-import com.poyka.ripdpi.data.awg.decodeAwgCohortCatalog
+import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
+import com.poyka.ripdpi.data.profile.wireguard.applyCohortPreset
+import com.poyka.ripdpi.data.profile.wireguard.decodeAwgCohortCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

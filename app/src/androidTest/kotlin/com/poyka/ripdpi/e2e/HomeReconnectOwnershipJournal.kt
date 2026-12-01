@@ -6,13 +6,13 @@ import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.DesiredRuntimeState
-import com.poyka.ripdpi.data.RuntimeActivationPhase
-import com.poyka.ripdpi.data.RuntimeAuthoritySnapshot
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationPhase
+import com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
@@ -103,7 +103,7 @@ internal class HomeReconnectOwnershipJournal(
             "DNS refresh must use the exact owned pending settings"
         }
         val expectedDns =
-            com.poyka.ripdpi.data.RuntimeConfigurationDns(
+            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns(
                 currentSettings.dnsMode,
                 currentSettings.dnsProviderId,
                 currentSettings.encryptedDnsProtocol,
@@ -230,17 +230,17 @@ internal class HomeReconnectOwnershipJournal(
 internal fun isOwnedDnsRevision(
     previous: AppliedRuntimeConfiguration,
     current: AppliedRuntimeConfiguration,
-    expectedDns: com.poyka.ripdpi.data.RuntimeConfigurationDns,
+    expectedDns: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns,
 ): Boolean =
     current.mode == Mode.VPN && current.revision > previous.revision && current.appliedAt >= previous.appliedAt &&
-        current.reason == com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.DnsRefresh &&
+        current.reason == com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.DnsRefresh &&
         current.dns == expectedDns &&
         current ==
         previous.copy(
             revision = current.revision,
             appliedAt = current.appliedAt,
             dns = expectedDns,
-            reason = com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.DnsRefresh,
+            reason = com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.DnsRefresh,
         )
 
 internal fun persistPrivateBytes(
@@ -337,29 +337,32 @@ class HomeReconnectOwnershipJournalTest {
                 1L,
                 1L,
                 Mode.VPN,
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationSelection("native"),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationSelection("native"),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationDns("encrypted", "custom", "doh"),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationStrategy(false),
-                com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.InitialStart,
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.InitialStart,
             )
         val identity =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.runtime.state
                 .RuntimeAppliedUseIdentity(configuration.runtimeId, 1L, "vpn")
         val command =
-            com.poyka.ripdpi.data.DurableCommandRecord(
+            com.poyka.ripdpi.data.runtime.state.DurableCommandRecord(
                 1L,
                 "owned-command",
-                com.poyka.ripdpi.data.RuntimeCommandOrigin.UserStart,
-                RuntimeActivationPhase.Applied(identity, com.poyka.ripdpi.data.RuntimeClaimKind.Activation),
+                com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin.UserStart,
+                RuntimeActivationPhase.Applied(
+                    identity,
+                    com.poyka.ripdpi.data.runtime.state.RuntimeClaimKind.Activation,
+                ),
             )
         val authority =
             RuntimeAuthoritySnapshot(
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .PauseAuthorityRef(1L),
                 DesiredRuntimeState.Running,
                 "vpn",
@@ -398,7 +401,7 @@ class HomeReconnectOwnershipJournalTest {
                     revision = 2L,
                     appliedAt = 2L,
                     dns = configuration.dns.copy(protocol = "dot"),
-                    reason = com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.DnsRefresh,
+                    reason = com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.DnsRefresh,
                 )
             val pending =
                 original
@@ -416,7 +419,7 @@ class HomeReconnectOwnershipJournalTest {
                             phase =
                                 RuntimeActivationPhase.Applied(
                                     identity.copy(revision = 2L),
-                                    com.poyka.ripdpi.data.RuntimeClaimKind.Activation,
+                                    com.poyka.ripdpi.data.runtime.state.RuntimeClaimKind.Activation,
                                 ),
                         ),
                 )
@@ -426,7 +429,9 @@ class HomeReconnectOwnershipJournalTest {
                 refreshed.copy(mode = Mode.Proxy),
                 refreshed.copy(revision = 1L),
                 refreshed.copy(appliedAt = 0L),
-                refreshed.copy(reason = com.poyka.ripdpi.data.RuntimeConfigurationApplyReason.InitialStart),
+                refreshed.copy(
+                    reason = com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason.InitialStart,
+                ),
                 refreshed.copy(effectiveSelection = refreshed.effectiveSelection.copy(provider = "foreign")),
                 refreshed.copy(strategy = refreshed.strategy.copy(enabled = true)),
                 refreshed.copy(dns = refreshed.dns.copy(protocol = "doh")),

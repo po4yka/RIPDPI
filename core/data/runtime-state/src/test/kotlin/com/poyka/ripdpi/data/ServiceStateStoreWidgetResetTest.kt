@@ -1,5 +1,10 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.runtime.NoopWidgetNotifier
+import com.poyka.ripdpi.data.runtime.WidgetNotifier
+import com.poyka.ripdpi.data.runtime.WidgetSnapshot
+import com.poyka.ripdpi.data.runtime.WidgetStateRepository
+import com.poyka.ripdpi.data.runtime.WidgetUpdateTarget
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.CoroutineExceptionHandler

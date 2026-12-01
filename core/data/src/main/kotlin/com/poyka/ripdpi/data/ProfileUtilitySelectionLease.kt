@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot
+
 /** Ephemeral measurement ownership, consumed while holding the profile recovery transaction. */
 interface ProfileUtilitySelectionLease {
     val reference: ProfileUtilityReference
@@ -30,7 +33,7 @@ sealed class ProfileUtilitySelectionPayload {
 
     class Xray(
         val profileId: String,
-        val records: com.poyka.ripdpi.data.xray.XrayProfileRecordPair,
+        val records: com.poyka.ripdpi.data.profile.xray.XrayProfileRecordPair,
     ) : ProfileUtilitySelectionPayload()
 
     class Selector(

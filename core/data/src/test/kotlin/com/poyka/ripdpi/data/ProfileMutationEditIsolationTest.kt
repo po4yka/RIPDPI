@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -17,7 +19,7 @@ class ProfileMutationEditIsolationTest : RoomProfileTest() {
             val reader = ProfileUtilityCatalogReader(coordinator, fixture.stores, fixture.pauseAuthority, io)
             fixture.initialize()
             fixture.xrayMetadata.save(
-                com.poyka.ripdpi.data.xray
+                com.poyka.ripdpi.data.profile.xray
                     .XrayProfileMetadataRecord("xray", revision = "revision"),
             )
             val threads = java.util.Collections.synchronizedList(mutableListOf<Thread>())

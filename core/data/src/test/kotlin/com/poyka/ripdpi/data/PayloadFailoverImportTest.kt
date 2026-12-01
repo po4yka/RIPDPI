@@ -1,8 +1,10 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.subscription.FailoverPolicy
-import com.poyka.ripdpi.data.subscription.SelectorUrltestGroupImport
-import com.poyka.ripdpi.data.subscription.SelectorUrltestImportResult
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.subscription.selector.FailoverPolicy
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.serialization.RipDpiStrictJson
 import kotlinx.serialization.encodeToString

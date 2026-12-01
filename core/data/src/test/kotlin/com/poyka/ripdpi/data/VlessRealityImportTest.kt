@@ -1,9 +1,10 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.subscription.ClashSubscriptionParser
+import com.poyka.ripdpi.data.relay.nativeVlessProfileRejection
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.format.ClashSubscriptionParser
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

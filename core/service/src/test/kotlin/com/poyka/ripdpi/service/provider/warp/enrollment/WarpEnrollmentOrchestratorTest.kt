@@ -2,13 +2,13 @@ package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerPlus
@@ -72,18 +72,19 @@ class WarpEnrollmentOrchestratorTest {
             val credentials = FakeWarpCredentialStore()
             val endpoints = FakeWarpEndpointStore()
             val backing = TestProfileMutationCoordinator(TestAppSettingsRepository(), profiles, credentials, endpoints)
-            var outcome: com.poyka.ripdpi.data.ProfileMutationOutcome? = null
+            var outcome: com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome? = null
             val mutations =
                 object : com.poyka.ripdpi.data.ProfileMutationCoordinator by backing {
-                    override suspend fun captureMutation(origin: com.poyka.ripdpi.data.ProfileMutationOrigin) =
-                        com.poyka.ripdpi.data
-                            .ProfileMutationPreparation(origin, authority.reference())
+                    override suspend fun captureMutation(
+                        origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
+                    ) = com.poyka.ripdpi.data.profile
+                        .ProfileMutationPreparation(origin, authority.reference())
 
                     override suspend fun deleteWarp(
-                        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                         profileId: String,
                         clearActive: Boolean,
-                    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+                    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
                         outcome =
                             authority.invalidateForMutation(
                                 preparation.origin,
@@ -103,7 +104,7 @@ class WarpEnrollmentOrchestratorTest {
             val newer = authority.begin(com.poyka.ripdpi.data.status.Mode.Proxy, 300_000, authority.snapshotAuthority())
             lock.mutex.unlock()
             reset.await()
-            assertEquals(com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded, outcome)
+            assertEquals(com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Superseded, outcome)
             assertEquals(newer, authority.snapshot())
         }
 

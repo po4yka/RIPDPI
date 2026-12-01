@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
 
 /** Transient evidence only. The caller discards it on policy, network, or manual-selection changes. */
 internal class PayloadFailoverState(

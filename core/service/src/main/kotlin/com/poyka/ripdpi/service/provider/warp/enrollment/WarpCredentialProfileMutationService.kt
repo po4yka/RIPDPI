@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
 import com.poyka.ripdpi.data.warp.WarpScannerModeManual
 import com.poyka.ripdpi.data.warp.WarpSetupStateProvisioned
@@ -88,7 +88,7 @@ class DefaultWarpCredentialProfileMutationService
                 )
             val preparation =
                 profileMutations.captureMutation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation,
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
                 )
             return mutationLock.mutex.withLock {
                 profileMutations
@@ -107,7 +107,7 @@ class DefaultWarpCredentialProfileMutationService
         override suspend fun resetProfile(profileId: String) {
             val preparation =
                 profileMutations.captureMutation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion,
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
                 )
             mutationLock.mutex.withLock {
                 profileMutations.recover()
@@ -132,7 +132,9 @@ class DefaultWarpCredentialProfileMutationService
                 val activate = profileStore.activeProfileId() == profileId
                 profileMutations
                     .upsertWarp(
-                        profileMutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+                        profileMutations.captureMutation(
+                            com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
+                        ),
                         profile = updatedProfile,
                         credentials = updatedCredentials,
                         endpoints = endpointStore.loadAll(profileId),

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.ProfileQualityMeasurement
-import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityMeasurement
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 
 /** A measured latency for a selector member, or `null` when the member is unreachable. */
 data class MemberLatency(

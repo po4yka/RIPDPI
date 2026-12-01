@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.persistence.ProfileDatabase
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 
 internal class ProfileUtilityCatalogPublisher(
     private val database: ProfileDatabase,

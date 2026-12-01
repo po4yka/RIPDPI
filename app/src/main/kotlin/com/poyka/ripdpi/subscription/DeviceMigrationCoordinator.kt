@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.ProfileMutationGenerationSource
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.profile.ProfileMutationGenerationSource
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.subscription.MigrationDelivery
 import com.poyka.ripdpi.data.subscription.MigrationPathTest
 import com.poyka.ripdpi.data.subscription.MigrationTarget

@@ -4,13 +4,13 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.SingBoxSkipReason
 import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
 import com.poyka.ripdpi.data.subscription.WireGuardIniSubscriptionParser
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse

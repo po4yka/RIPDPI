@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.subscription.MirrorFetchOutcome
-import com.poyka.ripdpi.data.subscription.SubscriptionMirror
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorSet
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorState
-import com.poyka.ripdpi.data.subscription.SubscriptionMirrorTransport
+import com.poyka.ripdpi.data.subscription.delivery.MirrorFetchOutcome
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirror
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorState
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorTransport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

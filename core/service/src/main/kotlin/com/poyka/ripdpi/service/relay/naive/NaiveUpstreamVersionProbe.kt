@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.naive
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.runInterruptible
 import java.io.IOException

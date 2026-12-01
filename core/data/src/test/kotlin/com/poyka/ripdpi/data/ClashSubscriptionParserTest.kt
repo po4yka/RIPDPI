@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.subscription.ClashSubscriptionParser
+import com.poyka.ripdpi.data.subscription.format.ClashSubscriptionParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

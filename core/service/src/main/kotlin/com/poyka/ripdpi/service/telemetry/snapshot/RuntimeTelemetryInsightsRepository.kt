@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.LatencyDistributions
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

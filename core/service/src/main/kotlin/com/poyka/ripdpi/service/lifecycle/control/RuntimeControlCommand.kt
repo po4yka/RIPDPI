@@ -60,6 +60,6 @@ internal sealed interface RuntimeControlStopOwnership {
     data object ExplicitUser : RuntimeControlStopOwnership
 
     data class Captured(
-        val reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        val reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ) : RuntimeControlStopOwnership
 }

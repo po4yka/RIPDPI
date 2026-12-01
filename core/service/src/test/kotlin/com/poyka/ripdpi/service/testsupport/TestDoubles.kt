@@ -10,7 +10,7 @@ import android.net.NetworkCapabilities
 import com.poyka.ripdpi.core.RipDpiSshHostKeyBindings
 import com.poyka.ripdpi.core.RipDpiSshHostKeyProbe
 import com.poyka.ripdpi.core.SshProbeSocketController
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.services.DefaultSshHostKeyObserver
 import com.poyka.ripdpi.services.SshHostKeyProbeService
 import kotlinx.coroutines.CoroutineDispatcher

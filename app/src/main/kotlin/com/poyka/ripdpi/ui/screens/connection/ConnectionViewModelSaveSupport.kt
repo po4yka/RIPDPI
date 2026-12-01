@@ -154,7 +154,7 @@ private suspend fun applyCommittedConfigSave(
         try {
             if (persistedDraft.mode == Mode.Proxy) {
                 dependencies.xrayNativeProviderSelection.selectNativeMode(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit,
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
                     persistedDraft.mode,
                 )
             }

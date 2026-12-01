@@ -56,7 +56,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -104,7 +104,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -150,7 +150,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                             ),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -202,7 +202,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -256,7 +256,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -301,7 +301,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                     config = RipDpiRelayConfig(enabled = true, profileId = "fingerprint"),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -345,7 +345,7 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                             ),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()

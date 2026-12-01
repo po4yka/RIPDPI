@@ -5,12 +5,12 @@ import com.poyka.ripdpi.activities.MainUiInputs
 import com.poyka.ripdpi.activities.PermissionRuntimeState
 import com.poyka.ripdpi.activities.buildAppliedConfigurationUiState
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
@@ -30,14 +30,14 @@ class AppliedRuntimeSummaryTest {
         val selection = RuntimeConfigurationSelection("native")
         val applied = previousApplication(selection)
         val attempt =
-            com.poyka.ripdpi.data.RuntimeConfigurationAttempt(
+            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt(
                 "failed-runtime",
                 1,
                 Mode.VPN,
                 selection,
                 RuntimeConfigurationApplyReason.UserReconnect,
                 originalIntent =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent.Activation(
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
                         com.poyka.ripdpi.data
                             .testPauseAuthority()
                             .reserveStart(Mode.VPN),
@@ -56,17 +56,20 @@ class AppliedRuntimeSummaryTest {
                     .AndroidHardKillSwitchSnapshot(),
                 emptyList(),
                 HostPackCatalogUiState(),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.evidence
                     .StrategyPackRuntimeState(),
                 null,
                 applications =
                     mapOf(
                         Mode.VPN to
-                            com.poyka.ripdpi.data.RuntimeConfigurationApplication
+                            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
                                 .Applied(applied),
                     ),
                 pendingConfigurations =
-                    mapOf(Mode.VPN to com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus.SavedChangesPending),
+                    mapOf(
+                        Mode.VPN to
+                            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus.SavedChangesPending,
+                    ),
             )
         val strings = AndroidStringResolver(RuntimeEnvironment.getApplication())
         assertTrue(buildAppliedConfigurationUiState(base, strings).confirmation != null)
@@ -76,10 +79,10 @@ class AppliedRuntimeSummaryTest {
                 applications =
                     mapOf(
                         Mode.VPN to
-                            com.poyka.ripdpi.data.RuntimeConfigurationApplication.Failed(
+                            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication.Failed(
                                 attempt,
                                 applied,
-                                com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure.RuntimeRejected,
+                                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure.RuntimeRejected,
                             ),
                     ),
             )
@@ -93,7 +96,7 @@ class AppliedRuntimeSummaryTest {
                 applications =
                     mapOf(
                         Mode.VPN to
-                            com.poyka.ripdpi.data.RuntimeConfigurationApplication
+                            com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
                                 .Applying(attempt, applied),
                     ),
             )
@@ -113,7 +116,7 @@ class AppliedRuntimeSummaryTest {
                     .AndroidHardKillSwitchSnapshot(),
                 emptyList(),
                 HostPackCatalogUiState(),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.evidence
                     .StrategyPackRuntimeState(),
                 null,
             )

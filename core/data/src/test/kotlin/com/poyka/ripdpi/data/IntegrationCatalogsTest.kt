@@ -2,6 +2,7 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.network.NativeCellularSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
 import com.poyka.ripdpi.data.warp.WarpAmneziaPresetDnsImitation
 import com.poyka.ripdpi.data.warp.WarpAmneziaPresetQuicImitation
 import com.poyka.ripdpi.data.warp.WarpAmneziaPresetTlsImitation

@@ -3,8 +3,8 @@ package com.poyka.ripdpi.service.provider.warp.endpoint
 import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiWarpConfig
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
 import com.poyka.ripdpi.data.warp.normalizeWarpScannerMode
 import com.poyka.ripdpi.proto.AppSettings

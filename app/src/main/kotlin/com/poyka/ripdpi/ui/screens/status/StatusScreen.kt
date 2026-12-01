@@ -141,7 +141,7 @@ fun StatusScreen(
                     onDiagnoseIssue = onOpenDiagnostics,
                     onViewIssueLog = onOpenLogs,
                     testTag = RipDpiTestTags.ConnectionActuatorButton,
-                    sessionHeld = pause.phase == com.poyka.ripdpi.data.PausePhase.Paused,
+                    sessionHeld = pause.phase == com.poyka.ripdpi.data.runtime.state.PausePhase.Paused,
                     sessionControls = sessionControls,
                 )
 

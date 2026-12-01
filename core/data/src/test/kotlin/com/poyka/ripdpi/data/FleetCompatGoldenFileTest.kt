@@ -2,6 +2,7 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.fleet.FleetCompatHarness
 import com.poyka.ripdpi.data.fleet.FleetFixture
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
 import org.junit.Assert.assertEquals

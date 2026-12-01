@@ -2,8 +2,8 @@ package com.poyka.ripdpi.data.persistence
 
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.UnreadableCredentialException
 import com.poyka.ripdpi.data.migrateRelayProfileRecord
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import com.poyka.ripdpi.serialization.RipDpiJson
 import java.security.GeneralSecurityException
 

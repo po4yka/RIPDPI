@@ -4,7 +4,7 @@ import android.content.Intent
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
-import com.poyka.ripdpi.data.boot.BootSessionPointer
+import com.poyka.ripdpi.data.runtime.BootSessionPointer
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
@@ -252,12 +252,12 @@ class BootResumeTest {
         }
 
         override suspend fun delete(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             id: String,
         ) = Unit
 
         override suspend fun replaceAll(
-            receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+            receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
             groups: List<ProxyGroup>,
         ) = Unit
 

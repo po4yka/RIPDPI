@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.persistence.ProfileDatabase
-import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import kotlinx.coroutines.sync.Mutex
 
 internal class ProfileMutationRuntime(

@@ -1,6 +1,12 @@
 package com.poyka.ripdpi.data
 
 import android.util.Log
+import com.poyka.ripdpi.data.runtime.ApplicationScope
+import com.poyka.ripdpi.data.runtime.NoopWidgetNotifier
+import com.poyka.ripdpi.data.runtime.WidgetNotifier
+import com.poyka.ripdpi.data.runtime.WidgetSnapshot
+import com.poyka.ripdpi.data.runtime.WidgetStateRepository
+import com.poyka.ripdpi.data.runtime.WidgetUpdateTarget
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
@@ -119,10 +125,10 @@ data class ServiceTelemetrySnapshot(
      * the typed provider health axis surfaced DISTINCTLY from the tunnel
      * data-plane telemetry above. Every field on it is already privacy-safe —
      * versions, states, error classes, and an ALREADY-REDACTED failure detail
-     * (see [com.poyka.ripdpi.data.xray.XrayProviderSnapshot]). Null for the
+     * (see [com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot]). Null for the
      * native provider path.
      */
-    val xrayProviderSnapshot: com.poyka.ripdpi.data.xray.XrayProviderSnapshot? = null,
+    val xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,
     val serviceStartedAt: Long? = null,
     val restartCount: Int = 0,
     val lastFailureSender: Sender? = null,

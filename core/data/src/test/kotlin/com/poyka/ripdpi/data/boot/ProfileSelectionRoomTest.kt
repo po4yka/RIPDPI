@@ -2,10 +2,10 @@ package com.poyka.ripdpi.data.boot
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.RoomProfileTest
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
-import com.poyka.ripdpi.data.awg.AwgSecrets
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

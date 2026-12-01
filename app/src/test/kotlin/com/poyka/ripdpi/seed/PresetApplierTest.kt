@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.backup.BackupRoomTest
 import com.poyka.ripdpi.backup.DefaultUserArtifactResetStore
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.Subscription
@@ -17,6 +16,7 @@ import com.poyka.ripdpi.data.backup.BackupVariant
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.data.testing.backupRestoreUseCase
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController

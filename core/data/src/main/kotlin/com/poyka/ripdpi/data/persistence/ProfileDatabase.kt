@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.PauseAuthorityRef
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileTransactionGuard
+import com.poyka.ripdpi.data.profile.ProfileTransactionGuard
 import com.poyka.ripdpi.data.rules.RipDpiDatabase
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

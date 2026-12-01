@@ -17,8 +17,8 @@ import android.os.PowerManager
 import android.os.UserManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.DeviceRuntimeEvidenceStore
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundServiceType
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundServiceType
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean

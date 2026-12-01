@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.lifecycle.boot
 
 import com.poyka.ripdpi.data.DefaultServiceStateStore
-import com.poyka.ripdpi.data.boot.BootSessionPointer
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionPointer
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
@@ -336,7 +336,7 @@ private class RecordingProcessDeathServiceController(
 
     override fun recordStart(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
     ): ServiceStartResult {
         startedModes += mode
         return result ?: ServiceStartResult.Accepted(checkNotNull(receipt))
@@ -344,7 +344,7 @@ private class RecordingProcessDeathServiceController(
 
     override fun startForProcessDeathRecovery(
         mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult {
         processDeathStarts += 1
         val receipt =

@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.policy.applied
 
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.service.session.ProxyRuntimeStartResult
 import com.poyka.ripdpi.service.session.config.CandidateConfigurationProof
 import com.poyka.ripdpi.service.session.config.ConsumedUpstreamConfiguration

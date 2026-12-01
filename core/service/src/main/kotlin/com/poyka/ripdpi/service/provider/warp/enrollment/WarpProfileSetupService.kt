@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.core.WarpKeyPairGenerator
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpRegisterDeviceRequest
 import dagger.Binds
 import dagger.Module

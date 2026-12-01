@@ -8,11 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.xray.XrayConnectionStage
-import com.poyka.ripdpi.data.xray.XrayProviderProbeKind
-import com.poyka.ripdpi.data.xray.XrayProviderProbeReport
-import com.poyka.ripdpi.data.xray.XrayProviderProbeResult
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
+import com.poyka.ripdpi.data.profile.xray.XrayConnectionStage
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeResult
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -50,7 +50,7 @@ data class XrayProviderToolUiModel(
 /**
  * Diagnostics / Settings card rendering the embedded Xray provider health axis
  * DISTINCTLY from the tunnel data plane (decision 6). It shows the typed
- * [XrayConnectionStage] + [com.poyka.ripdpi.data.xray.XrayProviderFailureClass]
+ * [XrayConnectionStage] + [com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass]
  * with a provider-specific tone, the engine version / listener / outbound
  * states, the last config findings, and the user-triggered provider-path probe
  * results — never reusing the destructive tunnel error treatment.
@@ -193,9 +193,9 @@ private fun XrayProviderProbeRows(report: XrayProviderProbeReport) {
 }
 
 @Composable
-private fun com.poyka.ripdpi.data.xray.XrayProviderProbeResult.statusLabel(): String =
+private fun com.poyka.ripdpi.data.profile.xray.XrayProviderProbeResult.statusLabel(): String =
     when {
-        kind == com.poyka.ripdpi.data.xray.XrayProviderProbeKind.StatApi -> {
+        kind == com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind.StatApi -> {
             stringResource(R.string.xray_provider_probe_not_applicable)
         }
 

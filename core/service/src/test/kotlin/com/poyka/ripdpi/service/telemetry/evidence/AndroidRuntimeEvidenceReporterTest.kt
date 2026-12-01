@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.service.telemetry.evidence
 
 import android.content.ComponentCallbacks2
-import com.poyka.ripdpi.data.DeviceRuntimeEvidence
-import com.poyka.ripdpi.data.DeviceRuntimeEvidenceStore
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundCallKind
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundOutcome
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundServiceState
-import com.poyka.ripdpi.data.DeviceRuntimeForegroundServiceType
-import com.poyka.ripdpi.data.DeviceRuntimeLifecyclePhase
-import com.poyka.ripdpi.data.DeviceRuntimeMemoryPressure
-import com.poyka.ripdpi.data.DeviceRuntimeValue
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundCallKind
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundOutcome
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundServiceState
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeForegroundServiceType
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeLifecyclePhase
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeMemoryPressure
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeValue
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateReader
 import kotlinx.coroutines.flow.Flow

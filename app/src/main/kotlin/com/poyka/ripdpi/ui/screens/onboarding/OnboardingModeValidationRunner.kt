@@ -5,12 +5,12 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.displayMessage
 import com.poyka.ripdpi.activities.suggestedModeFor
 import com.poyka.ripdpi.activities.validationRecoveryKind
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
@@ -106,7 +106,7 @@ class DefaultOnboardingModeValidationRunner
         private val dispatchers: AppCoroutineDispatchers,
         private val volumeCheck: OnboardingVolumeCheck,
     ) : OnboardingModeValidationRunner {
-        private var ownedValidationReceipt: com.poyka.ripdpi.data.RuntimeActivationReceipt? = null
+        private var ownedValidationReceipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt? = null
         private var ownedValidationMode: Mode? = null
 
         override suspend fun validate(

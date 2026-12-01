@@ -1,9 +1,12 @@
 package com.poyka.ripdpi.data
 
 import app.cash.turbine.test
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
@@ -109,9 +112,9 @@ class ProxyGroupRepositoryTest {
             repository.add(group("g2"))
 
             repository.delete(
-                com.poyka.ripdpi.data.ProfileMutationPreparation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion,
-                    com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 ),
                 "g1",
@@ -150,9 +153,9 @@ class ProxyGroupRepositoryTest {
             assertEquals(listOf(rule), reloaded.list().single().packageRoutingRules)
 
             reloaded.delete(
-                com.poyka.ripdpi.data.ProfileMutationPreparation(
-                    com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion,
-                    com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                    com.poyka.ripdpi.data.runtime.state
                         .PauseAuthorityRef(0),
                 ),
                 "g1",
@@ -182,9 +185,9 @@ class ProxyGroupRepositoryTest {
                 assertEquals("renamed", awaitItem().single().name)
 
                 repository.delete(
-                    com.poyka.ripdpi.data.ProfileMutationPreparation(
-                        com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion,
-                        com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                        com.poyka.ripdpi.data.runtime.state
                             .PauseAuthorityRef(0),
                     ),
                     "g1",

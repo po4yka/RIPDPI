@@ -10,7 +10,7 @@ import co.touchlab.kermit.Severity
 import co.touchlab.kermit.platformLogWriter
 import com.poyka.ripdpi.activities.RecentWarningTracker
 import com.poyka.ripdpi.backup.BackupShareTempFileOwner
-import com.poyka.ripdpi.data.ApplicationCoroutineScopeTerminator
+import com.poyka.ripdpi.data.runtime.ApplicationCoroutineScopeTerminator
 import com.poyka.ripdpi.diagnostics.BreadcrumbLogWriter
 import com.poyka.ripdpi.diagnostics.FileLogWriter
 import com.poyka.ripdpi.diagnostics.crash.CrashReportWriter

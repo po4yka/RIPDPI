@@ -9,11 +9,11 @@ import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.relayConfigOrNull
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceEvent
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
@@ -119,7 +119,7 @@ class ProxyServiceStartupCancellationTest {
                         }
                     },
                 )
-            val acks = mutableListOf<com.poyka.ripdpi.data.AppliedRuntimeConfiguration>()
+            val acks = mutableListOf<com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
                 env.configurations.applications.collect { applications ->
                     val it = (applications[Mode.Proxy] as? RuntimeConfigurationApplication.Applied)?.configuration
@@ -153,7 +153,7 @@ class ProxyServiceStartupCancellationTest {
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                         .Activation(receipt),
                 stopSnapshot = null,
             )
@@ -183,7 +183,7 @@ class ProxyServiceStartupCancellationTest {
                             finishPublication.await()
                         },
                 )
-            val acknowledgments = mutableListOf<com.poyka.ripdpi.data.AppliedRuntimeConfiguration>()
+            val acknowledgments = mutableListOf<com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
                 env.configurations.applications.collect { applications ->
                     val it = (applications[Mode.Proxy] as? RuntimeConfigurationApplication.Applied)?.configuration
@@ -217,7 +217,7 @@ class ProxyServiceStartupCancellationTest {
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                         .Activation(receipt),
                 stopSnapshot = null,
             )
@@ -279,7 +279,7 @@ class ProxyServiceStartupCancellationTest {
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                         .Activation(receipt),
                 stopSnapshot = null,
             )
@@ -1039,12 +1039,12 @@ private fun seedNativeCatalog(
                     ?.takeIf { it.enabled }
                     ?.profileId
                     ?.takeIf(String::isNotBlank)
-                    ?.let(com.poyka.ripdpi.data.ProfileUtilityReference::NativeRelay)
+                    ?.let(com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference::NativeRelay)
             }.toSet()
     if (references.isNotEmpty()) {
         commands.authority.profileUtility.replaceCatalog(
             references +
-                com.poyka.ripdpi.data.ProfileUtilityReference
+                com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
                     .NativeRelay("edge"),
         )
     }

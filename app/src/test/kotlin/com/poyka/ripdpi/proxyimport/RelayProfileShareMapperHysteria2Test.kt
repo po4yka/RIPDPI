@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.Hysteria2PortHopping
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -11,8 +11,8 @@ import com.poyka.ripdpi.data.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.awg.toAwgSubscriptionProfile
 import com.poyka.ripdpi.data.awg.toMigrationTarget
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
-import com.poyka.ripdpi.data.subscription.BootstrapConsumeResult
-import com.poyka.ripdpi.data.subscription.BootstrapConsumer
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumeResult
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.data.subscription.receivedMigration
 import javax.inject.Inject
 import javax.inject.Singleton

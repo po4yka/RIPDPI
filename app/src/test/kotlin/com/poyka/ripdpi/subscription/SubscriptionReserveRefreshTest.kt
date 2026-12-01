@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.testMutationPreparationSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

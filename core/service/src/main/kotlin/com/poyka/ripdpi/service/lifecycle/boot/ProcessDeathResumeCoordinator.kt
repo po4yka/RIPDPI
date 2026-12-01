@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.lifecycle.boot
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.boot.BootSessionPointer
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionPointer
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
@@ -55,7 +55,7 @@ class ProcessDeathResumeCoordinator
         private fun arbitrateResume(
             pointer: BootSessionPointer,
             resumable: Boolean,
-            reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+            reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
         ) {
             val recovered =
                 serviceIntentArbiter.recovery {
@@ -87,7 +87,7 @@ class ProcessDeathResumeCoordinator
 
         private fun start(
             pointer: BootSessionPointer,
-            reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+            reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
         ) {
             val result = serviceController.startForProcessDeathRecovery(pointer.mode, reference)
             if (result is ServiceStartResult.Accepted) {

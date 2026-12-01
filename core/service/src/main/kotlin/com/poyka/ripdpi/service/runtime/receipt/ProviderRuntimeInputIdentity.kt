@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.receipt
 
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
 import com.poyka.ripdpi.service.policy.applied.RuntimeTunnelReadyEvidence
@@ -71,7 +71,7 @@ internal fun RuntimeConfigurationIdentityFactory.providerReadyConfiguration(
     tunnel: RuntimeTunnelReadyEvidence,
 ): RuntimeStartEvidence.ProviderReady =
     RuntimeStartEvidence.ProviderReady(
-        com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+        com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
             provider = "xray",
             profileId = selected.selection.activeProfileId,
             transport =

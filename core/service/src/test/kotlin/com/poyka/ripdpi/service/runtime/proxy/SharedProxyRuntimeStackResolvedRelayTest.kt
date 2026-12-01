@@ -135,7 +135,7 @@ class SharedProxyRuntimeStackResolvedRelayTest {
                 )
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -260,7 +260,7 @@ class SharedProxyRuntimeStackResolvedRelayTest {
     private suspend fun Fixture.startNormalRelay(preferences: RipDpiProxyPreferences) =
         stack.start(
             requestedSelection =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationSelection("native"),
             relayInputs = testRelayResolutionInputs(tlsProfile = TlsFingerprintProfileFirefoxStable),
             requestedWarpReference = null,

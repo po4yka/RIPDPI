@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.awg.AwgProfileForm
-import com.poyka.ripdpi.data.awg.requireRuntimeReady
-import com.poyka.ripdpi.data.uri.AmneziaWgUriCodec
-import com.poyka.ripdpi.data.wireguard.AmneziaWgProfile
+import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgProfile
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
+import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
+import com.poyka.ripdpi.data.subscription.uri.AmneziaWgUriCodec
 import com.poyka.ripdpi.proxyimport.ImportPayload
 import com.poyka.ripdpi.proxyimport.ImportPayloadClassifier
 import org.junit.Assert.assertEquals
@@ -71,7 +71,7 @@ class AmneziaWgConfEditorTest {
             assertEquals(emptyList<String>(), request.dnsServers)
             assertEquals(expectedRoutes, request.allowedIps)
             assertEquals(fresh.toActivationRequest("fresh").allowedIps, request.allowedIps)
-            assertEquals(com.poyka.ripdpi.data.awg.AwgActivationRequest.DEFAULT_MTU, request.mtu)
+            assertEquals(com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest.DEFAULT_MTU, request.mtu)
             assertEquals(0, request.persistentKeepalive)
             assertEquals(AwgActivationRequest.CARRIER_UDP, request.carrier)
             assertEquals("", request.carrierWsUrl)

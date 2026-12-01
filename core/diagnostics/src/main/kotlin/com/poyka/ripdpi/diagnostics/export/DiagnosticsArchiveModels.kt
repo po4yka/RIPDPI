@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.StartupJournalSnapshot
 import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsNativeEventArchiveClassCounts
@@ -13,6 +12,7 @@ import com.poyka.ripdpi.data.diagnostics.archiveEventClassCounts
 import com.poyka.ripdpi.data.diagnostics.retryCount
 import com.poyka.ripdpi.data.diagnostics.rttBand
 import com.poyka.ripdpi.data.diagnostics.winningStrategyFamily
+import com.poyka.ripdpi.data.runtime.evidence.StartupJournalSnapshot
 import com.poyka.ripdpi.diagnostics.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.BypassStrategySignature
 import com.poyka.ripdpi.diagnostics.ConnectivityAssessment

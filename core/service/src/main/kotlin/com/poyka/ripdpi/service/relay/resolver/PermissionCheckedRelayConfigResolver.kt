@@ -8,8 +8,8 @@ import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayKindWebTunnel
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.network.AndroidLocalNetworkAccess
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.service.platform.network.requireUrl
 import com.poyka.ripdpi.service.relay.config.LocalNetworkAwareRelayConfigResolution
 import com.poyka.ripdpi.service.relay.config.LocalNetworkAwareRelayRuntimeConfigResolver

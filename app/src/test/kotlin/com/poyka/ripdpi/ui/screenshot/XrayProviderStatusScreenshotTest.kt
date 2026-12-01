@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
-import com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures
+import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.ui.screens.status.StatusXrayProviderBanner
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderSettingsStatusRow
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderStatusCard

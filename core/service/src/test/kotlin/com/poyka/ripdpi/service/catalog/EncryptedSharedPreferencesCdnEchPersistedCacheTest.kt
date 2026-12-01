@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.catalog
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
-import com.poyka.ripdpi.data.PersistedEchEntry
+import com.poyka.ripdpi.data.runtime.evidence.PersistedEchEntry
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

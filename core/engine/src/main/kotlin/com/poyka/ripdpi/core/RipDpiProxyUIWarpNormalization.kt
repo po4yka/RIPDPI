@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.awg.isAwgNumericAddress
+import com.poyka.ripdpi.data.profile.wireguard.isAwgNumericAddress
 import com.poyka.ripdpi.data.warp.DefaultWarpLocalSocksPort
 import com.poyka.ripdpi.data.warp.DefaultWarpManualEndpointPort
 import com.poyka.ripdpi.data.warp.WarpAmneziaPresetOff

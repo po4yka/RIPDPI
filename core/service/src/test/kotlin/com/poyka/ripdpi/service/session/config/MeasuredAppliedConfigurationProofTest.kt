@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.service.session.config
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProfileUtilitySelectionPayload
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testProfileRecovery
 import com.poyka.ripdpi.service.policy.applied.MeasuredActivationRegistry
@@ -101,15 +101,15 @@ class MeasuredAppliedConfigurationProofTest {
     private class Fixture {
         val disk = Disk()
         val authority =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.runtime
                 .PauseIntentAuthority(
                     disk,
-                    object : com.poyka.ripdpi.data.PauseClock {
+                    object : com.poyka.ripdpi.data.runtime.PauseClock {
                         override fun read() =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .PauseClockReading(1_800_000_000_000, 10_000, 7)
                     },
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime
                         .RuntimeIntentLinearizer(),
                 ).also { it.initializeAfterMigration() }
         val reference = ProfileUtilityReference.NativeRelay("actual")
@@ -190,13 +190,13 @@ class MeasuredAppliedConfigurationProofTest {
             )
     }
 
-    private class Disk : com.poyka.ripdpi.data.PauseAuthorityPersistence {
-        var state: com.poyka.ripdpi.data.PauseAuthorityState? = null
+    private class Disk : com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence {
+        var state: com.poyka.ripdpi.data.runtime.state.PauseAuthorityState? = null
         var fail = false
 
         override fun read() = state
 
-        override fun commit(state: com.poyka.ripdpi.data.PauseAuthorityState) {
+        override fun commit(state: com.poyka.ripdpi.data.runtime.state.PauseAuthorityState) {
             check(!fail) { "Checked persistence failed" }
             this.state = state
         }

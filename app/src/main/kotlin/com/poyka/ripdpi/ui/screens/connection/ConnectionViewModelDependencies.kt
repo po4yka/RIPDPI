@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.connection
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ApplicationScope
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.RelayPresetCatalog
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.ApplicationScope
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.security.MasqueClientCredentialImporter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassAvailability

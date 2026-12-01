@@ -11,31 +11,31 @@ import android.net.NetworkCapabilities
 import android.net.RouteInfo
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.CheckedPauseAuthorityPersistence
-import com.poyka.ripdpi.data.PauseClock
-import com.poyka.ripdpi.data.PauseClockReading
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.ProfileUtilityCatalogReader
-import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.RuntimeAppliedIntent
-import com.poyka.ripdpi.data.RuntimeCommandOrigin
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
-import com.poyka.ripdpi.data.RuntimeIntentLinearizer
-import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.CheckedPauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseClock
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.PauseClockReading
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
@@ -536,7 +536,10 @@ class ProfileUtilityViewModelTest {
                 f.occupyXray { release.await() }
             try {
                 val reference = ProfileUtilityReference.Xray("xray-unit")
-                val preparation = f.mutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit)
+                val preparation =
+                    f.mutations.captureMutation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
+                    )
                 f.mutations.mutateCatalog(preparation) { f.xrayProfiles.save("xray-unit", xrayProfile()) }
                 f.awaitState { it.profiles.any { item -> item.reference == reference } }
                 f.vm.checkAndSelect(reference)
@@ -717,7 +720,7 @@ class ProfileUtilityFastestSelectionTest {
             val f = fixture()
             try {
                 f.addProfile(Profile.copy(id = "zz-changed"))
-                var stop: com.poyka.ripdpi.data.RuntimeStopReceipt? = null
+                var stop: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt? = null
                 f.afterHttp = {
                     if (f.httpUrls.size == 2) stop = f.authority.reserveStop()
                 }
@@ -1106,7 +1109,7 @@ private class Fixture(
             ),
             controlledMeasurement,
             xrayProbe,
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.profile.quality
                 .ProfileQualityStore(),
             groups,
             selectionStore,
@@ -1215,7 +1218,7 @@ private class Fixture(
 
     suspend fun addProfile(profile: RelayProfileRecord) {
         mutations.upsertRelay(
-            mutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit),
+            mutations.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
             profile,
             Credentials.copy(profileId = profile.id),
             enabled = false,

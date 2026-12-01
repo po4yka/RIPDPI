@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.xray
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import kotlinx.coroutines.Dispatchers
 
 internal object XrayImportViewModelFixtures {

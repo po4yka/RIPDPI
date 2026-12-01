@@ -1,11 +1,21 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProfileRecordPair
+import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.DurableCommandRecord
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationEnvelope
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationPhase
+import com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot
+import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.xray.XrayProfileMetadataRecord
-import com.poyka.ripdpi.data.xray.XrayProfileRecordPair
-import com.poyka.ripdpi.data.xray.XrayProfileSecretRecord
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

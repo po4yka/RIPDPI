@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.lifecycle.command
 
-import com.poyka.ripdpi.data.PauseIntent
-import com.poyka.ripdpi.data.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.PauseIntent
 import kotlinx.coroutines.CancellationException
 
 internal class PauseResumeAuthority(

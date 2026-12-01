@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.service.testsupport
 
 import android.app.Service
-import com.poyka.ripdpi.data.DefaultDeviceRuntimeEvidenceStore
-import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.ExportRecordEntity
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
 import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.runtime.evidence.DefaultDeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.testPauseAuthority

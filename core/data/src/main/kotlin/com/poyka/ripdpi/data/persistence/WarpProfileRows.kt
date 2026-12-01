@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.UnreadableCredentialException
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.logUnreadableCredential
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
+import com.poyka.ripdpi.data.secret.logUnreadableCredential
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.data.warp.normalizeWarpAccountKind
 import com.poyka.ripdpi.data.warp.normalizeWarpSetupState

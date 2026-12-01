@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
-import com.poyka.ripdpi.data.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
 import com.poyka.ripdpi.data.warp.DefaultWarpScannerMaxRttMs
 import com.poyka.ripdpi.data.warp.DefaultWarpScannerParallelism
 import com.poyka.ripdpi.data.warp.MaxWarpScannerMaxRttMs

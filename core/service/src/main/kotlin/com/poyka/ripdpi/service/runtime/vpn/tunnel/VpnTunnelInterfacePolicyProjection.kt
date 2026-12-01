@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.vpn.tunnel
 
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost

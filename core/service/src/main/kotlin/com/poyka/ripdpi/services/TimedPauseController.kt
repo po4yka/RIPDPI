@@ -12,12 +12,12 @@ import android.net.VpnService
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.PauseFailure
-import com.poyka.ripdpi.data.PauseIntent
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.PauseFailure
+import com.poyka.ripdpi.data.runtime.state.PauseIntent
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.PauseResumeAuthority
@@ -78,7 +78,7 @@ class TimedPauseController
                             .map {
                                 it?.copy(
                                     profileUtility =
-                                        com.poyka.ripdpi.data.ProfileUtilityState
+                                        com.poyka.ripdpi.data.runtime.state.ProfileUtilityState
                                             .empty(),
                                 )
                             }.distinctUntilChanged()
@@ -440,7 +440,7 @@ class TimedPauseController
                             withContext(
                                 PauseResumeAuthority(authority, intent) +
                                     RuntimeCommandStartAuthority(
-                                        com.poyka.ripdpi.data.RuntimeAppliedIntent
+                                        com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                                             .Resume(intent, activation),
                                     ),
                             ) { host.resume(intent) }

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics.export
 
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.xray.XrayProviderProbeReport
-import com.poyka.ripdpi.data.xray.XrayProviderTelemetrySummaries
+import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
+import com.poyka.ripdpi.data.profile.xray.XrayProviderTelemetrySummaries
 
 internal fun ServiceStateStore.currentXrayExportContext(): String? =
     telemetry.value.xrayProviderSnapshot?.let { snapshot ->

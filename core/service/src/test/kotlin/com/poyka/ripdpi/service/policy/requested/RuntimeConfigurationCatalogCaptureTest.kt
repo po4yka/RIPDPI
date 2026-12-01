@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.UnreadableCredentialException
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpCredentialStore
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpEndpointStore
@@ -42,7 +42,7 @@ class RuntimeConfigurationCatalogCaptureTest {
                 RuntimeConfigurationCatalogCapture(
                     TestProfileMutationCoordinator(
                         TestAppSettingsRepository(AppSettingsSerializer.defaultValue),
-                        com.poyka.ripdpi.data.SharedPreferencesWarpProfileStore(
+                        com.poyka.ripdpi.data.profile.SharedPreferencesWarpProfileStore(
                             org.robolectric.RuntimeEnvironment.getApplication(),
                         ),
                         warpCredentials,

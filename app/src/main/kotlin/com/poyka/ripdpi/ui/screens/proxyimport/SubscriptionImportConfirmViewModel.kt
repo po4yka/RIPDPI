@@ -2,8 +2,6 @@ package com.poyka.ripdpi.ui.screens.proxyimport
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.PauseMutationPreparationSource
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
@@ -15,16 +13,18 @@ import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.awg.saveMigrationTargets
 import com.poyka.ripdpi.data.awg.toAwgSubscriptionProfile
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.serverNames
+import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
+import com.poyka.ripdpi.data.profile.serverNames
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.AmneziaWgSubscriptionProfile
-import com.poyka.ripdpi.data.subscription.BootstrapConsumeResult
-import com.poyka.ripdpi.data.subscription.BootstrapConsumer
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
 import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumeResult
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.subscriptionHost
 import com.poyka.ripdpi.subscription.SubscriptionAutoUpdateScheduler

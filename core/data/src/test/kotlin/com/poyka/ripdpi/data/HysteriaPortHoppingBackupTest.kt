@@ -6,6 +6,7 @@ import com.poyka.ripdpi.data.backup.BackupRestoreDecoder
 import com.poyka.ripdpi.data.backup.BackupSerializer
 import com.poyka.ripdpi.data.backup.BackupVariant
 import com.poyka.ripdpi.data.backup.ProfileDecodeResult
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

@@ -5,11 +5,11 @@ import com.poyka.ripdpi.core.testing.FakeXrayNativeBridge
 import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
@@ -405,7 +405,7 @@ class ServiceSessionModuleTest {
                 XraySelectedProfile(
                     selection,
                     if (selection.kind ==
-                        com.poyka.ripdpi.data.xray.VpnProviderKind.Xray
+                        com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray
                     ) {
                         profileStore.load(selection.activeProfileId)
                     } else {

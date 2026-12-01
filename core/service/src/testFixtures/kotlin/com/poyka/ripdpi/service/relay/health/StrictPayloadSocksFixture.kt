@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.health
 
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.data.PayloadProbeControl
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates

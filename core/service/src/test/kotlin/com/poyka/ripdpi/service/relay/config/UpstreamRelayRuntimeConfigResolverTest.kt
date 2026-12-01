@@ -117,7 +117,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                     config,
                     captured,
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -132,7 +132,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                         config,
                         changed,
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -155,7 +155,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                             ),
                         inputs = testRelayResolutionInputs(),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -186,7 +186,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                                 ),
                             inputs = testRelayResolutionInputs(),
                             expectedSelection =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.runtime.state
                                     .RuntimeConfigurationSelection("native"),
                         )
                     }.exceptionOrNull()
@@ -241,7 +241,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                             ),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
 
@@ -305,7 +305,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                                 mapOf(com.poyka.ripdpi.data.StrategyFeatureCloudflarePublish to true),
                         ),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -359,7 +359,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -423,7 +423,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                             ),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -456,7 +456,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                                 ),
                             inputs = testRelayResolutionInputs(),
                             expectedSelection =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.runtime.state
                                     .RuntimeConfigurationSelection("native"),
                         )
                     }.exceptionOrNull()
@@ -530,7 +530,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -580,7 +580,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -609,7 +609,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
                             ),
                         inputs = testRelayResolutionInputs(),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -671,7 +671,7 @@ class UpstreamRelayVlessAdmissionTest : UpstreamRelayRuntimeConfigResolverTestFi
                     config = config,
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
             // An empty stored mode is automatic; native resolves it to packet-up for TLS.
@@ -713,7 +713,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -755,7 +755,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                         resolver.resolve(
                             config,
                             testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         )
                     }.exceptionOrNull()
@@ -765,7 +765,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                     resolver.resolve(
                         config.copy(udpEnabled = false),
                         testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     )
                 assertFalse(tcp.udpEnabled)
@@ -804,7 +804,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -847,7 +847,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -895,7 +895,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                             tlsProfile = "firefox_stable",
                         ),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -939,7 +939,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -990,7 +990,7 @@ class UpstreamRelayRuntimeConfigResolverNativeFamiliesTest : UpstreamRelayRuntim
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -1038,7 +1038,7 @@ class UpstreamRelayXhttpPoolTest : UpstreamRelayRuntimeConfigResolverTestFixture
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 

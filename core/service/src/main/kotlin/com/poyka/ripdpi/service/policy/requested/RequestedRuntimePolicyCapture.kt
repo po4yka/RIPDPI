@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.policy.requested
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot

@@ -4,7 +4,7 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.XrayNativeBridge
 import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.xray.VpnProviderState
+import com.poyka.ripdpi.data.profile.xray.VpnProviderState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

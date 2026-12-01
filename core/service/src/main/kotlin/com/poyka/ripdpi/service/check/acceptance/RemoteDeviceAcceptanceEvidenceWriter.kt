@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.service.check.acceptance
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalOutcome
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalPhase
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalReason
-import com.poyka.ripdpi.data.DeviceRuntimeDataPlaneDelta
-import com.poyka.ripdpi.data.DeviceRuntimeEvidence
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateStore
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalOutcome
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalPhase
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalReason
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeDataPlaneDelta
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
 import com.poyka.ripdpi.data.status.Mode
 import dagger.Binds
 import dagger.Module

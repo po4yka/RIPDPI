@@ -13,7 +13,7 @@ import com.poyka.ripdpi.core.withRelayRuntimeSelection
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
@@ -69,7 +69,7 @@ class SharedProxyRuntimeStackTest {
                 runCatching {
                     fixture.stack.start(
                         requestedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         relayInputs = testRelayResolutionInputs(),
                         requestedWarpReference =
@@ -112,7 +112,7 @@ class SharedProxyRuntimeStackTest {
 
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -161,7 +161,7 @@ class SharedProxyRuntimeStackTest {
             val result =
                 fixture.stack.start(
                     requestedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                     relayInputs = testRelayResolutionInputs(),
                     requestedWarpReference =
@@ -187,7 +187,7 @@ class SharedProxyRuntimeStackTest {
 
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -256,7 +256,7 @@ class SharedProxyRuntimeStackTest {
 
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -321,7 +321,7 @@ class SharedProxyRuntimeStackTest {
 
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -353,7 +353,7 @@ class SharedProxyRuntimeStackTest {
                 runCatching {
                     fixture.stack.start(
                         requestedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         relayInputs = testRelayResolutionInputs(),
                         requestedWarpReference =
@@ -401,7 +401,7 @@ class SharedProxyRuntimeStackTest {
 
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -441,7 +441,7 @@ class SharedProxyRuntimeStackTest {
                 runCatching {
                     fixture.stack.start(
                         requestedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                         relayInputs = testRelayResolutionInputs(),
                         requestedWarpReference =
@@ -466,7 +466,7 @@ class SharedProxyRuntimeStackTest {
             val fixture = createFixture()
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -494,7 +494,7 @@ class SharedProxyRuntimeStackTest {
             val fixture = createFixture()
             fixture.stack.start(
                 requestedSelection =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime.state
                         .RuntimeConfigurationSelection("native"),
                 relayInputs = testRelayResolutionInputs(),
                 requestedWarpReference =
@@ -564,7 +564,7 @@ class SharedProxyRuntimeStackTest {
                         override suspend fun resolve(
                             config: RipDpiRelayConfig,
                             inputs: RelayResolutionInputs,
-                            expectedSelection: com.poyka.ripdpi.data.RuntimeConfigurationSelection,
+                            expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
                         ) = sampleResolvedRelayConfig(config.kind, config.profileId).copy(
                             udpEnabled = config.kind == RelayKindHysteria2,
                         )

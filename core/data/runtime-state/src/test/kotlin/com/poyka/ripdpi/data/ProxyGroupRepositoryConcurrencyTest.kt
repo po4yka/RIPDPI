@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.fakes.FakeProxyGroupBlobStore
+import com.poyka.ripdpi.data.runtime.testMutationPreparationSource
+import com.poyka.ripdpi.data.runtime.testPauseAuthority
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -29,9 +32,9 @@ class ProxyGroupRepositoryConcurrencyTest {
             DefaultProxyGroupRepository(
                 com.poyka.ripdpi.data
                     .ProxyGroupCatalog(FakeProxyGroupBlobStore()),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime
                     .testMutationPreparationSource(
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime
                             .testPauseAuthority(),
                     ),
             )

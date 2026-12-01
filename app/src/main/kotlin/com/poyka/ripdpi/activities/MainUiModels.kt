@@ -4,7 +4,7 @@ import android.content.Intent
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.status.Mode
@@ -103,7 +103,7 @@ data class MainUiState(
      * tunnel data plane on Home (see [com.poyka.ripdpi.ui.screens.status.StatusXrayProviderBanner]).
      * Null on the native provider path or when no Xray session is active.
      */
-    val xrayProviderSnapshot: com.poyka.ripdpi.data.xray.XrayProviderSnapshot? = null,
+    val xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,
     val connectedServer: com.poyka.ripdpi.ui.screens.status.StatusConnectedServer? = null,
 ) {
     val localBypassCard: StatusModeCardUiState
@@ -166,8 +166,9 @@ internal data class MainUiInputs(
     val hostPackCatalog: HostPackCatalogUiState,
     val strategyPackRuntimeState: StrategyPackRuntimeState,
     val pathValidation: NetworkPathValidationEvidence?,
-    val applications: Map<Mode, com.poyka.ripdpi.data.RuntimeConfigurationApplication> = emptyMap(),
-    val pendingConfigurations: Map<Mode, com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus> = emptyMap(),
+    val applications: Map<Mode, com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication> = emptyMap(),
+    val pendingConfigurations: Map<Mode, com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus> =
+        emptyMap(),
     val reconnectState: RunningReconnectState = RunningReconnectState.Idle,
     val reconnectSettingsIdentity: ReconnectSettingsIdentity = ReconnectSettingsIdentity(),
     val activeExit: com.poyka.ripdpi.ui.screens.connection.ActiveExit? = null,

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.BypassApproachSummary

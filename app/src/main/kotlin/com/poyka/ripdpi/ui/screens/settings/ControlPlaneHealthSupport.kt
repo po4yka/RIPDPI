@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label

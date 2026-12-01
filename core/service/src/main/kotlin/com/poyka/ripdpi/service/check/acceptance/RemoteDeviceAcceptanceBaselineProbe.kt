@@ -581,5 +581,5 @@ private val ValidProbePortRange = 1..65_535
 private const val HealthyRuntimeState = "healthy"
 
 private object NoSelectedAwgEgressProvider : AwgEgressSelectionProvider {
-    override suspend fun selectedAwgEgress(): com.poyka.ripdpi.data.awg.AwgActivationRequest? = null
+    override suspend fun selectedAwgEgress(): com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest? = null
 }

@@ -2,14 +2,14 @@ package com.poyka.ripdpi.subscription
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.Subscription
-import com.poyka.ripdpi.data.selector.DefaultSelectorSelectionStore
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.profile.selector.DefaultSelectorSelectionStore
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
 import com.poyka.ripdpi.service.relay.health.StrictPayloadSocksFixture

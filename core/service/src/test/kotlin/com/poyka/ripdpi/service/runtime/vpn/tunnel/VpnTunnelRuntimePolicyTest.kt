@@ -4,13 +4,13 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.dns.activeDnsSettings
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.data.status.displayMessage
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.service.routing.app.BindToDeviceProbeOutcome
 import com.poyka.ripdpi.service.routing.app.SoBindToDeviceUidPolicyEligibility
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan

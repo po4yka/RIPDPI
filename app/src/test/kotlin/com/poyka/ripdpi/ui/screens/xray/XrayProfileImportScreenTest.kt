@@ -14,10 +14,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.subscription.XraySkipReason
-import com.poyka.ripdpi.data.subscription.XraySkippedNode
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
+import com.poyka.ripdpi.data.subscription.format.XraySkipReason
+import com.poyka.ripdpi.data.subscription.format.XraySkippedNode
 import com.poyka.ripdpi.data.xray.XrayCapability
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals

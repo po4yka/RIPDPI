@@ -3,7 +3,7 @@ package com.poyka.ripdpi.data
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSkipReason
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
-import com.poyka.ripdpi.data.subscription.toActivationRequest
+import com.poyka.ripdpi.data.subscription.protocol.toActivationRequest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

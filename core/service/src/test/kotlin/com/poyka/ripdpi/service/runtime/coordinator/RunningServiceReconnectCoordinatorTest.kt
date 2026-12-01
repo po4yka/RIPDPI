@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.runtime.coordinator
 
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
-import com.poyka.ripdpi.data.RuntimeConfigurationDns
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease
@@ -134,9 +134,9 @@ class RunningServiceReconnectCoordinatorTest {
                         RuntimeConfigurationSelection("native"),
                         RuntimeConfigurationApplyReason.PolicyRefresh,
                         originalIntent =
-                            com.poyka.ripdpi.data.RuntimeAppliedIntent.Continuation(
+                            com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Continuation(
                                 fixture.original("old").receipt,
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.runtime.state
                                     .RuntimeAppliedUseIdentity("old", 1, Mode.VPN.preferenceValue),
                             ),
                         catalogGeneration = 0,
@@ -294,7 +294,7 @@ class RunningServiceReconnectCoordinatorTest {
                 object : TestSynchronousServiceController() {
                     override fun recordStart(
                         mode: Mode,
-                        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+                        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
                     ) = (
                         receipt?.let(ServiceStartResult::Accepted)
                             ?: ServiceStartResult.MaintenanceAccepted(mode)
@@ -307,7 +307,7 @@ class RunningServiceReconnectCoordinatorTest {
                     override suspend fun prepareStop() = authority.reserveStop()
 
                     override suspend fun prepareStopIfCurrent(
-                        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+                        expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
                     ) = authority.reserveStopIfCurrent(expected)
 
                     override suspend fun captureRuntimeSnapshot() = authority.snapshotAuthority()
@@ -342,11 +342,11 @@ class RunningServiceReconnectCoordinatorTest {
             )
         }
 
-        private val originals = mutableMapOf<String, com.poyka.ripdpi.data.RuntimeAppliedIntent>()
+        private val originals = mutableMapOf<String, com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent>()
 
-        fun original(runtime: String): com.poyka.ripdpi.data.RuntimeAppliedIntent =
+        fun original(runtime: String): com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent =
             originals.getOrPut(runtime) {
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(dispatch.receipt ?: authority.reserveStart(Mode.VPN))
             }
 
@@ -354,7 +354,7 @@ class RunningServiceReconnectCoordinatorTest {
             val receipt = authority.reserveStart(Mode.VPN)
             checkNotNull(arbiter.dispatchExplicit(receipt))
             originals[runtime] =
-                com.poyka.ripdpi.data.RuntimeAppliedIntent
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent
                     .Activation(receipt)
             apply(runtime)
         }
@@ -380,7 +380,7 @@ class RunningServiceReconnectCoordinatorTest {
         var stops = 0
         var starts = 0
         var generation = -1L
-        var receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt? = null
+        var receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt? = null
 
         override fun preflight(mode: Mode) = preflightResult
 
@@ -397,7 +397,7 @@ class RunningServiceReconnectCoordinatorTest {
         ): ServiceStartResult {
             starts += 1
             this.generation = lease.processGeneration
-            val captured = lease.durable as com.poyka.ripdpi.data.RuntimeActivationReceipt
+            val captured = lease.durable as com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
             receipt = captured
             return ServiceStartResult.Accepted(captured)
         }

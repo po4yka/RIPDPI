@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.widget.actions
 
-import com.poyka.ripdpi.data.WidgetStateRepository
+import com.poyka.ripdpi.data.runtime.WidgetStateRepository
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.services.ServiceStartPreflight
 import dagger.hilt.EntryPoint

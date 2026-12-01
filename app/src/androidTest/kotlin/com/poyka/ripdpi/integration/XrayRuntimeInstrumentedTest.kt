@@ -5,7 +5,7 @@ import com.poyka.ripdpi.core.XrayNativeBridgeLibXrayImpl
 import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.StopCause
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
-import com.poyka.ripdpi.data.xray.XrayProviderConfig
+import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals

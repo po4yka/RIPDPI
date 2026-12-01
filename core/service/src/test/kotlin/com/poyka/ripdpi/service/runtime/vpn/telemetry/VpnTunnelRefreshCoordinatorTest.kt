@@ -7,11 +7,11 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.activeDnsSettings
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStatus
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeCommandSupersededException
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfiguration
@@ -187,9 +187,9 @@ class VpnTunnelRefreshCoordinatorTest {
                 assertEquals(2, events.count { it == "vpn:establish" })
 
                 groups.delete(
-                    com.poyka.ripdpi.data.ProfileMutationPreparation(
-                        com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion,
-                        com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                        com.poyka.ripdpi.data.runtime.state
                             .PauseAuthorityRef(0),
                     ),
                     "group-1",
@@ -387,7 +387,7 @@ class VpnTunnelRefreshCoordinatorTest {
     private class RoutingRefreshFixture(
         val initialSettings: com.poyka.ripdpi.proto.AppSettings,
         val events: MutableList<String>,
-        val initialRule: com.poyka.ripdpi.data.routing.PackageRoutingRule,
+        val initialRule: com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule,
         val groups: TestProxyGroupRepository,
         val receiptStore: VpnRouteLifecycleReceiptStore,
         val host: TestVpnServiceHost,

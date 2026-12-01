@@ -22,8 +22,8 @@ import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.permissions.PermissionCoordinator
 import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatus
@@ -608,8 +608,8 @@ private fun createViewModel(
     hostPackCatalogUiStateStore: com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore =
         com.poyka.ripdpi.hosts
             .HostPackCatalogUiStateStore(),
-    strategyPackStateStore: com.poyka.ripdpi.data.InMemoryStrategyPackStateStore =
-        com.poyka.ripdpi.data
+    strategyPackStateStore: com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore =
+        com.poyka.ripdpi.data.runtime.evidence
             .InMemoryStrategyPackStateStore(),
     appStartupReadiness: AppStartupReadiness = ReadyAppStartupReadiness,
     serviceStateStore: FakeServiceStateStore = FakeServiceStateStore(),

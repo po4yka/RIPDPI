@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DefaultDeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.DefaultServiceStateStore
-import com.poyka.ripdpi.data.DeviceRuntimeEvidence
-import com.poyka.ripdpi.data.DeviceRuntimeEvidenceStore
-import com.poyka.ripdpi.data.DeviceRuntimeLifecyclePhase
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.runtime.evidence.DefaultDeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeLifecyclePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode

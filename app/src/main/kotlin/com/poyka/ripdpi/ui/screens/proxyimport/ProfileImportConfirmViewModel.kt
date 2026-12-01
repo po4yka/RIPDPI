@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.nativeVlessProfileRejection
-import com.poyka.ripdpi.data.validateNativeRelayProfileResult
+import com.poyka.ripdpi.data.relay.nativeVlessProfileRejection
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfileResult
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.RelayProfileActivator
 import dagger.hilt.android.lifecycle.HiltViewModel

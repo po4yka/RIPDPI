@@ -65,7 +65,7 @@ class WarpProvisioningClientTest {
                     json = json,
                 )
             provisioningClient.refresh(
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.profile
                     .WarpCredentials(deviceId = "device-123", accessToken = accessValue),
             )
             val request = bindings.lastRequest
@@ -81,7 +81,7 @@ class WarpProvisioningClientTest {
             // The provider GET contract has a configuration but need not issue a new token.
             val response = sampleRegistrationResponse().replace("\"token\": \"sample-access-value\",", "")
             val saved =
-                com.poyka.ripdpi.data.WarpCredentials(
+                com.poyka.ripdpi.data.profile.WarpCredentials(
                     deviceId = "device-123",
                     accessToken = fixtureAccessValue("saved"),
                     privateKey = "saved-private-key",
@@ -101,7 +101,7 @@ class WarpProvisioningClientTest {
     fun `refresh accepts a rotated response token`() =
         runTest {
             val saved =
-                com.poyka.ripdpi.data.WarpCredentials(
+                com.poyka.ripdpi.data.profile.WarpCredentials(
                     deviceId = "device-123",
                     accessToken = fixtureAccessValue("saved"),
                 )
@@ -231,7 +231,7 @@ class WarpProvisioningClientTest {
             val error =
                 runCatching {
                     provisioningClient.refresh(
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.profile
                             .WarpCredentials(deviceId = "device-123", accessToken = accessValue),
                     )
                 }.exceptionOrNull()

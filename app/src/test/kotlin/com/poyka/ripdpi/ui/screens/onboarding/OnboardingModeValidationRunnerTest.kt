@@ -6,16 +6,16 @@ import com.poyka.ripdpi.activities.FakeAppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.runningOn
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindTrojan
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proxyimport.FakeProxyGroupRepository
@@ -752,7 +752,7 @@ class OnboardingModeValidationRunnerTest {
 
         override fun recordStart(
             mode: Mode,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ): ServiceStartResult {
             startedModes += mode
             serviceStateStore.setStatus(AppStatus.Running, mode)
@@ -771,7 +771,7 @@ class OnboardingModeValidationRunnerTest {
 
         override fun recordStart(
             mode: Mode,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ): ServiceStartResult {
             startedModes += mode
             return ServiceStartResult.Rejected(mode = mode, reason = reason)
@@ -784,7 +784,7 @@ class OnboardingModeValidationRunnerTest {
         com.poyka.ripdpi.services.TestSynchronousServiceController() {
         override fun recordStart(
             mode: Mode,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ): ServiceStartResult =
             (
                 receipt?.let(ServiceStartResult::Accepted)

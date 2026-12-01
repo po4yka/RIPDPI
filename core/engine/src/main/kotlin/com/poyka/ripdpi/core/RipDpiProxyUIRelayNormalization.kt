@@ -11,7 +11,7 @@ import com.poyka.ripdpi.data.normalizeRelayKind
 import com.poyka.ripdpi.data.normalizeRelayStringList
 import com.poyka.ripdpi.data.normalizeRelayVlessTransport
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
-import com.poyka.ripdpi.data.relayProfileSupportsUdpAssociation
+import com.poyka.ripdpi.data.relay.relayProfileSupportsUdpAssociation
 
 internal fun normalizeRelayConfig(config: RipDpiRelayConfig): RipDpiRelayConfig {
     val normalizedKind = normalizeRelayKind(config.kind)

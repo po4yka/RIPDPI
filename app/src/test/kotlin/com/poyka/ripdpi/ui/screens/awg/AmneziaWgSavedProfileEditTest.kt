@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.ui.screens.profiles.AwgProfileItem
 import com.poyka.ripdpi.ui.screens.profiles.toAwgProfileItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -347,7 +347,7 @@ class AmneziaWgSavedProfileEditTest {
             mtu = 1420,
             persistentKeepalive = 25,
             obfuscation =
-                com.poyka.ripdpi.data.awg.AwgActivationObfuscation(
+                com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation(
                     wireProfile = "awg-3.1-ranges-v1",
                     jc = 4,
                     jmin = 40,

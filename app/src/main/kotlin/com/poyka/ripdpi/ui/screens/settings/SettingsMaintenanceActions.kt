@@ -6,8 +6,8 @@ import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.StrategyPackStateStore
 import com.poyka.ripdpi.data.applyCuratedHostPack
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.strategy.ActivationFilterModel
 import com.poyka.ripdpi.data.strategy.DefaultAdaptiveFakeTtlDelta

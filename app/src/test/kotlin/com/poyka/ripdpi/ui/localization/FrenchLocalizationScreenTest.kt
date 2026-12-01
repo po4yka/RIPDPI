@@ -28,8 +28,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.PauseFailure
-import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.runtime.state.PauseFailure
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.support.RestartPolicyAsk
 import com.poyka.ripdpi.data.support.SupportSettingsFieldChange
 import com.poyka.ripdpi.data.support.SupportSettingsPreview

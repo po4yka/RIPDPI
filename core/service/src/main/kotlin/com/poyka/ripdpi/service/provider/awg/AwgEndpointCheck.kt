@@ -5,9 +5,9 @@ import com.poyka.ripdpi.core.RipDpiWarpAmneziaConfig
 import com.poyka.ripdpi.core.RipDpiWarpEndpointProbeBindings
 import com.poyka.ripdpi.core.WarpEndpointProbeNativeRequest
 import com.poyka.ripdpi.core.WarpEndpointProbeNativeResult
-import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.awg.requireRuntimeReady
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import dagger.Binds

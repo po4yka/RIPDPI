@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
 import kotlinx.coroutines.test.runTest

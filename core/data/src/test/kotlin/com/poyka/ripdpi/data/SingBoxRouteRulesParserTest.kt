@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
-import com.poyka.ripdpi.data.subscription.SingBoxRouteRulesParseResult
-import com.poyka.ripdpi.data.subscription.SingBoxRouteRulesParser
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
+import com.poyka.ripdpi.data.subscription.singbox.SingBoxRouteRulesParseResult
+import com.poyka.ripdpi.data.subscription.singbox.SingBoxRouteRulesParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * Unit tests for [SingBoxRouteRulesParser]: reads the `route.rules` array of a
- * sing-box bundle and yields per-app [com.poyka.ripdpi.data.routing.PackageRoutingRule]
+ * sing-box bundle and yields per-app [com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule]
  * records. Only entries carrying `package_name` are kept; everything else
  * (domain, geoip, port, …) is ignored without error. A package appearing in
  * both a bypass rule and a via-tun rule makes the bundle malformed.

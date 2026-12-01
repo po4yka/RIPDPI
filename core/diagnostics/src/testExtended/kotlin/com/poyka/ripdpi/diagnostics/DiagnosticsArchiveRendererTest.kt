@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.StartupJournalSnapshot
 import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
 import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
 import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
 import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.runtime.evidence.StartupJournalSnapshot
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveAnalysisPayload
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveArchiveWideCounts
@@ -99,7 +99,8 @@ class DiagnosticsArchiveRendererTest {
     fun `exported ZIP includes current Xray context with verified integrity`() {
         providerState.updateTelemetry(
             com.poyka.ripdpi.data.ServiceTelemetrySnapshot(
-                xrayProviderSnapshot = com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures.healthy.snapshot,
+                xrayProviderSnapshot =
+                    com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures.healthy.snapshot,
             ),
         )
         val directory = Files.createTempDirectory("xray-diagnostics").toFile()

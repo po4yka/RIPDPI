@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.vpn.dns.VpnInterceptorDnsAddress

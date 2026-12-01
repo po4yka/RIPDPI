@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.check.ownedstack
 
-import com.poyka.ripdpi.data.ServerCapabilityRecord
-import com.poyka.ripdpi.data.ServerCapabilityStore
-import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModePolicyTtlMs
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
+import com.poyka.ripdpi.data.runtime.evidence.effectiveTransportPolicyEnvelope
 import javax.inject.Inject
 import javax.inject.Singleton
 

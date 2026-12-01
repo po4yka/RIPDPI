@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.session.config
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ApplicationIoScope
 import com.poyka.ripdpi.data.DefaultTlsProfileCatalogVersion
-import com.poyka.ripdpi.data.StrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.ApplicationIoScope
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import dagger.Binds
 import dagger.Module

@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.screens.status
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.PauseAuthorityState
-import com.poyka.ripdpi.data.PauseIntent
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.PauseIntent
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.services.TimedPauseController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -60,7 +60,13 @@ class StatusPauseViewModel
                         },
                     deadlineWallMillis = pause?.deadlineWallMillis,
                     remainingMillis = remaining,
-                    failure = if (clockChanged) com.poyka.ripdpi.data.PauseFailure.ClockChanged else pause?.failure,
+                    failure =
+                        if (clockChanged) {
+                            com.poyka.ripdpi.data.runtime.state.PauseFailure.ClockChanged
+                        } else {
+                            pause
+                                ?.failure
+                        },
                     requestFailed = error,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatusPauseUiState())

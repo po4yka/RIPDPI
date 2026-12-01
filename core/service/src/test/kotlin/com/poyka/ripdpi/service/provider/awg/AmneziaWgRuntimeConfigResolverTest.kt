@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.provider.awg
 
 import com.poyka.ripdpi.core.RipDpiAmneziaWgCarrierKind
-import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test

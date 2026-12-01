@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.service.provider.xray
 
-import com.poyka.ripdpi.data.xray.VpnProviderState
-import com.poyka.ripdpi.data.xray.XrayConfigValidationFinding
-import com.poyka.ripdpi.data.xray.XrayListenerState
-import com.poyka.ripdpi.data.xray.XrayOutboundHealth
+import com.poyka.ripdpi.data.profile.xray.VpnProviderState
+import com.poyka.ripdpi.data.profile.xray.XrayConfigValidationFinding
+import com.poyka.ripdpi.data.profile.xray.XrayListenerState
+import com.poyka.ripdpi.data.profile.xray.XrayOutboundHealth
+import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
+import com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass
+import com.poyka.ripdpi.data.profile.xray.XrayProviderReadiness
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor
-import com.poyka.ripdpi.data.xray.XrayProviderConfig
-import com.poyka.ripdpi.data.xray.XrayProviderFailureClass
-import com.poyka.ripdpi.data.xray.XrayProviderReadiness
-import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
 
 /**
  * Pure derivation of a privacy-safe [XrayProviderSnapshot] from the live Xray

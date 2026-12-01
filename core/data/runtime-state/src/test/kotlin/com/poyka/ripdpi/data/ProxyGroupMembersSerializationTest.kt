@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.serialization.RipDpiJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

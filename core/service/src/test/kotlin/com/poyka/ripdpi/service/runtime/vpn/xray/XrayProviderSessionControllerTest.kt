@@ -9,22 +9,22 @@ import com.poyka.ripdpi.core.xray.TunnelUpstream
 import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.profile.xray.VpnProviderState
+import com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.ServiceStatus
-import com.poyka.ripdpi.data.xray.VpnProviderKind
-import com.poyka.ripdpi.data.xray.VpnProviderState
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor
-import com.poyka.ripdpi.data.xray.XrayProviderFailureClass
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.policy.applied.RuntimeTunnelReadyEvidence
@@ -160,7 +160,7 @@ internal abstract class XrayProviderSessionTestFixture {
                 XraySelectedProfile(
                     selection,
                     if (selection.kind ==
-                        com.poyka.ripdpi.data.xray.VpnProviderKind.Xray
+                        com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray
                     ) {
                         profileStore.load(selection.activeProfileId)
                     } else {

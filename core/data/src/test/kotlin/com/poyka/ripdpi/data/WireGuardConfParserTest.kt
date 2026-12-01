@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgConfig
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfUnknownKeyException
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfig
 import com.poyka.ripdpi.data.warp.requireSupportedProfile
-import com.poyka.ripdpi.data.wireguard.AmneziaWgConfig
-import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
-import com.poyka.ripdpi.data.wireguard.WireGuardConfUnknownKeyException
-import com.poyka.ripdpi.data.wireguard.WireGuardConfig
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

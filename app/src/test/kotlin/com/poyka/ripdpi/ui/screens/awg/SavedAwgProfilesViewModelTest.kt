@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
 import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState

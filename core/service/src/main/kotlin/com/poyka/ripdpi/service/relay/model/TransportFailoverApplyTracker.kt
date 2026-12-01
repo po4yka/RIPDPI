@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.model
 
-import com.poyka.ripdpi.data.awg.MaxAwgHandshakeAttempts
+import com.poyka.ripdpi.data.profile.wireguard.MaxAwgHandshakeAttempts
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull

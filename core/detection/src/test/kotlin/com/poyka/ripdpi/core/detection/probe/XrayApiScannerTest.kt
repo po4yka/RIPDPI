@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core.detection.probe
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.xray.app.proxyman.command.HandlerServiceGrpc
 import com.xray.app.proxyman.command.ListOutboundsRequest
 import com.xray.app.proxyman.command.ListOutboundsResponse

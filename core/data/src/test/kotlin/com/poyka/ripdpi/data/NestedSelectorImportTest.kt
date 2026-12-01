@@ -1,8 +1,9 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.subscription.FailoverPolicy
-import com.poyka.ripdpi.data.subscription.SelectorUrltestGroupImport
-import com.poyka.ripdpi.data.subscription.SelectorUrltestImportResult
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfileResult
+import com.poyka.ripdpi.data.subscription.selector.FailoverPolicy
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
+import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -3,8 +3,8 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
 import com.poyka.ripdpi.core.RipDpiWarpProvisioningBindings
-import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

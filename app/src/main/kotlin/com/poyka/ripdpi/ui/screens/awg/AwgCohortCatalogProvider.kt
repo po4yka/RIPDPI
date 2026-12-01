@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.awg
 
-import com.poyka.ripdpi.data.awg.AwgCohortCatalog
-import com.poyka.ripdpi.data.awg.AwgCohortCatalogData
+import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalog
+import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalogData
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

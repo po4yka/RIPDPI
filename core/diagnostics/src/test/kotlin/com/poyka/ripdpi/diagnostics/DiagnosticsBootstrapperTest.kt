@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
 import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
+import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.contract.profile.BundledDiagnosticProfileWire
@@ -441,7 +441,7 @@ private object NoopAutomaticProbeLauncher : AutomaticProbeLauncher {
 
     override suspend fun launchAutomaticProbe(
         settings: com.poyka.ripdpi.proto.AppSettings,
-        event: com.poyka.ripdpi.data.PolicyHandoverEvent,
+        event: com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent,
     ): AutomaticProbeLaunchOutcome = AutomaticProbeLaunchOutcome.RETRY
 }
 

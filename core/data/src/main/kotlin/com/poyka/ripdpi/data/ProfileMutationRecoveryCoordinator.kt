@@ -1,18 +1,34 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
-import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.persistence.ProfileDatabase
 import com.poyka.ripdpi.data.persistence.ProfileRows
-import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
-import com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.ProfileSelectionStore
+import com.poyka.ripdpi.data.profile.ProfileTransactionGuard
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
+import com.poyka.ripdpi.data.profile.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataStore
+import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretStore
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
+import com.poyka.ripdpi.data.profile.xray.toXrayProfileRecordPair
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayProfileMetadataStore
-import com.poyka.ripdpi.data.xray.XrayProfileSecretStore
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
-import com.poyka.ripdpi.data.xray.toXrayProfileRecordPair
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -33,7 +49,7 @@ class ProfileMutationStores
         val xraySelection: XrayProviderSelectionStore,
         val profileSelection: ProfileSelectionStore,
         val groupCatalog: ProxyGroupCatalog,
-        val selectorChoice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
+        val selectorChoice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
     )
 
 data class ExpectedRelayProfileState(
@@ -56,18 +72,18 @@ interface ProfileMutationCoordinator :
     ): Boolean
 
     suspend fun upsertAwg(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: AwgProfileEntity,
         secrets: AwgSecrets,
     ): ProfileMutationOutcome
 
     suspend fun deleteAwg(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
     ): ProfileMutationOutcome
 
     suspend fun upsertWarp(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: WarpProfile,
         credentials: WarpCredentials,
         endpoints: List<WarpEndpointCacheEntry>,
@@ -87,13 +103,13 @@ interface ProfileMutationCoordinator :
     ): Boolean
 
     suspend fun deleteWarp(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         clearActive: Boolean,
     ): ProfileMutationOutcome
 
     suspend fun deactivateWarp(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
     ): ProfileMutationOutcome
 }
@@ -159,7 +175,7 @@ class ProfileMutationRecoveryCoordinator private constructor(
         preparation: ProfileMutationPreparation,
         groupId: String,
         memberId: String,
-        choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
+        choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
     ): ProfileMutationOutcome =
         mutex.withLock {
             runtime.recover()
@@ -317,7 +333,7 @@ class ProfileMutationRecoveryCoordinator private constructor(
         }
 
     override suspend fun upsertAwg(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: AwgProfileEntity,
         secrets: AwgSecrets,
     ) = afterImageWriter.execute(
@@ -332,12 +348,12 @@ class ProfileMutationRecoveryCoordinator private constructor(
     )
 
     override suspend fun deleteAwg(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
     ) = afterImageWriter.execute(preparation, AwgDeleteIntent(profileId))
 
     override suspend fun upsertXrayProvider(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         profile: XrayProfile,
         selection: XrayProviderSelectionRecord,
@@ -352,7 +368,7 @@ class ProfileMutationRecoveryCoordinator private constructor(
     )
 
     override suspend fun selectNativeProvider(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         selection: XrayProviderSelectionRecord,
         modeAfterImage: String,
     ) = afterImageWriter.execute(
@@ -365,7 +381,7 @@ class ProfileMutationRecoveryCoordinator private constructor(
     )
 
     override suspend fun upsertWarp(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: WarpProfile,
         credentials: WarpCredentials,
         endpoints: List<WarpEndpointCacheEntry>,
@@ -414,13 +430,13 @@ class ProfileMutationRecoveryCoordinator private constructor(
         }
 
     override suspend fun deleteWarp(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         clearActive: Boolean,
     ) = afterImageWriter.execute(preparation, WarpDeleteIntent(profileId, clearActive))
 
     override suspend fun deactivateWarp(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
     ) = afterImageWriter.execute(preparation, WarpDeactivateIntent(profileId))
 
@@ -564,7 +580,7 @@ private suspend fun ProfileMutationRuntime.writeRelayUpsert(
 /** Relay profile writes; the editor commit variant merges its settings after-image. */
 interface RelayUpsertMutationCoordinator {
     suspend fun upsertRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
@@ -581,7 +597,7 @@ interface RelayUpsertMutationCoordinator {
      * Only the settings fields the edit changed are applied, so a concurrent settings write survives.
      */
     suspend fun upsertRelayEdit(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
@@ -593,12 +609,12 @@ interface RelayUpsertMutationCoordinator {
 
 interface RelayCatalogMutationCoordinator {
     suspend fun deleteRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
     ): ProfileMutationOutcome
 
     suspend fun renameRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         newProfileId: String,
     ): ProfileMutationOutcome
@@ -624,7 +640,7 @@ private class RelayUpsertWriter(
     private val intentProjection get() = runtime.intentProjection
 
     override suspend fun upsertRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
@@ -652,7 +668,7 @@ private class RelayUpsertWriter(
         )
 
     override suspend fun upsertRelayEdit(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
@@ -681,7 +697,7 @@ private class RelayCatalogWriter(
     private val runtime: ProfileMutationRuntime,
 ) : RelayCatalogMutationCoordinator {
     override suspend fun deleteRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
     ): ProfileMutationOutcome =
         runtime.mutex.withLock {
@@ -694,7 +710,7 @@ private class RelayCatalogWriter(
         }
 
     override suspend fun renameRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         newProfileId: String,
     ): ProfileMutationOutcome =

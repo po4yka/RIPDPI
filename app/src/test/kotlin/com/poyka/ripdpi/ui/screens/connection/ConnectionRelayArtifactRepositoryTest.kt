@@ -772,14 +772,14 @@ private class RecordingRelayMutationCoordinator(
 ) : ProfileMutationCoordinator by NoOpProfileMutationCoordinator {
     // Records the edit whole; the production writer merges it field by field.
     override suspend fun upsertRelayEdit(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
         settingsBaseImage: AppSettings,
         settingsAfterImage: AppSettings,
         expectedState: ExpectedRelayProfileState,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome =
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
         upsertRelay(
             preparation,
             profile,
@@ -793,17 +793,17 @@ private class RecordingRelayMutationCoordinator(
         )
 
     override suspend fun upsertRelay(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: RelayProfileRecord,
         credentials: RelayCredentialRecord,
         enabled: Boolean,
         select: Boolean,
         settingsAfterImage: AppSettings?,
         modeAfterImage: String?,
-        xraySelectionAfterImage: com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord?,
+        xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
         expectedState: ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         if (expectedState != null) {
             require(
                 profiles.load(profile.id) == expectedState.profile &&
@@ -884,7 +884,7 @@ private class FailingRelayCredentialRepository : com.poyka.ripdpi.data.RelayCred
 
     override suspend fun load(profileId: String): RelayCredentialRecord? {
         if (profileId in unreadable) {
-            throw com.poyka.ripdpi.data
+            throw com.poyka.ripdpi.data.secret
                 .UnreadableCredentialException(javax.crypto.AEADBadTagException("fixture"))
         }
         return records[profileId]

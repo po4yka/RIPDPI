@@ -25,10 +25,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.subscription.XraySkipReason
-import com.poyka.ripdpi.data.subscription.XraySkippedNode
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
+import com.poyka.ripdpi.data.subscription.format.XraySkipReason
+import com.poyka.ripdpi.data.subscription.format.XraySkippedNode
 import com.poyka.ripdpi.data.xray.XrayCapability
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import com.poyka.ripdpi.ui.components.LifecycleEventEffect
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant

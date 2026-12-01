@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.ProfileSelections
 import com.poyka.ripdpi.data.ProxyGroup
-import com.poyka.ripdpi.data.selector.SelectorRecords
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.ProfileSelections
+import com.poyka.ripdpi.data.profile.selector.SelectorRecords
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.Serializable
 

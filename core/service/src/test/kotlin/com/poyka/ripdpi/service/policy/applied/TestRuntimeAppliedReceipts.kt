@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.policy.applied
 
-import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileMutationPreparation
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfigurationSource
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
 import com.poyka.ripdpi.service.testsupport.sampleResolution
@@ -29,20 +29,20 @@ internal fun testRuntimeAppliedReceiptConsumer(authority: PauseIntentAuthority):
                 }
 
                 override suspend fun activateSelector(
-                    preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+                    preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
                     groupId: String,
                     memberId: String,
-                    choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
-                ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+                    choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
+                ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
                     val outcome = commitMutationIntent(preparation)
                     val receipt =
-                        (outcome as? com.poyka.ripdpi.data.ProfileMutationOutcome.Reserved)?.receipt
-                            as? com.poyka.ripdpi.data.ProfileActivationReceipt
+                        (outcome as? com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Reserved)?.receipt
+                            as? com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
                     if (receipt != null) {
                         choice.commitMember(
                             groupId,
                             memberId,
-                            com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                            com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                                 .Manual(receipt),
                         )
                     }

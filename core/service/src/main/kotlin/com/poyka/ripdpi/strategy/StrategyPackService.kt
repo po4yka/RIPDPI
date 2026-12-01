@@ -2,10 +2,10 @@ package com.poyka.ripdpi.strategy
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.StrategyPackSnapshot
-import com.poyka.ripdpi.data.StrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.ApplicationScope
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.strategy.toStrategyPackSettingsModel
 import dagger.Binds
 import dagger.Module

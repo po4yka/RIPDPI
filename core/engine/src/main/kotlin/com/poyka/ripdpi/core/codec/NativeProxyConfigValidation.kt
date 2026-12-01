@@ -2,7 +2,7 @@ package com.poyka.ripdpi.core.codec
 
 import com.poyka.ripdpi.core.AmneziaWgAllTrafficRouteHosts
 import com.poyka.ripdpi.core.MaxValidPortNumber
-import com.poyka.ripdpi.data.awg.isAwgNumericAddress
+import com.poyka.ripdpi.data.profile.wireguard.isAwgNumericAddress
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

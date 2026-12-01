@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.relay.model
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.service.runtime.vpn.transportFailoverTargetOrNull
 import com.poyka.ripdpi.service.testsupport.sampleResolution
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.MieruHandshakeDefault
-import com.poyka.ripdpi.data.MieruTcpFragment
-import com.poyka.ripdpi.data.MieruTrafficPattern
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindMieru
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.serialization.RipDpiJson
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -2,8 +2,8 @@ package com.poyka.ripdpi.core.xray
 
 import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.testing.FakeXrayNativeBridge
-import com.poyka.ripdpi.data.xray.VpnProviderState
-import com.poyka.ripdpi.data.xray.XrayProviderConfig
+import com.poyka.ripdpi.data.profile.xray.VpnProviderState
+import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async

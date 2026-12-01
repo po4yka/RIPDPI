@@ -1,18 +1,18 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.ProfileSelectionStore
 import com.poyka.ripdpi.data.ProxyGroupBlobStore
 import com.poyka.ripdpi.data.RelayCredentialRepository
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfileStore
-import com.poyka.ripdpi.data.awg.AwgCredentialStore
-import com.poyka.ripdpi.data.selector.SelectorPersistence
-import com.poyka.ripdpi.data.xray.XrayProfileMetadataStore
-import com.poyka.ripdpi.data.xray.XrayProfileSecretStore
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
+import com.poyka.ripdpi.data.profile.ProfileSelectionStore
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfileStore
+import com.poyka.ripdpi.data.profile.selector.SelectorPersistence
+import com.poyka.ripdpi.data.profile.wireguard.AwgCredentialStore
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataStore
+import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretStore
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -50,5 +50,7 @@ internal abstract class RoomProfileStoreModule {
     @Binds abstract fun selector(store: RoomSelectorPersistence): SelectorPersistence
 
     @Binds
-    abstract fun xrayProfiles(store: RoomDurableXrayProfileStore): com.poyka.ripdpi.data.xray.DurableXrayProfileStore
+    abstract fun xrayProfiles(
+        store: RoomDurableXrayProfileStore,
+    ): com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
 }

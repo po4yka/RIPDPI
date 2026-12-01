@@ -48,8 +48,8 @@ class ServiceShellCapturedDiagnosticsStopTest {
                 explicitUserIntentGeneration = first.processGeneration,
                 durableReference = first.durable.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent.Activation(
-                        first.durable as com.poyka.ripdpi.data.RuntimeActivationReceipt,
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
+                        first.durable as com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
                     ),
                 stopSnapshot = firstSnapshot,
             )
@@ -61,7 +61,7 @@ class ServiceShellCapturedDiagnosticsStopTest {
                 explicitUserIntentGeneration = first.processGeneration,
                 durableReference = first.durable.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent.Activation(
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
                         first.durable,
                     ),
                 stopSnapshot = firstSnapshot,
@@ -74,8 +74,8 @@ class ServiceShellCapturedDiagnosticsStopTest {
                 explicitUserIntentGeneration = newer.processGeneration,
                 durableReference = newer.durable.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent.Activation(
-                        newer.durable as com.poyka.ripdpi.data.RuntimeActivationReceipt,
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
+                        newer.durable as com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
                     ),
                 stopSnapshot = null,
             )
@@ -117,8 +117,8 @@ class ServiceShellCapturedDiagnosticsStopTest {
                 explicitUserIntentGeneration = first.processGeneration,
                 durableReference = first.durable.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent.Activation(
-                        first.durable as com.poyka.ripdpi.data.RuntimeActivationReceipt,
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
+                        first.durable as com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
                     ),
                 stopSnapshot = firstSnapshot,
             )
@@ -130,7 +130,7 @@ class ServiceShellCapturedDiagnosticsStopTest {
                 explicitUserIntentGeneration = first.processGeneration,
                 durableReference = first.durable.authority,
                 activation =
-                    com.poyka.ripdpi.data.RuntimeAppliedIntent.Activation(
+                    com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
                         first.durable,
                     ),
                 stopSnapshot = firstSnapshot,

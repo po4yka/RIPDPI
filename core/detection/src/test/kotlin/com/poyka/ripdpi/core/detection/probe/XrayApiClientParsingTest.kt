@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core.detection.probe
 
 import com.google.protobuf.ByteString
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.xray.common.net.IPOrDomain
 import com.xray.common.protocol.ServerEndpoint
 import com.xray.common.protocol.User

@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeSnapshot
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.isMeasuredOn
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.DiagnosticScanSession

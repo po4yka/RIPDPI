@@ -279,7 +279,7 @@ class ConnectionViewModel
                 val changed = appSettingsRepository.snapshot().ripdpiMode != mode.preferenceValue
                 if (mode == Mode.Proxy) {
                     xrayNativeProviderSelection.selectNativeMode(
-                        com.poyka.ripdpi.data.ProfileMutationOrigin.SavedEdit,
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit,
                         mode,
                     )
                 } else {

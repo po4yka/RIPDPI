@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileActivationReceipt
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileMutationOutcome
-import com.poyka.ripdpi.data.ProfileSelectionStore
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.awg.requireRuntimeReady
+import com.poyka.ripdpi.data.profile.ProfileSelectionStore
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.requireRuntimeReady
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

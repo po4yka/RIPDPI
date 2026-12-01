@@ -2,11 +2,11 @@ package com.poyka.ripdpi.service.routing.app
 
 import android.content.Intent
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
-import com.poyka.ripdpi.data.routing.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.data.strategy.AppRoutingPolicyCatalog
 import com.poyka.ripdpi.data.strategy.AppRoutingPolicyPreset
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest

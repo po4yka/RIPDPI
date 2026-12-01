@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.data.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

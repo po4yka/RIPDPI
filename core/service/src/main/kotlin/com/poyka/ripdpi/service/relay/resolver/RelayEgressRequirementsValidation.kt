@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.relay.resolver
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.relayProfileSupportsUdpAssociation
+import com.poyka.ripdpi.data.relay.relayProfileSupportsUdpAssociation
 import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.relay.kind.relayTransportCapabilities
 import com.poyka.ripdpi.service.relay.model.EgressRequirements

@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.settings
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifier
 import com.poyka.ripdpi.util.MainDispatcherRule

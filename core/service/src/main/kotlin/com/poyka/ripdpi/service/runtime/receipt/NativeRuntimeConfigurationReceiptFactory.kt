@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.receipt
 
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
@@ -46,7 +46,7 @@ internal class NativeRuntimeConfigurationReceiptFactory(
                     ) +
                     tunnel?.configurationInput?.packageRoutingRules.orEmpty().map {
                         com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson.encodeToString(
-                            com.poyka.ripdpi.data.routing.PackageRoutingRule
+                            com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
                                 .serializer(),
                             it,
                         )

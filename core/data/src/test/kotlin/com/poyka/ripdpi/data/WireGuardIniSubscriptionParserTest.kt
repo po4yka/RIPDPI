@@ -12,7 +12,7 @@ import org.junit.Test
  * per `[Peer]`.
  *
  * Detection marker is `[Interface]` presence. The parser builds on the existing
- * [com.poyka.ripdpi.data.wireguard.WireGuardConfParser]; it does not reimplement
+ * [com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser]; it does not reimplement
  * INI scanning.
  */
 class WireGuardIniSubscriptionParserTest {

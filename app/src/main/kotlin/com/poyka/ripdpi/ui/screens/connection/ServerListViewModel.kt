@@ -3,10 +3,8 @@ package com.poyka.ripdpi.ui.screens.connection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.RelayCatalogMutationCoordinator
 import com.poyka.ripdpi.data.RelayCredentialRecord
@@ -15,8 +13,10 @@ import com.poyka.ripdpi.data.RelayProfileIdTakenException
 import com.poyka.ripdpi.data.RelayProfileInUseException
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.awg.toWgQuickConf
-import com.poyka.ripdpi.data.loadReplaceableCredential
+import com.poyka.ripdpi.data.profile.wireguard.toWgQuickConf
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.awg.runsAwgProfile
 import dagger.hilt.android.lifecycle.HiltViewModel

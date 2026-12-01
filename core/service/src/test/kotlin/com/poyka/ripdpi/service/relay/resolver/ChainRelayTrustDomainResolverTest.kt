@@ -11,8 +11,8 @@ import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.RelayTrustDomain
-import com.poyka.ripdpi.data.detectRelayChainTrustWarning
+import com.poyka.ripdpi.data.relay.RelayTrustDomain
+import com.poyka.ripdpi.data.relay.detectRelayChainTrustWarning
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
@@ -105,7 +105,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -186,7 +186,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                         ),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -374,7 +374,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                             config = chainRelayConfig(),
                             inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                             expectedSelection =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.runtime.state
                                     .RuntimeConfigurationSelection("native"),
                         )
                     }.exceptionOrNull()
@@ -432,7 +432,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                         config = chainRelayConfig(),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
 
@@ -466,7 +466,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                         config = chainRelayConfig(),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -512,7 +512,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                         config = chainRelayConfig(),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -567,7 +567,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                     config = chainRelayConfig(),
                     inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -617,7 +617,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                             tlsProfile = TlsFingerprintProfileEdgeStable,
                         ),
                     expectedSelection =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.runtime.state
                             .RuntimeConfigurationSelection("native"),
                 )
 
@@ -652,7 +652,7 @@ internal class ChainRelayTrustDomainResolverTest : ChainRelayTrustDomainResolver
                         config = chainRelayConfig(),
                         inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
                         expectedSelection =
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.runtime.state
                                 .RuntimeConfigurationSelection("native"),
                     )
                 }.exceptionOrNull()
@@ -696,7 +696,7 @@ internal abstract class ChainRelayTrustDomainResolverTestSupport {
             config = chainRelayConfig(),
             inputs = testRelayResolutionInputs(quic = OwnedRelayQuicMigrationConfig()),
             expectedSelection =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationSelection("native"),
         )
 

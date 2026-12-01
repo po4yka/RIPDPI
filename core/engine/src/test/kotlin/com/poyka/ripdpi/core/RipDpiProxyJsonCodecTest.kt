@@ -1,10 +1,5 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.MieruHandshakeDefault
-import com.poyka.ripdpi.data.MieruHandshakeNoWait
-import com.poyka.ripdpi.data.MieruHandshakeStandard
-import com.poyka.ripdpi.data.MieruTcpFragment
-import com.poyka.ripdpi.data.MieruTrafficPattern
 import com.poyka.ripdpi.data.SecretString
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModeOutcome
@@ -14,6 +9,11 @@ import com.poyka.ripdpi.data.network.DnsMode
 import com.poyka.ripdpi.data.network.PreferredStack
 import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.relay.MieruHandshakeDefault
+import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
+import com.poyka.ripdpi.data.relay.MieruHandshakeStandard
+import com.poyka.ripdpi.data.relay.MieruTcpFragment
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.data.strategy.ActivationFilterModel
 import com.poyka.ripdpi.data.strategy.NumericRangeModel
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind

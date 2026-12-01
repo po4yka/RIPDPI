@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeSnapshot
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.RelayPresetCatalog
 import com.poyka.ripdpi.data.RelayPresetDefinition
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings

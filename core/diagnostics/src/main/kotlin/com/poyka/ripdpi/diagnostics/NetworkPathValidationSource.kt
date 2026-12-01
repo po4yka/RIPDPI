@@ -10,11 +10,11 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
 import com.poyka.ripdpi.data.network.NetworkPathObservation
 import com.poyka.ripdpi.data.network.VpnRouteEvidence
 import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

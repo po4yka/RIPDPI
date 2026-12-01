@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.diagnostics
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.ApplicationIoScope
-import com.poyka.ripdpi.data.DeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.runtime.ApplicationIoScope
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.status.AppStatus
 import dagger.Binds
 import dagger.Module

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core.detection
 
 import android.content.Context
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import javax.inject.Inject
 import javax.inject.Singleton
 

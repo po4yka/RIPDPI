@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.health
 
-import com.poyka.ripdpi.data.PayloadProbeControl
-import com.poyka.ripdpi.data.ProfileQualityReason
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin

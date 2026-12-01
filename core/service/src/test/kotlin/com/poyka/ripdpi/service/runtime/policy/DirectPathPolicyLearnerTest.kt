@@ -3,7 +3,6 @@ package com.poyka.ripdpi.service.runtime.policy
 import com.poyka.ripdpi.data.DirectPathLearningEvent
 import com.poyka.ripdpi.data.DirectPathLearningSignal
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
 import com.poyka.ripdpi.data.network.DirectModeNoDirectSolutionCooldownMs
 import com.poyka.ripdpi.data.network.DirectModeOutcome
@@ -12,6 +11,7 @@ import com.poyka.ripdpi.data.network.DirectTransportClass
 import com.poyka.ripdpi.data.network.PreferredStack
 import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.runtime.evidence.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.service.policy.DirectPathLearningOrigin
 import com.poyka.ripdpi.service.routing.attribution.FlowAppAttributionStore
 import com.poyka.ripdpi.service.routing.attribution.FlowAttribution

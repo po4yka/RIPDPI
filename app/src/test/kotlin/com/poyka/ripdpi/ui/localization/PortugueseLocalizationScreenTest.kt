@@ -29,9 +29,9 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.HostPackCatalog
 import com.poyka.ripdpi.data.HostPackCatalogSnapshot
 import com.poyka.ripdpi.data.HostPackPreset
-import com.poyka.ripdpi.data.PauseFailure
-import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.RelayFinalmaskTypeNoise
+import com.poyka.ripdpi.data.runtime.state.PauseFailure
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus

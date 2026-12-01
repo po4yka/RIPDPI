@@ -2,6 +2,9 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.backup.BackupExporter
 import com.poyka.ripdpi.data.backup.BackupVariant
+import com.poyka.ripdpi.data.relay.MieruHandshakeNoWait
+import com.poyka.ripdpi.data.relay.MieruNoncePattern
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

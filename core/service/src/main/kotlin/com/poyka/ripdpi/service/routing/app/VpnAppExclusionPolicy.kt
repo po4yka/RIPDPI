@@ -10,11 +10,11 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.routing.PackageRoutingAction
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
 import com.poyka.ripdpi.data.strategy.AppRoutingPolicyCatalog
 import com.poyka.ripdpi.data.strategy.appRoutingPolicyCatalogFromJson
 import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module

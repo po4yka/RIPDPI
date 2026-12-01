@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.wiring
 
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorFactory
 import dagger.Binds

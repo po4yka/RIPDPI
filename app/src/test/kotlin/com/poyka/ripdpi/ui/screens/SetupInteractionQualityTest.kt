@@ -23,9 +23,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextReplacement
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.xray.XrayCapability
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import com.poyka.ripdpi.subscription.SubscriptionDetailUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryItemUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryStatus

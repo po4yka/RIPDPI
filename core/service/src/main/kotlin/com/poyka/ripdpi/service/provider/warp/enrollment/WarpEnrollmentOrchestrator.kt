@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
-import com.poyka.ripdpi.data.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.warp.DefaultWarpProfileId
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpEndpointScanContext
 import com.poyka.ripdpi.service.provider.warp.endpoint.WarpRegisterDeviceRequest

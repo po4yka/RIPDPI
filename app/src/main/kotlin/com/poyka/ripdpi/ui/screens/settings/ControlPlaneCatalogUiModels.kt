@@ -5,7 +5,7 @@ import com.poyka.ripdpi.data.HostPackCatalogSnapshot
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.data.StrategyPackDefinition
 import com.poyka.ripdpi.data.StrategyPackRefreshFailureCode
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList

@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayPresetCatalog
 import com.poyka.ripdpi.data.applyRelayAfterImage
 import com.poyka.ripdpi.data.mapRelayProfile
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.proxyimport.RelayProfileShareMapper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

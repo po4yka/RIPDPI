@@ -18,7 +18,7 @@ import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVisionUdp443
-import com.poyka.ripdpi.data.relayProfileSupportsUdpAssociation
+import com.poyka.ripdpi.data.relay.relayProfileSupportsUdpAssociation
 import com.poyka.ripdpi.service.relay.config.validateSharedRelayTransportFeatures
 import com.poyka.ripdpi.service.relay.supervisor.StaticMasquePrivacyPassProvider
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore

@@ -25,7 +25,7 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.automation.AutomationController
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParseResult
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParser
 import com.poyka.ripdpi.permissions.PermissionKind

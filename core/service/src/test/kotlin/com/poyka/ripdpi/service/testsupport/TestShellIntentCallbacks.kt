@@ -4,7 +4,7 @@ import com.poyka.ripdpi.service.lifecycle.controller.AcceptedServiceStop
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceShellIntentCallbacks
 
 internal fun testShellIntentCallbacks(
-    reference: () -> com.poyka.ripdpi.data.PauseAuthorityRef,
+    reference: () -> com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
 ): ServiceShellIntentCallbacks =
     ServiceShellIntentCallbacks(acceptedStop = { command ->
         when (command) {

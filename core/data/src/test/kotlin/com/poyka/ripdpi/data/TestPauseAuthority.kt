@@ -1,5 +1,18 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseClock
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.PauseClockReading
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+
 fun testPauseAuthority(
     persistence: PauseAuthorityPersistence = TestPauseAuthorityPersistence(),
     initialize: Boolean = true,
@@ -27,7 +40,7 @@ internal class TestPauseAuthorityPersistence(
     }
 }
 
-internal class TestSelectorChoicePersistence : com.poyka.ripdpi.data.selector.SelectorChoicePersistence {
+internal class TestSelectorChoicePersistence : com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence {
     var activeGroupId: String? = null
         private set
     val members = mutableMapOf<String, String>()
@@ -38,13 +51,19 @@ internal class TestSelectorChoicePersistence : com.poyka.ripdpi.data.selector.Se
     override suspend fun commitMember(
         groupId: String,
         memberId: String,
-        origin: com.poyka.ripdpi.data.selector.SelectorChoiceOrigin,
+        origin: com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin,
     ) {
         members[groupId] = memberId
         activeGroupId = groupId
         when (origin) {
-            is com.poyka.ripdpi.data.selector.SelectorChoiceOrigin.Manual -> manualReceipts[groupId] = origin.receipt
-            com.poyka.ripdpi.data.selector.SelectorChoiceOrigin.Reconstruction -> manualReceipts.remove(groupId)
+            is com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin.Manual -> {
+                manualReceipts[groupId] =
+                    origin.receipt
+            }
+
+            com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin.Reconstruction -> {
+                manualReceipts.remove(groupId)
+            }
         }
         writeCount += 1
     }
@@ -86,15 +105,17 @@ class TestMutationPreparationSource(
         ProfileMutationPreparation(origin, authority.reference())
 
     override suspend fun <T> mutateCatalog(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         block: suspend () -> T,
     ): T {
-        check(commitMutationIntent(preparation) != com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded)
+        check(
+            commitMutationIntent(preparation) != com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Superseded,
+        )
         return block()
     }
 
     override suspend fun <T> mutateReservedCatalog(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         block: suspend () -> T,
     ): T = block()
 
@@ -102,7 +123,7 @@ class TestMutationPreparationSource(
         preparation: ProfileMutationPreparation,
         groupId: String,
         memberId: String,
-        choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
+        choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
     ): ProfileMutationOutcome {
         val outcome = commitMutationIntent(preparation)
         val receipt = (outcome as? ProfileMutationOutcome.Reserved)?.receipt as? ProfileActivationReceipt
@@ -110,7 +131,7 @@ class TestMutationPreparationSource(
             choice.commitMember(
                 groupId,
                 memberId,
-                com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                     .Manual(receipt),
             )
         }

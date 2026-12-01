@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope

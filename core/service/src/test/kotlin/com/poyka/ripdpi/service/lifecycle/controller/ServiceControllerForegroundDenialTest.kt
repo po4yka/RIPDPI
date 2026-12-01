@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
-import com.poyka.ripdpi.data.DesiredRuntimeState
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.boot.BootSessionPointer
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionPointer
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.stopAction
@@ -398,7 +398,7 @@ class ServiceControllerRecoveryDispatchTest {
             val original = authority.reserveStart(Mode.VPN)
             val fallbackLease = controller.captureStartupFallbackLease()
             val failedIdentity =
-                com.poyka.ripdpi.data.RuntimeAppliedUseIdentity(
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity(
                     "failed-start",
                     1,
                     Mode.VPN.preferenceValue,
@@ -412,7 +412,7 @@ class ServiceControllerRecoveryDispatchTest {
             assertEquals(Mode.VPN, accepted.mode)
             assertEquals(original.authority, accepted.receipt.authority)
             assertEquals(
-                com.poyka.ripdpi.data.RuntimeCommandOrigin
+                com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
                     .StartupFallback(original.commandId),
                 accepted.receipt.origin,
             )
@@ -1096,7 +1096,7 @@ class ShadowServiceControllerVpnPrepareService private constructor() {
 }
 
 private fun assertAccepted(
-    authority: com.poyka.ripdpi.data.PauseIntentAuthority,
+    authority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     mode: Mode,
     result: ServiceStartResult,
 ) {

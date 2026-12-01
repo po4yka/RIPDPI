@@ -2,14 +2,14 @@ package com.poyka.ripdpi.ui.screens.awg
 
 import com.poyka.ripdpi.activities.FakeAppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.activities.FakePermissionPlatformBridge
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.awg.AwgCohortCatalogData
-import com.poyka.ripdpi.data.awg.AwgCredentialStore
 import com.poyka.ripdpi.data.awg.AwgProfileDao
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.awg.testAwgProfileRepository
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalogData
+import com.poyka.ripdpi.data.profile.wireguard.AwgCredentialStore
+import com.poyka.ripdpi.data.profile.wireguard.AwgSecrets
 import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

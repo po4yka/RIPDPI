@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.receipt
 
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence

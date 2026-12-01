@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.widget
 
-import com.poyka.ripdpi.data.WidgetNotifier
+import com.poyka.ripdpi.data.runtime.WidgetNotifier
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

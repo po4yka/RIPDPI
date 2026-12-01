@@ -1,11 +1,13 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
 
 interface XrayProviderMutationCoordinator {
     suspend fun upsertXrayProvider(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         profile: XrayProfile,
         selection: XrayProviderSelectionRecord,
@@ -13,7 +15,7 @@ interface XrayProviderMutationCoordinator {
     ): ProfileMutationOutcome
 
     suspend fun selectNativeProvider(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         selection: XrayProviderSelectionRecord,
         modeAfterImage: String,
     ): ProfileMutationOutcome

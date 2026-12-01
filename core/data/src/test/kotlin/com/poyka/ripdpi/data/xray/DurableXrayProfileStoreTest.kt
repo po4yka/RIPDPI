@@ -10,6 +10,9 @@ import com.poyka.ripdpi.data.persistence.ProfileRecordCipher
 import com.poyka.ripdpi.data.persistence.RoomDurableXrayProfileStore
 import com.poyka.ripdpi.data.persistence.RoomXrayProfileMetadataStore
 import com.poyka.ripdpi.data.persistence.RoomXrayProfileSecretStore
+import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
+import com.poyka.ripdpi.data.profile.xray.toXrayProfileRecordPair
 import com.poyka.ripdpi.data.rules.RipDpiDatabase
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.serialization.RipDpiJson

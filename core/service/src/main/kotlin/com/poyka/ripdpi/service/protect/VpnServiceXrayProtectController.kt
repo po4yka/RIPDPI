@@ -20,7 +20,7 @@ import com.poyka.ripdpi.data.status.FailureReason
  * - A `false` return or a thrown exception from `protect` is reported through the
  *   SAME [VpnProtectFailureMonitor] the native [ProtectSocketFdProtector] uses,
  *   so a denial surfaces downstream as
- *   [com.poyka.ripdpi.data.xray.XrayProviderFailureClass.ProtectFailure] (the
+ *   [com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass.ProtectFailure] (the
  *   monitor event carries [FailureReason.PermissionLost] / [FailureReason.NativeError]).
  * - The controller NEVER returns `true` on a throw — libXray closes the socket
  *   and fails the connection rather than leaking an unprotected socket into the

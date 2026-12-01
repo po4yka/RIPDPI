@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.ProfileQualityDecisionReason
-import com.poyka.ripdpi.data.ProfileQualityMeasurement
-import com.poyka.ripdpi.data.ProfileQualityPolicy
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityDecisionReason
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityMeasurement
+import com.poyka.ripdpi.data.profile.quality.ProfileQualityPolicy
 
 /** Consecutive comparable facts only; the existing failover owner retains selection authority. */
 internal class PayloadQualityEvidence {

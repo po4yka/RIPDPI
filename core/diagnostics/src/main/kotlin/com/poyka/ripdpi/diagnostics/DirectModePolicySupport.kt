@@ -2,7 +2,6 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModeNoDirectSolutionCooldownMs
 import com.poyka.ripdpi.data.network.DirectModeOutcome
@@ -15,6 +14,7 @@ import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
 import com.poyka.ripdpi.data.network.TransportPolicy
 import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
 import com.poyka.ripdpi.data.strategy.normalizeStrategyFamilyToTcpFamily
 import java.security.MessageDigest
 import java.util.Locale

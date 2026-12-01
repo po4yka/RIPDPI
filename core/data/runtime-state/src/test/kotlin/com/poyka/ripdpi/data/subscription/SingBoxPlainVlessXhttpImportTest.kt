@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.data.subscription
 
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.validateNativeRelayProfileResult
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfileResult
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

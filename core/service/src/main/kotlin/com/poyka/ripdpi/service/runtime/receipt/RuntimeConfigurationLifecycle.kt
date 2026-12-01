@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.receipt
 
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
-import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCommandStartAuthority
 import com.poyka.ripdpi.service.lifecycle.controller.ExplicitUserStartGuard
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
@@ -89,7 +89,7 @@ internal class RuntimeConfigurationLifecycle
             }
             session.lastPositiveReceipt = attempt.originalIntent.receipt
             session.lastPositiveAppliedIdentity =
-                com.poyka.ripdpi.data.RuntimeAppliedUseIdentity(
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity(
                     attempt.runtimeId,
                     attempt.revision,
                     attempt.mode.preferenceValue,
@@ -148,7 +148,7 @@ internal class RuntimeConfigurationLifecycle
             ) { "DNS configuration acknowledgment rejected" }
             session.lastPositiveReceipt = attempt.originalIntent.receipt
             session.lastPositiveAppliedIdentity =
-                com.poyka.ripdpi.data.RuntimeAppliedUseIdentity(
+                com.poyka.ripdpi.data.runtime.state.RuntimeAppliedUseIdentity(
                     attempt.runtimeId,
                     attempt.revision,
                     attempt.mode.preferenceValue,

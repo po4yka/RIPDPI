@@ -6,11 +6,11 @@ import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.StopCause
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProviderBuildInfo
-import com.poyka.ripdpi.data.xray.XrayProviderConfig
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.relay.health.CandidateMeasurementStage
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement

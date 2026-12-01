@@ -4,8 +4,8 @@ import app.cash.turbine.test
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
-import com.poyka.ripdpi.data.WsTunnelWorkerTransportProvisioner
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
+import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerTransportProvisioner
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException

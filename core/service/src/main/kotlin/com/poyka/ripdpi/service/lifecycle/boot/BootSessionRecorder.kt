@@ -2,9 +2,9 @@ package com.poyka.ripdpi.service.lifecycle.boot
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.ApplicationScope
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

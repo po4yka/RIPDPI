@@ -5,15 +5,15 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.XrayProviderMutationCoordinator
+import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
+import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionProfiles
-import com.poyka.ripdpi.data.xray.DefaultXrayProfileId
-import com.poyka.ripdpi.data.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.proxyimport.NativeRelayProfileActivator
 import dagger.Binds
@@ -87,7 +87,7 @@ data class XrayProviderSelection(
  * For the Xray provider it ALSO writes the durable production source the
  * `:core:service` libXray runner reads: the validated profile goes to the
  * Keystore-split [DurableXrayProfileStore] and the durable
- * [com.poyka.ripdpi.data.xray.XrayProviderSelectionStore] is flipped to Xray.
+ * [com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore] is flipped to Xray.
  * The native relay is then NOT activated — the libXray runner owns that
  * connection. The native options flip the durable selection to native while
  * preserving the durable Xray profile for an explicit future switch back, then
@@ -95,7 +95,7 @@ data class XrayProviderSelection(
  */
 interface XrayNativeProviderSelection {
     suspend fun selectNativeMode(
-        origin: com.poyka.ripdpi.data.ProfileMutationOrigin,
+        origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
         mode: Mode,
     )
 }
@@ -108,7 +108,7 @@ class DefaultXrayProfilePersistence
         private val stringResolver: StringResolver,
         private val relayActivator: NativeRelayProfileActivator,
         private val durableProfileStore: DurableXrayProfileStore,
-        private val durableSelectionStore: com.poyka.ripdpi.data.xray.XrayProviderSelectionStore,
+        private val durableSelectionStore: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore,
         private val profileMutations: ProfileMutationCoordinator,
         private val xrayProviderMutations: XrayProviderMutationCoordinator,
     ) : XrayProfilePersistence,
@@ -193,7 +193,9 @@ class DefaultXrayProfilePersistence
                         "Xray provider selected without a validated profile"
                     }
                 xrayProviderMutations.upsertXrayProvider(
-                    profileMutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation),
+                    profileMutations.captureMutation(
+                        com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                    ),
                     profileId = DefaultXrayProfileId,
                     profile = profile,
                     selection =
@@ -207,11 +209,15 @@ class DefaultXrayProfilePersistence
                 // libXray owns the connection: no native relay activation.
                 return
             }
-            persistNativeOption(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation, option, profiles)
+            persistNativeOption(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
+                option,
+                profiles,
+            )
         }
 
         override suspend fun selectNativeMode(
-            origin: com.poyka.ripdpi.data.ProfileMutationOrigin,
+            origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
             mode: Mode,
         ) {
             val option =
@@ -224,7 +230,7 @@ class DefaultXrayProfilePersistence
         }
 
         private suspend fun persistNativeOption(
-            origin: com.poyka.ripdpi.data.ProfileMutationOrigin,
+            origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
             option: XrayServiceModeOption,
             profiles: List<ProxyProfile>,
         ) {

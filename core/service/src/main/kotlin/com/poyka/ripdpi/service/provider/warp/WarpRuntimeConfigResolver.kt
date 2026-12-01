@@ -7,11 +7,12 @@ import com.poyka.ripdpi.core.ResolvedRipDpiWarpConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiWarpEndpoint
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
-import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.GlobalWarpEndpointScopeKey
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
@@ -133,9 +134,9 @@ internal class DefaultWarpRuntimeConfigResolver
             expectedRevision: Long,
             scopeKey: String,
         ): Triple<
-            com.poyka.ripdpi.data.WarpProfile,
-            com.poyka.ripdpi.data.WarpCredentials,
-            com.poyka.ripdpi.data.WarpEndpointCacheEntry?,
+            com.poyka.ripdpi.data.profile.WarpProfile,
+            com.poyka.ripdpi.data.profile.WarpCredentials,
+            WarpEndpointCacheEntry?,
         > =
             profileMutations.readRecovered {
                 check(profileMutations.warpRuntimeRevision(profileId) == expectedRevision) {
@@ -153,12 +154,12 @@ internal class DefaultWarpRuntimeConfigResolver
             }
 
         private suspend fun selectRuntimeEndpoint(
-            profile: com.poyka.ripdpi.data.WarpProfile,
+            profile: com.poyka.ripdpi.data.profile.WarpProfile,
             reference: RequestedWarpRuntimeReference,
             context: WarpEndpointScanContext,
             scopeKey: String,
-            provisioned: com.poyka.ripdpi.data.WarpEndpointCacheEntry?,
-        ): com.poyka.ripdpi.data.WarpEndpointCacheEntry? {
+            provisioned: WarpEndpointCacheEntry?,
+        ): WarpEndpointCacheEntry? {
             val selected =
                 endpointScanner.resolveEndpoint(
                     profile.id,
@@ -184,7 +185,7 @@ internal class DefaultWarpRuntimeConfigResolver
         private fun resolveConsumedWarp(
             config: RipDpiWarpConfig,
             profileId: String,
-            credentials: com.poyka.ripdpi.data.WarpCredentials,
+            credentials: com.poyka.ripdpi.data.profile.WarpCredentials,
             endpoint: ResolvedRipDpiWarpEndpoint,
         ): ResolvedRipDpiWarpConfig {
             val privateKey = requiredWarpKey(credentials.privateKey, "WARP private key missing")
@@ -226,7 +227,7 @@ internal class DefaultWarpRuntimeConfigResolver
 
         private suspend fun refreshProvisioning(
             profileId: String,
-            before: com.poyka.ripdpi.data.WarpCredentials,
+            before: com.poyka.ripdpi.data.profile.WarpCredentials,
             expectedRevision: Long,
             networkScopeKey: String,
             context: WarpEndpointScanContext,
@@ -267,7 +268,7 @@ internal class DefaultWarpRuntimeConfigResolver
             }
         }
 
-        private fun com.poyka.ripdpi.data.WarpEndpointCacheEntry.toResolvedEndpoint(): ResolvedRipDpiWarpEndpoint =
+        private fun WarpEndpointCacheEntry.toResolvedEndpoint(): ResolvedRipDpiWarpEndpoint =
             ResolvedRipDpiWarpEndpoint(
                 host = host.orEmpty(),
                 ipv4 = ipv4,

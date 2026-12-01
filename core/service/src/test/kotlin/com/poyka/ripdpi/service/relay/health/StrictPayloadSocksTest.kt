@@ -2,13 +2,13 @@ package com.poyka.ripdpi.service.relay.health
 
 import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.data.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.FieldStall
 import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket
 import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
 import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
+import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
+import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking

@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.Hysteria2PortHopping
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupSchema
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.relay.Hysteria2PortHopping
 import com.poyka.ripdpi.data.subscription.MigrationPathTest
 import com.poyka.ripdpi.data.subscription.migrationFingerprint
 import com.poyka.ripdpi.data.subscription.migrationSha256

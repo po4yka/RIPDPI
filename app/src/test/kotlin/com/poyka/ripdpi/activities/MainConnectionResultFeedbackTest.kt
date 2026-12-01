@@ -1,7 +1,8 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
@@ -314,7 +315,7 @@ class MainConnectionResultFeedbackTest {
                 object : TestSynchronousServiceController() {
                     var nextCaptureGate: CompletableDeferred<Unit>? = null
 
-                    override suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot {
+                    override suspend fun captureRuntimeSnapshot(): RuntimeAuthoritySnapshot {
                         val snapshot = super.captureRuntimeSnapshot()
                         val gate = nextCaptureGate
                         nextCaptureGate = null

@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.lifecycle.controller
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
@@ -27,44 +27,44 @@ interface ServiceController :
 }
 
 interface ServiceUserCommands {
-    suspend fun prepareStart(mode: Mode): com.poyka.ripdpi.data.RuntimeActivationReceipt
+    suspend fun prepareStart(mode: Mode): com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
 
-    suspend fun prepareStop(): com.poyka.ripdpi.data.RuntimeStopReceipt
+    suspend fun prepareStop(): com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt
 
     suspend fun prepareStopIfCurrent(
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): com.poyka.ripdpi.data.RuntimeStopReceipt?
+        expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+    ): com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt?
 
     fun startProfileActivation(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.ProfileActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt,
     ): ServiceStartResult
 
     suspend fun start(mode: Mode): ServiceStartResult
 
     fun startPrepared(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
     ): ServiceStartResult
 
-    fun stopPrepared(receipt: com.poyka.ripdpi.data.RuntimeStopReceipt): Boolean
+    fun stopPrepared(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt): Boolean
 
-    fun finishOwnedRuntime(receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt): Boolean
+    fun finishOwnedRuntime(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt): Boolean
 
     suspend fun stop()
 }
 
 interface ServiceRecoveryCommands {
-    suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot
+    suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot
 
     suspend fun authorizeBootPolicyStart(
         mode: Mode,
-        expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
-    ): com.poyka.ripdpi.data.RuntimeActivationReceipt?
+        expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+    ): com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?
 
     fun startBootPolicy(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
     ): ServiceStartResult
 
     /**
@@ -74,26 +74,26 @@ interface ServiceRecoveryCommands {
     fun startForBootRecovery(
         mode: Mode,
         broadcastAction: String,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult
 
     /** UI-visible fallback after process death; distinct from a user start. */
     fun startForProcessDeathRecovery(
         mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult
 
     /** Internal diagnostics resume that must not replace explicit user intent. */
     fun startForDiagnostics(
         mode: Mode,
-        reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+        reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
     ): ServiceStartResult
 
     /** Internal diagnostics pause that must not replace explicit user intent. */
-    fun stopForDiagnostics(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot)
+    fun stopForDiagnostics(reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot)
 
     /** Reconcile a user Stop after a diagnostics resume raced it. */
-    fun stopForDiagnosticsCompensation(reference: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot)
+    fun stopForDiagnosticsCompensation(reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot)
 }
 
 interface ServiceTransportMaintenance {
@@ -101,7 +101,7 @@ interface ServiceTransportMaintenance {
     fun restartVpnForTransportFailover(
         requestId: Long,
         expectedTarget: TransportFailoverTarget,
-        reference: com.poyka.ripdpi.data.PauseAuthorityRef,
+        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
     ): ServiceStartResult
 
     /** Ask a running VPN service to refresh its cached Android lockdown state. */
@@ -121,7 +121,7 @@ interface VpnTransportActivationController {
     fun startVpnTransport(
         requestId: Long,
         expectedTarget: TransportFailoverTarget,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     ): ServiceStartResult
 }
 
@@ -143,7 +143,7 @@ sealed interface ServiceStartResult {
     val mode: Mode
 
     data class Accepted(
-        val receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt,
+        val receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
     ) : ServiceStartResult {
         override val mode: Mode get() = receipt.mode
     }
@@ -186,7 +186,7 @@ interface ForegroundServiceStarter {
 class ServiceIntentArbiter
     @Inject
     constructor(
-        private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+        private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     ) {
         private val lock = ReentrantLock()
         private var explicitUserIntentRecorded = false
@@ -197,7 +197,9 @@ class ServiceIntentArbiter
         private val pendingVpnStarts = mutableSetOf<Long>()
         private var vpnStartGeneration = 0L
 
-        fun dispatchExplicit(receipt: com.poyka.ripdpi.data.DurableCommandReceipt): ServiceDispatchLease? =
+        fun dispatchExplicit(
+            receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
+        ): ServiceDispatchLease? =
             lock.withLock {
                 if (!pauseAuthority.isCurrent(receipt)) return@withLock null
                 explicitUserIntentRecorded = true
@@ -215,7 +217,7 @@ class ServiceIntentArbiter
 
         fun durableSnapshot() = pauseAuthority.snapshotAuthority()
 
-        fun isDurableCurrent(reference: com.poyka.ripdpi.data.PauseAuthorityRef) =
+        fun isDurableCurrent(reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef) =
             pauseAuthority.reference() == reference
 
         val durableIntentStates get() = pauseAuthority.states
@@ -300,7 +302,7 @@ class ServiceIntentArbiter
 
         fun explicitUserStartGuard(
             generation: Long,
-            durable: com.poyka.ripdpi.data.PauseAuthorityRef,
+            durable: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
         ): ExplicitUserStartGuard = ExplicitUserStartGuard(this, generation, durable)
 
         fun captureExplicitUserIntentGeneration(): Long = lock.withLock { userIntentGeneration }
@@ -328,9 +330,11 @@ class AcceptedUserStopRecorder
         private val runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
         private val serviceIntentArbiter: ServiceIntentArbiter,
         private val profileRecovery: com.poyka.ripdpi.data.ProfileMutationRecoveryAccess,
-        private val pauseAuthority: com.poyka.ripdpi.data.PauseIntentAuthority,
+        private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
     ) {
-        internal suspend fun record(command: AcceptedServiceStop): com.poyka.ripdpi.data.PauseAuthorityRef? =
+        internal suspend fun record(
+            command: AcceptedServiceStop,
+        ): com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef? =
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 profileRecovery.readRecovered {
                     serviceIntentArbiter.runIfExplicitUserIntentCurrent(command.processGeneration) {
@@ -379,6 +383,6 @@ abstract class ForegroundServiceStarterModule {
 }
 
 data class ServiceDispatchLease(
-    val durable: com.poyka.ripdpi.data.DurableCommandReceipt,
+    val durable: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     val processGeneration: Long,
 )

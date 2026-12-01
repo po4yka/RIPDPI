@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
 import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
 import com.poyka.ripdpi.data.diagnostics.TelemetrySampleEntity
-import com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures
+import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsShareService
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveExporter
@@ -86,7 +86,7 @@ class DiagnosticsDetailAndShareServicesTest {
                 fingerprint = fingerprint,
                 authority = "blocked.example",
                 observation =
-                    com.poyka.ripdpi.data.ServerCapabilityObservation(
+                    com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation(
                         quicUsable = false,
                         udpUsable = false,
                     ),

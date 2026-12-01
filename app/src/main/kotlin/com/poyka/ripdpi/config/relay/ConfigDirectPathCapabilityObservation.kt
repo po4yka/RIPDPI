@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.config.relay
 
-import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
 import java.util.Locale
 
 internal fun buildDirectPathCapabilityObservation(

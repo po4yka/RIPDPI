@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.data.awg.toAwgSubscriptionProfile
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
 import kotlinx.coroutines.async

@@ -4,9 +4,9 @@ import android.content.Context
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
-import com.poyka.ripdpi.data.MaxNaiveConcurrency
-import com.poyka.ripdpi.data.NaiveExtraHeadersResult
-import com.poyka.ripdpi.data.parseNaiveExtraHeaders
+import com.poyka.ripdpi.data.relay.MaxNaiveConcurrency
+import com.poyka.ripdpi.data.relay.NaiveExtraHeadersResult
+import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
 import com.poyka.ripdpi.service.relay.naive.DefaultNaiveProxyResolveClient
 import com.poyka.ripdpi.service.relay.naive.DefaultNaiveUpstreamVersionProbe
 import com.poyka.ripdpi.service.relay.naive.NaiveProxyResolveClient

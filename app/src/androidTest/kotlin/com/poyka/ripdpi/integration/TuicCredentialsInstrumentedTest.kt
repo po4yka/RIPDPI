@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.integration
 
-import com.poyka.ripdpi.data.isValidTuicUuid
-import com.poyka.ripdpi.data.parseTuicAlpn
+import com.poyka.ripdpi.data.relay.isValidTuicUuid
+import com.poyka.ripdpi.data.relay.parseTuicAlpn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

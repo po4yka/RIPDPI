@@ -2,6 +2,8 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
 import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+import com.poyka.ripdpi.data.relay.relayProfileSupportsUdpAssociation
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfile
 
 data class SelectorRelayProfileMapping(
     val profile: RelayProfileRecord,

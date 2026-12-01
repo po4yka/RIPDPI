@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.services
 
 import android.net.VpnService
-import com.poyka.ripdpi.data.DesiredRuntimeState
+import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.service.lifecycle.command.capturedRuntimeActivation

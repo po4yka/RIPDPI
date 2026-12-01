@@ -1,34 +1,47 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.ProfileTransactionGuard
+import com.poyka.ripdpi.data.profile.WarpCredentials
+import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+import com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt
+
 /** UI wiring fixture. Persistence mutations are outside this test boundary. */
 class TestBackupMutationCoordinator : ProfileMutationCoordinator {
     override suspend fun restoreBackup(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         groups: List<com.poyka.ripdpi.data.ProxyGroup>?,
         rules: List<com.poyka.ripdpi.data.rules.RuleEntity>?,
         settings: com.poyka.ripdpi.proto.AppSettings?,
         privateData: com.poyka.ripdpi.data.backup.BackupPrivateDataV1?,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome = error("Backup restore is outside this test boundary")
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
+        error("Backup restore is outside this test boundary")
 
     override suspend fun prepareStandaloneSelectionForStart(
-        guard: com.poyka.ripdpi.data.ProfileTransactionGuard,
+        guard: com.poyka.ripdpi.data.profile.ProfileTransactionGuard,
         update: com.poyka.ripdpi.proto.AppSettings.Builder.() -> Unit,
     ): Boolean = error("Standalone preparation is outside this test boundary")
 
     private val authority = testPauseAuthority()
 
     override suspend fun activateStandaloneAwg(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome = error("Standalone activation is outside this test boundary")
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
+        error("Standalone activation is outside this test boundary")
 
     override suspend fun compensateStandaloneAwg(
-        receipt: com.poyka.ripdpi.data.ProfileActivationReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt,
         expectedProfileId: String,
     ): Boolean = error("Standalone compensation is outside this test boundary")
 
     override suspend fun clearStandaloneAwg(
-        receipt: com.poyka.ripdpi.data.RuntimeStopReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt,
         expectedProfileId: String,
     ): Boolean = error("Standalone deactivation is outside this test boundary")
 
@@ -42,33 +55,35 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
         ProfileMutationPreparation(origin, authority.reference())
 
     override suspend fun <T> mutateCatalog(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         block: suspend () -> T,
     ): T {
-        check(commitMutationIntent(preparation) != com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded)
+        check(
+            commitMutationIntent(preparation) != com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Superseded,
+        )
         return block()
     }
 
     override suspend fun <T> mutateReservedCatalog(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         block: suspend () -> T,
     ): T = block()
 
     override suspend fun activateSelector(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         groupId: String,
         memberId: String,
-        choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome {
+        choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome {
         val outcome = commitMutationIntent(preparation)
         val receipt =
-            (outcome as? com.poyka.ripdpi.data.ProfileMutationOutcome.Reserved)?.receipt
-                as? com.poyka.ripdpi.data.ProfileActivationReceipt
+            (outcome as? com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome.Reserved)?.receipt
+                as? com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
         if (receipt != null) {
             choice.commitMember(
                 groupId,
                 memberId,
-                com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+                com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
                     .Manual(receipt),
             )
         }
@@ -98,7 +113,7 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
     override suspend fun upsertAwg(
         preparation: ProfileMutationPreparation,
         profile: com.poyka.ripdpi.data.awg.AwgProfileEntity,
-        secrets: com.poyka.ripdpi.data.awg.AwgSecrets,
+        secrets: com.poyka.ripdpi.data.profile.wireguard.AwgSecrets,
     ): ProfileMutationOutcome = error("Persistence mutation is outside this test boundary")
 
     override suspend fun deleteAwg(
@@ -107,14 +122,15 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
     ): ProfileMutationOutcome = error("Persistence mutation is outside this test boundary")
 
     override suspend fun upsertRelayEdit(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: com.poyka.ripdpi.data.RelayProfileRecord,
         credentials: com.poyka.ripdpi.data.RelayCredentialRecord,
         enabled: Boolean,
         settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
         expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
-    ): com.poyka.ripdpi.data.ProfileMutationOutcome = error("Persistence mutation is outside this test boundary")
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
+        error("Persistence mutation is outside this test boundary")
 
     override suspend fun upsertRelay(
         preparation: ProfileMutationPreparation,
@@ -124,7 +140,7 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
         select: Boolean,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings?,
         modeAfterImage: String?,
-        xraySelectionAfterImage: com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord?,
+        xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
         expectedState: ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
     ): ProfileMutationOutcome = error("Persistence mutation is outside this test boundary")

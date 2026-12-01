@@ -2,9 +2,9 @@ package com.poyka.ripdpi.service.relay.config
 
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.data.RelayKindTuicV5
-import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.mapRelayProfile
-import com.poyka.ripdpi.data.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore
 import com.poyka.ripdpi.service.testsupport.TestRelayProfileStore
 import com.poyka.ripdpi.service.testsupport.testRelayResolutionInputs

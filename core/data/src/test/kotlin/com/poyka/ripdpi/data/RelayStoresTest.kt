@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.RelayTrustDomain
+import com.poyka.ripdpi.data.relay.detectRelayChainTrustWarning
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.benchmark
 
 import com.poyka.ripdpi.data.NativeRuntimeEvent
-import com.poyka.ripdpi.data.ProfileUtilityReference
+import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.ui.screens.profiles.ProfileCatalogState
 import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
 import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityItem

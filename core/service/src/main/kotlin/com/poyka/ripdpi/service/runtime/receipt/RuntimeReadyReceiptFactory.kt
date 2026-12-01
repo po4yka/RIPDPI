@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.receipt
 
 import com.poyka.ripdpi.core.deriveStrategyLaneFamilies
-import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
+import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
+import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
 import com.poyka.ripdpi.service.policy.applied.captureProvisionedIdentity
@@ -78,7 +78,7 @@ internal class RuntimeReadyReceiptFactory(
     private fun effectiveStrategy(
         resolution: ConnectionPolicyResolution,
         evidence: RuntimeStartEvidence,
-    ): com.poyka.ripdpi.data.RuntimeConfigurationStrategy =
+    ): com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy =
         when (evidence) {
             is RuntimeStartEvidence.ProxySnapshot -> {
                 val effectiveUi =
@@ -100,7 +100,7 @@ internal class RuntimeReadyReceiptFactory(
                             ?.strategyChainYaml
                             ?.isNotBlank() ==
                         true
-                com.poyka.ripdpi.data.RuntimeConfigurationStrategy(
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy(
                     enabled = family != null || custom,
                     family = family,
                     custom = custom,
@@ -108,7 +108,7 @@ internal class RuntimeReadyReceiptFactory(
             }
 
             is RuntimeStartEvidence.ProviderReady -> {
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.runtime.state
                     .RuntimeConfigurationStrategy(
                         enabled =
                             evidence.tunnel.configurationInput.settings.strategyChainYaml

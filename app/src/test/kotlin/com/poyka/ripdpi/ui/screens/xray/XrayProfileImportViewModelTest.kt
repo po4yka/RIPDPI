@@ -3,11 +3,11 @@
 package com.poyka.ripdpi.ui.screens.xray
 
 import app.cash.turbine.test
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.subscription.XraySkipReason
+import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.subscription.format.XraySkipReason
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayServiceModeOption
 import com.poyka.ripdpi.ui.screens.xray.XrayImportViewModelFixtures.FlakyPersistence
 import com.poyka.ripdpi.ui.screens.xray.XrayImportViewModelFixtures.RecordingPersistence
 import com.poyka.ripdpi.ui.screens.xray.XrayImportViewModelFixtures.testDispatchers

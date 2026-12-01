@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.platform.network
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.ApplicationScope
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

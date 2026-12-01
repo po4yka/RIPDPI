@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.xray.DurableXrayProfileStore
+import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
+import com.poyka.ripdpi.data.profile.xray.XrayProfileRecordPair
+import com.poyka.ripdpi.data.profile.xray.hasMatchingRevision
+import com.poyka.ripdpi.data.profile.xray.toXrayProfile
+import com.poyka.ripdpi.data.profile.xray.toXrayProfileRecordPair
 import com.poyka.ripdpi.data.xray.XrayProfile
-import com.poyka.ripdpi.data.xray.XrayProfileRecordPair
-import com.poyka.ripdpi.data.xray.hasMatchingRevision
-import com.poyka.ripdpi.data.xray.toXrayProfile
-import com.poyka.ripdpi.data.xray.toXrayProfileRecordPair
 import javax.inject.Inject
 import javax.inject.Singleton
 

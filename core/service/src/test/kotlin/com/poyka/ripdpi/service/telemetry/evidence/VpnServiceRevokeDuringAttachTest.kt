@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.telemetry.evidence
 
-import com.poyka.ripdpi.data.DefaultDeviceRuntimeEvidenceStore
+import com.poyka.ripdpi.data.runtime.evidence.DefaultDeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.service.lifecycle.controller.ActiveSessionOwnership
 import com.poyka.ripdpi.service.vpn.killswitch.SharedPreferencesAndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.services.RipDpiVpnService

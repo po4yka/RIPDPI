@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.awg.AwgCohortCatalog
-import com.poyka.ripdpi.data.awg.AwgCohortPreset
-import com.poyka.ripdpi.data.awg.AwgProfileForm
-import com.poyka.ripdpi.data.awg.applyCohortPreset
-import com.poyka.ripdpi.data.awg.decodeAwgCohortCatalog
-import com.poyka.ripdpi.data.awg.handshakeAttemptsFor
-import com.poyka.ripdpi.data.awg.toActivationRequest
+import com.poyka.ripdpi.data.profile.wireguard.AwgCohortCatalog
+import com.poyka.ripdpi.data.profile.wireguard.AwgCohortPreset
+import com.poyka.ripdpi.data.profile.wireguard.AwgProfileForm
+import com.poyka.ripdpi.data.profile.wireguard.applyCohortPreset
+import com.poyka.ripdpi.data.profile.wireguard.decodeAwgCohortCatalog
+import com.poyka.ripdpi.data.profile.wireguard.handshakeAttemptsFor
+import com.poyka.ripdpi.data.profile.wireguard.toActivationRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

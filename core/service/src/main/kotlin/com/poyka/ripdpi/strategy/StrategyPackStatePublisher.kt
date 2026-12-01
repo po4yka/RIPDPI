@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.strategy
 
 import com.poyka.ripdpi.data.StrategyPackRefreshFailureCode
-import com.poyka.ripdpi.data.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.StrategyPackSnapshot
-import com.poyka.ripdpi.data.StrategyPackStateStore
 import com.poyka.ripdpi.data.acceptedSequenceOrNull
 import com.poyka.ripdpi.data.resolveSelection
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 
 internal class StrategyPackStatePublisher(

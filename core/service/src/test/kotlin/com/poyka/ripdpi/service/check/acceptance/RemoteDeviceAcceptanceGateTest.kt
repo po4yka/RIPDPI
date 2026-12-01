@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.check.acceptance
 
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalOutcome
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalPhase
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalReason
-import com.poyka.ripdpi.data.DeviceRuntimeEvidence
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalOutcome
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalPhase
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeBackgroundSurvivalReason
+import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
 import com.poyka.ripdpi.service.relay.health.RelayCapabilityProbeEvidence
 import com.poyka.ripdpi.service.relay.health.RelayProbeFailure
 import com.poyka.ripdpi.service.relay.health.RelayUdpPayloadControlOutcome

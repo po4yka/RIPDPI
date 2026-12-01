@@ -2,7 +2,7 @@ package com.poyka.ripdpi.security
 
 import android.content.Context
 import android.net.Uri
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

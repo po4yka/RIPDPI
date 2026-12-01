@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import com.poyka.ripdpi.proto.AppSettings
 
 /** Immutable per-attempt TUN input, captured before provider/relay start and never exported. */

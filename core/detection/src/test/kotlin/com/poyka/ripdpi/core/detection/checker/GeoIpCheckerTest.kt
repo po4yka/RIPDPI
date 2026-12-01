@@ -5,7 +5,7 @@ import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.checker.GeoIpChecker.GeoIpProvider
 import com.poyka.ripdpi.core.detection.checker.GeoIpChecker.GeoIpProviderClient
 import com.poyka.ripdpi.core.detection.checker.GeoIpChecker.GeoIpSnapshot
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject

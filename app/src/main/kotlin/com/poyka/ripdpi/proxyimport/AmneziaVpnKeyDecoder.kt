@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.awg.isAwgNumericAddress
-import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.profile.wireguard.isAwgNumericAddress
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

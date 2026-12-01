@@ -7,8 +7,8 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
-import com.poyka.ripdpi.data.routing.PackageRoutingRule
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
@@ -41,8 +41,8 @@ abstract class SubscriptionRefreshTestSupport {
         initialRules: List<PackageRoutingRule> = emptyList(),
         initialMembers: List<ProxyProfile> = emptyList(),
         httpClient: OkHttpClient = OkHttpClient(),
-        dnsMorphFetcher: com.poyka.ripdpi.data.subscription.DnsMorphFetcher =
-            com.poyka.ripdpi.data.subscription
+        dnsMorphFetcher: com.poyka.ripdpi.data.subscription.delivery.DnsMorphFetcher =
+            com.poyka.ripdpi.data.subscription.delivery
                 .DnsMorphFetcher { throw java.io.IOException("no DNS-Morph") },
     ): Fixture {
         val persistence =

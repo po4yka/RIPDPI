@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data
 
-import com.poyka.ripdpi.data.wireguard.AmneziaWgConfig
-import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
-import com.poyka.ripdpi.data.wireguard.WireGuardConfig
+import com.poyka.ripdpi.data.profile.wireguard.AmneziaWgConfig
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser
+import com.poyka.ripdpi.data.profile.wireguard.WireGuardConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

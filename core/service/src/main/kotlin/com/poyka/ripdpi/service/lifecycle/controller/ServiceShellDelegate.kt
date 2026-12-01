@@ -73,7 +73,7 @@ internal sealed interface AcceptedServiceStop {
 
     data class Prepared(
         override val processGeneration: Long,
-        val reference: com.poyka.ripdpi.data.PauseAuthorityRef,
+        val reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
     ) : AcceptedServiceStop
 
     data class Notification(
@@ -83,7 +83,7 @@ internal sealed interface AcceptedServiceStop {
 
 internal class ServiceShellIntentCallbacks(
     val acceptedStart: () -> Unit = {},
-    val acceptedStop: suspend (AcceptedServiceStop) -> com.poyka.ripdpi.data.PauseAuthorityRef?,
+    val acceptedStop: suspend (AcceptedServiceStop) -> com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
 )
 
 internal class ServiceShellDelegate(
@@ -178,9 +178,9 @@ internal class ServiceShellDelegate(
         transportFailoverTarget: TransportFailoverTarget? = null,
         explicitUserIntentGeneration: Long? = null,
         vpnStartGeneration: Long? = null,
-        durableReference: com.poyka.ripdpi.data.PauseAuthorityRef?,
-        activation: com.poyka.ripdpi.data.RuntimeAppliedIntent?,
-        stopSnapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot?,
+        durableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
+        activation: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent?,
+        stopSnapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot?,
     ): Int =
         when (action) {
             // null is a sticky restart after process death. Android's Always-on
@@ -273,8 +273,8 @@ internal class ServiceShellDelegate(
         action: String,
         startId: Int,
         explicitUserIntentGeneration: Long?,
-        durableReference: com.poyka.ripdpi.data.PauseAuthorityRef?,
-        snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot?,
+        durableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
+        snapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot?,
     ): Int {
         return if (isStopAllowed(action)) {
             val guard =
@@ -305,8 +305,8 @@ internal class ServiceShellDelegate(
         action: String,
         startId: Int,
         explicitUserIntentGeneration: Long?,
-        durableReference: com.poyka.ripdpi.data.PauseAuthorityRef?,
-        snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot?,
+        durableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
+        snapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot?,
     ): Int {
         return if (isStopAllowed(action) && isCompensatingStopCurrent()) {
             val guard =
@@ -335,8 +335,8 @@ internal class ServiceShellDelegate(
         action: String?,
         startId: Int,
         vpnStartGeneration: Long?,
-        durable: com.poyka.ripdpi.data.PauseAuthorityRef?,
-        activation: com.poyka.ripdpi.data.RuntimeAppliedIntent?,
+        durable: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
+        activation: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent?,
     ) {
         if (durable == null || activation == null) {
             vpnStartGeneration?.let(serviceIntentArbiter::completeVpnStart)
@@ -358,7 +358,7 @@ internal class ServiceShellDelegate(
         action: String,
         startId: Int,
         generation: Long?,
-        durableReference: com.poyka.ripdpi.data.PauseAuthorityRef?,
+        durableReference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
     ): Int {
         if (!isStopAllowed(action)) {
             // A stop intent carries no start command, so it must not start a runtime.
@@ -421,7 +421,7 @@ internal class ServiceShellDelegate(
 
     private fun acceptExplicitUserStart(
         generation: Long?,
-        durable: com.poyka.ripdpi.data.PauseAuthorityRef?,
+        durable: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
     ): ExplicitUserStartGuard? {
         if (generation == null || durable == null) return null
         val guard = serviceIntentArbiter.explicitUserStartGuard(generation, durable)
@@ -433,8 +433,8 @@ internal class ServiceShellDelegate(
         startId: Int,
         generation: Long?,
         vpnStartGeneration: Long? = null,
-        durable: com.poyka.ripdpi.data.PauseAuthorityRef?,
-        activation: com.poyka.ripdpi.data.RuntimeAppliedIntent?,
+        durable: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
+        activation: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent?,
     ) {
         val guard = acceptExplicitUserStart(generation, durable)
         if (guard == null || activation == null) {
@@ -490,7 +490,7 @@ internal class ServiceShellDelegate(
 
     private fun acceptCapturedStop(
         generation: Long?,
-        reference: com.poyka.ripdpi.data.PauseAuthorityRef?,
+        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
     ): ExplicitUserStartGuard? {
         if (generation == null || reference == null) return null
         return serviceIntentArbiter.explicitUserStartGuard(generation, reference).takeIf { it.isCurrent() }
@@ -501,8 +501,8 @@ internal class ServiceShellDelegate(
         target: TransportFailoverTarget?,
         generation: Long?,
         vpnStartGeneration: Long?,
-        durable: com.poyka.ripdpi.data.PauseAuthorityRef?,
-        activation: com.poyka.ripdpi.data.RuntimeAppliedIntent?,
+        durable: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef?,
+        activation: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent?,
     ) {
         val guard = acceptExplicitUserStart(generation, durable)
         if (guard == null || activation == null) {
@@ -518,7 +518,7 @@ internal class ServiceShellDelegate(
         target: TransportFailoverTarget?,
         explicitGuard: ExplicitUserStartGuard? = null,
         vpnStartGeneration: Long? = null,
-        activation: com.poyka.ripdpi.data.RuntimeAppliedIntent? = null,
+        activation: com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent? = null,
     ) {
         if (requestId == null || target == null) {
             requestId?.let(transportFailoverCommandHandler.reject)
@@ -649,15 +649,15 @@ internal class ServiceShellDelegate(
 
 private fun ServiceIntentArbiter.capturedStopIsCurrent(
     guard: ExplicitUserStartGuard,
-    snapshot: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot?,
+    snapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot?,
 ): Boolean = guard.isCurrent() && snapshot != null && durableSnapshot() == snapshot
 
-internal fun Intent?.durableAuthorityReference(): com.poyka.ripdpi.data.PauseAuthorityRef? =
+internal fun Intent?.durableAuthorityReference(): com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef? =
     this
         ?.takeIf { it.hasExtra(durableIntentGenerationExtra) }
         ?.getLongExtra(durableIntentGenerationExtra, -1L)
         ?.takeIf { it >= 0 }
         ?.let {
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.data.runtime.state
                 .PauseAuthorityRef(it)
         }

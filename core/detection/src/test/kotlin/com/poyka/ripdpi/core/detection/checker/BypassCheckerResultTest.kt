@@ -7,7 +7,7 @@ import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.probe.LocalScanStatus
 import com.poyka.ripdpi.core.detection.probe.XrayApiEndpoint
 import com.poyka.ripdpi.core.detection.probe.XrayApiScanResult
-import com.poyka.ripdpi.data.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

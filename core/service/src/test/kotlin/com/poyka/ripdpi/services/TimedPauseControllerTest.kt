@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.data.PauseAuthorityPersistence
-import com.poyka.ripdpi.data.PauseAuthorityState
-import com.poyka.ripdpi.data.PauseClock
-import com.poyka.ripdpi.data.PauseClockReading
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
+import com.poyka.ripdpi.data.runtime.PauseClock
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.PauseAuthorityState
+import com.poyka.ripdpi.data.runtime.state.PauseClockReading
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
@@ -47,7 +47,7 @@ class TimedPauseControllerTest {
                     object : PauseClock {
                         override fun read() = PauseClockReading(1_800_000_000_000, 10_000, 7)
                     },
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.runtime
                         .RuntimeIntentLinearizer(),
                 )
             authority.initializeAfterMigration()
@@ -205,7 +205,10 @@ class TimedPauseControllerTest {
                         attempts++
                         assertTrue(arbiter.isCurrent(lease))
                         assertNull(authority.snapshot())
-                        assertEquals(com.poyka.ripdpi.data.DesiredRuntimeState.Stopped, authority.states.value?.desired)
+                        assertEquals(
+                            com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState.Stopped,
+                            authority.states.value?.desired,
+                        )
                         if (cleanupPending) {
                             RuntimeStopOutcome.CleanupPending
                         } else {
@@ -379,7 +382,7 @@ class TimedPauseControllerTest {
                     }
 
                     override suspend fun runReset(
-                        block: suspend (com.poyka.ripdpi.data.DurableCommandReceipt) -> Unit,
+                        block: suspend (com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt) -> Unit,
                     ) = error("Not used")
                 }
             val controller =

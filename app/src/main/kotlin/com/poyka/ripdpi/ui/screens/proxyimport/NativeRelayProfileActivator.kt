@@ -4,8 +4,8 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.validateNativeRelayProfile
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.relay.validateNativeRelayProfile
 import com.poyka.ripdpi.proxyimport.RelayProfileActivator
 import java.util.UUID
 import javax.inject.Inject
@@ -54,11 +54,11 @@ class NativeRelayProfileActivator
          * is a relay-activatable kind, activates it as the live native relay. Suspends
          * until the group, stores, and settings have been written.
          */
-        suspend fun captureMutation(origin: com.poyka.ripdpi.data.ProfileMutationOrigin) =
+        suspend fun captureMutation(origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin) =
             relayProfileActivator.captureMutation(origin)
 
         suspend fun activate(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             profile: ProxyProfile,
             modeAfterImage: String? = null,
             xraySelectionAfterImage: XrayProviderSelectionRecord? = null,
@@ -91,7 +91,7 @@ class NativeRelayProfileActivator
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                     runCatching {
                         repository.delete(
-                            captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation),
+                            captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation),
                             groupId,
                         )
                     }.exceptionOrNull()?.let { cleanupFailure ->

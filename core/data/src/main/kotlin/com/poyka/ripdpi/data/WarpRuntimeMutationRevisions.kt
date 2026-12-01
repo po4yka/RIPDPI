@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.profile.WarpCredentials
+
 interface WarpRuntimeRevisionReader {
     fun warpRuntimeRevision(profileId: String): Long
 }

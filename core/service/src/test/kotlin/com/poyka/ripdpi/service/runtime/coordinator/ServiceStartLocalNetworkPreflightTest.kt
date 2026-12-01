@@ -29,7 +29,7 @@ class ServiceStartLocalNetworkPreflightTest {
             val base = sampleResolution(proxyPreferences = preferences)
             val request = base.requestedConfiguration
             val selection =
-                com.poyka.ripdpi.data.RuntimeConfigurationSelection(
+                com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
                     "native",
                     relayKind = RelayKindWebTunnel,
                     profileId = "member",
@@ -49,7 +49,7 @@ class ServiceStartLocalNetworkPreflightTest {
                     request.frozenWarpMaterial,
                     request.warpReference,
                 )
-            val checked = mutableListOf<com.poyka.ripdpi.data.RuntimeConfigurationSelection>()
+            val checked = mutableListOf<com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection>()
             val preflight =
                 DefaultServiceStartLocalNetworkPreflight(
                     resolvePolicy = { base.copy(requestedConfiguration = captured) },

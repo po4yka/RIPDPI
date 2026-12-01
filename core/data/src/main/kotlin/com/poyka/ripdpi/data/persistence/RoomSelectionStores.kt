@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.data.persistence
 
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileSelectionStore
-import com.poyka.ripdpi.data.selector.SelectorPersistence
-import com.poyka.ripdpi.data.selector.SelectorRecords
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.xray.XrayProviderSelectionStore
+import com.poyka.ripdpi.data.profile.ProfileSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorPersistence
+import com.poyka.ripdpi.data.profile.selector.SelectorRecords
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
+import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.activities
 
 import android.content.Intent
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeSnapshot
-import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot
+import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
@@ -80,7 +80,7 @@ class FakeServiceController : com.poyka.ripdpi.services.TestSynchronousServiceCo
     var nextStartResult: ServiceStartResult? = null
     var nextCaptureFailure: IOException? = null
 
-    override suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.RuntimeAuthoritySnapshot {
+    override suspend fun captureRuntimeSnapshot(): com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot {
         val failure = nextCaptureFailure
         nextCaptureFailure = null
         if (failure != null) throw failure
@@ -89,7 +89,7 @@ class FakeServiceController : com.poyka.ripdpi.services.TestSynchronousServiceCo
 
     override fun recordStart(
         mode: Mode,
-        receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
     ): ServiceStartResult {
         startedModes += mode
         return nextStartResult

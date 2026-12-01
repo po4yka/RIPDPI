@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core.xray
 
-import com.poyka.ripdpi.data.xray.VpnProviderKind
-import com.poyka.ripdpi.data.xray.XrayProviderConfig
+import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
 
 object XrayTunnelHandoff {
     fun resolveUpstream(

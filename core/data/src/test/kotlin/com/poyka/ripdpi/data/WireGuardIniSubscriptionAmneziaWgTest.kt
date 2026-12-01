@@ -12,9 +12,9 @@ import org.junit.Test
  * An INI-format subscription whose `[Interface]` block carries any AmneziaWG
  * key (`Jc`/`Jmin`/`Jmax`/`S1`-`S4`/`H1`-`H4`/`I1`-`I5`) must produce an
  * AmneziaWG profile, not a vanilla WireGuard profile. Detection is delegated to
- * the existing [com.poyka.ripdpi.data.wireguard.WireGuardConfParser], which
- * already routes between [com.poyka.ripdpi.data.wireguard.WireGuardConfig] and
- * [com.poyka.ripdpi.data.wireguard.AmneziaWgConfig] by AWG-key presence.
+ * the existing [com.poyka.ripdpi.data.profile.wireguard.WireGuardConfParser], which
+ * already routes between [com.poyka.ripdpi.data.profile.wireguard.WireGuardConfig] and
+ * [com.poyka.ripdpi.data.profile.wireguard.AmneziaWgConfig] by AWG-key presence.
  */
 class WireGuardIniSubscriptionAmneziaWgTest {
     private val groupId = "sub-awg-ini"

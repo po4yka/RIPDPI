@@ -7,8 +7,8 @@ import com.poyka.ripdpi.core.DefaultNativeOwnedTlsMaxRedirects
 import com.poyka.ripdpi.core.DefaultNativeOwnedTlsReadTimeoutMs
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpFetcher
 import com.poyka.ripdpi.core.NativeOwnedTlsHttpRequest
-import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
 import dagger.Binds
 import dagger.Module

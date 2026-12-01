@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.WarpCredentialStore
-import com.poyka.ripdpi.data.WarpEndpointStore
-import com.poyka.ripdpi.data.WarpProfile
-import com.poyka.ripdpi.data.WarpProfileStore
+import com.poyka.ripdpi.data.profile.WarpCredentialStore
+import com.poyka.ripdpi.data.profile.WarpEndpointStore
+import com.poyka.ripdpi.data.profile.WarpProfile
+import com.poyka.ripdpi.data.profile.WarpProfileStore
 import com.poyka.ripdpi.data.warp.WarpSetupStateNeedsAttention
 import com.poyka.ripdpi.service.provider.warp.endpoint.lastScannerModeOrAutomatic
 import kotlinx.coroutines.sync.withLock
@@ -37,7 +37,7 @@ class DefaultWarpProfileActivationService
             scannerMode: String,
         ) {
             persistProfile(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitActivation,
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
                 profile,
                 scannerMode,
                 activate = true,
@@ -50,7 +50,7 @@ class DefaultWarpProfileActivationService
                 val previousProfile = profileStore.load(profile.id) ?: return@withLock
                 val updatedProfile = previousProfile.copy(setupState = WarpSetupStateNeedsAttention)
                 persistProfile(
-                    origin = com.poyka.ripdpi.data.ProfileMutationOrigin.InternalReconcile,
+                    origin = com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.InternalReconcile,
                     profile = updatedProfile,
                     scannerMode = updatedProfile.lastScannerModeOrAutomatic(),
                     activate = profileStore.activeProfileId() == profile.id,
@@ -59,13 +59,15 @@ class DefaultWarpProfileActivationService
 
         override suspend fun clearActiveProfile(profileId: String) {
             profileMutations.deactivateWarp(
-                profileMutations.captureMutation(com.poyka.ripdpi.data.ProfileMutationOrigin.ExplicitDeletion),
+                profileMutations.captureMutation(
+                    com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitDeletion,
+                ),
                 profileId,
             )
         }
 
         private suspend fun persistProfile(
-            origin: com.poyka.ripdpi.data.ProfileMutationOrigin,
+            origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin,
             profile: WarpProfile,
             scannerMode: String,
             activate: Boolean,

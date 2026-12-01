@@ -5,8 +5,6 @@ import androidx.work.Configuration
 import com.poyka.ripdpi.backup.ResetEventRecorder
 import com.poyka.ripdpi.core.detection.DetectionObservationStarter
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.CdnEchPersistedCache
-import com.poyka.ripdpi.data.PersistedEchEntry
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
@@ -15,16 +13,18 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.backup.BackupRestoreUseCase
-import com.poyka.ripdpi.data.boot.BootSessionPointer
-import com.poyka.ripdpi.data.boot.BootSessionStateStore
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.network.NetworkFingerprint
-import com.poyka.ripdpi.data.selector.SelectorSelectionSnapshot
-import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
+import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.runtime.BootSessionPointer
+import com.poyka.ripdpi.data.runtime.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.evidence.CdnEchPersistedCache
+import com.poyka.ripdpi.data.runtime.evidence.PersistedEchEntry
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.subscription.BootstrapConsumer
+import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
 import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
@@ -1085,12 +1085,12 @@ private object NoOpResetEventRecorder : ResetEventRecorder {
 }
 
 private object NoOpSelectorSelectionStore : SelectorSelectionStore {
-    override fun manualReceipt(groupId: String): com.poyka.ripdpi.data.DurableCommandReceipt? = null
+    override fun manualReceipt(groupId: String): com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt? = null
 
     override suspend fun selectReserved(
         groupId: String,
         profileId: String,
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
     ): Boolean = error("Reserved activation is outside this fixture's scenario")
 
     override fun invalidatePendingSelection(groupId: String) = Unit
@@ -1125,12 +1125,12 @@ private object EmptyProxyGroupRepository : ProxyGroupRepository {
     override suspend fun update(group: ProxyGroup) = Unit
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         val preparation =
-            com.poyka.ripdpi.data.ProfileMutationPreparation(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+            com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                 receipt.authority,
             )
         list().forEach { delete(preparation, it.id) }
@@ -1147,7 +1147,7 @@ private object EmptyProxyGroupRepository : ProxyGroupRepository {
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) = Unit
 
@@ -1167,12 +1167,12 @@ private class RecordingProxyGroupRepository(
     override suspend fun update(group: ProxyGroup) = Unit
 
     override suspend fun replaceAll(
-        receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         groups: List<ProxyGroup>,
     ) {
         val preparation =
-            com.poyka.ripdpi.data.ProfileMutationPreparation(
-                com.poyka.ripdpi.data.ProfileMutationOrigin.Compensation,
+            com.poyka.ripdpi.data.profile.ProfileMutationPreparation(
+                com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.Compensation,
                 receipt.authority,
             )
         list().forEach { delete(preparation, it.id) }
@@ -1189,7 +1189,7 @@ private class RecordingProxyGroupRepository(
     }
 
     override suspend fun delete(
-        preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+        preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         id: String,
     ) = Unit
 

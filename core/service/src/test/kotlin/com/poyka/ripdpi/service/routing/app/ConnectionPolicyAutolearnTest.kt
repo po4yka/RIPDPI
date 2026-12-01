@@ -4,7 +4,7 @@ import com.poyka.ripdpi.core.RipDpiHostAutolearnConfig
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
+import com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.AsnRoutingMapCatalog
 import com.poyka.ripdpi.data.strategy.AsnRoutingMapEntry

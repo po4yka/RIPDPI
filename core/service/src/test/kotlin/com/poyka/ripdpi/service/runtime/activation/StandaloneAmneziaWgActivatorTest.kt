@@ -1,20 +1,20 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.PauseIntentAuthority
-import com.poyka.ripdpi.data.ProfileActivationReceipt
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ProfileMutationOutcome
-import com.poyka.ripdpi.data.ProfileMutationPreparation
-import com.poyka.ripdpi.data.ProfileSelectionStore
-import com.poyka.ripdpi.data.ProfileSelections
-import com.poyka.ripdpi.data.RuntimeActivationEnvelope
-import com.poyka.ripdpi.data.RuntimeActivationReceipt
-import com.poyka.ripdpi.data.RuntimeCommandOrigin
-import com.poyka.ripdpi.data.RuntimeStopReceipt
-import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
-import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.ProfileSelectionStore
+import com.poyka.ripdpi.data.profile.ProfileSelections
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationObfuscation
+import com.poyka.ripdpi.data.profile.wireguard.AwgActivationRequest
+import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
+import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationEnvelope
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt
+import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
+import com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
@@ -231,8 +231,8 @@ class StandaloneAmneziaWgActivatorTest {
             val provider =
                 FakeSelectionStore().apply {
                     set(
-                        com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord.of(
-                            com.poyka.ripdpi.data.xray.VpnProviderKind.Xray,
+                        com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
+                            com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray,
                             "xray-old",
                         ),
                     )
@@ -250,7 +250,7 @@ class StandaloneAmneziaWgActivatorTest {
             check(controller.tracker.recordApplied(controller.requestId))
             controller.tracker.releaseRuntimeOwnership(controller.requestId)
             activation.join()
-            assertEquals(com.poyka.ripdpi.data.xray.VpnProviderKind.Native, provider.snapshotRecord().kind)
+            assertEquals(com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native, provider.snapshotRecord().kind)
         }
 
     @Test
@@ -264,8 +264,8 @@ class StandaloneAmneziaWgActivatorTest {
             val store = RecordingProfileSelectionStore(previous.profileId)
             val provider = FakeSelectionStore()
             val previousProvider =
-                com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord.of(
-                    com.poyka.ripdpi.data.xray.VpnProviderKind.Xray,
+                com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
+                    com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray,
                     "xray-old",
                 )
             provider.set(previousProvider)
@@ -470,8 +470,8 @@ class StandaloneAmneziaWgActivatorTest {
             val activator = newActivator(controller, store, { null }, provider)
             activator.activate(sampleRequest("awg-old"))
             val other =
-                com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord.of(
-                    com.poyka.ripdpi.data.xray.VpnProviderKind.Xray,
+                com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
+                    com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray,
                     "xray-new",
                 )
             provider.set(other)
@@ -707,7 +707,7 @@ class StandaloneAmneziaWgActivatorTest {
         override fun startVpnTransport(
             requestId: Long,
             expectedTarget: TransportFailoverTarget,
-            receipt: com.poyka.ripdpi.data.DurableCommandReceipt,
+            receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
         ): ServiceStartResult {
             this.requestId = requestId
             targets += expectedTarget
@@ -715,7 +715,10 @@ class StandaloneAmneziaWgActivatorTest {
             assertEquals(mutations.activationReceipts.last().commandId, activation.commandId)
             assertEquals(mutations.activationReceipts.last().authority, activation.authority)
             assertEquals(expectedTarget.profileId, mutations.store.awgProfileId)
-            assertEquals(com.poyka.ripdpi.data.xray.VpnProviderKind.Native, mutations.provider.snapshotRecord().kind)
+            assertEquals(
+                com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native,
+                mutations.provider.snapshotRecord().kind,
+            )
             dispatchedReceipts += activation
             dispatchFailure?.let { throw it }
             val result = startPrepared(Mode.VPN, activation)
@@ -728,7 +731,7 @@ class StandaloneAmneziaWgActivatorTest {
 
         override fun recordStart(
             mode: Mode,
-            receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
         ): ServiceStartResult {
             startCalls += mode
             return startResult ?: ServiceStartResult.Accepted(checkNotNull(receipt))
@@ -746,7 +749,7 @@ class StandaloneAmneziaWgActivatorTest {
         }
 
         override suspend fun prepareStopIfCurrent(
-            expected: com.poyka.ripdpi.data.RuntimeAuthoritySnapshot,
+            expected: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
         ): RuntimeStopReceipt? {
             prepareStopCalls++
             beforeConditionalStop?.invoke()
@@ -765,16 +768,17 @@ class StandaloneAmneziaWgActivatorTest {
         val provider: FakeSelectionStore,
     ) : ProfileMutationCoordinator {
         override suspend fun restoreBackup(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             groups: List<com.poyka.ripdpi.data.ProxyGroup>?,
             rules: List<com.poyka.ripdpi.data.rules.RuleEntity>?,
             settings: com.poyka.ripdpi.proto.AppSettings?,
             privateData: com.poyka.ripdpi.data.backup.BackupPrivateDataV1?,
-        ): com.poyka.ripdpi.data.ProfileMutationOutcome = error("Backup restore is outside this test boundary")
+        ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
+            error("Backup restore is outside this test boundary")
 
         private data class BeforeImage(
             val profileId: String?,
-            val provider: com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord,
+            val provider: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord,
         )
 
         private val beforeImages = mutableMapOf<String, BeforeImage>()
@@ -810,8 +814,8 @@ class StandaloneAmneziaWgActivatorTest {
                         beforeImages[receipt.commandId] = BeforeImage(store.awgProfileId, provider.snapshotRecord())
                         store.awgProfileId = profileId
                         provider.set(
-                            com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord.of(
-                                com.poyka.ripdpi.data.xray.VpnProviderKind.Native,
+                            com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
+                                com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native,
                                 null,
                             ),
                         )
@@ -831,7 +835,7 @@ class StandaloneAmneziaWgActivatorTest {
                 compensations += receipt
                 compensationFailure?.let { throw it }
                 if (!authority.isCurrent(receipt) || store.awgProfileId != expectedProfileId ||
-                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.xray.VpnProviderKind.Native
+                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native
                 ) {
                     return@serialize false
                 }
@@ -867,7 +871,7 @@ class StandaloneAmneziaWgActivatorTest {
                 clears += receipt
                 clearFailure?.let { throw it }
                 if (!authority.isCurrent(receipt) || store.awgProfileId != expectedProfileId ||
-                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.xray.VpnProviderKind.Native
+                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native
                 ) {
                     return@serialize false
                 }
@@ -877,7 +881,7 @@ class StandaloneAmneziaWgActivatorTest {
         }
 
         override suspend fun prepareStandaloneSelectionForStart(
-            guard: com.poyka.ripdpi.data.ProfileTransactionGuard,
+            guard: com.poyka.ripdpi.data.profile.ProfileTransactionGuard,
             update: com.poyka.ripdpi.proto.AppSettings.Builder.() -> Unit,
         ): Boolean = unsupported()
 
@@ -906,7 +910,7 @@ class StandaloneAmneziaWgActivatorTest {
             preparation: ProfileMutationPreparation,
             groupId: String,
             memberId: String,
-            choice: com.poyka.ripdpi.data.selector.SelectorChoicePersistence,
+            choice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
         ): ProfileMutationOutcome = unsupported()
 
         override fun warpRuntimeRevision(profileId: String): Long = unsupported()
@@ -919,7 +923,7 @@ class StandaloneAmneziaWgActivatorTest {
         override suspend fun upsertAwg(
             preparation: ProfileMutationPreparation,
             profile: com.poyka.ripdpi.data.awg.AwgProfileEntity,
-            secrets: com.poyka.ripdpi.data.awg.AwgSecrets,
+            secrets: com.poyka.ripdpi.data.profile.wireguard.AwgSecrets,
         ): ProfileMutationOutcome = unsupported()
 
         override suspend fun deleteAwg(
@@ -928,14 +932,14 @@ class StandaloneAmneziaWgActivatorTest {
         ): ProfileMutationOutcome = unsupported()
 
         override suspend fun upsertRelayEdit(
-            preparation: com.poyka.ripdpi.data.ProfileMutationPreparation,
+            preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
             profile: com.poyka.ripdpi.data.RelayProfileRecord,
             credentials: com.poyka.ripdpi.data.RelayCredentialRecord,
             enabled: Boolean,
             settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
             settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
             expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState,
-        ): com.poyka.ripdpi.data.ProfileMutationOutcome = unsupported()
+        ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = unsupported()
 
         override suspend fun upsertRelay(
             preparation: ProfileMutationPreparation,
@@ -945,27 +949,27 @@ class StandaloneAmneziaWgActivatorTest {
             select: Boolean,
             settingsAfterImage: com.poyka.ripdpi.proto.AppSettings?,
             modeAfterImage: String?,
-            xraySelectionAfterImage: com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord?,
+            xraySelectionAfterImage: com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord?,
             expectedState: com.poyka.ripdpi.data.ExpectedRelayProfileState?,
             importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
         ): ProfileMutationOutcome = unsupported()
 
         override suspend fun upsertWarp(
             preparation: ProfileMutationPreparation,
-            profile: com.poyka.ripdpi.data.WarpProfile,
-            credentials: com.poyka.ripdpi.data.WarpCredentials,
-            endpoints: List<com.poyka.ripdpi.data.WarpEndpointCacheEntry>,
+            profile: com.poyka.ripdpi.data.profile.WarpProfile,
+            credentials: com.poyka.ripdpi.data.profile.WarpCredentials,
+            endpoints: List<com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry>,
             activate: Boolean,
             scannerMode: String,
         ): ProfileMutationOutcome = unsupported()
 
         override suspend fun upsertWarpForRuntimeProvisioning(
-            profile: com.poyka.ripdpi.data.WarpProfile,
-            credentials: com.poyka.ripdpi.data.WarpCredentials,
-            endpoints: List<com.poyka.ripdpi.data.WarpEndpointCacheEntry>,
+            profile: com.poyka.ripdpi.data.profile.WarpProfile,
+            credentials: com.poyka.ripdpi.data.profile.WarpCredentials,
+            endpoints: List<com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry>,
             activate: Boolean,
             scannerMode: String,
-            expectedCredentials: com.poyka.ripdpi.data.WarpCredentials,
+            expectedCredentials: com.poyka.ripdpi.data.profile.WarpCredentials,
             expectedRevision: Long,
         ): Boolean = unsupported()
 

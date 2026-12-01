@@ -3,9 +3,6 @@ package com.poyka.ripdpi.service.runtime.policy
 import com.poyka.ripdpi.data.DirectPathLearningEvent
 import com.poyka.ripdpi.data.DirectPathLearningSignal
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.ServerCapabilityStore
-import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.DirectModeNoDirectSolutionCooldownMs
 import com.poyka.ripdpi.data.network.DirectModeOutcome
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
@@ -19,6 +16,9 @@ import com.poyka.ripdpi.data.network.QuicMode
 import com.poyka.ripdpi.data.network.TcpFamily
 import com.poyka.ripdpi.data.network.TransportPolicy
 import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityObservation
+import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
+import com.poyka.ripdpi.data.runtime.evidence.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.strategy.normalizeStrategyFamilyToTcpFamily
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.device.SystemServiceClock
