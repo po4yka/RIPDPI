@@ -9,12 +9,37 @@ import kotlinx.serialization.json.JsonPrimitive
 
 private val BlockcheckReportJson = RipDpiPrettyDefaultsJson
 
+internal data class BlockcheckTargetCoverage(
+    val confirmed: List<RankedStrategyProbeResult>,
+    val incomplete: Boolean,
+)
+
+internal fun BlockcheckUiState.targetCoverage(): BlockcheckTargetCoverage {
+    val targets = domains.toSet()
+    val observations =
+        results.filter { it.domain in targets }.groupBy { it.strategyId }.mapValues { (_, rows) ->
+            rows.groupBy { it.domain }
+        }
+    val confirmed =
+        rankedStrategies.filter { profile ->
+            val byTarget = observations[profile.strategyId].orEmpty()
+            targets.isNotEmpty() && byTarget.keys == targets &&
+                byTarget.values.all { attempts ->
+                    attempts.all { it.success && !it.dnsTampered && it.failureKind == null }
+                }
+        }
+    return BlockcheckTargetCoverage(confirmed, observations.values.sumOf { it.size } < totalExpectedResults)
+}
+
 fun encodeBlockcheckReport(state: BlockcheckUiState): String {
+    val coverage = state.targetCoverage()
     val payload =
         JsonObject(
             mapOf(
                 "state" to JsonPrimitive(state.runState.name.lowercase()),
                 "domains" to JsonArray(state.domains.map(::JsonPrimitive)),
+                "all_target_profiles" to JsonArray(coverage.confirmed.map(::encodeRankedStrategy)),
+                "coverage_incomplete" to JsonPrimitive(coverage.incomplete),
                 "diagnoses" to JsonArray(state.diagnoses.map(::encodeDiagnosis)),
                 "recommended_strategy_id" to JsonPrimitive(state.recommendedStrategyId),
                 "results" to JsonArray(state.results.map(::encodeProbeResult)),

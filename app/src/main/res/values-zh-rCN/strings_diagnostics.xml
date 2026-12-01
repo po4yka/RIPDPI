@@ -467,6 +467,9 @@
     <string name="blockcheck_apply_best">应用最佳</string>
     <string name="blockcheck_domains_label">测试域名</string>
     <string name="blockcheck_export_title">导出策略探测报告</string>
+    <string name="blockcheck_all_targets_title">在所有目标上均成功的配置</string>
+    <string name="blockcheck_all_targets_none">尚无配置确认在所有目标上均成功。</string>
+    <string name="blockcheck_coverage_incomplete">部分配置与目标组合尚未测试。</string>
     <string name="blockcheck_results_title">排序结果</string>
     <string name="detection_check_category_geoip">GeoIP</string>
     <string name="detection_check_category_location">位置信号</string>

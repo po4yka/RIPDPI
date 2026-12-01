@@ -306,6 +306,9 @@
     <string name="blockcheck_confidence_low">baixa</string>
     <string name="blockcheck_confidence_medium">média</string>
     <string name="blockcheck_confidence_high">alta</string>
+    <string name="blockcheck_all_targets_title">Perfis que funcionaram para todos os destinos</string>
+    <string name="blockcheck_all_targets_none">Nenhum perfil teve sucesso confirmado em todos os destinos.</string>
+    <string name="blockcheck_coverage_incomplete">Algumas combinações de perfil e destino não foram testadas.</string>
     <string name="blockcheck_results_title">Resultados classificados</string>
     <string name="blockcheck_empty_results">Ainda sem estratégias classificadas</string>
     <string name="blockcheck_best_badge">Melhor</string>

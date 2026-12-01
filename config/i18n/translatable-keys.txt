@@ -455,6 +455,8 @@ app:block_signal_silent_drop
 app:block_signal_tcp_reset
 app:block_signal_tcp_retransmissions
 app:block_signal_tls_alert
+app:blockcheck_all_targets_none
+app:blockcheck_all_targets_title
 app:blockcheck_apply_best
 app:blockcheck_best_badge
 app:blockcheck_bypass_encrypted_dns
@@ -466,6 +468,7 @@ app:blockcheck_cancel
 app:blockcheck_confidence_high
 app:blockcheck_confidence_low
 app:blockcheck_confidence_medium
+app:blockcheck_coverage_incomplete
 app:blockcheck_diagnosis_empty
 app:blockcheck_diagnosis_layer_format
 app:blockcheck_diagnosis_strategy_format

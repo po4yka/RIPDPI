@@ -32,7 +32,7 @@ internal const val BlockcheckDiagnosisMaxDomains = 3
  * strategy-probe pass with incremental ranking and recommendation recompute.
  *
  * [run] is a cold flow: it first emits a clean [BlockcheckRunState.Running] snapshot
- * carrying the diagnosis, then one snapshot per probe result with the rolling ranking
+ * with the target plan, then the diagnosis and probe results with the rolling ranking
  * and recommendation, then a terminal [BlockcheckRunState.Complete] snapshot.
  */
 class BlockcheckProbeOrchestrator
@@ -60,28 +60,39 @@ class BlockcheckProbeOrchestrator
             candidates: List<StrategyProbeCandidate>,
         ): Flow<BlockcheckUiState> =
             flow {
-                val diagnoses = diagnose(domains)
-                emit(
+                val candidateIds = candidates.map { it.id }.distinct()
+                val plan =
                     BlockcheckUiState(
                         runState = BlockcheckRunState.Running,
                         domains = domains.toImmutableList(),
-                        diagnoses = diagnoses.toImmutableList(),
-                        recommendedStrategyId = diagnoses.recommendedCandidate(candidates)?.id,
-                        recommendedStrategyLabel = diagnoses.recommendedCandidate(candidates)?.label,
-                        totalExpectedResults = candidates.size * domains.size,
-                    ),
-                )
+                        totalExpectedResults = candidateIds.size * domains.size,
+                    )
+                emit(plan)
+                val diagnoses = diagnose(domains)
+                if (diagnoses.isNotEmpty()) {
+                    val recommendation = diagnoses.recommendedCandidate(candidates)
+                    emit(
+                        plan.copy(
+                            diagnoses = diagnoses.toImmutableList(),
+                            recommendedStrategyId = recommendation?.id,
+                            recommendedStrategyLabel = recommendation?.label,
+                        ),
+                    )
+                }
                 var collected = persistentListOf<StrategyProbeResult>()
                 val rankingAccumulator = StrategyProbeRankingAccumulator()
-                val config = StrategyProbeConfig(testDomains = domains, maxStrategies = candidates.size)
+                val config =
+                    StrategyProbeConfig(
+                        testDomains = domains,
+                        candidateIds = candidateIds,
+                        maxStrategies = candidateIds.size,
+                    )
                 probeService.run(config).collect { result ->
                     collected = collected.adding(result)
                     rankingAccumulator.add(result)
                     val ranked = rankingAccumulator.rankedStrategies()
                     emit(
-                        BlockcheckUiState(
-                            runState = BlockcheckRunState.Running,
-                            domains = domains.toImmutableList(),
+                        plan.copy(
                             results = collected,
                             rankedStrategies = ranked.toImmutableList(),
                             diagnoses = diagnoses.toImmutableList(),
@@ -93,7 +104,6 @@ class BlockcheckProbeOrchestrator
                                 diagnoses
                                     .recommendedCandidate(candidates = candidates, rankedStrategies = ranked)
                                     ?.label,
-                            totalExpectedResults = candidates.size * domains.size,
                         ),
                     )
                 }
@@ -105,9 +115,8 @@ class BlockcheckProbeOrchestrator
                         diagnoses
                     }
                 emit(
-                    BlockcheckUiState(
+                    plan.copy(
                         runState = BlockcheckRunState.Complete,
-                        domains = domains.toImmutableList(),
                         results = collected,
                         rankedStrategies = ranked.toImmutableList(),
                         diagnoses = finalDiagnoses.toImmutableList(),
@@ -119,7 +128,6 @@ class BlockcheckProbeOrchestrator
                             finalDiagnoses
                                 .recommendedCandidate(candidates = candidates, rankedStrategies = ranked)
                                 ?.label,
-                        totalExpectedResults = candidates.size * domains.size,
                         messageRes = R.string.blockcheck_message_probe_complete,
                     ),
                 )

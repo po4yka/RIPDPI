@@ -58,6 +58,7 @@ data class BlockcheckSiteDiagnosis(
 data class BlockcheckUiState(
     val runState: BlockcheckRunState = BlockcheckRunState.Idle,
     val domains: ImmutableList<String> = DefaultBlockcheckDomains,
+    val domainsText: String = domains.joinToString("\n"),
     val results: ImmutableList<StrategyProbeResult> = persistentListOf(),
     val rankedStrategies: ImmutableList<RankedStrategyProbeResult> = persistentListOf(),
     val diagnoses: ImmutableList<BlockcheckSiteDiagnosis> = persistentListOf(),
@@ -98,25 +99,28 @@ class BlockcheckViewModel
         private var lastCandidates: List<StrategyProbeCandidate> = emptyList()
 
         fun updateDomainsText(value: String) {
+            mutableUiState.update { it.copy(domainsText = value) }
+        }
+
+        fun startProbe() {
+            val input = uiState.value.domainsText
             val domains =
-                value
+                input
                     .lines()
                     .map(String::trim)
                     .filter(String::isNotEmpty)
                     .distinct()
-            mutableUiState.update { state ->
-                state.copy(domains = domains.toImmutableList())
-            }
-        }
-
-        fun startProbe() {
-            val domains = uiState.value.domains.ifEmpty { DefaultBlockcheckDomains }
+                    .ifEmpty { DefaultBlockcheckDomains }
+                    .toImmutableList()
             probeJob?.cancel()
+            mutableUiState.value =
+                BlockcheckUiState(runState = BlockcheckRunState.Running, domains = domains, domainsText = input)
             probeJob =
                 viewModelScope.launch {
                     val candidateResult = runCatching { orchestrator.listCandidates() }
                     candidateResult
                         .onFailure { error ->
+                            if (error is CancellationException) throw error
                             mutableUiState.update {
                                 it.copy(
                                     runState = BlockcheckRunState.Error,
@@ -127,12 +131,12 @@ class BlockcheckViewModel
                         }.onSuccess { candidates ->
                             lastCandidates = candidates
                             if (candidates.isEmpty()) {
-                                mutableUiState.value =
-                                    BlockcheckUiState(
+                                mutableUiState.update { state ->
+                                    state.copy(
                                         runState = BlockcheckRunState.Complete,
-                                        domains = domains,
                                         noStrategiesRegistered = true,
                                     )
+                                }
                                 return@launch
                             }
                             orchestrator
@@ -150,7 +154,7 @@ class BlockcheckViewModel
                                     }
                                 }.collect { snapshot ->
                                     // Keep domains the user edits while the run is in flight.
-                                    mutableUiState.update { state -> snapshot.copy(domains = state.domains) }
+                                    mutableUiState.update { state -> snapshot.copy(domainsText = state.domainsText) }
                                 }
                         }
                 }

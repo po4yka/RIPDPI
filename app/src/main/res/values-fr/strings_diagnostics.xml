@@ -370,6 +370,9 @@
     <string name="diagnostics_tools_section">Outils</string>
     <string name="blockcheck_cancel">Annuler</string>
     <string name="blockcheck_entry_title">Sonde de stratégie</string>
+    <string name="blockcheck_all_targets_title">Profils qui ont fonctionné pour toutes les cibles</string>
+    <string name="blockcheck_all_targets_none">Aucun profil n’a réussi les tests pour toutes les cibles.</string>
+    <string name="blockcheck_coverage_incomplete">Certaines combinaisons de profil et de cible restent à tester.</string>
     <string name="blockcheck_results_title">Résultats classés</string>
     <string name="detection_check_category_geoip">GeoIP</string>
     <string name="detection_check_category_rtt_triangulation">Triangulation RTT</string>

@@ -306,6 +306,9 @@
     <string name="blockcheck_confidence_low">कम</string>
     <string name="blockcheck_confidence_medium">मध्यम</string>
     <string name="blockcheck_confidence_high">उच्च</string>
+    <string name="blockcheck_all_targets_title">सभी लक्ष्यों पर सफल प्रोफ़ाइल</string>
+    <string name="blockcheck_all_targets_none">किसी भी प्रोफ़ाइल की सभी लक्ष्यों पर सफलता की पुष्टि नहीं हुई है।</string>
+    <string name="blockcheck_coverage_incomplete">प्रोफ़ाइल और लक्ष्य के कुछ संयोजनों की जाँच नहीं हुई है।</string>
     <string name="blockcheck_results_title">रैंक किए गए परिणाम</string>
     <string name="blockcheck_empty_results">अभी तक कोई रैंक की गई रणनीति नहीं</string>
     <string name="blockcheck_best_badge">सर्वश्रेष्ठ</string>

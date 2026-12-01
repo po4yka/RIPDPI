@@ -1,0 +1,20 @@
+## ADDED Requirements
+
+### Requirement: REQ-BLOCKCHECK-COVERAGE-001 — Report confirmed all-target profiles
+
+Blockcheck SHALL show and export every observed profile that succeeded on all domains captured at run start. It SHALL identify partial measurement and use the same target set after edits or cancellation.
+
+#### Scenario: All targets succeed
+
+- **WHEN** a profile has a successful result on every distinct target
+- **THEN** the screen and JSON report identify the profile
+
+#### Scenario: Incomplete or conflicting observations
+
+- **WHEN** a profile has an unmeasured target, a failure, or a DNS-tampered result
+- **THEN** it does not qualify, even if another target has repeated successes
+
+#### Scenario: Input changes after the run starts
+
+- **WHEN** the user edits the input or cancels a run
+- **THEN** the report uses the original targets and available observations

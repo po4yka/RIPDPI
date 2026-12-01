@@ -312,6 +312,9 @@
     <string name="blockcheck_confidence_low">low</string>
     <string name="blockcheck_confidence_medium">medium</string>
     <string name="blockcheck_confidence_high">high</string>
+    <string name="blockcheck_all_targets_title">Profiles that worked for every target</string>
+    <string name="blockcheck_all_targets_none">No profile has confirmed success for every target.</string>
+    <string name="blockcheck_coverage_incomplete">Some profile and target combinations were not tested.</string>
     <string name="blockcheck_results_title">Ranked results</string>
     <string name="blockcheck_empty_results">No ranked strategies yet</string>
     <string name="blockcheck_best_badge">Best</string>

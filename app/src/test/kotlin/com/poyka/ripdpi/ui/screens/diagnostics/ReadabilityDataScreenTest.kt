@@ -164,10 +164,22 @@ class ReadabilityDataScreenTest {
         var exports = 0
         val state =
             BlockcheckUiState(
+                domains = persistentListOf("example.org"),
+                domainsText = "next.example",
+                totalExpectedResults = 2,
                 results = persistentListOf(StrategyProbeResult("split", "Split", "example.org", true, 25L)),
                 rankedStrategies = persistentListOf(RankedStrategyProbeResult("split", "Split", 1, 1, 1.0, 25L, 0)),
             )
         show(320, 2f) { BlockcheckScreen(state, {}, {}, {}, {}, { applies++ }, {}, { exports++ }) }
+        listOf(
+            string(R.string.blockcheck_all_targets_title),
+            "example.org",
+            string(R.string.blockcheck_coverage_incomplete),
+        ).forEach {
+            composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed()
+            assertFullText(it)
+        }
+        assertEquals(2, composeRule.onAllNodesWithText("Split").fetchSemanticsNodes().size)
         listOf(R.string.blockcheck_apply_best, R.string.blockcheck_export).forEach { resource ->
             val label = string(resource)
             composeRule

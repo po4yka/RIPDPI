@@ -302,6 +302,9 @@
     <string name="blockcheck_confidence_low">منخفضة</string>
     <string name="blockcheck_confidence_medium">متوسطة</string>
     <string name="blockcheck_confidence_high">عالية</string>
+    <string name="blockcheck_all_targets_title">الملفات الشخصية التي نجحت مع جميع الأهداف</string>
+    <string name="blockcheck_all_targets_none">لم يتأكد نجاح أي ملف شخصي مع جميع الأهداف.</string>
+    <string name="blockcheck_coverage_incomplete">لم تُختبر بعض الملفات الشخصية مع بعض الأهداف.</string>
     <string name="blockcheck_results_title">النتائج المرتبة</string>
     <string name="blockcheck_empty_results">لا توجد استراتيجيات مرتبة بعد</string>
     <string name="blockcheck_best_badge">الأفضل</string>

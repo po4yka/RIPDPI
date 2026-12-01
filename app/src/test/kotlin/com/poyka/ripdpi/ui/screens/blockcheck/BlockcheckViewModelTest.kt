@@ -15,9 +15,16 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -109,15 +116,45 @@ class BlockcheckViewModelTest {
 
             viewModel.startProbe()
             advanceUntilIdle()
-            viewModel.updateDomainsText("b.example\nc.example")
-            assertTrue(probeService.emit(result("split", success = true, latencyMs = 140)))
+            viewModel.updateDomainsText("b.example\nc.example\n")
+            assertTrue(probeService.emit(result("split", success = true, latencyMs = 140).copy(domain = "a.example")))
             advanceUntilIdle()
 
-            assertEquals(listOf("b.example", "c.example"), viewModel.uiState.value.domains)
+            assertEquals("b.example\nc.example\n", viewModel.uiState.value.domainsText)
+            assertEquals(listOf("a.example"), viewModel.uiState.value.domains)
             assertEquals(1, viewModel.uiState.value.results.size)
 
             viewModel.cancelProbe()
             advanceUntilIdle()
+            val report = Json.parseToJsonElement(viewModel.exportReport()).jsonObject
+            assertEquals(listOf("a.example"), report.getValue("domains").jsonArray.map { it.jsonPrimitive.content })
+            val confirmed =
+                report
+                    .getValue("all_target_profiles")
+                    .jsonArray
+                    .single()
+                    .jsonObject
+            assertEquals("split", confirmed.getValue("strategy_id").jsonPrimitive.content)
+            assertTrue(report.getValue("coverage_incomplete").jsonPrimitive.boolean)
+        }
+
+    @Test
+    fun `cancel during diagnosis exports the unmeasured target plan`() =
+        runTest {
+            val runner =
+                object : BlockcheckDiagnosisRunner {
+                    override suspend fun diagnose(domains: List<String>): List<BlockcheckSiteDiagnosis> =
+                        awaitCancellation()
+                }
+            val viewModel = testViewModel(results = emptyList(), diagnosisRunner = runner)
+            viewModel.updateDomainsText("one.example")
+            viewModel.startProbe()
+            advanceUntilIdle()
+            viewModel.cancelProbe()
+            val report = Json.parseToJsonElement(viewModel.exportReport()).jsonObject
+            assertEquals(2, viewModel.uiState.value.totalExpectedResults)
+            assertTrue(report.getValue("coverage_incomplete").jsonPrimitive.boolean)
+            assertTrue(report.getValue("all_target_profiles").jsonArray.isEmpty())
         }
 
     @Test
@@ -133,7 +170,7 @@ class BlockcheckViewModelTest {
             viewModel.startProbe()
             advanceUntilIdle()
             assertTrue(
-                probeService.emit(result("split", success = true, latencyMs = 140)),
+                probeService.emit(result("split", success = true, latencyMs = 140).copy(domain = "a.example")),
             )
             advanceUntilIdle()
             viewModel.cancelProbe()
@@ -262,6 +299,42 @@ class BlockcheckViewModelTest {
                     .single()
             assertEquals(TcpChainStepKind.Fake, appliedStep.kind)
             assertEquals(1, reloader.reloadCount)
+        }
+
+    @Test
+    fun `only profiles with clean results on all original targets qualify`() =
+        runTest {
+            val first = result("split", success = true, latencyMs = 30).copy(domain = "a.example")
+            val second = first.copy(domain = "b.example")
+            val fake = first.copy(strategyId = "fake", strategyLabel = "Fake")
+            val viewModel =
+                testViewModel(results = listOf(first, first, second, fake, fake, fake.copy(domain = "other.example")))
+            viewModel.updateDomainsText(" a.example \nb.example\na.example")
+            viewModel.startProbe()
+            advanceUntilIdle()
+            val state = viewModel.uiState.value
+            assertEquals(listOf("a.example", "b.example"), state.domains)
+            assertEquals(listOf("split"), state.targetCoverage().confirmed.map { it.strategyId })
+            assertTrue(state.targetCoverage().incomplete)
+            val measured =
+                state.copy(
+                    results = (state.results + fake.copy(domain = "b.example", success = false)).toImmutableList(),
+                )
+            assertFalse(measured.targetCoverage().incomplete)
+            val conflicting =
+                measured.copy(
+                    results = (measured.results + second.copy(dnsTampered = true)).toImmutableList(),
+                )
+            assertTrue(conflicting.targetCoverage().confirmed.isEmpty())
+            val both = state.copy(results = (state.results + fake.copy(domain = "b.example")).toImmutableList())
+            assertEquals(
+                setOf("split", "fake"),
+                both
+                    .targetCoverage()
+                    .confirmed
+                    .map { it.strategyId }
+                    .toSet(),
+            )
         }
 
     @Test

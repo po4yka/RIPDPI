@@ -490,6 +490,9 @@
     <string name="blockcheck_export_title">Экспорт отчёта зондирования стратегий</string>
     <string name="blockcheck_export">Экспорт</string>
     <string name="blockcheck_no_strategies">Стратегии не зарегистрированы</string>
+    <string name="blockcheck_all_targets_title">Профили, сработавшие для всех целей</string>
+    <string name="blockcheck_all_targets_none">Успех на всех целях пока не подтверждён ни для одного профиля.</string>
+    <string name="blockcheck_coverage_incomplete">Некоторые сочетания профиля и цели не проверены.</string>
     <string name="blockcheck_results_title">Ранжированные результаты</string>
     <string name="blockcheck_run">Запустить</string>
     <string name="blockcheck_section_title">Зондирование стратегий</string>

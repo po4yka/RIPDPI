@@ -306,6 +306,9 @@
     <string name="blockcheck_confidence_low">کم</string>
     <string name="blockcheck_confidence_medium">متوسط</string>
     <string name="blockcheck_confidence_high">زیاد</string>
+    <string name="blockcheck_all_targets_title">نمایه‌هایی که برای همهٔ هدف‌ها کار کردند</string>
+    <string name="blockcheck_all_targets_none">موفقیت هیچ نمایه‌ای برای همهٔ هدف‌ها تأیید نشده است.</string>
+    <string name="blockcheck_coverage_incomplete">بعضی از ترکیب‌های نمایه و هدف آزمایش نشده‌اند.</string>
     <string name="blockcheck_results_title">نتایج رتبه‌بندی‌شده</string>
     <string name="blockcheck_empty_results">هنوز راهبردی رتبه‌بندی نشده</string>
     <string name="blockcheck_best_badge">بهترین</string>

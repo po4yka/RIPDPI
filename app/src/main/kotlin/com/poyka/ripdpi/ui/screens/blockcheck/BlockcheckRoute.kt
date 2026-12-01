@@ -131,10 +131,13 @@ internal fun BlockcheckScreen(
                 modifier = Modifier.fillMaxWidth(),
                 wrapLabel = true,
             )
+            if (state.totalExpectedResults > 0 && !state.isRunning) {
+                BlockcheckTargetCoverageCard(state)
+            }
             RipDpiButton(
                 text = stringResource(R.string.blockcheck_export),
                 onClick = onExport,
-                enabled = state.results.isNotEmpty(),
+                enabled = state.results.isNotEmpty() || (state.totalExpectedResults > 0 && !state.isRunning),
                 variant = RipDpiButtonVariant.Secondary,
                 modifier = Modifier.fillMaxWidth(),
                 wrapLabel = true,
@@ -164,7 +167,7 @@ private fun BlockcheckControlsCard(
                 color = RipDpiThemeTokens.colors.mutedForeground,
             )
             RipDpiTextField(
-                value = state.domains.joinToString("\n"),
+                value = state.domainsText,
                 onValueChange = onDomainsChanged,
                 decoration =
                     RipDpiTextFieldDecoration(
@@ -304,6 +307,43 @@ private fun EvidenceConfidence.label(): String =
         EvidenceConfidence.MEDIUM -> stringResource(R.string.blockcheck_confidence_medium)
         EvidenceConfidence.HIGH -> stringResource(R.string.blockcheck_confidence_high)
     }
+
+@Composable
+private fun BlockcheckTargetCoverageCard(state: BlockcheckUiState) {
+    val coverage = state.targetCoverage()
+    RipDpiCard {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm)) {
+            RipDpiPanelHeader(title = stringResource(R.string.blockcheck_all_targets_title))
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = state.domains.joinToString(", "),
+                style = RipDpiThemeTokens.type.secondaryBody,
+            )
+            if (coverage.confirmed.isEmpty()) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.blockcheck_all_targets_none),
+                    style = RipDpiThemeTokens.type.body,
+                )
+            } else {
+                coverage.confirmed.forEach {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = it.strategyLabel,
+                        style = RipDpiThemeTokens.type.body,
+                    )
+                }
+            }
+            if (coverage.incomplete) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.blockcheck_coverage_incomplete),
+                    style = RipDpiThemeTokens.type.caption,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun BlockcheckResultsCard(state: BlockcheckUiState) {
