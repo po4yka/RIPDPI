@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.core
 
 import co.touchlab.kermit.Logger
+import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.SerialName

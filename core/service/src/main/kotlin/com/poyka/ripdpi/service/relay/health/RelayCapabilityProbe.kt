@@ -9,7 +9,6 @@ import com.poyka.ripdpi.data.diagnostics.DnsMessages
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.FieldStall
 import com.poyka.ripdpi.service.protect.isProxyUnixPath
-import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
 import com.poyka.ripdpi.service.relay.model.EgressRequirements
 import com.poyka.ripdpi.service.session.LocalSocksRoute
 import com.poyka.ripdpi.service.session.connectProxySocket

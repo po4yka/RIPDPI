@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.wiring
 
 import android.net.VpnService
-import com.poyka.ripdpi.core.RipDpiXrayRuntime
-import com.poyka.ripdpi.core.XrayProviderOrchestrator
-import com.poyka.ripdpi.core.XrayRuntimeOwner
-import com.poyka.ripdpi.core.resolveGeoDatabasePaths
+import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
+import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
+import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileMutationCoordinator

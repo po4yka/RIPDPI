@@ -3,7 +3,7 @@
 package com.poyka.ripdpi.diagnostics
 
 import android.content.Context
-import com.poyka.ripdpi.core.resolveHostAutolearnStorePath
+import com.poyka.ripdpi.core.storage.resolveHostAutolearnStorePath
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.Mode

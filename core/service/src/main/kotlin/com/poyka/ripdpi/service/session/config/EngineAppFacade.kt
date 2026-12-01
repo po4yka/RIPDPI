@@ -2,10 +2,10 @@ package com.poyka.ripdpi.service.session.config
 
 import android.content.Context
 import com.poyka.ripdpi.core.RipDpiPlatformCapabilities
-import com.poyka.ripdpi.core.applyPendingHostAutolearnErase
-import com.poyka.ripdpi.core.clearHostAutolearnStore
-import com.poyka.ripdpi.core.hasHostAutolearnStore
-import com.poyka.ripdpi.core.markHostAutolearnErasePending
+import com.poyka.ripdpi.core.storage.applyPendingHostAutolearnErase
+import com.poyka.ripdpi.core.storage.clearHostAutolearnStore
+import com.poyka.ripdpi.core.storage.hasHostAutolearnStore
+import com.poyka.ripdpi.core.storage.markHostAutolearnErasePending
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

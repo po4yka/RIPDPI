@@ -37,8 +37,6 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.localization.assertArabicTextLayout
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.screens.diagnostics.toApproachDetailUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

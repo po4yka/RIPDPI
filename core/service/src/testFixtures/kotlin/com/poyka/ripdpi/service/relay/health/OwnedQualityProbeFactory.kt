@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.health
 
-import com.poyka.ripdpi.core.XrayRuntimeOwner
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment

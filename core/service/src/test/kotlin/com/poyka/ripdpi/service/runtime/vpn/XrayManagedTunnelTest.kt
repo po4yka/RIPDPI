@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
-import com.poyka.ripdpi.core.DnsLoopOwner
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.core.TunnelUpstream
+import com.poyka.ripdpi.core.xray.DnsLoopOwner
+import com.poyka.ripdpi.core.xray.TunnelUpstream
 import com.poyka.ripdpi.data.ActiveDnsSettings
 import com.poyka.ripdpi.data.DnsModePlainUdp
 import com.poyka.ripdpi.service.provider.xray.XrayTunnelStartParams

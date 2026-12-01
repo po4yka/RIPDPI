@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.vpn.xray
 
-import com.poyka.ripdpi.core.HandoffOutcome
 import com.poyka.ripdpi.core.RipDpiLogContext
+import com.poyka.ripdpi.core.xray.HandoffOutcome
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence

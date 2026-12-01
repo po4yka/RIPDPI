@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.core
 
 import android.content.Context
+import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

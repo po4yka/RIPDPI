@@ -8,7 +8,7 @@ These decisions were recorded in source comments in `core/engine-api/`. The comm
 
 ## Decisions
 
-### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/HostAutolearnStorage.kt#recordHostAutolearnErase
+### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/storage/HostAutolearnStorage.kt#recordHostAutolearnErase
 
 A running or starting engine keeps the learned hosts in memory. It writes them back on persist and at shutdown. An erase by the user therefore stays pending until `applyPendingHostAutolearnErase` deletes the store before the next engine loads it. Call the apply function only before a native runtime that loads the store starts.
 
@@ -64,11 +64,11 @@ Register the protect controller with `registerProtect` before `start`. Xray-core
 
 A start code of 0 means only that the start was accepted. Readiness comes from `listenerReady`. `isAlive` lets the caller fail fast with a crash cause and not wait for the full readiness timeout. Stop must throw unless native cleanup is confirmed. Every blocking native operation runs on the process-owned native worker.
 
-### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/XrayRuntimeOwner.kt#XrayRuntimeOwner
+### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/xray/XrayRuntimeOwner.kt#XrayRuntimeOwner
 
 The native lane is process-owned. Bind it once per process, not to a service scope. Cancelling an await never cancels a native operation and never releases the session lease. Each lease admits one start, one observation, and one stop, even if the Go side hangs. The relay bootstrap lookup runs off the native lane, so a restart can resolve while the live session holds its lease. A detached lookup bounds the blocking DNS jobs that cancellation could queue. The stop path completes its async work only after the state is published and released, never while it holds the lock.
 
-### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/XrayProviderOrchestrator.kt#XrayProviderOrchestrator
+### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/xray/XrayProviderOrchestrator.kt#XrayProviderOrchestrator
 
 Start Xray before the tunnel. The runtime registers the protect controller before libXray opens a socket. The orchestrator then waits for readiness and only then points the tunnel at the inbound. A tunnel that starts first sends packets to a port that does not listen yet.
 
@@ -76,7 +76,7 @@ The tunnel upstream comes from the Xray inbound. When the inbound port or the pr
 
 A new runtime for each start keeps the provider state machine linear. Each session starts from `Stopped`. The rendered config is held only during the start call, so the orchestrator keeps no secrets. On any failure, tear down both halves so the caller never sees a half-started session. Set the active runtime and route before the first native side effect so cleanup also covers a partial start. If cleanup is incomplete, the route and the TUN barrier stay owned. The orchestrator never touches the TUN fd. The service owns it (see `docs/architecture/JNI_CONTRACT.md`). The caller serializes the lifecycle calls, so tunnel implementations need no internal locking.
 
-### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/XrayTunnelHandoff.kt#XrayTunnelHandoff
+### core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/xray/XrayTunnelHandoff.kt#XrayTunnelHandoff
 
 The native provider returns `TunnelUpstream.Native`. It carries no Xray endpoint and keeps the RIPDPI tun2socks upstream. Xray is opt-in and does not change the native path.
 
@@ -90,10 +90,10 @@ The first matching rule in list order wins. A destination with no match uses `de
 
 JNI calls the controller before connect. The owner must protect and bind the socket, or deny it.
 
-### core/engine-api/src/test/kotlin/com/poyka/ripdpi/core/XrayProtectFdContractTest.kt#XrayProtectFdContractTest
+### core/engine-api/src/test/kotlin/com/poyka/ripdpi/core/xray/XrayProtectFdContractTest.kt#XrayProtectFdContractTest
 
 Every non-loopback outbound socket of Xray must pass through `VpnService.protect` before connect or bind. A denial fails that socket. Loopback inbound sockets are never offered to protect, because the rule limits protect to non-loopback targets. The real gomobile bridge is not verified in CI. A fake bridge stands in for its contract.
 
-### core/engine-api/src/test/kotlin/com/poyka/ripdpi/core/XrayServiceLifecycleMatrixTest.kt#XrayServiceLifecycleMatrixTest
+### core/engine-api/src/test/kotlin/com/poyka/ripdpi/core/xray/XrayServiceLifecycleMatrixTest.kt#XrayServiceLifecycleMatrixTest
 
 The test uses an Unconfined native-stop dispatcher, and production uses `Dispatchers.IO`. With the Unconfined dispatcher, the fake bridge runs stop on the test thread. A real IO worker races the `runTest` virtual clock and makes the test flaky.

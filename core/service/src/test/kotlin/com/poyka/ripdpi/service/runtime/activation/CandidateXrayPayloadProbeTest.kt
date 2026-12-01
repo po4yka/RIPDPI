@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.core.XrayRuntimeOwner
 import com.poyka.ripdpi.core.testing.FakeXrayNativeBridge
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement

@@ -20,7 +20,7 @@ import com.poyka.ripdpi.core.XrayBridgeModule
 import com.poyka.ripdpi.core.XrayDatDir
 import com.poyka.ripdpi.core.XrayNativeBridge
 import com.poyka.ripdpi.core.XrayProtectController
-import com.poyka.ripdpi.core.XrayRuntimeOwner
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource

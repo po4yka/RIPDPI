@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics.dpich
 
-import com.poyka.ripdpi.core.GeoDatabasePaths
 import com.poyka.ripdpi.core.RipDpiGeoIpMetadata
 import com.poyka.ripdpi.core.RipDpiProxyBindings
+import com.poyka.ripdpi.core.storage.GeoDatabasePaths
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

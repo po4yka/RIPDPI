@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics.dpich
 
-import com.poyka.ripdpi.core.GeoDatabasePaths
 import com.poyka.ripdpi.core.RipDpiGeoIpMetadata
 import com.poyka.ripdpi.core.RipDpiProxyBindings
+import com.poyka.ripdpi.core.storage.GeoDatabasePaths
 import java.util.concurrent.ConcurrentHashMap
 
 class EngineGeoIpSubnetMetadataLookup(

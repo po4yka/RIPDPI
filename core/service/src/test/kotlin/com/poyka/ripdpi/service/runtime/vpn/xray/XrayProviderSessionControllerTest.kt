@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.runtime.vpn.xray
 
-import com.poyka.ripdpi.core.HandoffOutcome
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.core.RipDpiXrayRuntime
-import com.poyka.ripdpi.core.TunnelUpstream
-import com.poyka.ripdpi.core.XrayProviderOrchestrator
-import com.poyka.ripdpi.core.XrayRuntimeOwner
 import com.poyka.ripdpi.core.testing.FakeManagedTunnel
 import com.poyka.ripdpi.core.testing.FakeXrayNativeBridge
+import com.poyka.ripdpi.core.xray.HandoffOutcome
+import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
+import com.poyka.ripdpi.core.xray.TunnelUpstream
+import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.ActiveDnsSettings
 import com.poyka.ripdpi.data.DnsModePlainUdp
 import com.poyka.ripdpi.data.FailureReason

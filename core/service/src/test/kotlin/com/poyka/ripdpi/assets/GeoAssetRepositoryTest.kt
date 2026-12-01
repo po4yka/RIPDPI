@@ -3,7 +3,7 @@ package com.poyka.ripdpi.assets
 import android.app.Application
 import android.net.Uri
 import com.poyka.ripdpi.core.GeoDatabaseValidator
-import com.poyka.ripdpi.core.resolveGeoDatabasePaths
+import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.assets.CustomAssetProviderId

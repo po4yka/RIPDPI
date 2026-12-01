@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core.testing
 
-import com.poyka.ripdpi.core.ManagedTunnel
-import com.poyka.ripdpi.core.TunnelUpstream
+import com.poyka.ripdpi.core.xray.ManagedTunnel
+import com.poyka.ripdpi.core.xray.TunnelUpstream
 
 open class FakeManagedTunnel(
     var failOnStart: Boolean = false,

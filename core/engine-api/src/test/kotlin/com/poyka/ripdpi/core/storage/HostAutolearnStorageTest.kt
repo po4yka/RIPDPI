@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.storage
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

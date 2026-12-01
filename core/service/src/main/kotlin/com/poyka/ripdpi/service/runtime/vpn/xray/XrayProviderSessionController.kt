@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.runtime.vpn.xray
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.core.HandoffOutcome
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.core.ProviderRoute
-import com.poyka.ripdpi.core.TunnelUpstream
-import com.poyka.ripdpi.core.XrayProviderOrchestrator
-import com.poyka.ripdpi.core.XrayRuntimeOwner
-import com.poyka.ripdpi.core.XrayTunnelHandoff
+import com.poyka.ripdpi.core.xray.HandoffOutcome
+import com.poyka.ripdpi.core.xray.ProviderRoute
+import com.poyka.ripdpi.core.xray.TunnelUpstream
+import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
+import com.poyka.ripdpi.core.xray.XrayTunnelHandoff
 import com.poyka.ripdpi.data.XrayConfigValidator
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.VpnProviderState

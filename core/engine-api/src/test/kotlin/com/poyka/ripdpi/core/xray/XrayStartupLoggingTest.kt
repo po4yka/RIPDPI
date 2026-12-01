@@ -1,8 +1,9 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.xray
 
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
+import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.testing.FakeXrayNativeBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest

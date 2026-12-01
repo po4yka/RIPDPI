@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
-import com.poyka.ripdpi.core.ManagedTunnel
-import com.poyka.ripdpi.core.TunnelUpstream
+import com.poyka.ripdpi.core.xray.ManagedTunnel
+import com.poyka.ripdpi.core.xray.TunnelUpstream
 import com.poyka.ripdpi.service.provider.xray.XrayTunnelStartParams
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelRuntime
 import com.poyka.ripdpi.service.session.LocalProxyEndpoint

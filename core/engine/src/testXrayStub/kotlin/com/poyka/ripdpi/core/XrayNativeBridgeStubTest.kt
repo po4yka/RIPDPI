@@ -1,5 +1,9 @@
 package com.poyka.ripdpi.core
 
+import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
+import com.poyka.ripdpi.core.xray.StopCause
+import com.poyka.ripdpi.core.xray.XrayRuntimeException
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

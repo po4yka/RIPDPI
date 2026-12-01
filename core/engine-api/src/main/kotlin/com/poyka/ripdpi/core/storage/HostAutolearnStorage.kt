@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.storage
 
 import android.content.Context
 import java.io.File

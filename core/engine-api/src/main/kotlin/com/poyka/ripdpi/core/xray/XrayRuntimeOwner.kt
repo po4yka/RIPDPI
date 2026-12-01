@@ -1,6 +1,8 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.xray
 
 import co.touchlab.kermit.Logger
+import com.poyka.ripdpi.core.XrayNativeBridge
+import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.xray.VpnProviderState
 import kotlinx.coroutines.CompletableDeferred

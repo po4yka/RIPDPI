@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.integration
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.core.RipDpiXrayRuntime
-import com.poyka.ripdpi.core.StopCause
 import com.poyka.ripdpi.core.XrayNativeBridgeLibXrayImpl
-import com.poyka.ripdpi.core.XrayRuntimeOwner
+import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
+import com.poyka.ripdpi.core.xray.StopCause
+import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.xray.XrayProviderConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking

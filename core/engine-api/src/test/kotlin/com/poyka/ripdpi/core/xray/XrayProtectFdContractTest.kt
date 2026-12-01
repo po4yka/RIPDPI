@@ -1,5 +1,6 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.xray
 
+import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.testing.FakeXrayNativeBridge
 import com.poyka.ripdpi.data.xray.VpnProviderState
 import kotlinx.coroutines.Dispatchers

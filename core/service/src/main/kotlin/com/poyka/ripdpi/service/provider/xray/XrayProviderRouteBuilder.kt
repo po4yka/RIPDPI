@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.xray
 
 import com.poyka.ripdpi.core.LocalSocksCredentials
-import com.poyka.ripdpi.core.ProviderRoute
+import com.poyka.ripdpi.core.xray.ProviderRoute
 import com.poyka.ripdpi.data.NumericIp
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
@@ -25,11 +25,11 @@ import kotlinx.serialization.json.JsonObject
  *   message — a rejection carries only the typed [XrayConfigValidationFinding]
  *   list (already free of config content).
  * - Returns the rendered config as an opaque string only inside [Resolved], to
- *   be handed straight to [com.poyka.ripdpi.core.RipDpiXrayRuntime.start] and
+ *   be handed straight to [com.poyka.ripdpi.core.xray.RipDpiXrayRuntime.start] and
  *   never retained, logged, or telemetered.
  *
  * The route's inbound port is taken from the profile's local inbound so the
- * tunnel upstream ([com.poyka.ripdpi.core.XrayTunnelHandoff]) and the rendered
+ * tunnel upstream ([com.poyka.ripdpi.core.xray.XrayTunnelHandoff]) and the rendered
  * inbound always agree.
  */
 internal class XrayProviderRouteBuilder(
