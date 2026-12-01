@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -120,6 +122,33 @@ class RatchetTests(unittest.TestCase):
     def test_kotlin_line_join_is_code(self) -> None:
         old = "val total = base\n    - discount // fee\n"
         self.assertNotEqual(sut.code_only("a.kt", old), sut.code_only("a.kt", "val total = base - discount\n"))
+
+
+class RenameSourcesTests(unittest.TestCase):
+    def test_renames_are_found_past_the_git_rename_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> None:
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+            git("init", "-q")
+            git("config", "user.email", "ratchet@example.invalid")
+            git("config", "user.name", "ratchet")
+            git("config", "diff.renameLimit", "1")
+            for name in ("a", "b", "c"):
+                body = "".join(f"// {name} note {line}\nfn {name}_{line}() {{}}\n" for line in range(20))
+                (root / f"{name}.rs").write_text(body)
+            git("add", ".")
+            git("commit", "-q", "-m", "base")
+            for name in ("a", "b", "c"):
+                git("mv", f"{name}.rs", f"{name}_moved.rs")
+                with (root / f"{name}_moved.rs").open("a") as moved:
+                    moved.write(f"fn {name}_extra() {{}}\n")
+
+            sources = sut.rename_sources(root, "HEAD")
+
+        self.assertEqual(sources, {"a_moved.rs": "a.rs", "b_moved.rs": "b.rs", "c_moved.rs": "c.rs"})
 
 
 if __name__ == "__main__":

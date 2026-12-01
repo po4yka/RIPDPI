@@ -300,7 +300,7 @@ def compare(current: dict[str, int], baseline: dict[str, int]) -> tuple[list[str
 def rename_sources(root: Path, rev: str) -> dict[str, str]:
     """Map each file that git sees as renamed or copied since REV to its source."""
     pairs: dict[str, str] = {}
-    for line in git(root, "diff", "-M", "-C", "--name-status", rev, check=False).splitlines():
+    for line in git(root, "diff", "-M", "-C", "-l0", "--name-status", rev, check=False).splitlines():
         fields = line.split("\t")
         if len(fields) == 3 and fields[0][:1] in "RC":
             pairs[fields[2]] = fields[1]
