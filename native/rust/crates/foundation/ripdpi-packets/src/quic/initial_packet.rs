@@ -107,6 +107,15 @@ pub(super) fn decrypt_quic_initial_with_secret(
     header: QuicInitialHeader<'_>,
     secret: &[u8],
 ) -> Option<(Vec<u8>, usize)> {
+    open_initial(buffer, header, secret, None).map(|(payload, offset, _)| (payload, offset))
+}
+
+pub(super) fn open_initial(
+    buffer: &[u8],
+    header: QuicInitialHeader<'_>,
+    secret: &[u8],
+    largest_pn: Option<u64>,
+) -> Option<(Vec<u8>, usize, u64)> {
     let buffer = buffer.get(..header.pn_offset.checked_add(header.payload_len)?)?;
     let mut key = [0u8; 16];
     let mut iv = [0u8; 12];
@@ -131,61 +140,78 @@ pub(super) fn decrypt_quic_initial_with_secret(
     }
     let pn_len = ((unprotected_first & 0x03) + 1) as usize;
     let protected_pn = buffer.get(header.pn_offset..header.pn_offset + pn_len)?;
-    let mut packet_number_bytes = [0u8; 4];
     let mut unprotected_pn = [0u8; 4];
     for idx in 0..pn_len {
         let value = protected_pn[idx] ^ sample_block[1 + idx];
-        packet_number_bytes[4 - pn_len + idx] = value;
         unprotected_pn[4 - pn_len + idx] = value;
     }
-    let packet_number = u32::from_be_bytes(packet_number_bytes);
+    let packet_number = decode_packet_number(largest_pn, u32::from_be_bytes(unprotected_pn), pn_len);
 
     let ciphertext_payload_offset = header.pn_offset.checked_add(pn_len)?;
     let ciphertext_len = header.payload_len.checked_sub(pn_len + QUIC_TAG_LEN)?;
-    let ciphertext = buffer.get(ciphertext_payload_offset..ciphertext_payload_offset + ciphertext_len)?.to_vec();
-    let tag = buffer.get(ciphertext_payload_offset + ciphertext_len..header.pn_offset + header.payload_len)?;
-
     let mut aad = buffer.get(..header.pn_offset + pn_len)?.to_vec();
     aad[0] = unprotected_first;
     aad[header.pn_offset..header.pn_offset + pn_len].copy_from_slice(&unprotected_pn[4 - pn_len..]);
 
     let mut nonce_bytes = iv;
-    let packet_number = u64::from(packet_number).to_be_bytes();
-    for (slot, byte) in nonce_bytes[4..].iter_mut().zip(packet_number) {
+    for (slot, byte) in nonce_bytes[4..].iter_mut().zip(packet_number.to_be_bytes()) {
         *slot ^= byte;
     }
 
     let unbound = UnboundKey::new(&AES_128_GCM, &key).ok()?;
     let opening_key = LessSafeKey::new(unbound);
     let nonce = aead::Nonce::try_assume_unique_for_key(&nonce_bytes).ok()?;
-    let mut in_out = ciphertext;
-    in_out.extend_from_slice(tag);
-    let plaintext = opening_key.open_in_place(nonce, Aad::from(&aad), &mut in_out).ok()?;
-    Some((plaintext.to_vec(), ciphertext_payload_offset))
+    let mut in_out = buffer.get(ciphertext_payload_offset..)?.to_vec();
+    opening_key.open_in_place(nonce, Aad::from(&aad), &mut in_out).ok()?;
+    in_out.truncate(ciphertext_len);
+    Some((in_out, ciphertext_payload_offset, packet_number))
 }
 
-pub(super) fn validate_complete_quic_client_hello(buffer: &[u8]) -> Option<()> {
+fn decode_packet_number(largest_pn: Option<u64>, truncated: u32, width: usize) -> u64 {
+    let expected = largest_pn.map_or(0, |pn| pn + 1);
+    let window = 1u64 << (width * 8);
+    let candidate = (expected & !(window - 1)) | u64::from(truncated);
+    if candidate + window / 2 <= expected && candidate < (1 << 62) - window {
+        candidate + window
+    } else if candidate > expected + window / 2 && candidate >= window {
+        candidate - window
+    } else {
+        candidate
+    }
+}
+
+pub(super) fn client_hello_host(buffer: &[u8], strict: bool) -> Option<&[u8]> {
     if buffer.first().copied()? != 0x01 || read_u24(buffer, 1)?.checked_add(4)? != buffer.len() {
         return None;
     }
     let mut cursor = 38usize;
     let session_id_len = usize::from(*buffer.get(cursor)?);
+    if strict && (buffer.get(4..6)? != [3, 3] || session_id_len > 32) {
+        return None;
+    }
     cursor += 1;
     buffer.get(cursor..cursor.checked_add(session_id_len)?)?;
     cursor += session_id_len;
     let cipher_suites_len = read_u16(buffer, cursor)?;
+    if strict && (cipher_suites_len == 0 || !cipher_suites_len.is_multiple_of(2)) {
+        return None;
+    }
     cursor += 2;
     buffer.get(cursor..cursor.checked_add(cipher_suites_len)?)?;
     cursor += cipher_suites_len;
     let compression_len = usize::from(*buffer.get(cursor)?);
     cursor += 1;
-    buffer.get(cursor..cursor.checked_add(compression_len)?)?;
+    let compression = buffer.get(cursor..cursor.checked_add(compression_len)?)?;
+    if strict && compression != [0] {
+        return None;
+    }
     cursor += compression_len;
     let extensions_len = read_u16(buffer, cursor)?;
     cursor += 2;
     if cursor.checked_add(extensions_len)? != buffer.len() {
         return None;
     }
+    let mut host = None;
     while cursor < buffer.len() {
         let extension_type = read_u16(buffer, cursor)?;
         let extension_len = read_u16(buffer, cursor.checked_add(2)?)?;
@@ -193,23 +219,34 @@ pub(super) fn validate_complete_quic_client_hello(buffer: &[u8]) -> Option<()> {
         cursor = data_start.checked_add(extension_len)?;
         let data = buffer.get(data_start..cursor)?;
         if extension_type == 0 {
-            validate_quic_sni(data)?;
+            if strict && host.is_some() {
+                return None;
+            }
+            host = Some(validate_quic_sni(data, strict)?);
         }
     }
-    Some(())
+    Some(host.unwrap_or_default())
 }
 
-fn validate_quic_sni(buffer: &[u8]) -> Option<()> {
+fn validate_quic_sni(buffer: &[u8], strict: bool) -> Option<&[u8]> {
     if read_u16(buffer, 0)?.checked_add(2)? != buffer.len() || buffer.get(2).copied()? != 0 {
         return None;
     }
+    let name_len = read_u16(buffer, 3)?;
+    if strict && name_len == 0 {
+        return None;
+    }
+    let host = buffer.get(5..5 + name_len)?;
     let mut cursor = 2usize;
     while cursor < buffer.len() {
+        if strict && cursor > 2 && buffer[cursor] == 0 {
+            return None;
+        }
         let name_len = read_u16(buffer, cursor.checked_add(1)?)?;
         cursor = cursor.checked_add(3)?.checked_add(name_len)?;
         if cursor > buffer.len() {
             return None;
         }
     }
-    Some(())
+    Some(host)
 }

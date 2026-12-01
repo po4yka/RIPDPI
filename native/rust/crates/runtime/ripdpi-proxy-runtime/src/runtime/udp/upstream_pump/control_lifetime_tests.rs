@@ -143,6 +143,7 @@ fn closed_fresh_association()
         host: None,
         preserve_host_in_response: false,
         cache_host: false,
+        quic_sni: None,
         host_is_authoritative: false,
     };
     let mut flows = HashMap::new();

@@ -943,31 +943,29 @@ async fn shutdown_uses_one_grace_period_and_aborts_stalled_association_tasks() {
 }
 
 #[test]
-fn record_quic_sni_records_server_name_from_quic_initial() {
-    use crate::Stats;
+fn record_quic_sni_records_only_complete_hellos_on_the_same_registration() {
     use ripdpi_packets::{QUIC_V1_VERSION, build_realistic_quic_initial};
-
-    let payload = build_realistic_quic_initial(QUIC_V1_VERSION, Some("example.test")).expect("build quic initial");
-    let stats = Stats::new();
-
-    super::forwarding::record_quic_sni_if_present(&stats, &payload);
-
-    let snapshot = stats.dns_snapshot();
-    assert_eq!(snapshot.last_host.as_deref(), Some("example.test"), "QUIC SNI should be recorded");
-}
-
-#[test]
-fn record_quic_sni_leaves_stats_unchanged_for_non_quic_datagram() {
-    use crate::Stats;
-
-    // A plain non-QUIC datagram: first byte has bit 7 clear.
-    let payload = [0x00u8, 1, 2, 3, 4, 5, 6, 7];
-    let stats = Stats::new();
-
-    super::forwarding::record_quic_sni_if_present(&stats, &payload);
-
-    let snapshot = stats.dns_snapshot();
-    assert!(snapshot.last_host.is_none(), "non-QUIC datagram should not set last_host");
+    let wire = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
+    ));
+    let stats = crate::Stats::new();
+    let mut tracker = ripdpi_packets::QuicClientHelloTracker::default();
+    let src = "127.0.0.1:45237".parse().unwrap();
+    let a = ripdpi_flow_app_attribution::note_flow(17, src, "192.0.2.1:443".parse().unwrap()).registration_id;
+    let b = ripdpi_flow_app_attribution::note_flow(17, src, "192.0.2.2:443".parse().unwrap()).registration_id;
+    let mut observe =
+        |id, payload: &[u8]| super::forwarding::record_quic_sni_if_present(&mut tracker, id, &stats, payload);
+    observe(a, b"ordinary UDP");
+    observe(a, &wire[..600]);
+    observe(b, &wire[600..]);
+    assert!(stats.dns_snapshot().last_host.is_none());
+    observe(a, &wire[600..]);
+    assert_eq!(stats.dns_snapshot().last_host.as_deref(), Some("example.com"));
+    observe(a, &build_realistic_quic_initial(QUIC_V1_VERSION, Some("example.test")).unwrap());
+    assert_eq!(stats.dns_snapshot().last_host.as_deref(), Some("example.test"));
+    ripdpi_flow_app_attribution::evict_flow_if_current(a);
+    ripdpi_flow_app_attribution::evict_flow_if_current(b);
 }
 
 mod capacity;

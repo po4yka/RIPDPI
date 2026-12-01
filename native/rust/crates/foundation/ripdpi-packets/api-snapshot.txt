@@ -138,6 +138,19 @@ pub const fn ripdpi_packets::OracleRng::seeded(u32) -> Self
 pub struct ripdpi_packets::PacketMutation
 pub ripdpi_packets::PacketMutation::bytes: alloc::vec::Vec<u8>
 pub ripdpi_packets::PacketMutation::rc: isize
+pub struct ripdpi_packets::QuicClientHello
+pub ripdpi_packets::QuicClientHello::version: u32
+impl ripdpi_packets::QuicClientHello
+pub fn ripdpi_packets::QuicClientHello::host(&self) -> &[u8]
+pub struct ripdpi_packets::QuicClientHelloTracker<K>
+impl<K: core::cmp::Eq> ripdpi_packets::QuicClientHelloTracker<K>
+pub fn ripdpi_packets::QuicClientHelloTracker<K>::expire(&mut self, std::time::Instant)
+pub fn ripdpi_packets::QuicClientHelloTracker<K>::observe(&mut self, K, &[u8], std::time::Instant) -> core::option::Option<ripdpi_packets::QuicClientHello>
+pub fn ripdpi_packets::QuicClientHelloTracker<K>::retain_flows(&mut self, impl core::ops::function::FnMut(&K) -> bool)
+impl<K> core::default::Default for ripdpi_packets::QuicClientHelloTracker<K>
+pub fn ripdpi_packets::QuicClientHelloTracker<K>::default() -> Self
+impl<K> core::fmt::Debug for ripdpi_packets::QuicClientHelloTracker<K>
+pub fn ripdpi_packets::QuicClientHelloTracker<K>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct ripdpi_packets::QuicCryptoFrameInfo
 pub ripdpi_packets::QuicCryptoFrameInfo::crypto_offset: usize
 pub ripdpi_packets::QuicCryptoFrameInfo::data_len: usize

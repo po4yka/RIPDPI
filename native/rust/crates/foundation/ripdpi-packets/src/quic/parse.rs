@@ -10,9 +10,7 @@ pub fn is_quic_initial(buffer: &[u8]) -> bool {
 
 /// Parse the ClientHello from one Initial datagram.
 ///
-/// There is no reassembly across datagrams: an Initial whose CRYPTO data
-/// starts past offset 0, or whose first datagram ends before the complete
-/// ClientHello (for example a large post-quantum message), returns `None`.
+/// Use [`super::QuicClientHelloTracker`] to observe a flight across datagrams.
 pub fn parse_quic_initial(buffer: &[u8]) -> Option<QuicInitialInfo> {
     parse_quic_initial_layout(buffer).map(|layout| layout.info)
 }

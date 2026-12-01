@@ -41,6 +41,7 @@ pub(super) struct UdpClientPacket<'a> {
     pub(super) cache_host: bool,
     /// `host` came from the SOCKS5 header, not from the payload.
     pub(super) host_is_authoritative: bool,
+    pub(super) quic_sni: Option<String>,
 }
 
 impl UdpClientPacket<'_> {

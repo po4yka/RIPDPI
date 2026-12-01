@@ -59,7 +59,6 @@ pub(in crate::io_loop) fn forward_udp_payload(
         auth,
         &key,
         resolved_dst,
-        payload,
         dns_cache,
         closed_sources,
         idle_timeout,
@@ -67,7 +66,6 @@ pub(in crate::io_loop) fn forward_udp_payload(
         protect_path,
         cancel,
         udp_tx,
-        stats,
     );
 
     let target = target_host
@@ -114,6 +112,7 @@ pub(in crate::io_loop) fn forward_udp_payload(
         super::super::release_unowned_udp_attribution(associations, src, admitted_id);
         return None;
     };
+    super::quic_sni::record_quic_sni_if_present(&mut associations.quic_hellos, registration_id, stats, payload);
     destination.touch();
     if let Some(association) = associations.get_mut(&key) {
         association.destinations.insert(attribution_dst, destination);

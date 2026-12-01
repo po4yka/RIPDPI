@@ -1,6 +1,6 @@
 use ripdpi_proxy_runtime_adapter::udp_desync::{
-    QuicInitialResponseContext, QuicInitialResponseDisposition, classify_quic_initial_response_context,
-    parse_quic_initial_response_context,
+    QuicClientHello, QuicInitialResponseContext, QuicInitialResponseDisposition,
+    classify_quic_initial_response_context, parse_quic_initial_response_context,
 };
 
 use crate::runtime::state::RuntimeState;
@@ -25,7 +25,8 @@ pub(super) struct UdpFlowSession {
     quic_confirmed: bool,
     saw_quic_retry: bool,
     pending_context: Option<usize>,
-    pending_initial: Option<Vec<u8>>,
+    pending_initial: Option<(Vec<u8>, Option<QuicClientHello>)>,
+    last_hello: Option<QuicClientHello>,
 }
 
 impl UdpFlowSession {
@@ -38,6 +39,7 @@ impl UdpFlowSession {
             saw_quic_retry: false,
             pending_context: None,
             pending_initial: None,
+            last_hello: None,
         }
     }
 
@@ -95,7 +97,14 @@ impl UdpFlowSession {
     }
 
     pub(super) fn pending_initial(&self) -> Option<&[u8]> {
-        self.pending_initial.as_deref()
+        self.pending_initial.as_ref().map(|(data, _)| data.as_slice())
+    }
+
+    pub(super) fn retry_hello(&self) -> Option<&QuicClientHello> {
+        match &self.pending_initial {
+            Some((_, hello)) => hello.as_ref(),
+            None => self.last_hello.as_ref(),
+        }
     }
 
     pub(super) fn observe_upstream_response(&mut self, payload: &[u8]) {
@@ -113,13 +122,15 @@ impl UdpFlowSession {
         &mut self,
         payload: &[u8],
         awaiting_first_response: bool,
+        hello: Option<&QuicClientHello>,
     ) -> Option<QuicInitialResponseContext> {
+        self.last_hello = hello.cloned();
         if !awaiting_first_response {
             return None;
         }
         let context = parse_quic_initial_response_context(payload)?;
         // Keep the attempted Initial for immediate hard-error fallback, even if its write fails.
-        self.pending_initial = Some(payload.to_vec());
+        self.pending_initial = Some((payload.to_vec(), hello.cloned()));
         Some(context)
     }
 
@@ -146,7 +157,7 @@ impl UdpFlowSession {
 
     #[cfg(test)]
     pub(super) fn observe_committed_datagram(&mut self, payload: &[u8], awaiting_first_response: bool) {
-        let context = self.prepare_initial(payload, awaiting_first_response);
+        let context = self.prepare_initial(payload, awaiting_first_response, None);
         self.register_sent_initial(context);
     }
 

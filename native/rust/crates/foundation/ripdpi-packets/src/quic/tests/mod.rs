@@ -986,3 +986,5 @@ fn browser_like_quic_initial_client_hello_is_quic_correct() {
     assert_eq!(sid_len, 0);
     assert!(exts.iter().any(|e| e.0 == 0x39));
 }
+
+mod tracker_tests;

@@ -12,8 +12,8 @@ pub use ripdpi_desync::ActivationTransport;
 pub type UdpDesyncAction = DesyncAction;
 
 pub use ripdpi_packets::{
-    QuicInitialResponseContext, QuicInitialResponseDisposition, classify_quic_initial_response_context,
-    parse_quic_initial_response_context,
+    QuicClientHello, QuicClientHelloTracker, QuicInitialResponseContext, QuicInitialResponseDisposition,
+    classify_quic_initial_response_context, parse_quic_initial_response_context,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

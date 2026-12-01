@@ -1,4 +1,5 @@
 mod evolution;
+mod quic_reassembly;
 mod quic_response;
 
 use std::collections::HashMap;
@@ -8,6 +9,7 @@ use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
 use proptest::prelude::*;
+use ripdpi_proxy_runtime_adapter::udp_desync::QuicClientHelloTracker;
 
 use local_network_fixture::{FixtureConfig, FixtureStack};
 use ripdpi_proxy_runtime_adapter::model::config::{
@@ -121,6 +123,7 @@ fn blocked_destination_creates_no_udp_flow_or_egress_socket() {
         host: Some("blocked.example".to_string()),
         preserve_host_in_response: false,
         cache_host: false,
+        quic_sni: None,
         host_is_authoritative: false,
     };
     let mut flows = HashMap::new();
@@ -163,6 +166,7 @@ fn direct_destination_bypasses_group_udp_socks_associate() {
         host: Some("direct.example".to_string()),
         preserve_host_in_response: false,
         cache_host: false,
+        quic_sni: None,
         host_is_authoritative: false,
     };
     let flow_key = packet.flow_key();
@@ -1025,6 +1029,7 @@ fn one_flow_send_error_retires_only_that_flow() {
             flow_limit: 16,
             feedback_nonce: None,
             feedback_budget: super::remote_feedback::new_budget(),
+            quic_hellos: &mut QuicClientHelloTracker::default(),
             last_feedback_id: &mut 0,
         },
         &mut flow_state,
@@ -1083,6 +1088,7 @@ fn flow_send_error_moves_to_the_next_target_candidate() {
             flow_limit: 16,
             feedback_nonce: None,
             feedback_budget: super::remote_feedback::new_budget(),
+            quic_hellos: &mut QuicClientHelloTracker::default(),
             last_feedback_id: &mut 0,
         },
         &mut flow_state,
@@ -1201,9 +1207,10 @@ fn hostless_follow_up_datagram_stays_on_the_flow_of_its_quic_initial() {
         host: Some("quic.example".to_string()),
         preserve_host_in_response: false,
         cache_host: false,
+        quic_sni: None,
         host_is_authoritative: false,
     };
-    let handshake = UdpClientPacket { payload: b"handshake-without-sni", host: None, ..initial };
+    let handshake = UdpClientPacket { payload: b"handshake-without-sni", host: None, quic_sni: None, ..initial };
     let mut flows = HashMap::new();
 
     assert!(
@@ -1251,9 +1258,10 @@ fn socks_named_hosts_on_one_address_keep_separate_flows() {
         host: Some("a.example".to_string()),
         preserve_host_in_response: true,
         cache_host: false,
+        quic_sni: None,
         host_is_authoritative: true,
     };
-    let second = UdpClientPacket { payload: b"to-b", host: Some("b.example".to_string()), ..first };
+    let second = UdpClientPacket { payload: b"to-b", host: Some("b.example".to_string()), quic_sni: None, ..first };
     let mut flows = HashMap::new();
 
     for packet in [&first, &second, &first] {

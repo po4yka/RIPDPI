@@ -9,40 +9,22 @@ use super::feedback::note_udp_flow_timeout_failure;
 use super::flow::{UdpClientPacket, UdpFlowActivationState, UdpFlowKey, udp_flow_at_capacity};
 use super::session::UdpFlowSession;
 use super::sockets::build_udp_upstream_socket;
-use super::upstream_send::send_udp_flow_payload;
+use super::upstream_send::send_udp_flow_payload_with_host;
 use super::upstream_socks::{UpstreamUdpSocks, open_upstream_udp_associate};
 use crate::runtime::routing::{preferred_targets_for_transport, select_route_for_transport};
 use crate::runtime::state::model::destination_routing::DestinationEgress;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
-use crate::runtime::state::model::udp::{
-    RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
-};
+use crate::runtime::state::model::udp::UdpFlowGroupPolicy;
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use std::collections::hash_map::Entry;
 
-pub(super) struct UdpFlowSelection {
-    pub(super) target: SocketAddr,
-    pub(super) target_index: usize,
-    pub(super) route: RuntimeConnectionRoute,
-    pub(super) socket_settings: RuntimeUdpSocketSettings,
-    pub(super) packet_settings: RuntimeUdpPacketSettings,
-    pub(super) source_rebind_policy: RuntimeUdpSourceRebindPolicy,
-    pub(super) execution_family: Option<&'static str>,
-    pub(super) upstream: UdpSocket,
-    pub(super) upstream_socks: Option<UpstreamUdpSocks>,
-}
-
-pub(super) struct UdpFlowSelectionWithCandidates {
-    pub(super) target: SocketAddr,
-    pub(super) target_index: usize,
-    pub(super) route: RuntimeConnectionRoute,
-    pub(super) socket_settings: RuntimeUdpSocketSettings,
-    pub(super) packet_settings: RuntimeUdpPacketSettings,
-    pub(super) source_rebind_policy: RuntimeUdpSourceRebindPolicy,
-    pub(super) execution_family: Option<&'static str>,
-    pub(super) upstream: UdpSocket,
-    pub(super) upstream_socks: Option<UpstreamUdpSocks>,
-    pub(super) target_candidates: Vec<SocketAddr>,
+struct UdpFlowSelection<U> {
+    target: SocketAddr,
+    target_index: usize,
+    route: RuntimeConnectionRoute,
+    policy: UdpFlowGroupPolicy,
+    upstream: U,
 }
 
 /// Build the protected upstream UDP socket for a flow, plus (when the group
@@ -95,103 +77,50 @@ pub(super) fn ensure_udp_flow_selected(
     }
 
     let entry = match flow_state.entry(flow_key) {
-        std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
-        std::collections::hash_map::Entry::Vacant(entry) => {
+        Entry::Occupied(entry) => entry.into_mut(),
+        Entry::Vacant(entry) => {
             let Some(initial_entry) =
                 build_initial_udp_flow_entry(state, protect_path, packet, now, attempt_token, running)?
             else {
                 return Ok(false);
             };
-            entry.insert(initial_entry)
+            entry.insert(initial_entry);
+            return Ok(true);
         }
     };
     update_udp_flow_selection(state, protect_path, entry, packet)
 }
 
-pub(super) fn select_udp_flow_target(
+fn select_udp_flow_target<U>(
     state: &RuntimeState,
-    protect_path: Option<&str>,
     host: Option<&str>,
+    quic_sni: Option<&str>,
     payload: &[u8],
     target_candidates: &[SocketAddr],
     start: (usize, &'static str),
     egress: DestinationEgress,
-    running: &Arc<AtomicBool>,
-) -> io::Result<Option<UdpFlowSelection>> {
+    mut upstream_for: impl FnMut(SocketAddr, &UdpFlowGroupPolicy) -> io::Result<U>,
+) -> Option<UdpFlowSelection<U>> {
     let (start_index, phase) = start;
     if egress == DestinationEgress::Block {
-        return Ok(None);
+        return None;
     }
     for (target_index, &target) in target_candidates.iter().enumerate().skip(start_index) {
-        let Ok(route) =
-            select_route_for_transport(state, target, Some(payload), host, false, RuntimeTransportProtocol::Udp)
-        else {
-            continue;
+        let route = match quic_sni {
+            Some(sni) => state.select_observed_quic(target, payload, sni),
+            None => {
+                select_route_for_transport(state, target, Some(payload), host, false, RuntimeTransportProtocol::Udp)
+                    .ok()
+            }
         };
+        let Some(route) = route else { continue };
         state.note_route_selected(target, route.group_index, host, phase);
-        let Some(group_policy) = state.udp_flow_group_policy(route.group_index, egress) else {
-            continue;
-        };
-        let socket_settings = group_policy.socket;
-        let packet_settings = group_policy.packet;
-        let source_rebind_policy = group_policy.source_rebind;
-        let execution_family = group_policy.execution_family;
-        let Ok((upstream, upstream_socks)) =
-            build_udp_flow_upstream(state, target, protect_path, &group_policy, running)
-        else {
-            continue;
-        };
-        return Ok(Some(UdpFlowSelection {
-            target,
-            target_index,
-            route,
-            socket_settings,
-            packet_settings,
-            source_rebind_policy,
-            execution_family,
-            upstream,
-            upstream_socks,
-        }));
+        let Some(policy) = state.udp_flow_group_policy(route.group_index, egress) else { continue };
+        if let Ok(upstream) = upstream_for(target, &policy) {
+            return Some(UdpFlowSelection { target, target_index, route, policy, upstream });
+        }
     }
-    Ok(None)
-}
-
-pub(super) fn reselect_udp_flow_target(
-    state: &RuntimeState,
-    protect_path: Option<&str>,
-    original_target: SocketAddr,
-    payload: &[u8],
-    host: Option<&str>,
-    egress: DestinationEgress,
-    running: &Arc<AtomicBool>,
-) -> io::Result<Option<UdpFlowSelectionWithCandidates>> {
-    let target_candidates =
-        preferred_targets_for_transport(state, original_target, host, RuntimeTransportProtocol::Udp);
-    let Some(selection) = select_udp_flow_target(
-        state,
-        protect_path,
-        host,
-        payload,
-        &target_candidates,
-        (0, "payload_reselect"),
-        egress,
-        running,
-    )?
-    else {
-        return Ok(None);
-    };
-    Ok(Some(UdpFlowSelectionWithCandidates {
-        target: selection.target,
-        target_index: selection.target_index,
-        route: selection.route,
-        socket_settings: selection.socket_settings,
-        packet_settings: selection.packet_settings,
-        source_rebind_policy: selection.source_rebind_policy,
-        execution_family: selection.execution_family,
-        upstream: selection.upstream,
-        upstream_socks: selection.upstream_socks,
-        target_candidates,
-    }))
+    None
 }
 
 pub(super) fn store_udp_route_hint(state: &RuntimeState, entry: &UdpFlowActivationState) -> io::Result<()> {
@@ -213,34 +142,43 @@ pub(super) fn try_advance_udp_preferred_target(
     now: Instant,
 ) -> io::Result<bool> {
     let payload = entry.pending_payload().to_vec();
+    let hello = entry.session.retry_hello().cloned();
+    let quic_sni = hello
+        .as_ref()
+        .filter(|hello| {
+            state.udp_quic_mode(hello.version) != ripdpi_proxy_runtime_adapter::model::config::QuicInitialMode::Disabled
+        })
+        .and_then(|hello| std::str::from_utf8(hello.host()).ok())
+        .filter(|sni| !sni.is_empty());
     let mut next_index = entry.target_index + 1;
     while let Some(selection) = select_udp_flow_target(
         state,
-        protect_path,
         entry.host.as_deref(),
+        quic_sni,
         payload.as_slice(),
         &entry.target_candidates,
         (next_index, "edge_fallback"),
         entry.destination_egress,
-        &entry.running,
-    )? {
+        |target, policy| build_udp_flow_upstream(state, target, protect_path, policy, &entry.running),
+    ) {
         state.discard_evolver_attempt(entry.evolution_attempt.take());
         entry.route = selection.route;
-        entry.socket_settings = selection.socket_settings;
-        entry.packet_settings = selection.packet_settings;
-        entry.source_rebind_policy = selection.source_rebind_policy;
-        entry.execution_family = selection.execution_family;
+        entry.socket_settings = selection.policy.socket;
+        entry.packet_settings = selection.policy.packet;
+        entry.source_rebind_policy = selection.policy.source_rebind;
+        entry.execution_family = selection.policy.execution_family;
         entry.remote_feedback.reset_socket();
         entry.session.reset_response_evidence();
-        entry.upstream = selection.upstream;
-        entry.upstream_socks = selection.upstream_socks;
+        entry.upstream = selection.upstream.0;
+        entry.upstream_socks = selection.upstream.1;
         entry.current_target = selection.target;
         entry.target_index = selection.target_index;
         entry.quic_migrated = false;
         entry.answered = false;
         store_udp_route_hint(state, entry)?;
         ensure_running(state, &entry.running)?;
-        match send_udp_flow_payload(state, entry, payload.as_slice(), now, protect_path) {
+        match send_udp_flow_payload_with_host(state, entry, payload.as_slice(), now, protect_path, hello.as_ref(), None)
+        {
             Ok(()) => return Ok(true),
             Err(_) => next_index = entry.target_index + 1,
         }
@@ -269,15 +207,14 @@ fn build_initial_udp_flow_entry(
     );
     let Some(selection) = select_udp_flow_target(
         state,
-        protect_path,
         packet.host.as_deref(),
+        packet.quic_sni.as_deref(),
         packet.payload,
         &target_candidates,
         (0, "initial"),
         destination_egress,
-        running,
-    )?
-    else {
+        |target, policy| build_udp_flow_upstream(state, target, protect_path, policy, running),
+    ) else {
         return Ok(None);
     };
     let entry = UdpFlowActivationState {
@@ -287,17 +224,17 @@ fn build_initial_udp_flow_entry(
         last_used: now,
         route: selection.route,
         destination_egress,
-        socket_settings: selection.socket_settings,
-        packet_settings: selection.packet_settings,
-        source_rebind_policy: selection.source_rebind_policy,
-        execution_family: selection.execution_family,
+        socket_settings: selection.policy.socket,
+        packet_settings: selection.policy.packet,
+        source_rebind_policy: selection.policy.source_rebind,
+        execution_family: selection.policy.execution_family,
         attempt_token: attempt_token.cloned(),
         evolution_attempt: None,
         host: packet.host.clone(),
         payload: Vec::new(),
         awaiting_response: true,
         answered: false,
-        upstream: selection.upstream,
+        upstream: selection.upstream.0,
         remote_feedback: crate::runtime::udp::remote_feedback::FlowFeedback::default(),
         quic_migrated: false,
         logical_target: packet.original_target,
@@ -305,7 +242,7 @@ fn build_initial_udp_flow_entry(
         target_candidates,
         target_index: selection.target_index,
         cache_host: packet.cache_host,
-        upstream_socks: selection.upstream_socks,
+        upstream_socks: selection.upstream.1,
     };
     store_udp_route_hint(state, &entry)?;
     Ok(Some(entry))
@@ -321,39 +258,65 @@ fn update_udp_flow_selection(
     // flow's upstream. Only a different known host reselects; a payload that no longer
     // matches the group does not, since a new socket would move the connection's source port.
     let Some(host) = packet.host.as_deref() else {
-        return Ok(true);
+        return Ok(entry.destination_egress != DestinationEgress::Block);
     };
+    if entry.host.as_deref() == Some(host) && packet.quic_sni.is_none() {
+        return Ok(entry.destination_egress != DestinationEgress::Block);
+    }
+    let egress = state.destination_egress(packet.original_target, Some(host), RuntimeTransportProtocol::Udp);
+    let active_policy = state.udp_flow_group_policy(entry.route.group_index, entry.destination_egress);
+    let candidates =
+        preferred_targets_for_transport(state, packet.original_target, Some(host), RuntimeTransportProtocol::Udp);
+    let selection = select_udp_flow_target(
+        state,
+        Some(host),
+        packet.quic_sni.as_deref(),
+        packet.payload,
+        &candidates,
+        (0, "payload_reselect"),
+        egress,
+        |target, policy| {
+            if target == entry.current_target
+                && active_policy.is_some_and(|active| {
+                    active.socket.bind_low_port == policy.socket.bind_low_port
+                        && active.upstream_socks_addr == policy.upstream_socks_addr
+                })
+            {
+                Ok(None)
+            } else {
+                build_udp_flow_upstream(state, target, protect_path, policy, &entry.running).map(Some)
+            }
+        },
+    );
+    let Some(selection) = selection else {
+        entry.destination_egress = DestinationEgress::Block;
+        return Ok(false);
+    };
+    let route_changed = entry.route.group_index != selection.route.group_index;
     let host_changed = entry.host.as_deref() != Some(host);
-    entry.host = packet.host.clone();
-    entry.cache_host = packet.cache_host;
-    if host_changed {
-        let Some(selection) = reselect_udp_flow_target(
-            state,
-            protect_path,
-            packet.original_target,
-            packet.payload,
-            packet.host.as_deref(),
-            entry.destination_egress,
-            &entry.running,
-        )?
-        else {
-            return Ok(false);
-        };
+    if route_changed || host_changed {
         state.discard_evolver_attempt(entry.evolution_attempt.take());
-        entry.route = selection.route;
-        entry.socket_settings = selection.socket_settings;
-        entry.packet_settings = selection.packet_settings;
-        entry.source_rebind_policy = selection.source_rebind_policy;
-        entry.execution_family = selection.execution_family;
+    }
+    if let Some((upstream, socks)) = selection.upstream {
         entry.remote_feedback.reset_socket();
         entry.session.reset_response_evidence();
-        entry.upstream = selection.upstream;
-        entry.upstream_socks = selection.upstream_socks;
-        entry.current_target = selection.target;
-        entry.target_candidates = selection.target_candidates;
-        entry.target_index = selection.target_index;
+        entry.upstream = upstream;
+        entry.upstream_socks = socks;
         entry.quic_migrated = false;
         entry.answered = false;
+    }
+    entry.route = selection.route;
+    entry.destination_egress = egress;
+    entry.socket_settings = selection.policy.socket;
+    entry.packet_settings = selection.policy.packet;
+    entry.source_rebind_policy = selection.policy.source_rebind;
+    entry.execution_family = selection.policy.execution_family;
+    entry.current_target = selection.target;
+    entry.target_candidates = candidates;
+    entry.target_index = selection.target_index;
+    entry.host.clone_from(&packet.host);
+    entry.cache_host = packet.cache_host;
+    if host_changed || route_changed {
         store_udp_route_hint(state, entry)?;
     }
     Ok(true)

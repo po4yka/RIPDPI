@@ -73,6 +73,18 @@ pub fn route_matches_payload_with_geo(
     })
 }
 
+pub(super) fn matches_observed_quic(
+    group: &DesyncGroup,
+    dest: SocketAddr,
+    host: &str,
+    geo: Option<&dyn GeoMatcher>,
+) -> bool {
+    predicates::matches_l34_with_geo(group, dest, TransportProtocol::Udp, geo)
+        && (group.matches.any_protocol
+            || group.matches.proto & !(ripdpi_packets::IS_IPV4 | ripdpi_packets::IS_TCP | ripdpi_packets::IS_UDP) == 0)
+        && predicates::matches_host_filter(group, Some(host), geo)
+}
+
 pub(super) fn group_matches(
     config: &RuntimeConfig,
     group: &DesyncGroup,

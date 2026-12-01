@@ -98,6 +98,19 @@ impl RuntimeState {
             self.geo_matcher.as_deref().map(|matcher| matcher as &dyn GeoMatcher),
         )
     }
+    pub(in crate::runtime) fn select_observed_quic(
+        &self,
+        target: SocketAddr,
+        payload: &[u8],
+        sni: &str,
+    ) -> Option<RuntimeConnectionRoute> {
+        self.services.select_observed_quic(
+            target,
+            payload,
+            sni,
+            self.geo_matcher.as_deref().map(|matcher| matcher as &dyn GeoMatcher),
+        )
+    }
     #[allow(clippy::too_many_arguments)]
     pub(in crate::runtime) fn select_next_route(
         &self,

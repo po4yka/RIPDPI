@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use ripdpi_packets::{
-    QuicInitialLayout, http_marker_info, parse_quic_initial, parse_quic_initial_layout, parse_tls,
+    QuicClientHelloTracker, QuicInitialLayout, http_marker_info, parse_quic_initial_layout, parse_tls,
     second_level_domain_span, tls_marker_info,
 };
 use ripdpi_strategy_config::{
@@ -82,6 +82,7 @@ pub struct TunEgressInterceptor<I> {
     has_ip_filters: bool,
     injector: I,
     http_first_payloads: http::HttpFirstPayloads,
+    quic_hellos: QuicClientHelloTracker<(SocketAddr, SocketAddr)>,
 }
 
 impl<I: TunPacketInjector> TunEgressInterceptor<I> {
@@ -111,7 +112,13 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
         let rules =
             strategy_yaml.map(|yaml| parse_rules(yaml, base_dir, lua_socket_owned)).transpose()?.unwrap_or_default();
         let has_ip_filters = rules.iter().any(|rule| !rule.matcher.filters.ip_filters_empty());
-        Ok(Self { rules, has_ip_filters, injector, http_first_payloads: http::HttpFirstPayloads::default() })
+        Ok(Self {
+            rules,
+            has_ip_filters,
+            injector,
+            http_first_payloads: http::HttpFirstPayloads::default(),
+            quic_hellos: QuicClientHelloTracker::default(),
+        })
     }
 
     pub fn handle_packet(&mut self, packet: &[u8]) -> bool {
@@ -127,17 +134,20 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
         };
         let packet = &packet[..meta.packet_end];
         let inspect_http = self.http_first_payloads.inspect(meta, packet);
-        let udp_protocol = if meta.transport == Transport::Udp {
-            ripdpi_protocol_detect::classify_l7(meta.payload(packet), meta.src_port, meta.dst_port, true)
-        } else {
-            L7Protocol::Unknown
+        let payload = meta.payload(packet);
+        let hello = (meta.transport == Transport::Udp)
+            .then(|| self.quic_hellos.observe((meta.src_addr(), meta.dst_addr()), payload, Instant::now()))
+            .flatten();
+        let udp_protocol = match (&hello, meta.transport) {
+            (Some(hello), _) => L7Protocol::Quic(QuicDissect { version: Some(hello.version) }),
+            (None, Transport::Udp) => ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, true),
+            _ => L7Protocol::Unknown,
         };
-
         let host = self
             .rules
             .iter()
             .any(|rule| !rule.matcher.filters.host_filters_empty())
-            .then(|| packet_host(meta.transport, meta.payload(packet), inspect_http))
+            .then(|| packet_host(meta.transport, payload, inspect_http, hello.as_ref()))
             .flatten();
         let destination = if self.has_ip_filters { resolve(meta.dst_addr().ip()) } else { None };
         let mut consumed = false;
@@ -151,7 +161,12 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
             ) {
                 continue;
             }
-            if rule.action.apply(packet, meta, inspect_http, &mut self.injector) {
+            if rule.action.apply(
+                packet,
+                meta,
+                || dissect_packet(meta, payload, inspect_http, &udp_protocol),
+                &mut self.injector,
+            ) {
                 consumed = true;
                 break;
             }
@@ -171,6 +186,8 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
         let flow_id = FlowId(flow_id(transport, src, dst));
         if transport == Transport::Tcp {
             self.http_first_payloads.close(src, dst);
+        } else {
+            self.quic_hellos.retain_flows(|flow| *flow != (src, dst));
         }
         for rule in &mut self.rules {
             if let EgressRuleAction::Strategy { registry, udp_flows, .. } = &mut rule.action {
@@ -183,6 +200,7 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
     }
 
     pub fn close_udp_source(&mut self, src: SocketAddr) {
+        self.quic_hellos.retain_flows(|flow| flow.0 != src);
         for rule in &mut self.rules {
             if let EgressRuleAction::Strategy { registry, udp_flows, .. } = &mut rule.action {
                 udp_flows.retain(|&flow_id, flow| {
@@ -211,6 +229,7 @@ impl<I: TunPacketInjector> TunEgressInterceptor<I> {
 
     pub fn expire_idle_udp_flows(&mut self, timeout: Duration, has_association: &dyn Fn(SocketAddr) -> bool) {
         let now = Instant::now();
+        self.quic_hellos.expire(now);
         for rule in &mut self.rules {
             if let EgressRuleAction::Strategy { registry, udp_flows, .. } = &mut rule.action {
                 udp_flows.retain(|&flow_id, flow| {
@@ -375,14 +394,13 @@ impl EgressRuleAction {
         &mut self,
         packet: &[u8],
         meta: PacketMeta,
-        inspect_http: bool,
+        dissect: impl FnOnce() -> Dissect,
         injector: &mut I,
     ) -> bool {
         match self {
             Self::Direct(action) => inject_direct_action(*action, packet, injector),
             Self::Strategy { registry, forward_original, udp_flows } => {
-                let consumed =
-                    execute_registry_action(registry, *forward_original, packet, meta, inspect_http, injector);
+                let consumed = execute_registry_action(registry, *forward_original, packet, meta, dissect(), injector);
                 if meta.transport == Transport::Udp {
                     let flow_id = FlowId(meta.flow_id());
                     if registry.has_flow(flow_id) {
@@ -423,11 +441,10 @@ fn execute_registry_action<I: TunPacketInjector>(
     forward_original: bool,
     packet: &[u8],
     meta: PacketMeta,
-    inspect_http: bool,
+    dissect: Dissect,
     injector: &mut I,
 ) -> bool {
     let payload = meta.payload(packet);
-    let dissect = dissect_packet(meta, payload, inspect_http);
     let conn = ConnectionState { packet_count: 1 };
     let caps = Capabilities { tier: CapabilityTier::Tier3, available: vec![RuntimeCapability::VpnMode] };
     let ctx = StrategyContext {
@@ -520,9 +537,13 @@ fn execute_registry_action<I: TunPacketInjector>(
     pure_drop || (all_injected && ((injected && (drop_original || !forward_original)) || (drop_original && decoy_sent)))
 }
 
-fn dissect_packet(meta: PacketMeta, payload: &[u8], inspect_http: bool) -> Dissect {
+fn dissect_packet(meta: PacketMeta, payload: &[u8], inspect_http: bool, udp_protocol: &L7Protocol) -> Dissect {
     let mut dissect = Dissect {
-        proto: classify_l7(meta, payload, inspect_http),
+        proto: if meta.transport == Transport::Udp {
+            udp_protocol.clone()
+        } else {
+            classify_tcp(meta, payload, inspect_http)
+        },
         src_port: meta.src_port,
         dst_port: meta.dst_port,
         is_ipv6: meta.is_ipv6,
@@ -534,28 +555,27 @@ fn dissect_packet(meta: PacketMeta, payload: &[u8], inspect_http: bool) -> Disse
     dissect
 }
 
-fn classify_l7(meta: PacketMeta, payload: &[u8], inspect_http: bool) -> L7Protocol {
-    match meta.transport {
-        Transport::Tcp => {
-            if let Some(host) = parse_tls(payload).map(|host| String::from_utf8_lossy(host).into_owned()) {
-                L7Protocol::Tls(TlsDissect { sni: Some(host), is_client_hello: true })
-            } else if inspect_http && http_marker_info(payload).is_some() {
-                let host = ripdpi_packets::http_request_authority(payload)
-                    .map(|authority| String::from_utf8_lossy(authority.host).into_owned());
-                L7Protocol::Http(HttpDissect { host, is_request: true })
-            } else {
-                // Same bytes, same class as the socket path (TLS without SNI, MTProto).
-                ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, false)
-            }
-        }
-        Transport::Udp => parse_quic_initial(payload).map_or_else(
-            || ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, true),
-            |quic| L7Protocol::Quic(QuicDissect { version: Some(quic.version) }),
-        ),
+fn classify_tcp(meta: PacketMeta, payload: &[u8], inspect_http: bool) -> L7Protocol {
+    if let Some(sni) = parse_tls(payload) {
+        return L7Protocol::Tls(TlsDissect {
+            sni: Some(String::from_utf8_lossy(sni).into_owned()),
+            is_client_hello: true,
+        });
     }
+    if inspect_http && http_marker_info(payload).is_some() {
+        let host = ripdpi_packets::http_request_authority(payload)
+            .map(|authority| String::from_utf8_lossy(authority.host).into_owned());
+        return L7Protocol::Http(HttpDissect { host, is_request: true });
+    }
+    ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, false)
 }
 
-fn packet_host(transport: Transport, payload: &[u8], inspect_http: bool) -> Option<(ProtocolName, String)> {
+fn packet_host(
+    transport: Transport,
+    payload: &[u8],
+    inspect_http: bool,
+    hello: Option<&ripdpi_packets::QuicClientHello>,
+) -> Option<(ProtocolName, String)> {
     match transport {
         Transport::Tcp => parse_tls(payload)
             .map(|host| (ProtocolName::Tls, String::from_utf8_lossy(host).trim_end_matches('.').to_ascii_lowercase()))
@@ -570,11 +590,10 @@ fn packet_host(transport: Transport, payload: &[u8], inspect_http: bool) -> Opti
                     )
                 })
             }),
-        Transport::Udp => parse_quic_initial_layout(payload).and_then(|layout| {
-            layout.info.client_hello.get(layout.info.tls_info.host_start..layout.info.tls_info.host_end).map(|host| {
-                (ProtocolName::Quic, String::from_utf8_lossy(host).trim_end_matches('.').to_ascii_lowercase())
-            })
-        }),
+        Transport::Udp => {
+            let host = std::str::from_utf8(hello?.host()).ok()?;
+            (!host.is_empty()).then(|| (ProtocolName::Quic, host.trim_end_matches('.').to_ascii_lowercase()))
+        }
     }
 }
 

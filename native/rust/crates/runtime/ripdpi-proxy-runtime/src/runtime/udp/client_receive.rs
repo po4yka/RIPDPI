@@ -3,12 +3,15 @@ use std::io;
 use std::net::{IpAddr, SocketAddr};
 use std::time::Instant;
 
+use ripdpi_proxy_runtime_adapter::model::config::QuicInitialMode;
+use ripdpi_proxy_runtime_adapter::udp_desync::{QuicClientHello, QuicClientHelloTracker};
+
 use super::flow::{UdpClientPacket, UdpFlowActivationState, UdpFlowKey, drain_errors};
 use super::flow_selection::{ensure_udp_flow_selected, retire_failed_udp_flow};
 use super::parse_socks5_udp_packet_with_host;
 use super::remote_feedback::{FeedbackBudget, Nonce, udp_feedback};
 use super::sockets::ClientDatagrams;
-use super::upstream_send::send_udp_flow_payload;
+use super::upstream_send::send_udp_flow_payload_with_host;
 use crate::runtime::state::{RuntimeState, is_device_local_target_for};
 use crate::sync::{Arc, AtomicBool, Ordering};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
@@ -20,6 +23,7 @@ pub(super) struct UdpClientReceiveConfig<'a> {
     pub(super) flow_limit: usize,
     pub(super) feedback_nonce: Option<&'a Nonce>,
     pub(super) feedback_budget: FeedbackBudget,
+    pub(super) quic_hellos: &'a mut QuicClientHelloTracker<UdpFlowKey>,
     pub(super) last_feedback_id: &'a mut u64,
 }
 
@@ -48,7 +52,7 @@ pub(super) fn receive_and_forward_udp_client_packet(
             } else {
                 (&client_buffer[..n], None)
             };
-            let Some(packet) = decode_udp_client_packet(
+            let Some(mut packet) = decode_udp_client_packet(
                 packet_bytes,
                 sender,
                 config.control_peer_ip,
@@ -59,6 +63,7 @@ pub(super) fn receive_and_forward_udp_client_packet(
             ) else {
                 return Ok(true);
             };
+            let hello = packet.observe_host(state, config.quic_hellos, now);
             if let Some(id) = datagram_id {
                 *config.last_feedback_id = id;
             }
@@ -84,7 +89,15 @@ pub(super) fn receive_and_forward_udp_client_packet(
                 entry.remote_feedback.begin(&entry.upstream, datagram_id, &config.feedback_budget);
                 drain_errors(state, client_relay, &packet.flow_key(), entry, config.feedback_nonce)?;
             }
-            let send_result = send_udp_flow_payload(state, entry, packet.payload, now, protect_path);
+            let send_result = send_udp_flow_payload_with_host(
+                state,
+                entry,
+                packet.payload,
+                now,
+                protect_path,
+                hello.as_ref(),
+                packet.host.as_deref(),
+            );
             if send_result.is_ok() {
                 state.note_application_traffic(packet.payload.len() as u64, 0);
             }
@@ -134,17 +147,52 @@ fn decode_udp_client_packet<'a>(
         return None;
     }
     *udp_client_addr = Some(sender);
-    let udp_payload = state.classify_udp_payload(parsed.payload);
     let authoritative_host = parsed.host.is_some();
     Some(UdpClientPacket {
         sender,
         original_target: parsed.target,
         payload: parsed.payload,
-        host: parsed.host.or(udp_payload.host),
+        host: parsed.host,
+        quic_sni: None,
         preserve_host_in_response: parsed.preserve_host_in_response,
-        cache_host: !authoritative_host && udp_payload.cache_host,
+        cache_host: false,
         host_is_authoritative: authoritative_host,
     })
+}
+
+impl UdpClientPacket<'_> {
+    fn observe_host(
+        &mut self,
+        state: &RuntimeState,
+        tracker: &mut QuicClientHelloTracker<UdpFlowKey>,
+        now: Instant,
+    ) -> Option<QuicClientHello> {
+        if self.payload.first().is_some_and(|byte| byte & 0xc0 == 0xc0) {
+            if state.udp_quic_observation_enabled() {
+                let hello = tracker.observe(self.flow_key(), self.payload, now)?;
+                let mode = state.udp_quic_mode(hello.version);
+                if mode == QuicInitialMode::Disabled && !state.has_socket_lua() {
+                    return None;
+                }
+                if mode != QuicInitialMode::Disabled
+                    && let Ok(sni) = std::str::from_utf8(hello.host())
+                    && !sni.is_empty()
+                {
+                    self.quic_sni = Some(sni.to_owned());
+                    if !self.host_is_authoritative {
+                        self.host.clone_from(&self.quic_sni);
+                        self.cache_host = mode == QuicInitialMode::RouteAndCache;
+                    }
+                }
+                return Some(hello);
+            }
+        } else if !self.host_is_authoritative {
+            let observed = state.classify_udp_payload(self.payload);
+            self.host = observed.host;
+            self.cache_host = observed.cache_host;
+        }
+        None
+    }
 }
 
 #[cfg(test)]

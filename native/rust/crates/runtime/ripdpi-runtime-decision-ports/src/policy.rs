@@ -180,6 +180,16 @@ pub trait PolicySelectionPort: Send + Sync {
         geo: Option<&dyn GeoMatcher>,
     ) -> Option<ConnectionRoute>;
 
+    fn select_observed_quic(
+        &self,
+        target: SocketAddr,
+        payload: &[u8],
+        sni: &str,
+        geo: Option<&dyn GeoMatcher>,
+    ) -> Option<ConnectionRoute> {
+        self.select_initial(target, Some(payload), Some(sni), false, TransportProtocol::Udp, geo)
+    }
+
     fn advance_route(
         &self,
         route: &ConnectionRoute,

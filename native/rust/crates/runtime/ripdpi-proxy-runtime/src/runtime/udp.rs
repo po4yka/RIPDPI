@@ -82,12 +82,14 @@ pub(super) fn udp_associate_loop(
     let flow_limit = state.udp_flow_limit();
     let feedback_budget = remote_feedback::new_budget();
     let mut last_feedback_id = 0;
+    let mut quic_hellos = ripdpi_proxy_runtime_adapter::udp_desync::QuicClientHelloTracker::default();
 
     while running.load(Ordering::Relaxed) && !state.shutdown_requested() {
         emit_due_direct_path_learning_timeouts(&state)?;
         flow_state
             .retain(|_, entry| entry.upstream_socks.as_ref().is_none_or(upstream_socks::UpstreamUdpSocks::is_open));
         let now = Instant::now();
+        quic_hellos.expire(now);
         if expiry_schedule.is_due(now) {
             expire_udp_flows(&state, &mut flow_state, protect_path.as_deref(), now, &mut expired_flow_keys)?;
             expiry_schedule.refresh(flow_state.values().map(|entry| entry.last_used));
@@ -102,6 +104,7 @@ pub(super) fn udp_associate_loop(
                 requested_udp_source,
                 flow_limit,
                 feedback_nonce: feedback_nonce.as_ref(),
+                quic_hellos: &mut quic_hellos,
                 feedback_budget: feedback_budget.clone(),
                 last_feedback_id: &mut last_feedback_id,
             },

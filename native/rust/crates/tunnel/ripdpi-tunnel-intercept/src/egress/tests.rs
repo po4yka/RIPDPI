@@ -29,7 +29,14 @@ fn udp_protocol_rules_do_not_inject_other_protocols_on_either_ip_family() {
                     assert_eq!(packet_payload(injected), payload);
                     if protocol == "quic" {
                         let meta = PacketMeta::parse(&packet).unwrap();
-                        let L7Protocol::Quic(quic) = dissect_packet(meta, payload, false).proto else {
+                        let L7Protocol::Quic(quic) = dissect_packet(
+                            meta,
+                            payload,
+                            false,
+                            &ripdpi_protocol_detect::classify_l7(payload, meta.src_port, meta.dst_port, true),
+                        )
+                        .proto
+                        else {
                             panic!("missing QUIC dissection");
                         };
                         assert_eq!(quic.version, Some(u32::from_be_bytes(payload[1..5].try_into().unwrap())));
@@ -620,7 +627,7 @@ fn quic_markers_are_raw_udp_payload_offsets() {
     let packet = ipv4_udp_packet(49152, 443, &payload);
     let meta = PacketMeta::parse(&packet).expect("packet metadata");
 
-    let dissect = dissect_packet(meta, meta.payload(&packet), false);
+    let dissect = dissect_packet(meta, meta.payload(&packet), false, &L7Protocol::Quic(QuicDissect { version: None }));
 
     let host = *dissect.markers.get(&MarkerName::Host).expect("host marker");
     let host_end = *dissect.markers.get(&MarkerName::HostEnd).expect("host end marker");
@@ -632,6 +639,34 @@ fn quic_markers_are_raw_udp_payload_offsets() {
     assert!(host < payload.len());
     assert!(host_end <= payload.len());
     assert!(sni_ext < payload.len());
+}
+
+#[test]
+fn split_quic_client_hello_selects_host_only_on_the_completing_flow() {
+    let flight = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
+    ));
+    let datagram = |part: &[u8]| {
+        let mut packet = part.to_vec();
+        packet.resize(1200, 0x40);
+        packet
+    };
+    let mut handshake_prefix = vec![0xf0];
+    handshake_prefix.extend_from_slice(&flight[1..19]);
+    handshake_prefix.push(20);
+    handshake_prefix.extend_from_slice(&[0; 20]);
+    let first = datagram(&[handshake_prefix.as_slice(), &flight[..600]].concat());
+    let last = datagram(&flight[600..]);
+    let yaml = "version: 1\nstrategies: [{id: scoped, match: {proto: [quic], hosts: [example.com]}, steps: [{type: udplen, delta: 4}]}]";
+    for ipv6 in [false, true] {
+        let mut interceptor = TunEgressInterceptor::new(Some(yaml), RecordingInjector::default()).unwrap();
+        interceptor.handle_packet(&udp_packet(ipv6, 49152, 443, &last));
+        interceptor.handle_packet(&udp_packet(ipv6, 49153, 443, &first));
+        assert!(interceptor.injector.packets.is_empty());
+        interceptor.handle_packet(&udp_packet(ipv6, 49152, 443, &first));
+        assert_eq!(interceptor.injector.packets.len(), 1);
+    }
 }
 
 #[test]
@@ -650,12 +685,21 @@ fn coalesced_quic_markers_point_into_the_second_initial_packet() {
     ] {
         let packet = ipv4_udp_packet(49152, 443, payload);
         let meta = PacketMeta::parse(&packet).expect("packet metadata");
-        let dissect = dissect_packet(meta, meta.payload(&packet), false);
+        let dissect =
+            dissect_packet(meta, meta.payload(&packet), false, &L7Protocol::Quic(QuicDissect { version: None }));
         assert_eq!(dissect.markers.get(&MarkerName::Host), Some(&638));
         assert_eq!(dissect.markers.get(&MarkerName::HostEnd), Some(&649));
         assert_eq!(dissect.markers.get(&MarkerName::SniExt), Some(&633));
         assert_eq!(dissect.markers.get(&MarkerName::ExtLen), Some(&76));
-        assert_eq!(packet_host(Transport::Udp, payload, false), Some((ProtocolName::Quic, "example.com".to_string())));
+        assert_eq!(
+            packet_host(
+                Transport::Udp,
+                payload,
+                false,
+                QuicClientHelloTracker::default().observe((), payload, Instant::now()).as_ref()
+            ),
+            Some((ProtocolName::Quic, "example.com".to_string()))
+        );
     }
 }
 
@@ -1211,11 +1255,11 @@ fn http_authority_metadata_preserves_raw_host_markers() {
     let payload = b"GET http://real.example/path HTTP/1.1\r\nHost: decoy.example\r\n\r\n";
     let packet = tcp_stream_packet(101, false, payload);
     let meta = PacketMeta::parse(&packet).unwrap();
-    let dissect = dissect_packet(meta, payload, true);
+    let dissect = dissect_packet(meta, payload, true, &L7Protocol::Unknown);
     assert!(
         matches!(dissect.proto, L7Protocol::Http(HttpDissect { host: Some(ref host), .. }) if host == "real.example")
     );
-    assert_eq!(packet_host(Transport::Tcp, payload, true), Some((ProtocolName::Http, "real.example".into())));
+    assert_eq!(packet_host(Transport::Tcp, payload, true, None), Some((ProtocolName::Http, "real.example".into())));
     let start = dissect.markers[&MarkerName::Host];
     let end = dissect.markers[&MarkerName::HostEnd];
     assert_eq!(&payload[start..end], b"decoy.example");

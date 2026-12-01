@@ -31,6 +31,19 @@ impl PolicySelectionPort for ServicesStateHandle {
         result
     }
 
+    fn select_observed_quic(
+        &self,
+        target: SocketAddr,
+        _payload: &[u8],
+        sni: &str,
+        geo: Option<&dyn GeoMatcher>,
+    ) -> Option<ConnectionRoute> {
+        let mut cache = self.0.policy.cache.write().ok()?;
+        let result = cache.select_quic_initial_with_host(&self.0.config, target, sni, geo);
+        self.0.flush_autolearn(&mut cache);
+        result
+    }
+
     fn advance_route(&self, route: &ConnectionRoute, advance: RouteAdvance<'_>) -> io::Result<Option<ConnectionRoute>> {
         let mut cache = self.0.policy.cache.write().map_err(|_| io::Error::other("policy cache lock poisoned"))?;
         let result = cache.advance_route(&self.0.config, route, advance)?;

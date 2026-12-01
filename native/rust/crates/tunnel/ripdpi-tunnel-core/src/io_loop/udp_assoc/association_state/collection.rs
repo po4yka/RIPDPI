@@ -49,6 +49,7 @@ impl From<&UdpAssociationKey> for UdpAssociationKey {
 /// Owner-scoped transports and their bounded source, worker and destination indexes.
 #[derive(Default)]
 pub(in crate::io_loop) struct UdpAssociations {
+    pub(in crate::io_loop::udp_assoc) quic_hellos: ripdpi_packets::QuicClientHelloTracker<FlowRegistrationId>,
     entries: HashMap<UdpAssociationKey, UdpAssociation>,
     by_id: HashMap<u64, UdpAssociationKey>,
     source_counts: HashMap<SocketAddr, usize>,
@@ -151,6 +152,7 @@ impl UdpAssociations {
     ) {
         if self.destinations.get(request).is_some_and(|(_, id)| *id == association_id) {
             self.destinations.remove(request);
+            self.quic_hellos.retain_flows(|id| id.request() != *request);
         }
     }
 
@@ -209,6 +211,7 @@ impl UdpAssociations {
         self.by_id.clear();
         self.source_counts.clear();
         self.destinations.clear();
+        self.quic_hellos.retain_flows(|_| false);
         self.entries.drain()
     }
 

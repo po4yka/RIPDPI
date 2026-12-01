@@ -96,6 +96,15 @@ Relevant sources:
 - `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs`
 - `native/rust/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs`
 
+## QUIC ClientHello recognition
+
+The UDP proxy and TUN observers collect Initial CRYPTO ranges from successive
+datagrams on the same flow. Once all bytes of a QUIC v1 or v2 ClientHello
+arrive, the observer reports the visible server name if present. Original
+datagrams continue on their normal path during observation. A retransmission
+with identical bytes can fill a gap. Conflicting bytes discard an incomplete
+observation. Packet editing still uses positions in the current datagram.
+
 ## Methods Actually Used
 
 | Method | Defined in | Reached from | When it is used | Purpose |

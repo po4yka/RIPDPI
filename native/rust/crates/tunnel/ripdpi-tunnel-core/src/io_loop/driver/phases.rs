@@ -870,6 +870,25 @@ mod tests {
         }
     }
 
+    /// # Cancel safety:
+    /// cancel-safe: the test owns the loop state and its workers.
+    #[tokio::test]
+    async fn forwarded_udp_association_reports_a_split_quic_name_after_completion() {
+        let flight = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
+        ));
+        let handler = RecordingEgressHandler::new(false, Arc::default());
+        let mut state = test_loop_state(Box::new(handler));
+        for (index, part) in flight.as_chunks::<600>().0.iter().enumerate() {
+            let mut datagram = part.to_vec();
+            datagram.resize(1200, 0x40);
+            route_tun_packet(&ipv4_udp_packet(45891, 443, &datagram), &mut state);
+            assert_eq!(state.stats.dns_snapshot().last_host.as_deref(), (index == 1).then_some("example.com"));
+        }
+        state.shutdown().await;
+    }
+
     #[test]
     fn closed_udp_source_reaches_tun_egress_handler_once() {
         struct CloseRecorder(Arc<Mutex<Vec<std::net::SocketAddr>>>);

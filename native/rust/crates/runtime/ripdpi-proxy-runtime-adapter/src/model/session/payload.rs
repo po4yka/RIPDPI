@@ -30,6 +30,21 @@ pub struct UdpPayloadClassifier {
     config: RuntimeConfig,
 }
 
+impl UdpPayloadClassifier {
+    pub fn observes_quic(&self) -> bool {
+        self.config.quic.initial_mode != ripdpi_config::QuicInitialMode::Disabled
+            && (self.config.quic.support_v1 || self.config.quic.support_v2)
+    }
+
+    pub fn quic_mode_for_version(&self, version: u32) -> ripdpi_config::QuicInitialMode {
+        match version {
+            1 if self.config.quic.support_v1 => self.config.quic.initial_mode,
+            0x6b33_43cf if self.config.quic.support_v2 => self.config.quic.initial_mode,
+            _ => ripdpi_config::QuicInitialMode::Disabled,
+        }
+    }
+}
+
 pub fn udp_payload_classifier(config: &RuntimeConfig) -> UdpPayloadClassifier {
     UdpPayloadClassifier { config: config.clone() }
 }

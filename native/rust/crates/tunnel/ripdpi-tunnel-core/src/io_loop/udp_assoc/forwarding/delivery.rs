@@ -83,7 +83,6 @@ pub(super) fn deliver_udp_datagram(
                 auth,
                 key,
                 destination.resolved_dest,
-                &datagram.payload,
                 dns_cache,
                 closed_sources,
                 idle_timeout,
@@ -91,7 +90,6 @@ pub(super) fn deliver_udp_datagram(
                 protect_path,
                 cancel,
                 udp_tx,
-                stats,
             );
             let destination = Arc::new(UdpDestination::new(
                 destination.target.clone(),

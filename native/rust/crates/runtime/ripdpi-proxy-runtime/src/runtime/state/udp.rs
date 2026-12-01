@@ -33,6 +33,18 @@ impl RuntimeState {
             out, target, host, payload,
         );
     }
+    pub(in crate::runtime) fn udp_quic_mode(
+        &self,
+        version: u32,
+    ) -> ripdpi_proxy_runtime_adapter::model::config::QuicInitialMode {
+        self.udp_payload_classifier.quic_mode_for_version(version)
+    }
+    pub(in crate::runtime) fn has_socket_lua(&self) -> bool {
+        self.lua_strategies.is_some()
+    }
+    pub(in crate::runtime) fn udp_quic_observation_enabled(&self) -> bool {
+        self.lua_strategies.is_some() || self.udp_payload_classifier.observes_quic()
+    }
     pub(in crate::runtime) fn classify_udp_payload(&self, payload: &[u8]) -> UdpPayloadInfo {
         runtime_classify_udp_payload(&self.udp_payload_classifier, payload)
     }

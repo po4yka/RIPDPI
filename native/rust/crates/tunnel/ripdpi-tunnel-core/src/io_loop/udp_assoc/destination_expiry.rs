@@ -12,6 +12,7 @@ pub(in crate::io_loop) fn expire_udp_destinations(
     cache: &mut Option<DnsCache>,
     idle_timeout: Duration,
 ) {
+    associations.quic_hellos.expire(std::time::Instant::now());
     expire_udp_destinations_at(associations, cache, idle_timeout, now_millis());
 }
 

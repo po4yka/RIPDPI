@@ -149,6 +149,30 @@ impl SocketLuaFlow {
         host: Option<&str>,
         tcp_mss: Option<u16>,
     ) -> io::Result<Option<DesyncPlan>> {
+        self.plan_with_hello(src, dst, proto, payload, host, tcp_mss, None)
+    }
+
+    pub fn plan_udp(
+        &self,
+        src: SocketAddr,
+        dst: SocketAddr,
+        payload: &[u8],
+        host: Option<&str>,
+        hello: Option<&ripdpi_packets::QuicClientHello>,
+    ) -> io::Result<Option<DesyncPlan>> {
+        self.plan_with_hello(src, dst, "udp", payload, host, None, hello)
+    }
+
+    fn plan_with_hello(
+        &self,
+        src: SocketAddr,
+        dst: SocketAddr,
+        proto: &str,
+        payload: &[u8],
+        host: Option<&str>,
+        tcp_mss: Option<u16>,
+        hello: Option<&ripdpi_packets::QuicClientHello>,
+    ) -> io::Result<Option<DesyncPlan>> {
         let tcp = match proto {
             "tcp" => true,
             "udp" => false,
@@ -166,6 +190,11 @@ impl SocketLuaFlow {
             let result = dissect_payload(src, dst, true, payload, head.as_deref(), inspect_http);
             window.advance(head, result.0.proto != L7Protocol::Unknown);
             result
+        } else if let Some(hello) = hello {
+            let (mut dissect, _, _) = dissect_payload(src, dst, false, payload, None, false);
+            dissect.proto = L7Protocol::Quic(QuicDissect { version: Some(hello.version) });
+            let sni = std::str::from_utf8(hello.host()).ok().filter(|name| !name.is_empty()).map(str::to_owned);
+            (dissect, Some(ProtocolName::Quic), sni)
         } else {
             dissect_payload(src, dst, false, payload, Some(payload), false)
         };

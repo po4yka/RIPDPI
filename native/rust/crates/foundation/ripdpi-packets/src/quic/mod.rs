@@ -8,6 +8,9 @@ mod parse;
 mod probe;
 mod response;
 mod tamper;
+mod tracker;
+
+pub use tracker::{QuicClientHello, QuicClientHelloTracker};
 
 pub use build::{build_quic_initial_from_tls, default_fake_quic_compat, packetize_quic_initial};
 pub use fake_initial::{

@@ -161,3 +161,16 @@ fn ack_only_initial_and_short_header_tail_keep_the_same_client_hello() {
         assert_eq!(parse_quic_initial(&joined).expect("ACK and short header").client_hello, HELLO);
     }
 }
+
+#[test]
+fn separate_datagrams_recover_the_independent_client_hello() {
+    for datagram in COALESCED {
+        let (first, last) = datagram.split_at(600);
+        let now = std::time::Instant::now();
+        let mut tracker = QuicClientHelloTracker::default();
+        assert!(tracker.observe(0, first, now).is_none());
+        let hello = tracker.observe(0, last, now).expect("complete all observed CRYPTO bytes");
+        assert_eq!(hello.host(), b"example.com");
+        assert_eq!(hello.version, u32::from_be_bytes(datagram[1..5].try_into().unwrap()));
+    }
+}
