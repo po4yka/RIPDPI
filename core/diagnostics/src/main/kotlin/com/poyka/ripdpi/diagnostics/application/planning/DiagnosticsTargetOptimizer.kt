@@ -22,7 +22,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DiagnosticsTargetOptimizer
+internal class DiagnosticsTargetOptimizer
     @Inject
     constructor() : ScanTargetOutcomeRecorder {
         private data class Scope(

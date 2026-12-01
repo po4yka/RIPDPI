@@ -21,10 +21,10 @@ class DiagnosticsOwnedTlsSourceRulesTest {
             )
         val guardedFiles =
             listOf(
-                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DomainReachabilityScanner.kt",
-                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/Tcp16FatHeaderProbe.kt",
-                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/rkn/RknLayeredProbePipeline.kt",
-                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpich/WebhostFarm.kt",
+                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/reach/DomainReachabilityScanner.kt",
+                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/tcp16/Tcp16FatHeaderProbe.kt",
+                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/rkn/RknLayeredProbePipeline.kt",
+                "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/subnet/WebhostFarm.kt",
             )
 
         val offenders =

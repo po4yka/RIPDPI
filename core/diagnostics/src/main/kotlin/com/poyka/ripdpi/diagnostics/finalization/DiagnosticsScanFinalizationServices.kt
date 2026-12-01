@@ -38,7 +38,6 @@ import com.poyka.ripdpi.diagnostics.evidence.inferEdgeHost
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsScopeLoss
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
-import com.poyka.ripdpi.diagnostics.finalization.ScanTargetOutcomeRecorder
 import com.poyka.ripdpi.diagnostics.finalization.revokePersistedNetworkScope
 import com.poyka.ripdpi.diagnostics.finalization.withoutNetworkScopeAuthority
 import com.poyka.ripdpi.diagnostics.finalization.withoutScopeAuthority

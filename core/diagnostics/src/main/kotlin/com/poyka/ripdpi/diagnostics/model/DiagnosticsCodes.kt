@@ -10,4 +10,4 @@ internal const val NetworkScopeUnverifiedDiagnosis = "network_scope_unverified"
 
 internal const val RawPathSettlementContextKind = "post_runtime_restore"
 
-const val StrategyFailureHandoverClassification = "strategy_failure"
+internal const val StrategyFailureHandoverClassification = "strategy_failure"
