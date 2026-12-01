@@ -22,8 +22,7 @@ class StrategyCandidateApplier
                 .map { settings ->
                     (report.tcpCandidates.map { it to true } + report.quicCandidates.map { it to false })
                         .filter { (candidate, tcpLane) ->
-                            DiagnosticsScanWorkflow
-                                .candidateStrategySettings(candidate, tcpLane, settings)
+                            candidateStrategySettings(candidate, tcpLane, settings)
                                 .let { it != null && it != settings }
                         }.mapTo(mutableSetOf()) { (candidate, _) -> candidate.id }
                 }.distinctUntilChanged()
@@ -39,7 +38,7 @@ class StrategyCandidateApplier
             val candidate = tcp ?: report?.quicCandidates?.firstOrNull { it.id == candidateId } ?: return false
             var applied = false
             appSettingsRepository.update {
-                DiagnosticsScanWorkflow.candidateStrategySettings(candidate, tcpLane = tcp != null, build())?.let {
+                candidateStrategySettings(candidate, tcpLane = tcp != null, build())?.let {
                     clear().mergeFrom(it)
                     applied = true
                 }

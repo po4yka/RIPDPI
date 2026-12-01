@@ -122,7 +122,7 @@ class RememberedPolicySessionTracker
                     deliveryId = failureHandover.deliveryId,
                     mode = failureHandover.mode,
                     currentFingerprintHash = resolvedPolicy.fingerprintHash,
-                    classification = AutomaticProbeCoordinator.CLASSIFICATION_STRATEGY_FAILURE,
+                    classification = StrategyFailureHandoverClassification,
                     currentNetworkValidated = true,
                     currentCaptivePortalDetected = false,
                     usedRememberedPolicy = true,

@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
 import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
+import com.poyka.ripdpi.diagnostics.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
@@ -25,7 +26,6 @@ import com.poyka.ripdpi.diagnostics.domain.ExecutionPolicy
 import com.poyka.ripdpi.diagnostics.domain.ScanContext
 import com.poyka.ripdpi.diagnostics.domain.ScanPlan
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
-import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementContextKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

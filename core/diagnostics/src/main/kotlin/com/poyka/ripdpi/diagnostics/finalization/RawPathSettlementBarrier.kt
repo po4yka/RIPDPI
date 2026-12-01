@@ -18,7 +18,6 @@ import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
 
-internal const val RawPathSettlementContextKind = "post_runtime_restore"
 internal const val RawPathSettlementSupersededSummary = "Raw-path runtime settlement superseded by user stop"
 internal const val RawPathSettlementInconclusiveSummaryPrefix = "Raw-path runtime settlement inconclusive"
 internal const val MalformedRawPathSettlementSummary = "Raw-path runtime settlement receipt was unreadable"

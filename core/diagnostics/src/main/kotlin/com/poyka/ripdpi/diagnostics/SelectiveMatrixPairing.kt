@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.diagnostics.finalization.NetworkScopeUnverifiedDiagnosis
+import com.poyka.ripdpi.diagnostics.NetworkScopeUnverifiedDiagnosis
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -8,13 +8,6 @@ import kotlinx.serialization.json.Json
 import java.security.MessageDigest
 
 const val SelectiveMatrixPairMaxStartGapMs: Long = 30L * 60L * 1_000L
-
-@Serializable
-data class SelectiveMatrixRevisions(
-    val targetSet: String,
-    val probeParameters: String,
-    val appConfiguration: String,
-)
 
 internal fun selectiveMatrixRevisions(
     matrix: SelectiveMatrixConfig,

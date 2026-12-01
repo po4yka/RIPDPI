@@ -34,7 +34,6 @@ import com.poyka.ripdpi.diagnostics.DomainTarget
 import com.poyka.ripdpi.diagnostics.EngineRequestEncoder
 import com.poyka.ripdpi.diagnostics.NetworkMetadataProvider
 import com.poyka.ripdpi.diagnostics.NetworkSnapshotModel
-import com.poyka.ripdpi.diagnostics.ProbeResult
 import com.poyka.ripdpi.diagnostics.QuicTarget
 import com.poyka.ripdpi.diagnostics.ScanContextCollector
 import com.poyka.ripdpi.diagnostics.ScanPathMode
@@ -62,38 +61,8 @@ import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
 
-internal enum class DiagnosticsScanOrigin {
-    USER_INITIATED,
-    AUTOMATIC_BACKGROUND,
-    DNS_CORRECTED_REPROBE,
-}
-
 private const val StrategyProbeSuiteFullMatrixV1 = "full_matrix_v1"
 private val RequestFactoryLog = Logger.withTag("DiagnosticsScanRequestFactory")
-
-internal data class PreparedDiagnosticsScan(
-    val sessionId: String,
-    val settings: com.poyka.ripdpi.proto.AppSettings,
-    val pathMode: ScanPathMode,
-    val intent: DiagnosticsIntent,
-    val context: ScanContext,
-    val plan: ScanPlan,
-    val requestJson: String,
-    val scanOrigin: DiagnosticsScanOrigin,
-    val includePublicIpInSnapshots: Boolean = scanOrigin != DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND,
-    val launchTrigger: DiagnosticsScanLaunchTrigger?,
-    val exposeProgress: Boolean,
-    val registerActiveBridge: Boolean,
-    val networkFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint?,
-    val preferredDnsPath: com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate?,
-    val initialSession: ScanSessionEntity,
-    val preScanSnapshot: NetworkSnapshotEntity,
-    val preScanContext: DiagnosticContextEntity,
-    val reprobeForSessionId: String? = null,
-    val inPathRouteLease: DiagnosticsInPathRouteLease? = null,
-    val localNetworkDeferrals: List<ProbeResult> = emptyList(),
-    val networkScope: DiagnosticsNetworkScope? = null,
-)
 
 @Singleton
 internal class DiagnosticsScanRequestFactory

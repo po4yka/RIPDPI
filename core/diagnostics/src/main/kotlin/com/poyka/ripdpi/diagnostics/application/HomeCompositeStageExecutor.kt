@@ -9,8 +9,8 @@ import com.poyka.ripdpi.data.InPathRouteUnavailableReason
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.diagnostics.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.finalization.RawPathHomeSettlementDisposition
-import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementInconclusiveSummaryPrefix
 import com.poyka.ripdpi.diagnostics.finalization.evaluateForHomeContinuation
 import kotlinx.coroutines.CancellationException

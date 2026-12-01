@@ -33,8 +33,8 @@ internal class DiagnosticsHomeRecommendationApplier
         internal suspend fun applyValidatedRecommendation(strategyProbe: StrategyProbeReport?): StrategyApplyResult? {
             val recommendation = strategyProbe?.recommendation
             if (strategyProbe == null || recommendation == null ||
-                DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(strategyProbe) !=
-                DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Eligible
+                evaluateBackgroundAutoPersistEligibility(strategyProbe) !=
+                BackgroundAutoPersistEligibility.Eligible
             ) {
                 return null
             }
@@ -256,8 +256,8 @@ internal class DiagnosticsHomeAuditOutcomeBuilder
                             strategyProbe.quicCandidates.firstOrNull { it.id == recommendation.quicCandidateId },
                         )
                     winningCandidates.any { it.succeededTargets > 0 } &&
-                        DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(strategyProbe) is
-                            DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Rejected
+                        evaluateBackgroundAutoPersistEligibility(strategyProbe) is
+                            BackgroundAutoPersistEligibility.Rejected
                 } ?: false
             } ?: false
 
@@ -352,7 +352,7 @@ internal class DefaultDiagnosticsHomeWorkflowService
         override suspend fun finalizeHomeAudit(sessionId: String): DiagnosticsHomeAuditOutcome =
             withContext(Dispatchers.IO) {
                 val session = scanRecordStore.getScanSession(sessionId)
-                val report = session?.reportJson?.let { DiagnosticsSessionQueries.decodeScanReport(json, it) }
+                val report = session?.reportJson?.let { decodeScanReport(json, it) }
                 val recordedFingerprintHash =
                     session?.networkScopeKey ?: session?.triggerCurrentFingerprintHash
                         ?: artifactQueryStore
@@ -431,7 +431,7 @@ internal class DefaultDiagnosticsHomeWorkflowService
         override suspend fun summarizeVerification(sessionId: String): DiagnosticsHomeVerificationOutcome =
             withContext(Dispatchers.IO) {
                 val session = scanRecordStore.getScanSession(sessionId)
-                val report = session?.reportJson?.let { DiagnosticsSessionQueries.decodeScanReport(json, it) }
+                val report = session?.reportJson?.let { decodeScanReport(json, it) }
                 summarizeHomeVerification(sessionId, session, report)
             }
     }

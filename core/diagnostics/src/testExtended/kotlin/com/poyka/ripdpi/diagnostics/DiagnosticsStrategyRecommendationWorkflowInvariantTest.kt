@@ -162,8 +162,8 @@ class DiagnosticsStrategyRecommendationWorkflowInvariantTest {
 
         assertNull(DiagnosticsScanWorkflow.validatedRecommendationSettings(strategy, settings))
         org.junit.Assert.assertTrue(
-            DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(strategy) is
-                DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Rejected,
+            evaluateBackgroundAutoPersistEligibility(strategy) is
+                BackgroundAutoPersistEligibility.Rejected,
         )
     }
 

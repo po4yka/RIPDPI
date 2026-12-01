@@ -18,8 +18,6 @@ private const val DefaultAutomaticAuditQuicTargets = 2
 private const val DefaultManualStrategyDomainTargets = 12
 private const val DefaultManualStrategyQuicTargets = 8
 
-internal const val StrategyProbeSuiteQuickV1 = "quick_v1"
-
 data class ActiveProbeSafetyPolicy(
     val automaticHandoverProbeDelayMs: Long = DefaultAutomaticHandoverProbeDelaySeconds * MillisPerSecond,
     val automaticHandoverProbeCooldownMs: Long =
@@ -50,7 +48,7 @@ data class ActiveProbeSafetyPolicy(
     }
 
     internal fun cooldownMsForHandoverClassification(classification: String): Long =
-        if (classification == AutomaticProbeCoordinator.CLASSIFICATION_STRATEGY_FAILURE) {
+        if (classification == StrategyFailureHandoverClassification) {
             automaticStrategyFailureProbeCooldownMs
         } else {
             automaticHandoverProbeCooldownMs

@@ -229,7 +229,7 @@ private suspend fun resolveConnectivityAssessment(
             ?.takeIf {
                 inPathStage?.isCompletedStage() == true &&
                     inPathSession.status == "completed"
-            }?.let { DiagnosticsSessionQueries.decodeScanReport(json, it) }
+            }?.let { decodeScanReport(json, it) }
             ?.takeIf { it.pathMode == ScanPathMode.IN_PATH }
     val serviceRuntime =
         buildServiceRuntimeAssessment(

@@ -29,9 +29,6 @@ import javax.inject.Named
 import javax.inject.Singleton
 import com.poyka.ripdpi.diagnostics.contract.engine.ScanReportDisposition as EngineScanReportDisposition
 
-internal const val AutomaticProbeProfileId = "automatic-probing"
-internal const val AutomaticAuditProfileId = "automatic-audit"
-
 internal data class BridgeSessionHandle(
     val bridge: NetworkDiagnosticsBridge,
     val sessionId: String,

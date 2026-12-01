@@ -347,3 +347,11 @@ internal fun EngineProgressWire.toScanProgress(): ScanProgress =
                 phase == "throughput" && !isFinished
             },
     )
+
+internal fun decodeScanReport(
+    json: Json,
+    payload: String?,
+): ScanReport? =
+    payload?.takeIf { it.isNotBlank() }?.let {
+        runCatching { json.decodeStoredEngineScanReportWire(it).toScanReport() }.getOrNull()
+    }

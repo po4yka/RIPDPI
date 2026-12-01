@@ -18,9 +18,9 @@ import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
+import com.poyka.ripdpi.diagnostics.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchTrigger
-import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer

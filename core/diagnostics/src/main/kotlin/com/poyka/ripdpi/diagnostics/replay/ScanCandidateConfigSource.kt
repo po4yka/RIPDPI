@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.replay
 
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
-import com.poyka.ripdpi.diagnostics.DiagnosticsSessionQueries
+import com.poyka.ripdpi.diagnostics.decodeScanReport
 import kotlinx.serialization.json.Json
 
 fun interface ScanCandidateConfigSource {
@@ -22,7 +22,7 @@ class StoredScanCandidateConfigSource(
         val report =
             scanRecordStore
                 .getScanSession(sessionId)
-                ?.let { DiagnosticsSessionQueries.decodeScanReport(json, it.reportJson) }
+                ?.let { decodeScanReport(json, it.reportJson) }
                 ?.strategyProbeReport ?: return null
         return (report.tcpCandidates + report.quicCandidates)
             .firstOrNull { it.id == candidateId }

@@ -16,7 +16,7 @@ internal suspend fun buildCompletedStageSummary(
         persistedSession
             ?.reportJson
             ?.takeIf(String::isNotBlank)
-            ?.let { reportJson -> DiagnosticsSessionQueries.decodeScanReport(json, reportJson) }
+            ?.let { reportJson -> decodeScanReport(json, reportJson) }
     val completionKind =
         report?.completionKind
             ?: persistedSession?.reportCompletionKind?.let { kind ->
@@ -144,7 +144,7 @@ internal suspend fun decodeReport(
     json: Json,
 ) = sessionId?.let {
     scanRecordStore.getScanSession(it)?.reportJson?.let { r ->
-        DiagnosticsSessionQueries.decodeScanReport(json, r)
+        decodeScanReport(json, r)
     }
 }
 

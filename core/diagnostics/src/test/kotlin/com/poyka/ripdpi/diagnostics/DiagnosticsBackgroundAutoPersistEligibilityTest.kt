@@ -6,7 +6,7 @@ import org.junit.Test
 class DiagnosticsBackgroundAutoPersistEligibilityTest {
     @Test
     fun `high confidence strong coverage is eligible`() {
-        assertEquals(DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Eligible, eligibility())
+        assertEquals(BackgroundAutoPersistEligibility.Eligible, eligibility())
     }
 
     @Test
@@ -24,7 +24,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
                     ),
             )
 
-        assertEquals(DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Eligible, eligibility(assessment))
+        assertEquals(BackgroundAutoPersistEligibility.Eligible, eligibility(assessment))
     }
 
     @Test
@@ -40,13 +40,13 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
             )
 
         val eligibility =
-            DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(
+            evaluateBackgroundAutoPersistEligibility(
                 requireNotNull(report.strategyProbeReport),
             )
 
         assertEquals(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Rejected(
-                DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.MISSING_CONTROL_EVIDENCE,
+            BackgroundAutoPersistEligibility.Rejected(
+                BackgroundAutoPersistRejectionReason.MISSING_CONTROL_EVIDENCE,
             ),
             eligibility,
         )
@@ -71,8 +71,8 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
             )
 
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.MISSING_CONTROL_EVIDENCE,
-            DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(
+            BackgroundAutoPersistRejectionReason.MISSING_CONTROL_EVIDENCE,
+            evaluateBackgroundAutoPersistEligibility(
                 requireNotNull(report.strategyProbeReport),
             ),
         )
@@ -97,8 +97,8 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
             )
 
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.MISSING_CONTROL_EVIDENCE,
-            DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(
+            BackgroundAutoPersistRejectionReason.MISSING_CONTROL_EVIDENCE,
+            evaluateBackgroundAutoPersistEligibility(
                 requireNotNull(report.strategyProbeReport),
             ),
         )
@@ -107,7 +107,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
     @Test
     fun `missing audit assessment is rejected`() {
         assertRejected(
-            reason = DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.MISSING_AUDIT_ASSESSMENT,
+            reason = BackgroundAutoPersistRejectionReason.MISSING_AUDIT_ASSESSMENT,
             actual = eligibility(assessment = null),
         )
     }
@@ -116,7 +116,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
     fun `medium confidence is rejected`() {
         val assessment = scanWorkflowAuditAssessment().withConfidence(StrategyProbeAuditConfidenceLevel.MEDIUM)
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.LOW_CONFIDENCE,
+            BackgroundAutoPersistRejectionReason.LOW_CONFIDENCE,
             eligibility(assessment),
         )
     }
@@ -125,7 +125,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
     fun `low confidence is rejected`() {
         val assessment = scanWorkflowAuditAssessment().withConfidence(StrategyProbeAuditConfidenceLevel.LOW)
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.LOW_CONFIDENCE,
+            BackgroundAutoPersistRejectionReason.LOW_CONFIDENCE,
             eligibility(assessment),
         )
     }
@@ -134,7 +134,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
     fun `insufficient matrix coverage is rejected`() {
         val assessment = scanWorkflowAuditAssessment().withCoverage(matrixCoveragePercent = 74)
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.INSUFFICIENT_MATRIX_COVERAGE,
+            BackgroundAutoPersistRejectionReason.INSUFFICIENT_MATRIX_COVERAGE,
             eligibility(assessment),
         )
     }
@@ -143,7 +143,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
     fun `insufficient winner coverage is rejected`() {
         val assessment = scanWorkflowAuditAssessment().withCoverage(winnerCoveragePercent = 49)
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.INSUFFICIENT_WINNER_COVERAGE,
+            BackgroundAutoPersistRejectionReason.INSUFFICIENT_WINNER_COVERAGE,
             eligibility(assessment),
         )
     }
@@ -151,7 +151,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
     @Test
     fun `missing winner target success is rejected`() {
         assertRejected(
-            DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason.NO_WINNER_TARGET_SUCCESS,
+            BackgroundAutoPersistRejectionReason.NO_WINNER_TARGET_SUCCESS,
             eligibility(tcpSucceededTargets = 0, quicSucceededTargets = 0),
         )
     }
@@ -160,7 +160,7 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
         assessment: StrategyProbeAuditAssessment? = scanWorkflowAuditAssessment(),
         tcpSucceededTargets: Int = 1,
         quicSucceededTargets: Int = 1,
-    ): DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility {
+    ): BackgroundAutoPersistEligibility {
         val report =
             scanReportWithStrategyProbe(
                 proxyConfigJson = validRecommendedProxyConfigJson(),
@@ -170,16 +170,16 @@ class DiagnosticsBackgroundAutoPersistEligibilityTest {
                 tcpSucceededTargets = tcpSucceededTargets,
                 quicSucceededTargets = quicSucceededTargets,
             )
-        return DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(
+        return evaluateBackgroundAutoPersistEligibility(
             requireNotNull(report.strategyProbeReport),
         )
     }
 
     private fun assertRejected(
-        reason: DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason,
-        actual: DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility,
+        reason: BackgroundAutoPersistRejectionReason,
+        actual: BackgroundAutoPersistEligibility,
     ) {
-        assertEquals(DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Rejected(reason), actual)
+        assertEquals(BackgroundAutoPersistEligibility.Rejected(reason), actual)
     }
 
     private fun StrategyProbeAuditAssessment.withConfidence(level: StrategyProbeAuditConfidenceLevel) =

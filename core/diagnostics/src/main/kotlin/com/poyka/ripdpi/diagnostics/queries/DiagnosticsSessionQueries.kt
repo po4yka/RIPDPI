@@ -200,14 +200,6 @@ internal object DiagnosticsSessionQueries {
             )
     }
 
-    fun decodeScanReport(
-        json: Json,
-        payload: String?,
-    ): ScanReport? =
-        payload?.takeIf { it.isNotBlank() }?.let {
-            runCatching { json.decodeStoredEngineScanReportWire(it).toScanReport() }.getOrNull()
-        }
-
     private fun decodeStrategySignature(
         json: Json,
         payload: String?,

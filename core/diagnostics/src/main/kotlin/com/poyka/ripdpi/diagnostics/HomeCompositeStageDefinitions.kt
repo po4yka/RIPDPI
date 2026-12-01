@@ -21,23 +21,6 @@ internal enum class HomeCompositeStageKind {
     PASSIVE_VPN_ROUTE_EVIDENCE,
 }
 
-enum class HomeCompositeStageEvidenceType {
-    ACTIVE_SCAN,
-    DETECTION_SIGNALS,
-    PASSIVE_VPN_ROUTE,
-}
-
-enum class HomeCompositeStageVantage {
-    RAW_PATH,
-    PROXY_VANTAGE,
-    VPN_ROUTE_OBSERVATION,
-}
-
-enum class HomeCompositeTargetReachability {
-    VERIFIED_BY_STAGE,
-    UNVERIFIED,
-}
-
 internal const val DetectionStageProfileId = "detection-signals"
 
 internal data class HomeCompositeStageSpec(

@@ -22,7 +22,6 @@ import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.application.toLaunchTrigger
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
-import com.poyka.ripdpi.diagnostics.finalization.scopeReportJson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -558,109 +557,6 @@ private suspend fun runCleanupStep(
         ?.let(primaryFailure::addSuppressed)
 }
 
-internal suspend fun persistPartialScanSession(
-    session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
-    partialReportJson: String,
-    prepared: PreparedDiagnosticsScan?,
-    scanRecordStore: DiagnosticsScanRecordStore,
-    json: Json,
-) {
-    val scopedJson = prepared?.let { partialReportJson.withLocalNetworkDeferrals(it, json) } ?: partialReportJson
-    val reportJson = prepared.scopeReportJson(scopedJson, json)
-    scanRecordStore.upsertScanSession(
-        session.copy(
-            status = "completed",
-            summary = "Scan completed with partial results",
-            reportJson = reportJson,
-            finishedAt = System.currentTimeMillis(),
-        ),
-    )
-}
-
-private data class InPathPreflightFailure(
-    val summary: String,
-    val reason: DiagnosticsInPathUnavailableReason,
-)
-
-internal suspend fun PreparedDiagnosticsScan.bindCurrentInPathRoute(
-    serviceStateStore: ServiceStateStore,
-    runtimeCoordinator: DiagnosticsRuntimeCoordinator,
-    scanRequestFactory: DiagnosticsScanRequestFactory,
-): PreparedDiagnosticsScan {
-    val liveRuntime = serviceStateStore.status.value
-    val needsOwnedVpnRoute =
-        pathMode == ScanPathMode.IN_PATH &&
-            liveRuntime.first == AppStatus.Running &&
-            liveRuntime.second == Mode.VPN
-    return if (needsOwnedVpnRoute) {
-        val lease =
-            when (val acquisition = runtimeCoordinator.acquireInPathRouteLease()) {
-                is InPathRouteLeaseAcquisition.Acquired -> {
-                    acquisition.lease
-                }
-
-                is InPathRouteLeaseAcquisition.Unavailable -> {
-                    throw inPathStartRejected(DiagnosticsInPathUnavailableReason.Route(acquisition))
-                }
-            }
-        scanRequestFactory.bindInPathRoute(this, lease)
-    } else {
-        this
-    }
-}
-
-private fun PreparedDiagnosticsScan.inPathPreflightFailure(
-    liveRuntime: Pair<AppStatus, Mode>? = null,
-): InPathPreflightFailure? {
-    val service = context.contextSnapshot.service
-    val liveStatus = liveRuntime?.first
-    val expectedEndpoint = expectedProxyEndpoint()
-    val listenerAddress = service.proxy?.listenerAddress?.takeIf { it.isNotBlank() }
-    return when {
-        pathMode != ScanPathMode.IN_PATH -> {
-            null
-        }
-
-        liveStatus != null && liveStatus != AppStatus.Running -> {
-            InPathPreflightFailure(
-                summary = "In-path diagnostics unavailable: RuntimeAbsent",
-                reason =
-                    DiagnosticsInPathUnavailableReason.Route(
-                        InPathRouteLeaseAcquisition.Unavailable(InPathRouteUnavailableReason.RuntimeAbsent),
-                    ),
-            )
-        }
-
-        liveStatus == null && !service.serviceStatus.equals(AppStatus.Running.name, ignoreCase = true) -> {
-            InPathPreflightFailure(
-                summary = "In-path diagnostics unavailable: RuntimeAbsent",
-                reason =
-                    DiagnosticsInPathUnavailableReason.Route(
-                        InPathRouteLeaseAcquisition.Unavailable(InPathRouteUnavailableReason.RuntimeAbsent),
-                    ),
-            )
-        }
-
-        preparedRouteAbsent() && listenerAddress != null && listenerAddress != expectedEndpoint -> {
-            InPathPreflightFailure(
-                summary = "In-path diagnostics unavailable: ProxyEndpointMismatch",
-                reason = DiagnosticsInPathUnavailableReason.ProxyEndpointMismatch,
-            )
-        }
-
-        else -> {
-            null
-        }
-    }
-}
-
-private fun PreparedDiagnosticsScan.preparedRouteAbsent(): Boolean = inPathRouteLease == null
-
-private fun PreparedDiagnosticsScan.expectedProxyEndpoint(): String =
-    plan.proxyHost?.let { host ->
-        plan.proxyPort?.let { port -> "$host:$port" } ?: host
-    } ?: "unknown"
-
 private suspend fun DiagnosticsScanRecordStore.persistCancelledScan(
     cancellation: ActiveScanCancellation,
     activeScanRegistry: ActiveScanRegistry,
@@ -742,3 +638,55 @@ private suspend fun retryScanFailureWrite(
     if (failure is Error) throw failure
     Logger.w(failure, tag = LogTags.DIAGNOSTICS) { "Diagnostics scan left in running state" }
 }
+
+private fun PreparedDiagnosticsScan.inPathPreflightFailure(
+    liveRuntime: Pair<AppStatus, Mode>? = null,
+): InPathPreflightFailure? {
+    val service = context.contextSnapshot.service
+    val liveStatus = liveRuntime?.first
+    val expectedEndpoint = expectedProxyEndpoint()
+    val listenerAddress = service.proxy?.listenerAddress?.takeIf { it.isNotBlank() }
+    return when {
+        pathMode != ScanPathMode.IN_PATH -> {
+            null
+        }
+
+        liveStatus != null && liveStatus != AppStatus.Running -> {
+            InPathPreflightFailure(
+                summary = "In-path diagnostics unavailable: RuntimeAbsent",
+                reason =
+                    DiagnosticsInPathUnavailableReason.Route(
+                        InPathRouteLeaseAcquisition.Unavailable(InPathRouteUnavailableReason.RuntimeAbsent),
+                    ),
+            )
+        }
+
+        liveStatus == null && !service.serviceStatus.equals(AppStatus.Running.name, ignoreCase = true) -> {
+            InPathPreflightFailure(
+                summary = "In-path diagnostics unavailable: RuntimeAbsent",
+                reason =
+                    DiagnosticsInPathUnavailableReason.Route(
+                        InPathRouteLeaseAcquisition.Unavailable(InPathRouteUnavailableReason.RuntimeAbsent),
+                    ),
+            )
+        }
+
+        preparedRouteAbsent() && listenerAddress != null && listenerAddress != expectedEndpoint -> {
+            InPathPreflightFailure(
+                summary = "In-path diagnostics unavailable: ProxyEndpointMismatch",
+                reason = DiagnosticsInPathUnavailableReason.ProxyEndpointMismatch,
+            )
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+private fun PreparedDiagnosticsScan.preparedRouteAbsent(): Boolean = inPathRouteLease == null
+
+private fun PreparedDiagnosticsScan.expectedProxyEndpoint(): String =
+    plan.proxyHost?.let { host ->
+        plan.proxyPort?.let { port -> "$host:$port" } ?: host
+    } ?: "unknown"

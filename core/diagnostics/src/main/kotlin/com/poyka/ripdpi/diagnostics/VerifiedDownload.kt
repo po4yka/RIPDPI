@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent
-import kotlinx.serialization.Serializable
 import java.net.URI
 import java.net.URISyntaxException
 
@@ -34,13 +33,6 @@ data class VerifiedDownloadInput(
         )
     }
 }
-
-@Serializable
-data class DownloadVerification(
-    val expectedBodyBytes: Int,
-    val sha256: String,
-    val echComparisonIp: String? = null,
-)
 
 internal fun String.isVerifiedTransferSha256(): Boolean = VerifiedDownloadSha256.matches(this)
 

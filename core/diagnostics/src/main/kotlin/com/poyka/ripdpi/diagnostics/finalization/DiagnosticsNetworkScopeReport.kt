@@ -3,6 +3,7 @@ package com.poyka.ripdpi.diagnostics.finalization
 import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.Diagnosis
+import com.poyka.ripdpi.diagnostics.NetworkScopeUnverifiedDiagnosis
 import com.poyka.ripdpi.diagnostics.ProbeDetail
 import com.poyka.ripdpi.diagnostics.QuicVersionMatrixProbeTypes
 import com.poyka.ripdpi.diagnostics.ScanReport
@@ -28,7 +29,6 @@ import com.poyka.ripdpi.diagnostics.withoutTlsMatrixScopeAuthority
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-internal const val NetworkScopeUnverifiedDiagnosis = "network_scope_unverified"
 private val ScopeSensitiveTlsHopOutcomes = setOf("tls_hop_divergence", "tls_hop_inconclusive")
 
 internal enum class DiagnosticsScopeLoss(

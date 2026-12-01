@@ -25,13 +25,14 @@ import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies
+import com.poyka.ripdpi.diagnostics.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.application.hasCurrentNetworkScope
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsScopeLoss
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
-import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementContextKind
+import com.poyka.ripdpi.diagnostics.finalization.ScanTargetOutcomeRecorder
 import com.poyka.ripdpi.diagnostics.finalization.revokePersistedNetworkScope
 import com.poyka.ripdpi.diagnostics.finalization.withoutNetworkScopeAuthority
 import com.poyka.ripdpi.diagnostics.finalization.withoutScopeAuthority
@@ -98,7 +99,7 @@ class ScanFinalizationService
         private val serverCapabilityStore: ServerCapabilityStore,
         private val rawPathSettlementBarrier: RawPathSettlementBarrier,
         private val postScanRecorder: DiagnosticsPostScanRecorder,
-        private val targetOptimizer: DiagnosticsTargetOptimizer,
+        private val targetOptimizer: ScanTargetOutcomeRecorder,
         @param:Named("diagnosticsJson")
         private val json: Json,
     ) {

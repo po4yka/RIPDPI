@@ -39,24 +39,42 @@ internal object AutomaticProbeCoordinator {
         val lastRunAt = recentRuns[probeKey]
         val rejectionReason =
             when {
-                !settings.networkStrategyMemoryEnabled -> RejectionReason.SETTINGS_DISABLED
+                !settings.networkStrategyMemoryEnabled -> {
+                    RejectionReason.SETTINGS_DISABLED
+                }
 
-                settings.enableCmdSettings -> RejectionReason.CMD_SETTINGS_ACTIVE
+                settings.enableCmdSettings -> {
+                    RejectionReason.CMD_SETTINGS_ACTIVE
+                }
 
                 event.usedRememberedPolicy &&
-                    event.classification != CLASSIFICATION_STRATEGY_FAILURE -> RejectionReason.USED_REMEMBERED_POLICY
+                    event.classification != StrategyFailureHandoverClassification -> {
+                    RejectionReason.USED_REMEMBERED_POLICY
+                }
 
-                hasActiveScan -> RejectionReason.ACTIVE_SCAN_RUNNING
+                hasActiveScan -> {
+                    RejectionReason.ACTIVE_SCAN_RUNNING
+                }
 
-                lastRunAt != null && now - lastRunAt < cooldownMs -> RejectionReason.COOLDOWN_ACTIVE
+                lastRunAt != null && now - lastRunAt < cooldownMs -> {
+                    RejectionReason.COOLDOWN_ACTIVE
+                }
 
-                event.classification !in SupportedHandoverClassifications -> RejectionReason.UNSUPPORTED_HANDOVER_CLASS
+                event.classification !in SupportedHandoverClassifications -> {
+                    RejectionReason.UNSUPPORTED_HANDOVER_CLASS
+                }
 
-                event.currentCaptivePortalDetected -> RejectionReason.CAPTIVE_NETWORK
+                event.currentCaptivePortalDetected -> {
+                    RejectionReason.CAPTIVE_NETWORK
+                }
 
-                !event.currentNetworkValidated -> RejectionReason.UNVALIDATED_NETWORK
+                !event.currentNetworkValidated -> {
+                    RejectionReason.UNVALIDATED_NETWORK
+                }
 
-                else -> null
+                else -> {
+                    null
+                }
             }
         return if (rejectionReason != null) Eligibility.Rejected(rejectionReason) else Eligibility.Eligible
     }
@@ -88,10 +106,8 @@ internal object AutomaticProbeCoordinator {
 
     fun probeKey(event: PolicyHandoverEvent): String = "${event.mode.preferenceValue}|${event.currentFingerprintHash}"
 
-    const val CLASSIFICATION_STRATEGY_FAILURE = "strategy_failure"
-
     private val SupportedHandoverClassifications =
-        setOf("transport_switch", "link_refresh", CLASSIFICATION_STRATEGY_FAILURE)
+        setOf("transport_switch", "link_refresh", StrategyFailureHandoverClassification)
     private const val RecentFailureLookbackMs = 15L * 60L * 1000L
     private const val FailedConnectionState = "Failed"
     private const val NetworkHandoverFailureClass = "network_handover"

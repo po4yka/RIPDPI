@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
-import com.poyka.ripdpi.diagnostics.finalization.NetworkScopeUnverifiedDiagnosis
+import com.poyka.ripdpi.diagnostics.NetworkScopeUnverifiedDiagnosis
 
 internal fun summarizeHomeVerification(
     sessionId: String,

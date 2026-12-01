@@ -21,23 +21,6 @@ import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
 
-enum class AutomaticProbeLaunchOutcome {
-    LAUNCHED,
-
-    SETTLED,
-
-    RETRY,
-}
-
-interface AutomaticProbeLauncher {
-    fun hasActiveScan(): Boolean
-
-    suspend fun launchAutomaticProbe(
-        settings: com.poyka.ripdpi.proto.AppSettings,
-        event: PolicyHandoverEvent,
-    ): AutomaticProbeLaunchOutcome
-}
-
 @Singleton
 class AutomaticProbeScheduler
     @Inject
@@ -110,7 +93,7 @@ class AutomaticProbeScheduler
         private suspend fun launchIfEligible(event: PolicyHandoverEvent): Boolean {
             val settleOnly = event.deliveryId in launchedDeliveries
             val isStrategyFailure =
-                event.classification == AutomaticProbeCoordinator.CLASSIFICATION_STRATEGY_FAILURE
+                event.classification == StrategyFailureHandoverClassification
             val settings = appSettingsRepository.snapshot()
             val launcher = launcherProvider.get()
             val now = System.currentTimeMillis()

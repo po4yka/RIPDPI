@@ -9,14 +9,6 @@ import java.util.Locale
 
 private const val CapabilitySummaryItemLimit = 3
 
-data class DiagnosticsCapabilityEvidence(
-    val authority: String,
-    val summary: String,
-    val details: List<DiagnosticsAppliedSetting> = emptyList(),
-    val source: String = "diagnostics",
-    val updatedAt: Long = 0L,
-)
-
 internal fun summarizeCapabilityEvidence(
     records: List<ServerCapabilityRecord>,
     relevantAuthorities: Set<String> = emptySet(),

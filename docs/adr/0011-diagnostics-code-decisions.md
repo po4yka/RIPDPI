@@ -426,15 +426,15 @@ A port outside the u16 range of the wire would reject the whole request.
 
 Keep an explicit root label for the lookup. Native removes it for SNI.
 
-### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsScanController.kt#DefaultDiagnosticsScanController.pendingRequest
+### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsScanController.kt#DefaultDiagnosticsScanController.pendingRequest
 
 Cancellation must propagate, so that structured concurrency sees that the scope of the caller was torn down. Converting it into Failed would resume a cancelled coroutine with an unrelated error result.
 
-### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsScanController.kt#DefaultDiagnosticsScanController.failure
+### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsScanController.kt#DefaultDiagnosticsScanController.failure
 
 The application scope has no handler. A store failure while the scan records a failed or cancelled scan must not kill the process. Cleanup has already run in finally.
 
-### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsScanController.kt#DefaultDiagnosticsScanController.executionJob
+### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsScanController.kt#DefaultDiagnosticsScanController.executionJob
 
 A failed cleanup write surfaces here and replaces any cancellation. Retry it once, so that the scan does not show as running until the next process. Raw-path scans are left to the settlement barrier, which owns their terminal record.
 

@@ -2,8 +2,8 @@ package com.poyka.ripdpi.diagnostics.application
 
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.network.isMeasuredOn
-import com.poyka.ripdpi.diagnostics.DiagnosticsSessionQueries
 import com.poyka.ripdpi.diagnostics.ResolverRecommendation
+import com.poyka.ripdpi.diagnostics.decodeScanReport
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named
@@ -25,6 +25,6 @@ class DiagnosticsRecommendationStore
                 .getScanSession(sessionId)
                 ?.takeIf { isMeasuredOn(it.networkScopeKey, networkScopeKey) }
                 ?.reportJson
-                ?.let { DiagnosticsSessionQueries.decodeScanReport(json, it) }
+                ?.let { decodeScanReport(json, it) }
                 ?.resolverRecommendation
     }

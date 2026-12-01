@@ -82,8 +82,8 @@ private fun ScanReport.hasDefinitiveDirectModeEvidence(): Boolean =
         (
             strategyProbeReport?.let { strategyProbe ->
                 strategyProbe.completionKind == StrategyProbeCompletionKind.NORMAL &&
-                    DiagnosticsScanWorkflow.evaluateBackgroundAutoPersistEligibility(strategyProbe) ==
-                    DiagnosticsScanWorkflow.BackgroundAutoPersistEligibility.Eligible
+                    evaluateBackgroundAutoPersistEligibility(strategyProbe) ==
+                    BackgroundAutoPersistEligibility.Eligible
             } ?: false
         )
 

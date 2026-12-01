@@ -12,7 +12,7 @@ import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.status.RawPathExecutionSettlement
 import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
 import com.poyka.ripdpi.data.status.RawPathRuntimeContext
-import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementContextKind
+import com.poyka.ripdpi.diagnostics.RawPathSettlementContextKind
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

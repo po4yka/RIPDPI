@@ -23,7 +23,7 @@ class ActiveProbeSafetyPolicyTest {
     fun `strategy failures use shorter automatic probe cooldown`() {
         assertEquals(
             4L,
-            policy.cooldownMsForHandoverClassification(AutomaticProbeCoordinator.CLASSIFICATION_STRATEGY_FAILURE),
+            policy.cooldownMsForHandoverClassification(StrategyFailureHandoverClassification),
         )
         assertEquals(24L, policy.cooldownMsForHandoverClassification("transport_switch"))
     }

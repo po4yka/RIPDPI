@@ -3,6 +3,11 @@ package com.poyka.ripdpi.diagnostics
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent
 import com.poyka.ripdpi.diagnostics.domain.StrategyProbeTargetCohortSpec
+import com.poyka.ripdpi.diagnostics.finalization.ScanTargetOutcomeRecorder
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -10,7 +15,7 @@ import javax.inject.Singleton
 @Singleton
 class DiagnosticsTargetOptimizer
     @Inject
-    constructor() {
+    constructor() : ScanTargetOutcomeRecorder {
         private data class Scope(
             val fingerprint: String,
             val path: ScanPathMode,
@@ -28,7 +33,7 @@ class DiagnosticsTargetOptimizer
         private val evidence = linkedMapOf<Scope, List<Evidence>>()
 
         @Synchronized
-        internal fun record(
+        override fun record(
             fingerprint: String,
             report: ScanReport,
             settings: com.poyka.ripdpi.proto.AppSettings,
@@ -314,3 +319,10 @@ class DiagnosticsTargetOptimizer
             val CostKeys = setOf("latencyMs", "elapsedMs", "durationMs", "encryptedLatencyMs", "udpLatencyMs")
         }
     }
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DiagnosticsTargetOptimizerModule {
+    @Binds
+    abstract fun bindScanTargetOutcomeRecorder(optimizer: DiagnosticsTargetOptimizer): ScanTargetOutcomeRecorder
+}
