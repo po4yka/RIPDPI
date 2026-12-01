@@ -18,7 +18,8 @@ pub fn protected_tcp_socket(target: SocketAddr) -> io::Result<TcpStream> {
 
 fn new_protected_tcp_socket(target: SocketAddr) -> io::Result<Socket> {
     let socket = Socket::new(domain_for(target), Type::STREAM, Some(Protocol::TCP))?;
-    protect_for_target(&socket, target)?;
+    protect_for_target(&socket, target)
+        .map_err(|error| io::Error::new(error.kind(), format!("protect_failed: {error}")))?;
     Ok(socket)
 }
 

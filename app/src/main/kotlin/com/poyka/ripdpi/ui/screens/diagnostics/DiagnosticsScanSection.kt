@@ -380,6 +380,9 @@ internal fun ScanSection(
         scan.latestResults.mapNotNull { it.tlsHop }.forEach { tlsHop ->
             item { TlsHopResultsCard(tlsHop) }
         }
+        scan.latestResults.mapNotNull { it.tlsMatrix }.forEach { matrix ->
+            item { TlsMatrixResultsCard(matrix) }
+        }
         scan.latestResults
             .mapNotNull { it.quicVersion }
             .takeIf { it.isNotEmpty() }

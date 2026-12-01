@@ -23,7 +23,7 @@ internal fun diagnosticProfileTextResources(profile: DiagnosticsProfileOptionUiM
 
         profile.id == com.poyka.ripdpi.diagnostics.TlsHopComparisonProfileId -> {
             stringResource(R.string.diagnostics_profile_connectivity_badge) to
-                stringResource(R.string.diagnostics_tls_hop_observation)
+                stringResource(R.string.diagnostics_tls_matrix_profile_description)
         }
 
         profile.id == com.poyka.ripdpi.diagnostics.QuicVersionMatrixProfileId -> {

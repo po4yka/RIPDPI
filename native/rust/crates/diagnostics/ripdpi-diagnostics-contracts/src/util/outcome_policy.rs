@@ -73,7 +73,10 @@ fn probe_outcome_bucket(probe_type: &str, path_mode: &ScanPathMode, outcome: &st
             _ => ProbeOutcomeBucket::Inconclusive,
         },
         "tls_hop_comparison" => match outcome {
-            "tls_hop_divergence" => ProbeOutcomeBucket::Attention,
+            "tls_matrix_all_ok" => ProbeOutcomeBucket::Healthy,
+            "tls_hop_divergence" | "tls_matrix_address_pattern" | "tls_matrix_name_pattern" => {
+                ProbeOutcomeBucket::Attention
+            }
             _ => ProbeOutcomeBucket::Inconclusive,
         },
         "pmtu" => match outcome {

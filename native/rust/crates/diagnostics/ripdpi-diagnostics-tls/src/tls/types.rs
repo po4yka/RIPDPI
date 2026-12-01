@@ -302,6 +302,32 @@ impl ProbeStreamError {
         self.certificate_anomaly
     }
 
+    pub fn sent_complete_client_hello(&self) -> bool {
+        self.client_hello.as_ref().is_some_and(|hello| hello.capture == ClientHelloCapture::Complete)
+    }
+
+    pub fn certificate_exchange_failed(&self) -> bool {
+        use rustls::AlertDescription::*;
+        self.rejected_server_certificate()
+            || matches!(
+                self.tls_alert,
+                Some(
+                    NoCertificate
+                        | BadCertificate
+                        | UnsupportedCertificate
+                        | CertificateRevoked
+                        | CertificateExpired
+                        | CertificateUnknown
+                        | UnknownCA
+                        | CertificateUnobtainable
+                        | BadCertificateStatusResponse
+                        | BadCertificateHashValue
+                        | CertificateRequired
+                )
+            )
+            || self.message == rustls::Error::NoCertificatesPresented.to_string()
+    }
+
     pub fn comparison_ech_failure_outcome(&self) -> Option<&'static str> {
         let evidence = self.ech.as_ref()?;
         match evidence.lookup_failure.as_ref() {

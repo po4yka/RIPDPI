@@ -222,7 +222,8 @@ internal class DefaultDiagnosticsPlanner
                         add(ProbeTask(ProbeFamily.PMTU, it.host, "PMTU"))
                     }
                     intent.tlsHopComparison?.let {
-                        add(ProbeTask(ProbeFamily.TLS_HOP_COMPARISON, it.host, "TLS hop comparison"))
+                        val label = if (it.secondIp == null) "TLS hop comparison" else it.targetId
+                        add(ProbeTask(ProbeFamily.TLS_HOP_COMPARISON, it.targetId, label))
                     }
                     intent.quicVersionMatrix?.let {
                         add(ProbeTask(ProbeFamily.QUIC_VERSION_MATRIX, it.host, "QUIC version matrix"))

@@ -16,12 +16,15 @@ import com.poyka.ripdpi.diagnostics.RuntimeComponentSummary
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
 import com.poyka.ripdpi.diagnostics.TlsHopEvidenceKey
 import com.poyka.ripdpi.diagnostics.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixLocalKey
 import com.poyka.ripdpi.diagnostics.canonicalDnsResponseSemantics
 import com.poyka.ripdpi.diagnostics.canonicalHttp3ProbeEvidence
 import com.poyka.ripdpi.diagnostics.canonicalIpFamilyProbeEvidence
 import com.poyka.ripdpi.diagnostics.canonicalPmtuProbeEvidence
 import com.poyka.ripdpi.diagnostics.canonicalQuicVersionMatrixEvidence
 import com.poyka.ripdpi.diagnostics.canonicalTlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.canonicalTlsMatrixEvidence
 import com.poyka.ripdpi.diagnostics.canonicalTransferEvidence
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.observedPrivateDnsMode
@@ -339,7 +342,7 @@ private fun projectStructuredArchiveJson(
         element is JsonArray -> {
             JsonArray(
                 element
-                    .filterNot { (it as? JsonObject)?.get("key") == JsonPrimitive(TlsHopLocalKey) }
+                    .filterNot { (it as? JsonObject)?.get("key") in ArchiveLocalDetailKeys }
                     .map { projectStructuredArchiveJson(it, fieldName) },
             )
         }
@@ -724,10 +727,13 @@ private const val JsonEndpointFieldValuePattern =
 private val DnsSemanticsObservationFields = setOf("udpResponse", "encryptedResponse")
 private val DnsSemanticsDetailFields = setOf("udpDnsResponse", "encryptedDnsResponse")
 
+private val ArchiveLocalDetailKeys = setOf(JsonPrimitive(TlsHopLocalKey), JsonPrimitive(TlsMatrixLocalKey))
+
 private val ArchiveCanonicalEvidence: Map<String, (String?) -> String?> =
     mapOf(
         QuicVersionEvidenceKey to ::canonicalQuicVersionMatrixEvidence,
         TlsHopEvidenceKey to ::canonicalTlsHopComparisonEvidence,
+        TlsMatrixEvidenceKey to ::canonicalTlsMatrixEvidence,
         "pmtuEvidence" to ::canonicalPmtuProbeEvidence,
         "http3Evidence" to ::canonicalHttp3ProbeEvidence,
         "ipFamilyEvidence" to ::canonicalIpFamilyProbeEvidence,

@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.TlsHopAttempt
@@ -48,6 +49,9 @@ internal fun TlsHopInputCard(
         modifier = Modifier.ripDpiTestTag(RipDpiTestTags.DiagnosticsTlsHopInput),
     ) {
         TlsHopField(R.string.diagnostics_tls_hop_host, input.host, enabled) { onInputChanged(input.copy(host = it)) }
+        TlsHopField(R.string.diagnostics_tls_matrix_second_ip, input.secondIp.orEmpty(), enabled) {
+            onInputChanged(input.copy(secondIp = it.ifEmpty { null }))
+        }
         TlsHopField(R.string.diagnostics_tls_hop_control_sni, input.controlSni, enabled) {
             onInputChanged(input.copy(controlSni = it))
         }
@@ -55,7 +59,20 @@ internal fun TlsHopInputCard(
             R.string.diagnostics_tls_hop_test_sni,
             input.testSni,
             enabled,
-            errorText = if (showError) stringResource(R.string.diagnostics_tls_hop_input_error) else null,
+            errorText =
+                if (showError) {
+                    stringResource(
+                        if (input.secondIp ==
+                            null
+                        ) {
+                            R.string.diagnostics_tls_hop_input_error
+                        } else {
+                            R.string.diagnostics_tls_matrix_input_error
+                        },
+                    )
+                } else {
+                    null
+                },
         ) { onInputChanged(input.copy(testSni = it)) }
     }
 }
@@ -80,12 +97,17 @@ private fun TlsHopField(
         },
         modifier = Modifier.fillMaxWidth(),
         decoration = RipDpiTextFieldDecoration(label = stringResource(label), errorText = errorText),
-        behavior = RipDpiTextFieldBehavior(enabled = enabled, singleLine = true),
+        behavior =
+            RipDpiTextFieldBehavior(
+                enabled = enabled,
+                singleLine = true,
+                textStyle = RipDpiThemeTokens.type.monoValue.copy(textDirection = TextDirection.Ltr),
+            ),
     )
 }
 
 /** TLS hop rows belong to [TlsHopResultsCard]; generic probe lists skip them. */
-internal fun DiagnosticsProbeResultUiModel.isTlsHopProbe(): Boolean = tlsHop != null
+internal fun DiagnosticsProbeResultUiModel.isTlsHopProbe(): Boolean = tlsHop != null || tlsMatrix != null
 
 @Composable
 internal fun TlsHopResultsCard(result: TlsHopResultUiModel) {
@@ -204,7 +226,7 @@ private fun tlsHopOutcomeResource(outcome: String): Int? =
     }
 
 @Composable
-private fun TlsHopHeading(text: String) {
+internal fun TlsHopHeading(text: String) {
     Text(
         text = text,
         modifier = Modifier.fillMaxWidth(),
@@ -214,7 +236,7 @@ private fun TlsHopHeading(text: String) {
 }
 
 @Composable
-private fun TlsHopText(text: String) {
+internal fun TlsHopText(text: String) {
     Text(
         text = text,
         modifier = Modifier.fillMaxWidth(),

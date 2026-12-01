@@ -554,6 +554,7 @@ data class DiagnosticsProbeResultUiModel(
     val http3: DiagnosticsContextGroupUiModel? = null,
     val pmtu: DiagnosticsContextGroupUiModel? = null,
     val tlsHop: TlsHopResultUiModel? = null,
+    val tlsMatrix: TlsMatrixResultUiModel? = null,
     val quicVersion: QuicVersionRowUiModel? = null,
     val fatHeaderEvidence: ImmutableList<String> = persistentListOf(),
 )

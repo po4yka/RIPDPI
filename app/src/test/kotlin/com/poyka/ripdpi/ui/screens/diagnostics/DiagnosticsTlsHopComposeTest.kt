@@ -1,16 +1,23 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import com.poyka.ripdpi.diagnostics.ProbeDetail
 import com.poyka.ripdpi.diagnostics.ProbeResult
 import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.TlsHopEvidenceKey
 import com.poyka.ripdpi.diagnostics.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixLocalKey
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toTlsHopResult
+import com.poyka.ripdpi.ui.screens.diagnostics.state.toTlsMatrixResult
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -91,4 +98,76 @@ class DiagnosticsTlsHopComposeTest {
         composeRule.onNodeWithText("Enter an endpoint and two different domain names").assertExists()
         assertNull(result("not json").toTlsHopResult())
     }
+
+    @Test
+    fun secondAddressSelectsMatrixAndClearingItRestoresSingleEndpoint() {
+        val single = TlsHopComparisonConfig("192.0.2.1", "control.example", "test.example")
+        val input = mutableStateOf(single)
+        composeRule.setContent {
+            RipDpiTheme { TlsHopInputCard(input.value, enabled = true) { input.value = it } }
+        }
+        val field = composeRule.onNodeWithContentDescription("Second IP address (optional)")
+        field.performTextReplacement("192.0.2.1")
+        composeRule.onNodeWithText("Enter two different IP addresses and two different domain names").assertExists()
+        field.performTextReplacement("192.0.2.2")
+        composeRule
+            .onNodeWithText(
+                "Enter two different IP addresses and two different domain names",
+            ).assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(single.copy(secondIp = "192.0.2.2"), input.value) }
+        field.performTextReplacement("")
+        composeRule.runOnIdle { assertEquals(single, input.value) }
+    }
+
+    @Test
+    fun matrixShowsBothIdentitiesAndTheOutcomeOfEachHandshake() {
+        val model =
+            requireNotNull(
+                matrix(
+                    ProbeDetail(
+                        TlsMatrixLocalKey,
+                        """{"addresses":["192.0.2.1","192.0.2.2"],"names":["control.example","test.example"]}""",
+                    ),
+                ).toTlsMatrixResult(),
+            )
+        composeRule.setContent { RipDpiTheme { TlsMatrixResultsCard(model) } }
+        listOf(
+            "192.0.2.1",
+            "control.example · Passed",
+            "test.example · Certificate verification failed",
+            "192.0.2.2",
+            "control.example · Timed out",
+            "test.example · Connection failed",
+            "Server settings or a certificate problem can also cause these failures.",
+        ).forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+    }
+
+    @Test
+    fun matrixWithoutLocalIdentitiesShowsBothAddressAndNameRoles() {
+        val model = requireNotNull(matrix().toTlsMatrixResult())
+        composeRule.setContent { RipDpiTheme { TlsMatrixResultsCard(model) } }
+        listOf(
+            "IP address 1",
+            "Control SNI · Passed",
+            "Test SNI · Certificate verification failed",
+            "IP address 2",
+            "Control SNI · Timed out",
+            "Test SNI · Connection failed",
+        ).forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+    }
+
+    private fun matrix(vararg local: ProbeDetail) =
+        ProbeResult(
+            probeType = "tls_hop_comparison",
+            target = "TLS address/name matrix",
+            outcome = "tls_matrix_inconclusive",
+            details =
+                listOf(
+                    ProbeDetail(
+                        TlsMatrixEvidenceKey,
+                        """{"cells":["OK","CERTIFICATE_ERROR","TIMEOUT","CONNECT_ERROR"],"status":"INCONCLUSIVE"}""",
+                    ),
+                    *local,
+                ),
+        )
 }

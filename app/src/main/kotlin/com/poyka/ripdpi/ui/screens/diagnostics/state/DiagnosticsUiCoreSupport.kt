@@ -20,6 +20,8 @@ import com.poyka.ripdpi.diagnostics.ScanPathMode
 import com.poyka.ripdpi.diagnostics.ScanTerminationReason
 import com.poyka.ripdpi.diagnostics.TlsHopEvidenceKey
 import com.poyka.ripdpi.diagnostics.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixLocalKey
 import com.poyka.ripdpi.diagnostics.deriveProbeRetryCount
 import com.poyka.ripdpi.diagnostics.toConnectionStageScale
 import com.poyka.ripdpi.platform.StringResolver
@@ -122,7 +124,12 @@ internal fun DiagnosticsUiCoreSupport.toSessionRowUiModel(
     return DiagnosticsSessionRowUiModel(
         id = session.id,
         profileId = session.profileId,
-        title = displaySummary,
+        title =
+            if (report?.results?.any(ProbeResult::isTlsMatrix) == true) {
+                strings.getString(R.string.diagnostics_tls_matrix_title)
+            } else {
+                displaySummary
+            },
         subtitle =
             strings.getString(
                 R.string.diagnostics_session_subtitle_format,
@@ -320,6 +327,8 @@ internal fun DiagnosticsUiCoreSupport.toProbeResultUiModel(
                             "pmtuEvidence",
                             TlsHopEvidenceKey,
                             TlsHopLocalKey,
+                            TlsMatrixEvidenceKey,
+                            TlsMatrixLocalKey,
                             QuicVersionEvidenceKey,
                         )
                 }.map { DiagnosticsFieldUiModel(it.key, it.value) }
@@ -331,6 +340,7 @@ internal fun DiagnosticsUiCoreSupport.toProbeResultUiModel(
         http3 = result.toHttp3Group(strings, networkScopeUnverified),
         pmtu = result.toPmtuGroup(strings, networkScopeUnverified),
         tlsHop = result.toTlsHopResult(),
+        tlsMatrix = result.toTlsMatrixResult(),
         quicVersion = result.toQuicVersionRow(),
         fatHeaderEvidence = result.toFatHeaderEvidence(strings),
     )

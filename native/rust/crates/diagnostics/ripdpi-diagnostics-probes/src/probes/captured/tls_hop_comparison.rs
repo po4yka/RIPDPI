@@ -21,7 +21,9 @@ impl Probe for TlsHopComparisonProbe {
         ProbeTaskFamily::TlsHopComparison
     }
     fn run(&self, _context: &ProbeContext) -> ProbeOutcome {
-        let verdict = if self.result.probe_type == "tls_hop_comparison" && self.result.outcome == "tls_hop_divergence" {
+        let verdict = if self.result.probe_type == "tls_hop_comparison"
+            && matches!(self.result.outcome.as_str(), "tls_hop_divergence" | "tls_matrix_all_ok")
+        {
             ProbeVerdict::Pass
         } else {
             ProbeVerdict::Inconclusive { reason: self.result.outcome.clone() }

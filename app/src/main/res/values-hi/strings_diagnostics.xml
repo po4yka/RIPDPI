@@ -1939,6 +1939,17 @@
     <string name="diagnostics_pmtu_unavailable">पैकेट आकार का कोई पुष्ट मापन नहीं।</string>
     <string name="diagnostics_pmtu_ip_lower_bound">IP पैकेट का पुष्ट न्यूनतम आकार</string>
     <string name="diagnostics_pmtu_historical_payload">ACK से पुष्ट पुराना UDP पेलोड</string>
+    <string name="diagnostics_tls_matrix_profile_description">एक एंडपॉइंट पर TLS हॉप की तुलना करें या दो IP पतों पर दोनों नामों की जाँच करें।</string>
+    <string name="diagnostics_tls_matrix_second_ip">दूसरा IP पता (वैकल्पिक)</string>
+    <string name="diagnostics_tls_matrix_input_error">दो अलग-अलग IP पते और दो अलग-अलग डोमेन नाम दर्ज करें</string>
+    <string name="diagnostics_tls_matrix_title">दो पतों और दो नामों पर TLS</string>
+    <string name="diagnostics_tls_matrix_address">IP पता %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">दोनों पतों पर दोनों नामों की जाँच सफल रही</string>
+    <string name="diagnostics_tls_matrix_name_pattern">दोनों पतों पर एक ही नाम की जाँच विफल रही</string>
+    <string name="diagnostics_tls_matrix_address_pattern">एक ही पते पर दोनों नामों की जाँच विफल रही</string>
+    <string name="diagnostics_tls_matrix_mixed">चारों जाँचों के मिले-जुले परिणाम</string>
+    <string name="diagnostics_tls_matrix_limit">सर्वर की सेटिंग या प्रमाणपत्र में समस्या भी इन विफलताओं का कारण हो सकती है।</string>
     <string name="diagnostics_tls_hop_title">TLS हॉप तुलना</string>
     <string name="diagnostics_tls_hop_host">एंडपॉइंट</string>
     <string name="diagnostics_tls_hop_control_sni">कंट्रोल SNI</string>

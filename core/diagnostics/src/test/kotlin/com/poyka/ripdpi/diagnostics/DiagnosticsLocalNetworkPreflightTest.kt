@@ -74,7 +74,7 @@ class DiagnosticsLocalNetworkPreflightTest {
                     ) {
                         "telegram"
                     } else {
-                        localRequest.pmtuProbe?.host ?: localIp
+                        localRequest.tlsHopComparison?.targetId ?: localRequest.pmtuProbe?.host ?: localIp
                     }
                 val publicTarget = TcpTarget(id = targetId, provider = "public", ip = "8.8.8.8")
                 val publicTask = EngineProbeTaskWire(EngineProbeTaskFamily.TCP, targetId, "Public TCP")
@@ -475,6 +475,10 @@ class DiagnosticsLocalNetworkPreflightTest {
             EngineProbeTaskFamily.PMTU to base.copy(pmtuProbe = PmtuProbeConfig(connectIpv6 = "fd00::1")),
             EngineProbeTaskFamily.HTTP3 to
                 base.copy(http3Probe = Http3ProbeConfig(host = localIp, connectIp = "192.168.50.3")),
+            EngineProbeTaskFamily.TLS_HOP_COMPARISON to
+                base.copy(tlsHopComparison = TlsHopComparisonConfig("8.8.8.8", "a.example", "b.example", localIp)),
+            EngineProbeTaskFamily.TLS_HOP_COMPARISON to
+                base.copy(tlsHopComparison = TlsHopComparisonConfig(localIp, "a.example", "b.example", "8.8.8.8")),
             EngineProbeTaskFamily.QUIC to base.copy(quicTargets = listOf(QuicTarget(host = localIp))),
             EngineProbeTaskFamily.DNS to
                 base.copy(

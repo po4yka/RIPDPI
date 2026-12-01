@@ -2051,6 +2051,17 @@
     <string name="diagnostics_pmtu_unavailable">لا يوجد قياس مؤكد لحجم الحزمة.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">أدنى حجم مؤكد لحزمة IP</string>
     <string name="diagnostics_pmtu_historical_payload">حمولة UDP سابقة مؤكدة بـ ACK</string>
+    <string name="diagnostics_tls_matrix_profile_description">قارن قفزات TLS لوجهة واحدة أو اختبر كلا الاسمين على عنواني IP.</string>
+    <string name="diagnostics_tls_matrix_second_ip">عنوان IP الثاني (اختياري)</string>
+    <string name="diagnostics_tls_matrix_input_error">أدخل عنواني IP مختلفين واسمي نطاق مختلفين</string>
+    <string name="diagnostics_tls_matrix_title">اختبار TLS بعنوانين واسمين</string>
+    <string name="diagnostics_tls_matrix_address">عنوان IP رقم %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">نجح كلا الاسمين على كلا العنوانين</string>
+    <string name="diagnostics_tls_matrix_name_pattern">فشل الاسم نفسه على كلا العنوانين</string>
+    <string name="diagnostics_tls_matrix_address_pattern">فشل كلا الاسمين على العنوان نفسه</string>
+    <string name="diagnostics_tls_matrix_mixed">نتائج متباينة في الاختبارات الأربعة</string>
+    <string name="diagnostics_tls_matrix_limit">قد تتسبب إعدادات الخادم أو مشكلة في الشهادة أيضًا في هذه الإخفاقات.</string>
     <string name="diagnostics_tls_hop_title">مقارنة TLS حسب القفزات</string>
     <string name="diagnostics_tls_hop_host">الوجهة</string>
     <string name="diagnostics_tls_hop_control_sni">SNI المرجعي</string>

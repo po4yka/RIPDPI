@@ -1,8 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.diagnostics.Diagnosis
+import com.poyka.ripdpi.diagnostics.ProbeDetail
 import com.poyka.ripdpi.diagnostics.ProbeResult
 import com.poyka.ripdpi.diagnostics.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.TlsMatrixStatus
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
@@ -81,6 +84,40 @@ class DiagnosticsSelectiveMatrixTest {
         val final = stale.copy(outcome = "matrix_inconclusive")
         val report = DiagnosticsSessionProjection(results = listOf(final))
         assertEquals("matrix_inconclusive", finalizedMatrixResults(listOf(stale), report).single().outcome)
+    }
+
+    @Test
+    fun tlsMatrixHistoryRequiresACompleteVerifiedReport() {
+        val stale =
+            ProbeResult(
+                "tls_hop_comparison",
+                "TLS address/name matrix",
+                "tls_matrix_name_pattern",
+                listOf(
+                    ProbeDetail(
+                        TlsMatrixEvidenceKey,
+                        """{"cells":["OK","TLS_ERROR","OK","TLS_ERROR"],"status":"NAME_PATTERN"}""",
+                    ),
+                ),
+            )
+        val final =
+            stale.copy(
+                outcome = "tls_matrix_all_ok",
+                details =
+                    listOf(
+                        ProbeDetail(TlsMatrixEvidenceKey, """{"cells":["OK","OK","OK","OK"],"status":"ALL_OK"}"""),
+                    ),
+            )
+        val report = DiagnosticsSessionProjection(results = listOf(final))
+        assertEquals(final, finalizedMatrixResults(listOf(stale), report).single())
+        listOf(
+            null,
+            report.copy(diagnoses = listOf(Diagnosis("network_scope_unverified", "Network changed"))),
+        ).forEach {
+            val result = finalizedMatrixResults(listOf(stale), it).single()
+            assertEquals("tls_matrix_inconclusive", result.outcome)
+            assertEquals(TlsMatrixStatus.INCONCLUSIVE, result.toTlsMatrixResult()?.evidence?.status)
+        }
     }
 
     @Test

@@ -5,8 +5,12 @@ import com.poyka.ripdpi.diagnostics.ProbeResult
 import com.poyka.ripdpi.diagnostics.TlsHopAttempt
 import com.poyka.ripdpi.diagnostics.TlsHopComparisonEvidence
 import com.poyka.ripdpi.diagnostics.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.TlsMatrixEvidence
+import com.poyka.ripdpi.diagnostics.TlsMatrixLocal
 import com.poyka.ripdpi.diagnostics.parseTlsHopComparisonEvidence
 import com.poyka.ripdpi.diagnostics.parseTlsHopComparisonLocal
+import com.poyka.ripdpi.diagnostics.parseTlsMatrixEvidence
+import com.poyka.ripdpi.diagnostics.parseTlsMatrixLocal
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -29,4 +33,18 @@ internal fun ProbeResult.toTlsHopResult(): TlsHopResultUiModel? {
             attempts = local?.attempts.orEmpty().toImmutableList(),
         )
     }
+}
+
+@Immutable
+data class TlsMatrixResultUiModel(
+    val evidence: TlsMatrixEvidence,
+    val local: TlsMatrixLocal?,
+)
+
+internal fun ProbeResult.isTlsMatrix(): Boolean =
+    probeType == TlsHopComparisonProbeType && outcome.startsWith("tls_matrix_")
+
+internal fun ProbeResult.toTlsMatrixResult(): TlsMatrixResultUiModel? {
+    if (!isTlsMatrix()) return null
+    return parseTlsMatrixEvidence(details)?.let { TlsMatrixResultUiModel(it, parseTlsMatrixLocal(details)) }
 }

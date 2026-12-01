@@ -540,6 +540,7 @@ mod tests {
                 ProbeTaskFamily::TlsHopComparison => {
                     wire.tls_hop_comparison = Some(TlsHopComparisonConfig {
                         host: "192.0.2.1".into(),
+                        second_ip: None,
                         control_sni: "control.example".into(),
                         test_sni: "test.example".into(),
                     });

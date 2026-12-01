@@ -78,7 +78,21 @@ class TlsHopComparisonTest {
         assertEquals(listOf(EngineProbeTaskFamily.TLS_HOP_COMPARISON), request.probeTasks.map { it.family })
         assertEquals(config, request.tlsHopComparison)
 
+        val matrix = config.copy(secondIp = "2001:db8::2")
+        val matrixIntent = intent.copy(tlsHopComparison = matrix)
+        val matrixRequest = DefaultDiagnosticsPlanner().plan(matrixIntent, context).toEngineScanRequestWire()
+        assertEquals(matrix, matrixRequest.tlsHopComparison)
+        assertEquals("TLS address/name matrix", matrixRequest.probeTasks.single().targetId)
         val policy = ActiveProbeSafetyPolicy()
+        assertTrue(
+            runCatching {
+                policy.enforceTargetBudget(
+                    matrixIntent,
+                    DiagnosticsScanOrigin.USER_INITIATED,
+                    false,
+                )
+            }.isFailure,
+        )
         assertEquals(intent, policy.enforceTargetBudget(intent, DiagnosticsScanOrigin.USER_INITIATED, true))
         listOf(
             intent.copy(requestedPathMode = ScanPathMode.IN_PATH),

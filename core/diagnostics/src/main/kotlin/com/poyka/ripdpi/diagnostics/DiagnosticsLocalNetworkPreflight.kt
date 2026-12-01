@@ -138,9 +138,10 @@ private class LocalNetworkScanFilter(
                     listOfNotNull(request.tlsHopComparison),
                     EngineProbeTaskFamily.TLS_HOP_COMPARISON,
                     "tls_hop_comparison",
-                    { it.host },
+                    { it.targetId },
                 ) {
                     requireDirectEndpoint(it.host, TlsHopComparisonPort)
+                    it.secondIp?.let { ip -> requireDirectEndpoint(ip, TlsHopComparisonPort) }
                 }.singleOrNull(),
             quicVersionMatrix =
                 allowed(

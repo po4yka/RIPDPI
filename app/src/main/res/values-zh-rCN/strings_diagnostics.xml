@@ -1902,6 +1902,17 @@
     <string name="diagnostics_pmtu_unavailable">尚无已确认的数据包大小测量。</string>
     <string name="diagnostics_pmtu_ip_lower_bound">已确认的最小 IP 数据包大小</string>
     <string name="diagnostics_pmtu_historical_payload">历史 ACK 确认的 UDP 载荷</string>
+    <string name="diagnostics_tls_matrix_profile_description">比较同一端点的 TLS 跳数，或在两个 IP 地址上分别测试两个域名。</string>
+    <string name="diagnostics_tls_matrix_second_ip">第二个 IP 地址（可选）</string>
+    <string name="diagnostics_tls_matrix_input_error">请输入两个不同的 IP 地址和两个不同的域名</string>
+    <string name="diagnostics_tls_matrix_title">两个地址与两个域名的 TLS 测试</string>
+    <string name="diagnostics_tls_matrix_address">IP 地址 %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">两个域名在两个地址上均通过验证</string>
+    <string name="diagnostics_tls_matrix_name_pattern">同一个域名在两个地址上均失败</string>
+    <string name="diagnostics_tls_matrix_address_pattern">两个域名在同一个地址上均失败</string>
+    <string name="diagnostics_tls_matrix_mixed">四次检查的结果不一致</string>
+    <string name="diagnostics_tls_matrix_limit">服务器设置或证书问题也可能导致这些失败。</string>
     <string name="diagnostics_tls_hop_title">TLS 跳数对比</string>
     <string name="diagnostics_tls_hop_host">目标</string>
     <string name="diagnostics_tls_hop_control_sni">对照 SNI</string>

@@ -1936,6 +1936,17 @@
     <string name="diagnostics_pmtu_unavailable">Sin medición confirmada del tamaño de paquete.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">Tamaño mínimo confirmado del paquete IP</string>
     <string name="diagnostics_pmtu_historical_payload">Carga UDP histórica confirmada por ACK</string>
+    <string name="diagnostics_tls_matrix_profile_description">Compare los saltos TLS en un destino o pruebe ambos nombres en dos direcciones IP.</string>
+    <string name="diagnostics_tls_matrix_second_ip">Segunda dirección IP (opcional)</string>
+    <string name="diagnostics_tls_matrix_input_error">Introduzca dos direcciones IP distintas y dos nombres de dominio distintos</string>
+    <string name="diagnostics_tls_matrix_title">TLS con dos direcciones y dos nombres</string>
+    <string name="diagnostics_tls_matrix_address">Dirección IP %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">Ambos nombres pasaron la prueba en ambas direcciones</string>
+    <string name="diagnostics_tls_matrix_name_pattern">El mismo nombre falló en ambas direcciones</string>
+    <string name="diagnostics_tls_matrix_address_pattern">Ambos nombres fallaron en la misma dirección</string>
+    <string name="diagnostics_tls_matrix_mixed">Resultados mixtos en las cuatro pruebas</string>
+    <string name="diagnostics_tls_matrix_limit">La configuración del servidor o un problema con el certificado también pueden causar estos fallos.</string>
     <string name="diagnostics_tls_hop_title">Comparación TLS por saltos</string>
     <string name="diagnostics_tls_hop_host">Destino</string>
     <string name="diagnostics_tls_hop_control_sni">SNI de control</string>

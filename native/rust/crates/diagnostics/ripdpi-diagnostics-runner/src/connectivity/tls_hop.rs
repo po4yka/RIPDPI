@@ -23,6 +23,9 @@ pub fn run_tls_hop_comparison(
     raw_path: bool,
     cancel: &AtomicBool,
 ) -> ProbeResult {
+    if let Some(second) = &config.second_ip {
+        return super::probes::tls_matrix::run(config, second, transport, raw_path, cancel);
+    }
     // Acquire observes the scan owner's published cancellation flag.
     let cancelled = || cancel.load(Ordering::Acquire);
     let (evidence, attempts) = if !raw_path || !matches!(transport, TransportConfig::Direct { .. }) {
@@ -173,6 +176,7 @@ mod tests {
     fn config() -> TlsHopComparisonConfig {
         TlsHopComparisonConfig {
             host: "203.0.113.7".into(),
+            second_ip: None,
             control_sni: "control.example".into(),
             test_sni: "test.example".into(),
         }

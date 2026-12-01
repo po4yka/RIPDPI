@@ -5,6 +5,7 @@ import com.poyka.ripdpi.diagnostics.ProbeResult
 import com.poyka.ripdpi.diagnostics.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.normalizeSelectiveMatrixHost
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.withoutTlsMatrixScopeAuthority
 
 internal const val SelectiveMatrixProfileId = "selective-availability-matrix"
 internal const val SelectiveMatrixInputLimit = 1_024
@@ -35,8 +36,13 @@ internal fun finalizedMatrixResults(
         }
     val scopeUnverified = report?.diagnoses.orEmpty().any { it.code == "network_scope_unverified" }
     val authoritative = report?.completionKind == ScanCompletionKind.NORMAL && matrixReportResults.isNotEmpty()
-    return results.map { result ->
-        if (result.probeType == "selective_availability_summary" && (!authoritative || scopeUnverified)) {
+    val tlsMatrix = report?.results?.singleOrNull(ProbeResult::isTlsMatrix)
+    val tlsAuthoritative = report?.completionKind == ScanCompletionKind.NORMAL && tlsMatrix != null && !scopeUnverified
+    val combined = if (tlsMatrix == null) results else results.filterNot(ProbeResult::isTlsMatrix) + tlsMatrix
+    return combined.map { result ->
+        if (result.isTlsMatrix() && !tlsAuthoritative) {
+            result.withoutTlsMatrixScopeAuthority()
+        } else if (result.probeType == "selective_availability_summary" && (!authoritative || scopeUnverified)) {
             result.copy(
                 outcome = "matrix_inconclusive",
                 details =

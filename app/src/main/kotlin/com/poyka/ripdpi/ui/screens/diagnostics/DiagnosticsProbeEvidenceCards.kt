@@ -10,5 +10,6 @@ internal fun DiagnosticsProbeResultUiModel.hasDedicatedEvidenceCard(): Boolean =
 internal fun DedicatedProbeEvidenceCards(probes: List<DiagnosticsProbeResultUiModel>) {
     probes.filter { it.isSelectiveMatrixProbe() }.takeIf { it.isNotEmpty() }?.let { SelectiveMatrixResultsCard(it) }
     probes.mapNotNull { it.tlsHop }.forEach { TlsHopResultsCard(it) }
+    probes.mapNotNull { it.tlsMatrix }.forEach { TlsMatrixResultsCard(it) }
     probes.mapNotNull { it.quicVersion }.takeIf { it.isNotEmpty() }?.let { QuicVersionResultsCard(it) }
 }

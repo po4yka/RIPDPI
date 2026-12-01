@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.serialization.RipDpiTolerantEncodeDefaultsJson
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 
 const val TlsHopComparisonProfileId = "tls-hop-comparison"
@@ -14,10 +15,18 @@ data class TlsHopComparisonConfig(
     val host: String = "",
     val controlSni: String = "",
     val testSni: String = "",
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val secondIp: String? = null,
 ) {
+    internal val targetId: String get() = if (secondIp == null) host else "TLS address/name matrix"
+
     fun isValid(): Boolean =
-        isHttp3Host(host) && isTlsHopSni(controlSni) && isTlsHopSni(testSni) &&
-            !controlSni.equals(testSni, ignoreCase = true)
+        if (secondIp == null) {
+            isHttp3Host(host) && isTlsHopSni(controlSni) && isTlsHopSni(testSni) &&
+                !controlSni.equals(testSni, ignoreCase = true)
+        } else {
+            isValidTlsMatrixInput(host, secondIp, controlSni, testSni)
+        }
 
     internal fun validate() {
         require(isValid()) { "TLS hop comparison needs an endpoint and two different DNS names" }
@@ -126,7 +135,9 @@ internal fun List<ProbeResult>.tlsHopComparisonSummaryLines(): List<String> =
         .filter { it.probeType == TlsHopComparisonProbeType }
         .take(1)
         .mapNotNull { result ->
-            parseTlsHopComparisonEvidence(result.details)?.let {
+            parseTlsMatrixEvidence(result.details)?.let {
+                "tlsMatrix status=${it.status}; cells=${it.cells.joinToString(",")}"
+            } ?: parseTlsHopComparisonEvidence(result.details)?.let {
                 "tlsHop status=${it.status}; firstHop=${it.firstHop ?: "none"}; lastHop=${it.lastHop ?: "none"}; " +
                     "pathLength=${it.pathLength ?: "unknown"}; limits=${it.limits.joinToString(",")}; " +
                     "controlAttempts=${it.controlAttempts}; testAttempts=${it.testAttempts}; " +
@@ -135,7 +146,19 @@ internal fun List<ProbeResult>.tlsHopComparisonSummaryLines(): List<String> =
         }.toList()
 
 internal fun bucketTlsHopComparison(outcome: String): DiagnosticsOutcomeBucket =
-    if (outcome == "tls_hop_divergence") DiagnosticsOutcomeBucket.Attention else DiagnosticsOutcomeBucket.Inconclusive
+    when (outcome) {
+        "tls_matrix_all_ok" -> {
+            DiagnosticsOutcomeBucket.Healthy
+        }
+
+        "tls_hop_divergence", "tls_matrix_name_pattern", "tls_matrix_address_pattern" -> {
+            DiagnosticsOutcomeBucket.Attention
+        }
+
+        else -> {
+            DiagnosticsOutcomeBucket.Inconclusive
+        }
+    }
 
 const val TlsHopComparisonProbeType = "tls_hop_comparison"
 private val TlsHopJson = RipDpiTolerantEncodeDefaultsJson

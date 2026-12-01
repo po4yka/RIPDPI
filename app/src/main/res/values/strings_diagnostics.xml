@@ -1958,6 +1958,17 @@
     <string name="diagnostics_pmtu_unavailable">No confirmed packet-size measurement.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">Minimum confirmed IP packet size</string>
     <string name="diagnostics_pmtu_historical_payload">Historical ACK-confirmed UDP payload</string>
+    <string name="diagnostics_tls_matrix_profile_description">Compare TLS hops on one endpoint, or test both names on two IP addresses.</string>
+    <string name="diagnostics_tls_matrix_second_ip">Second IP address (optional)</string>
+    <string name="diagnostics_tls_matrix_input_error">Enter two different IP addresses and two different domain names</string>
+    <string name="diagnostics_tls_matrix_title">TLS on two addresses and two names</string>
+    <string name="diagnostics_tls_matrix_address">IP address %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">Both names passed on both addresses</string>
+    <string name="diagnostics_tls_matrix_name_pattern">The same name failed on both addresses</string>
+    <string name="diagnostics_tls_matrix_address_pattern">Both names failed on the same address</string>
+    <string name="diagnostics_tls_matrix_mixed">Mixed results across the four checks</string>
+    <string name="diagnostics_tls_matrix_limit">Server settings or a certificate problem can also cause these failures.</string>
     <string name="diagnostics_tls_hop_title">TLS hop comparison</string>
     <string name="diagnostics_tls_hop_host">Endpoint</string>
     <string name="diagnostics_tls_hop_control_sni">Control SNI</string>

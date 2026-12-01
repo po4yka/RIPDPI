@@ -5,6 +5,7 @@ mod service;
 mod support;
 mod tcp;
 mod throughput;
+pub(super) mod tls_matrix;
 mod volume;
 
 pub use dns::{classify_dns_latency_quality, is_dns_injection_suspected, run_dns_probe, run_dns_probe_with_context};

@@ -603,9 +603,15 @@ derived current-network bound. The UI never changes the configured MTU.
 
 ### TLS hop comparison
 
-The manual `tls-hop-comparison` profile probes one endpoint that the user enters (port 443) with a control SNI and a test SNI. The catalog bundles no target. The `tls_hop_comparison` stage runs only on the direct RAW_PATH network: it completes each TCP handshake at the default TTL on a fresh protected socket, sets the outbound TTL to k, sends one ClientHello, and records the first reaction. A proxy path, a failed protect, or a failed TTL or linger setter gives an `unsupported` row, not an error. It does not need root and collects no router addresses.
+In single-address mode the manual `tls-hop-comparison` profile probes one endpoint that the user enters (port 443) with a control SNI and a test SNI. The catalog bundles no target. The `tls_hop_comparison` stage runs only on the direct RAW_PATH network: it completes each TCP handshake at the default TTL on a fresh protected socket, sets the outbound TTL to k, sends one ClientHello, and records the first reaction. A proxy path, a failed protect, or a failed TTL or linger setter gives an `unsupported` row, not an error. It does not need root and collects no router addresses.
 
 The row's `tlsHopEvidence` detail holds the verdict, the hop interval, the path length, the limits, and attempt counts. The interval is an observation, not an identified device. The `tlsHopLocal` detail holds the SNIs and per-attempt timings for local history; redacted export drops it. Cancellation keeps the attempts and claims no interval. A new local address during the run, or network-scope invalidation afterwards, withdraws the interval and adds the `network_changed` limit.
+
+### Two TLS addresses and two names
+
+The same manual profile accepts an optional `secondIp`. In this mode both endpoints must be distinct IP literals. The runner opens four fresh connections on TCP port 443 on the selected direct network. On each address it tries the control name, then the test name, and verifies the TLS peer for that name. It does not send HTTP requests.
+
+The `tlsMatrixEvidence` detail stores the four cell outcomes in that order. A pair of successes with two failures along one axis can indicate an address or name pattern. A TCP connection failure happens before SNI and cannot support a name pattern. Certificate failures, missing cells and changes to network scope prevent a pattern claim. A server configuration difference can explain the same observations. The separate `tlsMatrixLocal` detail holds the IP addresses and DNS names for local history. Redacted exports omit this detail.
 
 ### QUIC version matrix
 

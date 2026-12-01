@@ -455,7 +455,8 @@ private fun attentionKindForProbeOutcome(
             DiagnosticsAttentionKind.ProbeArtifact
         }
 
-        probeType == "quic_reachability" ||
+        (probeType == TlsHopComparisonProbeType && outcome.startsWith("tls_matrix_")) ||
+            probeType == "quic_reachability" ||
             (
                 probeType == "throughput_window" &&
                     outcome in setOf("ech_transfer_comparison_recorded", "http3_transfer_comparison_recorded")

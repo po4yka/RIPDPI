@@ -1932,6 +1932,17 @@
     <string name="diagnostics_pmtu_unavailable">اندازهٔ بسته تأیید نشده است.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">کمترین اندازهٔ تأییدشدهٔ بستهٔ IP</string>
     <string name="diagnostics_pmtu_historical_payload">بار UDP پیشین تأییدشده با ACK</string>
+    <string name="diagnostics_tls_matrix_profile_description">گام‌های TLS را برای یک مقصد مقایسه کنید یا هر دو نام را روی دو نشانی IP بیازمایید.</string>
+    <string name="diagnostics_tls_matrix_second_ip">نشانی IP دوم (اختیاری)</string>
+    <string name="diagnostics_tls_matrix_input_error">دو نشانی IP متفاوت و دو نام دامنهٔ متفاوت وارد کنید</string>
+    <string name="diagnostics_tls_matrix_title">TLS با دو نشانی و دو نام</string>
+    <string name="diagnostics_tls_matrix_address">نشانی IP شمارهٔ %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">آزمون هر دو نام روی هر دو نشانی موفق بود</string>
+    <string name="diagnostics_tls_matrix_name_pattern">آزمون یک نام مشخص روی هر دو نشانی ناموفق بود</string>
+    <string name="diagnostics_tls_matrix_address_pattern">آزمون هر دو نام روی یک نشانی مشخص ناموفق بود</string>
+    <string name="diagnostics_tls_matrix_mixed">نتایج چهار آزمون یکسان نیست</string>
+    <string name="diagnostics_tls_matrix_limit">تنظیمات سرور یا مشکل گواهی نیز می‌تواند باعث این خطاها شود.</string>
     <string name="diagnostics_tls_hop_title">مقایسه TLS بر اساس گام</string>
     <string name="diagnostics_tls_hop_host">مقصد</string>
     <string name="diagnostics_tls_hop_control_sni">SNI کنترل</string>

@@ -1932,6 +1932,17 @@
     <string name="diagnostics_pmtu_unavailable">Keine bestätigte Messung der Paketgröße.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">Bestätigte Mindestgröße des IP-Pakets</string>
     <string name="diagnostics_pmtu_historical_payload">Frühere ACK-bestätigte UDP-Nutzlast</string>
+    <string name="diagnostics_tls_matrix_profile_description">Vergleichen Sie TLS-Hops für einen Endpunkt oder testen Sie beide Namen an zwei IP-Adressen.</string>
+    <string name="diagnostics_tls_matrix_second_ip">Zweite IP-Adresse (optional)</string>
+    <string name="diagnostics_tls_matrix_input_error">Geben Sie zwei unterschiedliche IP-Adressen und zwei unterschiedliche Domainnamen ein</string>
+    <string name="diagnostics_tls_matrix_title">TLS mit zwei Adressen und zwei Namen</string>
+    <string name="diagnostics_tls_matrix_address">IP-Adresse %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">Beide Namen waren an beiden Adressen erreichbar</string>
+    <string name="diagnostics_tls_matrix_name_pattern">Derselbe Name schlug an beiden Adressen fehl</string>
+    <string name="diagnostics_tls_matrix_address_pattern">Beide Namen schlugen an derselben Adresse fehl</string>
+    <string name="diagnostics_tls_matrix_mixed">Uneinheitliche Ergebnisse bei den vier Prüfungen</string>
+    <string name="diagnostics_tls_matrix_limit">Auch die Serverkonfiguration oder ein Zertifikatsproblem können diese Fehler verursachen.</string>
     <string name="diagnostics_tls_hop_title">TLS-Hop-Vergleich</string>
     <string name="diagnostics_tls_hop_host">Ziel</string>
     <string name="diagnostics_tls_hop_control_sni">Kontroll-SNI</string>

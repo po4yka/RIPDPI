@@ -310,6 +310,11 @@ fn emitted_native_outcome_tokens() -> BTreeSet<String> {
             .into_iter()
             .filter(|token| token.starts_with("tls_hop_") && token != "tls_hop_comparison"),
     );
+    let matrix = function_body(
+        &repo.join("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/probes/tls_matrix.rs"),
+        "fn outcome(",
+    );
+    tokens.extend(quoted_outcome_tokens(&matrix).into_iter().filter(|token| token.starts_with("tls_matrix_")));
     let quic_version_source = fs::read_to_string(
         repo.join("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/quic_version.rs"),
     )

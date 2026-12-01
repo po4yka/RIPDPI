@@ -15,13 +15,15 @@ import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.engine.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.decodeEngineScanReportWire
 import com.poyka.ripdpi.diagnostics.hasAuthoritativeManualConflictCancellation
-import com.poyka.ripdpi.diagnostics.quicVersionWithoutScopeAuthority
+import com.poyka.ripdpi.diagnostics.toEngineProbeResultWire
 import com.poyka.ripdpi.diagnostics.toEngineScanReportWire
+import com.poyka.ripdpi.diagnostics.toProbeResult
 import com.poyka.ripdpi.diagnostics.toScanReport
 import com.poyka.ripdpi.diagnostics.withoutHttp3ScopeAuthority
 import com.poyka.ripdpi.diagnostics.withoutIpFamilyScopeAuthority
 import com.poyka.ripdpi.diagnostics.withoutPmtuScopeAuthority
 import com.poyka.ripdpi.diagnostics.withoutTlsHopScopeAuthority
+import com.poyka.ripdpi.diagnostics.withoutTlsMatrixScopeAuthority
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
@@ -136,14 +138,8 @@ internal suspend fun revokePersistedNetworkScope(
 
 private fun EngineProbeResultWire.withoutNetworkScopeAuthority(): EngineProbeResultWire =
     when {
-        probeType == TlsHopComparisonProbeType && outcome in ScopeSensitiveTlsHopOutcomes -> {
-            copy(outcome = "tls_hop_inconclusive", details = details.withoutTlsHopScopeAuthority())
-        }
-
-        probeType in QuicVersionMatrixProbeTypes -> {
-            quicVersionWithoutScopeAuthority(probeType, details)?.let { (scopedOutcome, scopedDetails) ->
-                copy(outcome = scopedOutcome, details = scopedDetails)
-            } ?: this
+        probeType == TlsHopComparisonProbeType -> {
+            withoutTlsScopeAuthority()
         }
 
         probeType == "pmtu" -> {
@@ -190,6 +186,24 @@ private fun EngineProbeResultWire.withoutNetworkScopeAuthority(): EngineProbeRes
             copy(
                 details = details.withoutTransferScopeAuthority(),
             )
+        }
+
+        else -> {
+            this
+        }
+    }
+
+private fun EngineProbeResultWire.withoutTlsScopeAuthority(): EngineProbeResultWire =
+    when {
+        outcome in ScopeSensitiveTlsHopOutcomes -> {
+            copy(
+                outcome = "tls_hop_inconclusive",
+                details = details.withoutTlsHopScopeAuthority(),
+            )
+        }
+
+        outcome.startsWith("tls_matrix_") -> {
+            toProbeResult().withoutTlsMatrixScopeAuthority().toEngineProbeResultWire()
         }
 
         else -> {

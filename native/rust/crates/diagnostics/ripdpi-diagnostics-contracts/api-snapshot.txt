@@ -1133,9 +1133,11 @@ pub ripdpi_diagnostics_contracts::types::TlsHopAttempt::ttl: u8
 pub struct ripdpi_diagnostics_contracts::types::TlsHopComparisonConfig
 pub ripdpi_diagnostics_contracts::types::TlsHopComparisonConfig::control_sni: alloc::string::String
 pub ripdpi_diagnostics_contracts::types::TlsHopComparisonConfig::host: alloc::string::String
+pub ripdpi_diagnostics_contracts::types::TlsHopComparisonConfig::second_ip: core::option::Option<alloc::string::String>
 pub ripdpi_diagnostics_contracts::types::TlsHopComparisonConfig::test_sni: alloc::string::String
 impl ripdpi_diagnostics_contracts::TlsHopComparisonConfig
 pub const ripdpi_diagnostics_contracts::TlsHopComparisonConfig::PORT: u16
+pub fn ripdpi_diagnostics_contracts::TlsHopComparisonConfig::matrix_details(&self, &str, &str, [&str; 4]) -> alloc::vec::Vec<ripdpi_diagnostics_contracts::ProbeDetail>
 pub fn ripdpi_diagnostics_contracts::TlsHopComparisonConfig::validate(&self) -> core::result::Result<(), &'static str>
 pub struct ripdpi_diagnostics_contracts::types::TlsHopComparisonEvidence
 pub ripdpi_diagnostics_contracts::types::TlsHopComparisonEvidence::control_attempts: u32
@@ -2281,9 +2283,11 @@ pub ripdpi_diagnostics_contracts::TlsHopAttempt::ttl: u8
 pub struct ripdpi_diagnostics_contracts::TlsHopComparisonConfig
 pub ripdpi_diagnostics_contracts::TlsHopComparisonConfig::control_sni: alloc::string::String
 pub ripdpi_diagnostics_contracts::TlsHopComparisonConfig::host: alloc::string::String
+pub ripdpi_diagnostics_contracts::TlsHopComparisonConfig::second_ip: core::option::Option<alloc::string::String>
 pub ripdpi_diagnostics_contracts::TlsHopComparisonConfig::test_sni: alloc::string::String
 impl ripdpi_diagnostics_contracts::TlsHopComparisonConfig
 pub const ripdpi_diagnostics_contracts::TlsHopComparisonConfig::PORT: u16
+pub fn ripdpi_diagnostics_contracts::TlsHopComparisonConfig::matrix_details(&self, &str, &str, [&str; 4]) -> alloc::vec::Vec<ripdpi_diagnostics_contracts::ProbeDetail>
 pub fn ripdpi_diagnostics_contracts::TlsHopComparisonConfig::validate(&self) -> core::result::Result<(), &'static str>
 pub struct ripdpi_diagnostics_contracts::TlsHopComparisonEvidence
 pub ripdpi_diagnostics_contracts::TlsHopComparisonEvidence::control_attempts: u32

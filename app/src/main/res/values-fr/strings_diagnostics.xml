@@ -1936,6 +1936,17 @@
     <string name="diagnostics_pmtu_unavailable">Aucune mesure confirmée de taille de paquet.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">Taille minimale confirmée du paquet IP</string>
     <string name="diagnostics_pmtu_historical_payload">Charge UDP historique confirmée par ACK</string>
+    <string name="diagnostics_tls_matrix_profile_description">Comparez les sauts TLS pour un point de terminaison ou testez les deux noms sur deux adresses IP.</string>
+    <string name="diagnostics_tls_matrix_second_ip">Seconde adresse IP (facultative)</string>
+    <string name="diagnostics_tls_matrix_input_error">Saisissez deux adresses IP distinctes et deux noms de domaine distincts</string>
+    <string name="diagnostics_tls_matrix_title">TLS avec deux adresses et deux noms</string>
+    <string name="diagnostics_tls_matrix_address">Adresse IP %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">Les deux noms ont réussi le test sur les deux adresses</string>
+    <string name="diagnostics_tls_matrix_name_pattern">Le même nom a échoué sur les deux adresses</string>
+    <string name="diagnostics_tls_matrix_address_pattern">Les deux noms ont échoué sur la même adresse</string>
+    <string name="diagnostics_tls_matrix_mixed">Résultats mitigés pour les quatre tests</string>
+    <string name="diagnostics_tls_matrix_limit">La configuration du serveur ou un problème de certificat peuvent aussi expliquer ces échecs.</string>
     <string name="diagnostics_tls_hop_title">Comparaison TLS par sauts</string>
     <string name="diagnostics_tls_hop_host">Point de terminaison</string>
     <string name="diagnostics_tls_hop_control_sni">SNI de contrôle</string>

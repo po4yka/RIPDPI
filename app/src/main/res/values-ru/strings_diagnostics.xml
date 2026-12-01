@@ -1979,6 +1979,17 @@
     <string name="diagnostics_pmtu_unavailable">Подтверждённого измерения размера пакета нет.</string>
     <string name="diagnostics_pmtu_ip_lower_bound">Минимальный подтверждённый IP-пакет</string>
     <string name="diagnostics_pmtu_historical_payload">Прошлая UDP-нагрузка, подтверждённая ACK</string>
+    <string name="diagnostics_tls_matrix_profile_description">Сравните узлы маршрута для одного адреса или проверьте оба имени на двух IP-адресах.</string>
+    <string name="diagnostics_tls_matrix_second_ip">Второй IP-адрес (необязательно)</string>
+    <string name="diagnostics_tls_matrix_input_error">Введите два разных IP-адреса и два разных доменных имени</string>
+    <string name="diagnostics_tls_matrix_title">TLS на двух адресах с двумя именами</string>
+    <string name="diagnostics_tls_matrix_address">IP-адрес %1$d</string>
+    <string name="diagnostics_tls_matrix_cell">%1$s · %2$s</string>
+    <string name="diagnostics_tls_matrix_all_ok">Оба имени прошли проверку на обоих адресах</string>
+    <string name="diagnostics_tls_matrix_name_pattern">Одно и то же имя не прошло проверку на обоих адресах</string>
+    <string name="diagnostics_tls_matrix_address_pattern">Оба имени не прошли проверку на одном адресе</string>
+    <string name="diagnostics_tls_matrix_mixed">Смешанные результаты четырёх проверок</string>
+    <string name="diagnostics_tls_matrix_limit">Такие сбои также могут быть связаны с настройками сервера или его сертификатом.</string>
     <string name="diagnostics_tls_hop_title">Сравнение TLS по хопам</string>
     <string name="diagnostics_tls_hop_host">Узел</string>
     <string name="diagnostics_tls_hop_control_sni">Контрольный SNI</string>

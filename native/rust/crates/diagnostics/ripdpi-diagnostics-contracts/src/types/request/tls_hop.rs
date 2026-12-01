@@ -1,17 +1,34 @@
 use serde::{Deserialize, Serialize};
 use std::net::IpAddr;
 
-/// One user-selected endpoint (port 443) probed with a control SNI and a test SNI.
+/// Compare two names on port 443 with a hop ladder or a second IP address.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct TlsHopComparisonConfig {
     pub host: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub second_ip: Option<String>,
     pub control_sni: String,
     pub test_sni: String,
 }
 
 impl TlsHopComparisonConfig {
     pub const PORT: u16 = 443;
+
+    pub fn matrix_details(&self, second: &str, status: &str, cells: [&str; 4]) -> Vec<crate::ProbeDetail> {
+        use serde_json::json;
+        vec![
+            crate::ProbeDetail {
+                key: "tlsMatrixEvidence".into(),
+                value: json!({ "status": status, "cells": cells }).to_string(),
+            },
+            crate::ProbeDetail {
+                key: "tlsMatrixLocal".into(),
+                value: json!({ "addresses": [&self.host, second], "names": [&self.control_sni, &self.test_sni] })
+                    .to_string(),
+            },
+        ]
+    }
 
     pub fn validate(&self) -> Result<(), &'static str> {
         let valid_host = |host: &str| super::Http3ProbeConfig { host: host.into(), ..Default::default() }.validate();
@@ -23,6 +40,19 @@ impl TlsHopComparisonConfig {
             || self.control_sni.eq_ignore_ascii_case(&self.test_sni)
         {
             return Err("invalid_config");
+        }
+        if let Some(second) = &self.second_ip {
+            let ips = [self.host.as_str(), second].map(|text| {
+                text.parse::<IpAddr>().ok().filter(|ip| !matches!(ip, IpAddr::V6(v6) if v6.to_ipv4_mapped().is_some()))
+            });
+            let [Some(first), Some(second)] = ips else { return Err("invalid_config") };
+            if first == second
+                || [&self.control_sni, &self.test_sni]
+                    .iter()
+                    .any(|name| name.rsplit('.').next().is_none_or(|last| last.bytes().all(|b| b.is_ascii_digit())))
+            {
+                return Err("invalid_config");
+            }
         }
         Ok(())
     }
@@ -90,9 +120,27 @@ mod tests {
     fn valid() -> TlsHopComparisonConfig {
         TlsHopComparisonConfig {
             host: "203.0.113.7".into(),
+            second_ip: None,
             control_sni: "control.example".into(),
             test_sni: "test.example".into(),
         }
+    }
+
+    #[test]
+    fn matrix_requires_two_distinct_ip_literals_and_dns_names() {
+        let mut config = TlsHopComparisonConfig { second_ip: Some("2001:db8::1".into()), ..valid() };
+        assert!(config.validate().is_ok());
+        for host in ["endpoint.example", "2001:db8:0:0:0:0:0:1", "::ffff:192.0.2.1"] {
+            config.host = host.into();
+            assert!(config.validate().is_err());
+        }
+        config.host = "64:ff9b::192.0.2.1".into();
+        assert!(config.validate().is_ok());
+        config.second_ip = Some("64:ff9b::c000:201".into());
+        assert!(config.validate().is_err());
+        config.host = "192.0.2.1".into();
+        config.test_sni = "invalid.111".into();
+        assert!(config.validate().is_err());
     }
 
     #[test]
