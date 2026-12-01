@@ -1,3 +1,11 @@
+core/data
+core/data/catalog
+core/data/model
+core/data/runtime-state
+core/data/settings
+core/engine
+core/engine-api
+core/pcap-export
 core/service
 native/rust/crates/android
 native/rust/crates/dev
