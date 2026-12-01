@@ -62,6 +62,7 @@ import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsPostScanRecorder
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
 import com.poyka.ripdpi.diagnostics.finalization.ScanEvidenceAuthority
 import com.poyka.ripdpi.diagnostics.finalization.ScanFinalizationService
+import com.poyka.ripdpi.diagnostics.finalization.ownedActiveObservationFixture
 import com.poyka.ripdpi.diagnostics.finalization.productionEmitterForTests
 import com.poyka.ripdpi.diagnostics.finalization.validRecommendedProxyConfigJson
 import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
@@ -92,7 +93,6 @@ import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeDomainOutcome
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeRuntimeTerminalStatus
 import com.poyka.ripdpi.diagnostics.model.strategy.createStoredApproachSnapshot
-import com.poyka.ripdpi.diagnostics.model.strategy.ownedActiveObservationFixture
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
 import com.poyka.ripdpi.diagnostics.queries.DefaultDiagnosticsTimelineSource
 import kotlinx.coroutines.CancellationException

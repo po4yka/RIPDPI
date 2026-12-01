@@ -3,6 +3,7 @@ package com.poyka.ripdpi.diagnostics.evidence.transfer
 import com.poyka.ripdpi.diagnostics.application.planning.ActiveProbeSafetyPolicy
 import com.poyka.ripdpi.diagnostics.application.planning.DefaultDiagnosticsPlanner
 import com.poyka.ripdpi.diagnostics.application.planning.DefaultEngineRequestEncoder
+import com.poyka.ripdpi.diagnostics.application.planning.strategyProbeIntent
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.evidence.context.defaultDiagnosticsAppSettings
@@ -12,7 +13,6 @@ import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.probe.DownloadVerification
 import com.poyka.ripdpi.diagnostics.model.probe.TargetClassCdn
-import com.poyka.ripdpi.diagnostics.model.probe.strategyProbeIntent
 import com.poyka.ripdpi.diagnostics.model.strategy.strategyProbeContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

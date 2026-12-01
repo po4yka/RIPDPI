@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.diagnostics.application.execution
 
+import com.poyka.ripdpi.diagnostics.application.transportSwitchHandoverEvent
 import com.poyka.ripdpi.diagnostics.contract.profile.seedDefaultProfile
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeAppSettingsRepository
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeDiagnosticsContextProvider
@@ -16,7 +17,6 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
-import com.poyka.ripdpi.diagnostics.model.scan.transportSwitchHandoverEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

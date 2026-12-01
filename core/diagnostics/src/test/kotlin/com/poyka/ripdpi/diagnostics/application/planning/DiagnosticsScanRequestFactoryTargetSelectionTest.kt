@@ -34,7 +34,6 @@ import com.poyka.ripdpi.diagnostics.model.ScanReport
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeRequest
 import com.poyka.ripdpi.diagnostics.model.ThroughputTarget
-import com.poyka.ripdpi.diagnostics.model.probe.strategyProbeIntent
 import com.poyka.ripdpi.diagnostics.model.strategy.strategyProbeContext
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

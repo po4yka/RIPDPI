@@ -28,9 +28,6 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.diagnostics.model.scan.assertControllerSuspendFailsWith
-import com.poyka.ripdpi.diagnostics.model.scan.controllerStrategyProbeReport
-import com.poyka.ripdpi.diagnostics.model.scan.startedSessionId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

@@ -4,6 +4,7 @@ import com.poyka.ripdpi.core.testing.FaultOutcome
 import com.poyka.ripdpi.core.testing.FaultSpec
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.diagnostics.application.startedSessionId
 import com.poyka.ripdpi.diagnostics.contract.profile.seedDefaultProfile
 import com.poyka.ripdpi.diagnostics.evidence.context.DiagnosticsBridgeFaultTarget
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeAppSettingsRepository
@@ -17,7 +18,6 @@ import com.poyka.ripdpi.diagnostics.evidence.context.TestContext
 import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsTestJson
 import com.poyka.ripdpi.diagnostics.export.createDiagnosticsServices
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
-import com.poyka.ripdpi.diagnostics.model.scan.startedSessionId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle

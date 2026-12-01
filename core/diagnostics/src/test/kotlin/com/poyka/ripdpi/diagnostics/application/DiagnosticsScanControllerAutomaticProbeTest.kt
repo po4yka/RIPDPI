@@ -24,11 +24,6 @@ import com.poyka.ripdpi.diagnostics.export.createDiagnosticsServices
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanTriggerType
-import com.poyka.ripdpi.diagnostics.model.scan.addAutomaticAuditProfile
-import com.poyka.ripdpi.diagnostics.model.scan.assertControllerSuspendFailsWith
-import com.poyka.ripdpi.diagnostics.model.scan.completeHiddenScan
-import com.poyka.ripdpi.diagnostics.model.scan.controllerStrategyProbeReport
-import com.poyka.ripdpi.diagnostics.model.scan.transportSwitchHandoverEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle

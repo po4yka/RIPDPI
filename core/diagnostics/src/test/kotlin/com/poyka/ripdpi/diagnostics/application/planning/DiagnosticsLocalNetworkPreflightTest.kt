@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.network.AndroidLocalNetworkAccess
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.diagnostics.application.execution.preparedDiagnosticsScan
+import com.poyka.ripdpi.diagnostics.application.startedSessionId
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskWire
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
@@ -44,7 +45,6 @@ import com.poyka.ripdpi.diagnostics.model.TelegramTarget
 import com.poyka.ripdpi.diagnostics.model.ThroughputTarget
 import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeConfig
 import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeConfig
-import com.poyka.ripdpi.diagnostics.model.scan.startedSessionId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

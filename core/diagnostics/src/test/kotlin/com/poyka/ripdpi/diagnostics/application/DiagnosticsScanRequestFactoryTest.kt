@@ -30,6 +30,7 @@ import com.poyka.ripdpi.diagnostics.application.planning.DefaultEngineRequestEnc
 import com.poyka.ripdpi.diagnostics.application.planning.DiagnosticsIntentResolver
 import com.poyka.ripdpi.diagnostics.application.planning.DiagnosticsTargetOptimizer
 import com.poyka.ripdpi.diagnostics.application.planning.ScanContextCollector
+import com.poyka.ripdpi.diagnostics.application.planning.strategyProbeIntent
 import com.poyka.ripdpi.diagnostics.application.toLaunchTrigger
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent
@@ -52,7 +53,6 @@ import com.poyka.ripdpi.diagnostics.model.QuicTarget
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeRequest
-import com.poyka.ripdpi.diagnostics.model.probe.strategyProbeIntent
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanTriggerType
 import com.poyka.ripdpi.diagnostics.model.strategy.strategyProbeContext

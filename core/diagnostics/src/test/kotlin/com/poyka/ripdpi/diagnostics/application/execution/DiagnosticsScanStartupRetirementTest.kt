@@ -2,6 +2,7 @@ package com.poyka.ripdpi.diagnostics.application.execution
 
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.diagnostics.application.assertControllerSuspendFailsWith
 import com.poyka.ripdpi.diagnostics.contract.profile.seedDefaultProfile
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeAppSettingsRepository
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeDiagnosticsContextProvider
@@ -15,7 +16,6 @@ import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsTestJson
 import com.poyka.ripdpi.diagnostics.export.createDiagnosticsServices
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
-import com.poyka.ripdpi.diagnostics.model.scan.assertControllerSuspendFailsWith
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

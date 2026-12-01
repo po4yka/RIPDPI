@@ -29,11 +29,6 @@ import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
 import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
-import com.poyka.ripdpi.diagnostics.model.scan.addAutomaticAuditProfile
-import com.poyka.ripdpi.diagnostics.model.scan.completeHiddenScan
-import com.poyka.ripdpi.diagnostics.model.scan.controllerStrategyProbeReport
-import com.poyka.ripdpi.diagnostics.model.scan.startedSessionId
-import com.poyka.ripdpi.diagnostics.model.scan.transportSwitchHandoverEvent
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryProjector
 import kotlinx.coroutines.CancellationException

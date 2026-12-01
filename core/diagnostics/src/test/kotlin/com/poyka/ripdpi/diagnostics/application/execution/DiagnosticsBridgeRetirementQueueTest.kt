@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.diagnostics.application.execution
 
+import com.poyka.ripdpi.diagnostics.application.assertControllerSuspendFailsWith
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeDiagnosticsHistoryStores
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeNetworkDiagnosticsBridge
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeNetworkDiagnosticsBridgeFactory
 import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsTestJson
-import com.poyka.ripdpi.diagnostics.model.scan.assertControllerSuspendFailsWith
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
