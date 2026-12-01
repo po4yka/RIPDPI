@@ -2,12 +2,12 @@ package com.poyka.ripdpi.ui.screens.tuner
 
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeStringResolver
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateProvider
-import com.poyka.ripdpi.diagnostics.StrategyProbeConfig
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeService
-import com.poyka.ripdpi.diagnostics.toStrategyActivationYaml
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidateProvider
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeConfig
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeService
+import com.poyka.ripdpi.diagnostics.strategy.toStrategyActivationYaml
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable

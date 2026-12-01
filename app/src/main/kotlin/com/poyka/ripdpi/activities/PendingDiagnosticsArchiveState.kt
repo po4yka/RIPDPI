@@ -2,7 +2,7 @@ package com.poyka.ripdpi.activities
 
 import android.net.Uri
 import android.os.Bundle
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId
 
 internal const val PendingDiagnosticsArchiveStateKey = "pending-diagnostics-archive"
 private const val PendingLeaseKey = "lease-id"

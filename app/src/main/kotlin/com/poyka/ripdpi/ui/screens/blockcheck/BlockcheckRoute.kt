@@ -22,7 +22,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.verdict.BlockLayer
 import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
 import com.poyka.ripdpi.platform.withoutBidiIsolates
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant

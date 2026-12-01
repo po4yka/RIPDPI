@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.integration
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.diagnostics.dpi.DoqWireCodec
 import com.poyka.ripdpi.diagnostics.dpi.NativeDoqQuicClient
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqWireCodec
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue

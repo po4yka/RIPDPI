@@ -2,13 +2,13 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.dpi.DpiAssetLoader
-import com.poyka.ripdpi.diagnostics.dpich.ByohConfig
-import com.poyka.ripdpi.diagnostics.dpich.ByohCsvExporter
-import com.poyka.ripdpi.diagnostics.dpich.ByohDomainCompatibilityChecker
-import com.poyka.ripdpi.diagnostics.dpich.ByohIncompatibleReason
-import com.poyka.ripdpi.diagnostics.dpich.ByohProbeResult
-import com.poyka.ripdpi.diagnostics.dpich.ByohProgress
-import com.poyka.ripdpi.diagnostics.dpich.ByohStats
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohConfig
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohCsvExporter
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohDomainCompatibilityChecker
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohIncompatibleReason
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohProbeResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohProgress
+import com.poyka.ripdpi.diagnostics.dpi.reach.ByohStats
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
 import kotlinx.collections.immutable.ImmutableList

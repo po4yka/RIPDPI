@@ -4,23 +4,72 @@ import com.poyka.ripdpi.data.TrimmableCache
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsResolverActions
-import com.poyka.ripdpi.diagnostics.exit.AndroidProcessExitHistorySource
-import com.poyka.ripdpi.diagnostics.exit.DefaultLastExitInspector
-import com.poyka.ripdpi.diagnostics.exit.DefaultProcessExitRuntimeReconciler
-import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
-import com.poyka.ripdpi.diagnostics.exit.ProcessExitHistorySource
-import com.poyka.ripdpi.diagnostics.exit.ProcessExitRuntimeReconciler
+import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsScanController
+import com.poyka.ripdpi.diagnostics.application.execution.AutomaticProbeLauncher
+import com.poyka.ripdpi.diagnostics.application.home.DefaultDiagnosticsHomeCompositeRunService
+import com.poyka.ripdpi.diagnostics.application.home.DefaultDiagnosticsHomeWorkflowService
+import com.poyka.ripdpi.diagnostics.application.planning.ActiveProbeSafetyPolicy
+import com.poyka.ripdpi.diagnostics.application.planning.CachedProbeOutcome
+import com.poyka.ripdpi.diagnostics.application.planning.DefaultProbeResultCache
+import com.poyka.ripdpi.diagnostics.application.planning.ProbeResultCache
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.AndroidProcessExitHistorySource
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.DefaultLastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.DefaultProcessExitRuntimeReconciler
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.ProcessExitHistorySource
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.ProcessExitRuntimeReconciler
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.DefaultMemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.DefaultNativeMemoryProbe
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemoryProbe
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsShareService
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveClock
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveIdGenerator
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
-import com.poyka.ripdpi.diagnostics.memory.DefaultNativeMemoryProbe
-import com.poyka.ripdpi.diagnostics.memory.NativeMemoryProbe
-import com.poyka.ripdpi.diagnostics.profiling.DefaultMemoryProfilingRegistrar
-import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.model.CircumventionTarget
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsArchive
+import com.poyka.ripdpi.diagnostics.model.DomainTarget
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
+import com.poyka.ripdpi.diagnostics.model.ServiceTarget
+import com.poyka.ripdpi.diagnostics.model.ShareSummary
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeAuditOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeProgress
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStarted
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomePacketCaptureDisposition
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcome
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
+import com.poyka.ripdpi.diagnostics.queries.DefaultDiagnosticsActiveConnectionPolicySource
 import com.poyka.ripdpi.diagnostics.queries.DefaultDiagnosticsDetailLoader
+import com.poyka.ripdpi.diagnostics.queries.DefaultDiagnosticsHistorySource
+import com.poyka.ripdpi.diagnostics.queries.DefaultDiagnosticsRememberedPolicySource
+import com.poyka.ripdpi.diagnostics.queries.DefaultDiagnosticsTimelineSource
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.serialization.RipDpiPrettyContractJson
 import dagger.Binds
 import dagger.Module
@@ -300,7 +349,7 @@ abstract class DiagnosticsManagerModule {
     @Singleton
     internal abstract fun bindPreparedDiagnosticsExportService(
         exporter: DefaultDiagnosticsArchiveExporter,
-    ): com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService
+    ): com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService
 
     companion object {
         private const val AutomaticHandoverProbeDelaySeconds = 15L

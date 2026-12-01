@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import javax.inject.Inject
 
 private const val ConnectionSampleArtifactKind = "connection_sample"

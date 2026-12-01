@@ -2,6 +2,7 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
+import com.poyka.ripdpi.data.NetworkHandoverEvent
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
@@ -9,20 +10,20 @@ import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.DiagnosticsCapabilityEvidence
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeProgress
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeVerificationOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectedException
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectionReason
-import com.poyka.ripdpi.diagnostics.HomeNetworkCharacterSummary
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeProgress
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcome
+import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
 import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionRecovery
@@ -624,10 +625,11 @@ class MainHomeDiagnosticsActionsTest {
                                             summary = "QUIC usable · UDP usable",
                                             details =
                                                 listOf(
-                                                    com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting(
-                                                        "QUIC",
-                                                        "Available",
-                                                    ),
+                                                    com.poyka.ripdpi.diagnostics.model.home
+                                                        .DiagnosticsAppliedSetting(
+                                                            "QUIC",
+                                                            "Available",
+                                                        ),
                                                 ),
                                         ),
                                     ),
@@ -817,7 +819,7 @@ class MainHomeDiagnosticsConcurrencyTest {
                 )
             runCurrent()
             timeline.activeScanProgress.value =
-                com.poyka.ripdpi.diagnostics.ScanProgress(
+                com.poyka.ripdpi.diagnostics.model.ScanProgress(
                     sessionId = "session-one",
                     phase = "running",
                     completedSteps = 8,
@@ -891,7 +893,7 @@ class MainHomeDiagnosticsConcurrencyTest {
             runCurrent()
 
             timeline.activeScanProgress.value =
-                com.poyka.ripdpi.diagnostics.ScanProgress(
+                com.poyka.ripdpi.diagnostics.model.ScanProgress(
                     sessionId = "session-two",
                     phase = "running",
                     completedSteps = 2,
@@ -1080,7 +1082,10 @@ class MainHomeDiagnosticsShareFailureTest {
             val preparation = effect.preparation as DiagnosticsExportPreparation.Archive
             assertEquals(compositeOutcome().bundleSessionIds, preparation.request.sessionIds)
             assertEquals(compositeOutcome().runId, preparation.request.homeRunId)
-            assertEquals(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.ShareArchive, preparation.purpose)
+            assertEquals(
+                com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.ShareArchive,
+                preparation.purpose,
+            )
         }
 }
 

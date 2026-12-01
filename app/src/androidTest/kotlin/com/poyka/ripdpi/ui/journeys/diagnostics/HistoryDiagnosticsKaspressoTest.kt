@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.journeys.diagnostics
 
 import androidx.compose.ui.test.performTextReplacement
 import com.poyka.ripdpi.automation.AutomationDataPreset
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.ui.navigation.Route

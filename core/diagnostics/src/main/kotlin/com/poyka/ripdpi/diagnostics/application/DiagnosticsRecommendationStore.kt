@@ -2,8 +2,8 @@ package com.poyka.ripdpi.diagnostics.application
 
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.network.isMeasuredOn
-import com.poyka.ripdpi.diagnostics.ResolverRecommendation
-import com.poyka.ripdpi.diagnostics.decodeScanReport
+import com.poyka.ripdpi.diagnostics.domain.decodeScanReport
+import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named

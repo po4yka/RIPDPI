@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeOutcome
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatGrade
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatResult
-import com.poyka.ripdpi.diagnostics.HomeDnsCharacterization
-import com.poyka.ripdpi.diagnostics.HomeNetworkCharacterSummary
-import com.poyka.ripdpi.diagnostics.HomeRoutingSanityFinding
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatGrade
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatResult
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
+import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
+import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 

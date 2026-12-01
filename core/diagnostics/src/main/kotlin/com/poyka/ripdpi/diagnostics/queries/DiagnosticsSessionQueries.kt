@@ -1,12 +1,33 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.queries
 
 import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
 import com.poyka.ripdpi.data.diagnostics.store.BypassUsageHistoryStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.diagnostics.domain.decodeScanReport
+import com.poyka.ripdpi.diagnostics.domain.toProbeResult
+import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeClassification
+import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeTaxonomy
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanReport
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
+import com.poyka.ripdpi.diagnostics.presentation.displaySummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachId
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
+import com.poyka.ripdpi.diagnostics.strategy.BypassOutcomeBreakdown
+import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyAssessment
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyVerdictEvaluator
+import com.poyka.ripdpi.diagnostics.strategy.isConfirmedWorkingStrategyApproach
+import com.poyka.ripdpi.diagnostics.strategy.isEvaluatedStrategyApproachEvidence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext

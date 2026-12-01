@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import com.poyka.ripdpi.data.profile.xray.XrayOutboundHealth
 import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.data.profile.xray.XrayProviderReadiness
-import com.poyka.ripdpi.diagnostics.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStatus

@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpi.DnsIntegrityDomainResult
-import com.poyka.ripdpi.diagnostics.dpi.DnsIntegrityResult
-import com.poyka.ripdpi.diagnostics.dpi.DnsIntegrityVerdict
-import com.poyka.ripdpi.diagnostics.dpi.DoqBaselineLane
-import com.poyka.ripdpi.diagnostics.dpi.DoqProbeResult
-import com.poyka.ripdpi.diagnostics.dpi.DoqVerdict
-import com.poyka.ripdpi.diagnostics.dpich.BootstrapVerdict
-import com.poyka.ripdpi.diagnostics.dpich.DohBootstrapResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityDomainResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityVerdict
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqBaselineLane
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqProbeResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqVerdict
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toPersistentList
 

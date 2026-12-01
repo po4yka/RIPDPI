@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.status
 
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomePacketCaptureDisposition
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomePacketCaptureOutcome
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeRunOptions
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomePacketCaptureDisposition
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomePacketCaptureOutcome
 import com.poyka.ripdpi.pcap.PcapCaptureLeaseAcquisition
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeState

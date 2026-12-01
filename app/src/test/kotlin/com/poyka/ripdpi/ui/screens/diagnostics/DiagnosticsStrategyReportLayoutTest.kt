@@ -25,11 +25,11 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditAssessment
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidence
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidenceLevel
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditCoverage
-import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditAssessment
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidence
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidenceLevel
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditCoverage
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateDetailUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeFamilyUiModel

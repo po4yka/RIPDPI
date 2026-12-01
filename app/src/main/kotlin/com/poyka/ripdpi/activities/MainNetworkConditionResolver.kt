@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.data.status.AppStatus
-import com.poyka.ripdpi.diagnostics.NetworkPathValidationEvidence
+import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
 import com.poyka.ripdpi.service.platform.network.decideNetworkCondition
 

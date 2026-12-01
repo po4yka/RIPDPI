@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignaturePresenter as StrategySignaturePresenterDelegate
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel as toStrategyProbeReportUiModelDelegate

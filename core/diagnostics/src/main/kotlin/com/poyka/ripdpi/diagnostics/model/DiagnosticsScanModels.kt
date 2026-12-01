@@ -1,11 +1,24 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.model
 
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.data.network.DirectTransportClass
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionConcurrencyAssessment
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionConcurrencyObservationFact
+import com.poyka.ripdpi.diagnostics.model.probe.DnsObservationFact
+import com.poyka.ripdpi.diagnostics.model.probe.DownloadVerification
+import com.poyka.ripdpi.diagnostics.model.probe.QuicObservationFact
+import com.poyka.ripdpi.diagnostics.model.probe.QuicProbeStatus
+import com.poyka.ripdpi.diagnostics.model.probe.TcpObservationFact
+import com.poyka.ripdpi.diagnostics.model.probe.TransferProgress
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.CandidateRuntimeCleanupReceipt
+import com.poyka.ripdpi.diagnostics.model.strategy.ConfirmGoodDpiEvidence
+import com.poyka.ripdpi.diagnostics.model.strategy.ConfirmGoodDpiVerdict
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyActivePathObservation
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.diagnostics.model.strategy.TransportPivotRecommendation
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

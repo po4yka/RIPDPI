@@ -239,7 +239,7 @@ Located in `build-logic/convention/src/main/kotlin/DiagnosticsCatalog*.kt`:
 
 ## 6. DiagnosticsHome Composite Run
 
-The DiagnosticsHome run chains several profiles as stages: a full run (`HomeCompositeStageSpecs`) and a reduced quick scan (`QuickScanStageSpecs`), both defined in `core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/HomeCompositeStageDefinitions.kt`, which is the source of truth. Read `references/composite-run.md` for the per-stage profiles, kinds, and timeouts when changing a stage or its budget.
+The DiagnosticsHome run chains several profiles as stages: a full run (`HomeCompositeStageSpecs`) and a reduced quick scan (`QuickScanStageSpecs`), both defined in `core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/stage/HomeCompositeStageDefinitions.kt`, which is the source of truth. Read `references/composite-run.md` for the per-stage profiles, kinds, and timeouts when changing a stage or its budget.
 
 ## 7. Kotlin Orchestration Layer
 

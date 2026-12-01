@@ -18,11 +18,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.poyka.ripdpi.diagnostics.Diagnosis
-import com.poyka.ripdpi.diagnostics.ProbeDetail
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.Diagnosis
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiModel

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.diagnostics.crash.CrashReport
+import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 

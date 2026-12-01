@@ -30,7 +30,7 @@ Relay health events carry `opaqueRelayProfileToken(memberId)`. The saved selecto
 
 An unreadable catalog leaves the events without names.
 
-### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsBoundaryModels.kt#DiagnosticEvent
+### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsBoundaryModels.kt#DiagnosticEvent
 
 The relay profile token is transient. It is the `sha256(profileId)` of the relay that the event concerns. Exports carry only the archive alias.
 

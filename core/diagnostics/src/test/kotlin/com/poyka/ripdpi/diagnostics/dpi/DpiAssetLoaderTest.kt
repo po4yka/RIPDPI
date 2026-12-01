@@ -1,10 +1,13 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.diagnostics.dpich.IpRange
-import com.poyka.ripdpi.diagnostics.dpich.PtEndpoint
-import com.poyka.ripdpi.diagnostics.dpich.SubnetMetadata
-import com.poyka.ripdpi.diagnostics.dpich.loadDohProviderFilters
-import com.poyka.ripdpi.diagnostics.dpich.loadObfs4BridgeEndpoints
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsWireBuilder
+import com.poyka.ripdpi.diagnostics.dpi.dns.loadDohProviderFilters
+import com.poyka.ripdpi.diagnostics.dpi.reach.PtEndpoint
+import com.poyka.ripdpi.diagnostics.dpi.reach.loadObfs4BridgeEndpoints
+import com.poyka.ripdpi.diagnostics.dpi.subnet.IpRange
+import com.poyka.ripdpi.diagnostics.dpi.subnet.SubnetMetadata
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Target
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Transport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue

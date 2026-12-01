@@ -1,6 +1,4 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.model
 
 import kotlinx.serialization.Serializable
 

@@ -7,9 +7,9 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.diagnostics.dpi.DpiAssetLoader
-import com.poyka.ripdpi.diagnostics.dpich.PluggableTransportResult
-import com.poyka.ripdpi.diagnostics.dpich.PtProbeStatus
-import com.poyka.ripdpi.diagnostics.dpich.PtProbeTrace
+import com.poyka.ripdpi.diagnostics.dpi.reach.PluggableTransportResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeStatus
+import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeTrace
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -4,8 +4,8 @@ import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
-import com.poyka.ripdpi.diagnostics.RememberedPolicyApplicationAudit
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.domain.RememberedPolicyApplicationAudit
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiCoreSupport
@@ -20,8 +20,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.util.Locale
-import com.poyka.ripdpi.diagnostics.DiagnosticContextSnapshot as DiagnosticContextEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot as NetworkSnapshotEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot as DiagnosticContextEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot as NetworkSnapshotEntity
 
 @RunWith(RobolectricTestRunner::class)
 class HistoryConnectionDetailUiFactoryTest {

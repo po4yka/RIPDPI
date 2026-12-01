@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.dpich.TlsKeylogPathValidator
+import com.poyka.ripdpi.diagnostics.dpi.reach.TlsKeylogPathValidator
 import com.poyka.ripdpi.proto.AppSettings
 import java.io.File
 

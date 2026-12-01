@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
-import com.poyka.ripdpi.diagnostics.DiagnosticsInPathUnavailableReason
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsInPathUnavailableReason
 
 internal fun DiagnosticsInPathUnavailableReason.inPathFailureMessageResource(): Int =
     when (this) {

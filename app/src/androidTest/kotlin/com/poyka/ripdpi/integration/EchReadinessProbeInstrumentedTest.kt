@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.integration
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.diagnostics.dpi.EchProbeVerdict
-import com.poyka.ripdpi.diagnostics.dpi.EchReadinessProbe
-import com.poyka.ripdpi.diagnostics.dpi.NativeEchTlsHandshake
+import com.poyka.ripdpi.diagnostics.dpi.ech.EchProbeVerdict
+import com.poyka.ripdpi.diagnostics.dpi.ech.EchReadinessProbe
+import com.poyka.ripdpi.diagnostics.dpi.ech.NativeEchTlsHandshake
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

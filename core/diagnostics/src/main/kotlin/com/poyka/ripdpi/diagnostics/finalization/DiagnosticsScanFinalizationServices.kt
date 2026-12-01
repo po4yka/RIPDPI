@@ -1,6 +1,4 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.finalization
 
 import android.content.Context
 import com.poyka.ripdpi.core.storage.resolveHostAutolearnStorePath
@@ -25,10 +23,18 @@ import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies
-import com.poyka.ripdpi.diagnostics.RawPathSettlementContextKind
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
-import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.application.hasCurrentNetworkScope
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsScanOrigin
+import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
+import com.poyka.ripdpi.diagnostics.domain.decodeEngineScanReportWire
+import com.poyka.ripdpi.diagnostics.domain.hasCurrentNetworkScope
+import com.poyka.ripdpi.diagnostics.domain.toEngineScanReportWire
+import com.poyka.ripdpi.diagnostics.domain.toScanReport
+import com.poyka.ripdpi.diagnostics.evidence.detailValue
+import com.poyka.ripdpi.diagnostics.evidence.edgeEchCapable
+import com.poyka.ripdpi.diagnostics.evidence.edgeSuccess
+import com.poyka.ripdpi.diagnostics.evidence.edgeTransportKind
+import com.poyka.ripdpi.diagnostics.evidence.inferEdgeHost
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsScopeLoss
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
@@ -36,6 +42,24 @@ import com.poyka.ripdpi.diagnostics.finalization.ScanTargetOutcomeRecorder
 import com.poyka.ripdpi.diagnostics.finalization.revokePersistedNetworkScope
 import com.poyka.ripdpi.diagnostics.finalization.withoutNetworkScopeAuthority
 import com.poyka.ripdpi.diagnostics.finalization.withoutScopeAuthority
+import com.poyka.ripdpi.diagnostics.model.AutomaticAuditProfileId
+import com.poyka.ripdpi.diagnostics.model.AutomaticProbeProfileId
+import com.poyka.ripdpi.diagnostics.model.ProbePersistencePolicy
+import com.poyka.ripdpi.diagnostics.model.RawPathSettlementContextKind
+import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanReport
+import com.poyka.ripdpi.diagnostics.model.scan.hasAuthoritativeManualConflictCancellation
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyActivePathAuthority
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyActivePathObservation
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeObservationRole
+import com.poyka.ripdpi.diagnostics.model.strategy.hasCoherentResponseCounts
+import com.poyka.ripdpi.diagnostics.recommendation.ResolverRecommendationEngine
+import com.poyka.ripdpi.diagnostics.recommendation.resolverRecommendationForAutomaticUse
+import com.poyka.ripdpi.diagnostics.strategy.BypassCombinationCandidate
+import com.poyka.ripdpi.diagnostics.strategy.BypassCombinationScorer
+import com.poyka.ripdpi.diagnostics.strategy.direct.buildPersistableDirectPathObservations
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext

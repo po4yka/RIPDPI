@@ -6,11 +6,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.replay.ProbeReplayService
-import com.poyka.ripdpi.diagnostics.replay.ReplayProbeRequest
-import com.poyka.ripdpi.diagnostics.replay.ReplayResultStore
-import com.poyka.ripdpi.diagnostics.replay.ReplayStepEvent
-import com.poyka.ripdpi.diagnostics.replay.ReplayVerdict
+import com.poyka.ripdpi.diagnostics.strategy.replay.ProbeReplayService
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeRequest
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepEvent
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
 import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore

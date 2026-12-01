@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.BypassApproachDetail
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.toApproachDetailUiModel
 import javax.inject.Inject
 
@@ -76,11 +76,12 @@ internal class DiagnosticsUiStateFactory
             )
         }
 
-        fun toSessionRow(session: com.poyka.ripdpi.diagnostics.DiagnosticScanSession): DiagnosticsSessionRowUiModel =
-            support.toSessionRowUiModel(session)
+        fun toSessionRow(
+            session: com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession,
+        ): DiagnosticsSessionRowUiModel = support.toSessionRowUiModel(session)
 
         fun toSessionDetailUiModel(
-            detail: com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail,
+            detail: com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail,
             showSensitiveDetails: Boolean,
         ): DiagnosticsSessionDetailUiModel =
             sessionDetailUiMapper.toSessionDetailUiModel(

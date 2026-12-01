@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.history
 
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
-import com.poyka.ripdpi.diagnostics.compareSelectiveMatrixSessions
-import com.poyka.ripdpi.diagnostics.toSelectiveMatrixLeg
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.evidence.selective.compareSelectiveMatrixSessions
+import com.poyka.ripdpi.diagnostics.evidence.selective.toSelectiveMatrixLeg
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.state.loadSessionDetail
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

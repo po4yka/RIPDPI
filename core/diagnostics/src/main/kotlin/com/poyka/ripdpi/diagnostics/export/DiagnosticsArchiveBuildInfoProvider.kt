@@ -3,6 +3,8 @@ package com.poyka.ripdpi.diagnostics.export
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import androidx.core.content.pm.PackageInfoCompat
+import com.poyka.ripdpi.diagnostics.export.runtime.DiagnosticsArchiveInstalledArtifact
+import com.poyka.ripdpi.diagnostics.export.runtime.DiagnosticsArchiveInstalledArtifactCollector
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

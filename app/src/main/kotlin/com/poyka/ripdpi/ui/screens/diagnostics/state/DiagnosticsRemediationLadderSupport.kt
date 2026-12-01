@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsLatestAuditUiState
 import kotlinx.collections.immutable.ImmutableList

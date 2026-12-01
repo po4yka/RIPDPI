@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.diagnostics.FieldStallDirection
 import com.poyka.ripdpi.data.diagnostics.FieldStallEndMode
 import com.poyka.ripdpi.data.diagnostics.nativeFieldFailureStage
 import com.poyka.ripdpi.data.status.failureClassFromNativeCode
+import com.poyka.ripdpi.diagnostics.contract.engine.repoFixture
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int

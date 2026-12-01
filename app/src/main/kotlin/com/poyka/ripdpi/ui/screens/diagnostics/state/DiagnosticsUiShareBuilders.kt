@@ -2,20 +2,20 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.DiagnosticsSummaryTextRenderer
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.ShareSummary
-import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
-import com.poyka.ripdpi.diagnostics.StrategyProbeTargetSelection
-import com.poyka.ripdpi.diagnostics.SummaryMetric
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsHighlight
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryDocument
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummarySection
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsHighlight
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSummaryDocument
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSummarySection
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ShareSummary
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeTargetSelection
+import com.poyka.ripdpi.diagnostics.model.SummaryMetric
+import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryTextRenderer
 import java.util.Locale
 
 private const val ShareSessionIdPreviewLength = 8

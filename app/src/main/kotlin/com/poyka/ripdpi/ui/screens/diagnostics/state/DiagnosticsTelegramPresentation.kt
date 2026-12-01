@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.platform.StringResolver
 import java.util.Locale
 

@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.screens.diagnostics.state.formatTimestamp
 import com.poyka.ripdpi.ui.screens.diagnostics.state.statusTone

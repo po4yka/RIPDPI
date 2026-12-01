@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.CellularNetworkDetails
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.NetworkSnapshotModel
-import com.poyka.ripdpi.diagnostics.WifiNetworkDetails
-import com.poyka.ripdpi.diagnostics.hasObservedNetworkCapabilities
-import com.poyka.ripdpi.diagnostics.observedPrivateDnsMode
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.model.CellularNetworkDetails
+import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
+import com.poyka.ripdpi.diagnostics.model.WifiNetworkDetails
+import com.poyka.ripdpi.diagnostics.model.hasObservedNetworkCapabilities
+import com.poyka.ripdpi.diagnostics.model.observedPrivateDnsMode
 import com.poyka.ripdpi.ui.screens.status.labelRes
 import kotlinx.collections.immutable.toImmutableList
 

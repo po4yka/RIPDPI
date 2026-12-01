@@ -298,7 +298,7 @@ internal fun MainActivityShellController.requestShareDebugBundle() {
 }
 
 internal fun MainActivityShellController.requestPrepareDiagnosticsExport(
-    preparation: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation,
+    preparation: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation,
 ) {
     emitHostCommand(MainActivityHostCommand.PrepareDiagnosticsExport(preparation))
 }

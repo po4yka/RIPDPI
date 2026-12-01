@@ -39,6 +39,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.poyka.ripdpi.activities.MainViewModel
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.feedback.RipDpiSnackbarHost
@@ -68,7 +69,7 @@ internal data object SettingsGraph
 data class RipDpiNavHostActions(
     val onSaveLogs: () -> Unit = {},
     val onShareDebugBundle: () -> Unit = {},
-    val onPrepareDiagnosticsExport: (com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation) -> Unit = {},
+    val onPrepareDiagnosticsExport: (DiagnosticsExportPreparation) -> Unit = {},
     val onShareText: (String, String) -> Unit = { _, _ -> },
     val onRepairPermission: (PermissionKind) -> Unit = {},
 )

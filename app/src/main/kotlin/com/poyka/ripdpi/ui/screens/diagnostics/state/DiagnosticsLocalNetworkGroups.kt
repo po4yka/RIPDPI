@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.LocalNetworkContextModel
-import com.poyka.ripdpi.diagnostics.localConstraintCodes
-import com.poyka.ripdpi.diagnostics.toSafeLocalNetworkContext
+import com.poyka.ripdpi.diagnostics.evidence.context.local.localConstraintCodes
+import com.poyka.ripdpi.diagnostics.evidence.context.local.toSafeLocalNetworkContext
+import com.poyka.ripdpi.diagnostics.model.network.LocalNetworkContextModel
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun DiagnosticsUiFactorySupport.localNetworkOverview(local: LocalNetworkContextModel?): String =

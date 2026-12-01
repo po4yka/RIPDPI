@@ -4,39 +4,39 @@ import android.content.Intent
 import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot
 import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticContextSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticExportRecord
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting
-import com.poyka.ripdpi.diagnostics.DiagnosticsArchive
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeAuditOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeProgress
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunService
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunStarted
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeVerificationOutcome
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeWorkflowService
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanResolution
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsShareService
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
-import com.poyka.ripdpi.diagnostics.HiddenProbeConflictAction
-import com.poyka.ripdpi.diagnostics.NetworkPathValidationEvidence
-import com.poyka.ripdpi.diagnostics.NetworkPathValidationSource
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.evidence.runtime.NetworkPathValidationSource
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsArchive
+import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeAuditOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeProgress
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStarted
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcome
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.platform.LauncherIconController
@@ -225,7 +225,7 @@ class StubDiagnosticsBootstrapper : DiagnosticsBootstrapper {
 
 class StubDiagnosticsTimelineSource : DiagnosticsTimelineSource {
     override val activeScanProgress =
-        MutableStateFlow<com.poyka.ripdpi.diagnostics.ScanProgress?>(null)
+        MutableStateFlow<com.poyka.ripdpi.diagnostics.model.ScanProgress?>(null)
     override val activeConnectionSession = MutableStateFlow<DiagnosticConnectionSession?>(null)
     override val profiles = MutableStateFlow(emptyList<DiagnosticProfile>())
     override val sessions = MutableStateFlow(emptyList<DiagnosticScanSession>())
@@ -243,16 +243,16 @@ class StubDiagnosticsTimelineSource : DiagnosticsTimelineSource {
 
 class StubDiagnosticsScanController : DiagnosticsScanController {
     override val hiddenAutomaticProbeActive = MutableStateFlow(false)
-    var lastStartedPathMode: com.poyka.ripdpi.diagnostics.ScanPathMode? = null
+    var lastStartedPathMode: com.poyka.ripdpi.diagnostics.model.ScanPathMode? = null
     var cancelCount: Int = 0
         private set
     var lastActiveProfileId: String? = null
-    val startedRequests = mutableListOf<Pair<com.poyka.ripdpi.diagnostics.ScanPathMode, String?>>()
+    val startedRequests = mutableListOf<Pair<com.poyka.ripdpi.diagnostics.model.ScanPathMode, String?>>()
     val startResults = ArrayDeque<DiagnosticsManualScanStartResult>()
     var startFailure: Throwable? = null
 
     override suspend fun startScan(
-        pathMode: com.poyka.ripdpi.diagnostics.ScanPathMode,
+        pathMode: com.poyka.ripdpi.diagnostics.model.ScanPathMode,
         selectedProfileId: String?,
         skipActiveScanCheck: Boolean,
         allowSensitiveProfileStart: Boolean,
@@ -282,14 +282,16 @@ class StubDiagnosticsScanController : DiagnosticsScanController {
 }
 
 class StubDiagnosticsDetailLoader : DiagnosticsDetailLoader {
-    override suspend fun loadSessionDetail(sessionId: String): com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail {
+    override suspend fun loadSessionDetail(
+        sessionId: String,
+    ): com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail {
         error("unused")
     }
 
     override suspend fun loadApproachDetail(
-        kind: com.poyka.ripdpi.diagnostics.BypassApproachKind,
+        kind: com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind,
         id: String,
-    ): com.poyka.ripdpi.diagnostics.BypassApproachDetail {
+    ): com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail {
         error("unused")
     }
 }
@@ -308,13 +310,13 @@ class StubDiagnosticsShareService : DiagnosticsShareService {
             privacyMode = "redacted",
         )
 
-    override suspend fun buildShareSummary(sessionId: String?): com.poyka.ripdpi.diagnostics.ShareSummary {
+    override suspend fun buildShareSummary(sessionId: String?): com.poyka.ripdpi.diagnostics.model.ShareSummary {
         error("unused")
     }
 
     override suspend fun createArchive(
         request: com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest,
-    ): com.poyka.ripdpi.diagnostics.DiagnosticsArchive {
+    ): com.poyka.ripdpi.diagnostics.model.DiagnosticsArchive {
         archiveRequest = request
         archiveFailure?.let { throw it }
         return archiveResult
@@ -366,7 +368,7 @@ class StubDiagnosticsHomeCompositeRunService : DiagnosticsHomeCompositeRunServic
 
     override suspend fun lookupCachedOutcome(
         fingerprintHash: String,
-    ): com.poyka.ripdpi.diagnostics.CachedProbeOutcome? = null
+    ): com.poyka.ripdpi.diagnostics.application.planning.CachedProbeOutcome? = null
 
     override suspend fun evictCachedOutcome(fingerprintHash: String) = Unit
 
@@ -485,7 +487,7 @@ class StubDiagnosticsHomeCompositeRunService : DiagnosticsHomeCompositeRunServic
         key: String,
         label: String,
         profileId: String,
-        pathMode: com.poyka.ripdpi.diagnostics.ScanPathMode,
+        pathMode: com.poyka.ripdpi.diagnostics.model.ScanPathMode,
         sessionId: String? = null,
         status: DiagnosticsHomeCompositeStageStatus = DiagnosticsHomeCompositeStageStatus.PENDING,
         headline: String = label,

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.settings.state
 
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
-import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.screens.dns.DnsUiState
 import com.poyka.ripdpi.ui.screens.dns.OdohResolverFields

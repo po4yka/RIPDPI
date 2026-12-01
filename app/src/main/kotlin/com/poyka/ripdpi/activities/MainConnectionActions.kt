@@ -6,6 +6,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.displayMessage
 import com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef
 import com.poyka.ripdpi.data.runtime.state.RuntimeCommandOrigin
 import com.poyka.ripdpi.data.status.AppStatus
@@ -13,10 +14,10 @@ import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.displayMessage
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.deriveBypassStrategySignature
-import com.poyka.ripdpi.diagnostics.stableId
+import com.poyka.ripdpi.diagnostics.model.strategy.deriveBypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.stableId
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.TrafficStatsReader

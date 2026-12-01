@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.diagnostics.export
 
-import com.poyka.ripdpi.data.diagnostics.archiveEventClassCounts
 import com.poyka.ripdpi.data.diagnostics.retryCount
 import com.poyka.ripdpi.data.diagnostics.rttBand
 import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
@@ -14,23 +13,32 @@ import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.data.diagnostics.schema.telemetry.archiveEventClassCounts
 import com.poyka.ripdpi.data.diagnostics.winningStrategyFamily
 import com.poyka.ripdpi.data.runtime.evidence.StartupJournalSnapshot
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.ConnectivityAssessment
-import com.poyka.ripdpi.diagnostics.CurrentStrategyAssessment
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeOutcome
-import com.poyka.ripdpi.diagnostics.ExecutionPlanSnapshot
-import com.poyka.ripdpi.diagnostics.FileLogSnapshot
-import com.poyka.ripdpi.diagnostics.HomeReproAction
-import com.poyka.ripdpi.diagnostics.LogcatSnapshot
-import com.poyka.ripdpi.diagnostics.NetworkSnapshotModel
-import com.poyka.ripdpi.diagnostics.RedactedDiagnosticContextSummary
-import com.poyka.ripdpi.diagnostics.RedactedNetworkSummary
-import com.poyka.ripdpi.diagnostics.RuntimeComponentSummary
-import com.poyka.ripdpi.diagnostics.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
-import com.poyka.ripdpi.diagnostics.replay.ReplayProbeResult
+import com.poyka.ripdpi.diagnostics.evidence.runtime.log.FileLogSnapshot
+import com.poyka.ripdpi.diagnostics.evidence.runtime.log.LogcatSnapshot
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveCompositeStageSelection
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveDetectabilityMetrics
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveRuntimeSnapshotRecord
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveStageIndexEntry
+import com.poyka.ripdpi.diagnostics.export.runtime.DiagnosticsArchiveInstalledArtifact
+import com.poyka.ripdpi.diagnostics.export.runtime.DiagnosticsArchiveNativeEventCompleteness
+import com.poyka.ripdpi.diagnostics.export.runtime.DiagnosticsArchivePostRuntimeRestoreEvidence
+import com.poyka.ripdpi.diagnostics.export.runtime.DiagnosticsArchiveRelayAttemptKey
+import com.poyka.ripdpi.diagnostics.export.runtime.archiveFingerprintProjection
+import com.poyka.ripdpi.diagnostics.model.ConnectivityAssessment
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.ExecutionPlanSnapshot
+import com.poyka.ripdpi.diagnostics.model.HomeReproAction
+import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
+import com.poyka.ripdpi.diagnostics.model.RuntimeComponentSummary
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.presentation.RedactedDiagnosticContextSummary
+import com.poyka.ripdpi.diagnostics.presentation.RedactedNetworkSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyAssessment
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeResult
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
@@ -479,14 +487,15 @@ internal data class DiagnosticsArchiveCandidateExecutionDetail(
     val qualityScore: Int,
     val averageLatencyMs: Long? = null,
     val skipped: Boolean = false,
-    val observationRole: com.poyka.ripdpi.diagnostics.StrategyProbeObservationRole =
-        com.poyka.ripdpi.diagnostics.StrategyProbeObservationRole.UNAVAILABLE,
+    val observationRole: com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeObservationRole =
+        com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeObservationRole.UNAVAILABLE,
     val desyncExecutionRequired: Boolean = true,
-    val runtimeTerminalStatus: com.poyka.ripdpi.diagnostics.StrategyProbeRuntimeTerminalStatus =
-        com.poyka.ripdpi.diagnostics.StrategyProbeRuntimeTerminalStatus.UNAVAILABLE,
+    val runtimeTerminalStatus: com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeRuntimeTerminalStatus =
+        com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeRuntimeTerminalStatus.UNAVAILABLE,
     val executionEvidenceComplete: Boolean = false,
-    val executionAttempts: List<com.poyka.ripdpi.diagnostics.StrategyProbeAttemptExecutionEvidence> = emptyList(),
-    val routeFeatures: List<com.poyka.ripdpi.diagnostics.StrategyProbeRouteFeature> = emptyList(),
+    val executionAttempts: List<com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeAttemptExecutionEvidence> =
+        emptyList(),
+    val routeFeatures: List<com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeRouteFeature> = emptyList(),
     val skipReasons: List<String> = emptyList(),
     val notes: List<String> = emptyList(),
     val factBreakdown: DiagnosticsArchiveCandidateFactBreakdown = DiagnosticsArchiveCandidateFactBreakdown(),

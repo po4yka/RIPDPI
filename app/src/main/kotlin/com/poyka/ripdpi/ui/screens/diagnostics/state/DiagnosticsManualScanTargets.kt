@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
-import com.poyka.ripdpi.diagnostics.EchTransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixProfileId
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonProfileId
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId
 
 /** User-entered targets for a manual scan; [overrides] is null for profiles that take no input. */
 internal data class ManualScanTargets(

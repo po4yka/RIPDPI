@@ -4,8 +4,8 @@ import android.os.Build
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DiagnosticsArchiveException
-import com.poyka.ripdpi.diagnostics.DiagnosticsArchiveFailureCode
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveException
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveFailureCode
 import java.io.IOException
 import java.util.Locale
 

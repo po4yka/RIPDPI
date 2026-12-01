@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.profile.exitName
 import com.poyka.ripdpi.data.runtime.ApplicationScope
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.service.relay.health.opaqueRelayProfileToken
 import dagger.Binds
 import dagger.Module

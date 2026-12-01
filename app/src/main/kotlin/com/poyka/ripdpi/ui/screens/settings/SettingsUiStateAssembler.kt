@@ -4,8 +4,8 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.warp.WarpPayloadGenSuggestion
-import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
-import com.poyka.ripdpi.diagnostics.mapPrivateDnsModeToStatus
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.model.network.mapPrivateDnsModeToStatus
 import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.BiometricCapabilityChecker

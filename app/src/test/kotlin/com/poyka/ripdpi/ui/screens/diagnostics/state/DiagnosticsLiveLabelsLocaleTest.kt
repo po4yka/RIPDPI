@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import android.content.res.Configuration
 import android.os.LocaleList
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.DiagnosticsOutcomeBucket
-import com.poyka.ripdpi.diagnostics.ScanProgress
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
 
 internal fun DiagnosticsUiFactorySupport.deriveHealth(
     progress: ScanProgress?,

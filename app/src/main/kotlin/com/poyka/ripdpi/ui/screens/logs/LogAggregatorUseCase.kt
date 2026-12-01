@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.logs
 
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.ScanProgress
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.ui.logs.LogEntryMapper
 import javax.inject.Inject
 

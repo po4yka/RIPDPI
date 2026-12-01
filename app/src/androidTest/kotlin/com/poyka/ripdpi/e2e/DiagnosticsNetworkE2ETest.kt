@@ -17,37 +17,37 @@ import com.poyka.ripdpi.data.dns.ResolverOverrideStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.setRawStrategyChainDsl
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
-import com.poyka.ripdpi.diagnostics.DnsTarget
-import com.poyka.ripdpi.diagnostics.DomainTarget
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
-import com.poyka.ripdpi.diagnostics.StrategyActivePathAuthority
-import com.poyka.ripdpi.diagnostics.StrategyExecutionDisposition
-import com.poyka.ripdpi.diagnostics.StrategyExecutionFamily
-import com.poyka.ripdpi.diagnostics.StrategyExecutionTransport
-import com.poyka.ripdpi.diagnostics.StrategyOffsetMarkerBase
-import com.poyka.ripdpi.diagnostics.StrategyProbeObservationRole
-import com.poyka.ripdpi.diagnostics.StrategyProbeRequest
-import com.poyka.ripdpi.diagnostics.StrategyProbeResponseStage
-import com.poyka.ripdpi.diagnostics.TcpTarget
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonInput
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadInput
-import com.poyka.ripdpi.diagnostics.VerifiedTransferComparisonInput
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProbePersistencePolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileExecutionPolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileSpecWire
-import com.poyka.ripdpi.diagnostics.parseTransferEvidence
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.DnsTarget
+import com.poyka.ripdpi.diagnostics.model.DomainTarget
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeRequest
+import com.poyka.ripdpi.diagnostics.model.TcpTarget
+import com.poyka.ripdpi.diagnostics.model.probe.parseTransferEvidence
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyActivePathAuthority
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyExecutionDisposition
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyExecutionFamily
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyExecutionTransport
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyOffsetMarkerBase
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeObservationRole
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeResponseStage
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.RipDpiProxyService
@@ -725,7 +725,7 @@ class DiagnosticsNetworkE2ETest {
         )
     }
 
-    private fun awaitCompletedSession(sessionId: String): com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail {
+    private fun awaitCompletedSession(sessionId: String): com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail {
         awaitUntil(
             timeoutMs = 45_000,
             pollMs = 100,
@@ -797,7 +797,7 @@ class DiagnosticsNetworkE2ETest {
     private fun inPathDnsFaultOutcomes(): Set<String> =
         setOf("encrypted_dns_blocked", "dns_unavailable", "dns_oracle_unavailable", "udp_skipped_or_blocked")
 
-    private fun diagnosticOutcomes(detail: com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail): String =
+    private fun diagnosticOutcomes(detail: com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail): String =
         detail.results.joinToString(prefix = "Diagnostic outcomes: ") { result ->
             "${result.probeType}:${result.target}=${result.outcome}"
         }

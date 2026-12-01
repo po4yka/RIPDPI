@@ -17,11 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.EchTransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard

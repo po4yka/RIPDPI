@@ -86,7 +86,7 @@ fun ReplayFailureRoute(
 
 /**
  * Resolves recommendation keys emitted by
- * [com.poyka.ripdpi.diagnostics.replay.ReplayRecommendationEngine]
+ * [com.poyka.ripdpi.diagnostics.strategy.replay.ReplayRecommendationEngine]
  * to localized strings backed by `R.string.vpn_replay_rec_*` across
  * every supported locale. Unknown keys fall back to the generic
  * "probe failed" message.

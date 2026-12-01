@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.TlsHopAttempt
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonEvidence
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonProbeType
 import com.poyka.ripdpi.diagnostics.TlsMatrixEvidence
 import com.poyka.ripdpi.diagnostics.TlsMatrixLocal
-import com.poyka.ripdpi.diagnostics.parseTlsHopComparisonEvidence
-import com.poyka.ripdpi.diagnostics.parseTlsHopComparisonLocal
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopAttempt
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.model.probe.parseTlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.parseTlsHopComparisonLocal
 import com.poyka.ripdpi.diagnostics.parseTlsMatrixEvidence
 import com.poyka.ripdpi.diagnostics.parseTlsMatrixLocal
 import kotlinx.collections.immutable.ImmutableList

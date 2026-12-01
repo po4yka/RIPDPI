@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpich.PluggableTransportResult
-import com.poyka.ripdpi.diagnostics.dpich.PtProbeStatus
+import com.poyka.ripdpi.diagnostics.dpi.reach.PluggableTransportResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeStatus
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toPersistentList
 

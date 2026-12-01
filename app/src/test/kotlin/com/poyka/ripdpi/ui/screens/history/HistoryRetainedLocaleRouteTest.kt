@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.activities.RetainedLocaleTestSupport
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiCoreSupport

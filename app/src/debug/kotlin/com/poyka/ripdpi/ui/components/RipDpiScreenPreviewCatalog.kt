@@ -11,8 +11,8 @@ import com.poyka.ripdpi.activities.ConnectionState
 import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.ScanKind
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.permissions.PermissionItemUiState
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState

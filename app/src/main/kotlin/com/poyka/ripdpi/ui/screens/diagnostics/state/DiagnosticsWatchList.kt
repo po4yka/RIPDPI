@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.exit.ProcessExitCorrelationKind
-import com.poyka.ripdpi.diagnostics.exit.processExitCorrelationKind
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.ProcessExitCorrelationKind
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.processExitCorrelationKind
 
 /**
  * Selects the events the overview watch list shows: warnings and errors only, without process exits that

@@ -5,7 +5,13 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
-import com.poyka.ripdpi.diagnostics.rkn.DohReferenceResolver
+import com.poyka.ripdpi.diagnostics.application.home.stage.HomeAnalysisAugmentationSource
+import com.poyka.ripdpi.diagnostics.dpi.rkn.DohReferenceResolver
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatResult
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
+import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
+import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
+import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred

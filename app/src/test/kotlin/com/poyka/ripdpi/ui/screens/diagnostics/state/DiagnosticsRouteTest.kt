@@ -11,9 +11,9 @@ import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.StubDiagnosticsBootstrapper
 import com.poyka.ripdpi.activities.StubDiagnosticsTimelineSource
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRouteCallbacks
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsScreenActions

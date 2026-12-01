@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.PmtuProbeStatus
+import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeStatus
 
 internal fun PmtuProbeStatus.pmtuLabelResource(): Int =
     when (this) {

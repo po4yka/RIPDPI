@@ -32,11 +32,11 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsRuntimeEvidenceModule
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
-import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemoryProbe
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemorySample
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveClock
-import com.poyka.ripdpi.diagnostics.memory.NativeMemoryProbe
-import com.poyka.ripdpi.diagnostics.memory.NativeMemorySample
-import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
 import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatus
 import com.poyka.ripdpi.permissions.PermissionStatusProvider
@@ -230,7 +230,7 @@ class MainActivityShellInstrumentedTest {
 
     @BindValue
     @JvmField
-    var preparedExports: com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService =
+    var preparedExports: com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService =
         com.poyka.ripdpi.testing
             .StubInstrumentedPreparedExportService()
 

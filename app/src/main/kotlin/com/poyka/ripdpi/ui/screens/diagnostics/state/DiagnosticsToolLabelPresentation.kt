@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.dpi.DpiProbeError
-import com.poyka.ripdpi.diagnostics.dpi.AttemptResult
-import com.poyka.ripdpi.diagnostics.dpi.AttemptStatus
-import com.poyka.ripdpi.diagnostics.dpi.DomainVerdict
-import com.poyka.ripdpi.diagnostics.dpich.CompressionProbeVerdict
+import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptStatus
+import com.poyka.ripdpi.diagnostics.dpi.reach.CompressionProbeVerdict
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainVerdict
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun DomainVerdict.displayLabel(strings: StringResolver): String =

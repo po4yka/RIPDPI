@@ -2,14 +2,14 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticExportRecord
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.ui.screens.diagnostics.uiEvidenceNote
 import com.poyka.ripdpi.ui.screens.diagnostics.uiVerificationLabel
 import com.poyka.ripdpi.ui.screens.onboarding.isBusy

@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.core.detection.DetectionScope
-import com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeDetectionVerdict
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatGrade
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatResult
-import com.poyka.ripdpi.diagnostics.HomeDnsCharacterization
-import com.poyka.ripdpi.diagnostics.HomeDnsResolverClass
-import com.poyka.ripdpi.diagnostics.HomeRegressionDelta
-import com.poyka.ripdpi.diagnostics.HomeStrategyEffectivenessEntry
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeDetectionVerdict
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatGrade
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatResult
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
+import com.poyka.ripdpi.diagnostics.model.home.HomeRegressionDelta
+import com.poyka.ripdpi.diagnostics.model.home.HomeStrategyEffectivenessEntry
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import org.junit.Assert.assertEquals

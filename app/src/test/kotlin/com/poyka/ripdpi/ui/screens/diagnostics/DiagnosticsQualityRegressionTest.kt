@@ -38,9 +38,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.DetectionHistoryEntry
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
 import com.poyka.ripdpi.ui.screens.detection.HistoryCard
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiSuiteState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiSuiteToolUiModel

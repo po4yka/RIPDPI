@@ -15,10 +15,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.TlsHopAttempt
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonEvidence
-import com.poyka.ripdpi.diagnostics.TlsHopStatus
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopAttempt
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopStatus
 import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant

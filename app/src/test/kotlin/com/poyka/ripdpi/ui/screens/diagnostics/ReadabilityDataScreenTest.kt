@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
 import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckScreen
 import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistToolUiModel

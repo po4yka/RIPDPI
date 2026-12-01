@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.BypassApproachDetail
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateSummary
-import com.poyka.ripdpi.diagnostics.deriveBypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.diagnostics.model.strategy.deriveBypassStrategySignature
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsFieldUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel

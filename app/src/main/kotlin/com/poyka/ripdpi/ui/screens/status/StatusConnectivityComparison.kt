@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.ConnectivityActivePathCoverage
-import com.poyka.ripdpi.diagnostics.ConnectivityAssessment
-import com.poyka.ripdpi.diagnostics.ConnectivityAssessmentCode
-import com.poyka.ripdpi.diagnostics.ConnectivityStageOutcome
+import com.poyka.ripdpi.diagnostics.model.ConnectivityAssessment
+import com.poyka.ripdpi.diagnostics.model.ConnectivityAssessmentCode
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityActivePathCoverage
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityStageOutcome
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import kotlinx.collections.immutable.ImmutableList

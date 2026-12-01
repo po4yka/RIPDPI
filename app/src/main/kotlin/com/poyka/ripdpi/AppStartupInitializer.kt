@@ -9,7 +9,7 @@ import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsRetentionWorker
-import com.poyka.ripdpi.diagnostics.traceStartupPhase
+import com.poyka.ripdpi.diagnostics.evidence.runtime.log.traceStartupPhase
 import com.poyka.ripdpi.seed.PresetApplier
 import com.poyka.ripdpi.seed.PresetOutcome
 import com.poyka.ripdpi.service.catalog.CdnEchSeedFromCache

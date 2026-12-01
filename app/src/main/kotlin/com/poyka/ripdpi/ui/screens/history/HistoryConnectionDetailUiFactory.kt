@@ -2,16 +2,16 @@ package com.poyka.ripdpi.ui.screens.history
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.hasObservedNetworkCapabilities
-import com.poyka.ripdpi.diagnostics.observedPrivateDnsMode
-import com.poyka.ripdpi.diagnostics.retryCount
-import com.poyka.ripdpi.diagnostics.rttBand
-import com.poyka.ripdpi.diagnostics.winningStrategyFamily
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.retryCount
+import com.poyka.ripdpi.diagnostics.domain.rttBand
+import com.poyka.ripdpi.diagnostics.domain.winningStrategyFamily
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.hasObservedNetworkCapabilities
+import com.poyka.ripdpi.diagnostics.model.observedPrivateDnsMode
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignatureValueLabels
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsContextGroupUiModel

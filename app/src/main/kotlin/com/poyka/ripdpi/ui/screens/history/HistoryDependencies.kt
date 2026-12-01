@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.history
 
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
 import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiMapper
 import com.poyka.ripdpi.ui.screens.diagnostics.state.loadSessionDetail

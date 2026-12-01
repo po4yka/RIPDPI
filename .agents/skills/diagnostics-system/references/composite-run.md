@@ -1,6 +1,6 @@
 # DiagnosticsHome composite run stages
 
-`core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/HomeCompositeStageDefinitions.kt`
+`core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/stage/HomeCompositeStageDefinitions.kt`
 is the source of truth for both stage lists below; read it directly
 rather than trusting this table once stages are added, removed, or
 reordered.

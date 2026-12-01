@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.data.network.DirectTransportClass
-import com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCapabilityEvidenceUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationLadderUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.TransportRemediationEvidence

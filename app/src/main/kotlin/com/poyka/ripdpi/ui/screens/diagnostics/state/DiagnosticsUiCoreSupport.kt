@@ -7,23 +7,25 @@ import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
-import com.poyka.ripdpi.diagnostics.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticsOutcomeBucket
-import com.poyka.ripdpi.diagnostics.DiagnosticsOutcomeTaxonomy
-import com.poyka.ripdpi.diagnostics.DiagnosticsOutcomeTone
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.QuicVersionEvidenceKey
 import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
 import com.poyka.ripdpi.diagnostics.ScanTerminationReason
-import com.poyka.ripdpi.diagnostics.TlsHopEvidenceKey
-import com.poyka.ripdpi.diagnostics.TlsHopLocalKey
 import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
 import com.poyka.ripdpi.diagnostics.TlsMatrixLocalKey
-import com.poyka.ripdpi.diagnostics.deriveProbeRetryCount
-import com.poyka.ripdpi.diagnostics.toConnectionStageScale
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeTaxonomy
+import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeTone
+import com.poyka.ripdpi.diagnostics.evidence.stage.toConnectionStageScale
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
+import com.poyka.ripdpi.diagnostics.model.deriveProbeRetryCount
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
 import com.poyka.ripdpi.service.check.ownedstack.ownedStackBrowserLaunchUrl
@@ -211,12 +213,12 @@ internal fun DiagnosticsUiCoreSupport.displaySessionSummary(
 }
 
 internal fun DiagnosticsUiCoreSupport.completionLabel(
-    report: com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection?,
+    report: com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection?,
     fallback: String,
 ): String = completionPresentation(report, fallback, fallback).completionLabel
 
 internal fun DiagnosticsUiCoreSupport.completionPresentation(
-    report: com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection?,
+    report: com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection?,
     fallbackStatus: String,
     fallbackSummary: String,
 ): DiagnosticsCompletionUiPresentation {

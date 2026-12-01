@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.status
 
-import com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting
-import com.poyka.ripdpi.diagnostics.DiagnosticsCapabilityEvidence
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import org.junit.Assert.assertEquals

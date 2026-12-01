@@ -5,8 +5,8 @@ import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanWorkflow
-import com.poyka.ripdpi.diagnostics.ResolverRecommendationEngine
+import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsScanWorkflow
+import com.poyka.ripdpi.diagnostics.recommendation.ResolverRecommendationEngine
 import javax.inject.Inject
 import javax.inject.Singleton
 

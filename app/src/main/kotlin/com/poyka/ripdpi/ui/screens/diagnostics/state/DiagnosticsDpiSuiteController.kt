@@ -2,17 +2,17 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.diagnostics.dpi.DnsAvailabilitySurvey
-import com.poyka.ripdpi.diagnostics.dpi.DnsIntegrityChecker
-import com.poyka.ripdpi.diagnostics.dpi.DomainReachabilityScanner
 import com.poyka.ripdpi.diagnostics.dpi.DpiAssetLoader
-import com.poyka.ripdpi.diagnostics.dpi.DpiProbeKind
-import com.poyka.ripdpi.diagnostics.dpi.DpiSuiteConfig
-import com.poyka.ripdpi.diagnostics.dpi.DpiSuiteEvent
-import com.poyka.ripdpi.diagnostics.dpi.DpiSuiteTargets
-import com.poyka.ripdpi.diagnostics.dpi.EchTlsHandshake
-import com.poyka.ripdpi.diagnostics.dpi.Tcp16FatHeaderProbe
-import com.poyka.ripdpi.diagnostics.dpich.TlsKeylogRunFinalizer
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsAvailabilitySurvey
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityChecker
+import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsHandshake
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityScanner
+import com.poyka.ripdpi.diagnostics.dpi.reach.TlsKeylogRunFinalizer
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteConfig
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteEvent
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteTargets
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16FatHeaderProbe
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet

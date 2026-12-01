@@ -1,11 +1,14 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
 import android.content.Context
-import com.poyka.ripdpi.diagnostics.dpich.IpRange
-import com.poyka.ripdpi.diagnostics.dpich.SubnetMetadata
-import com.poyka.ripdpi.diagnostics.dpich.WhitelistAsn
-import com.poyka.ripdpi.diagnostics.rkn.RknTarget
-import com.poyka.ripdpi.diagnostics.rkn.RknTargetListParser
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknTarget
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknTargetListParser
+import com.poyka.ripdpi.diagnostics.dpi.subnet.IpRange
+import com.poyka.ripdpi.diagnostics.dpi.subnet.SubnetMetadata
+import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistAsn
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteTargets
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Target
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Transport
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

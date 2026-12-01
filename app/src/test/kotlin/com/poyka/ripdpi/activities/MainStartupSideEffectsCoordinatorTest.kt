@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.diagnostics.crash.CrashReport
-import com.poyka.ripdpi.diagnostics.crash.CrashReportReader
+import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReport
+import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportReader
 import com.poyka.ripdpi.permissions.PermissionStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.util.MainDispatcherRule

@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.data.network.DirectTransportClass
-import com.poyka.ripdpi.diagnostics.DiagnosticsCapabilityEvidence
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import java.util.Locale
 
 internal enum class TransportRemediationKind {

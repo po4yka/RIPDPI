@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.testing
 
-import com.poyka.ripdpi.diagnostics.PublicIpInfo
-import com.poyka.ripdpi.diagnostics.PublicIpInfoResolver
-import com.poyka.ripdpi.diagnostics.PublicIpInfoResolverModule
+import com.poyka.ripdpi.diagnostics.evidence.context.PublicIpInfo
+import com.poyka.ripdpi.diagnostics.evidence.context.PublicIpInfoResolver
+import com.poyka.ripdpi.diagnostics.evidence.context.PublicIpInfoResolverModule
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent

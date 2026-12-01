@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.BypassApproachDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadInput
-import com.poyka.ripdpi.diagnostics.VerifiedTransferComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
 
 internal data class SelectionState(
     val selectedSectionRequest: DiagnosticsSection = DiagnosticsSection.Dashboard,

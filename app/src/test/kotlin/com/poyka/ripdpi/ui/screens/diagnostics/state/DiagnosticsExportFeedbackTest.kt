@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DiagnosticsArchiveException
-import com.poyka.ripdpi.diagnostics.DiagnosticsArchiveFailureCode
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveException
+import com.poyka.ripdpi.diagnostics.export.archive.DiagnosticsArchiveFailureCode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

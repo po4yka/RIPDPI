@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
-import com.poyka.ripdpi.diagnostics.BypassApproachDetail
-import com.poyka.ripdpi.diagnostics.BypassApproachId
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.BypassApproachVerificationState
-import com.poyka.ripdpi.diagnostics.BypassRuntimeHealthSummary
-import com.poyka.ripdpi.diagnostics.StrategyEmitterTier
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateSummary
-import com.poyka.ripdpi.diagnostics.StrategyProbeRecommendation
-import com.poyka.ripdpi.diagnostics.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeRecommendation
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachId
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
+import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
 
 internal fun persianRenderStrategyReport(): StrategyProbeReport =

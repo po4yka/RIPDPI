@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistDetectionResult
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistDetector
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistProbeTrace
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistUrlGroup
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistVerdict
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetectionResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetector
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistProbeTrace
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistUrlGroup
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistVerdict
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
 import kotlinx.collections.immutable.toPersistentList

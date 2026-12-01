@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.diagnostics.contract.engine.DiagnosticsEngineSchemaVersion
+import com.poyka.ripdpi.diagnostics.domain.decodeEngineProgressWire
+import com.poyka.ripdpi.diagnostics.domain.decodeEngineScanReportWire
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

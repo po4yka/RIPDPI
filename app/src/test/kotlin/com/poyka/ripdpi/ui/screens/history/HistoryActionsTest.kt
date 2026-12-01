@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.history
 
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
-import com.poyka.ripdpi.diagnostics.ProbeDetail
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.SelectiveMatrixComparison
-import com.poyka.ripdpi.diagnostics.SelectiveMatrixPairVerdict
-import com.poyka.ripdpi.diagnostics.SelectiveMatrixRevisions
+import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixComparison
+import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixPairVerdict
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.SelectiveMatrixRevisions
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.state.loadSessionDetail
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

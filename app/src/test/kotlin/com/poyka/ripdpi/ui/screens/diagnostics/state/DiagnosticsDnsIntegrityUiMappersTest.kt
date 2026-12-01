@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.diagnostics.dpi.DnsIntegrityResult
-import com.poyka.ripdpi.diagnostics.dpich.BootstrapVerdict
-import com.poyka.ripdpi.diagnostics.dpich.DohBootstrapResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
 import com.poyka.ripdpi.platform.StringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Test

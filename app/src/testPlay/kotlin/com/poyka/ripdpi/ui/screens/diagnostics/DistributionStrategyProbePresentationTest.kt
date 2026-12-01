@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
-import com.poyka.ripdpi.diagnostics.StrategyEmitterTier
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

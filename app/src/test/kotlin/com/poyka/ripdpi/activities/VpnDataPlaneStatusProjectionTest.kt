@@ -2,8 +2,8 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.NetworkPathValidationEvidence
-import com.poyka.ripdpi.diagnostics.VpnRouteEvidenceSnapshot
+import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
+import com.poyka.ripdpi.diagnostics.model.VpnRouteEvidenceSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

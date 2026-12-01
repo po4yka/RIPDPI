@@ -5,7 +5,8 @@ import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactReadStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsShareService
-import com.poyka.ripdpi.diagnostics.ShareSummary
+import com.poyka.ripdpi.diagnostics.export.runtime.currentXrayExportContext
+import com.poyka.ripdpi.diagnostics.model.ShareSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -42,7 +43,7 @@ class DefaultDiagnosticsShareService
 
         override suspend fun createArchive(
             request: DiagnosticsArchiveRequest,
-        ): com.poyka.ripdpi.diagnostics.DiagnosticsArchive =
+        ): com.poyka.ripdpi.diagnostics.model.DiagnosticsArchive =
             withContext(Dispatchers.IO) { archiveExporter.createArchive(request) }
 
         override suspend fun writeArchive(

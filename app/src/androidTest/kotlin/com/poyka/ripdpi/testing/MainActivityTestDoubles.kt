@@ -22,38 +22,38 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticContextSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticExportRecord
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.DiagnosticsActiveConnectionPolicySource
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeAuditOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeProgress
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunService
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunStarted
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeRunStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeVerificationOutcome
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeWorkflowService
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
-import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
-import com.poyka.ripdpi.diagnostics.memory.NativeMemoryProbe
-import com.poyka.ripdpi.diagnostics.memory.NativeMemorySample
-import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemoryProbe
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemorySample
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeAuditOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeProgress
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStarted
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcome
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.permissions.RuntimePermissionDecision
@@ -361,9 +361,9 @@ class StubInstrumentedNativeMemoryProbe : NativeMemoryProbe {
 }
 
 class StubInstrumentedDiagnosticsTimelineSource : DiagnosticsTimelineSource {
-    override val activeScanProgress = MutableStateFlow<com.poyka.ripdpi.diagnostics.ScanProgress?>(null)
+    override val activeScanProgress = MutableStateFlow<com.poyka.ripdpi.diagnostics.model.ScanProgress?>(null)
     override val activeConnectionSession =
-        MutableStateFlow<com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession?>(null)
+        MutableStateFlow<com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession?>(null)
     override val profiles = MutableStateFlow(emptyList<DiagnosticProfile>())
     override val sessions = MutableStateFlow(emptyList<DiagnosticScanSession>())
     override val approachStats = MutableStateFlow(emptyList<BypassApproachSummary>())
@@ -382,22 +382,22 @@ class StubInstrumentedDiagnosticsScanController : DiagnosticsScanController {
     override val hiddenAutomaticProbeActive: StateFlow<Boolean> = MutableStateFlow(false)
 
     override suspend fun startScan(
-        pathMode: com.poyka.ripdpi.diagnostics.ScanPathMode,
+        pathMode: com.poyka.ripdpi.diagnostics.model.ScanPathMode,
         selectedProfileId: String?,
         skipActiveScanCheck: Boolean,
         allowSensitiveProfileStart: Boolean,
         scanDeadlineMs: Long?,
         maxCandidates: Int?,
         targetOverrides: com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides?,
-    ): com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult =
-        com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
+    ): com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult =
+        com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
             .Started("session")
 
     override suspend fun resolveHiddenProbeConflict(
         requestId: String,
-        action: com.poyka.ripdpi.diagnostics.HiddenProbeConflictAction,
-    ): com.poyka.ripdpi.diagnostics.DiagnosticsManualScanResolution =
-        com.poyka.ripdpi.diagnostics.DiagnosticsManualScanResolution
+        action: com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction,
+    ): com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution =
+        com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
             .Started("session")
 
     override suspend fun cancelActiveScan() = Unit
@@ -406,14 +406,16 @@ class StubInstrumentedDiagnosticsScanController : DiagnosticsScanController {
 }
 
 class StubInstrumentedDiagnosticsDetailLoader : DiagnosticsDetailLoader {
-    override suspend fun loadSessionDetail(sessionId: String): com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail {
+    override suspend fun loadSessionDetail(
+        sessionId: String,
+    ): com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail {
         error("unused")
     }
 
     override suspend fun loadApproachDetail(
-        kind: com.poyka.ripdpi.diagnostics.BypassApproachKind,
+        kind: com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind,
         id: String,
-    ): com.poyka.ripdpi.diagnostics.BypassApproachDetail {
+    ): com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail {
         error("unused")
     }
 }
@@ -610,7 +612,7 @@ class StubInstrumentedDiagnosticsHomeCompositeRunService : DiagnosticsHomeCompos
 
     override suspend fun lookupCachedOutcome(
         fingerprintHash: String,
-    ): com.poyka.ripdpi.diagnostics.CachedProbeOutcome? = null
+    ): com.poyka.ripdpi.diagnostics.application.planning.CachedProbeOutcome? = null
 
     override suspend fun evictCachedOutcome(fingerprintHash: String) = Unit
 
@@ -632,28 +634,29 @@ class StubInstrumentedDiagnosticsHomeCompositeRunService : DiagnosticsHomeCompos
 }
 
 /** Recorder for preparation ownership only; it never claims real ZIP or runtime readiness. */
-class StubInstrumentedPreparedExportService : com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService {
+class StubInstrumentedPreparedExportService :
+    com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService {
     override suspend fun prepare(
-        id: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId,
-        preparation: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation,
-    ): com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExport = error("Not used by recording host")
+        id: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId,
+        preparation: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation,
+    ): com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExport = error("Not used by recording host")
 
     override suspend fun inspect(
-        id: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId,
-    ): com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExport = error("No prepared fixture")
+        id: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId,
+    ): com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExport = error("No prepared fixture")
 
     override suspend fun consume(
-        id: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId,
-    ): com.poyka.ripdpi.diagnostics.export.CheckedDiagnosticsExportHandoff = error("No prepared fixture")
+        id: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId,
+    ): com.poyka.ripdpi.diagnostics.export.prepared.CheckedDiagnosticsExportHandoff = error("No prepared fixture")
 
     override suspend fun validateHandoff(
-        id: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId,
-    ): com.poyka.ripdpi.diagnostics.export.CheckedDiagnosticsExportHandoff = error("No consumed fixture")
+        id: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId,
+    ): com.poyka.ripdpi.diagnostics.export.prepared.CheckedDiagnosticsExportHandoff = error("No consumed fixture")
 
     override suspend fun copyPrepared(
-        id: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId,
+        id: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId,
         destination: java.io.OutputStream,
     ): Unit = error("No consumed fixture")
 
-    override suspend fun discard(id: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId) = Unit
+    override suspend fun discard(id: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId) = Unit
 }

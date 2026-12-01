@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.rkn.RknAggregateVerdict
-import com.poyka.ripdpi.diagnostics.rkn.RknConfidence
-import com.poyka.ripdpi.diagnostics.rkn.RknVerdict
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknAggregateVerdict
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknConfidence
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknVerdict
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun RknAggregateVerdict.localizedHeadline(strings: StringResolver): String =

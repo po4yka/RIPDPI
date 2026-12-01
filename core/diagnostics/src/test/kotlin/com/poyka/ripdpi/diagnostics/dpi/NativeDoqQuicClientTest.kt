@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqIntegrityProbeTestFixtures
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqWireCodec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

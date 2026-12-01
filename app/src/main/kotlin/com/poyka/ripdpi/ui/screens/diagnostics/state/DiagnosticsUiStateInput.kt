@@ -1,25 +1,26 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.data.status.AppStatus
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticContextSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticExportRecord
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.ScanPathMode
 import com.poyka.ripdpi.diagnostics.ScanProgress
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadInput
-import com.poyka.ripdpi.diagnostics.VerifiedTransferComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.proto.AppSettings
 
 internal data class DiagnosticsUiStateInput(

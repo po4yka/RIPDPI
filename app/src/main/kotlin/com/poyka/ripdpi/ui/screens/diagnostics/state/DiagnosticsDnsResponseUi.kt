@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DnsResponseOutcome
-import com.poyka.ripdpi.diagnostics.DnsResponseSemantics
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.parseDnsResponseSemantics
-import com.poyka.ripdpi.diagnostics.validatedDnsResponseSemantics
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.network.DnsResponseOutcome
+import com.poyka.ripdpi.diagnostics.model.network.DnsResponseSemantics
+import com.poyka.ripdpi.diagnostics.model.network.parseDnsResponseSemantics
+import com.poyka.ripdpi.diagnostics.model.network.validatedDnsResponseSemantics
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toImmutableList
 

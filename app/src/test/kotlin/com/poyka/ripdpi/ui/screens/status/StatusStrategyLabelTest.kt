@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.stableId
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.stableId
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

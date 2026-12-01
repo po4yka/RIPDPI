@@ -4,14 +4,15 @@ import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactReadStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticsSummaryProjector
-import com.poyka.ripdpi.diagnostics.DiagnosticsSummaryTextRenderer
-import com.poyka.ripdpi.diagnostics.NetworkSnapshotModel
-import com.poyka.ripdpi.diagnostics.ShareSummary
-import com.poyka.ripdpi.diagnostics.SummaryMetric
-import com.poyka.ripdpi.diagnostics.decodeStoredEngineScanReportWire
-import com.poyka.ripdpi.diagnostics.toSessionProjection
+import com.poyka.ripdpi.diagnostics.domain.decodeStoredEngineScanReportWire
+import com.poyka.ripdpi.diagnostics.domain.toSessionProjection
+import com.poyka.ripdpi.diagnostics.evidence.redaction.redactDiagnosticsArchiveText
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
+import com.poyka.ripdpi.diagnostics.model.ShareSummary
+import com.poyka.ripdpi.diagnostics.model.SummaryMetric
+import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryProjector
+import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryTextRenderer
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 

@@ -13,54 +13,55 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.HttpFakeProfileCloudflareGet
 import com.poyka.ripdpi.data.strategy.TlsFakeProfileGoogleChrome
 import com.poyka.ripdpi.data.strategy.UdpFakeProfileDnsQuery
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.CellularNetworkDetails
-import com.poyka.ripdpi.diagnostics.DeviceContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticsInPathUnavailableReason
-import com.poyka.ripdpi.diagnostics.DiagnosticsLegalSafety
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanResolution
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
-import com.poyka.ripdpi.diagnostics.DiagnosticsProfileIntentBucket
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectedException
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectionReason
-import com.poyka.ripdpi.diagnostics.EchTransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.EnvironmentContextModel
-import com.poyka.ripdpi.diagnostics.HiddenProbeConflictAction
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.NetworkSnapshotModel
-import com.poyka.ripdpi.diagnostics.PermissionContextModel
-import com.poyka.ripdpi.diagnostics.ProbeDetail
-import com.poyka.ripdpi.diagnostics.ResolverRecommendation
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
 import com.poyka.ripdpi.diagnostics.ScanProgress
-import com.poyka.ripdpi.diagnostics.ServiceContextModel
-import com.poyka.ripdpi.diagnostics.StrategyEmitterTier
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditAssessment
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidence
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidenceLevel
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditCoverage
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateSummary
-import com.poyka.ripdpi.diagnostics.StrategyProbeRecommendation
-import com.poyka.ripdpi.diagnostics.StrategyProbeReport
-import com.poyka.ripdpi.diagnostics.StrategyProbeRequest
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadInput
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedTransferComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedUploadInput
-import com.poyka.ripdpi.diagnostics.VerifiedUploadProfileId
-import com.poyka.ripdpi.diagnostics.WifiNetworkDetails
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProbePersistencePolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileExecutionPolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileSpecWire
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
+import com.poyka.ripdpi.diagnostics.model.CellularNetworkDetails
+import com.poyka.ripdpi.diagnostics.model.DeviceContextModel
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsLegalSafety
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileIntentBucket
+import com.poyka.ripdpi.diagnostics.model.EnvironmentContextModel
+import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
+import com.poyka.ripdpi.diagnostics.model.PermissionContextModel
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
+import com.poyka.ripdpi.diagnostics.model.ServiceContextModel
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditAssessment
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidence
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidenceLevel
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditCoverage
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeRecommendation
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeRequest
+import com.poyka.ripdpi.diagnostics.model.WifiNetworkDetails
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsInPathUnavailableReason
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
+import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.onboarding.isBusy
 import com.poyka.ripdpi.util.MainDispatcherRule
@@ -84,14 +85,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import com.poyka.ripdpi.diagnostics.DiagnosticContextSnapshot as DiagnosticContextEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent as NativeSessionEventEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticExportRecord as ExportRecordEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot as NetworkSnapshotEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile as DiagnosticProfileEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession as ScanSessionEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample as TelemetrySampleEntity
-import com.poyka.ripdpi.diagnostics.ProbeResult as ProbeResultEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot as DiagnosticContextEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent as NativeSessionEventEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord as ExportRecordEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot as NetworkSnapshotEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile as DiagnosticProfileEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession as ScanSessionEntity
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample as TelemetrySampleEntity
+import com.poyka.ripdpi.diagnostics.model.ProbeResult as ProbeResultEntity
 
 private const val DefaultProxyConfigJson = """{"kind":"ui","listen":{}}"""
 private const val HostfakeProxyConfigJson =
@@ -866,8 +867,8 @@ class DiagnosticsViewModelTest {
         runTest {
             val context = RuntimeEnvironment.getApplication()
             listOf(
-                com.poyka.ripdpi.diagnostics.TlsHopComparisonProfileId,
-                com.poyka.ripdpi.diagnostics.QuicVersionMatrixProfileId,
+                com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId,
+                com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId,
             ).forEach { profileId ->
                 val manager =
                     FakeDiagnosticsManager().apply {
@@ -1328,7 +1329,7 @@ class DiagnosticsViewModelTest {
                                             summary = "Connectivity run",
                                             probes =
                                                 listOf(
-                                                    com.poyka.ripdpi.diagnostics.ProbeResult(
+                                                    com.poyka.ripdpi.diagnostics.model.ProbeResult(
                                                         probeType = "dns",
                                                         target = "blocked.example",
                                                         outcome = "ok",
@@ -1424,7 +1425,7 @@ class DiagnosticsViewModelTest {
                                             summary = "Connectivity run",
                                             probes =
                                                 listOf(
-                                                    com.poyka.ripdpi.diagnostics.ProbeResult(
+                                                    com.poyka.ripdpi.diagnostics.model.ProbeResult(
                                                         probeType = "https",
                                                         target = "example.org",
                                                         outcome = "ok",
@@ -1505,7 +1506,7 @@ class DiagnosticsViewModelTest {
                                             summary = "DNS override recommended",
                                             probes =
                                                 listOf(
-                                                    com.poyka.ripdpi.diagnostics.ProbeResult(
+                                                    com.poyka.ripdpi.diagnostics.model.ProbeResult(
                                                         probeType = "dns_integrity",
                                                         target = "blocked.example",
                                                         outcome = "dns_substitution",
@@ -1767,7 +1768,7 @@ class DiagnosticsViewModelTest {
                                             summary = "Audit complete",
                                             results =
                                                 listOf(
-                                                    com.poyka.ripdpi.diagnostics.ProbeResult(
+                                                    com.poyka.ripdpi.diagnostics.model.ProbeResult(
                                                         probeType = "https",
                                                         target = "audit.example",
                                                         outcome = "ok",
@@ -3555,7 +3556,10 @@ class DiagnosticsViewModelTest {
             val effect = shareEffect.await() as DiagnosticsEffect.PrepareExportRequested
             val summary = effect.preparation as DiagnosticsExportPreparation.Archive
             assertEquals("session-1", summary.request.requestedSessionId)
-            assertEquals(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.ShareSummary, summary.purpose)
+            assertEquals(
+                com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.ShareSummary,
+                summary.purpose,
+            )
 
             val shareArchiveEffect = async(start = CoroutineStart.UNDISPATCHED) { viewModel.effects.first() }
             viewModel.shareActions.shareArchive("session-1")
@@ -3569,7 +3573,7 @@ class DiagnosticsViewModelTest {
                 shareArchive.request.reason,
             )
             assertEquals(
-                com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.ShareArchive,
+                com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.ShareArchive,
                 shareArchive.purpose,
             )
 
@@ -3584,7 +3588,10 @@ class DiagnosticsViewModelTest {
                 com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason.SAVE_ARCHIVE,
                 saveArchive.request.reason,
             )
-            assertEquals(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.SaveArchive, saveArchive.purpose)
+            assertEquals(
+                com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.SaveArchive,
+                saveArchive.purpose,
+            )
             assertNull(manager.lastArchiveSessionId)
             collector.cancel()
         }
@@ -3681,7 +3688,7 @@ class DiagnosticsViewModelTest {
                     summary = summary,
                     probes =
                         listOf(
-                            com.poyka.ripdpi.diagnostics.ProbeResult(
+                            com.poyka.ripdpi.diagnostics.model.ProbeResult(
                                 probeType = "dns",
                                 target = "example.org",
                                 outcome = "ok",
@@ -3708,7 +3715,7 @@ class DiagnosticsViewModelTest {
         profileId: String,
         summary: String,
         pathMode: ScanPathMode = ScanPathMode.RAW_PATH,
-        probes: List<com.poyka.ripdpi.diagnostics.ProbeResult> = emptyList(),
+        probes: List<com.poyka.ripdpi.diagnostics.model.ProbeResult> = emptyList(),
     ): EngineScanReportWire =
         EngineScanReportWire(
             sessionId = id,
@@ -3807,7 +3814,7 @@ class DiagnosticsViewModelTest {
         profileId: String = "automatic-probing",
         suiteId: String = "quick_v1",
         summary: String = "Recommended hostfake",
-        results: List<com.poyka.ripdpi.diagnostics.ProbeResult> = emptyList(),
+        results: List<com.poyka.ripdpi.diagnostics.model.ProbeResult> = emptyList(),
         tcpCandidates: List<StrategyProbeCandidateSummary> =
             listOf(
                 StrategyProbeCandidateSummary(

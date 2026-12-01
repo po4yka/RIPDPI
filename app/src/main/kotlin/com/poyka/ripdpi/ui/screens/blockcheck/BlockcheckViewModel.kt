@@ -7,11 +7,11 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.verdict.BlockLayerDiagnosis
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
-import com.poyka.ripdpi.diagnostics.StrategyProbeFailureKind
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
-import com.poyka.ripdpi.diagnostics.dpi.DomainReachabilityScanner
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityScanner
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeFailureKind
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
 import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
 import dagger.Binds

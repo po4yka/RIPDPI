@@ -2,7 +2,7 @@ package com.poyka.ripdpi.activities
 
 import android.net.Uri
 import android.os.Bundle
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportLeaseId
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportLeaseId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows

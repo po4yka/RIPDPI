@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose
 
 internal class DiagnosticsShareActions(
     private val mutations: DiagnosticsMutationRunner,

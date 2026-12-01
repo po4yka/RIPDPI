@@ -21,10 +21,6 @@ import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceStateStoreModule
 import com.poyka.ripdpi.data.store.AppSettingsRepositoryModule
-import com.poyka.ripdpi.diagnostics.BypassApproachId
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.diagnostics.DiagnosticsActiveConnectionPolicySource
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
@@ -37,11 +33,15 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsRuntimeEvidenceModule
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
-import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemoryProbe
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.NativeMemorySample
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveClock
-import com.poyka.ripdpi.diagnostics.memory.NativeMemoryProbe
-import com.poyka.ripdpi.diagnostics.memory.NativeMemorySample
-import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachId
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.permissions.PermissionStatusProviderModule
 import com.poyka.ripdpi.platform.AppPlatformBindingsModule
@@ -127,7 +127,7 @@ private fun navigationApproachSummary(): BypassApproachSummary =
         approachId = BypassApproachId(BypassApproachKind.Profile, NavigationProfileId),
         displayName = "Default profile",
         secondaryLabel = "Profile",
-        verificationState = com.poyka.ripdpi.diagnostics.BypassApproachVerificationState.CONFIRMED_WORKING,
+        verificationState = com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState.CONFIRMED_WORKING,
         validatedScanCount = 1,
         validatedSuccessCount = 1,
         validatedSuccessRate = 1.0f,
@@ -314,7 +314,7 @@ class MainActivityNavigationInstrumentedTest {
 
     @BindValue
     @JvmField
-    var preparedExports: com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService =
+    var preparedExports: com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService =
         com.poyka.ripdpi.testing
             .StubInstrumentedPreparedExportService()
 
@@ -601,7 +601,7 @@ class MainActivityOnboardingStartupInstrumentedTest {
 
     @BindValue
     @JvmField
-    var preparedExports: com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService =
+    var preparedExports: com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService =
         com.poyka.ripdpi.testing
             .StubInstrumentedPreparedExportService()
 
@@ -790,7 +790,7 @@ class MainActivityBiometricStartupInstrumentedTest {
 
     @BindValue
     @JvmField
-    var preparedExports: com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService =
+    var preparedExports: com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService =
         com.poyka.ripdpi.testing
             .StubInstrumentedPreparedExportService()
 

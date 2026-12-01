@@ -136,7 +136,7 @@ class StatusRouteTest {
 
     private fun createViewModel(appSettingsRepository: AppSettingsRepository): MainViewModel {
         val crashReportReader =
-            com.poyka.ripdpi.diagnostics.crash.CrashReportReader(
+            com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportReader(
                 java.io.File(System.getProperty("java.io.tmpdir"), "ripdpi-test-crash-reports"),
             )
         return MainViewModel(
@@ -216,7 +216,7 @@ private fun homeRouteControlPlaneDependencies(): MainControlPlaneDependencies =
 
 private fun homeRouteLifecycleDependencies(
     appSettingsRepository: AppSettingsRepository,
-    crashReportReader: com.poyka.ripdpi.diagnostics.crash.CrashReportReader,
+    crashReportReader: com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportReader,
 ): MainLifecycleDependencies =
     MainLifecycleDependencies(
         appLockLifecycleCoordinator =

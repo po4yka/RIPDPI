@@ -1,6 +1,4 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.application
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
@@ -17,11 +15,41 @@ import com.poyka.ripdpi.data.runtime.evidence.policyHandoverScanSessionId
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
+import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
+import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
-import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
+import com.poyka.ripdpi.diagnostics.application.execution.ActiveScanCancellation
+import com.poyka.ripdpi.diagnostics.application.execution.ActiveScanRegistry
+import com.poyka.ripdpi.diagnostics.application.execution.AutomaticProbeLaunchOutcome
+import com.poyka.ripdpi.diagnostics.application.execution.AutomaticProbeLauncher
+import com.poyka.ripdpi.diagnostics.application.execution.BridgeExecutionService
+import com.poyka.ripdpi.diagnostics.application.execution.BridgeSessionHandle
+import com.poyka.ripdpi.diagnostics.application.execution.DiagnosticsScanExecutionCoordinator
+import com.poyka.ripdpi.diagnostics.application.execution.HiddenProbeCancellationResult
+import com.poyka.ripdpi.diagnostics.application.execution.HiddenProbeConflictRequestFactory
+import com.poyka.ripdpi.diagnostics.application.execution.InPathPreflightFailure
+import com.poyka.ripdpi.diagnostics.application.execution.ManualStartAdmission
+import com.poyka.ripdpi.diagnostics.application.execution.PendingHiddenConflictRequest
+import com.poyka.ripdpi.diagnostics.application.execution.ScanAdmissionService
+import com.poyka.ripdpi.diagnostics.application.execution.bindCurrentInPathRoute
+import com.poyka.ripdpi.diagnostics.application.execution.hasActiveScan
+import com.poyka.ripdpi.diagnostics.application.execution.inPathStartRejected
+import com.poyka.ripdpi.diagnostics.application.execution.persistPartialScanSession
+import com.poyka.ripdpi.diagnostics.application.execution.rawPathRunner
+import com.poyka.ripdpi.diagnostics.application.execution.runManualRawPath
+import com.poyka.ripdpi.diagnostics.application.execution.toConflictResult
 import com.poyka.ripdpi.diagnostics.application.toLaunchTrigger
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsScanOrigin
+import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
+import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsInPathUnavailableReason
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolutionFailureReason
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

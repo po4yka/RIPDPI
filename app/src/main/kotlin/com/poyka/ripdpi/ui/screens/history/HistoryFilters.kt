@@ -244,13 +244,13 @@ private fun historyFilterLabel(option: String): String =
             stringResource(R.string.vpn_replay_history_verdict_cancelled)
         }
 
-        com.poyka.ripdpi.diagnostics.ScanPathMode.RAW_PATH.name -> {
+        com.poyka.ripdpi.diagnostics.model.ScanPathMode.RAW_PATH.name -> {
             stringResource(
                 R.string.diagnostics_scope_direct_label,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.ScanPathMode.IN_PATH.name -> {
+        com.poyka.ripdpi.diagnostics.model.ScanPathMode.IN_PATH.name -> {
             stringResource(
                 R.string.diagnostics_scope_active_label,
             )

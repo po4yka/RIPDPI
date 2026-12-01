@@ -14,12 +14,12 @@ import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.automation.AutomationController
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
-import com.poyka.ripdpi.diagnostics.export.CheckedDiagnosticsExportHandoff
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose
-import com.poyka.ripdpi.diagnostics.export.PreparedDiagnosticsExportService
+import com.poyka.ripdpi.diagnostics.export.prepared.CheckedDiagnosticsExportHandoff
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
+import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose
+import com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService
 import com.poyka.ripdpi.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDocumentExportException
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDocumentExportStage

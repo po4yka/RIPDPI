@@ -2,16 +2,16 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
-import com.poyka.ripdpi.diagnostics.ActiveStrategyPathOutcome
-import com.poyka.ripdpi.diagnostics.ActiveStrategyPathUnavailableReason
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassApproachVerificationState
-import com.poyka.ripdpi.diagnostics.BypassRuntimeHealthSummary
-import com.poyka.ripdpi.diagnostics.ConnectionStage
-import com.poyka.ripdpi.diagnostics.CurrentStrategyAssessment
-import com.poyka.ripdpi.diagnostics.CurrentStrategyCandidateVerdict
-import com.poyka.ripdpi.diagnostics.CurrentStrategyEvidenceReason
-import com.poyka.ripdpi.diagnostics.StrategyProbeObservationRole
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStage
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeObservationRole
+import com.poyka.ripdpi.diagnostics.strategy.ActiveStrategyPathOutcome
+import com.poyka.ripdpi.diagnostics.strategy.ActiveStrategyPathUnavailableReason
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
+import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyAssessment
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyCandidateVerdict
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyEvidenceReason
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.uiEvidenceNote
 import com.poyka.ripdpi.ui.screens.diagnostics.uiVerificationLabel

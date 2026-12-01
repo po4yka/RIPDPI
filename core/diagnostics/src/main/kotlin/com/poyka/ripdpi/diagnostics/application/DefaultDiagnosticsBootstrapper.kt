@@ -5,13 +5,13 @@ import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
-import com.poyka.ripdpi.diagnostics.AutomaticProbeScheduler
-import com.poyka.ripdpi.diagnostics.BundledDiagnosticsProfileImporter
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
-import com.poyka.ripdpi.diagnostics.RuntimeHistoryStartup
+import com.poyka.ripdpi.diagnostics.application.automatic.AutomaticProbeScheduler
+import com.poyka.ripdpi.diagnostics.application.planning.BundledDiagnosticsProfileImporter
+import com.poyka.ripdpi.diagnostics.evidence.runtime.RuntimeHistoryStartup
+import com.poyka.ripdpi.diagnostics.evidence.runtime.log.traceStartupPhase
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
-import com.poyka.ripdpi.diagnostics.traceStartupPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first

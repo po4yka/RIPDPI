@@ -22,7 +22,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
 import com.poyka.ripdpi.data.dns.protocolDisplayName
-import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant

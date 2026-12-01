@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistDetectionResult
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistProbeTrace
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistUrlGroup
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistVerdict
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetectionResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistProbeTrace
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistUrlGroup
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistVerdict
 import com.poyka.ripdpi.platform.StringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

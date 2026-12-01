@@ -1,7 +1,7 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
+package com.poyka.ripdpi.diagnostics.model
 
-package com.poyka.ripdpi.diagnostics
-
+import com.poyka.ripdpi.diagnostics.model.strategy.RequiresExternalEmitterWireName
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName

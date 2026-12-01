@@ -1,25 +1,25 @@
 package com.poyka.ripdpi.diagnostics.contract.profile
 
-import com.poyka.ripdpi.diagnostics.CircumventionTarget
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.DiagnosticsLegalSafety
-import com.poyka.ripdpi.diagnostics.DiagnosticsProfileIntentBucket
-import com.poyka.ripdpi.diagnostics.DnsTarget
-import com.poyka.ripdpi.diagnostics.DomainTarget
-import com.poyka.ripdpi.diagnostics.Http3ProbeConfig
-import com.poyka.ripdpi.diagnostics.IpFamilyProbeConfig
-import com.poyka.ripdpi.diagnostics.PmtuProbeConfig
-import com.poyka.ripdpi.diagnostics.QuicTarget
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.RouteProbeConfig
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.SelectiveMatrixConfig
-import com.poyka.ripdpi.diagnostics.ServiceTarget
-import com.poyka.ripdpi.diagnostics.StrategyProbeRequest
-import com.poyka.ripdpi.diagnostics.TcpTarget
-import com.poyka.ripdpi.diagnostics.TelegramTarget
-import com.poyka.ripdpi.diagnostics.ThroughputTarget
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.CircumventionTarget
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsLegalSafety
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileIntentBucket
+import com.poyka.ripdpi.diagnostics.model.DnsTarget
+import com.poyka.ripdpi.diagnostics.model.DomainTarget
+import com.poyka.ripdpi.diagnostics.model.QuicTarget
+import com.poyka.ripdpi.diagnostics.model.RouteProbeConfig
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ServiceTarget
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeRequest
+import com.poyka.ripdpi.diagnostics.model.TcpTarget
+import com.poyka.ripdpi.diagnostics.model.TelegramTarget
+import com.poyka.ripdpi.diagnostics.model.ThroughputTarget
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeConfig
+import com.poyka.ripdpi.diagnostics.model.probe.IpFamilyProbeConfig
+import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeConfig
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.SelectiveMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
 import kotlinx.serialization.Serializable
 
 const val BundledDiagnosticsCatalogSchemaVersion = 2

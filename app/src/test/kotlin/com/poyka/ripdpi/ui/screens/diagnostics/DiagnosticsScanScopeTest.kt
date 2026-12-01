@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
-import com.poyka.ripdpi.diagnostics.ConnectionLaneKind
-import com.poyka.ripdpi.diagnostics.ConnectionStage
-import com.poyka.ripdpi.diagnostics.ConnectionStageState
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionLaneKind
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStage
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsConnectionLaneUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsConnectionMeasurementUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsConnectionStageUiModel

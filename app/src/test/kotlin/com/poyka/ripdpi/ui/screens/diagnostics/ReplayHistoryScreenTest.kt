@@ -9,9 +9,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import com.poyka.ripdpi.diagnostics.replay.ReplayProbeRequest
-import com.poyka.ripdpi.diagnostics.replay.ReplayProbeResult
-import com.poyka.ripdpi.diagnostics.replay.ReplayVerdict
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeRequest
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

@@ -17,9 +17,9 @@ import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.warp.WarpPayloadGenCatalog
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
-import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.security.BiometricCapabilityChecker
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot

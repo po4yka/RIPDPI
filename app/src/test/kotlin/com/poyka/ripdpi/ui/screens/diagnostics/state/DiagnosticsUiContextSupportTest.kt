@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.DeviceContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.EnvironmentContextModel
-import com.poyka.ripdpi.diagnostics.PermissionContextModel
-import com.poyka.ripdpi.diagnostics.ServiceContextModel
+import com.poyka.ripdpi.diagnostics.model.DeviceContextModel
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.EnvironmentContextModel
+import com.poyka.ripdpi.diagnostics.model.PermissionContextModel
+import com.poyka.ripdpi.diagnostics.model.ServiceContextModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

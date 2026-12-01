@@ -7,11 +7,11 @@ import com.poyka.ripdpi.activities.RetainedLocaleTestSupport
 import com.poyka.ripdpi.activities.buildHomeDiagnosticsUiState
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.AppStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeProgress
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageSummary
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeProgress
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary

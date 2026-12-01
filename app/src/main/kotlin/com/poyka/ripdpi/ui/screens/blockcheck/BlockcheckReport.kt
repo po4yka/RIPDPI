@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.blockcheck
 
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
 import com.poyka.ripdpi.serialization.RipDpiPrettyDefaultsJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

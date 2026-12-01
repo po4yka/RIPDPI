@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.Http3DnsStatus
-import com.poyka.ripdpi.diagnostics.Http3ProbeStage
-import com.poyka.ripdpi.diagnostics.Http3ProbeStatus
+import com.poyka.ripdpi.diagnostics.model.probe.Http3DnsStatus
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeStage
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeStatus
 
 internal fun Http3ProbeStatus.http3LabelResource(): Int =
     when (this) {

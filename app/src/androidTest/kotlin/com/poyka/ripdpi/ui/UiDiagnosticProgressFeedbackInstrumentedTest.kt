@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.screens.diagnostics.ScanProgressCard
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProgressUiModel

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpi.AllowlistSniResult
-import com.poyka.ripdpi.diagnostics.dpi.CompatibleSni
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.AllowlistSniResult
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.CompatibleSni
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toPersistentList
 

@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectedException
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectionReason
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadInput
-import com.poyka.ripdpi.diagnostics.VerifiedTransferComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter

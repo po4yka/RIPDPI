@@ -4,10 +4,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.poyka.ripdpi.diagnostics.ProbeDetail
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.QuicVersionEvidenceKey
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toQuicVersionRow
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

@@ -1,6 +1,4 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.recommendation
 
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
@@ -12,6 +10,13 @@ import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
 import com.poyka.ripdpi.data.dns.dnsProviderById
 import com.poyka.ripdpi.data.dns.toEncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.diagnostics.evidence.detailValue
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanReport
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import java.net.URI
 import java.util.Locale
 

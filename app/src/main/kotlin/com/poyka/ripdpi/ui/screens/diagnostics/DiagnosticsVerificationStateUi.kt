@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.ActiveStrategyPathOutcome
-import com.poyka.ripdpi.diagnostics.ActiveStrategyPathUnavailableReason
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.BypassApproachVerificationState
-import com.poyka.ripdpi.diagnostics.CurrentStrategyCandidateVerdict
+import com.poyka.ripdpi.diagnostics.strategy.ActiveStrategyPathOutcome
+import com.poyka.ripdpi.diagnostics.strategy.ActiveStrategyPathUnavailableReason
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyCandidateVerdict
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun BypassApproachSummary.uiVerificationLabel(stringResolver: StringResolver): String =

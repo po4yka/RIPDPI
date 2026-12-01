@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
 import com.poyka.ripdpi.data.network.NumericIp
-import com.poyka.ripdpi.diagnostics.IpProbeMaxPort
-import com.poyka.ripdpi.diagnostics.isAsciiDnsHost
+import com.poyka.ripdpi.diagnostics.model.probe.IpProbeMaxPort
+import com.poyka.ripdpi.diagnostics.model.probe.isAsciiDnsHost
 
 private const val MaxHostLength = 253
 private val HostLabel = Regex("[A-Za-z0-9_-]{1,63}")

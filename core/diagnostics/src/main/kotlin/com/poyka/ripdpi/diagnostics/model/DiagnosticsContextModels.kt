@@ -1,8 +1,9 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.model
 
 import com.poyka.ripdpi.data.network.NetworkPathObservation
+import com.poyka.ripdpi.diagnostics.model.network.LocalNetworkContextModel
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityPathComparison
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

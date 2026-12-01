@@ -1,12 +1,17 @@
 package com.poyka.ripdpi.diagnostics
 
+import com.poyka.ripdpi.diagnostics.application.home.stage.HomeCompositeStageKind
+import com.poyka.ripdpi.diagnostics.application.home.stage.HomeCompositeStageSpecs
+import com.poyka.ripdpi.diagnostics.application.home.stage.QuickScanStageSpecs
 import com.poyka.ripdpi.diagnostics.contract.engine.DiagnosticsEngineSchemaVersion
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProgressWire
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
+import com.poyka.ripdpi.diagnostics.contract.engine.repoFixture
 import com.poyka.ripdpi.diagnostics.contract.profile.BundledDiagnosticsCatalogSchemaVersion
 import com.poyka.ripdpi.diagnostics.contract.profile.BundledDiagnosticsCatalogWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileSpecWire
+import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsTestJson
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals

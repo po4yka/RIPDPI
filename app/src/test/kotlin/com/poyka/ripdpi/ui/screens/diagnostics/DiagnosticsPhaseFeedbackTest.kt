@@ -20,7 +20,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProgressUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeLiveProgressUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeProgressLaneUiModel

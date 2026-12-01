@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.DetectionScope
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeOutcome
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageStatus
-import com.poyka.ripdpi.diagnostics.DiagnosticsHomeDetectionVerdict
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatGrade
-import com.poyka.ripdpi.diagnostics.HomeDnsResolverClass
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeDetectionVerdict
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatGrade
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 

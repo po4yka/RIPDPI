@@ -1,6 +1,12 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
+import com.poyka.ripdpi.diagnostics.export.redaction.DeveloperAnalyticsContext
+import com.poyka.ripdpi.diagnostics.export.redaction.DeveloperStageProbeEvidence
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

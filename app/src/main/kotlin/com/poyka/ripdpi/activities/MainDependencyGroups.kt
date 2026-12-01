@@ -9,7 +9,7 @@ import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeStore
 import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
-import com.poyka.ripdpi.diagnostics.NetworkPathValidationSource
+import com.poyka.ripdpi.diagnostics.evidence.runtime.NetworkPathValidationSource
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
 import com.poyka.ripdpi.permissions.PermissionCoordinator

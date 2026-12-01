@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.settings
 import app.cash.turbine.test
 import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.screens.diagnostics.state.statusTone
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary

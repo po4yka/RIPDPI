@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.crash
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.crash.CrashReport
+import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReport
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone

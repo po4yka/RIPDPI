@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditAssessment
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidenceLevel
-import com.poyka.ripdpi.diagnostics.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditAssessment
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidenceLevel
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun buildStrategyProbeSummaryMetrics(

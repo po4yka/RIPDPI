@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.PmtuAddressFamily
-import com.poyka.ripdpi.diagnostics.PmtuDiagnosisStatus
-import com.poyka.ripdpi.diagnostics.PmtuPathScope
-import com.poyka.ripdpi.diagnostics.PmtuProbeEvidence
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.diagnosePmtu
-import com.poyka.ripdpi.diagnostics.parsePmtuProbeEvidence
+import com.poyka.ripdpi.diagnostics.evidence.path.PmtuDiagnosisStatus
+import com.poyka.ripdpi.diagnostics.evidence.path.diagnosePmtu
+import com.poyka.ripdpi.diagnostics.evidence.path.parsePmtuProbeEvidence
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.PmtuAddressFamily
+import com.poyka.ripdpi.diagnostics.model.probe.PmtuPathScope
+import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeEvidence
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toImmutableList
 

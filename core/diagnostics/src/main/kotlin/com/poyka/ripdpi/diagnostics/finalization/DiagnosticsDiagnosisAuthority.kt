@@ -1,6 +1,4 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
-
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.finalization
 
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 

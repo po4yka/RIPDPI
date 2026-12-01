@@ -5,26 +5,29 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.BypassApproachVerificationState
-import com.poyka.ripdpi.diagnostics.CurrentStrategyCandidateVerdict
-import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
-import com.poyka.ripdpi.diagnostics.ScanKind
 import com.poyka.ripdpi.diagnostics.ScanProgress
-import com.poyka.ripdpi.diagnostics.StrategyProbeProgressLane
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchTrigger
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanTriggerType
-import com.poyka.ripdpi.diagnostics.resolveLegalSafetyPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
+import com.poyka.ripdpi.diagnostics.domain.resolveLegalSafetyPolicy
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeProgressLane
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchTrigger
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanTriggerType
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
+import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyCandidateVerdict
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.status.homeProgressText
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
+import com.poyka.ripdpi.data.displayLabel as displayNetworkLabel
 import com.poyka.ripdpi.data.network.displayLabel as displayNetworkLabel
 import com.poyka.ripdpi.diagnostics.displayLabel as displayStrategyLabel
+import com.poyka.ripdpi.diagnostics.model.strategy.displayLabel as displayStrategyLabel
 
 private const val FingerprintHashShortLength = 12
 private const val FingerprintHashPrefixLength = 6
@@ -42,7 +45,7 @@ internal fun DiagnosticsUiFactorySupport.toProfileOptionUiModel(
         source = profile.source,
         kind = request?.kind ?: ScanKind.CONNECTIVITY,
         strategyProbeSuiteId = request?.strategyProbeSuiteId,
-        family = request?.family ?: com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.GENERAL,
+        family = request?.family ?: com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.GENERAL,
         regionTag = request?.regionTag,
         executionPolicy =
             DiagnosticsExecutionPolicyUiModel(
@@ -51,18 +54,18 @@ internal fun DiagnosticsUiFactorySupport.toProfileOptionUiModel(
                 requiresRawPath = request?.executionPolicy?.requiresRawPath == true,
                 probePersistencePolicy =
                     request?.executionPolicy?.probePersistencePolicy
-                        ?: com.poyka.ripdpi.diagnostics.ProbePersistencePolicy.MANUAL_ONLY,
+                        ?: com.poyka.ripdpi.diagnostics.model.ProbePersistencePolicy.MANUAL_ONLY,
             ),
         manualOnly = request?.executionPolicy?.manualOnly == true,
         packRefs = request?.packRefs.orEmpty().toImmutableList(),
         policyAccess =
-            policyDecision?.access ?: com.poyka.ripdpi.diagnostics.DiagnosticsJurisdictionProfileAccess.ALLOWED,
+            policyDecision?.access ?: com.poyka.ripdpi.diagnostics.domain.DiagnosticsJurisdictionProfileAccess.ALLOWED,
         requiresExplicitConsent = policyDecision?.requiresExplicitConsent == true,
     )
 }
 
 internal fun DiagnosticsUiFactorySupport.toSessionRowUiModel(
-    session: com.poyka.ripdpi.diagnostics.DiagnosticScanSession,
+    session: com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession,
 ): DiagnosticsSessionRowUiModel {
     val base = core.toSessionRowUiModel(session)
     val summary = core.displaySessionSummary(context, session)
@@ -74,9 +77,9 @@ internal fun DiagnosticsUiFactorySupport.toSessionRowUiModel(
 
 internal fun DiagnosticsUiFactorySupport.toProbeResultUiModel(
     index: Int,
-    pathMode: com.poyka.ripdpi.diagnostics.ScanPathMode,
-    result: com.poyka.ripdpi.diagnostics.ProbeResult,
-    reportResults: List<com.poyka.ripdpi.diagnostics.ProbeResult> = emptyList(),
+    pathMode: com.poyka.ripdpi.diagnostics.model.ScanPathMode,
+    result: com.poyka.ripdpi.diagnostics.model.ProbeResult,
+    reportResults: List<com.poyka.ripdpi.diagnostics.model.ProbeResult> = emptyList(),
     networkScopeUnverified: Boolean = false,
 ): DiagnosticsProbeResultUiModel =
     core.toProbeResultUiModel(index, pathMode, result, reportResults, networkScopeUnverified)
@@ -118,7 +121,7 @@ internal fun DiagnosticsUiFactorySupport.toRememberedNetworkUiModel(
 }
 
 internal fun DiagnosticsUiFactorySupport.toAutomaticProbeCalloutUiModel(
-    session: com.poyka.ripdpi.diagnostics.DiagnosticScanSession,
+    session: com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession,
 ): DiagnosticsAutomaticProbeCalloutUiModel {
     val detail =
         session.launchTrigger

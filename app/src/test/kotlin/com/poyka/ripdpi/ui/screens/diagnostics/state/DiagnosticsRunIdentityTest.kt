@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectedException
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectionReason
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanProgress
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsProfileProjection
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileProjection
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanProgress
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,7 +50,7 @@ class DiagnosticsRunIdentityTest {
             val scan = viewModel.uiState.value.scan
             assertEquals("strategy", scan.selectedProfileId)
             assertEquals(ScanKind.STRATEGY_PROBE, scan.activeProgress?.scanKind)
-            assertEquals(com.poyka.ripdpi.diagnostics.ScanPathMode.IN_PATH, scan.activePathMode)
+            assertEquals(com.poyka.ripdpi.diagnostics.model.ScanPathMode.IN_PATH, scan.activePathMode)
             assertEquals(1_234L, scan.activeProgress?.scanStartedAtMs)
 
             viewModel.selectionActions.selectProfile("connectivity")
@@ -340,7 +340,7 @@ class DiagnosticsRunIdentityTest {
             var scanStarts = 0
             manager.scanController.onStartScan = { _, _ ->
                 scanStarts += 1
-                com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
+                com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
                     .Started("manual")
             }
             val viewModel =

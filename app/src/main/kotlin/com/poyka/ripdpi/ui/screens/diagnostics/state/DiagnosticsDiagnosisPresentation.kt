@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.Diagnosis
-import com.poyka.ripdpi.diagnostics.MobileAllowlistDiagnosis
-import com.poyka.ripdpi.diagnostics.QuicInitialUnobservedDiagnosis
+import com.poyka.ripdpi.diagnostics.evidence.QuicInitialUnobservedDiagnosis
+import com.poyka.ripdpi.diagnostics.evidence.selective.MobileAllowlistDiagnosis
+import com.poyka.ripdpi.diagnostics.model.Diagnosis
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
 

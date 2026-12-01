@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
+import com.poyka.ripdpi.diagnostics.export.redaction.DeveloperConfigDiffEntry
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun distributionDeveloperConfigDiff(

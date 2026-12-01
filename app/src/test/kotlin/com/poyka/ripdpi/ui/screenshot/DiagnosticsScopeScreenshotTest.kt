@@ -4,10 +4,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsProfileProjection
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileProjection
+import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsScanWorkflowCard
 import com.poyka.ripdpi.ui.screens.diagnostics.state.BuildScanUiModelParams
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFactorySupport

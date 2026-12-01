@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import android.app.Application
-import com.poyka.ripdpi.diagnostics.rkn.RknCheckResult
-import com.poyka.ripdpi.diagnostics.rkn.RknConfidence
-import com.poyka.ripdpi.diagnostics.rkn.RknVerdict
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknCheckResult
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknConfidence
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

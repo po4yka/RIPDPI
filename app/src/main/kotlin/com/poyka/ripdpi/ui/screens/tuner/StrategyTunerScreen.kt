@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -263,7 +263,7 @@ private fun strategyTunerProbeResult(
     domain: String,
     success: Boolean,
     latencyMs: Long,
-) = com.poyka.ripdpi.diagnostics.StrategyProbeResult(
+) = com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult(
     strategyId = strategyId,
     strategyLabel = strategyLabel,
     domain = domain,

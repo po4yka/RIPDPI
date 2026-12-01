@@ -2,12 +2,13 @@ package com.poyka.ripdpi.ui.logs
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.NativeRuntimeEvent
+import com.poyka.ripdpi.data.displayMessage
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.displayMessage
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticRelayAttemptStage
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticRelayAttemptStage
 import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.TimestampTimeSeconds

@@ -18,9 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.replay.ReplayProbeResult
-import com.poyka.ripdpi.diagnostics.replay.ReplayStepEvent
-import com.poyka.ripdpi.diagnostics.replay.ReplayVerdict
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepEvent
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiEmptyState
 import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar

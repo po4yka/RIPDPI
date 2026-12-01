@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.network.DirectModeReasonCode
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.data.network.DirectTransportClass
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import kotlinx.collections.immutable.ImmutableList
 
 @Stable

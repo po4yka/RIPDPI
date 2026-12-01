@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.history
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
-import com.poyka.ripdpi.diagnostics.SelectiveMatrixComparison
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixComparison
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionRowUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap

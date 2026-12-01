@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import kotlinx.collections.immutable.toImmutableList
 
 private const val LiveTelemetrySamples = 24

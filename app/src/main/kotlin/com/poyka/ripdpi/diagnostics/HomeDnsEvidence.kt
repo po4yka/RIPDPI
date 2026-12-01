@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.diagnostics.rkn.DohReferenceEndpoint
+import com.poyka.ripdpi.diagnostics.dpi.rkn.DohReferenceEndpoint
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
 
 // The home check asks every DoH reference at once, so one blocked provider does not void it.
 internal val HomeDohEndpoint: String =

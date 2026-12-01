@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.Http3ProbeEvidence
-import com.poyka.ripdpi.diagnostics.Http3ProbeStage
-import com.poyka.ripdpi.diagnostics.Http3ProbeStatus
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeStage
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeStatus
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.http3Group
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag

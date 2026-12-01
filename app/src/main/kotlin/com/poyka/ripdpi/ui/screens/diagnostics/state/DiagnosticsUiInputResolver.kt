@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.data.network.isMeasuredOn
-import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticsJurisdictionProfileAccess
-import com.poyka.ripdpi.diagnostics.ScanPathMode
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
-import com.poyka.ripdpi.diagnostics.resolveLegalSafetyPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsJurisdictionProfileAccess
+import com.poyka.ripdpi.diagnostics.domain.resolveLegalSafetyPolicy
+import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
 import com.poyka.ripdpi.ui.screens.settings.toRememberedNetworkUiModel
 import javax.inject.Inject

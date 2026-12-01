@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.history
 
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.ScanTerminationReason
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFormatter

@@ -2,30 +2,30 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
-import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
-import com.poyka.ripdpi.diagnostics.DiagnosticContextSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticEvent
-import com.poyka.ripdpi.diagnostics.DiagnosticExportRecord
-import com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.DiagnosticTelemetrySample
-import com.poyka.ripdpi.diagnostics.DiagnosticsJurisdictionProfileAccess
-import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
-import com.poyka.ripdpi.diagnostics.ProbePersistencePolicy
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditAssessment
-import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonInput
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadInput
-import com.poyka.ripdpi.diagnostics.VerifiedTransferComparisonInput
-import com.poyka.ripdpi.diagnostics.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsJurisdictionProfileAccess
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.ProbePersistencePolicy
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditAssessment
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -42,9 +42,9 @@ internal val DiagnosticsProfileOptionUiModel.isStrategyProbe: Boolean
 internal val DiagnosticsProfileOptionUiModel.isRawPathOnly: Boolean
     get() =
         isStrategyProbe ||
-            id == com.poyka.ripdpi.diagnostics.TlsHopComparisonProfileId ||
-            id == com.poyka.ripdpi.diagnostics.QuicVersionMatrixProfileId ||
-            id == com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId ||
+            id == com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId ||
+            id == com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId ||
+            id == com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId ||
             id == TransferVolumeComparisonProfileId
 
 internal val DiagnosticsProfileOptionUiModel.isFullAudit: Boolean
@@ -523,7 +523,7 @@ data class DiagnosticsProgressUiModel(
     val completedSteps: Int,
     val totalSteps: Int,
     val fraction: Float,
-    val scanKind: com.poyka.ripdpi.diagnostics.ScanKind,
+    val scanKind: com.poyka.ripdpi.diagnostics.model.ScanKind,
     val isFullAudit: Boolean,
     /** Wall-clock start of the run; the card re-derives elapsed and ETA from this on its own clock. */
     val scanStartedAtMs: Long,
@@ -814,7 +814,7 @@ data class DiagnosticsScanUiModel(
     val profiles: ImmutableList<DiagnosticsProfileOptionUiModel> = persistentListOf(),
     val selectedProfileId: String? = null,
     val selectedProfile: DiagnosticsProfileOptionUiModel? = null,
-    val activePathMode: com.poyka.ripdpi.diagnostics.ScanPathMode = com.poyka.ripdpi.diagnostics.ScanPathMode.RAW_PATH,
+    val activePathMode: ScanPathMode = ScanPathMode.RAW_PATH,
     val activeProgress: DiagnosticsProgressUiModel? = null,
     val latestSession: DiagnosticsSessionRowUiModel? = null,
     val diagnoses: ImmutableList<DiagnosticsDiagnosisUiModel> = persistentListOf(),
@@ -989,7 +989,7 @@ sealed interface DiagnosticsEffect {
     ) : DiagnosticsEffect
 
     data class PrepareExportRequested(
-        val preparation: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation,
+        val preparation: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation,
     ) : DiagnosticsEffect
 
     data class ScanQueued(
@@ -1041,7 +1041,7 @@ internal data class LiveDataSnapshot(
     val currentTelemetry: DiagnosticTelemetrySample?,
     val telemetry: List<DiagnosticTelemetrySample>,
     val nativeEvents: List<DiagnosticEvent>,
-    val progress: com.poyka.ripdpi.diagnostics.ScanProgress?,
+    val progress: com.poyka.ripdpi.diagnostics.model.ScanProgress?,
     val snapshots: List<DiagnosticNetworkSnapshot>,
     val contexts: List<DiagnosticContextSnapshot>,
     val liveTelemetry: List<DiagnosticTelemetrySample>,
@@ -1089,7 +1089,7 @@ internal data class LiveRuntimeSnapshot(
 internal data class ScanDataSnapshot(
     val profiles: List<DiagnosticProfile>,
     val sessions: List<DiagnosticScanSession>,
-    val approachStats: List<com.poyka.ripdpi.diagnostics.BypassApproachSummary>,
+    val approachStats: List<com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary>,
     val exports: List<DiagnosticExportRecord>,
 ) {
     companion object {

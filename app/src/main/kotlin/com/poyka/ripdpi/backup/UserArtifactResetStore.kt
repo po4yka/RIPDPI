@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.backup
 
 import android.content.Context
-import com.poyka.ripdpi.diagnostics.dpich.diagnosticTlsKeylogDirectory
+import com.poyka.ripdpi.diagnostics.dpi.reach.diagnosticTlsKeylogDirectory
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import dagger.Binds
 import dagger.Module

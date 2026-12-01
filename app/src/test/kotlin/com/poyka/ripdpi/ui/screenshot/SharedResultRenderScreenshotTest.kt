@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.diagnostics.dpich.AliveState
-import com.poyka.ripdpi.diagnostics.dpich.DpiState
-import com.poyka.ripdpi.diagnostics.dpich.ShareLinkDecodeError
-import com.poyka.ripdpi.diagnostics.dpich.ShareLinkItem
-import com.poyka.ripdpi.diagnostics.dpich.ShareLinkPayload
+import com.poyka.ripdpi.diagnostics.dpi.suite.AliveState
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiState
+import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkDecodeError
+import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkItem
+import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkPayload
 import com.poyka.ripdpi.ui.screens.diagnostics.share.SharedResultRenderScreen
 import org.junit.Test
 import org.junit.runner.RunWith

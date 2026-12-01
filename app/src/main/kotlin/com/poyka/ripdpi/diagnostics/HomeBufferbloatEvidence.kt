@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatGrade
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatResult
+
 private const val GradeAMaxDelta = 5
 private const val GradeBMaxDelta = 30
 private const val GradeCMaxDelta = 100

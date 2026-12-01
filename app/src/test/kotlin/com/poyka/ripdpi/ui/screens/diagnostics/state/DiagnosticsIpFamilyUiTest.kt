@@ -2,15 +2,15 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
-import com.poyka.ripdpi.diagnostics.DiagnosticsBoundaryMapper
-import com.poyka.ripdpi.diagnostics.IpFamilyProbeEvidence
-import com.poyka.ripdpi.diagnostics.IpProbeFamily
-import com.poyka.ripdpi.diagnostics.IpProbeStage
-import com.poyka.ripdpi.diagnostics.IpProbeStatus
-import com.poyka.ripdpi.diagnostics.Nat64DiscoveryStatus
-import com.poyka.ripdpi.diagnostics.ProbeDetail
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.probe.IpFamilyProbeEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.IpProbeFamily
+import com.poyka.ripdpi.diagnostics.model.probe.IpProbeStage
+import com.poyka.ripdpi.diagnostics.model.probe.IpProbeStatus
+import com.poyka.ripdpi.diagnostics.model.probe.Nat64DiscoveryStatus
+import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json

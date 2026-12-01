@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.diagnostics.dpich.WhitelistedSubnetResult
+import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistedSubnetResult
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

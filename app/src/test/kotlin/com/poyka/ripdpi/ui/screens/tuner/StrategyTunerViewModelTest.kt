@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.tuner
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.FakeStringResolver
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation

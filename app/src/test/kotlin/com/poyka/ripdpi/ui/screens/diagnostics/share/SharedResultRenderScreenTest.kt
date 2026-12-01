@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.screens.diagnostics.share
 
 import android.content.Intent
 import android.net.Uri
-import com.poyka.ripdpi.diagnostics.dpich.AliveState
-import com.poyka.ripdpi.diagnostics.dpich.DiagnosticShareLinkMaxFragmentChars
-import com.poyka.ripdpi.diagnostics.dpich.DpiState
-import com.poyka.ripdpi.diagnostics.dpich.ShareLinkItem
-import com.poyka.ripdpi.diagnostics.dpich.ShareLinkPayload
+import com.poyka.ripdpi.diagnostics.dpi.suite.AliveState
+import com.poyka.ripdpi.diagnostics.dpi.suite.DiagnosticShareLinkMaxFragmentChars
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiState
+import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkItem
+import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkPayload
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

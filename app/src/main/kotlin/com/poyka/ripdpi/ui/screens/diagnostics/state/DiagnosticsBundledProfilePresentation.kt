@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.BypassApproachKind
-import com.poyka.ripdpi.diagnostics.BypassApproachSummary
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.EchTransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun DiagnosticProfile.localizedBundledName(strings: StringResolver): String =

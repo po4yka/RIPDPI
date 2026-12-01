@@ -6,11 +6,11 @@ import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateProvider
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeService
-import com.poyka.ripdpi.diagnostics.summarizeStrategyProbeResults
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidateProvider
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeService
+import com.poyka.ripdpi.diagnostics.strategy.summarizeStrategyProbeResults
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.collections.immutable.toImmutableList
@@ -354,7 +354,7 @@ class BlockcheckViewModelTest {
                     results = listOf(result("fake", success = true, latencyMs = 90)).toImmutableList(),
                     rankedStrategies =
                         listOf(
-                            com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult(
+                            com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult(
                                 strategyId = "fake",
                                 strategyLabel = "Fake packet",
                                 total = 1,

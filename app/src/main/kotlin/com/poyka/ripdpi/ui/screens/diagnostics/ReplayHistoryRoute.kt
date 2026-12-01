@@ -10,7 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  * Hilt-injected entry point for the past-replays history screen.
  * Refreshes the in-memory snapshot on every entry so
  * a freshly-completed replay run shows without needing a Flow surface
- * on [com.poyka.ripdpi.diagnostics.replay.ReplayResultStore].
+ * on [com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore].
  *
  * @param sessionId identity of this history-viewing session (the nav
  * back-stack entry id). Keying the refresh effect on it keeps the snapshot

@@ -1,5 +1,9 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
+import com.poyka.ripdpi.diagnostics.dpi.dns.DoqQuicClient
+import com.poyka.ripdpi.diagnostics.dpi.dns.MaxDoqBase64Length
+import com.poyka.ripdpi.diagnostics.dpi.dns.frameDoqMessage
+import com.poyka.ripdpi.diagnostics.dpi.dns.unframeDoqMessage
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

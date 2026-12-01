@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.dpi.DnsAvailabilitySurvey
-import com.poyka.ripdpi.diagnostics.dpi.DnsIntegrityChecker
-import com.poyka.ripdpi.diagnostics.dpi.DomainReachabilityScanner
 import com.poyka.ripdpi.diagnostics.dpi.DpiAssetLoader
-import com.poyka.ripdpi.diagnostics.dpi.EchTlsHandshake
-import com.poyka.ripdpi.diagnostics.dpi.Tcp16FatHeaderProbe
-import com.poyka.ripdpi.diagnostics.dpich.CidrWhitelistDetector
-import com.poyka.ripdpi.diagnostics.dpich.HttpCompressionProber
-import com.poyka.ripdpi.diagnostics.dpich.Ipv4WhitelistedSubnetDiscoverer
-import com.poyka.ripdpi.diagnostics.dpich.TlsKeylogRunFinalizer
-import com.poyka.ripdpi.diagnostics.rkn.RknLayeredProbePipeline
-import com.poyka.ripdpi.diagnostics.rkn.SelfInfoFetcher
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsAvailabilitySurvey
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityChecker
+import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsHandshake
+import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetector
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityScanner
+import com.poyka.ripdpi.diagnostics.dpi.reach.HttpCompressionProber
+import com.poyka.ripdpi.diagnostics.dpi.reach.TlsKeylogRunFinalizer
+import com.poyka.ripdpi.diagnostics.dpi.rkn.RknLayeredProbePipeline
+import com.poyka.ripdpi.diagnostics.dpi.rkn.SelfInfoFetcher
+import com.poyka.ripdpi.diagnostics.dpi.subnet.Ipv4WhitelistedSubnetDiscoverer
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16FatHeaderProbe
 import javax.inject.Inject
 
 /**

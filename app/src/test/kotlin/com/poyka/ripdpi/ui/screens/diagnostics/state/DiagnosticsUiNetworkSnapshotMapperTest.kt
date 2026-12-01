@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.CellularNetworkDetails
+import com.poyka.ripdpi.diagnostics.model.CellularNetworkDetails
 import com.poyka.ripdpi.ui.screens.history.historySnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -152,7 +152,7 @@ class DiagnosticsUiNetworkSnapshotMapperTest {
     }
 
     private fun fieldsFor(
-        snapshot: com.poyka.ripdpi.diagnostics.DiagnosticNetworkSnapshot,
+        snapshot: com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot,
         showSensitiveDetails: Boolean,
     ): Map<String, String> =
         requireNotNull(support.toNetworkSnapshotUiModel(snapshot, showSensitiveDetails))

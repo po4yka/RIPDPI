@@ -26,8 +26,8 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.backup.BackupRestoreUseCase
 import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
-import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
-import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proxyimport.FakeProxyGroupRepository
 import com.poyka.ripdpi.seed.PresetApplier

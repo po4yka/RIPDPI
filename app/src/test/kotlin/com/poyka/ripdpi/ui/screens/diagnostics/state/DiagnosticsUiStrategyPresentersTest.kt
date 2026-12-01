@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.ResolverRecommendation
-import com.poyka.ripdpi.diagnostics.StrategyEmitterTier
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateSummary
-import com.poyka.ripdpi.diagnostics.StrategyProbeRecommendation
-import com.poyka.ripdpi.diagnostics.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeRecommendation
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
+import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignaturePresenter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

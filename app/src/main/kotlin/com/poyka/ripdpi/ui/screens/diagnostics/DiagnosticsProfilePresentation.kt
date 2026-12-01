@@ -5,11 +5,11 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.EchTransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
 
@@ -21,12 +21,12 @@ internal fun diagnosticProfileTextResources(profile: DiagnosticsProfileOptionUiM
             stringResource(R.string.diagnostics_ip_title) to stringResource(R.string.diagnostics_ip_caution)
         }
 
-        profile.id == com.poyka.ripdpi.diagnostics.TlsHopComparisonProfileId -> {
+        profile.id == com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId -> {
             stringResource(R.string.diagnostics_profile_connectivity_badge) to
                 stringResource(R.string.diagnostics_tls_matrix_profile_description)
         }
 
-        profile.id == com.poyka.ripdpi.diagnostics.QuicVersionMatrixProfileId -> {
+        profile.id == com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId -> {
             stringResource(R.string.diagnostics_profile_connectivity_badge) to
                 stringResource(R.string.diagnostics_quic_version_limit_initial_stage)
         }
@@ -56,27 +56,27 @@ internal fun diagnosticProfileTextResources(profile: DiagnosticsProfileOptionUiM
                 stringResource(R.string.diagnostics_volume_transfer_description)
         }
 
-        profile.family == com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.WEB_CONNECTIVITY -> {
+        profile.family == com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.WEB_CONNECTIVITY -> {
             stringResource(R.string.diagnostics_profile_badge_ru_web) to
                 stringResource(R.string.diagnostics_profile_desc_web_connectivity)
         }
 
-        profile.family == com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.MESSAGING -> {
+        profile.family == com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.MESSAGING -> {
             stringResource(R.string.diagnostics_profile_badge_ru_msg) to
                 stringResource(R.string.diagnostics_profile_desc_messaging)
         }
 
-        profile.family == com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.CIRCUMVENTION -> {
+        profile.family == com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.CIRCUMVENTION -> {
             stringResource(R.string.diagnostics_profile_badge_ru_adapt) to
                 stringResource(R.string.diagnostics_profile_desc_adaptation)
         }
 
-        profile.family == com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.THROTTLING -> {
+        profile.family == com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.THROTTLING -> {
             stringResource(R.string.diagnostics_profile_badge_ru_rate) to
                 stringResource(R.string.diagnostics_profile_desc_throttling)
         }
 
-        profile.family == com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.DPI_FULL -> {
+        profile.family == com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.DPI_FULL -> {
             stringResource(R.string.diagnostics_profile_badge_ru_full) to
                 stringResource(R.string.diagnostics_profile_desc_network_full)
         }
@@ -86,7 +86,7 @@ internal fun diagnosticProfileTextResources(profile: DiagnosticsProfileOptionUiM
                 stringResource(R.string.diagnostics_profile_audit_body)
         }
 
-        profile.kind == com.poyka.ripdpi.diagnostics.ScanKind.STRATEGY_PROBE -> {
+        profile.kind == com.poyka.ripdpi.diagnostics.model.ScanKind.STRATEGY_PROBE -> {
             stringResource(R.string.diagnostics_profile_probe_badge) to
                 stringResource(R.string.diagnostics_profile_probe_body)
         }
@@ -130,51 +130,51 @@ internal fun displayedDiagnosticProfileDescription(profile: DiagnosticsProfileOp
 
 @Composable
 @ReadOnlyComposable
-internal fun displayFamilyLabel(family: com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily): String =
+internal fun displayFamilyLabel(family: com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily): String =
     when (family) {
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.GENERAL -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.GENERAL -> {
             stringResource(
                 R.string.diagnostics_family_general,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.WEB_CONNECTIVITY -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.WEB_CONNECTIVITY -> {
             stringResource(
                 R.string.diagnostics_family_web_connectivity,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.MESSAGING -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.MESSAGING -> {
             stringResource(
                 R.string.diagnostics_family_messaging,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.CIRCUMVENTION -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.CIRCUMVENTION -> {
             stringResource(
                 R.string.diagnostics_family_adaptation,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.THROTTLING -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.THROTTLING -> {
             stringResource(
                 R.string.diagnostics_family_throttling,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.DPI_FULL -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.DPI_FULL -> {
             stringResource(
                 R.string.diagnostics_family_network_full,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.AUTOMATIC_PROBING -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.AUTOMATIC_PROBING -> {
             stringResource(
                 R.string.diagnostics_family_automatic_probing,
             )
         }
 
-        com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily.AUTOMATIC_AUDIT -> {
+        com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily.AUTOMATIC_AUDIT -> {
             stringResource(
                 R.string.diagnostics_family_automatic_audit,
             )

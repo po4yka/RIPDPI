@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.diagnostics.dpi.DpiProbeKind
-import com.poyka.ripdpi.diagnostics.dpi.SuiteVerdict
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
+import com.poyka.ripdpi.diagnostics.dpi.suite.SuiteVerdict
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf

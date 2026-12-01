@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceBundled
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
 import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
-import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import java.net.URI

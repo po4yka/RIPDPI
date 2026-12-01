@@ -20,9 +20,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpich.PluggableTransportResult
-import com.poyka.ripdpi.diagnostics.dpich.PtProbeStatus
-import com.poyka.ripdpi.diagnostics.dpich.PtProbeTrace
+import com.poyka.ripdpi.diagnostics.dpi.reach.PluggableTransportResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeStatus
+import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeTrace
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportRowUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportState

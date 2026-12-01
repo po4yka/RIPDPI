@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.Http3PathScope
-import com.poyka.ripdpi.diagnostics.Http3ProbeEvidence
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.parseHttp3ProbeEvidence
+import com.poyka.ripdpi.diagnostics.evidence.path.parseHttp3ProbeEvidence
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.Http3PathScope
+import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeEvidence
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toImmutableList
 

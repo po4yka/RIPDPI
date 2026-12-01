@@ -2,8 +2,8 @@ package com.poyka.ripdpi
 
 import com.poyka.ripdpi.backup.ResetEventRecorder
 import com.poyka.ripdpi.core.detection.pipeline.DetectionObservationStarter
-import com.poyka.ripdpi.diagnostics.exit.LastExitInspector
-import com.poyka.ripdpi.diagnostics.profiling.MemoryProfilingRegistrar
+import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
+import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStartupReconciler
 import javax.inject.Inject
 import javax.inject.Singleton

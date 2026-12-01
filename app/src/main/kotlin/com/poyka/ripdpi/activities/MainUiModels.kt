@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.NetworkPathValidationEvidence
+import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
 import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState
@@ -59,7 +59,7 @@ sealed interface MainEffect {
     ) : MainEffect
 
     data class PrepareDiagnosticsExport(
-        val preparation: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation,
+        val preparation: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation,
     ) : MainEffect
 
     data object RelockRequested : MainEffect
@@ -162,7 +162,7 @@ internal data class MainUiInputs(
     val telemetry: ServiceTelemetrySnapshot,
     val permissions: PermissionRuntimeState,
     val hardKillSwitch: AndroidHardKillSwitchSnapshot,
-    val approachStats: List<com.poyka.ripdpi.diagnostics.BypassApproachSummary>,
+    val approachStats: List<com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary>,
     val hostPackCatalog: HostPackCatalogUiState,
     val strategyPackRuntimeState: StrategyPackRuntimeState,
     val pathValidation: NetworkPathValidationEvidence?,
@@ -181,7 +181,7 @@ internal data class MainUiInputsBase(
     val runtime: ConnectionRuntimeState,
     val telemetry: ServiceTelemetrySnapshot,
     val permissions: PermissionRuntimeState,
-    val approachStats: List<com.poyka.ripdpi.diagnostics.BypassApproachSummary>,
+    val approachStats: List<com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary>,
     val pathValidation: NetworkPathValidationEvidence? = null,
     val reconnectSettingsIdentity: ReconnectSettingsIdentity = ReconnectSettingsIdentity(),
 )

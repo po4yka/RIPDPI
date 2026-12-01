@@ -10,7 +10,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
 import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
-import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
+import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot

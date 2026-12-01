@@ -2,16 +2,16 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpi.AllowlistSniFailure
-import com.poyka.ripdpi.diagnostics.dpi.AllowlistSniResult
-import com.poyka.ripdpi.diagnostics.dpi.DcReachability
-import com.poyka.ripdpi.diagnostics.dpi.ProbeStats
-import com.poyka.ripdpi.diagnostics.dpi.Tcp16ProbeResult
-import com.poyka.ripdpi.diagnostics.dpi.Tcp16Verdict
-import com.poyka.ripdpi.diagnostics.dpi.TelegramDcFailure
-import com.poyka.ripdpi.diagnostics.dpi.TelegramProbeStatus
-import com.poyka.ripdpi.diagnostics.dpi.TelegramTransferFailure
-import com.poyka.ripdpi.diagnostics.dpi.TelegramTransferKind
+import com.poyka.ripdpi.diagnostics.dpi.reach.DcReachability
+import com.poyka.ripdpi.diagnostics.dpi.reach.ProbeStats
+import com.poyka.ripdpi.diagnostics.dpi.reach.TelegramDcFailure
+import com.poyka.ripdpi.diagnostics.dpi.reach.TelegramProbeStatus
+import com.poyka.ripdpi.diagnostics.dpi.reach.TelegramTransferFailure
+import com.poyka.ripdpi.diagnostics.dpi.reach.TelegramTransferKind
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.AllowlistSniFailure
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.AllowlistSniResult
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ProbeResult
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Verdict
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun diagnosticPeerLabel(

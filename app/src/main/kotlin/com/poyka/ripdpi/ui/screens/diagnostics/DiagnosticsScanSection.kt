@@ -24,13 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.EchTransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.Http3TransferComparisonProfileId
-import com.poyka.ripdpi.diagnostics.QuicVersionMatrixProfileId
-import com.poyka.ripdpi.diagnostics.TlsHopComparisonProfileId
-import com.poyka.ripdpi.diagnostics.TransferVolumeComparisonProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedDownloadProfileId
-import com.poyka.ripdpi.diagnostics.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
+import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -99,7 +99,7 @@ internal fun ScanSection(
                 },
         )
     val selectedProfile = scan.selectedProfile
-    val strategyProbeSelected = selectedProfile?.kind == com.poyka.ripdpi.diagnostics.ScanKind.STRATEGY_PROBE
+    val strategyProbeSelected = selectedProfile?.kind == com.poyka.ripdpi.diagnostics.model.ScanKind.STRATEGY_PROBE
     // Memoize the reversed + truncated live-probe preview: during an active scan the
     // progress model is re-emitted frequently (the elapsed/fraction fields tick), and
     // recomputing `reversed().take(...)` inline in the LazyListScope below would

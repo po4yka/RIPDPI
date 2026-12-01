@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.finalization
 
-import com.poyka.ripdpi.diagnostics.ScanReport
+import com.poyka.ripdpi.diagnostics.model.ScanReport
 import com.poyka.ripdpi.proto.AppSettings
 
 interface ScanTargetOutcomeRecorder {

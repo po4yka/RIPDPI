@@ -2,15 +2,15 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.diagnostics.DiagnosticProfile
-import com.poyka.ripdpi.diagnostics.DiagnosticProfileFamily
-import com.poyka.ripdpi.diagnostics.ResolverRecommendation
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchTrigger
-import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanTriggerType
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsProfileProjection
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
+import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileProjection
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchTrigger
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanTriggerType
 import com.poyka.ripdpi.ui.screens.history.historyScanSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -270,7 +270,7 @@ class DiagnosticsUiStateFactoryTest {
     }
 }
 
-private fun diagnosticsUiStateInput(sessions: List<com.poyka.ripdpi.diagnostics.DiagnosticScanSession>) =
+private fun diagnosticsUiStateInput(sessions: List<com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession>) =
     DiagnosticsUiStateInput(
         profiles = emptyList(),
         settings = AppSettingsSerializer.defaultValue,

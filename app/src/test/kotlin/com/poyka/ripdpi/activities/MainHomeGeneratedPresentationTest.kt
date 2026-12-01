@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatGrade
-import com.poyka.ripdpi.diagnostics.HomeBufferbloatResult
-import com.poyka.ripdpi.diagnostics.HomeDnsCharacterization
-import com.poyka.ripdpi.diagnostics.HomeDnsResolverClass
-import com.poyka.ripdpi.diagnostics.HomeNetworkCharacterSummary
-import com.poyka.ripdpi.diagnostics.HomeRoutingSanityFinding
-import com.poyka.ripdpi.diagnostics.HomeRoutingSanitySummary
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatGrade
+import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatResult
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
+import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
+import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
+import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
+import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.ui.screens.status.assertArabic

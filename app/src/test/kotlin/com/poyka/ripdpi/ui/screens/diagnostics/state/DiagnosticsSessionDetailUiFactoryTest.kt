@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.Diagnosis
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.ScanTerminationReason
-import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.Diagnosis
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
 import com.poyka.ripdpi.ui.screens.history.historyDiagnosticsDetail
 import com.poyka.ripdpi.ui.screens.history.historyProbeResult
 import org.junit.Assert.assertEquals

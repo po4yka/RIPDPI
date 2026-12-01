@@ -1,6 +1,11 @@
-@file:Suppress("detekt.InvalidPackageDeclaration")
+package com.poyka.ripdpi.diagnostics.recommendation
 
-package com.poyka.ripdpi.diagnostics
+import com.poyka.ripdpi.diagnostics.evidence.hasFatHeaderOnlySyntheticBlocking
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanReport
+import com.poyka.ripdpi.diagnostics.model.StrategyRecommendation
+import com.poyka.ripdpi.diagnostics.model.StrategyRecommendationConfidence
 
 private const val ProbeTypeTcpFatHeader = "tcp_fat_header"
 private const val ProbeTypeDomainReachability = "domain_reachability"

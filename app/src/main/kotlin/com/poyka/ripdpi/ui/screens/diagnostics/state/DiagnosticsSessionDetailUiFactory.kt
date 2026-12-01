@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.DiagnosticSessionDetail
-import com.poyka.ripdpi.diagnostics.DiagnosticsCapabilityEvidence
+import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
+import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
 import kotlinx.collections.immutable.toImmutableList
 import javax.inject.Inject
@@ -86,7 +86,7 @@ internal class DiagnosticsSessionDetailUiFactory
                         }
                     }
                     if (detail.session.launchOrigin !=
-                        com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin.UNKNOWN
+                        com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin.UNKNOWN
                     ) {
                         add(
                             DiagnosticsFieldUiModel(

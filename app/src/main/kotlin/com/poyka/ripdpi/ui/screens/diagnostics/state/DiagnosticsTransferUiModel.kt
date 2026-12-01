@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.TransferMeasurement
-import com.poyka.ripdpi.diagnostics.TransferProgress
-import com.poyka.ripdpi.diagnostics.TransferWindowReadings
-import com.poyka.ripdpi.diagnostics.parseTransferEvidence
-import com.poyka.ripdpi.diagnostics.parseTransferWindowReadings
-import com.poyka.ripdpi.diagnostics.toConnectionStageScale
+import com.poyka.ripdpi.diagnostics.evidence.stage.toConnectionStageScale
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.TransferMeasurement
+import com.poyka.ripdpi.diagnostics.model.probe.TransferProgress
+import com.poyka.ripdpi.diagnostics.model.probe.TransferWindowReadings
+import com.poyka.ripdpi.diagnostics.model.probe.parseTransferEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.parseTransferWindowReadings
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

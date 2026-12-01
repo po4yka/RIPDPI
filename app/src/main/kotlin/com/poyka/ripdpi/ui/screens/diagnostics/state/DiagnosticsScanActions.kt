@@ -2,14 +2,14 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanResolution
-import com.poyka.ripdpi.diagnostics.DiagnosticsManualScanStartResult
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectedException
-import com.poyka.ripdpi.diagnostics.DiagnosticsScanStartRejectionReason
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
-import com.poyka.ripdpi.diagnostics.HiddenProbeConflictAction
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
+import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
+import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -43,7 +43,7 @@ internal class DiagnosticsScanActions(
 
     private fun observeScanCompletion() {
         mutations.launch {
-            var prevProgress: com.poyka.ripdpi.diagnostics.ScanProgress? = null
+            var prevProgress: com.poyka.ripdpi.diagnostics.model.ScanProgress? = null
             combine(
                 diagnosticsTimelineSource.activeScanProgress,
                 diagnosticsTimelineSource.sessions,
@@ -179,11 +179,11 @@ internal class DiagnosticsScanActions(
                                         candidateLabel = strategyProgress.candidateLabel,
                                         lane =
                                             when (strategyProgress.lane) {
-                                                com.poyka.ripdpi.diagnostics.StrategyProbeProgressLane.TCP -> {
+                                                com.poyka.ripdpi.diagnostics.model.StrategyProbeProgressLane.TCP -> {
                                                     DiagnosticsStrategyProbeProgressLaneUiModel.TCP
                                                 }
 
-                                                com.poyka.ripdpi.diagnostics.StrategyProbeProgressLane.QUIC -> {
+                                                com.poyka.ripdpi.diagnostics.model.StrategyProbeProgressLane.QUIC -> {
                                                     DiagnosticsStrategyProbeProgressLaneUiModel.QUIC
                                                 }
                                             },

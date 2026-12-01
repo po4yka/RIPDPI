@@ -11,9 +11,9 @@ import co.touchlab.kermit.platformLogWriter
 import com.poyka.ripdpi.activities.RecentWarningTracker
 import com.poyka.ripdpi.backup.BackupShareTempFileOwner
 import com.poyka.ripdpi.data.runtime.ApplicationCoroutineScopeTerminator
-import com.poyka.ripdpi.diagnostics.BreadcrumbLogWriter
-import com.poyka.ripdpi.diagnostics.FileLogWriter
-import com.poyka.ripdpi.diagnostics.crash.CrashReportWriter
+import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportWriter
+import com.poyka.ripdpi.diagnostics.evidence.runtime.log.BreadcrumbLogWriter
+import com.poyka.ripdpi.diagnostics.evidence.runtime.log.FileLogWriter
 import com.poyka.ripdpi.platform.MemoryTrimCoordinator
 import com.poyka.ripdpi.service.telemetry.evidence.AndroidRuntimeEvidenceReporter
 import com.poyka.ripdpi.ui.screens.connection.pruneAwgConfShares

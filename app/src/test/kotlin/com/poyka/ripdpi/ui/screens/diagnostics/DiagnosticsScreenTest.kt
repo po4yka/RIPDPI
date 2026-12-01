@@ -24,12 +24,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import com.poyka.ripdpi.diagnostics.ScanKind
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditAssessment
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidence
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditConfidenceLevel
-import com.poyka.ripdpi.diagnostics.StrategyProbeAuditCoverage
-import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
+import com.poyka.ripdpi.diagnostics.model.ScanKind
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditAssessment
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidence
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidenceLevel
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditCoverage
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStatus
@@ -422,7 +422,7 @@ class DiagnosticsScreenTest {
                                         HiddenProbeConflictDialogState(
                                             requestId = "hidden-request",
                                             profileName = "Automatic probing",
-                                            pathMode = com.poyka.ripdpi.diagnostics.ScanPathMode.RAW_PATH,
+                                            pathMode = com.poyka.ripdpi.diagnostics.model.ScanPathMode.RAW_PATH,
                                             scanKind = ScanKind.STRATEGY_PROBE,
                                             isFullAudit = false,
                                         ),

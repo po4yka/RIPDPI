@@ -468,7 +468,7 @@ private data class DiagnosticsAdvancedDpiTools(
 )
 
 data class DiagnosticsRouteCallbacks(
-    val onPrepareExport: (com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation) -> Unit = {},
+    val onPrepareExport: (com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation) -> Unit = {},
     val onShareText: (String, String) -> Unit = { _, _ -> },
     val onSaveLogs: () -> Unit = {},
     val onOpenLogs: () -> Unit = {},

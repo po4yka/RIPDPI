@@ -301,7 +301,7 @@ Three Rust+JNI+Kotlin subsystems back the VPN-flow screens that were previously 
 
 ### Replay orchestrator
 
-✅ **Current:** `:core:diagnostics/replay/` defines the replay model, `ProbeReplayService`, OkHttp-backed `DefaultProbeReplayService`, `ReplayRecommendationEngine`, JSON catalog parity tests, `ReplayProbeResult`, and a `ReplayResultStore`. Strategy-scoped replay uses `StrategyScopedProbeReplay`, `ScanCandidateConfigSource`, and `ProxyConfigStrategyApplier` in `replay/`, and `StrategyProbeRunGuard` in `:core:diagnostics`; `ReplayFailureViewModel`, `ReplayFailureRoute`, and `ReplayHistoryRoute` are Hilt/navigation wired; diagnostics archive export reads recent replay results and writes `replay-results.json` through `ReplayArchiveEntryBuilder`.
+✅ **Current:** `:core:diagnostics/strategy/replay/` defines the replay model, `ProbeReplayService`, OkHttp-backed `DefaultProbeReplayService`, `ReplayRecommendationEngine`, JSON catalog parity tests, `ReplayProbeResult`, and a `ReplayResultStore`. Strategy-scoped replay uses `StrategyScopedProbeReplay`, `ScanCandidateConfigSource`, and `ProxyConfigStrategyApplier` in `replay/`, and `StrategyProbeRunGuard` in `:core:diagnostics`; `ReplayFailureViewModel`, `ReplayFailureRoute`, and `ReplayHistoryRoute` are Hilt/navigation wired; diagnostics archive export reads recent replay results and writes `replay-results.json` through `ReplayArchiveEntryBuilder`.
 
 `Route.ReplayFailure(domain, strategyId, sessionId)` carries typed navigation arguments.
 

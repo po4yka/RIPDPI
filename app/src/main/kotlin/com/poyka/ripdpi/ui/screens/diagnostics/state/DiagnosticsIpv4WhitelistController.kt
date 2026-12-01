@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.dpich.Ipv4WhitelistedSubnetDiscoverer
-import com.poyka.ripdpi.diagnostics.dpich.WhitelistedSubnetResult
-import com.poyka.ripdpi.diagnostics.dpich.toWhitelistedSubnetCsv
+import com.poyka.ripdpi.diagnostics.dpi.subnet.Ipv4WhitelistedSubnetDiscoverer
+import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistedSubnetResult
+import com.poyka.ripdpi.diagnostics.dpi.subnet.toWhitelistedSubnetCsv
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
 import kotlinx.collections.immutable.toPersistentList

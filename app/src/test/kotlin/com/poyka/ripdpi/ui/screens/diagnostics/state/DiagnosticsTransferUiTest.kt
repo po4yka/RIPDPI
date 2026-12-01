@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.ProbeDetail
-import com.poyka.ripdpi.diagnostics.ProbeResult
-import com.poyka.ripdpi.diagnostics.TransferEvidence
-import com.poyka.ripdpi.diagnostics.TransferMeasurement
-import com.poyka.ripdpi.diagnostics.TransferProgress
-import com.poyka.ripdpi.diagnostics.TransferProgressSample
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.TransferEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.TransferMeasurement
+import com.poyka.ripdpi.diagnostics.model.probe.TransferProgress
+import com.poyka.ripdpi.diagnostics.model.probe.TransferProgressSample
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

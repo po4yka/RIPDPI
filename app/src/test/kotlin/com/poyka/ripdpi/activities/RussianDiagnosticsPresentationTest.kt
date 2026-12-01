@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.activities
 
 import android.app.Application
-import com.poyka.ripdpi.diagnostics.BypassStrategySignature
-import com.poyka.ripdpi.diagnostics.dpi.DpiProbeKind
-import com.poyka.ripdpi.diagnostics.dpi.DpiSuiteEvent
-import com.poyka.ripdpi.diagnostics.dpi.DpiSuiteProbeResult
-import com.poyka.ripdpi.diagnostics.dpi.DpiSuiteSkipReason
-import com.poyka.ripdpi.diagnostics.dpi.EchProbeResult
-import com.poyka.ripdpi.diagnostics.dpi.EchProbeVerdict
-import com.poyka.ripdpi.diagnostics.dpi.SuiteVerdict
+import com.poyka.ripdpi.diagnostics.dpi.ech.EchProbeResult
+import com.poyka.ripdpi.diagnostics.dpi.ech.EchProbeVerdict
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteEvent
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteProbeResult
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteSkipReason
+import com.poyka.ripdpi.diagnostics.dpi.suite.SuiteVerdict
+import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignaturePresenter
 import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignatureValueLabels
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiSuiteState

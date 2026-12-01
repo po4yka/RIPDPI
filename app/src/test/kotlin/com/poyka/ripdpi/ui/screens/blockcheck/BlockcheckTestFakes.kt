@@ -4,11 +4,11 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.verdict.BlockLayer
 import com.poyka.ripdpi.core.detection.verdict.BlockLayerDiagnosis
 import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateProvider
-import com.poyka.ripdpi.diagnostics.StrategyProbeConfig
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeService
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidateProvider
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeConfig
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow

@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.blockcheck
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
-import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest

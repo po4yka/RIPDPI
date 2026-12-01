@@ -101,7 +101,7 @@ class MainActivityShellControllerTest {
                 controller.requestShareDebugBundle()
                 assertEquals(MainActivityHostCommand.ShareDebugBundle, awaitItem())
 
-                val preparation = com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation.Logs
+                val preparation = com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation.Logs
                 controller.requestPrepareDiagnosticsExport(preparation)
                 assertEquals(MainActivityHostCommand.PrepareDiagnosticsExport(preparation), awaitItem())
 

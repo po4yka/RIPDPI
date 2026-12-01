@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
 import androidx.lifecycle.ViewModel
-import com.poyka.ripdpi.diagnostics.replay.ReplayProbeResult
-import com.poyka.ripdpi.diagnostics.replay.ReplayResultStore
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf

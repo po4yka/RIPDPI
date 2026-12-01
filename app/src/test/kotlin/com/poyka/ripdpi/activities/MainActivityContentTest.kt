@@ -480,10 +480,14 @@ class MainActivityContentHostTest {
                     MainActivityHostCommand.SaveLogs,
                     MainActivityHostCommand.ShareDebugBundle,
                     MainActivityHostCommand.PrepareDiagnosticsExport(
-                        exportPreparation(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.ShareSummary),
+                        exportPreparation(
+                            com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.ShareSummary,
+                        ),
                     ),
                     MainActivityHostCommand.PrepareDiagnosticsExport(
-                        exportPreparation(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.SaveArchive),
+                        exportPreparation(
+                            com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.SaveArchive,
+                        ),
                     ),
                 )
             commands.forEach { command ->
@@ -514,7 +518,9 @@ class MainActivityContentHostTest {
             activityController.start().resume()
             host.handle(
                 MainActivityHostCommand.PrepareDiagnosticsExport(
-                    exportPreparation(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.ShareSummary),
+                    exportPreparation(
+                        com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.ShareSummary,
+                    ),
                 ),
             )
             advanceUntilIdle()
@@ -551,7 +557,9 @@ class MainActivityContentHostTest {
             val blocked = CompletableDeferred<Unit>()
             try {
                 val preparation =
-                    exportPreparation(com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose.ShareSummary)
+                    exportPreparation(
+                        com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose.ShareSummary,
+                    )
                 owner.prepare(preparation)
                 advanceUntilIdle()
                 val old = owner.state.value!!.token
@@ -585,8 +593,8 @@ class MainActivityContentHostTest {
         }
 }
 
-private fun exportPreparation(purpose: com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPurpose) =
-    com.poyka.ripdpi.diagnostics.export.DiagnosticsExportPreparation.Archive(
+private fun exportPreparation(purpose: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose) =
+    com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation.Archive(
         com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest(
             reason = com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason.SHARE_ARCHIVE,
             requestedAt = 10,
@@ -616,7 +624,7 @@ private fun createViewModel(
     externalProviders: ConnectionExternalProviders = NoExternalProviders,
 ): MainViewModel {
     val crashReportReader =
-        com.poyka.ripdpi.diagnostics.crash.CrashReportReader(
+        com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportReader(
             java.io.File(System.getProperty("java.io.tmpdir"), "ripdpi-test-crash-reports"),
         )
     return MainViewModel(
@@ -700,7 +708,7 @@ private fun createViewModel(
 
 private fun createLifecycleDependencies(
     appSettingsRepository: AppSettingsRepository,
-    crashReportReader: com.poyka.ripdpi.diagnostics.crash.CrashReportReader,
+    crashReportReader: com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportReader,
     appStartupReadiness: AppStartupReadiness,
 ): MainLifecycleDependencies =
     MainLifecycleDependencies(

@@ -4,9 +4,9 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.verdict.BlockLayer
 import com.poyka.ripdpi.core.detection.verdict.BlockLayerDiagnosis
 import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
-import com.poyka.ripdpi.diagnostics.RankedStrategyProbeResult
-import com.poyka.ripdpi.diagnostics.StrategyProbeFailureKind
-import com.poyka.ripdpi.diagnostics.StrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeFailureKind
+import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
 import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckRunState
 import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckScreen
 import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckSiteDiagnosis

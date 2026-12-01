@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.diagnostics.ConnectionLaneKind
-import com.poyka.ripdpi.diagnostics.ConnectionStage
-import com.poyka.ripdpi.diagnostics.ConnectionStageScale
-import com.poyka.ripdpi.diagnostics.ConnectionStageState
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionLaneKind
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStage
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageScale
+import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

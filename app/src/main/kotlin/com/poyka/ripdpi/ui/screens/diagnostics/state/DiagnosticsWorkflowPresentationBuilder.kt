@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.StrategyProbeCompletionKind
+import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import kotlinx.collections.immutable.toImmutableList
 
 @Suppress("LongMethod", "CyclomaticComplexMethod")
