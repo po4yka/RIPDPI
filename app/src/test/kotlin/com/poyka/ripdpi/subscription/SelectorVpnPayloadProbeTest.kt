@@ -7,9 +7,7 @@ import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileQualityReason
-import com.poyka.ripdpi.data.RawPathExecutionResult
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.RuntimeConfigurationDns
@@ -17,6 +15,8 @@ import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest

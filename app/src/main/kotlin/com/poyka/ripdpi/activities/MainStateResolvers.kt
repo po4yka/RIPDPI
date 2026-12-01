@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.FailureClass
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NetworkHandoverStates
-import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings

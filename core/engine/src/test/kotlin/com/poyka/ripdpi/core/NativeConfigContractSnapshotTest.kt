@@ -1,18 +1,18 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.codec.PacketBackendWire
-import com.poyka.ripdpi.data.ActivationFilterModel
-import com.poyka.ripdpi.data.EntropyModeCombined
 import com.poyka.ripdpi.data.FakeTlsSniModeRandomized
 import com.poyka.ripdpi.data.HttpFakeProfileCloudflareGet
-import com.poyka.ripdpi.data.NumericRangeModel
 import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
 import com.poyka.ripdpi.data.TlsFakeProfileGoogleChrome
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
 import com.poyka.ripdpi.data.UdpFakeProfileDnsQuery
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.EntropyModeCombined
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

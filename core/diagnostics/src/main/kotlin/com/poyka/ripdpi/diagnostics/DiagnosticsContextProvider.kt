@@ -12,17 +12,17 @@ import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
-import com.poyka.ripdpi.data.effectiveChainSummary
-import com.poyka.ripdpi.data.effectiveTcpChainSteps
-import com.poyka.ripdpi.data.primaryDesyncMethod
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.strategy.effectiveChainSummary
+import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
+import com.poyka.ripdpi.data.strategy.primaryDesyncMethod
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -99,10 +99,10 @@ class AndroidDiagnosticsContextProvider
         private fun buildServiceContext(
             settings: com.poyka.ripdpi.proto.AppSettings,
             profile: com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity?,
-            serviceStatus: com.poyka.ripdpi.data.AppStatus,
+            serviceStatus: com.poyka.ripdpi.data.status.AppStatus,
             activeMode: Mode,
             telemetry: com.poyka.ripdpi.data.ServiceTelemetrySnapshot,
-            tcpSteps: List<com.poyka.ripdpi.data.TcpChainStepModel>,
+            tcpSteps: List<com.poyka.ripdpi.data.strategy.TcpChainStepModel>,
             lastNativeError: String,
         ): ServiceContextModel {
             val hasProxySnapshot = telemetry.proxyTelemetryStatus.state == RuntimeTelemetryState.Snapshot

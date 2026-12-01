@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.vpn.telemetry
 
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
 import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost

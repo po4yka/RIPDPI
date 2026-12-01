@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.vpn.telemetry
 
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.protect.VpnProtectFailureMonitor

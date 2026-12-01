@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.buildEncryptedDnsCandidatePlan
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.buildEncryptedDnsCandidatePlan
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 
 private const val DefaultResolverCandidateLimit = 3
 

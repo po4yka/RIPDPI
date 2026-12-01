@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.ActivationFilterModel
-import com.poyka.ripdpi.data.NumericRangeModel
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModeConsumeExisting
 import com.poyka.ripdpi.data.RelayKindChainRelay
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test

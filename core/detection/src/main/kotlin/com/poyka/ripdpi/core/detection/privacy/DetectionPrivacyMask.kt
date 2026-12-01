@@ -8,7 +8,7 @@ import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Finding
 import com.poyka.ripdpi.core.detection.VerdictNarrativeRow
 import com.poyka.ripdpi.core.detection.probe.XrayOutboundSummary
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import java.net.Inet4Address
 import java.net.Inet6Address
 

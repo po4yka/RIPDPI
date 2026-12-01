@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.dns
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.BundledDnsProviderCatalog
-import com.poyka.ripdpi.data.DnsProviderCloudflare
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.BundledDnsProviderCatalog
+import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

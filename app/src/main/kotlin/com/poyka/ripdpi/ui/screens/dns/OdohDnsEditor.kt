@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.EncryptedDnsOdohConfigSourceBundled
-import com.poyka.ripdpi.data.EncryptedDnsOdohConfigSourceCustomBytes
+import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceBundled
+import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior

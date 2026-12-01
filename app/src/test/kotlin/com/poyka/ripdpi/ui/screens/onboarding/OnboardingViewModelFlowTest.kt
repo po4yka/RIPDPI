@@ -3,9 +3,9 @@ package com.poyka.ripdpi.ui.screens.onboarding
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.DnsProviderGoogle
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsProviderGoogle
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

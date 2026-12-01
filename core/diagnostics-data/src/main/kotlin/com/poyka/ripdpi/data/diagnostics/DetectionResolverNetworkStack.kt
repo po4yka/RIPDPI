@@ -4,11 +4,11 @@ import android.net.Network
 import android.os.ParcelFileDescriptor
 import android.system.Os
 import android.system.OsConstants
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.BundledDnsProviderCatalog
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.BundledDnsProviderCatalog
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.network.NumericIp
 import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl

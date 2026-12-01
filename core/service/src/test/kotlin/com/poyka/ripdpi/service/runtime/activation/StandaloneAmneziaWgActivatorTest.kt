@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileActivationReceipt
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
@@ -17,6 +15,8 @@ import com.poyka.ripdpi.data.RuntimeCommandOrigin
 import com.poyka.ripdpi.data.RuntimeStopReceipt
 import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

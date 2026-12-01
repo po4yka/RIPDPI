@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.policy.applied
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.PauseAuthorityState
 import com.poyka.ripdpi.data.PauseClock
@@ -17,6 +16,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentityFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

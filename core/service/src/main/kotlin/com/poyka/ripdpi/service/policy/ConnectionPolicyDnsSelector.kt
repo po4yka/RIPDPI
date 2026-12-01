@@ -1,20 +1,20 @@
 package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.RipDpiDirectPathCapability
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.DnsProviderAdGuard
-import com.poyka.ripdpi.data.DnsProviderDnsSb
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.TemporaryResolverOverride
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
-import com.poyka.ripdpi.data.VpnDnsPolicyJson
-import com.poyka.ripdpi.data.builtInEncryptedDnsPathCandidates
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.isAutomaticEncryptedDnsProvider
-import com.poyka.ripdpi.data.toActiveDnsSettings
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
+import com.poyka.ripdpi.data.dns.DnsProviderDnsSb
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.builtInEncryptedDnsPathCandidates
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.isAutomaticEncryptedDnsProvider
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
+import com.poyka.ripdpi.data.network.toActiveDnsSettings
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.dns.ResolvedMapping
 import com.poyka.ripdpi.service.dns.ResolverMappingCache
 import com.poyka.ripdpi.service.dns.ResolverMappingCandidate
@@ -279,7 +279,7 @@ private fun systemCandidates(capability: RipDpiDirectPathCapability): List<Resol
 private fun RipDpiDirectPathCapability.toTransportPolicyEnvelope(): TransportPolicyEnvelope =
     TransportPolicyEnvelope(
         policy =
-            com.poyka.ripdpi.data.TransportPolicy(
+            com.poyka.ripdpi.data.network.TransportPolicy(
                 quicMode = quicMode,
                 preferredStack = preferredStack,
                 dnsMode = dnsMode,

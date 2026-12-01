@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.runtime.policy
 
 import com.poyka.ripdpi.data.ApplicationScope
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicyStore
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
 import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import dagger.Binds

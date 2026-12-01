@@ -3,12 +3,12 @@ package com.poyka.ripdpi.services.fieldreport
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.subscription.RipdpiFieldReport
 import com.poyka.ripdpi.service.platform.io.OwnedTlsClientFactory
 import com.poyka.ripdpi.service.platform.io.OwnedTlsFingerprintSelection

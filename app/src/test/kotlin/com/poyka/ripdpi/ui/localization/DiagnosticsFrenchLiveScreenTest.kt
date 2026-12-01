@@ -20,9 +20,9 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.screens.diagnostics.LiveHeroCard
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.buildCurrentServiceTelemetry

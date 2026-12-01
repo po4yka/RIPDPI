@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.lifecycle.boot
 
 import android.content.Intent
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.boot.BootSessionPointer
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import kotlinx.coroutines.CancellationException

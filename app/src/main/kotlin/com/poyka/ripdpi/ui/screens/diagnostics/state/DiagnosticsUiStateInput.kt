@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.data.AppStatus
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticConnectionSession
@@ -42,7 +42,7 @@ internal data class DiagnosticsUiStateInput(
     val rememberedPolicies: List<DiagnosticsRememberedPolicy>,
     val activeConnectionPolicy: DiagnosticActiveConnectionPolicy?,
     val serviceStatus: AppStatus,
-    val serviceMode: com.poyka.ripdpi.data.Mode = com.poyka.ripdpi.data.Mode.VPN,
+    val serviceMode: com.poyka.ripdpi.data.status.Mode = com.poyka.ripdpi.data.status.Mode.VPN,
     /** `NetworkFingerprint.scopeKey()` of the current network; null when unknown. */
     val currentNetworkScopeKey: String? = null,
     val selectedSectionRequest: DiagnosticsSection,

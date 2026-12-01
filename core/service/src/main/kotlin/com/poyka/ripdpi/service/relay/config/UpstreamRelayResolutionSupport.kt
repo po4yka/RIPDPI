@@ -4,7 +4,6 @@ import com.poyka.ripdpi.core.ResolvedChainRelayHopConfig
 import com.poyka.ripdpi.core.ResolvedRelayFinalmaskConfig
 import com.poyka.ripdpi.core.ResolvedShadowTlsInnerRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayConfig
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindAnyTls
@@ -25,17 +24,18 @@ import com.poyka.ripdpi.data.RelayTrustDomain
 import com.poyka.ripdpi.data.RelayTrustDomainWarning
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.detectRelayChainTrustWarning
 import com.poyka.ripdpi.data.isSupportedChainEntryHop
 import com.poyka.ripdpi.data.isSupportedChainExitHop
 import com.poyka.ripdpi.data.isSupportedChainNonEntryHop
 import com.poyka.ripdpi.data.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.isValidVlessUuid
-import com.poyka.ripdpi.data.normalizeImportedTlsFingerprint
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
-import com.poyka.ripdpi.data.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.data.parseTuicAlpn
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.data.toRelayTrustDomain
 import com.poyka.ripdpi.data.validateVlessRealityEndpointFields
 

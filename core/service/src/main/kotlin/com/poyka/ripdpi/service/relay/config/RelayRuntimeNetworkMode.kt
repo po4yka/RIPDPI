@@ -2,7 +2,6 @@ package com.poyka.ripdpi.service.relay.config
 
 import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayKindCloudflareTunnel
 import com.poyka.ripdpi.data.RelayKindMasque
@@ -10,7 +9,8 @@ import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.model.RelayKindGoogleAppsScript
 
 /** Service-owned network context applied after persisted relay profile resolution. */

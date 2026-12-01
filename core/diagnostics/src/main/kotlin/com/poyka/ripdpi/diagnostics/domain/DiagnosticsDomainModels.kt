@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics.domain
 
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
 import com.poyka.ripdpi.diagnostics.CircumventionTarget
 import com.poyka.ripdpi.diagnostics.ConfirmGoodDpiEvidence
 import com.poyka.ripdpi.diagnostics.DiagnosticContextModel

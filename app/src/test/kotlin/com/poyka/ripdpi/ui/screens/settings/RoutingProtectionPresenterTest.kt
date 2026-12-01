@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.FailureClass
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.settings.state.buildRoutingProtectionUiState
 import kotlinx.collections.immutable.persistentListOf

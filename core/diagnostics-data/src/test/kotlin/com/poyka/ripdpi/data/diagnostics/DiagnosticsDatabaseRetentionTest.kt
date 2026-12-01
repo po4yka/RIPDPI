@@ -2,8 +2,8 @@ package com.poyka.ripdpi.data.diagnostics
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusObserved
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

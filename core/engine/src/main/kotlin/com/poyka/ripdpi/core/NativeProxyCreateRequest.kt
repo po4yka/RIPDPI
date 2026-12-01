@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.EnvironmentKind
+import com.poyka.ripdpi.data.network.EnvironmentKind
 
 /**
  * Named bundle of inputs for a native proxy-create JSON request.

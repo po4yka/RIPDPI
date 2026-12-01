@@ -5,7 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.activities.internalVpnControlActivityClassName
 import com.poyka.ripdpi.activities.requestsConfiguredStart
 import com.poyka.ripdpi.activities.requestsHomeTab
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.LocalNetworkStartPreflightResult

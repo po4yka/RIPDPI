@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.RawPathExecutionCancelledException
-import com.poyka.ripdpi.data.RawPathExecutionOutcome
 import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
+import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.engine.ScanCompletionKind

@@ -3,7 +3,6 @@ package com.poyka.ripdpi.service.relay.resolver
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayConfig
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindHysteria2
@@ -13,12 +12,13 @@ import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayTrustDomain
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
-import com.poyka.ripdpi.data.TlsFingerprintProfileEdgeStable
-import com.poyka.ripdpi.data.TlsFingerprintProfileFirefoxStable
-import com.poyka.ripdpi.data.TlsFingerprintProfileSafariStable
 import com.poyka.ripdpi.data.detectRelayChainTrustWarning
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileEdgeStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileSafariStable
 import com.poyka.ripdpi.service.relay.config.StaticTorPluggableTransportProvider
 import com.poyka.ripdpi.service.relay.config.StaticTorRuntimePathProvider
 import com.poyka.ripdpi.service.relay.config.resolveChainRelayConfigSupport

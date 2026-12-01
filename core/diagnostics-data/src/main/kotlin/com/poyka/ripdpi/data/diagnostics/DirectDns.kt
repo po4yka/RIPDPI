@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.data.diagnostics
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import okhttp3.Dns
 import org.xbill.DNS.AAAARecord
 import org.xbill.DNS.ARecord

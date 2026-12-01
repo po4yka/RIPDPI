@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.protect
 
 import android.system.Os
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 import java.io.FileDescriptor
 
 internal class ProtectSocketFdProtector(

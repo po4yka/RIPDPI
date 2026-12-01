@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.navigation
 
 import com.poyka.ripdpi.BuildConfig
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.screens.connection.ConnectionPath
 import com.poyka.ripdpi.ui.screens.status.StatusMode
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

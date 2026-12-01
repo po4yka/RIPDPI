@@ -17,11 +17,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
-import com.poyka.ripdpi.data.formatChainSummary
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.formatChainSummary
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.components.statusPreviewActuatorState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus

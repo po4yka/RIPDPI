@@ -2,7 +2,7 @@ package com.poyka.ripdpi.data.boot
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -2,12 +2,12 @@ package com.poyka.ripdpi.service.runtime.coordinator
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.fakes.FakeServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime

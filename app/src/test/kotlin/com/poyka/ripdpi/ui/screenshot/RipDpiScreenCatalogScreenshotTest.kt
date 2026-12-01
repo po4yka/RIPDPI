@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import androidx.compose.runtime.Composable
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.RipDpiAboutPreviewScene
 import com.poyka.ripdpi.ui.components.RipDpiAdvancedSettingsPreviewScene
 import com.poyka.ripdpi.ui.components.RipDpiBiometricPinPreviewScene

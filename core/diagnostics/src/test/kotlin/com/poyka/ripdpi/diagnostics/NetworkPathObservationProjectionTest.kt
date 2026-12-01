@@ -4,10 +4,10 @@ import android.net.IpPrefix
 import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import android.os.Build
-import com.poyka.ripdpi.data.NetworkPathAssociationActiveDefault
-import com.poyka.ripdpi.data.NetworkPathAssociationServiceBinder
-import com.poyka.ripdpi.data.NetworkPathAssociationUnknown
-import com.poyka.ripdpi.data.NetworkPathObservation
+import com.poyka.ripdpi.data.network.NetworkPathAssociationActiveDefault
+import com.poyka.ripdpi.data.network.NetworkPathAssociationServiceBinder
+import com.poyka.ripdpi.data.network.NetworkPathAssociationUnknown
+import com.poyka.ripdpi.data.network.NetworkPathObservation
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

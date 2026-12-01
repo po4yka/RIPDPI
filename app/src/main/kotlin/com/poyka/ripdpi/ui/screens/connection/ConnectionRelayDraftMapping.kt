@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
 import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
 import com.poyka.ripdpi.data.normalizeRelayXhttpMode
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
-import com.poyka.ripdpi.data.setStrategyChains
+import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.collections.immutable.toImmutableList
 

@@ -1,9 +1,6 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.ActivationFilterModel
-import com.poyka.ripdpi.data.AdaptiveMarkerMethod
 import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlDelta
-import com.poyka.ripdpi.data.EntropyModeCombined
 import com.poyka.ripdpi.data.FakeTlsSniModeRandomized
 import com.poyka.ripdpi.data.HttpFakeProfileCloudflareGet
 import com.poyka.ripdpi.data.MieruHandshakeDefault
@@ -12,18 +9,21 @@ import com.poyka.ripdpi.data.MieruHandshakeStandard
 import com.poyka.ripdpi.data.MieruPaddingPattern
 import com.poyka.ripdpi.data.MieruTcpFragment
 import com.poyka.ripdpi.data.MieruTrafficPattern
-import com.poyka.ripdpi.data.NumericRangeModel
 import com.poyka.ripdpi.data.QuicFakeProfileRealisticInitial
 import com.poyka.ripdpi.data.RelayKindGoogleAppsScript
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
 import com.poyka.ripdpi.data.TlsFakeProfileGoogleChrome
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.data.UdpFakeProfileDnsQuery
 import com.poyka.ripdpi.data.WarpRouteModeRules
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.AdaptiveMarkerMethod
+import com.poyka.ripdpi.data.strategy.EntropyModeCombined
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

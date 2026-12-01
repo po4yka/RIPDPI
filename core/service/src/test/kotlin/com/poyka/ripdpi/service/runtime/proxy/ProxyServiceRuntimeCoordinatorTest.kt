@@ -8,16 +8,16 @@ import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.relayConfigOrNull
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.WarpRouteModeRules
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.service.lifecycle.command.TestRuntimeCommandSource
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceShellDelegate
@@ -148,7 +148,7 @@ class ProxyServiceStartupCancellationTest {
                         },
                 )
             shell.onStartCommand(
-                com.poyka.ripdpi.data.startAction,
+                com.poyka.ripdpi.data.status.startAction,
                 1,
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
@@ -212,7 +212,7 @@ class ProxyServiceStartupCancellationTest {
                         },
                 )
             shell.onStartCommand(
-                com.poyka.ripdpi.data.startAction,
+                com.poyka.ripdpi.data.status.startAction,
                 1,
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
@@ -274,7 +274,7 @@ class ProxyServiceStartupCancellationTest {
                         },
                 )
             shell.onStartCommand(
-                com.poyka.ripdpi.data.startAction,
+                com.poyka.ripdpi.data.status.startAction,
                 1,
                 explicitUserIntentGeneration = generation,
                 durableReference = receipt.authority,
@@ -883,8 +883,8 @@ private data class StaleReplacementEnv(
     val handoverMonitor: TestNetworkHandoverMonitor,
     val runtimeRegistry: DefaultServiceRuntimeRegistry,
     val oldRuntime: DelayedStopProxyRuntime,
-    val initialFingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
-    val newFingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
+    val initialFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
+    val newFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
 ) {
     suspend fun startCaptured() = commands.start(runtimeRegistry.current(Mode.Proxy) != null) { coordinator.start() }
 }
@@ -893,7 +893,7 @@ private fun TestScope.buildStaleReplacementCoordinator(
     commands: TestRuntimeCommandSource,
     dispatcher: kotlinx.coroutines.CoroutineDispatcher,
     store: TestServiceStateStore,
-    initialFingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
+    initialFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
     resolver: TestConnectionPolicyResolver,
     runtimeRegistry: DefaultServiceRuntimeRegistry,
     handoverMonitor: TestNetworkHandoverMonitor,
@@ -959,7 +959,7 @@ private fun TestScope.buildStaleReplacementCoordinator(
         statusReporter =
             ServiceStatusReporter(
                 mode = Mode.Proxy,
-                sender = com.poyka.ripdpi.data.Sender.Proxy,
+                sender = com.poyka.ripdpi.data.status.Sender.Proxy,
                 serviceStateStore = store,
                 networkFingerprintProvider = TestNetworkFingerprintProvider(initialFingerprint),
                 telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
@@ -1052,7 +1052,7 @@ private fun seedNativeCatalog(
 }
 
 private fun TestScope.newEnv(
-    fingerprint: com.poyka.ripdpi.data.NetworkFingerprint? = sampleFingerprint(),
+    fingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint? = sampleFingerprint(),
     resolutions: List<com.poyka.ripdpi.service.policy.ConnectionPolicyResolution> =
         listOf(sampleResolution(mode = Mode.Proxy)),
     runtimeFactory: (MutableList<String>) -> TestProxyRuntime = { events -> TestProxyRuntime(events) },
@@ -1106,7 +1106,7 @@ private fun TestScope.newEnv(
             statusReporter =
                 ServiceStatusReporter(
                     mode = Mode.Proxy,
-                    sender = com.poyka.ripdpi.data.Sender.Proxy,
+                    sender = com.poyka.ripdpi.data.status.Sender.Proxy,
                     serviceStateStore = store,
                     networkFingerprintProvider = fingerprintProvider,
                     telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),

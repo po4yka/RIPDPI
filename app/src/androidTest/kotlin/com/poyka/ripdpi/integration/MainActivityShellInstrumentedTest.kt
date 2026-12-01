@@ -316,7 +316,7 @@ class MainActivityShellInstrumentedTest {
             }
 
             assertEquals(1, recordingServiceController.startedModes.size)
-            assertEquals(com.poyka.ripdpi.data.Mode.VPN, recordingServiceController.startedModes.single())
+            assertEquals(com.poyka.ripdpi.data.status.Mode.VPN, recordingServiceController.startedModes.single())
         } finally {
             restoreScenarioIntent(originalIntent)
         }
@@ -349,7 +349,7 @@ class MainActivityShellInstrumentedTest {
                 recordingServiceController.startedModes.size == 1
             }
 
-            assertEquals(com.poyka.ripdpi.data.Mode.VPN, recordingServiceController.startedModes.single())
+            assertEquals(com.poyka.ripdpi.data.status.Mode.VPN, recordingServiceController.startedModes.single())
             assertEquals(
                 1,
                 recordingMainActivityHost.commands.count {

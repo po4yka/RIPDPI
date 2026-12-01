@@ -2,15 +2,15 @@ package com.poyka.ripdpi.data.diagnostics
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprintSummary
-import com.poyka.ripdpi.data.RememberedConnectionConcurrencyPolicyJson
-import com.poyka.ripdpi.data.RememberedNetworkPolicyJson
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusSuppressed
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
+import com.poyka.ripdpi.data.network.RememberedConnectionConcurrencyPolicyJson
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.network.toActiveDnsSettings
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategyFamily
-import com.poyka.ripdpi.data.toActiveDnsSettings
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
@@ -180,7 +180,7 @@ class DefaultRememberedNetworkPolicyStore
                         vpnDnsPolicyJson =
                             policy.vpnDnsPolicy?.let {
                                 json.encodeToString(
-                                    com.poyka.ripdpi.data.VpnDnsPolicyJson
+                                    com.poyka.ripdpi.data.network.VpnDnsPolicyJson
                                         .serializer(),
                                     it,
                                 )
@@ -210,7 +210,7 @@ class DefaultRememberedNetworkPolicyStore
                         vpnDnsPolicyJson =
                             policy.vpnDnsPolicy?.let {
                                 json.encodeToString(
-                                    com.poyka.ripdpi.data.VpnDnsPolicyJson
+                                    com.poyka.ripdpi.data.network.VpnDnsPolicyJson
                                         .serializer(),
                                     it,
                                 )
@@ -248,7 +248,7 @@ class DefaultRememberedNetworkPolicyStore
                 vpnDnsPolicyJson ==
                 policy.vpnDnsPolicy?.let {
                     json.encodeToString(
-                        com.poyka.ripdpi.data.VpnDnsPolicyJson
+                        com.poyka.ripdpi.data.network.VpnDnsPolicyJson
                             .serializer(),
                         it,
                     )
@@ -286,7 +286,7 @@ fun RememberedNetworkPolicyEntity.toPolicyJson(json: Json = RipDpiJson): Remembe
             ?.let { payload ->
                 runCatching {
                     json.decodeFromString(
-                        com.poyka.ripdpi.data.VpnDnsPolicyJson
+                        com.poyka.ripdpi.data.network.VpnDnsPolicyJson
                             .serializer(),
                         payload,
                     )

@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
+import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun AppSettingsSnapshot.withUiRuntimeSnapshot(settings: AppSettings): AppSettingsSnapshot =

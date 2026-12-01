@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import app.cash.turbine.test
-import com.poyka.ripdpi.data.NetworkFingerprintSummary
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp

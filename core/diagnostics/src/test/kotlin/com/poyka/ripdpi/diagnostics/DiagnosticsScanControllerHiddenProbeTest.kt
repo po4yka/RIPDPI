@@ -65,7 +65,7 @@ class DiagnosticsScanControllerHiddenProbeTest {
                     event =
                         PolicyHandoverEvent(
                             deliveryId = "delivery-hidden-conflict",
-                            mode = com.poyka.ripdpi.data.Mode.VPN,
+                            mode = com.poyka.ripdpi.data.status.Mode.VPN,
                             currentFingerprintHash = automaticProbeFingerprintProvider.capture().scopeKey(),
                             classification = "transport_switch",
                             currentNetworkValidated = true,
@@ -362,7 +362,7 @@ class DiagnosticsScanControllerHiddenProbeTest {
                     event =
                         PolicyHandoverEvent(
                             deliveryId = "delivery-stop-and-start",
-                            mode = com.poyka.ripdpi.data.Mode.VPN,
+                            mode = com.poyka.ripdpi.data.status.Mode.VPN,
                             currentFingerprintHash = automaticProbeFingerprintProvider.capture().scopeKey(),
                             classification = "transport_switch",
                             currentNetworkValidated = true,

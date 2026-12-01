@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.RelayMieruMultiplexingHigh
 import com.poyka.ripdpi.data.RelayMieruProtocolUdp
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelaySshAuthTypePrivateKey
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.service.relay.config.UpstreamRelayRuntimeConfigResolverTestFixture
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore
 import com.poyka.ripdpi.service.testsupport.TestRelayProfileStore

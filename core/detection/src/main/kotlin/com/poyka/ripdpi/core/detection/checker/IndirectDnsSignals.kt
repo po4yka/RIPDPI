@@ -8,7 +8,7 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.EvidenceItem
 import com.poyka.ripdpi.core.detection.EvidenceSource
 import com.poyka.ripdpi.core.detection.Finding
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import kotlinx.coroutines.CancellationException
 
 internal object IndirectDnsSignals {

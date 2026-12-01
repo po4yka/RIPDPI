@@ -4,9 +4,9 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.engine.BuildConfig
 import com.poyka.ripdpi.core.lifetime.HandleReservation
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NativeError
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.status.NativeError
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

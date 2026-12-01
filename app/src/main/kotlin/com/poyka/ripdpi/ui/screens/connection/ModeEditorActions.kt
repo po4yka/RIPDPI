@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 
 internal data class ModeEditorActions(
     val onBack: () -> Unit,

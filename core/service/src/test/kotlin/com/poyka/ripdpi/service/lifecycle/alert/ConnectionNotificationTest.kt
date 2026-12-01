@@ -3,11 +3,11 @@ package com.poyka.ripdpi.service.lifecycle.alert
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.Service
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.LocalNetworkPermission
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCleanupIncompleteFailure
 import com.poyka.ripdpi.service.lifecycle.controller.notificationStopAction
 import com.poyka.ripdpi.services.createConnectionNotification

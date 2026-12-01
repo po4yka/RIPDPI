@@ -5,6 +5,10 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
 import androidx.test.core.app.ApplicationProvider
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

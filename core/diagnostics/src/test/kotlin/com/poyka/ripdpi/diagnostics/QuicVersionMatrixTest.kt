@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.diagnostics.ProbeResultEntity
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily

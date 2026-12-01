@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectResult
 import com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect

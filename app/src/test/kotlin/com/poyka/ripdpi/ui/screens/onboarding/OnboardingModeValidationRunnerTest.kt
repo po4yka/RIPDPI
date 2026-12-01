@@ -7,8 +7,6 @@ import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.runningOn
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.ProxyGroup
@@ -18,6 +16,8 @@ import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proxyimport.FakeProxyGroupRepository
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason

@@ -4,12 +4,12 @@ import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.ownedRelayQuicMigrationConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.service.relay.resolver.DefaultUpstreamRelayRuntimeConfigResolver
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelectionProvider
 import java.util.Collections

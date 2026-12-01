@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ProfileUtilityReference
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.mapRelayProfile
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements

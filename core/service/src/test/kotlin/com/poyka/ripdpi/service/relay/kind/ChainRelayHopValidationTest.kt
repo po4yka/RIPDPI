@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.relay.kind
 
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindMasque
@@ -10,7 +9,8 @@ import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayMasqueAuthModeCloudflareMtls
 import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.resolver.ChainRelayTrustDomainResolverTestSupport
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore
 import com.poyka.ripdpi.service.testsupport.TestRelayProfileStore

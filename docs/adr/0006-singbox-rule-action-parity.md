@@ -69,5 +69,5 @@ A thin, additive **strategy-expression (de)serialization layer** at the import/e
 ## References
 
 - sing-box rule action — <https://sing-box.sagernet.org/configuration/route/rule_action/> (1.12 `tls_fragment`/`tls_record_fragment`; 1.13 `bypass`/`reject` ICMP; 1.14 `tls_spoof`/`tls_spoof_method`, `resolve.timeout`/`disable_optimistic_cache`).
-- `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/TransportPolicy.kt` — the learned per-host policy/envelope this ADR compares against.
+- `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/network/TransportPolicy.kt` — the learned per-host policy/envelope this ADR compares against.
 - [`docs/native/proxy-engine.md`](../native/proxy-engine.md) — current proxy-engine runtime and scope.

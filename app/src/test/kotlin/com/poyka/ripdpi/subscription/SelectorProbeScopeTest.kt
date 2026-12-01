@@ -2,9 +2,6 @@ package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.activities.TestEmptyProxyGroupRepository
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
@@ -14,6 +11,9 @@ import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

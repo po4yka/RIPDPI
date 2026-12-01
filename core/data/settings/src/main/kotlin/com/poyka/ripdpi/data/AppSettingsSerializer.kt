@@ -3,6 +3,15 @@ package com.poyka.ripdpi.data
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
 import com.google.protobuf.InvalidProtocolBufferException
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionEpsilon
+import com.poyka.ripdpi.data.strategy.DefaultFakeOffsetMarker
+import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.EntropyModeDisabled
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.entropyModeToProto
 import com.poyka.ripdpi.proto.AppSettings
 import java.io.InputStream
 import java.io.OutputStream

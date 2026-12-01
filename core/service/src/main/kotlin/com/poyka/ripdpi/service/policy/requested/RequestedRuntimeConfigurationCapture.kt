@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.policy.requested
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
 import com.poyka.ripdpi.service.relay.config.RelayResolutionInputs

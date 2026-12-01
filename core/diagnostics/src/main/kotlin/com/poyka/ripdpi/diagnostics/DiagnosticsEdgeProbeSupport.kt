@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.PreferredEdgeTransportQuic
-import com.poyka.ripdpi.data.PreferredEdgeTransportTcp
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportQuic
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportTcp
 
 internal fun ProbeResult.detailValue(key: String): String? = details.firstOrNull { it.key == key }?.value
 

@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.provider.xray
 
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.xray.ProviderRoute
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.data.xray.XrayConfigValidationFinding

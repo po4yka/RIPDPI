@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.flow.StateFlow
 import java.util.UUID
 import javax.inject.Inject

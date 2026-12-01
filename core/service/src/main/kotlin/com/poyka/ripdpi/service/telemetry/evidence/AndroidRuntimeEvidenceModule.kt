@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.telemetry.evidence
 
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
 import dagger.Binds
 import dagger.Module

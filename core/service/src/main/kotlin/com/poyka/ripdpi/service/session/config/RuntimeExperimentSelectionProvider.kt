@@ -4,7 +4,7 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ApplicationIoScope
 import com.poyka.ripdpi.data.DefaultTlsProfileCatalogVersion
 import com.poyka.ripdpi.data.StrategyPackStateStore
-import com.poyka.ripdpi.data.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

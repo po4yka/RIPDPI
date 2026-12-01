@@ -4,9 +4,9 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.NativeSessionEventEntity
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
 import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeSession

@@ -2,13 +2,13 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.RawPathExecutionCancelledException
-import com.poyka.ripdpi.data.RawPathExecutionOutcome
-import com.poyka.ripdpi.data.RawPathExecutionResult
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
+import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister

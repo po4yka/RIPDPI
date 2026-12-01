@@ -3,9 +3,9 @@ package com.poyka.ripdpi.ui.screens.dns
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.ui.screens.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Rule

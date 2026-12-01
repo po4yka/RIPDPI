@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.contract.engine
 
 import com.poyka.ripdpi.core.RipDpiLogContext
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.diagnostics.CandidateRuntimeCleanupReceipt
 import com.poyka.ripdpi.diagnostics.CircumventionTarget
 import com.poyka.ripdpi.diagnostics.ConfirmGoodDpiEvidence

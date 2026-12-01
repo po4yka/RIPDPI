@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.PreferredEdgeIpVersionV4
-import com.poyka.ripdpi.data.PreferredEdgeTransportThroughput
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.PreferredEdgeIpVersionV4
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportThroughput
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire

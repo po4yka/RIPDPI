@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core.codec
 
-import com.poyka.ripdpi.data.EnvironmentKind
+import com.poyka.ripdpi.data.network.EnvironmentKind
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName

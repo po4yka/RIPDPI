@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.SupportedTcpFlagNames
-import com.poyka.ripdpi.data.supportsFakeTcpFlags
-import com.poyka.ripdpi.data.supportsOriginalTcpFlags
+import com.poyka.ripdpi.data.strategy.SupportedTcpFlagNames
+import com.poyka.ripdpi.data.strategy.supportsFakeTcpFlags
+import com.poyka.ripdpi.data.strategy.supportsOriginalTcpFlags
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip

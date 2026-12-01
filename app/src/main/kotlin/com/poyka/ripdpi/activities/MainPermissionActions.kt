@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.permissions.PermissionAction
 import com.poyka.ripdpi.permissions.PermissionCoordinator
 import com.poyka.ripdpi.permissions.PermissionIssueUiState

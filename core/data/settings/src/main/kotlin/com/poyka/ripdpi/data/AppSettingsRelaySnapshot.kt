@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.dns.effectiveRelayDnsOverTunnelEnabled
 import kotlinx.serialization.Serializable
 
 @Serializable

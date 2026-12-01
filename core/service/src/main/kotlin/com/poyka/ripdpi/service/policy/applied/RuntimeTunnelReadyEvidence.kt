@@ -7,7 +7,7 @@ import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelConfigurationInput
 internal class RuntimeTunnelReadyEvidence(
     val configurationInput: VpnTunnelConfigurationInput,
     val forceTunnelDns: Boolean,
-    val resolverDns: com.poyka.ripdpi.data.ActiveDnsSettings,
+    val resolverDns: com.poyka.ripdpi.data.dns.ActiveDnsSettings,
     val splitStrictDnsPolicy: ValidatedSplitStrictDnsPolicy?,
     val interfacePolicySignature: String,
     val sharedProxyPath: Boolean = false,

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testProfileRecovery
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome

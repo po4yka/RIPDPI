@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.service.relay.config
 
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.exitName
 import com.poyka.ripdpi.data.kindLabel
 import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

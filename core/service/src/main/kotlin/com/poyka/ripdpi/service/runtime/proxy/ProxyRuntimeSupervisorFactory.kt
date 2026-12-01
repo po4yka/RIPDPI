@@ -2,9 +2,9 @@ package com.poyka.ripdpi.service.runtime.proxy
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.RipDpiProxyFactory
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import dagger.Binds
 import dagger.Module

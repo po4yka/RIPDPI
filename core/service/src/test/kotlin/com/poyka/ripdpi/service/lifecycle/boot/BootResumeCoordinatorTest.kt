@@ -3,13 +3,13 @@ package com.poyka.ripdpi.service.lifecycle.boot
 import android.content.Context
 import android.content.Intent
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DefaultServiceStateStore
 import com.poyka.ripdpi.data.DesiredRuntimeState
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.boot.BootSessionPointer
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.controller.ForegroundServiceStarter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter

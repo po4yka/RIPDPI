@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.Hysteria2SalamanderMinKeyBytes
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
-import com.poyka.ripdpi.data.normalizeImportedTlsFingerprint
+import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import java.util.UUID
 
 /**

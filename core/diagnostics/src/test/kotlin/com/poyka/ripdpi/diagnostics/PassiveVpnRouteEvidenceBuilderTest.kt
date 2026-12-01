@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.VpnRouteAppRoutingShape
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteConsistency
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteLifecycleReceipt
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.VpnRouteAppRoutingShape
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteConsistency
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleReceipt
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

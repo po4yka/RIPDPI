@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core.codec
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 
 /** Canonical syntax shared by destination-routing wire validation and compiler output. */
 internal object DestinationRoutingCanonicalizer {

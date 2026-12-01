@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.StrategyIpv6ExtensionProfileNone
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 

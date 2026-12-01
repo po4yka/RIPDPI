@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.failover.ActiveTransportProvider
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.permissions.PermissionAction

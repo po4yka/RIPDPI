@@ -30,8 +30,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayKindVless
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

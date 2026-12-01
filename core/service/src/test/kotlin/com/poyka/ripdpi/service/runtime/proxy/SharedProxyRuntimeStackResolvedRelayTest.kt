@@ -8,12 +8,12 @@ import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.withAwgEgressPort
 import com.poyka.ripdpi.core.withRelayRuntimeSelection
-import com.poyka.ripdpi.data.InitialTransportSelectionException
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.TlsFingerprintProfileFirefoxStable
+import com.poyka.ripdpi.data.status.InitialTransportSelectionException
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.awg.RecordingAmneziaWgRuntimeConfigResolver

@@ -2,14 +2,14 @@ package com.poyka.ripdpi.service.runtime.policy
 
 import android.app.Application
 import com.poyka.ripdpi.data.AndroidLocalNetworkAccess
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.LocalNetworkAccessRequiredException
-import com.poyka.ripdpi.data.LocalNetworkPermission
 import com.poyka.ripdpi.data.RelayKindMasque
 import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayKindWebTunnel
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
 import com.poyka.ripdpi.data.torBridgeValidationError
 import com.poyka.ripdpi.service.relay.model.RelayKindGoogleAppsScript
 import com.poyka.ripdpi.service.relay.resolver.requireRelayEndpoints

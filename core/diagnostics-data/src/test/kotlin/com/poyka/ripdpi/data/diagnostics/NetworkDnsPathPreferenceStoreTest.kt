@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data.diagnostics
 
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

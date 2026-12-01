@@ -2,12 +2,12 @@ package com.poyka.ripdpi.data.diagnostics
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintSummary
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.PreferredEdgeIpVersionV4
-import com.poyka.ripdpi.data.PreferredEdgeIpVersionV6
-import com.poyka.ripdpi.data.normalizePreferredEdgeCandidates
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.PreferredEdgeIpVersionV4
+import com.poyka.ripdpi.data.network.PreferredEdgeIpVersionV6
+import com.poyka.ripdpi.data.network.normalizePreferredEdgeCandidates
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds

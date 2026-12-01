@@ -17,7 +17,7 @@ import com.poyka.ripdpi.data.DeviceRuntimeKillSwitchStatus
 import com.poyka.ripdpi.data.DeviceRuntimeLifecyclePhase
 import com.poyka.ripdpi.data.DeviceRuntimeMemoryPressure
 import com.poyka.ripdpi.data.DeviceRuntimeValue
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi

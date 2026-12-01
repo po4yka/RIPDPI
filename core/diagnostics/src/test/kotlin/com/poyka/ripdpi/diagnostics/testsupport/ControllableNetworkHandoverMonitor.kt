@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.testsupport
 
-import com.poyka.ripdpi.data.NetworkHandoverEvent
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.network.NetworkHandoverEvent
+import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

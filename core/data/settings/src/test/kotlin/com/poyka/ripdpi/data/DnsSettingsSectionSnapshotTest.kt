@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.proto.AppSettings
 import org.junit.Assert.assertEquals
 import org.junit.Test

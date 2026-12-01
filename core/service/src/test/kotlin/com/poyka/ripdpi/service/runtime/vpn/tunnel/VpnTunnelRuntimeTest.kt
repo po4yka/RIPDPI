@@ -4,8 +4,8 @@ import android.os.Build
 import com.google.protobuf.CodedOutputStream
 import com.poyka.ripdpi.core.service.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 import com.poyka.ripdpi.service.routing.attribution.NativeUidPolicy

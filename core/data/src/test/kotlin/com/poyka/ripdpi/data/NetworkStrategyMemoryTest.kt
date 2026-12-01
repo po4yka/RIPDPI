@@ -1,5 +1,11 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.network.CellularNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.displayLabel
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

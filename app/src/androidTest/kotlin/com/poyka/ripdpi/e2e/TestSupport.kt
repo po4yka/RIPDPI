@@ -20,17 +20,17 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDnsCrypt
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoq
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDot
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.debug.DebugDnsPacketCodec
 import com.poyka.ripdpi.debug.PacketSmokeEncryptedDnsPreset
 import com.poyka.ripdpi.debug.PacketSmokeEncryptedDnsPresets
@@ -920,8 +920,8 @@ fun ensureVpnConsentGranted(context: Context) {
 fun ensureLocalNetworkAccessGranted(context: Context) {
     val permission =
         when {
-            Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.LocalNetworkPermissionApi -> {
-                com.poyka.ripdpi.data.LocalNetworkPermission
+            Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi -> {
+                com.poyka.ripdpi.data.network.LocalNetworkPermission
             }
 
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {

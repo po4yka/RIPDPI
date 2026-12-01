@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.NativeError
+import com.poyka.ripdpi.data.status.NativeError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking

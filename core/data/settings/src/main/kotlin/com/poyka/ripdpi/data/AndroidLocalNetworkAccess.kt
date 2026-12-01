@@ -7,6 +7,11 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.poyka.ripdpi.data.network.LocalNetworkAddressPolicy
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
+import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

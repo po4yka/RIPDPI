@@ -12,16 +12,16 @@ import com.poyka.ripdpi.core.relayConfigOrNull
 import com.poyka.ripdpi.core.toRipDpiRuntimeContext
 import com.poyka.ripdpi.core.withRelayRuntimeSelection
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
-import com.poyka.ripdpi.data.activeDnsSettings
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkSnapshotEntity
 import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
-import com.poyka.ripdpi.data.toActiveDnsSettings
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.toActiveDnsSettings
 import com.poyka.ripdpi.diagnostics.ActiveProbeSafetyPolicy
 import com.poyka.ripdpi.diagnostics.AutomaticAuditProfileId
 import com.poyka.ripdpi.diagnostics.DiagnosticContextModel
@@ -83,8 +83,8 @@ internal data class PreparedDiagnosticsScan(
     val launchTrigger: DiagnosticsScanLaunchTrigger?,
     val exposeProgress: Boolean,
     val registerActiveBridge: Boolean,
-    val networkFingerprint: com.poyka.ripdpi.data.NetworkFingerprint?,
-    val preferredDnsPath: com.poyka.ripdpi.data.EncryptedDnsPathCandidate?,
+    val networkFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint?,
+    val preferredDnsPath: com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate?,
     val initialSession: ScanSessionEntity,
     val preScanSnapshot: NetworkSnapshotEntity,
     val preScanContext: DiagnosticContextEntity,
@@ -489,7 +489,7 @@ private fun com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent.applyTargetOve
 private fun EngineScanRequestWire.withStrategyProbeBaseConfig(
     settings: com.poyka.ripdpi.proto.AppSettings,
     preferredDnsPath: EncryptedDnsPathCandidate?,
-    preferredEdges: Map<String, List<com.poyka.ripdpi.data.PreferredEdgeCandidate>>,
+    preferredEdges: Map<String, List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>>,
     protectPath: String?,
 ): EngineScanRequestWire {
     val strategyProbe = strategyProbe ?: return this
@@ -577,7 +577,7 @@ private fun EngineScanRequestWire.withDiagnosticTlsKeylogPath(
 private fun resolveStrategyProbeRuntimeContext(
     settings: com.poyka.ripdpi.proto.AppSettings,
     preferredDnsPath: EncryptedDnsPathCandidate?,
-    preferredEdges: Map<String, List<com.poyka.ripdpi.data.PreferredEdgeCandidate>>,
+    preferredEdges: Map<String, List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>>,
     protectPath: String?,
 ): RipDpiRuntimeContext? {
     val dnsContext =

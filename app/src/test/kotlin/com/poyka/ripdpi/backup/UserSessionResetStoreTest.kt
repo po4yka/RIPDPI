@@ -2,9 +2,9 @@ package com.poyka.ripdpi.backup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
 import com.poyka.ripdpi.data.boot.SharedPreferencesBootSessionStateStore
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

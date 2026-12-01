@@ -30,10 +30,10 @@ private fun previewMeasurementSource(source: String) =
     com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource(
         source = source,
         capturedAt = 1_700_000_300_000L,
-        serviceStatus = com.poyka.ripdpi.data.AppStatus.Halted,
+        serviceStatus = com.poyka.ripdpi.data.status.AppStatus.Halted,
         telemetryStatus =
-            com.poyka.ripdpi.data.RuntimeTelemetryStatus(
-                com.poyka.ripdpi.data.RuntimeTelemetryState.Snapshot,
+            com.poyka.ripdpi.data.status.RuntimeTelemetryStatus(
+                com.poyka.ripdpi.data.status.RuntimeTelemetryState.Snapshot,
             ),
     )
 

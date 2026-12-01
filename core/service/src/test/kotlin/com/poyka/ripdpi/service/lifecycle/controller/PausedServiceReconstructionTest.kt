@@ -2,14 +2,14 @@ package com.poyka.ripdpi.service.lifecycle.controller
 
 import android.Manifest
 import android.content.Intent
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DefaultServiceStateStore
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PausePhase
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceEvent
-import com.poyka.ripdpi.data.startAction
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.startAction
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceRecoveryReceiptCollector
 import com.poyka.ripdpi.service.check.acceptance.SharedPreferencesRemoteDeviceRecoveryReceiptPersistence
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome

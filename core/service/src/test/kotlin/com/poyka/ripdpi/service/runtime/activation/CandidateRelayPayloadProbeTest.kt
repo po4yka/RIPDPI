@@ -7,7 +7,6 @@ import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayFactory
 import com.poyka.ripdpi.core.RipDpiRelayRuntime
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.PayloadProbeControl
@@ -17,8 +16,9 @@ import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.health.CandidateMeasurementStage
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint

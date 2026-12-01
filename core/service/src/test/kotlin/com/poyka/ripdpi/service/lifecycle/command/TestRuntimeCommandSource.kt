@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.lifecycle.command
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeAppliedIntent
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext

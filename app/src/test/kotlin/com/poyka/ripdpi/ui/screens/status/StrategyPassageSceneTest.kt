@@ -2,15 +2,15 @@ package com.poyka.ripdpi.ui.screens.status
 
 import com.google.protobuf.CodedOutputStream
 import com.poyka.ripdpi.BuildConfig
-import com.poyka.ripdpi.data.ActivationFilterModel
-import com.poyka.ripdpi.data.NumericRangeModel
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
-import com.poyka.ripdpi.data.setGroupActivationFilterCompat
-import com.poyka.ripdpi.data.setStrategyChains
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
+import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proto.StrategyTcpStep
 import org.junit.Assert.assertEquals

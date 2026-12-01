@@ -1,5 +1,12 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.EncryptedDnsConfigInput
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
 import kotlinx.coroutines.flow.StateFlow
 
 data class TemporaryResolverOverride(

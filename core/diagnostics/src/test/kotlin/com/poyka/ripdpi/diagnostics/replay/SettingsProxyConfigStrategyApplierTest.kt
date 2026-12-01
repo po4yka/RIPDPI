@@ -7,12 +7,12 @@ import com.poyka.ripdpi.core.RipDpiProtocolConfig
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
-import com.poyka.ripdpi.data.ActivationFilterModel
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.NumericRangeModel
-import com.poyka.ripdpi.data.UdpChainStepModel
-import com.poyka.ripdpi.data.setGroupActivationFilterCompat
-import com.poyka.ripdpi.data.setStrategyChains
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
+import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

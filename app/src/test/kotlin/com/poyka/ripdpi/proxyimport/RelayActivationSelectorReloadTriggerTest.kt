@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.PauseAuthorityState
 import com.poyka.ripdpi.data.PauseClock
@@ -33,6 +31,8 @@ import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
 import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.selector.DefaultSelectorSelectionStore
 import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadRequest

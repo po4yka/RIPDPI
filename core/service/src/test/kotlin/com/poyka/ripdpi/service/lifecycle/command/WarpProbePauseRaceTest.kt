@@ -80,7 +80,7 @@ class WarpProbePauseRaceTest {
 
         override fun recordSession(
             profileId: String,
-            mode: com.poyka.ripdpi.data.Mode,
+            mode: com.poyka.ripdpi.data.status.Mode,
         ) = Unit
 
         override fun clear() = Unit

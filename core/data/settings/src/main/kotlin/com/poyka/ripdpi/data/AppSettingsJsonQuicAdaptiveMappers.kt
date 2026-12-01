@@ -1,5 +1,16 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionDecayHalfLifeMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionEpsilon
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionExperimentTtlMs
+import com.poyka.ripdpi.data.strategy.entropyModeFromProto
+import com.poyka.ripdpi.data.strategy.entropyModeToProto
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

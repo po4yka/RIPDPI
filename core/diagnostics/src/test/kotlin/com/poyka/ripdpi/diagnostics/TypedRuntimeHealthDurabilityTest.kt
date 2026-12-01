@@ -3,9 +3,9 @@ package com.poyka.ripdpi.diagnostics
 import com.poyka.ripdpi.data.DefaultServiceStateStore
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.diagnostics.memory.NativeMemorySample
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest

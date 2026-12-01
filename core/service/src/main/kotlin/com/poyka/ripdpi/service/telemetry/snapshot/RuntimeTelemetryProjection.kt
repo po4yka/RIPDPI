@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
-import com.poyka.ripdpi.data.RuntimeFieldTelemetry
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.data.ServiceStatus
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
-import com.poyka.ripdpi.data.deriveRuntimeFieldTelemetry
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.ServiceStatus
+import com.poyka.ripdpi.data.status.deriveRuntimeFieldTelemetry
 import com.poyka.ripdpi.data.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelectionProvider

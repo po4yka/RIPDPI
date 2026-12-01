@@ -9,7 +9,6 @@ import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayFactory
 import com.poyka.ripdpi.core.RipDpiRelayRuntime
 import com.poyka.ripdpi.data.InitialTransportRaceSnapshot
-import com.poyka.ripdpi.data.InitialTransportSelectionException
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
@@ -17,7 +16,8 @@ import com.poyka.ripdpi.data.RelayKindCloudflareTunnel
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
+import com.poyka.ripdpi.data.status.InitialTransportSelectionException
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.service.platform.network.ConnectivityCheckProbeUrl
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause

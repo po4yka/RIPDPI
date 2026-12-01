@@ -2,16 +2,16 @@ package com.poyka.ripdpi.service.runtime.vpn
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.ResolverOverrideStore
-import com.poyka.ripdpi.data.ServiceStatus
-import com.poyka.ripdpi.data.blocksTrafficOnEngineFailure
-import com.poyka.ripdpi.data.classifyFailureReason
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.ServiceStatus
+import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
+import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog

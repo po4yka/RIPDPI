@@ -6,7 +6,7 @@ import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.RipDpiWarpFactory
 import com.poyka.ripdpi.core.RipDpiWarpRuntime
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.platform.supervision.SupervisorStartupFailureException

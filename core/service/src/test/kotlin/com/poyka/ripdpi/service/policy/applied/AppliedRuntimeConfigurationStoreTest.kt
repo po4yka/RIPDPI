@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.policy.applied
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.RuntimeAppliedUseIdentity
@@ -13,6 +12,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentityFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi

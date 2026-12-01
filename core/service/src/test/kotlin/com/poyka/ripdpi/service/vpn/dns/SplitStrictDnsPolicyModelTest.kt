@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.vpn.dns
 
-import com.poyka.ripdpi.data.DnsResolverPlane
-import com.poyka.ripdpi.data.SplitStrictDnsPolicy
-import com.poyka.ripdpi.data.SplitStrictResolverSpec
-import com.poyka.ripdpi.data.StrictEncryptedDnsProtocol
+import com.poyka.ripdpi.data.dns.DnsResolverPlane
+import com.poyka.ripdpi.data.dns.SplitStrictDnsPolicy
+import com.poyka.ripdpi.data.dns.SplitStrictResolverSpec
+import com.poyka.ripdpi.data.dns.StrictEncryptedDnsProtocol
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

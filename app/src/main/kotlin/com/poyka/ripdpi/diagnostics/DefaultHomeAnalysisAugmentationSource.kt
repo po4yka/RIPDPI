@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.NetworkCapabilities
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.rkn.DohReferenceResolver
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import dagger.hilt.android.qualifiers.ApplicationContext

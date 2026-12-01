@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.platform.network
 
-import com.poyka.ripdpi.data.CellularNetworkIdentityTuple
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.CellularNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.toList

@@ -1,17 +1,17 @@
 package com.poyka.ripdpi.service.check.acceptance
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.AuthoritativeVpnUnderlayObservationProvider
 import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalPhase
 import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalReason
 import com.poyka.ripdpi.data.DeviceRuntimeEvidence
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
-import com.poyka.ripdpi.data.NetworkPathObservation
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NetworkPathObservation
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.relay.health.RelayCapabilityProbe
 import com.poyka.ripdpi.service.relay.health.RelayProbeFailure

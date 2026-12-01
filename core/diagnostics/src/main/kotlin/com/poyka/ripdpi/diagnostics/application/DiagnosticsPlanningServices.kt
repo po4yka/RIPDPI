@@ -3,17 +3,17 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
-import com.poyka.ripdpi.data.NumericIp
-import com.poyka.ripdpi.data.PreferredEdgeTransportQuic
-import com.poyka.ripdpi.data.PreferredEdgeTransportTcp
-import com.poyka.ripdpi.data.PreferredEdgeTransportThroughput
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.activeDnsSettings
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportQuic
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportTcp
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportThroughput
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileSpecWire
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent
@@ -342,7 +342,7 @@ internal fun com.poyka.ripdpi.proto.AppSettings.proxyPortFor(pathMode: ScanPathM
     }
 
 private fun DomainTarget.withPreferredEdges(
-    edges: List<com.poyka.ripdpi.data.PreferredEdgeCandidate>,
+    edges: List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>,
     transportKind: String,
 ): DomainTarget {
     val ordered = edges.filter { it.transportKind == transportKind }.map { it.ip }
@@ -375,7 +375,7 @@ internal fun String.canonicalQuicProbeHostOrNull(): String? =
     }
 
 private fun QuicTarget.withPreferredEdges(
-    edges: List<com.poyka.ripdpi.data.PreferredEdgeCandidate>,
+    edges: List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>,
     transportKind: String,
 ): QuicTarget {
     val ordered = edges.filter { it.transportKind == transportKind }.map { it.ip }

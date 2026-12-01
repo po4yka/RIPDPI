@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.runtime.session
 
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprintSummary
-import com.poyka.ripdpi.data.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
+import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.runtime.policy.DefaultActiveConnectionPolicyStore
 import com.poyka.ripdpi.service.session.LocalProxyEndpoint
 import kotlinx.coroutines.CoroutineScope

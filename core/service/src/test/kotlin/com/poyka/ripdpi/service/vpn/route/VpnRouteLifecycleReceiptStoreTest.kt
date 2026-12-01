@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.vpn.route
 
 import android.os.Build
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteConsistency
-import com.poyka.ripdpi.data.VpnRouteFamilyIpv4
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.VpnRouteObservationConvergenceMillis
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteConsistency
+import com.poyka.ripdpi.data.network.VpnRouteFamilyIpv4
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteObservationConvergenceMillis
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 import com.poyka.ripdpi.service.vpn.tunnel.VpnProfileInterface
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters

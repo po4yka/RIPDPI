@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.runtime.vpn.telemetry
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeCommandSupersededException
 import com.poyka.ripdpi.service.runtime.coordinator.buildLogContext

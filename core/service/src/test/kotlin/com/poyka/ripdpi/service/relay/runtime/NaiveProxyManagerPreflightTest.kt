@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.relay.runtime
 
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
-import com.poyka.ripdpi.data.FailureClass
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
-import com.poyka.ripdpi.data.classifyFailureClass
+import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.classifyFailureClass
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.relay.naive.DefaultNaiveProxyPreflightProbe
 import com.poyka.ripdpi.service.relay.naive.NaiveProxyBinaryRef

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.data.SubscriptionKind
-import com.poyka.ripdpi.data.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
+import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

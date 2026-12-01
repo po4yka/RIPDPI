@@ -7,10 +7,8 @@ import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
 import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.RipDpiRelayConfig
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.InitialTransportRaceCandidateSnapshot
 import com.poyka.ripdpi.data.InitialTransportRaceSnapshot
-import com.poyka.ripdpi.data.InitialTransportSelectionException
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayCredentialRecord
@@ -30,10 +28,12 @@ import com.poyka.ripdpi.data.RelayMasqueAuthModeCloudflareMtls
 import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.StrategyFeatureCloudflarePublish
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.InitialTransportSelectionException
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.platform.supervision.SupervisorStartupFailureException

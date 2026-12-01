@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.session.config
 
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.deriveStrategyLaneFamilies
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun ActiveDnsSettings.runtimeDnsSummary(): RuntimeConfigurationDns =

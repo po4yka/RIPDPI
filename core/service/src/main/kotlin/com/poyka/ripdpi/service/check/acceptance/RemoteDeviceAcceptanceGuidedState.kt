@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.check.acceptance
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 
 internal data class FreshTelemetrySample(
     val fresh: Boolean,

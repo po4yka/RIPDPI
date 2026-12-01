@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.core.codec
 
 import com.poyka.ripdpi.core.RipDpiAdaptiveFallbackConfig
-import com.poyka.ripdpi.data.DefaultEvolutionCooldownAfterFailures
-import com.poyka.ripdpi.data.DefaultEvolutionCooldownMs
-import com.poyka.ripdpi.data.DefaultEvolutionDecayHalfLifeMs
-import com.poyka.ripdpi.data.DefaultEvolutionExperimentTtlMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionDecayHalfLifeMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionExperimentTtlMs
 import kotlinx.serialization.Serializable
 
 @Serializable

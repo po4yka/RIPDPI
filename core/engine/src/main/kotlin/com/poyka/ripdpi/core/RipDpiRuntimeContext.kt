@@ -1,20 +1,20 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.DirectDnsClassification
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectTransportClass
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDnsCrypt
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
 import com.poyka.ripdpi.data.StrategyPackMorphPolicy
-import com.poyka.ripdpi.data.TcpFamily
-import com.poyka.ripdpi.data.normalizePreferredEdgeCandidates
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.network.normalizePreferredEdgeCandidates
 import kotlinx.serialization.Serializable
 import java.util.Locale
 

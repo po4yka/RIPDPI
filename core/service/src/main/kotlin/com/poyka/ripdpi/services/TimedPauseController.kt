@@ -12,14 +12,14 @@ import android.net.VpnService
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseFailure
 import com.poyka.ripdpi.data.PauseIntent
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.PauseResumeAuthority
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCommandStartAuthority
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome

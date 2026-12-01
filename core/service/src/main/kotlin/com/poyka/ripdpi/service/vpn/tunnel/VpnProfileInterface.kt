@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.NumericIp
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.vpn.dns.VpnInterceptorDnsAddress
 
 /** Service-owned interface policy from an explicitly selected standalone profile. */

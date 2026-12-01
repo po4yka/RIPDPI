@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.dpi
 
-import com.poyka.ripdpi.data.NumericIp
 import com.poyka.ripdpi.data.diagnostics.DnsMessages
+import com.poyka.ripdpi.data.network.NumericIp
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.IOException
 import java.net.DatagramPacket

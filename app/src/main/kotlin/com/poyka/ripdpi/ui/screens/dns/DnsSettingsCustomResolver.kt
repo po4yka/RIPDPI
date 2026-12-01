@@ -12,13 +12,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDnsCrypt
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoq
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDot
-import com.poyka.ripdpi.data.EncryptedDnsProtocolOdoh
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.normalizeDnsBootstrapIps
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
+import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
@@ -398,11 +398,11 @@ internal fun parseBootstrapIps(value: String): List<String> = normalizeDnsBootst
 
 internal fun activeEndpointSummary(uiState: SettingsUiState): String =
     when {
-        uiState.dns.dnsMode != com.poyka.ripdpi.data.DnsModeEncrypted -> {
+        uiState.dns.dnsMode != com.poyka.ripdpi.data.dns.DnsModeEncrypted -> {
             uiState.dns.dnsIp
         }
 
-        uiState.dns.encryptedDnsProtocol == com.poyka.ripdpi.data.EncryptedDnsProtocolDoh -> {
+        uiState.dns.encryptedDnsProtocol == com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh -> {
             uiState.dns.encryptedDnsDohUrl.ifBlank {
                 "${uiState.dns.encryptedDnsHost}:${uiState.dns.encryptedDnsPort}"
             }

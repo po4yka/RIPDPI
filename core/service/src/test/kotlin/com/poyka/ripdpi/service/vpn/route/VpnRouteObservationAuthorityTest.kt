@@ -7,9 +7,9 @@ import android.net.NetworkCapabilities
 import android.net.RouteInfo
 import android.os.Build
 import android.os.Process
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteFamilyIpv4
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteFamilyIpv4
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 import com.poyka.ripdpi.service.vpn.tunnel.PrivateTunIdentity
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters

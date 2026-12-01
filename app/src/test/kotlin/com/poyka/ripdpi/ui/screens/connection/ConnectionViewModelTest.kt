@@ -14,21 +14,9 @@ import com.poyka.ripdpi.config.relay.toRelayPresetReason
 import com.poyka.ripdpi.data.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DefaultRelayProfileId
-import com.poyka.ripdpi.data.DirectModeVerdictResult
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDnsCrypt
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.LatestDirectModeOutcomeSnapshot
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
@@ -54,12 +42,24 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.RelayXhttpModeStreamOne
-import com.poyka.ripdpi.data.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServerCapabilityStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.network.DirectModeVerdictResult
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import com.poyka.ripdpi.security.ImportedMasqueClientIdentity
 import com.poyka.ripdpi.security.MasqueClientCredentialImporter
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassAvailability
@@ -95,7 +95,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import com.poyka.ripdpi.data.FailureClass as RuntimeFailureClass
+import com.poyka.ripdpi.data.status.FailureClass as RuntimeFailureClass
 
 private const val sampleMasqueValue = "sample-masque-value"
 private const val validRealityPublicKey = "q6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6s="

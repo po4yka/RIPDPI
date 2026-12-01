@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.replay.ProbeReplayService
 import com.poyka.ripdpi.diagnostics.replay.ReplayErrorKind
 import com.poyka.ripdpi.diagnostics.replay.ReplayProbeRequest

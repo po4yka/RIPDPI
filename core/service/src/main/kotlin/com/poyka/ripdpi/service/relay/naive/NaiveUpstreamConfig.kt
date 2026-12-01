@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.naive
 
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException

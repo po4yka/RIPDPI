@@ -304,12 +304,12 @@ internal class DiagnosticsArchiveExporterTest : DiagnosticsArchiveExporterTestBa
             val startupJournal =
                 object : StartupJournal {
                     override fun recordServiceStarted(
-                        mode: com.poyka.ripdpi.data.Mode,
+                        mode: com.poyka.ripdpi.data.status.Mode,
                         occurredAtMillis: Long,
                     ) = Unit
 
                     override fun recordServiceFailed(
-                        mode: com.poyka.ripdpi.data.Mode,
+                        mode: com.poyka.ripdpi.data.status.Mode,
                         failureKind: String,
                         occurredAtMillis: Long,
                     ) = Unit

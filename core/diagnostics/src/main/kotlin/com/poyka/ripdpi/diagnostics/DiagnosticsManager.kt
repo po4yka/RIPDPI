@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.detection.DetectionScope
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.TrimmableCache
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.exit.AndroidProcessExitHistorySource

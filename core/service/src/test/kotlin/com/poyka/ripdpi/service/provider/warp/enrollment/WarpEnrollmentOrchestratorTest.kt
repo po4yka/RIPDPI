@@ -100,7 +100,7 @@ class WarpEnrollmentOrchestratorTest {
             val reset =
                 async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { service.resetProfile("reset-fixture") }
             assertFalse(reset.isCompleted)
-            val newer = authority.begin(com.poyka.ripdpi.data.Mode.Proxy, 300_000, authority.snapshotAuthority())
+            val newer = authority.begin(com.poyka.ripdpi.data.status.Mode.Proxy, 300_000, authority.snapshotAuthority())
             lock.mutex.unlock()
             reset.await()
             assertEquals(com.poyka.ripdpi.data.ProfileMutationOutcome.Superseded, outcome)
@@ -348,7 +348,7 @@ class WarpEnrollmentOrchestratorTest {
                         DefaultProxyRuntimeSupervisorFactory(
                             proxyFactory,
                             NoStoreHostAutolearnController,
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.network
                                 .DiagnosticsNetworkEpochProvider { null },
                         ).create(
                             scope = scope,
@@ -462,7 +462,7 @@ class WarpEnrollmentOrchestratorTest {
                         DefaultProxyRuntimeSupervisorFactory(
                             proxyFactory,
                             NoStoreHostAutolearnController,
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.network
                                 .DiagnosticsNetworkEpochProvider { null },
                         ).create(
                             scope = scope,

@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.LatencyDistributions
 import com.poyka.ripdpi.data.LatencyPercentiles
-import com.poyka.ripdpi.data.NativeCellularSnapshot
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NativeWifiSnapshot
-import com.poyka.ripdpi.data.TransportKind
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.network.NativeCellularSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeWifiSnapshot
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
+import com.poyka.ripdpi.data.status.TransportKind
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

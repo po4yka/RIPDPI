@@ -15,12 +15,12 @@ import android.os.Build
 import android.telephony.ServiceState
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.AuthoritativeVpnUnderlayObservationProvider
 import com.poyka.ripdpi.data.NetworkMetadataCaptureScope
-import com.poyka.ripdpi.data.NetworkPathObservation
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteEvidenceProvider
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsHttpClientFactory
+import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
+import com.poyka.ripdpi.data.network.NetworkPathObservation
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
 import dagger.Module

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.StrategyPackRefreshPolicyAutomatic
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 
 internal fun strategyPackRefreshEnabled(strategyPackCatalog: StrategyPackCatalogUiState): Boolean =

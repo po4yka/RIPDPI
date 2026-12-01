@@ -5,9 +5,9 @@ import com.poyka.ripdpi.core.routing.DestinationDomainMatcherKind
 import com.poyka.ripdpi.core.routing.DestinationRoutingAction
 import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.DnsResolverPlane
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.DnsResolverPlane
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot
 import java.net.IDN
 import java.security.MessageDigest

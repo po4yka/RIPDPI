@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import com.poyka.ripdpi.service.relay.model.TransportKindAmneziaWg
@@ -224,7 +224,7 @@ class ServiceShellExplicitStartTest {
             private set
 
         fun acceptStart(): Long {
-            val receipt = authority.reserveStart(com.poyka.ripdpi.data.Mode.VPN)
+            val receipt = authority.reserveStart(com.poyka.ripdpi.data.status.Mode.VPN)
             val lease = checkNotNull(arbiter.dispatchExplicit(receipt))
             starts[lease.processGeneration] = receipt
             return lease.processGeneration

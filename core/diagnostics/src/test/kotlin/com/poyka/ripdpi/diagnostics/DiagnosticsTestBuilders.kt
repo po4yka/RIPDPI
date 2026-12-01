@@ -6,9 +6,6 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.DefaultDeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.DeviceRuntimeEvidenceStore
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.NoopStartupJournal
 import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
@@ -22,6 +19,9 @@ import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryClock
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.application.DefaultDiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsRecommendationStore
@@ -546,6 +546,6 @@ internal fun deviceStateSnapshotForTest(
     )
 
 private class EmptyActiveConnectionPolicyStore : ActiveConnectionPolicyStore {
-    override val activePolicies: StateFlow<Map<com.poyka.ripdpi.data.Mode, ActiveConnectionPolicy>> =
+    override val activePolicies: StateFlow<Map<com.poyka.ripdpi.data.status.Mode, ActiveConnectionPolicy>> =
         MutableStateFlow(emptyMap())
 }

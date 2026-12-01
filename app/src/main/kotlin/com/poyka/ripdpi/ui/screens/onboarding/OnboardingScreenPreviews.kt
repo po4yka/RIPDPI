@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import com.poyka.ripdpi.data.DnsProviderCloudflare
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 private const val PreviewFailureReason = "The network did not answer."

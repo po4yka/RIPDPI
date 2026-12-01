@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.dns
 
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.data.EncryptedDnsOdohConfigSourceBundled
-import com.poyka.ripdpi.data.EncryptedDnsOdohConfigSourceCustomBytes
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceBundled
+import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.diagnostics.SystemPrivateDnsStatus
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList

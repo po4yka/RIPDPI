@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkHandoverEvent
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.network.NetworkHandoverEvent
+import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow

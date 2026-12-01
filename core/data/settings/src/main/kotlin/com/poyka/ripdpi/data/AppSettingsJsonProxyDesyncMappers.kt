@@ -1,5 +1,9 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.isValidOobData
+import com.poyka.ripdpi.data.strategy.normalizeActivationFilter
+import com.poyka.ripdpi.data.strategy.toModel
 import com.poyka.ripdpi.proto.AppSettings
 
 @Suppress("LongMethod")

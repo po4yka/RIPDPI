@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.proxyimport
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.connection.ConnectionEffect
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRelayProfileSelector

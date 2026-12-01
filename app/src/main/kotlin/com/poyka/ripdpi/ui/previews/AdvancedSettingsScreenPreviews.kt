@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.previews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.data.HostPackCatalogSourceDownloaded
-import com.poyka.ripdpi.data.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsActions
 import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsScreen
 import com.poyka.ripdpi.ui.screens.settings.DesyncCoreUiState
@@ -77,7 +77,7 @@ private fun AdvancedSettingsScreenPreview() {
                             hostAutolearnLastGroup = 2,
                             hostAutolearnLastAction = "host_promoted",
                         ),
-                    serviceStatus = com.poyka.ripdpi.data.AppStatus.Running,
+                    serviceStatus = com.poyka.ripdpi.data.status.AppStatus.Running,
                 ),
             hostPackCatalog = previewHostPackCatalog(source = "bundled"),
             strategyPackCatalog = StrategyPackCatalogUiState(),

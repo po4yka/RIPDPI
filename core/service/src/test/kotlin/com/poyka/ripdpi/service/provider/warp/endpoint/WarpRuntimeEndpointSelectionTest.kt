@@ -5,11 +5,11 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
 import com.poyka.ripdpi.data.ProfileMutationOrigin
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.WarpCredentials
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
 import com.poyka.ripdpi.data.WarpProfile
 import com.poyka.ripdpi.data.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.provider.warp.DefaultWarpRuntimeConfigResolver
 import com.poyka.ripdpi.service.provider.warp.RequestedWarpRuntimeReference
 import com.poyka.ripdpi.service.provider.warp.enrollment.DefaultWarpCredentialProfileMutationService

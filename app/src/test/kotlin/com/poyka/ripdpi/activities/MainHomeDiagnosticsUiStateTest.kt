@@ -2,9 +2,9 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectModeVerdictResult
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectModeVerdictResult
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.ConnectivityActivePathCoverage
 import com.poyka.ripdpi.diagnostics.ConnectivityAssessment
 import com.poyka.ripdpi.diagnostics.ConnectivityAssessmentCode

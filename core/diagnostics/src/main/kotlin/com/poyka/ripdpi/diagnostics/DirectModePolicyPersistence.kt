@@ -2,13 +2,13 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DirectModeOutcome
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServerCapabilityRecord
-import com.poyka.ripdpi.data.TransportPolicy
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
 import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
 import com.poyka.ripdpi.data.hasConfirmedDirectPolicy
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
 import java.util.Locale
 
 private data class DirectModePersistenceSignals(

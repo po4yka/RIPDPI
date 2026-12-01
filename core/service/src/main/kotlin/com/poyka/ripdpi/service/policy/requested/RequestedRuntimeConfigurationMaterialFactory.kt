@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.policy.requested
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentityFactory

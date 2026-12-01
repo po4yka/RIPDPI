@@ -112,7 +112,7 @@ private fun StatusPauseStatus(
             text =
                 stringResource(
                     if (mode ==
-                        com.poyka.ripdpi.data.Mode.VPN
+                        com.poyka.ripdpi.data.status.Mode.VPN
                     ) {
                         R.string.status_mode_vpn
                     } else {

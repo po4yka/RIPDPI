@@ -13,39 +13,39 @@ import com.poyka.ripdpi.core.service.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.AsnRoutingMapCatalog
 import com.poyka.ripdpi.data.AsnRoutingMapEntry
-import com.poyka.ripdpi.data.DirectDnsClassification
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectTransportClass
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderAdGuard
-import com.poyka.ripdpi.data.DnsProviderCloudflare
-import com.poyka.ripdpi.data.DnsProviderDnsSb
-import com.poyka.ripdpi.data.DnsProviderGoogle
-import com.poyka.ripdpi.data.DnsProviderQuad9
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoq
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.PreferredEdgeIpVersionV4
-import com.poyka.ripdpi.data.PreferredEdgeTransportTcp
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
 import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RememberedConnectionConcurrencyPolicyJson
 import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
-import com.poyka.ripdpi.data.TcpFamily
-import com.poyka.ripdpi.data.TransportPolicy
-import com.poyka.ripdpi.data.VpnDnsPolicyJson
 import com.poyka.ripdpi.data.WsTunnelWorkerCredentialStore
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.builtInEncryptedDnsPathCandidates
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
+import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
+import com.poyka.ripdpi.data.dns.DnsProviderDnsSb
+import com.poyka.ripdpi.data.dns.DnsProviderGoogle
+import com.poyka.ripdpi.data.dns.DnsProviderQuad9
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.builtInEncryptedDnsPathCandidates
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.PreferredEdgeIpVersionV4
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportTcp
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.RememberedConnectionConcurrencyPolicyJson
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.toTemporaryResolverOverride
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.dns.ResolverMappingCache
@@ -144,7 +144,7 @@ class ConnectionPolicyResolverTest {
                     mode = Mode.VPN,
                     baseDns = configured,
                     preferredPath =
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.data.dns
                             .canonicalDefaultEncryptedDnsPathCandidate(),
                     userChoseEncryptedDns = true,
                 )
@@ -1117,7 +1117,7 @@ class ConnectionPolicyAwgResolverTest {
 
             assertEquals(false, resolution.settings.enableCmdSettings)
             assertEquals("10.8.0.1", resolution.activeDns.dnsIp)
-            assertEquals(com.poyka.ripdpi.data.DnsModePlainUdp, resolution.activeDns.mode)
+            assertEquals(com.poyka.ripdpi.data.dns.DnsModePlainUdp, resolution.activeDns.mode)
             assertEquals(true, resolution.activeDns.routeThroughProxy)
             assertEquals("awg-selected", resolution.proxyPreferences.awgConfigOrNull()?.profileId)
             assertEquals("198.51.100.10", resolution.proxyPreferences.awgConfigOrNull()?.endpointHost)

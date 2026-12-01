@@ -3,9 +3,9 @@ package com.poyka.ripdpi.ui.screens.blockcheck
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.BlockLayer
 import com.poyka.ripdpi.core.detection.BypassStrategyClass
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.effectiveTcpChainSteps
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidateProvider
 import com.poyka.ripdpi.diagnostics.StrategyProbeResult

@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.diagnostics.shared
 
-import com.poyka.ripdpi.data.CurrentTransportPolicyEnvelopeVersion
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
-import com.poyka.ripdpi.data.TcpFamily
-import com.poyka.ripdpi.data.TransportPolicy
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
-import com.poyka.ripdpi.data.defaultTransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.CurrentTransportPolicyEnvelopeVersion
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.defaultTransportPolicyEnvelope
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

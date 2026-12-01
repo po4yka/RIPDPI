@@ -6,6 +6,10 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
+import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject

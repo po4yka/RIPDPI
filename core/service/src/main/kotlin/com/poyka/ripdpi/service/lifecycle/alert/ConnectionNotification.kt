@@ -16,9 +16,9 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.service.R
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.NetworkHandoverStates
-import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 
 /** Identity of the one foreground notification that each service owns. */
 internal enum class ConnectionNotificationTarget(

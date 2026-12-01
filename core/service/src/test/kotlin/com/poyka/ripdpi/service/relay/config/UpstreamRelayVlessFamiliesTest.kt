@@ -305,7 +305,10 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
                             .RuntimeConfigurationSelection("native"),
                 )
 
-            assertEquals(com.poyka.ripdpi.data.TlsFingerprintProfileSafariStable, resolved.tlsFingerprintProfile)
+            assertEquals(
+                com.poyka.ripdpi.data.strategy.TlsFingerprintProfileSafariStable,
+                resolved.tlsFingerprintProfile,
+            )
         }
 
     @Test

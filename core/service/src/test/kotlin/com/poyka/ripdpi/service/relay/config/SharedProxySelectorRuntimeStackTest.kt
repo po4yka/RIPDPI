@@ -114,7 +114,7 @@ class SharedProxySelectorRuntimeStackTest {
                         onProxyExit = {},
                     )
                 }.exceptionOrNull()
-            assertTrue(stale is com.poyka.ripdpi.data.ServiceStartupRejectedException)
+            assertTrue(stale is com.poyka.ripdpi.data.status.ServiceStartupRejectedException)
             assertEquals(1, fixture.relayFactory.runtimes.size)
             assertEquals(1, fixture.proxyFactory.runtimes.size)
         }

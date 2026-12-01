@@ -2,11 +2,11 @@ package com.poyka.ripdpi.service.platform.network
 
 import android.telephony.ServiceState
 import android.telephony.TelephonyManager
-import com.poyka.ripdpi.data.CellularNetworkIdentityTuple
-import com.poyka.ripdpi.data.NativeCellularSnapshot
-import com.poyka.ripdpi.data.NativeWifiSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.CellularNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.NativeCellularSnapshot
+import com.poyka.ripdpi.data.network.NativeWifiSnapshot
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

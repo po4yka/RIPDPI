@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.StrategyFeatureFinalmask
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.testsupport.TestNaiveProxyRuntimeFactory
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore

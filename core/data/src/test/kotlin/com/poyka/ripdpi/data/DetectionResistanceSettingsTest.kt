@@ -1,5 +1,11 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeDesktopStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxEchStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.strategy.tlsFingerprintProfileSummary
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

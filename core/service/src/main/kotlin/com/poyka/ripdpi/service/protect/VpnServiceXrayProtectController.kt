@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.protect
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.XrayProtectController
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 
 /**
  * Production [XrayProtectController] for the embedded Xray provider.

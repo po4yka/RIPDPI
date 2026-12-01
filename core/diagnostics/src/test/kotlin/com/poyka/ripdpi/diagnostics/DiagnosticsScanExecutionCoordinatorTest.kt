@@ -1,19 +1,19 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.RawPathExecutionCancelledException
-import com.poyka.ripdpi.data.RawPathExecutionOutcome
-import com.poyka.ripdpi.data.RawPathExecutionResult
 import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.DefaultNetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.diagnostics.RawPathSettlementDurableStatePrefix
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
+import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.PreparedDiagnosticsScan
@@ -1621,7 +1621,8 @@ internal fun executionCoordinatorFixtures(
     timelineSource: DefaultDiagnosticsTimelineSource,
     serviceStateStore: FakeServiceStateStore,
     resolverOverrideStore: FakeResolverOverrideStore = FakeResolverOverrideStore(),
-    networkFingerprintProvider: com.poyka.ripdpi.data.NetworkFingerprintProvider = FakeNetworkFingerprintProvider(),
+    networkFingerprintProvider: com.poyka.ripdpi.data.network.NetworkFingerprintProvider =
+        FakeNetworkFingerprintProvider(),
     networkEdgePreferenceStore: com.poyka.ripdpi.data.diagnostics.DefaultNetworkEdgePreferenceStore =
         com.poyka.ripdpi.data.diagnostics
             .DefaultNetworkEdgePreferenceStore(stores, TestDiagnosticsHistoryClock()),
@@ -1682,9 +1683,9 @@ internal fun executionCoordinatorFixtures(
                     profileCatalog = stores,
                     networkFingerprintProvider = networkFingerprintProvider,
                     nativeNetworkSnapshotProvider =
-                        object : com.poyka.ripdpi.data.NativeNetworkSnapshotProvider {
+                        object : com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider {
                             override fun capture() =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.network
                                     .NativeNetworkSnapshot()
                         },
                     diagnosticsContextProvider = diagnosticsContextProvider,
@@ -1753,8 +1754,9 @@ internal suspend fun preparedDiagnosticsScan(
     scanOrigin: DiagnosticsScanOrigin = DiagnosticsScanOrigin.USER_INITIATED,
     exposeProgress: Boolean = true,
     registerActiveBridge: Boolean = true,
-    networkFingerprint: com.poyka.ripdpi.data.NetworkFingerprint? = FakeNetworkFingerprintProvider().capture(),
-    networkEpochProvider: com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider = FakeDiagnosticsNetworkEpochProvider(),
+    networkFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint? = FakeNetworkFingerprintProvider().capture(),
+    networkEpochProvider: com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider =
+        FakeDiagnosticsNetworkEpochProvider(),
     profileId: String = "default",
     family: DiagnosticProfileFamily = DiagnosticProfileFamily.GENERAL,
     kind: ScanKind = ScanKind.CONNECTIVITY,
@@ -1950,13 +1952,13 @@ internal fun scanReportWithResolverRecommendation(sessionId: String) =
                     outcome = "dns_nxdomain_mismatch",
                     details =
                         listOf(
-                            ProbeDetail("encryptedResolverId", com.poyka.ripdpi.data.DnsProviderCloudflare),
-                            ProbeDetail("encryptedProtocol", com.poyka.ripdpi.data.EncryptedDnsProtocolDoh),
+                            ProbeDetail("encryptedResolverId", com.poyka.ripdpi.data.dns.DnsProviderCloudflare),
+                            ProbeDetail("encryptedProtocol", com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh),
                             ProbeDetail("encryptedAddresses", "1.1.1.1"),
                             ProbeDetail("encryptedBootstrapValidated", "true"),
                             ProbeDetail("oracleTrust", "trusted_agreement"),
                             ProbeDetail("oracleTermination", "quorum_reached"),
-                            ProbeDetail("oracleSelectedResolverId", com.poyka.ripdpi.data.DnsProviderCloudflare),
+                            ProbeDetail("oracleSelectedResolverId", com.poyka.ripdpi.data.dns.DnsProviderCloudflare),
                             ProbeDetail("encryptedLatencyMs", "32"),
                         ),
                 ),
@@ -2119,14 +2121,14 @@ internal fun decodeRuntimeDns(request: EngineScanRequestWire) =
 internal fun strategyProbeFingerprint(
     ssid: String,
     gateway: String,
-) = com.poyka.ripdpi.data.NetworkFingerprint(
+) = com.poyka.ripdpi.data.network.NetworkFingerprint(
     transport = "wifi",
     networkValidated = true,
     captivePortalDetected = false,
     privateDnsMode = "system",
     dnsServers = listOf("1.1.1.1"),
     wifi =
-        com.poyka.ripdpi.data.WifiNetworkIdentityTuple(
+        com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple(
             ssid = ssid,
             bssid = "aa:bb:cc:dd:ee:ff",
             gateway = gateway,

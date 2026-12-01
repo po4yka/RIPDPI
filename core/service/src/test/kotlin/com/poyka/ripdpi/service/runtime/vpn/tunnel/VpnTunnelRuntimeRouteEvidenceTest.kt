@@ -3,10 +3,10 @@ package com.poyka.ripdpi.service.runtime.vpn.tunnel
 import com.poyka.ripdpi.core.Tun2SocksBridge
 import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository

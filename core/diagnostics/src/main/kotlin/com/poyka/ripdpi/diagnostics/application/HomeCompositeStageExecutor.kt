@@ -3,12 +3,12 @@
 package com.poyka.ripdpi.diagnostics
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.finalization.RawPathHomeSettlementDisposition
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementContextKind
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementInconclusiveSummaryPrefix
@@ -599,21 +599,23 @@ private object UnavailableInPathRuntimeCoordinator : DiagnosticsRuntimeCoordinat
     override suspend fun runAutomaticRawPathScan(block: suspend () -> Unit) = unavailableRawPathResult(block)
 }
 
-private suspend fun unavailableRawPathResult(block: suspend () -> Unit): com.poyka.ripdpi.data.RawPathExecutionResult {
+private suspend fun unavailableRawPathResult(
+    block: suspend () -> Unit,
+): com.poyka.ripdpi.data.status.RawPathExecutionResult {
     block()
-    return com.poyka.ripdpi.data.RawPathExecutionResult(
+    return com.poyka.ripdpi.data.status.RawPathExecutionResult(
         settlement =
-            com.poyka.ripdpi.data.RawPathExecutionSettlement(
+            com.poyka.ripdpi.data.status.RawPathExecutionSettlement(
                 rawWindowGeneration = 0L,
                 resumeIntentGeneration = 0L,
-                outcome = com.poyka.ripdpi.data.RawPathExecutionSettlementOutcome.RestoreNotRequired,
+                outcome = com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome.RestoreNotRequired,
                 runtimeWasRunning = false,
                 resumeRequired = false,
                 postRuntimeContext =
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.data.status
                         .RawPathRuntimeContext(),
             ),
-        executionOutcome = com.poyka.ripdpi.data.RawPathExecutionOutcome.Completed,
+        executionOutcome = com.poyka.ripdpi.data.status.RawPathExecutionOutcome.Completed,
     )
 }
 

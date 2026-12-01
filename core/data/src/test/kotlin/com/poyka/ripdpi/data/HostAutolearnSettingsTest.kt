@@ -1,5 +1,9 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnPenaltyTtlHours
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

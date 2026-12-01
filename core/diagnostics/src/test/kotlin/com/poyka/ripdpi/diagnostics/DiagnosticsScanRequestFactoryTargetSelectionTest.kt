@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.PreferredEdgeIpVersionV4
-import com.poyka.ripdpi.data.PreferredEdgeTransportQuic
-import com.poyka.ripdpi.data.PreferredEdgeTransportTcp
-import com.poyka.ripdpi.data.PreferredEdgeTransportThroughput
 import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.PreferredEdgeIpVersionV4
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportQuic
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportTcp
+import com.poyka.ripdpi.data.network.PreferredEdgeTransportThroughput
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.selectStrategyProbeTargetsForSession
@@ -529,7 +529,7 @@ class DiagnosticsScanRequestFactoryTargetSelectionTest {
 
     private suspend fun prepareStrategyProbeRequest(
         settings: com.poyka.ripdpi.proto.AppSettings,
-        preferredDnsPath: com.poyka.ripdpi.data.EncryptedDnsPathCandidate? = null,
+        preferredDnsPath: com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate? = null,
         baseProxyConfigJson: String? = null,
         profileId: String = "strategy-probe",
         family: DiagnosticProfileFamily = DiagnosticProfileFamily.AUTOMATIC_PROBING,

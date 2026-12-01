@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.relay.config
 
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
 import com.poyka.ripdpi.core.ownedRelayQuicMigrationConfig
-import com.poyka.ripdpi.data.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelection
 import java.util.Collections

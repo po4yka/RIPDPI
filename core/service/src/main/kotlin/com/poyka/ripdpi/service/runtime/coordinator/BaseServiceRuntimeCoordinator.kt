@@ -2,14 +2,14 @@ package com.poyka.ripdpi.service.runtime.coordinator
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.awgConfigOrNull
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
-import com.poyka.ripdpi.data.ServiceStatus
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopDisposition
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.lifecycle.command.ServiceLifecycleStateMachine

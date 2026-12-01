@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileSelections
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
@@ -15,6 +14,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.SavedAwgProfile
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.ui.screens.awg.AwgPeerTestKey
 import org.junit.Assert.assertEquals

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics.application
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.ResolverOverrideStore
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanWorkflow
 import com.poyka.ripdpi.diagnostics.ResolverRecommendationEngine
@@ -38,7 +38,7 @@ class DefaultDiagnosticsResolverActions
             if (fingerprint == null || recommendation == null) return false
             val selectedPath = with(ResolverRecommendationEngine) { recommendation.toEncryptedDnsPathCandidate() }
             appSettingsRepository.update {
-                dnsMode = com.poyka.ripdpi.data.DnsModeEncrypted
+                dnsMode = com.poyka.ripdpi.data.dns.DnsModeEncrypted
                 dnsProviderId = selectedPath.resolverId
                 dnsIp = selectedPath.bootstrapIps.firstOrNull().orEmpty()
                 encryptedDnsProtocol = selectedPath.protocol

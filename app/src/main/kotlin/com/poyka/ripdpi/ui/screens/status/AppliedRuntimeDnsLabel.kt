@@ -8,7 +8,7 @@ internal fun RuntimeConfigurationDns.confirmedDnsLabel(strings: StringResolver):
     listOfNotNull(
         strings.getString(
             if (mode ==
-                com.poyka.ripdpi.data.DnsModeEncrypted
+                com.poyka.ripdpi.data.dns.DnsModeEncrypted
             ) {
                 R.string.dns_mode_doh
             } else {

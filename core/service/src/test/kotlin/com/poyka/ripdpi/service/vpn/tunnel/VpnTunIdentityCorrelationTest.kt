@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
 import android.os.Build
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteFamilyIpv4
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteFamilyIpv4
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 import com.poyka.ripdpi.service.vpn.route.VpnRouteLifecycleReceiptStore
 import com.poyka.ripdpi.service.vpn.route.isEligibleForInPathLease

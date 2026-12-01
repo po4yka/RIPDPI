@@ -17,7 +17,7 @@ internal object BootstrapProxySessionModule {
     fun provideBootstrapProxyRuntimeSupervisor(
         sessionScope: kotlinx.coroutines.CoroutineScope,
         factory: ProxyRuntimeSupervisorFactory,
-        networkSnapshotProvider: com.poyka.ripdpi.data.NativeNetworkSnapshotProvider,
+        networkSnapshotProvider: com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider,
         dispatchers: AppCoroutineDispatchers,
     ): ProxyRuntimeSupervisor =
         factory.create(

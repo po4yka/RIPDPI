@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.boot.BootSessionPointer
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.ResumeLeaseOwnership
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.command.UserRuntimeIntent

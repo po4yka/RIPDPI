@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics.dpich
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import inet.ipaddr.IPAddress
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher

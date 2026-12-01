@@ -6,7 +6,7 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelRuntime
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
@@ -360,7 +360,7 @@ class VpnTunnelDirectDnsRuntimeTest {
             vpnTunnelSessionProvider = sessionProvider,
         )
 
-    private fun directDnsPolicy(activeDns: com.poyka.ripdpi.data.ActiveDnsSettings): ValidatedSplitStrictDnsPolicy =
+    private fun directDnsPolicy(activeDns: com.poyka.ripdpi.data.dns.ActiveDnsSettings): ValidatedSplitStrictDnsPolicy =
         ValidatedSplitStrictDnsPolicy.build(
             activeDns = activeDns,
             routingSnapshot =

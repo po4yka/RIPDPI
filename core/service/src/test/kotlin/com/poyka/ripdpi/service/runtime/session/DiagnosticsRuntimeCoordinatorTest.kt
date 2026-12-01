@@ -3,25 +3,25 @@ package com.poyka.ripdpi.service.runtime.session
 import android.os.Build
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.RawPathExecutionCancelledException
-import com.poyka.ripdpi.data.RawPathExecutionOutcome
-import com.poyka.ripdpi.data.RawPathExecutionSettlementOutcome
-import com.poyka.ripdpi.data.RawPathRuntimeStatus
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteConsistency
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteEvidenceProvider
-import com.poyka.ripdpi.data.VpnRouteFamilyIpv4
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteConsistency
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.network.VpnRouteFamilyIpv4
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
+import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
+import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
+import com.poyka.ripdpi.data.status.RawPathRuntimeStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.control.DefaultRuntimeControlPlane
@@ -1370,7 +1370,7 @@ private class FakeCoordinatorStateStore(
     }
 
     override fun emitFailed(
-        sender: com.poyka.ripdpi.data.Sender,
+        sender: com.poyka.ripdpi.data.status.Sender,
         reason: FailureReason,
     ) = Unit
 

@@ -3,9 +3,9 @@ package com.poyka.ripdpi.service.telemetry.fieldreport
 import android.content.Context
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpoch
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
 import com.poyka.ripdpi.serialization.RipDpiJson
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import dagger.hilt.android.qualifiers.ApplicationContext

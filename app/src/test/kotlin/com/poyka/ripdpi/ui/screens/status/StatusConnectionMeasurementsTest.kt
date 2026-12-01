@@ -6,10 +6,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone

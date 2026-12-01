@@ -1107,8 +1107,8 @@ internal data class ConfigSnapshot(
     val settings: com.poyka.ripdpi.proto.AppSettings,
     val rememberedPolicies: List<DiagnosticsRememberedPolicy>,
     val activeConnectionPolicy: DiagnosticActiveConnectionPolicy?,
-    val serviceStatus: com.poyka.ripdpi.data.AppStatus,
-    val serviceMode: com.poyka.ripdpi.data.Mode = com.poyka.ripdpi.data.Mode.VPN,
+    val serviceStatus: com.poyka.ripdpi.data.status.AppStatus,
+    val serviceMode: com.poyka.ripdpi.data.status.Mode = com.poyka.ripdpi.data.status.Mode.VPN,
     val currentNetworkScopeKey: String? = null,
 )
 

@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProfileUtilityState
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList

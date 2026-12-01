@@ -48,8 +48,8 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.MainActivity
 import com.poyka.ripdpi.automation.AutomationLaunchContract
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.integration.injectBeforeActivityRule
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proxyimport.ImportHandlerActivity

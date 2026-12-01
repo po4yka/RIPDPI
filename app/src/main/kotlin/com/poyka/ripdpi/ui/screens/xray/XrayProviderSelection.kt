@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.xray
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.XrayProviderMutationCoordinator
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionProfiles
 import com.poyka.ripdpi.data.xray.DefaultXrayProfileId

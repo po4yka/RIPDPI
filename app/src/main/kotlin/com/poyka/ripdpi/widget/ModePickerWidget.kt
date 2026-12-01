@@ -28,8 +28,8 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.WidgetSnapshot
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.widget.actions.ModeKey
 import com.poyka.ripdpi.widget.actions.PickModeAction
 import com.poyka.ripdpi.widget.state.loadSnapshot

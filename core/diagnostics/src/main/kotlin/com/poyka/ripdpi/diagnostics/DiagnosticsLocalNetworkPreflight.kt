@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.AndroidLocalNetworkAccess
-import com.poyka.ripdpi.data.LocalNetworkAccessRequiredException
-import com.poyka.ripdpi.data.LocalNetworkPermission
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
 import java.net.URI

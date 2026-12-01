@@ -8,28 +8,14 @@ import com.poyka.ripdpi.core.testing.FaultQueue
 import com.poyka.ripdpi.core.testing.FaultSpec
 import com.poyka.ripdpi.core.testing.faultThrowable
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.RawPathExecutionCancelledException
-import com.poyka.ripdpi.data.RawPathExecutionOutcome
-import com.poyka.ripdpi.data.RawPathExecutionResult
-import com.poyka.ripdpi.data.RawPathExecutionSettlement
-import com.poyka.ripdpi.data.RawPathExecutionSettlementOutcome
-import com.poyka.ripdpi.data.RawPathRuntimeContext
-import com.poyka.ripdpi.data.RawPathRuntimeStatus
 import com.poyka.ripdpi.data.ResolverOverrideStore
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServerCapabilityScope
@@ -38,7 +24,6 @@ import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TemporaryResolverOverride
-import com.poyka.ripdpi.data.WifiNetworkIdentityTuple
 import com.poyka.ripdpi.data.diagnostics.BypassUsageHistoryStore
 import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
@@ -80,6 +65,21 @@ import com.poyka.ripdpi.data.diagnostics.TerminalOutboxDurableStatePrefix
 import com.poyka.ripdpi.data.diagnostics.TerminalPolicyDependencyDurableStatePrefix
 import com.poyka.ripdpi.data.diagnostics.archiveEventClass
 import com.poyka.ripdpi.data.diagnostics.archiveEventClassCounts
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
+import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
+import com.poyka.ripdpi.data.status.RawPathExecutionSettlement
+import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
+import com.poyka.ripdpi.data.status.RawPathRuntimeContext
+import com.poyka.ripdpi.data.status.RawPathRuntimeStatus
+import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProbePersistencePolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileExecutionPolicyWire
@@ -495,7 +495,7 @@ internal class FakeDiagnosticsHistoryStores :
         rememberedPoliciesState.value.find { policy ->
             policy.fingerprintHash == fingerprintHash &&
                 policy.mode == mode &&
-                policy.status == com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated &&
+                policy.status == com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated &&
                 (policy.suppressedUntil?.let { it <= currentTime } != false)
         }
 

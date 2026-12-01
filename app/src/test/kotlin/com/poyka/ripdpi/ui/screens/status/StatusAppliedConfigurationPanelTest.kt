@@ -141,7 +141,7 @@ class StatusAppliedConfigurationPanelTest {
             it.copy(
                 confirmation =
                     com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime(
-                        com.poyka.ripdpi.data.Mode.Proxy,
+                        com.poyka.ripdpi.data.status.Mode.Proxy,
                         "new-runtime",
                         2,
                     ),
@@ -339,7 +339,7 @@ class StatusAppliedConfigurationPanelTest {
 
     private val confirmation =
         com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime(
-            com.poyka.ripdpi.data.Mode.VPN,
+            com.poyka.ripdpi.data.status.Mode.VPN,
             "runtime",
             1,
         )

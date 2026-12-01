@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor

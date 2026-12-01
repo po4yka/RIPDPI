@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.EncryptedDnsConfigInput
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun AppSettingsSnapshot.withDnsSnapshot(

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanTriggerType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -224,7 +224,7 @@ class DiagnosticsScanControllerAutomaticProbeTest {
                     event =
                         PolicyHandoverEvent(
                             deliveryId = "delivery-network-changed",
-                            mode = com.poyka.ripdpi.data.Mode.VPN,
+                            mode = com.poyka.ripdpi.data.status.Mode.VPN,
                             currentFingerprintHash = networkFingerprintProvider.capture().scopeKey(),
                             classification = "network_changed",
                             currentNetworkValidated = true,

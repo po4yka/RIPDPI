@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.LocalNetworkPermission
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceEvent
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.TestRuntimeCommandSource
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.policy.applied.AppliedRuntimeConfigurationStore
@@ -136,7 +136,7 @@ class ProxyServiceLocalNetworkRevocationTest {
                 statusReporter =
                     ServiceStatusReporter(
                         mode = Mode.Proxy,
-                        sender = com.poyka.ripdpi.data.Sender.Proxy,
+                        sender = com.poyka.ripdpi.data.status.Sender.Proxy,
                         serviceStateStore = store,
                         networkFingerprintProvider = TestNetworkFingerprintProvider(sampleFingerprint()),
                         telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),

@@ -3,12 +3,12 @@ package com.poyka.ripdpi.service.policy.requested
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.UnreadableCredentialException
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpCredentialStore
 import com.poyka.ripdpi.service.provider.warp.endpoint.FakeWarpEndpointStore
 import com.poyka.ripdpi.service.provider.xray.FakeDurableXrayProfileStore

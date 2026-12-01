@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.theme
 
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone
 
 /**

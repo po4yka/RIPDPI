@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.strategy.normalizeStrategyFamilyToTcpFamily
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

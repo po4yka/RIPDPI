@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.domain.ScanContext
 
 internal fun strategyProbeContext(

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.coordinator
 
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence

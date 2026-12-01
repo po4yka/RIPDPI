@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileSelections
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.data.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.exitName
 import com.poyka.ripdpi.data.kindLabel
 import com.poyka.ripdpi.data.runningConfiguration
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 
 /** The saved subscription member or AmneziaWG profile that traffic leaves through. */

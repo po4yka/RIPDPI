@@ -126,7 +126,7 @@ class RuntimeConfigurationScreenshotTest {
                     pending = pending,
                     confirmation =
                         com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest.ConfirmedRuntime(
-                            com.poyka.ripdpi.data.Mode.VPN,
+                            com.poyka.ripdpi.data.status.Mode.VPN,
                             "fixture-runtime",
                             1,
                         ),

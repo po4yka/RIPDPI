@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultSplitMarker
-import com.poyka.ripdpi.data.DefaultTlsRecordMarker
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.isTlsPrelude
-import com.poyka.ripdpi.data.normalizeActivationFilter
-import com.poyka.ripdpi.data.normalizeOffsetExpression
-import com.poyka.ripdpi.data.normalizeTcpChainStepModel
-import com.poyka.ripdpi.data.normalizeUdpChainStepModel
+import com.poyka.ripdpi.data.strategy.DefaultSplitMarker
+import com.poyka.ripdpi.data.strategy.DefaultTlsRecordMarker
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.isTlsPrelude
+import com.poyka.ripdpi.data.strategy.normalizeActivationFilter
+import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
+import com.poyka.ripdpi.data.strategy.normalizeTcpChainStepModel
+import com.poyka.ripdpi.data.strategy.normalizeUdpChainStepModel
 
 internal fun normalizeChainConfig(config: RipDpiChainConfig): RipDpiChainConfig =
     config.copy(

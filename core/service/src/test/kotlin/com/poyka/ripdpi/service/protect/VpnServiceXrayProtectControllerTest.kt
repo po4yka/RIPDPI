@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.protect
 
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

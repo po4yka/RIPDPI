@@ -2,20 +2,20 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DirectDnsClassification
-import com.poyka.ripdpi.data.DirectModeNoDirectSolutionCooldownMs
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectModeVerdictResult
-import com.poyka.ripdpi.data.DirectTransportClass
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
 import com.poyka.ripdpi.data.ServerCapabilityObservation
-import com.poyka.ripdpi.data.TcpFamily
-import com.poyka.ripdpi.data.TransportPolicy
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
-import com.poyka.ripdpi.data.normalizeStrategyFamilyToTcpFamily
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeNoDirectSolutionCooldownMs
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectModeVerdictResult
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.strategy.normalizeStrategyFamilyToTcpFamily
 import java.security.MessageDigest
 import java.util.Locale
 

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import kotlinx.serialization.Serializable
 
 const val IpFamilyProfileId = "ip-family-connectivity"

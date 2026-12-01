@@ -1,6 +1,13 @@
 package com.poyka.ripdpi.data
 
 import android.util.Log
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.deriveRuntimeFieldTelemetry
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

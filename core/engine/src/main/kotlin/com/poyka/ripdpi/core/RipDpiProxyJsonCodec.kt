@@ -66,7 +66,8 @@ internal object RipDpiProxyJsonCodec {
         geositeDbPath: String? = null,
         listenAuthToken: String? = null,
         localProxyOverrides: LocalProxySessionOverrides = LocalProxySessionOverrides(),
-        environmentKind: com.poyka.ripdpi.data.EnvironmentKind = com.poyka.ripdpi.data.EnvironmentKind.Unknown,
+        environmentKind: com.poyka.ripdpi.data.network.EnvironmentKind =
+            com.poyka.ripdpi.data.network.EnvironmentKind.Unknown,
     ): String =
         encode(
             NativeProxyConfig.Ui(
@@ -198,7 +199,8 @@ internal object RipDpiProxyJsonCodec {
         geoipDbPath: String? = null,
         geositeDbPath: String? = null,
         localProxyOverrides: LocalProxySessionOverrides = LocalProxySessionOverrides(),
-        environmentKind: com.poyka.ripdpi.data.EnvironmentKind = com.poyka.ripdpi.data.EnvironmentKind.Unknown,
+        environmentKind: com.poyka.ripdpi.data.network.EnvironmentKind =
+            com.poyka.ripdpi.data.network.EnvironmentKind.Unknown,
         relayRuntimeSelection: RipDpiRelayConfig? = null,
     ): String {
         val original = json.parseToJsonElement(configJson).jsonObject

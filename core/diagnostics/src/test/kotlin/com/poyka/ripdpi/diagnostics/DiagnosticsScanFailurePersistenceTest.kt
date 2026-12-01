@@ -2,8 +2,8 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.testing.FaultOutcome
 import com.poyka.ripdpi.core.testing.FaultSpec
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle

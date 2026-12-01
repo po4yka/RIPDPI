@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
-import com.poyka.ripdpi.data.FailureClass
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.FreshNativeFailureMillis
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.WifiNetworkIdentityTuple
-import com.poyka.ripdpi.data.classifyFailureClass
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.FreshNativeFailureMillis
+import com.poyka.ripdpi.data.status.classifyFailureClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

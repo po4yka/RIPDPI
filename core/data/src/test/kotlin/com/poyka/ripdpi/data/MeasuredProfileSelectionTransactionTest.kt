@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.XrayProfileMetadataRecord
 import com.poyka.ripdpi.data.xray.XrayProfileRecordPair
 import com.poyka.ripdpi.data.xray.XrayProfileSecretRecord

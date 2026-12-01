@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.vpn.tunnel
 
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.service.vpn.dns.ValidatedSplitStrictDnsPolicy
 import com.poyka.ripdpi.service.vpn.dns.vpnDnsAddressForProfile
 

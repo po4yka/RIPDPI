@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.strategy
 
 import android.content.Context
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradation
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.DefaultStrategyPackChannel
 import com.poyka.ripdpi.data.StrategyPackCatalog
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceBundled
@@ -12,6 +10,8 @@ import com.poyka.ripdpi.data.StrategyPackSnapshot
 import com.poyka.ripdpi.data.acceptedSequenceOrNull
 import com.poyka.ripdpi.data.checkCompatibility
 import com.poyka.ripdpi.data.normalizeStrategyPackChannel
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradation
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.strategyPackCatalogFromJson
 import com.poyka.ripdpi.data.strategyPackManifestFromJson
 import com.poyka.ripdpi.data.strategyPackSnapshotFromJson

@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -124,7 +124,7 @@ class DiagnosticsScanControllerInPathPreflightTest {
 
                     override suspend fun runRawPathScan(
                         block: suspend () -> Unit,
-                    ): com.poyka.ripdpi.data.RawPathExecutionResult {
+                    ): com.poyka.ripdpi.data.status.RawPathExecutionResult {
                         rawScanCount += 1
                         block()
                         return completedRawPathExecutionResult()
@@ -132,7 +132,7 @@ class DiagnosticsScanControllerInPathPreflightTest {
 
                     override suspend fun runAutomaticRawPathScan(
                         block: suspend () -> Unit,
-                    ): com.poyka.ripdpi.data.RawPathExecutionResult {
+                    ): com.poyka.ripdpi.data.status.RawPathExecutionResult {
                         rawScanCount += 1
                         block()
                         return completedRawPathExecutionResult()

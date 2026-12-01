@@ -24,9 +24,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.FakeSeqModeDuplicate
-import com.poyka.ripdpi.data.FakeSeqModeSequential
 import com.poyka.ripdpi.data.HostPackPreset
+import com.poyka.ripdpi.data.strategy.FakeSeqModeDuplicate
+import com.poyka.ripdpi.data.strategy.FakeSeqModeSequential
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownLabels
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
 import com.poyka.ripdpi.data.DefaultServiceStateStore
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
-import com.poyka.ripdpi.data.Sender
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor

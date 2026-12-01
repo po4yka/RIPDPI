@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.logs
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.ui.screens.logs.LogSeverity

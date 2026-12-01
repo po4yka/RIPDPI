@@ -3,9 +3,7 @@ package com.poyka.ripdpi.ui.screens.settings
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.data.ActivationFilterModel
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlDelta
 import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlFallback
 import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlMax
@@ -17,7 +15,9 @@ import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.StrategyPackStateStore
 import com.poyka.ripdpi.data.applyCuratedHostPack
-import com.poyka.ripdpi.data.setGroupActivationFilterCompat
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.hosts.HostPackCatalogRefreshResult
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator

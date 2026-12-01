@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status
 
-import com.poyka.ripdpi.data.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import kotlin.math.ceil
 import kotlin.math.floor
 

@@ -11,27 +11,27 @@ import com.poyka.ripdpi.core.preservingUnmeasuredStrategyLanes
 import com.poyka.ripdpi.core.stripRipDpiRuntimeContext
 import com.poyka.ripdpi.core.toRipDpiRuntimeContext
 import com.poyka.ripdpi.core.withConnectionConcurrencyPolicy
-import com.poyka.ripdpi.data.DirectModeVerdictResult
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.RememberedConnectionConcurrencyPolicyJson
 import com.poyka.ripdpi.data.TemporaryResolverOverride
-import com.poyka.ripdpi.data.TlsFingerprintProfileFirefoxEchStable
-import com.poyka.ripdpi.data.activeDnsSettings
 import com.poyka.ripdpi.data.deriveStrategyLaneFamilies
-import com.poyka.ripdpi.data.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.network.DirectModeVerdictResult
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.RememberedConnectionConcurrencyPolicyJson
+import com.poyka.ripdpi.data.network.toVpnDnsPolicyJson
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxEchStable
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.data.strategyFamily
 import com.poyka.ripdpi.data.strategyLabel
 import com.poyka.ripdpi.data.toTemporaryResolverOverride
-import com.poyka.ripdpi.data.toVpnDnsPolicyJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import com.poyka.ripdpi.data.RememberedNetworkPolicyJson as RememberedPolicy
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson as RememberedPolicy
 
 @Suppress("detekt.TooManyFunctions")
 internal object DiagnosticsScanWorkflow {
@@ -204,7 +204,7 @@ internal object DiagnosticsScanWorkflow {
     fun shouldApplyTemporaryResolverOverride(
         report: ScanReport,
         settings: com.poyka.ripdpi.proto.AppSettings,
-        serviceStatus: com.poyka.ripdpi.data.AppStatus,
+        serviceStatus: com.poyka.ripdpi.data.status.AppStatus,
         serviceMode: Mode,
         pathMode: ScanPathMode,
     ): Boolean {
@@ -217,8 +217,11 @@ internal object DiagnosticsScanWorkflow {
         ) &&
             serviceMode == Mode.VPN &&
             (
-                serviceStatus == com.poyka.ripdpi.data.AppStatus.Running ||
-                    (pathMode == ScanPathMode.RAW_PATH && serviceStatus == com.poyka.ripdpi.data.AppStatus.Halted)
+                serviceStatus == com.poyka.ripdpi.data.status.AppStatus.Running ||
+                    (
+                        pathMode == ScanPathMode.RAW_PATH &&
+                            serviceStatus == com.poyka.ripdpi.data.status.AppStatus.Halted
+                    )
             ) &&
             settings.activeDnsSettings().mode == DnsModePlainUdp
     }

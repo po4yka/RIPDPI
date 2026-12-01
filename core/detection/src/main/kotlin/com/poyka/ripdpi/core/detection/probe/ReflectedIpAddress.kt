@@ -2,7 +2,7 @@ package com.poyka.ripdpi.core.detection.probe
 
 import com.poyka.ripdpi.core.detection.dpi.IpAddressClassifier
 import com.poyka.ripdpi.core.detection.dpi.IpAddressType
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 
 internal fun canonicalIpOrNull(value: String): String? = parseLiteral(value)?.toCanonicalString()
 

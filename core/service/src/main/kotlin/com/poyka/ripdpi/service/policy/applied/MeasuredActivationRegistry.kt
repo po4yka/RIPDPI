@@ -46,7 +46,7 @@ class MeasuredActivationRegistry
 
         suspend fun bind(
             receipt: ProfileActivationReceipt,
-            mode: com.poyka.ripdpi.data.Mode,
+            mode: com.poyka.ripdpi.data.status.Mode,
         ): RuntimeActivationReceipt? {
             val entry = synchronized(entries) { entries[receipt.commandId] }
             return if (entry == null || !entry.lease.refreshExternalEnvironment()) {
@@ -58,7 +58,7 @@ class MeasuredActivationRegistry
 
         private suspend fun bindCurrent(
             receipt: ProfileActivationReceipt,
-            mode: com.poyka.ripdpi.data.Mode,
+            mode: com.poyka.ripdpi.data.status.Mode,
             entry: Entry,
         ): RuntimeActivationReceipt? {
             val requested = requestedCapture.capture(mode, settings.snapshot(), null)

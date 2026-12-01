@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.dns
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.dnsProviderById
-import com.poyka.ripdpi.data.protocolDisplayName
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.dnsProviderById
+import com.poyka.ripdpi.data.dns.protocolDisplayName
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.connection.ConnectionDraft
 

@@ -3,13 +3,13 @@ package com.poyka.ripdpi.services
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.controller.ForegroundServiceStarter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceAutomationController

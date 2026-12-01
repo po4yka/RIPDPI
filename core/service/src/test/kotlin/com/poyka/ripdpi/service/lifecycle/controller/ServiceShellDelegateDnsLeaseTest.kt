@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.RuntimeAppliedUseIdentity
 import com.poyka.ripdpi.data.RuntimeAppliedUseReceipt
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.service.testsupport.TestCapturedServiceCommand
 import com.poyka.ripdpi.service.testsupport.testShellIntentCallbacks

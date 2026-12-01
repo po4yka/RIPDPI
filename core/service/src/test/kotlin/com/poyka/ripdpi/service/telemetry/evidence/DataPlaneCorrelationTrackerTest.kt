@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.telemetry.evidence
 
 import com.poyka.ripdpi.core.ProxyForwardingEvidence
 import com.poyka.ripdpi.core.TunForwardingEvidence
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.testsupport.TestServiceClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

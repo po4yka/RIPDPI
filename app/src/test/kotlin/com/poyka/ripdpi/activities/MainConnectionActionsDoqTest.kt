@@ -2,9 +2,9 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoq
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

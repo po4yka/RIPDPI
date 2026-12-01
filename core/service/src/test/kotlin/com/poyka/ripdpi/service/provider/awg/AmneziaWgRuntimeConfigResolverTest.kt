@@ -16,7 +16,7 @@ class AmneziaWgRuntimeConfigResolverTest {
 
     @Test
     fun `DNS outside AllowedIPs is rejected before native startup`() {
-        assertThrows(com.poyka.ripdpi.data.ServiceStartupRejectedException::class.java) {
+        assertThrows(com.poyka.ripdpi.data.status.ServiceStartupRejectedException::class.java) {
             resolver.resolve(request().copy(allowedIps = listOf("10.77.0.0/24"), dnsServers = listOf("192.0.2.53")))
         }
     }

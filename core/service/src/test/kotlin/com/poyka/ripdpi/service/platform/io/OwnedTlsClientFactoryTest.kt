@@ -2,10 +2,10 @@ package com.poyka.ripdpi.service.platform.io
 
 import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.StrategyPackRuntimeState
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeDesktopStable
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
-import com.poyka.ripdpi.data.TlsFingerprintProfileFirefoxEchStable
-import com.poyka.ripdpi.data.TlsFingerprintProfileFirefoxStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeDesktopStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxEchStable
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
 import okhttp3.CipherSuite
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals

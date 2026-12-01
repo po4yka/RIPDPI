@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.classifyFailureReason
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor

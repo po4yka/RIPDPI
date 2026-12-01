@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 
 /**
  * Groups the per-runtime telemetry status values that are reported together

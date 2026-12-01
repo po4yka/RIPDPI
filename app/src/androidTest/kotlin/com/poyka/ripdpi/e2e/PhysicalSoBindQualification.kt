@@ -7,9 +7,9 @@ import android.system.OsConstants
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.routing.app.SoBindToDeviceUidPolicyEligibility
 import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.service.routing.attribution.FlowAttributionBridge

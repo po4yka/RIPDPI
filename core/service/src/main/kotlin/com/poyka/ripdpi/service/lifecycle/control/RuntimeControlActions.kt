@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.lifecycle.control
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 
 /**
  * The delegation SPI behind [RuntimeControlPlane]: one suspend operation per

@@ -5,7 +5,6 @@ import com.poyka.ripdpi.core.ResolvedTorPluggableTransportConfig
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.toResolvedConfig
 import com.poyka.ripdpi.core.toSections
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindAnyTls
@@ -27,9 +26,10 @@ import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.StrategyFeatureCloudflarePublish
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.service.relay.kind.createDefaultRelayKindResolverRegistry
 import com.poyka.ripdpi.service.relay.resolver.DefaultUpstreamRelayRuntimeConfigResolver
 import com.poyka.ripdpi.service.relay.supervisor.StaticMasquePrivacyPassProvider
@@ -541,7 +541,7 @@ class UpstreamRelayRuntimeConfigResolverExternalFamiliesTest : UpstreamRelayRunt
             assertEquals("xtls-rprx-vision-udp443", resolved.shadowTlsInner?.vlessFlow)
             assertEquals("33333333-3333-3333-3333-333333333333", resolved.shadowTlsInner?.vlessUuid)
             assertEquals(
-                com.poyka.ripdpi.data.TlsFingerprintProfileSafariStable,
+                com.poyka.ripdpi.data.strategy.TlsFingerprintProfileSafariStable,
                 resolved.shadowTlsInner?.tlsFingerprintProfile,
             )
         }

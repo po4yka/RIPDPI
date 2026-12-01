@@ -1,9 +1,5 @@
 package com.poyka.ripdpi.diagnostics.finalization
 
-import com.poyka.ripdpi.data.RawPathExecutionOutcome
-import com.poyka.ripdpi.data.RawPathExecutionResult
-import com.poyka.ripdpi.data.RawPathExecutionSettlementOutcome
-import com.poyka.ripdpi.data.RawPathRuntimeStatus
 import com.poyka.ripdpi.data.diagnostics.DiagnosticContextEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRecordStore
@@ -11,6 +7,10 @@ import com.poyka.ripdpi.data.diagnostics.RawPathSettlementDurableStatePrefix
 import com.poyka.ripdpi.data.diagnostics.RawPathSettlementQuarantineStatePrefix
 import com.poyka.ripdpi.data.diagnostics.RawPathSettlementStore
 import com.poyka.ripdpi.data.diagnostics.ScanSessionEntity
+import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
+import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
+import com.poyka.ripdpi.data.status.RawPathRuntimeStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -56,7 +56,7 @@ internal fun RawPathExecutionResult.evaluateForHomeContinuation(): RawPathHomeSe
         }
     }
 
-private fun com.poyka.ripdpi.data.RawPathExecutionSettlement.inconclusiveReason(): String? =
+private fun com.poyka.ripdpi.data.status.RawPathExecutionSettlement.inconclusiveReason(): String? =
     when {
         outcome == RawPathExecutionSettlementOutcome.RestoreFailed -> {
             "restore_failed"

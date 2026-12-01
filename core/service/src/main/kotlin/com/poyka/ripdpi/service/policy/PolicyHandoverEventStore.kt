@@ -187,7 +187,7 @@ class DefaultPolicyHandoverEventStore
 
         private suspend fun resolvePolicyDependency(
             dependencyKey: String,
-            mode: com.poyka.ripdpi.data.Mode,
+            mode: com.poyka.ripdpi.data.status.Mode,
         ): RememberedNetworkPolicyEntity? {
             val policyId =
                 policyDependencySessionId(dependencyKey)
@@ -297,7 +297,7 @@ private fun policyDependencySessionId(dependencyKey: String): String? {
 private data class PolicyHandoverDeliveryEnvelope(
     val schemaVersion: Int = PolicyHandoverDeliverySchemaVersion,
     val deliveryId: String,
-    val mode: com.poyka.ripdpi.data.Mode,
+    val mode: com.poyka.ripdpi.data.status.Mode,
     val previousFingerprintHash: String? = null,
     val currentFingerprintHash: String? = null,
     val classification: String,

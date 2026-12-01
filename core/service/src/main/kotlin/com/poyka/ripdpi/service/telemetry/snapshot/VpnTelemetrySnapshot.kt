@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.data.classifyFailureReason
-import com.poyka.ripdpi.data.toRuntimeException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.classifyFailureReason
+import com.poyka.ripdpi.data.status.toRuntimeException
 import com.poyka.ripdpi.service.policy.DirectPathLearningOrigin
 
 internal data class VpnTelemetrySnapshot(

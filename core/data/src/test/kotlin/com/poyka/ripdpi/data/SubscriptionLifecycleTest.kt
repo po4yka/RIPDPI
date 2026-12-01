@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.serialization.RipDpiJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

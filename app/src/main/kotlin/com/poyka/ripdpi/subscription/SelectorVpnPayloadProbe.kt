@@ -6,11 +6,11 @@ import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.ProfileQualityReason
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.runningConfiguration
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
 import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import javax.inject.Inject

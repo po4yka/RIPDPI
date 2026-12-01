@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.diagnostics.DefaultNetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.contract.profile.ProbePersistencePolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileExecutionPolicyWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProfileSpecWire
@@ -151,7 +151,7 @@ class DiagnosticsExecutionPolicyTest {
                     nativeNetworkSnapshotProvider =
                         object : NativeNetworkSnapshotProvider {
                             override fun capture() =
-                                com.poyka.ripdpi.data
+                                com.poyka.ripdpi.data.network
                                     .NativeNetworkSnapshot()
                         },
                     diagnosticsContextProvider = FakeDiagnosticsContextProvider(),

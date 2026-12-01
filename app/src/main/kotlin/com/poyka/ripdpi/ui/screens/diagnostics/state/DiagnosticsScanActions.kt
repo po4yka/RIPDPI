@@ -572,7 +572,7 @@ private suspend fun DiagnosticsMutationRunner.handleScanStartFailure(
             )
         }
     }
-    if (error is com.poyka.ripdpi.data.LocalNetworkAccessRequiredException) {
+    if (error is com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException) {
         emit(
             DiagnosticsEffect.ScanStartFailed(
                 message = stringResolver.getString(R.string.permissions_local_network_needed),

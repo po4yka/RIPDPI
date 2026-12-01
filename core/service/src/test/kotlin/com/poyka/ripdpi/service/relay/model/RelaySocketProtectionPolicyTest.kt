@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.relay.model
 
 import com.poyka.ripdpi.core.RelaySocketProtection
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayCloudflareTunnelModePublishLocalOrigin
 import com.poyka.ripdpi.data.RelayKindCloudflareTunnel
 import com.poyka.ripdpi.data.RelayKindMasque
@@ -13,7 +12,8 @@ import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.data.RelayMasqueAuthModeBearer
 import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.config.validateRelaySocketProtectionPolicy
 import com.poyka.ripdpi.service.testsupport.sampleResolvedRelayConfig
 import org.junit.Assert.assertTrue

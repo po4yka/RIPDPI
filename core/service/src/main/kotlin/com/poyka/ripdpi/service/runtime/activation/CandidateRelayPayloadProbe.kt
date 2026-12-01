@@ -11,9 +11,9 @@ import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayProfileRecord
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.nativeFieldFailureStage
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.config.RelayRuntimeNetworkMode
 import com.poyka.ripdpi.service.relay.config.withNetworkMode
 import com.poyka.ripdpi.service.relay.health.CandidateMeasurementStage

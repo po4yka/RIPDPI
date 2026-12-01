@@ -3,10 +3,10 @@ package com.poyka.ripdpi.activities
 import com.poyka.ripdpi.AppStartupReadiness
 import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.data.LatestDirectModeOutcomeStore
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.StrategyPackStateStore
+import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.NetworkPathValidationSource

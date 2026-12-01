@@ -4,7 +4,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.CurrentStrategyCandidateVerdict
@@ -23,7 +23,7 @@ import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.status.homeProgressText
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
-import com.poyka.ripdpi.data.displayLabel as displayNetworkLabel
+import com.poyka.ripdpi.data.network.displayLabel as displayNetworkLabel
 import com.poyka.ripdpi.diagnostics.displayLabel as displayStrategyLabel
 
 private const val FingerprintHashShortLength = 12

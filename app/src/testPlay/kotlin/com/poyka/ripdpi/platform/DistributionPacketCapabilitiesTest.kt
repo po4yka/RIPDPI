@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.platform
 
-import com.poyka.ripdpi.data.parseStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

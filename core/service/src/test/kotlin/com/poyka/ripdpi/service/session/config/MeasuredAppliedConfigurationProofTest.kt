@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.session.config
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProfileUtilitySelectionPayload
 import com.poyka.ripdpi.data.RelayCredentialRecord
@@ -13,6 +12,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testProfileRecovery
 import com.poyka.ripdpi.service.policy.applied.MeasuredActivationRegistry
 import com.poyka.ripdpi.service.policy.applied.RuntimeAppliedReceiptConsumer

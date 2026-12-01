@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.provider.awg
 
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 
 internal suspend fun AmneziaWgRuntimeSupervisor.pollTelemetry(): RuntimeTelemetryOutcome {
     val runtime = runtime ?: return RuntimeTelemetryOutcome.NoData

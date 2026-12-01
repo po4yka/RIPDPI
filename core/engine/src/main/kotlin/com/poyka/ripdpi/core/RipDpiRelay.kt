@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.lifetime.HandleReservation
-import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
+import com.poyka.ripdpi.data.status.NativeError
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

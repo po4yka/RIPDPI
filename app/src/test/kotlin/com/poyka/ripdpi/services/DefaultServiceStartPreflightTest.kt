@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.data.LocalNetworkAccessRequiredException
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

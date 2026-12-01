@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.service.vpn.dns
 
-import com.poyka.ripdpi.data.DnsProviderAdGuard
-import com.poyka.ripdpi.data.DnsProviderCloudflare
-import com.poyka.ripdpi.data.DnsProviderCloudflareIp
-import com.poyka.ripdpi.data.EncryptedDnsConfigInput
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.activeDnsSettings
-import com.poyka.ripdpi.data.buildEncryptedDnsCandidatePlan
-import com.poyka.ripdpi.data.builtInEncryptedDnsPathCandidates
-import com.poyka.ripdpi.data.toEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
+import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
+import com.poyka.ripdpi.data.dns.DnsProviderCloudflareIp
+import com.poyka.ripdpi.data.dns.EncryptedDnsConfigInput
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.dns.buildEncryptedDnsCandidatePlan
+import com.poyka.ripdpi.data.dns.builtInEncryptedDnsPathCandidates
+import com.poyka.ripdpi.data.dns.toEncryptedDnsPathCandidate
 import com.poyka.ripdpi.service.policy.applied.RuntimeTunnelReadyEvidence
 import com.poyka.ripdpi.service.testsupport.TestNetworkDnsBlockedPathStore
 import com.poyka.ripdpi.service.testsupport.TestNetworkDnsPathPreferenceStore
@@ -740,7 +740,7 @@ class VpnEncryptedDnsProxyFailoverTest {
         runTest {
             val env = newEnv()
             val dns = cloudflareDohDns().copy(routeThroughProxy = false)
-            val resolution = sampleResolution(com.poyka.ripdpi.data.Mode.VPN, activeDns = dns)
+            val resolution = sampleResolution(com.poyka.ripdpi.data.status.Mode.VPN, activeDns = dns)
             val strict =
                 ValidatedSplitStrictDnsPolicy.build(
                     activeDns = dns,
@@ -839,7 +839,7 @@ private fun dnsTelemetry(
 
 private suspend fun evaluateDns(
     env: EncryptedDnsFailoverTestEnv,
-    currentDns: com.poyka.ripdpi.data.ActiveDnsSettings,
+    currentDns: com.poyka.ripdpi.data.dns.ActiveDnsSettings,
     signature: String,
     telemetry: NativeRuntimeSnapshot,
 ): Boolean =
@@ -857,7 +857,7 @@ private data class EncryptedDnsFailoverTestEnv(
     val overrides: TestResolverOverrideStore,
     val preferredPaths: TestNetworkDnsPathPreferenceStore,
     val blockedPaths: TestNetworkDnsBlockedPathStore,
-    val fingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
+    val fingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
     val fingerprintProvider: TestNetworkFingerprintProvider,
     val clock: TestServiceClock,
 )

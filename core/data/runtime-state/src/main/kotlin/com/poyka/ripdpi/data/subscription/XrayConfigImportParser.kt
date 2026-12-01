@@ -3,7 +3,7 @@ package com.poyka.ripdpi.data.subscription
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.nativeVlessProfileRejection
-import com.poyka.ripdpi.data.normalizeImportedTlsFingerprint
+import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import com.poyka.ripdpi.data.uri.ProxyUriCodec
 import com.poyka.ripdpi.serialization.RipDpiLenientJson
 import kotlinx.serialization.json.JsonArray

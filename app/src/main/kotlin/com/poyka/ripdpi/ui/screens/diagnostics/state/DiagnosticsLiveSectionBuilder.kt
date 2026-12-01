@@ -84,7 +84,7 @@ internal fun DiagnosticsUiFactorySupport.liveUnavailableLabel(sample: Diagnostic
                 sample.relayTelemetryState,
                 sample.warpTelemetryState,
             ).none {
-                it == com.poyka.ripdpi.data.RuntimeTelemetryState.Snapshot.wireValue
+                it == com.poyka.ripdpi.data.status.RuntimeTelemetryState.Snapshot.wireValue
             } -> {
                 R.string.measurement_unknown
             }

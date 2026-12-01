@@ -14,9 +14,7 @@ import com.poyka.ripdpi.core.RipDpiRelayBindingsModule
 import com.poyka.ripdpi.core.RipDpiRelayFactory
 import com.poyka.ripdpi.core.RipDpiRelayNativeBindings
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.PausePhase
@@ -33,6 +31,8 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver

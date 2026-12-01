@@ -12,17 +12,17 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.RememberedNetworkPolicyJson
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusObserved
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusSuppressed
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.diagnostics.DefaultRememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.diagnostics.DiagnosticsHistoryClock
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyRecordStore
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.command.TestRuntimeCommandSource
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.platform.device.EnvironmentDetector
@@ -242,7 +242,7 @@ class ProxyServiceAutoApplyLifecycleTest {
 
     @Suppress("LongMethod")
     private fun TestScope.newEnv(
-        fingerprint: com.poyka.ripdpi.data.NetworkFingerprint = sampleFingerprint(),
+        fingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint = sampleFingerprint(),
         runtimeFactory: () -> TestProxyRuntime = { TestProxyRuntime() },
         destinationRoutingPolicySource: DestinationRoutingPolicySource = EmptyDestinationRoutingPolicySource,
     ): Env {
@@ -291,8 +291,10 @@ class ProxyServiceAutoApplyLifecycleTest {
                             object : AntiCorrelationRoutingPolicy {
                                 override fun apply(
                                     settings: com.poyka.ripdpi.proto.AppSettings,
-                                    preferredEdges: Map<String, List<com.poyka.ripdpi.data.PreferredEdgeCandidate>>,
-                                ): Map<String, List<com.poyka.ripdpi.data.PreferredEdgeCandidate>> = preferredEdges
+                                    preferredEdges:
+                                        Map<String, List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>>,
+                                ): Map<String, List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>> =
+                                    preferredEdges
                             },
                         packetBackendRuntime = LocalPacketBackendRuntime,
                         environmentDetector = EnvironmentDetector(),
@@ -385,7 +387,7 @@ class ProxyServiceAutoApplyLifecycleTest {
     }
 
     private fun automaticProbePolicy(
-        fingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
+        fingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
         mode: Mode = Mode.Proxy,
     ): RememberedNetworkPolicyJson =
         RememberedNetworkPolicyJson(

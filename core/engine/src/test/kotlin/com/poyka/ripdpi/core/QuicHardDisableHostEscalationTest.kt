@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

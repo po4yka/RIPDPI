@@ -5,9 +5,9 @@ package com.poyka.ripdpi.service.routing.app
 import android.content.Context
 import com.poyka.ripdpi.data.AsnRoutingMapCatalog
 import com.poyka.ripdpi.data.AsnRoutingMapEntry
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
 import com.poyka.ripdpi.data.asnRoutingMapCatalogFromJson
-import com.poyka.ripdpi.data.normalizePreferredEdgeCandidates
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.normalizePreferredEdgeCandidates
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module

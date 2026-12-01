@@ -5,7 +5,7 @@ package com.poyka.ripdpi.core.detection
 import com.poyka.ripdpi.core.detection.consensus.IpConsensusChannel
 import com.poyka.ripdpi.core.detection.probe.ProxyEndpoint
 import com.poyka.ripdpi.core.detection.probe.XrayOutboundSummary
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 
 enum class ExposureStatus {
     REMOTE_ENDPOINT_DISCOVERED,

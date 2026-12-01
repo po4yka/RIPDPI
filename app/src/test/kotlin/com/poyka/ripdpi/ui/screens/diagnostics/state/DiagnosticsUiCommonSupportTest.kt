@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.ActiveStrategyPathOutcome
 import com.poyka.ripdpi.diagnostics.ActiveStrategyPathUnavailableReason
 import com.poyka.ripdpi.diagnostics.BypassApproachKind

@@ -3,11 +3,11 @@ package com.poyka.ripdpi.activities
 import android.content.Intent
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.StrategyPackRuntimeState
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.NetworkPathValidationEvidence
 import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.permissions.PermissionKind

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.status
 
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

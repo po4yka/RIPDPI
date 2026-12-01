@@ -2,6 +2,7 @@ package com.poyka.ripdpi.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprint
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.services
 
 import android.os.Build
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.boot.BootSessionPointer
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.command.ServiceStopProvenanceRecorder
 import com.poyka.ripdpi.service.lifecycle.controller.AcceptedUserStopRecorder

@@ -6,12 +6,12 @@ import com.poyka.ripdpi.activities.PermissionRuntimeState
 import com.poyka.ripdpi.activities.buildAppliedConfigurationUiState
 import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.RuntimeConfigurationStrategy
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.ui.screens.settings.HostPackCatalogUiState
@@ -47,7 +47,7 @@ class AppliedRuntimeSummaryTest {
         val base =
             MainUiInputs(
                 com.poyka.ripdpi.data.AppSettingsSerializer.defaultValue,
-                com.poyka.ripdpi.data.AppStatus.Running to Mode.VPN,
+                com.poyka.ripdpi.data.status.AppStatus.Running to Mode.VPN,
                 ConnectionRuntimeState(),
                 com.poyka.ripdpi.data
                     .ServiceTelemetrySnapshot(),
@@ -72,7 +72,7 @@ class AppliedRuntimeSummaryTest {
         assertTrue(buildAppliedConfigurationUiState(base, strings).confirmation != null)
         val failed =
             base.copy(
-                statusAndMode = com.poyka.ripdpi.data.AppStatus.Halted to Mode.VPN,
+                statusAndMode = com.poyka.ripdpi.data.status.AppStatus.Halted to Mode.VPN,
                 applications =
                     mapOf(
                         Mode.VPN to
@@ -104,7 +104,7 @@ class AppliedRuntimeSummaryTest {
         val running =
             MainUiInputs(
                 com.poyka.ripdpi.data.AppSettingsSerializer.defaultValue,
-                com.poyka.ripdpi.data.AppStatus.Running to Mode.VPN,
+                com.poyka.ripdpi.data.status.AppStatus.Running to Mode.VPN,
                 ConnectionRuntimeState(),
                 com.poyka.ripdpi.data
                     .ServiceTelemetrySnapshot(),
@@ -122,7 +122,7 @@ class AppliedRuntimeSummaryTest {
         val view = buildAppliedConfigurationUiState(running, strings)
         val halted =
             buildAppliedConfigurationUiState(
-                running.copy(statusAndMode = com.poyka.ripdpi.data.AppStatus.Halted to Mode.VPN),
+                running.copy(statusAndMode = com.poyka.ripdpi.data.status.AppStatus.Halted to Mode.VPN),
                 strings,
             )
 

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.vpn.tunnel
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
 import com.poyka.ripdpi.service.testsupport.TestProxyGroupRepository

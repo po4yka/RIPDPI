@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.check.acceptance
 
 import android.os.SystemClock
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.AuthoritativeVpnUnderlayObservationProvider
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkPathObservation
-import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
+import com.poyka.ripdpi.data.network.NetworkPathObservation
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.service.provider.awg.AwgEgressSelectionProvider
 import com.poyka.ripdpi.service.relay.health.RelayCapabilityProbe
 import com.poyka.ripdpi.service.relay.health.RelayCapabilityProbeEvidence

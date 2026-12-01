@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.application
 
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 
 internal class DiagnosticsNetworkScope(
     private val epochProvider: DiagnosticsNetworkEpochProvider,

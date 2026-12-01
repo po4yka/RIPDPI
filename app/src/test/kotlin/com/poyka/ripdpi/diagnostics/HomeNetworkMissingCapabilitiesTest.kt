@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import android.content.ContextWrapper
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import kotlinx.coroutines.test.runTest

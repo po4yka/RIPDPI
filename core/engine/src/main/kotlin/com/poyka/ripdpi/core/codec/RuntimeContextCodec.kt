@@ -9,15 +9,15 @@ import com.poyka.ripdpi.core.RipDpiMorphPolicy
 import com.poyka.ripdpi.core.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.normalizeLogContext
 import com.poyka.ripdpi.core.normalizeRuntimeContext
-import com.poyka.ripdpi.data.DirectDnsClassification
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectTransportClass
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.PreferredEdgeCandidate
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
-import com.poyka.ripdpi.data.TcpFamily
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.PreferredEdgeCandidate
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.TcpFamily
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 

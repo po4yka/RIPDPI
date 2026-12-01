@@ -9,12 +9,12 @@ import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
 import android.net.RouteInfo
-import com.poyka.ripdpi.data.AuthoritativeVpnUnderlayObservationProvider
 import com.poyka.ripdpi.data.NetworkMetadataCaptureScope
-import com.poyka.ripdpi.data.NetworkPathAssociationServiceBinder
-import com.poyka.ripdpi.data.NetworkPathObservation
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.network.AuthoritativeVpnUnderlayObservationProvider
+import com.poyka.ripdpi.data.network.NetworkPathAssociationServiceBinder
+import com.poyka.ripdpi.data.network.NetworkPathObservation
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield

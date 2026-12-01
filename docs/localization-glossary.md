@@ -100,7 +100,7 @@ attached to the right surface.
 
 The Direct-mode diagnostic verdict result classes are a closed enum,
 `DirectModeVerdictResult` in
-`core/data/model/src/main/kotlin/com/poyka/ripdpi/data/TransportPolicy.kt`.
+`core/data/model/src/main/kotlin/com/poyka/ripdpi/data/network/TransportPolicy.kt`.
 These are **the** authoritative verdict names — every locale must render them
 consistently with the remediation strings that reference them
 (`home_remediation_*`, `diagnostics_remediation_*`). The **Must stay consistent**
@@ -129,7 +129,7 @@ verbatim:
 
 > Derivation note: verdict classes from `DirectModeVerdictResult` and reason
 > codes from `DirectModeReasonCode` in
-> `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/TransportPolicy.kt`;
+> `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/network/TransportPolicy.kt`;
 > the verdict→reason mapping is in
 > `core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/DirectModePolicySupport.kt`
 > (`deriveReasonCode` and `buildVerdict`).

@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.PauseAuthorityState
 import com.poyka.ripdpi.data.PauseClock
 import com.poyka.ripdpi.data.PauseClockReading
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.PausePhase
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.testsupport.TestServiceStateStore

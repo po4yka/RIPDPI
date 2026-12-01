@@ -75,7 +75,7 @@ class WarpBootstrapProxyRunnerTest {
                         DefaultProxyRuntimeSupervisorFactory(
                             proxyFactory,
                             NoStoreHostAutolearnController,
-                            com.poyka.ripdpi.data
+                            com.poyka.ripdpi.data.network
                                 .DiagnosticsNetworkEpochProvider { null },
                         ).create(
                             scope = scope,

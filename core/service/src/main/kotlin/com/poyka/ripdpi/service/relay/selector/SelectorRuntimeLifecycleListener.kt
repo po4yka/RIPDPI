@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.selector
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 
 /**
  * A selector-runtime component whose watch/probe loops should run only while a

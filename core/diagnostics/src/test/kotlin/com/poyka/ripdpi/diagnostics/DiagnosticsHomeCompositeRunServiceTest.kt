@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkHandoverEvent
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkHandoverEvent
+import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.testsupport.ControllableNetworkHandoverMonitor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -473,7 +473,7 @@ class DiagnosticsHomeCompositeRunSettlementTest {
                     rawPathExecutionResult =
                         completedRawPathExecutionResult(
                             settlementOutcome =
-                                com.poyka.ripdpi.data.RawPathExecutionSettlementOutcome.SupersededByUserStop,
+                                com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome.SupersededByUserStop,
                         ),
                     onStart = { _, profileId, sessionId ->
                         timelineSource.sessions.value =
@@ -1341,7 +1341,7 @@ private class NoOpNetworkHandoverMonitor : NetworkHandoverMonitor {
 
 private class RecordingHomeCompositeScanController(
     private val timelineSource: MutableDiagnosticsTimelineSource,
-    private val rawPathExecutionResult: com.poyka.ripdpi.data.RawPathExecutionResult =
+    private val rawPathExecutionResult: com.poyka.ripdpi.data.status.RawPathExecutionResult =
         completedRawPathExecutionResult(),
     private val onStart: suspend (ScanPathMode, String?, String) -> Unit,
 ) : DiagnosticsScanController {
@@ -1407,7 +1407,7 @@ private class MutableDiagnosticsTimelineSource : DiagnosticsTimelineSource {
 
 private fun MutableDiagnosticsTimelineSource.publishRawSettlement(
     sessionId: String,
-    result: com.poyka.ripdpi.data.RawPathExecutionResult = completedRawPathExecutionResult(),
+    result: com.poyka.ripdpi.data.status.RawPathExecutionResult = completedRawPathExecutionResult(),
 ) {
     contexts.value =
         contexts.value +

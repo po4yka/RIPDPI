@@ -4,8 +4,8 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.RipDpiRelayRuntime
 import com.poyka.ripdpi.data.InitialTransportRaceCandidateSnapshot
 import com.poyka.ripdpi.data.InitialTransportRaceSnapshot
-import com.poyka.ripdpi.data.InitialTransportSelectionException
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.relay.health.RelayHealthDecision
 import com.poyka.ripdpi.service.relay.health.RelayHealthDecisionEngine

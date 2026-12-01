@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.receipt
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
 import com.poyka.ripdpi.service.policy.applied.dnsMaterial

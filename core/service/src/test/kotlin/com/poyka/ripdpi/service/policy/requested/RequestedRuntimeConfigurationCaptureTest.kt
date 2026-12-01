@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.policy.requested
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.testsupport.testRequestedRuntimeConfigurationCapture
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
@@ -53,7 +53,7 @@ class RequestedRuntimeConfigurationCaptureTest {
                 AppSettingsSerializer.defaultValue
                     .toBuilder()
                     .setDnsMode(
-                        com.poyka.ripdpi.data.DnsModePlainUdp,
+                        com.poyka.ripdpi.data.dns.DnsModePlainUdp,
                     ).build()
             val old = capture.capture(Mode.VPN, initial, null)
             val route =

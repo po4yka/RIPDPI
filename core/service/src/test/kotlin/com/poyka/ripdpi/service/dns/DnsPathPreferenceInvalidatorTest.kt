@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.dns
 
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.service.routing.attribution.FlowAppAttributionStore
 import com.poyka.ripdpi.service.routing.attribution.FlowAttribution
 import com.poyka.ripdpi.service.routing.attribution.InvalidUid

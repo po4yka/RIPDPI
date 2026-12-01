@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.policy
 
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
 
 /** The producing run and physical epoch, with a live check that the batch may still teach policy. */
 internal class DirectPathLearningOrigin(

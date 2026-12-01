@@ -126,7 +126,7 @@ open class RootHelperManager
          * proxy services share this singleton, so a late teardown of one mode must not stop the helper
          * the other mode now uses (see [stopFor]).
          */
-        @Volatile var claimedBy: com.poyka.ripdpi.data.Mode? = null
+        @Volatile var claimedBy: com.poyka.ripdpi.data.status.Mode? = null
 
         private companion object {
             private val log = Logger.withTag("RootHelperManager")
@@ -612,7 +612,7 @@ internal class RootHelperLaunchAttempt(
 )
 
 /** Stops the helper unless a runtime of another mode has claimed it since [mode] did. */
-internal fun RootHelperManager.stopFor(mode: com.poyka.ripdpi.data.Mode) {
+internal fun RootHelperManager.stopFor(mode: com.poyka.ripdpi.data.status.Mode) {
     val current = claimedBy
     if (current != null && current != mode) {
         Logger.withTag("RootHelperManager").i { "root helper kept: claimed by $current, stop requested by $mode" }
@@ -622,7 +622,7 @@ internal fun RootHelperManager.stopFor(mode: com.poyka.ripdpi.data.Mode) {
 }
 
 /** Finish local service destruction while the helper retains pending cleanup. */
-internal fun RootHelperManager.stopOnDestroy(mode: com.poyka.ripdpi.data.Mode) {
+internal fun RootHelperManager.stopOnDestroy(mode: com.poyka.ripdpi.data.status.Mode) {
     try {
         stopFor(mode)
     } catch (error: RuntimeCleanupPendingException) {

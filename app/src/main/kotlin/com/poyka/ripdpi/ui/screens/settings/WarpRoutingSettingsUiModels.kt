@@ -2,14 +2,11 @@ package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.AppRoutingPolicyModePrompt
-import com.poyka.ripdpi.data.DefaultHostAutolearnMaxHosts
-import com.poyka.ripdpi.data.DefaultHostAutolearnPenaltyTtlHours
 import com.poyka.ripdpi.data.DefaultWarpManualEndpointPort
 import com.poyka.ripdpi.data.DefaultWarpProfileId
 import com.poyka.ripdpi.data.DefaultWarpScannerMaxRttMs
 import com.poyka.ripdpi.data.DefaultWarpScannerParallelism
 import com.poyka.ripdpi.data.DhtMitigationModeOff
-import com.poyka.ripdpi.data.FailureClass
 import com.poyka.ripdpi.data.WarpAccountKindConsumerFree
 import com.poyka.ripdpi.data.WarpAmneziaPresetCustom
 import com.poyka.ripdpi.data.WarpEndpointSelectionAutomatic
@@ -18,6 +15,9 @@ import com.poyka.ripdpi.data.WarpRouteModeOff
 import com.poyka.ripdpi.data.WarpRouteModeRules
 import com.poyka.ripdpi.data.WarpScannerModeAutomatic
 import com.poyka.ripdpi.data.WarpSetupStateNotConfigured
+import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnPenaltyTtlHours
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

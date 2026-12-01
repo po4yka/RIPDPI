@@ -1,5 +1,13 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.SeqOverlapFakeModeProfile
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.normalizeActivationFilter
+import com.poyka.ripdpi.data.strategy.normalizeStrategyIpv6ExtensionProfile
+import com.poyka.ripdpi.data.strategy.normalizeTcpFlagMask
+import com.poyka.ripdpi.data.strategy.toModel
+import com.poyka.ripdpi.data.strategy.toProto
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proto.StrategyTcpStep
 import com.poyka.ripdpi.proto.StrategyUdpStep

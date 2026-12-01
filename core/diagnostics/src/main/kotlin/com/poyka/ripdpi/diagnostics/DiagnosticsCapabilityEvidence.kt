@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DirectDnsClassification
-import com.poyka.ripdpi.data.DirectModeOutcome
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeOutcome
 import java.util.Locale
 
 private const val CapabilitySummaryItemLimit = 3

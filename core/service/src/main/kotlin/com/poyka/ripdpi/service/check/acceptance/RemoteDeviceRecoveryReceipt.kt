@@ -241,7 +241,7 @@ internal fun classifyRecoveryStartOrigin(action: String?): String =
         VpnService.SERVICE_INTERFACE -> "always_on"
         bootRecoveryStartAction -> "boot"
         packageReplacedRecoveryStartAction -> "package_replaced"
-        com.poyka.ripdpi.data.startAction -> "explicit_user"
+        com.poyka.ripdpi.data.status.startAction -> "explicit_user"
         diagnosticsStartAction -> "diagnostics_resume"
         transportFailoverRestartAction -> "transport_failover"
         startupFallbackStartAction -> "startup_fallback"
@@ -254,7 +254,7 @@ internal fun isRecoveryReceiptStartAction(action: String?): Boolean =
         action == bootRecoveryStartAction ||
         action == packageReplacedRecoveryStartAction ||
         action == processDeathRecoveryStartAction ||
-        action == com.poyka.ripdpi.data.startAction ||
+        action == com.poyka.ripdpi.data.status.startAction ||
         action == diagnosticsStartAction ||
         action == transportFailoverRestartAction ||
         action == startupFallbackStartAction

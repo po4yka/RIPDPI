@@ -7,7 +7,6 @@ import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
-import com.poyka.ripdpi.data.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
@@ -15,6 +14,7 @@ import com.poyka.ripdpi.data.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.awg.requireValidSubscriptionProfiles
 import com.poyka.ripdpi.data.awg.toAwgSubscriptionProfile
 import com.poyka.ripdpi.data.awg.toMigrationTarget
+import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.DnsMorphFetcher
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionProfiles

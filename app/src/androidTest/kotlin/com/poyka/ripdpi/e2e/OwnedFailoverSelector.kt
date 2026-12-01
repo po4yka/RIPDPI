@@ -3,7 +3,6 @@ package com.poyka.ripdpi.e2e
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.PayloadProbeControl
 import com.poyka.ripdpi.data.ProfileMutationOrigin
@@ -18,6 +17,7 @@ import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.relay.health.OwnedQualityProbeFactory
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
 import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe

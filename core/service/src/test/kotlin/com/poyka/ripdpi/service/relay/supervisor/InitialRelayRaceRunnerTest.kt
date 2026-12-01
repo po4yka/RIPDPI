@@ -118,7 +118,7 @@ class InitialRelayRaceRunnerTest {
 
             val failure = runCatching { runner.run(racePlan()) { states += it.state } }.exceptionOrNull()
 
-            assertTrue(failure is com.poyka.ripdpi.data.InitialTransportSelectionException)
+            assertTrue(failure is com.poyka.ripdpi.data.status.InitialTransportSelectionException)
             assertFalse(states.contains("selected"))
             assertTrue(slots.all { it.job.isCompleted })
         }

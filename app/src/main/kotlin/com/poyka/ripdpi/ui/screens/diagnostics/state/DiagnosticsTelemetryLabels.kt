@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.RttBand
+import com.poyka.ripdpi.data.status.RttBand
 import com.poyka.ripdpi.platform.StringResolver
 import java.util.Locale
 

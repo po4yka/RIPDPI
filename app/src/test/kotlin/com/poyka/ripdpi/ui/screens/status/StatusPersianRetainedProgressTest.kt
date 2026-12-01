@@ -6,7 +6,7 @@ import com.poyka.ripdpi.activities.HomeDiagnosticsRuntimeState
 import com.poyka.ripdpi.activities.RetainedLocaleTestSupport
 import com.poyka.ripdpi.activities.buildHomeDiagnosticsUiState
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.DiagnosticsAppliedSetting
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeProgress
 import com.poyka.ripdpi.diagnostics.DiagnosticsHomeCompositeStageStatus

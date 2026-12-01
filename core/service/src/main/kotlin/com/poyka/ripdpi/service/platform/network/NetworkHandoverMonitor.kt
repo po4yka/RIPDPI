@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.platform.network
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ApplicationScope
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.poyka.ripdpi.data.NetworkHandoverEvent as SharedNetworkHandoverEvent
-import com.poyka.ripdpi.data.NetworkHandoverMonitor as SharedNetworkHandoverMonitor
+import com.poyka.ripdpi.data.network.NetworkHandoverEvent as SharedNetworkHandoverEvent
+import com.poyka.ripdpi.data.network.NetworkHandoverMonitor as SharedNetworkHandoverMonitor
 
 typealias NetworkHandoverEvent = SharedNetworkHandoverEvent
 typealias NetworkHandoverMonitor = SharedNetworkHandoverMonitor

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.platform
 
-import com.poyka.ripdpi.data.StrategyChainSet
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.StrategyChainSet
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.proto.AppSettings
 
 internal const val hasExtendedPacketControls = false

@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.normalizeActivationFilter
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
 import com.poyka.ripdpi.proto.AppSettings
 
 internal fun AppSettingsSnapshot.withRoutingSnapshot(settings: AppSettings): AppSettingsSnapshot =

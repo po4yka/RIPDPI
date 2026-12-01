@@ -10,8 +10,8 @@ import com.poyka.ripdpi.core.detection.community.CommunityStats
 import com.poyka.ripdpi.core.detection.community.CommunityStatsRefreshResult
 import com.poyka.ripdpi.core.detection.community.CommunityStatsRepository
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.flow.Flow
@@ -172,7 +172,7 @@ internal fun wifiFingerprint(): NetworkFingerprint =
         privateDnsMode = "system",
         dnsServers = listOf("1.1.1.1"),
         wifi =
-            com.poyka.ripdpi.data.WifiNetworkIdentityTuple(
+            com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple(
                 ssid = "ssid",
                 bssid = "aa:bb:cc:dd:ee:ff",
                 gateway = "192.168.0.1",

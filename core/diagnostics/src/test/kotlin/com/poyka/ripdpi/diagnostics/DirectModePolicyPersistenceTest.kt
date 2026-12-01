@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DirectModeOutcome
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectTransportClass
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.PreferredStack
-import com.poyka.ripdpi.data.QuicMode
 import com.poyka.ripdpi.data.ServerCapabilityRecord
-import com.poyka.ripdpi.data.TcpFamily
-import com.poyka.ripdpi.data.TransportPolicy
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

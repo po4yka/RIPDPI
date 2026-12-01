@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
-import com.poyka.ripdpi.data.classifyFailureReason
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.platform.supervision.SupervisorStartupFailureException
 import com.poyka.ripdpi.service.platform.supervision.unwrapSupervisorStartupFailure

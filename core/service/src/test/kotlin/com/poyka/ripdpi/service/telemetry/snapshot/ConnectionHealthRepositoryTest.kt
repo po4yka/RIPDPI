@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.DirectPathLearningEvent
 import com.poyka.ripdpi.data.DirectPathLearningSignal
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
+import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -131,7 +131,7 @@ class ConnectionHealthRepositoryTest {
         val repeated =
             accumulator.consume(
                 first.copy(
-                    status = com.poyka.ripdpi.data.AppStatus.Running,
+                    status = com.poyka.ripdpi.data.status.AppStatus.Running,
                     proxyTelemetry = proxy.copy(strategyPackId = "new-selection"),
                     tunnelTelemetry = NativeRuntimeSnapshot(source = "tunnel", capturedAt = 2_000L),
                     updatedAt = 2_000L,

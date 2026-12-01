@@ -38,7 +38,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.ReconnectSettingsIdentity
 import com.poyka.ripdpi.activities.StatusAppliedConfigurationUiState
 import com.poyka.ripdpi.activities.StatusReconnectComparisonUiState
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.screens.history.HistoryScreen

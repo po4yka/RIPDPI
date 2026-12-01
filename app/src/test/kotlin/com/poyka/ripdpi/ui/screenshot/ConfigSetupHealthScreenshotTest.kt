@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.activities.MainUiState
-import com.poyka.ripdpi.data.DnsProviderAdGuard
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayKindVlessReality
+import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionRecovery

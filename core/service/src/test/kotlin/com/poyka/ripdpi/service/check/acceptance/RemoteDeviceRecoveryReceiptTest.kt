@@ -80,18 +80,18 @@ class RemoteDeviceRecoveryReceiptTest {
         assertEquals("enabled", receipt.serviceInstanceChanged)
         assertEquals("always_on", receipt.startOrigin)
         assertEquals("pending", receipt.postStartDataPlaneOutcome)
-        assertFalse(isRecoveryReceiptStartAction(com.poyka.ripdpi.data.stopAction))
+        assertFalse(isRecoveryReceiptStartAction(com.poyka.ripdpi.data.status.stopAction))
         assertFalse(isRecoveryReceiptStartAction(notificationStopAction))
     }
 
     @Test
     fun `current service cancellation is terminal only before observed data plane`() {
         val collector = collector()
-        collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-a")
+        collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-a")
         collector.cancelServiceInstance("instance-a")
         assertEquals("cancelled", collector.snapshot().postStartDataPlaneOutcome)
 
-        val generation = collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-b")
+        val generation = collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-b")
         collector.recordTunnelTelemetry(
             generation,
             NativeRuntimeSnapshot.idle(source = "tunnel").copy(tunnelStats = TunnelStats(txBytes = 10L)),
@@ -107,7 +107,7 @@ class RemoteDeviceRecoveryReceiptTest {
     @Test
     fun `non-zero first telemetry sample preserves flow after TUN ready`() {
         val collector = collector()
-        val generation = collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-a")
+        val generation = collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-a")
         collector.recordTunReady(generation)
 
         collector.recordTunnelTelemetry(
@@ -124,7 +124,7 @@ class RemoteDeviceRecoveryReceiptTest {
     @Test
     fun `replacement TUN resets counters without mixing one way outcomes`() {
         val collector = collector()
-        val generation = collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-a")
+        val generation = collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-a")
         collector.recordTunReady(generation)
         collector.recordTunnelTelemetry(
             generation,
@@ -145,7 +145,7 @@ class RemoteDeviceRecoveryReceiptTest {
     fun `replacement TUN cannot downgrade bidirectional evidence or first milestones`() {
         var elapsed = 1_000L
         val collector = collector(elapsed = { elapsed })
-        val generation = collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-a")
+        val generation = collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-a")
         elapsed = 1_500L
         collector.recordTunReady(generation)
         elapsed = 2_500L
@@ -180,7 +180,7 @@ class RemoteDeviceRecoveryReceiptTest {
                     "generation-$generationCalls"
                 },
             )
-        val first = collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-a")
+        val first = collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-a")
         collector.recordTunReady(first)
 
         val duplicate = collector.beginStart(processDeathRecoveryStartAction, "instance-a")
@@ -195,7 +195,7 @@ class RemoteDeviceRecoveryReceiptTest {
     fun `stale generation cannot update a superseding service instance`() {
         val generations = ArrayDeque(listOf("generation-a", "generation-b"))
         val collector = collector(generation = { generations.removeFirst() })
-        val stale = collector.beginStart(com.poyka.ripdpi.data.startAction, "instance-a")
+        val stale = collector.beginStart(com.poyka.ripdpi.data.status.startAction, "instance-a")
         collector.beginStart(processDeathRecoveryStartAction, "instance-b")
 
         collector.recordTunReady(stale)
@@ -218,7 +218,7 @@ class RemoteDeviceRecoveryReceiptTest {
                 VpnService.SERVICE_INTERFACE to "always_on",
                 bootRecoveryStartAction to "boot",
                 packageReplacedRecoveryStartAction to "package_replaced",
-                com.poyka.ripdpi.data.startAction to "explicit_user",
+                com.poyka.ripdpi.data.status.startAction to "explicit_user",
                 diagnosticsStartAction to "diagnostics_resume",
                 transportFailoverRestartAction to "transport_failover",
                 startupFallbackStartAction to "startup_fallback",

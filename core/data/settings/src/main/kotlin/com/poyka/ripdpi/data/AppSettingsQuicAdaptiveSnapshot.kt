@@ -1,5 +1,11 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionDecayHalfLifeMs
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionExperimentTtlMs
+import com.poyka.ripdpi.data.strategy.entropyModeFromProto
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import kotlinx.serialization.Serializable
 
 @Serializable

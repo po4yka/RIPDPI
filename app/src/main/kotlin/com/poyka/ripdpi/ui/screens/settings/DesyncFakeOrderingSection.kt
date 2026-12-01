@@ -7,9 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.FakeOrderDefault
-import com.poyka.ripdpi.data.FakeSeqModeDuplicate
-import com.poyka.ripdpi.data.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.FakeOrderDefault
+import com.poyka.ripdpi.data.strategy.FakeSeqModeDuplicate
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption

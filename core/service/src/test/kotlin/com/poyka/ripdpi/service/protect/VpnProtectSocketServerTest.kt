@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.protect
 
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.service.testsupport.HarnessStallGate
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

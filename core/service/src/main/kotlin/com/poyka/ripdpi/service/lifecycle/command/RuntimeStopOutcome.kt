@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.lifecycle.command
 
-import com.poyka.ripdpi.data.FailureReason
+import com.poyka.ripdpi.data.status.FailureReason
 
 internal val RuntimeCleanupIncompleteFailure = FailureReason.NativeError("Runtime cleanup is incomplete")
 

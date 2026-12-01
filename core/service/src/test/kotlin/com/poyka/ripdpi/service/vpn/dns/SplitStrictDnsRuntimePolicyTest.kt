@@ -10,8 +10,8 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DnsResolverPlane
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.DnsResolverPlane
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

@@ -2,7 +2,6 @@ package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.DefaultRelayProfileId
 import com.poyka.ripdpi.data.MaxNaiveConcurrency
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NaiveExtraHeadersError
 import com.poyka.ripdpi.data.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.NativeMieruMultiplexingLevels
@@ -56,9 +55,10 @@ import com.poyka.ripdpi.data.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
 import com.poyka.ripdpi.data.parseNaiveExtraHeaders
-import com.poyka.ripdpi.data.parseStrategyChainDsl
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
 import com.poyka.ripdpi.data.torBridgeValidationError
-import com.poyka.ripdpi.data.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
 import com.poyka.ripdpi.utility.checkIp
 import com.poyka.ripdpi.utility.validateIntRange

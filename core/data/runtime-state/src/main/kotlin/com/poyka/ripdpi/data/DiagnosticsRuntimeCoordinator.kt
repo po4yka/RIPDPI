@@ -1,5 +1,11 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteConsistency
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
+
 interface DiagnosticsRuntimeCoordinator {
     suspend fun runRawPathScan(block: suspend () -> Unit): RawPathExecutionResult
 

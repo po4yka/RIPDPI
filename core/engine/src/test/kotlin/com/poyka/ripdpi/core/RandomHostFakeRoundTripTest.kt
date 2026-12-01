@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
 import com.poyka.ripdpi.data.appSettingsFromJson
-import com.poyka.ripdpi.data.formatStrategyChainDsl
-import com.poyka.ripdpi.data.parseStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.formatStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import com.poyka.ripdpi.data.toJson
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.serialization.json.Json

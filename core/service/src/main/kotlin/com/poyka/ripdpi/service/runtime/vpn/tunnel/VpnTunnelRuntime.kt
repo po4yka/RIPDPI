@@ -6,12 +6,12 @@ import com.poyka.ripdpi.core.Tun2SocksBridge
 import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.TunForwardingEvidence
-import com.poyka.ripdpi.data.ActiveDnsSettings
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.ProxyGroupRepository
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.status.NativeError
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException

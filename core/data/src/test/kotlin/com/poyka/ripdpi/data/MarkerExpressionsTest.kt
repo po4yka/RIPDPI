@@ -1,5 +1,12 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.adaptiveOffsetPreset
+import com.poyka.ripdpi.data.strategy.formatOffsetExpressionLabel
+import com.poyka.ripdpi.data.strategy.isAdaptiveOffsetExpression
+import com.poyka.ripdpi.data.strategy.isValidFakeOffsetExpression
+import com.poyka.ripdpi.data.strategy.isValidOffsetExpression
+import com.poyka.ripdpi.data.strategy.isValidSplitOffsetExpression
+import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

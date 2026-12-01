@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.data.AppStatus
+import com.poyka.ripdpi.data.status.AppStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

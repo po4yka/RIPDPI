@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.policy.applied
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.RuntimeAppliedIntent
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.data.RuntimeAppliedUseReceipt
 import com.poyka.ripdpi.data.RuntimeConfigurationApplyReason
 import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.session.config.CandidateConfigurationProof
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentity
 import javax.inject.Inject

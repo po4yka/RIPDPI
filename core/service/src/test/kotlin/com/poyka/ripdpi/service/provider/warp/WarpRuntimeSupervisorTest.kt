@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.provider.warp
 
 import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.RipDpiWarpConfig
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.data.WarpRouteModeRules
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.service.platform.supervision.SupervisorExitCause
 import com.poyka.ripdpi.service.relay.config.RelayRuntimeNetworkMode
 import com.poyka.ripdpi.service.testsupport.ScriptedSupervisorExit

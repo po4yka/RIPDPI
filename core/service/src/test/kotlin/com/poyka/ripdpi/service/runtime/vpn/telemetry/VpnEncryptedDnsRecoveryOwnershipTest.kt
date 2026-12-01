@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.vpn.telemetry
 
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
 import com.poyka.ripdpi.service.runtime.session.VpnRuntimeSession
 import com.poyka.ripdpi.service.runtime.vpn.dns.VpnDnsPolicyCoordinator

@@ -11,10 +11,10 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.status.AppStatus
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

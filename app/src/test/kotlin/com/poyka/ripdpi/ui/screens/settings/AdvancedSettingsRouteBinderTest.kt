@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AdaptiveMarkerBalanced
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.CanonicalDefaultSplitMarker
-import com.poyka.ripdpi.data.FakeOrderInterleaveRealFirst
-import com.poyka.ripdpi.data.FakeSeqModeSequential
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.AdaptiveMarkerBalanced
+import com.poyka.ripdpi.data.strategy.CanonicalDefaultSplitMarker
+import com.poyka.ripdpi.data.strategy.FakeOrderInterleaveRealFirst
+import com.poyka.ripdpi.data.strategy.FakeSeqModeSequential
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.toWarpSettingsModel
 import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.proto.AppSettings

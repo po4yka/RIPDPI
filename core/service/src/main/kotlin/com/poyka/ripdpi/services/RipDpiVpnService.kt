@@ -8,17 +8,17 @@ import android.os.Build
 import androidx.annotation.Keep
 import androidx.lifecycle.lifecycleScope
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DeviceRuntimeForegroundCallKind
 import com.poyka.ripdpi.data.DeviceRuntimeForegroundServiceType
 import com.poyka.ripdpi.data.DeviceRuntimeLifecyclePhase
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceRecoveryReceiptCollector
 import com.poyka.ripdpi.service.check.acceptance.isRecoveryReceiptStartAction
@@ -657,7 +657,7 @@ class RipDpiVpnService :
                     discardIdleStart(startId)
                 }
 
-                (action == com.poyka.ripdpi.data.startAction || action == transportActivationStartAction) &&
+                (action == com.poyka.ripdpi.data.status.startAction || action == transportActivationStartAction) &&
                     intent.capturedRuntimeActivation(pauseAuthority, Mode.VPN) == null -> {
                     discardIdleStart(startId)
                 }

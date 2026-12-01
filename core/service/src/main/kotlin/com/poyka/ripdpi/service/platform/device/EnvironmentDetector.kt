@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.platform.device
 
 import android.os.Build
-import com.poyka.ripdpi.data.EnvironmentKind
+import com.poyka.ripdpi.data.network.EnvironmentKind
 import javax.inject.Inject
 import javax.inject.Singleton
 

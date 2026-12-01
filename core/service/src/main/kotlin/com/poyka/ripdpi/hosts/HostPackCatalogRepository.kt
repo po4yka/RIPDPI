@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.hosts
 
 import android.content.Context
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradation
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.HostPackCatalog
 import com.poyka.ripdpi.data.HostPackCatalogRemoteSourceName
 import com.poyka.ripdpi.data.HostPackCatalogRemoteSourceRef
@@ -15,6 +13,8 @@ import com.poyka.ripdpi.data.curatedHostPackCatalogFromGeosite
 import com.poyka.ripdpi.data.hostPackCatalogFromJson
 import com.poyka.ripdpi.data.hostPackCatalogSnapshotFromJson
 import com.poyka.ripdpi.data.hostPackManifestFromJson
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradation
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.toJson
 import com.poyka.ripdpi.proto.GeositeCatalog
 import com.poyka.ripdpi.storage.AtomicTextFileWriter

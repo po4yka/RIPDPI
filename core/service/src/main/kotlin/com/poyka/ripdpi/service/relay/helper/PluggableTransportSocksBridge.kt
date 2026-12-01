@@ -11,7 +11,7 @@ package com.poyka.ripdpi.service.relay.helper
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import java.io.Closeable
 import java.io.EOFException
 import java.io.IOException

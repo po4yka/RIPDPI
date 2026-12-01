@@ -2,6 +2,8 @@ package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.data.backup.BackupSettingsConverter
 import com.poyka.ripdpi.data.backup.BackupVariant
+import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
+import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proto.VpnEngineFailureAction
 import org.junit.Assert.assertEquals

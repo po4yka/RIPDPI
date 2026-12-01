@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileActivationReceipt
 import com.poyka.ripdpi.data.ProfileMutationCoordinator
@@ -11,6 +10,7 @@ import com.poyka.ripdpi.data.RuntimeActivationReceipt
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.awg.requireRuntimeReady
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter

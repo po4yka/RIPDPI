@@ -9,7 +9,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.RouteInfo
 import android.os.Build
-import com.poyka.ripdpi.data.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.service.dns.DirectDnsUnderlayAuthority
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverEvent
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver

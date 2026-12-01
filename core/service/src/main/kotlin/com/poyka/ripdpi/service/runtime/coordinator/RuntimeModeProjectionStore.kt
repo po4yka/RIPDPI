@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.runtime.coordinator
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.RuntimeTelemetryState
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

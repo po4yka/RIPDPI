@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.data.subscription
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.serialization.RipDpiLenientJson
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable

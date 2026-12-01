@@ -2,7 +2,7 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.NetworkPathObservation
+import com.poyka.ripdpi.data.network.NetworkPathObservation
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.routing.app
 
 import android.content.pm.PackageManager
 import android.net.VpnService
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.testsupport.PausedServiceReconstructionFixture
 import com.poyka.ripdpi.service.testsupport.awaitPausedServiceDestruction

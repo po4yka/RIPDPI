@@ -5,7 +5,7 @@ import android.app.NotificationManager
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.Subscription
-import com.poyka.ripdpi.data.SubscriptionLifecycleState
+import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull

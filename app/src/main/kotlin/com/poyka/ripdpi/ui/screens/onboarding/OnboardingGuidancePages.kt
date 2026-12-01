@@ -21,10 +21,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.BuiltInDnsProviders
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.canonicalDefaultDnsProviderDefinition
-import com.poyka.ripdpi.data.dnsProviderById
+import com.poyka.ripdpi.data.dns.BuiltInDnsProviders
+import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
+import com.poyka.ripdpi.data.dns.dnsProviderById
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.LanguagePickerSheet
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant

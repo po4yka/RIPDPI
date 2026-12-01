@@ -13,7 +13,7 @@ import com.poyka.ripdpi.core.detection.hasIncompleteChecks
 import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.platform.userMessageRes
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException

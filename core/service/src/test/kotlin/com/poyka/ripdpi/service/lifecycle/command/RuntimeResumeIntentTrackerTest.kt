@@ -19,7 +19,7 @@ class RuntimeResumeIntentTrackerTest {
         val tracker = RuntimeResumeIntentTracker(authority)
         val arbiter = ServiceIntentArbiter(authority)
         val receipt =
-            authority.reserveStart(com.poyka.ripdpi.data.Mode.Proxy)
+            authority.reserveStart(com.poyka.ripdpi.data.status.Mode.Proxy)
         val lease = checkNotNull(arbiter.dispatchExplicit(receipt))
         val resumeLease = tracker.captureResumeLease()
         val callbackEntered = CountDownLatch(1)

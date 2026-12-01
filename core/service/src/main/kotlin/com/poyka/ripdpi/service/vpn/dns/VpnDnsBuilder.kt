@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.vpn.dns
 
-import com.poyka.ripdpi.data.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 
 /**
  * DNS address injected into the VPN tunnel for encrypted-mode profiles.

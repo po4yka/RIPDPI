@@ -20,18 +20,9 @@ import com.poyka.ripdpi.core.Tun2SocksBridge
 import com.poyka.ripdpi.core.Tun2SocksBridgeFactory
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.TunForwardingEvidence
-import com.poyka.ripdpi.data.ActiveDnsSettings
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.CurrentTransportPolicyEnvelopeVersion
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.ProxyGroup
@@ -41,9 +32,6 @@ import com.poyka.ripdpi.data.RelayCredentialStore
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.data.RememberedNetworkPolicyJson
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServerCapabilityObservation
 import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServerCapabilityScope
@@ -52,24 +40,36 @@ import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TemporaryResolverOverride
-import com.poyka.ripdpi.data.TransportPolicy
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
 import com.poyka.ripdpi.data.TunnelStats
-import com.poyka.ripdpi.data.WifiNetworkIdentityTuple
-import com.poyka.ripdpi.data.activeDnsSettings
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.derivedFallbackRequired
-import com.poyka.ripdpi.data.derivedHandshakeFailureClass
-import com.poyka.ripdpi.data.derivedQuicUsable
-import com.poyka.ripdpi.data.derivedUdpUsable
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.NetworkEdgePreferenceStore
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.effectiveTransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.CurrentTransportPolicyEnvelopeVersion
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.WifiNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.derivedFallbackRequired
+import com.poyka.ripdpi.data.network.derivedHandshakeFailureClass
+import com.poyka.ripdpi.data.network.derivedQuicUsable
+import com.poyka.ripdpi.data.network.derivedUdpUsable
 import com.poyka.ripdpi.data.routing.PackageRoutingRule
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
@@ -323,10 +323,11 @@ internal class TestRememberedNetworkPolicyStore : RememberedNetworkPolicyStore {
 }
 
 internal class TestNetworkDnsPathPreferenceStore : NetworkDnsPathPreferenceStore {
-    private val preferences = linkedMapOf<String, com.poyka.ripdpi.data.EncryptedDnsPathCandidate>()
+    private val preferences = linkedMapOf<String, com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate>()
 
-    override suspend fun getPreferredPath(fingerprintHash: String): com.poyka.ripdpi.data.EncryptedDnsPathCandidate? =
-        preferences[fingerprintHash]
+    override suspend fun getPreferredPath(
+        fingerprintHash: String,
+    ): com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate? = preferences[fingerprintHash]
 
     override suspend fun clearAll() {
         preferences.clear()
@@ -338,7 +339,7 @@ internal class TestNetworkDnsPathPreferenceStore : NetworkDnsPathPreferenceStore
 
     override suspend fun rememberPreferredPath(
         fingerprint: NetworkFingerprint,
-        path: com.poyka.ripdpi.data.EncryptedDnsPathCandidate,
+        path: com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate,
         recordedAt: Long?,
     ): NetworkDnsPathPreferenceEntity {
         val fingerprintHash = fingerprint.scopeKey()
@@ -353,7 +354,7 @@ internal class TestNetworkDnsPathPreferenceStore : NetworkDnsPathPreferenceStore
 
     fun setPreferredPath(
         fingerprintHash: String,
-        path: com.poyka.ripdpi.data.EncryptedDnsPathCandidate,
+        path: com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate,
     ) {
         preferences[fingerprintHash] = path
     }
@@ -550,18 +551,18 @@ internal class TestServerCapabilityStore : ServerCapabilityStore {
 
 internal class TestNetworkEdgePreferenceStore : NetworkEdgePreferenceStore {
     private val preferences =
-        linkedMapOf<Triple<String, String, String>, List<com.poyka.ripdpi.data.PreferredEdgeCandidate>>()
+        linkedMapOf<Triple<String, String, String>, List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>>()
 
     override suspend fun getPreferredEdges(
         fingerprintHash: String,
         host: String,
         transportKind: String,
-    ): List<com.poyka.ripdpi.data.PreferredEdgeCandidate> =
+    ): List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate> =
         preferences[Triple(fingerprintHash, host.lowercase(), transportKind.lowercase())].orEmpty()
 
     override suspend fun getPreferredEdgesForRuntime(
         fingerprintHash: String,
-    ): Map<String, List<com.poyka.ripdpi.data.PreferredEdgeCandidate>> =
+    ): Map<String, List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>> =
         preferences
             .filterKeys { (storedFingerprintHash, _, _) -> storedFingerprintHash == fingerprintHash }
             .entries
@@ -577,7 +578,7 @@ internal class TestNetworkEdgePreferenceStore : NetworkEdgePreferenceStore {
         fingerprint: NetworkFingerprint,
         host: String,
         transportKind: String,
-        edges: List<com.poyka.ripdpi.data.PreferredEdgeCandidate>,
+        edges: List<com.poyka.ripdpi.data.network.PreferredEdgeCandidate>,
         recordedAt: Long?,
     ): NetworkEdgePreferenceEntity {
         val key = Triple(fingerprint.scopeKey(), host.lowercase(), transportKind.lowercase())
@@ -621,7 +622,7 @@ internal class TestNetworkEdgePreferenceStore : NetworkEdgePreferenceStore {
                             )
                     } else {
                         add(
-                            com.poyka.ripdpi.data.PreferredEdgeCandidate(
+                            com.poyka.ripdpi.data.network.PreferredEdgeCandidate(
                                 ip = ip,
                                 transportKind = key.third,
                                 ipVersion = if (ip.contains(':')) "ipv6" else "ipv4",
@@ -1722,6 +1723,6 @@ internal fun testRequestedRuntimeConfigurationCapture(
 
 internal fun testRelayResolutionInputs(
     quic: OwnedRelayQuicMigrationConfig = OwnedRelayQuicMigrationConfig(),
-    tlsProfile: String = com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable,
+    tlsProfile: String = com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable,
     featureFlags: Map<String, Boolean> = emptyMap(),
 ): RelayResolutionInputs = RelayResolutionInputs(tlsProfile, featureFlags, quic)

@@ -3,7 +3,7 @@ package com.poyka.ripdpi.data.diagnostics
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.poyka.ripdpi.data.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import kotlinx.serialization.Serializable
 
 @Entity(

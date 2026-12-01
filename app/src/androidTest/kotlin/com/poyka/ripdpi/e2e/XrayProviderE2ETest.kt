@@ -22,9 +22,7 @@ import com.poyka.ripdpi.core.XrayNativeBridge
 import com.poyka.ripdpi.core.XrayProtectController
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.PausePhase
@@ -45,9 +43,11 @@ import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.TlsFingerprintProfileFirefoxStable
-import com.poyka.ripdpi.data.displayMessage
-import com.poyka.ripdpi.data.setStrategyChains
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.displayMessage
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileFirefoxStable
+import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.data.xray.DurableXrayProfileStore
 import com.poyka.ripdpi.data.xray.XrayImportParser
 import com.poyka.ripdpi.data.xray.XrayListenerState
@@ -305,7 +305,7 @@ class XrayProviderE2ETest {
         runBlocking { controller.stop() }
         awaitUntil { state.status.value.first == AppStatus.Halted }
         ensureLocalNetworkAccessGranted(context)
-        if (android.os.Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.LocalNetworkPermissionApi) {
+        if (android.os.Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi) {
             ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
         }
         ensureVpnConsentGranted(context)

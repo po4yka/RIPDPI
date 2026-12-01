@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.DiagnosticActiveConnectionPolicy
 
 internal fun selectActiveConnectionPolicy(

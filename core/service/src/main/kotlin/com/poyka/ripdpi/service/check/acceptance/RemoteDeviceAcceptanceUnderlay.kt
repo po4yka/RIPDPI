@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.check.acceptance
 
-import com.poyka.ripdpi.data.NetworkPathObservation
+import com.poyka.ripdpi.data.network.NetworkPathObservation
 import com.poyka.ripdpi.service.relay.health.RelayUdpPayloadFamily
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelAppliedNetworkReceipt
 

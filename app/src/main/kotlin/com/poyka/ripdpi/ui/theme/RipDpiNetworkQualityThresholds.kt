@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.theme
 
 /**
- * Presentation thresholds for [com.poyka.ripdpi.data.ConnectionQualitySnapshot]
+ * Presentation thresholds for [com.poyka.ripdpi.data.status.ConnectionQualitySnapshot]
  * -> tone resolution. These are UI-policy decisions, not data-plane policy.
  *
  * Justifications:

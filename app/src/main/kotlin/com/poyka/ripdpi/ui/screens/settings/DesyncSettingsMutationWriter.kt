@@ -1,21 +1,21 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.CanonicalDefaultSplitMarker
 import com.poyka.ripdpi.data.DefaultAdaptiveFakeTtlFallback
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
-import com.poyka.ripdpi.data.isTlsPrelude
-import com.poyka.ripdpi.data.isValidOobData
-import com.poyka.ripdpi.data.normalizeOffsetExpression
-import com.poyka.ripdpi.data.normalizeTcpFlagMask
-import com.poyka.ripdpi.data.parseStrategyChainDsl
-import com.poyka.ripdpi.data.primaryTcpChainStep
-import com.poyka.ripdpi.data.rewritePrimaryTcpMarker
-import com.poyka.ripdpi.data.setStrategyChains
-import com.poyka.ripdpi.data.supportsAdaptiveMarker
-import com.poyka.ripdpi.data.validateStrategyChainUsage
+import com.poyka.ripdpi.data.strategy.CanonicalDefaultSplitMarker
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.isTlsPrelude
+import com.poyka.ripdpi.data.strategy.isValidOobData
+import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
+import com.poyka.ripdpi.data.strategy.normalizeTcpFlagMask
+import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.primaryTcpChainStep
+import com.poyka.ripdpi.data.strategy.rewritePrimaryTcpMarker
+import com.poyka.ripdpi.data.strategy.setStrategyChains
+import com.poyka.ripdpi.data.strategy.supportsAdaptiveMarker
+import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
 import com.poyka.ripdpi.ui.state.SettingsUiState
 

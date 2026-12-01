@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.testsupport.sampleRememberedPolicyEntity
 import com.poyka.ripdpi.service.testsupport.sampleResolution
 import org.junit.Assert.assertEquals

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.StringResolver
 
 internal fun Mode.startSenderName(stringResolver: StringResolver): String =

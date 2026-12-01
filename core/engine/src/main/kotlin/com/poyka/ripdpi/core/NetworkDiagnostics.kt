@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.lifetime.HandleReservation
-import com.poyka.ripdpi.data.NativeError
+import com.poyka.ripdpi.data.status.NativeError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject

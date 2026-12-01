@@ -6,10 +6,10 @@ import com.poyka.ripdpi.activities.ConnectionState
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.activities.VpnDataPlaneStatus
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoq
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayKindVlessReality
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary

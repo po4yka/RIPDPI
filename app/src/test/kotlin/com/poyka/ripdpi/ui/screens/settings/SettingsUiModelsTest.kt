@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.settings.state.toUiState
 import com.poyka.ripdpi.ui.screens.dns.DnsUiState
@@ -106,7 +106,7 @@ class SettingsUiModelsTest {
                     ServiceTelemetrySnapshot(
                         status = AppStatus.Running,
                         runtimeFieldTelemetry =
-                            com.poyka.ripdpi.data.RuntimeFieldTelemetry(
+                            com.poyka.ripdpi.data.status.RuntimeFieldTelemetry(
                                 dhtTriggerCorrelationActive = true,
                                 dhtTriggerCorrelationReason =
                                     "Recent UDP traffic to 134.195.198.23:6881 was followed " +

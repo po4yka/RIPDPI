@@ -2,11 +2,11 @@ package com.poyka.ripdpi.service.policy.applied
 
 import com.poyka.ripdpi.data.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.AppliedRuntimeConfigurationSource
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.RuntimeConfigurationApplyFailure
 import com.poyka.ripdpi.data.RuntimeConfigurationAttempt
 import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.session.config.CandidateConfigurationProof
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentity
 import dagger.Binds

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.normalizeHostAutolearnMaxHosts
-import com.poyka.ripdpi.data.normalizeHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnPenaltyTtlHours
 
 internal class HostAutolearnSettingsMutationWriter(
     update: (String, String, SettingsMutation) -> Unit,

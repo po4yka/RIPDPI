@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.strategy
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradation
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.InMemoryStrategyPackStateStore
 import com.poyka.ripdpi.data.StrategyPackCatalog
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceBundled
@@ -17,6 +15,8 @@ import com.poyka.ripdpi.data.StrategyPackSnapshot
 import com.poyka.ripdpi.data.StrategyPackTlsProfileSet
 import com.poyka.ripdpi.data.StrategyPackTransportModule
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradation
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation

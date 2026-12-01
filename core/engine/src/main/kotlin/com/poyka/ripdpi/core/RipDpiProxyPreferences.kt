@@ -409,7 +409,8 @@ class RipDpiProxyJsonPreferences(
     private val geoipDbPath: String? = null,
     private val geositeDbPath: String? = null,
     private val localProxyOverrides: LocalProxySessionOverrides = LocalProxySessionOverrides(),
-    private val environmentKind: com.poyka.ripdpi.data.EnvironmentKind = com.poyka.ripdpi.data.EnvironmentKind.Unknown,
+    private val environmentKind: com.poyka.ripdpi.data.network.EnvironmentKind =
+        com.poyka.ripdpi.data.network.EnvironmentKind.Unknown,
     private val relayRuntimeSelection: RipDpiRelayConfig? = null,
     internal val awg: AwgActivationRequest? = null,
 ) : RipDpiProxyPreferences {

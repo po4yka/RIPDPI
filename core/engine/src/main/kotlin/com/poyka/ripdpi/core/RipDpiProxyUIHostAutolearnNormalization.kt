@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.normalizeHostAutolearnMaxHosts
-import com.poyka.ripdpi.data.normalizeHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnPenaltyTtlHours
 
 internal fun normalizeHostAutolearnConfig(config: RipDpiHostAutolearnConfig): RipDpiHostAutolearnConfig =
     config.copy(

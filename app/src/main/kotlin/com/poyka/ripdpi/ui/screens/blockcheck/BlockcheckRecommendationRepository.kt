@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.blockcheck
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.setRawStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.setRawStrategyChainDsl
 import com.poyka.ripdpi.diagnostics.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.toStrategyActivationYaml
 import dagger.Binds

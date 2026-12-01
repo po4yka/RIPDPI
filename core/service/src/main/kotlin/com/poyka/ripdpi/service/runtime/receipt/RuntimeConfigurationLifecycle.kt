@@ -167,11 +167,11 @@ internal class RuntimeConfigurationLifecycle
 
         fun serviceStatusChanged(
             session: ServiceRuntimeSession?,
-            status: com.poyka.ripdpi.data.ServiceStatus,
+            status: com.poyka.ripdpi.data.status.ServiceStatus,
             retainHandoverClaim: Boolean = false,
         ) {
             when (status) {
-                com.poyka.ripdpi.data.ServiceStatus.Failed -> {
+                com.poyka.ripdpi.data.status.ServiceStatus.Failed -> {
                     failed(
                         session,
                         RuntimeConfigurationApplyFailure.RuntimeRejected,
@@ -179,7 +179,7 @@ internal class RuntimeConfigurationLifecycle
                     )
                 }
 
-                com.poyka.ripdpi.data.ServiceStatus.Disconnected -> {
+                com.poyka.ripdpi.data.status.ServiceStatus.Disconnected -> {
                     stopped(session)
                 }
 

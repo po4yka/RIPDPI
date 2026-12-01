@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.data.InitialTransportSelectionException
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.awg.RecordingAmneziaWgRuntimeConfigResolver

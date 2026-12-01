@@ -990,7 +990,7 @@ Connect plus read stays under the 5 s budget of the comparator. A silent provide
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/shared/DnsClassification.kt#DnsClassification
 
-This enum mirrors the wire values of the engine contract and com.poyka.ripdpi.data.DirectDnsClassification. It lives in the neutral shared package, so neither mode arm depends on the module of the other. It has no platform HTTP or VpnService references on purpose.
+This enum mirrors the wire values of the engine contract and com.poyka.ripdpi.data.network.DirectDnsClassification. It lives in the neutral shared package, so neither mode arm depends on the module of the other. It has no platform HTTP or VpnService references on purpose.
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/workflow/DiagnosticsHomeWorkflowServiceImpl.kt#DiagnosticsHomeRecommendationApplier.applyValidatedRecommendation
 

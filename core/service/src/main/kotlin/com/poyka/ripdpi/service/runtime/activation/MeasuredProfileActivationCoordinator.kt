@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.runtime.activation
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ProfileMutationRecoveryCoordinator
 import com.poyka.ripdpi.data.ProfileUtilityReference
 import com.poyka.ripdpi.data.ProfileUtilitySelectionResult
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

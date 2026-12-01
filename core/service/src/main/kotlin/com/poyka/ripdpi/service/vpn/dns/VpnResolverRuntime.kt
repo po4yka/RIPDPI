@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.vpn.dns
 
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
 import com.poyka.ripdpi.data.TemporaryResolverOverride
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.proto.AppSettings
 
 internal data class EffectiveDnsResolution(

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.effectiveTcpChainSteps
-import com.poyka.ripdpi.data.effectiveUdpChainSteps
-import com.poyka.ripdpi.data.setGroupActivationFilterCompat
-import com.poyka.ripdpi.data.setStrategyChains
+import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
+import com.poyka.ripdpi.data.strategy.effectiveUdpChainSteps
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
+import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.proto.AppSettings
 
 fun RipDpiProxyUIPreferences.applyStrategyToSettings(

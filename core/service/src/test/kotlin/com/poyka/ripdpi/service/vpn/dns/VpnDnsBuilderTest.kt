@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.vpn.dns
 
-import com.poyka.ripdpi.data.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.service.runtime.vpn.dns.vpnBuilderDnsServers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -9,10 +9,10 @@ import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiWarpAmneziaConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
-import com.poyka.ripdpi.data.EntropyModeCombined
-import com.poyka.ripdpi.data.TlsFingerprintProfileChromeStable
 import com.poyka.ripdpi.data.WarpEndpointSelectionManual
 import com.poyka.ripdpi.data.WarpRouteModeRules
+import com.poyka.ripdpi.data.strategy.EntropyModeCombined
+import com.poyka.ripdpi.data.strategy.TlsFingerprintProfileChromeStable
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
@@ -537,8 +537,8 @@ class DiagnosticsHomeWorkflowServiceTest {
     }
 
     private fun resolverAuditWorkflow(
-        originalNetwork: com.poyka.ripdpi.data.NetworkFingerprint,
-        currentNetwork: com.poyka.ripdpi.data.NetworkFingerprint,
+        originalNetwork: com.poyka.ripdpi.data.network.NetworkFingerprint,
+        currentNetwork: com.poyka.ripdpi.data.network.NetworkFingerprint,
         installOverride: Boolean = true,
     ): Pair<DefaultDiagnosticsHomeWorkflowService, FakeAppSettingsRepository> {
         val report = resolverOnlyAuditReport("resolver-session")
@@ -580,14 +580,14 @@ class DiagnosticsHomeWorkflowServiceTest {
     }
 
     private fun fingerprint(scopeKey: String) =
-        com.poyka.ripdpi.data.NetworkFingerprint(
+        com.poyka.ripdpi.data.network.NetworkFingerprint(
             transport = "wifi",
             networkValidated = true,
             captivePortalDetected = false,
             privateDnsMode = "system",
             dnsServers = emptyList(),
             wifi =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.network
                     .WifiNetworkIdentityTuple(ssid = scopeKey),
         )
 

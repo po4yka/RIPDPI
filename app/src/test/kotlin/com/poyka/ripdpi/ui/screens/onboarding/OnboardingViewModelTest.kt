@@ -7,8 +7,8 @@ import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakePermissionPlatformBridge
 import com.poyka.ripdpi.activities.FakePermissionStatusProvider
 import com.poyka.ripdpi.activities.FakeStringResolver
-import com.poyka.ripdpi.data.DnsProviderGoogle
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.dns.DnsProviderGoogle
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.permissions.PermissionResult
 import com.poyka.ripdpi.permissions.PermissionSnapshot
 import com.poyka.ripdpi.permissions.PermissionStatus

@@ -5,9 +5,9 @@ import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.withoutPacketStrategies
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepKind
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.utility.shellSplit
 import dagger.Module

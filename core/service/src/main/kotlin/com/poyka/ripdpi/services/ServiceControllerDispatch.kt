@@ -5,12 +5,12 @@ import android.content.Intent
 import android.net.VpnService
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.command.stampRuntimeActivation
 import com.poyka.ripdpi.service.lifecycle.command.stampRuntimeStop

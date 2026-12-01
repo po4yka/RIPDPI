@@ -1,5 +1,23 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.dns.BuiltInDnsProviders
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.EncryptedDnsConfigInput
+import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
+import com.poyka.ripdpi.data.dns.canonicalDefaultPlainDnsIp
+import com.poyka.ripdpi.data.dns.canonicalDefaultUdpDnsServer
+import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

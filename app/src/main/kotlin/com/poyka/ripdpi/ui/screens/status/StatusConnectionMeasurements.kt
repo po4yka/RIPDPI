@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
 import com.poyka.ripdpi.service.telemetry.snapshot.freshness

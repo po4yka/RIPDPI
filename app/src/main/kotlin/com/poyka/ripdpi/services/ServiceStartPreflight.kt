@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.data.LocalNetworkAccessRequiredException
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.platform.device.RuntimePermissionChecker
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceStartLocalNetworkPreflight
 import dagger.Binds

@@ -6,8 +6,8 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.data.normalizeAppRoutingPolicyMode
 import com.poyka.ripdpi.data.normalizeDhtMitigationMode
-import com.poyka.ripdpi.data.normalizeHostAutolearnMaxHosts
-import com.poyka.ripdpi.data.normalizeHostAutolearnPenaltyTtlHours
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnMaxHosts
+import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnPenaltyTtlHours
 import com.poyka.ripdpi.data.toWarpSettingsModel
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot

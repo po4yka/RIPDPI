@@ -8,10 +8,10 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.Process
-import com.poyka.ripdpi.data.VpnRouteEvidenceProvider
-import com.poyka.ripdpi.data.VpnRouteFamilyIpv4
-import com.poyka.ripdpi.data.VpnRouteFamilyIpv6
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.network.VpnRouteFamilyIpv4
+import com.poyka.ripdpi.data.network.VpnRouteFamilyIpv6
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
 import com.poyka.ripdpi.service.vpn.tunnel.PrivateTunIdentity
 import dagger.Binds
 import dagger.Module

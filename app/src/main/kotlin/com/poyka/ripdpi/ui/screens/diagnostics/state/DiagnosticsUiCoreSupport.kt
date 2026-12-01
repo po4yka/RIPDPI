@@ -6,7 +6,7 @@ import android.text.format.Formatter
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
-import com.poyka.ripdpi.data.DirectModeVerdictResult
+import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.diagnostics.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 import com.poyka.ripdpi.diagnostics.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.DiagnosticScanSession
@@ -405,11 +405,11 @@ internal fun DiagnosticsUiCoreSupport.pathModeLabel(
 
             ScanPathMode.IN_PATH.name -> {
                 when {
-                    serviceMode.equals(com.poyka.ripdpi.data.Mode.VPN.name, ignoreCase = true) -> {
+                    serviceMode.equals(com.poyka.ripdpi.data.status.Mode.VPN.name, ignoreCase = true) -> {
                         R.string.diagnostics_scope_active_vpn_label
                     }
 
-                    serviceMode.equals(com.poyka.ripdpi.data.Mode.Proxy.name, ignoreCase = true) -> {
+                    serviceMode.equals(com.poyka.ripdpi.data.status.Mode.Proxy.name, ignoreCase = true) -> {
                         R.string.diagnostics_scope_active_proxy_label
                     }
 

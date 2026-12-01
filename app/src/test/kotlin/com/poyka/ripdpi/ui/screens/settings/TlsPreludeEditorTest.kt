@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.DefaultTlsRandRecFragmentCount
-import com.poyka.ripdpi.data.DefaultTlsRandRecMaxFragmentSize
-import com.poyka.ripdpi.data.DefaultTlsRandRecMinFragmentSize
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.DefaultTlsRandRecFragmentCount
+import com.poyka.ripdpi.data.strategy.DefaultTlsRandRecMaxFragmentSize
+import com.poyka.ripdpi.data.strategy.DefaultTlsRandRecMinFragmentSize
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals

@@ -4,8 +4,8 @@ import android.content.Context
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayFactory
 import com.poyka.ripdpi.core.RipDpiRelayRuntime
-import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
+import com.poyka.ripdpi.data.status.NativeError
 import com.poyka.ripdpi.service.relay.cloudflare.CloudflarePublishConfigParser
 import com.poyka.ripdpi.service.relay.cloudflare.CloudflarePublishProcessSupervisor
 import com.poyka.ripdpi.service.relay.cloudflare.CloudflarePublishReadinessPoller

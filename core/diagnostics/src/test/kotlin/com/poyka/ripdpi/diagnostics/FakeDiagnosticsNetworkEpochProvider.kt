@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpoch
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
 
 internal data class FakeDiagnosticsNetworkEpoch(
     val generation: Long = 1,

@@ -6,9 +6,9 @@ import android.net.VpnService
 import android.os.Build
 import android.os.PowerManager
 import com.poyka.ripdpi.automation.AutomationController
-import com.poyka.ripdpi.data.LocalNetworkPermission
-import com.poyka.ripdpi.data.LocalNetworkPermissionApi
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import dagger.Binds

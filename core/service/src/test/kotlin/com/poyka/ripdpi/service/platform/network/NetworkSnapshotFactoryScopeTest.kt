@@ -6,12 +6,12 @@ import android.Manifest
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.NetworkInfo
-import com.poyka.ripdpi.data.CellularNetworkIdentityTuple
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpoch
-import com.poyka.ripdpi.data.NativeNetworkSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.NetworkMetadataCaptureScope
+import com.poyka.ripdpi.data.network.CellularNetworkIdentityTuple
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.service.dns.DirectDnsUnderlayAuthority
 import com.poyka.ripdpi.service.vpn.route.VpnRouteLifecycleReceiptStore
 import org.junit.Assert.assertEquals

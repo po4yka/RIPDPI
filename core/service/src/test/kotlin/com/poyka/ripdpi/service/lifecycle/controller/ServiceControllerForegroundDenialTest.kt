@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DesiredRuntimeState
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.boot.BootSessionPointer
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.command.ResumeLeaseOwnership
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.lifecycle.command.capturedRuntimeActivation

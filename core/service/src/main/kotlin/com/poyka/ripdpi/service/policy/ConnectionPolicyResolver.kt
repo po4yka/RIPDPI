@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.policy
 
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
-import com.poyka.ripdpi.data.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.TemporaryResolverOverride
-import com.poyka.ripdpi.data.VpnDnsPolicyJson
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
+import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfiguration
 import com.poyka.ripdpi.service.vpn.dns.ValidatedSplitStrictDnsPolicy

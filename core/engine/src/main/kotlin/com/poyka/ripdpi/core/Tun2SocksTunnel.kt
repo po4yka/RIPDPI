@@ -5,9 +5,9 @@ import com.poyka.ripdpi.core.codec.PacketBackendWire
 import com.poyka.ripdpi.core.codec.insertWireFields
 import com.poyka.ripdpi.core.lifetime.HandleReservation
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.status.NativeError
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.Dispatchers

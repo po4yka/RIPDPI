@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusObserved
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusSuppressed
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicy
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
@@ -34,7 +34,7 @@ private const val ScopeKeyDisplayLength = 12
  * Drives the per-network policy inspector. The screen lists every remembered network policy by a
  * privacy-safe label and exposes per-entry delete + clear-all. No raw network identifier
  * (SSID / BSSID / IP / IMEI) ever reaches this layer: [DiagnosticsRememberedPolicy.summary] is a
- * pre-sanitised [com.poyka.ripdpi.data.NetworkFingerprintSummary], and [fingerprintHash] is a
+ * pre-sanitised [com.poyka.ripdpi.data.network.NetworkFingerprintSummary], and [fingerprintHash] is a
  * SHA-256 scope hash. See `.claude/rules/network-fingerprint-privacy.md`.
  */
 @HiltViewModel
@@ -89,7 +89,7 @@ class RememberedNetworksViewModel
                         fingerprintHash = entry.fingerprintHash,
                         mode = entry.modeKey,
                         proxyConfigJson = "",
-                        source = com.poyka.ripdpi.data.RememberedNetworkPolicySource.UNKNOWN,
+                        source = com.poyka.ripdpi.data.network.RememberedNetworkPolicySource.UNKNOWN,
                         status = entry.statusKey,
                         firstObservedAt = 0L,
                         updatedAt = 0L,

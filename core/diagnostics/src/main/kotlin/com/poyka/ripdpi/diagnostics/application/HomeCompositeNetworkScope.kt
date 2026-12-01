@@ -3,8 +3,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.detection.DetectionScope
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsNetworkScope
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject

@@ -2,8 +2,8 @@ package com.poyka.ripdpi.services
 
 import android.app.Service
 import android.content.Intent
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.startAction
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.startAction
 import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
 import com.poyka.ripdpi.service.testsupport.PausedServiceReconstructionFixture
 import com.poyka.ripdpi.service.testsupport.awaitPausedServiceDestruction

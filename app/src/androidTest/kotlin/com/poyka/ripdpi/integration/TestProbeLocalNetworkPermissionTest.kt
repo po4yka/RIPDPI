@@ -4,8 +4,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.data.LocalNetworkPermission
-import com.poyka.ripdpi.data.LocalNetworkPermissionApi
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
 import com.poyka.ripdpi.e2e.ensureLocalNetworkAccessGranted
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

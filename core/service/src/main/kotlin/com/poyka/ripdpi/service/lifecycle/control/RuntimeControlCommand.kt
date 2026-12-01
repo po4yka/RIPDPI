@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.lifecycle.control
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 
 /**
  * A typed request for a runtime change, routed through [RuntimeControlPlane].

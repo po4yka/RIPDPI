@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.dns
 
-import com.poyka.ripdpi.data.DnsMode
+import com.poyka.ripdpi.data.network.DnsMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

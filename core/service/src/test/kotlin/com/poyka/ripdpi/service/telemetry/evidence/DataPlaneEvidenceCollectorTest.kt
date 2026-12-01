@@ -2,10 +2,10 @@ package com.poyka.ripdpi.service.telemetry.evidence
 
 import com.poyka.ripdpi.core.ProxyForwardingEvidence
 import com.poyka.ripdpi.core.TunForwardingEvidence
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.service.telemetry.snapshot.VpnTelemetrySnapshot
 import com.poyka.ripdpi.service.testsupport.TestServiceClock
 import kotlinx.coroutines.CancellationException

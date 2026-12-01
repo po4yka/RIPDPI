@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.activities.FakeServiceStateStore
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.DefaultXrayProviderProbeCoordinator
 import com.poyka.ripdpi.data.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.data.xray.XrayProviderProbeReport

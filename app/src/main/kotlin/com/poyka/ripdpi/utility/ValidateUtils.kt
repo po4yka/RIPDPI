@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.utility
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 
 fun checkIp(ip: String): Boolean = NumericIp.parseAddress(ip) != null
 

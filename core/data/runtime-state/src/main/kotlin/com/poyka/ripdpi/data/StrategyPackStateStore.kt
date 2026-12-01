@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

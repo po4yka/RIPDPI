@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
 import android.content.Context
-import com.poyka.ripdpi.data.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprint
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

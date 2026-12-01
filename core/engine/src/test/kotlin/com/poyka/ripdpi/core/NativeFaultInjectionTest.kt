@@ -2,8 +2,8 @@ package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.testing.FaultOutcome
 import com.poyka.ripdpi.core.testing.FaultSpec
-import com.poyka.ripdpi.data.NativeError
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.status.NativeError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest

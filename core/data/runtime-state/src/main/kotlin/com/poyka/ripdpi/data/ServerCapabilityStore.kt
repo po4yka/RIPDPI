@@ -1,6 +1,25 @@
 package com.poyka.ripdpi.data
 
 import android.content.Context
+import com.poyka.ripdpi.data.network.CurrentTransportPolicyEnvelopeVersion
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeOutcome
+import com.poyka.ripdpi.data.network.DirectModePolicyRevalidationFailureThreshold
+import com.poyka.ripdpi.data.network.DirectModePolicyTtlMs
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.PreferredStack
+import com.poyka.ripdpi.data.network.QuicMode
+import com.poyka.ripdpi.data.network.TcpFamily
+import com.poyka.ripdpi.data.network.TransportPolicy
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.derivedFallbackRequired
+import com.poyka.ripdpi.data.network.derivedHandshakeFailureClass
+import com.poyka.ripdpi.data.network.derivedQuicUsable
+import com.poyka.ripdpi.data.network.derivedUdpUsable
+import com.poyka.ripdpi.data.strategy.normalizeStrategyFamilyToTcpFamily
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import dagger.Binds
 import dagger.Module

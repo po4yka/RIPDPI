@@ -2,8 +2,8 @@ package com.poyka.ripdpi.data.boot
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.commitOrThrow
+import com.poyka.ripdpi.data.status.Mode
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

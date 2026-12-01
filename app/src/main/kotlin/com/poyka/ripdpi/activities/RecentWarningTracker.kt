@@ -2,9 +2,9 @@ package com.poyka.ripdpi.activities
 
 import android.os.SystemClock
 import com.poyka.ripdpi.data.ApplicationScope
-import com.poyka.ripdpi.data.FailureClass
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

@@ -16,9 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.parseStrategyChainDsl
-import com.poyka.ripdpi.data.setStrategyChains
-import com.poyka.ripdpi.data.validateStrategyChainUsage
+import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.setStrategyChains
+import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
 import com.poyka.ripdpi.service.catalog.lua.LuaAssetManager
 import com.poyka.ripdpi.service.catalog.lua.luaJailRelativeScriptPath

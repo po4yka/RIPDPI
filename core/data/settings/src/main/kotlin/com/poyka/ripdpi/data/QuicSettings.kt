@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.proto.AppSettings
 
 const val QuicInitialModeDisabled = "disabled"

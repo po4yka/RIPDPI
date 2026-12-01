@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.telemetry.snapshot
 
 import com.poyka.ripdpi.data.ApplicationScope
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.DirectPathLearningEvent
 import com.poyka.ripdpi.data.DirectPathLearningSignal
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.service.routing.attribution.FlowAppAttributionStore
 import dagger.Binds
 import dagger.Module

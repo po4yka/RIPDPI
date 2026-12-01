@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.testsupport
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.RuntimeActivationReceipt
 import com.poyka.ripdpi.data.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.RuntimeAppliedUseIdentity
 import com.poyka.ripdpi.data.RuntimeAppliedUseReceipt
+import com.poyka.ripdpi.data.status.Mode
 
 /** Unit precondition for an earlier successful process; no claim of live native readiness. */
 internal fun testAppliedRuntimeCommand(

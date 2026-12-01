@@ -3,8 +3,8 @@
 package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
-import com.poyka.ripdpi.data.RawPathExecutionResult
 import com.poyka.ripdpi.data.diagnostics.DiagnosticProfileEntity
+import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import kotlinx.serialization.json.Json
 import java.util.UUID
 import javax.inject.Inject

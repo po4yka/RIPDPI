@@ -62,7 +62,7 @@ class DetectionCheckViewModel
     @Inject
     constructor(
         appSettingsRepository: AppSettingsRepository,
-        networkFingerprintProvider: com.poyka.ripdpi.data.NetworkFingerprintProvider,
+        networkFingerprintProvider: com.poyka.ripdpi.data.network.NetworkFingerprintProvider,
         routingProtectionCatalogService: RoutingProtectionCatalogService,
         detectionCheckRunner: DetectionCheckRunner,
         historyStore: DetectionHistoryRepository,

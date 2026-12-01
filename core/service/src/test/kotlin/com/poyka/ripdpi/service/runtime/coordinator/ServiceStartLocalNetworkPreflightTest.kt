@@ -2,10 +2,10 @@ package com.poyka.ripdpi.service.runtime.coordinator
 
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
-import com.poyka.ripdpi.data.LocalNetworkAccessRequiredException
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindWebTunnel
+import com.poyka.ripdpi.data.status.LocalNetworkAccessRequiredException
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfiguration
 import com.poyka.ripdpi.service.relay.config.RelayResolutionInputs
 import com.poyka.ripdpi.service.relay.health.RelayHealthScope

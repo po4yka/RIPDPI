@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.runtime.vpn.telemetry
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.protect.VpnProtectFailureEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart

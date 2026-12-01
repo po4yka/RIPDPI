@@ -2,10 +2,10 @@ package com.poyka.ripdpi.proxyimport
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
@@ -144,7 +144,7 @@ class SelectorColdStartupTest {
                 com.poyka.ripdpi.service.runtime.coordinator.FailedSwitchRestorer(
                     object : com.poyka.ripdpi.services.TestSynchronousServiceController() {
                         override fun recordStart(
-                            mode: com.poyka.ripdpi.data.Mode,
+                            mode: com.poyka.ripdpi.data.status.Mode,
                             receipt: com.poyka.ripdpi.data.RuntimeActivationReceipt?,
                         ) = error("Unexpected restart")
 

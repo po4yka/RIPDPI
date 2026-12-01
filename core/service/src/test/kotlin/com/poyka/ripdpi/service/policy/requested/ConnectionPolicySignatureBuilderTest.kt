@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.policy.requested
 
 import com.poyka.ripdpi.core.RipDpiListenConfig
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.status.Mode
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 

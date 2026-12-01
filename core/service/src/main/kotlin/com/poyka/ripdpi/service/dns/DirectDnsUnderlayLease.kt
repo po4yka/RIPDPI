@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.dns
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import java.io.FileDescriptor
 import java.net.Inet6Address
 import java.net.InetAddress

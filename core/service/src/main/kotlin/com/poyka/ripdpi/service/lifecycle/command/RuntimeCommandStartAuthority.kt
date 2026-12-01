@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.service.lifecycle.command
 
 import android.content.Intent
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseIntentAuthority
 import com.poyka.ripdpi.data.RuntimeActivationEnvelope
 import com.poyka.ripdpi.data.RuntimeActivationReceipt
 import com.poyka.ripdpi.data.RuntimeAppliedIntent
 import com.poyka.ripdpi.data.RuntimeCommandOrigin
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.serialization.RipDpiContractJson
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext

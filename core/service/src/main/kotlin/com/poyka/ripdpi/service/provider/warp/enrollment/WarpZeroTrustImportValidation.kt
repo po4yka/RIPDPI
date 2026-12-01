@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.provider.warp.enrollment
 
 import com.poyka.ripdpi.data.GlobalWarpEndpointScopeKey
-import com.poyka.ripdpi.data.NumericIp
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.service.provider.warp.endpoint.MaxWarpEndpointPort
 import com.poyka.ripdpi.service.provider.warp.endpoint.isWarpEndpointHost
 import com.poyka.ripdpi.service.provider.warp.endpoint.normalizeWarpNumericEndpoint

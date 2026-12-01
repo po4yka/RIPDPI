@@ -55,7 +55,7 @@ class StatusPauseViewModel
                     phase = if (clockChanged) PausePhase.Deferred else pause?.phase,
                     mode =
                         pause?.let {
-                            com.poyka.ripdpi.data.Mode
+                            com.poyka.ripdpi.data.status.Mode
                                 .fromString(it.mode)
                         },
                     deadlineWallMillis = pause?.deadlineWallMillis,

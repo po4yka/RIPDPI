@@ -2,9 +2,9 @@ package com.poyka.ripdpi.service.packetbackend
 
 import com.poyka.ripdpi.core.RipDpiChainConfig
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.testsupport.TestAppSettingsRepository
 import kotlinx.coroutines.test.runTest

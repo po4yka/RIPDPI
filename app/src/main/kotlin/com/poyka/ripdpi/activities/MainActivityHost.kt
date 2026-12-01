@@ -13,7 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.automation.AutomationController
-import com.poyka.ripdpi.data.LocalNetworkPermission
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.diagnostics.export.CheckedDiagnosticsExportHandoff
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
@@ -193,7 +193,7 @@ internal class DefaultMainActivityHost
             }
             when (command) {
                 MainActivityHostCommand.RequestLocalNetworkPermission -> {
-                    if (Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.LocalNetworkPermissionApi) {
+                    if (Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi) {
                         RuntimePermissionDecision.recordRequest(activity, LocalNetworkPermission)
                         localNetworkPermissionLauncher.launch(arrayOf(LocalNetworkPermission))
                     }

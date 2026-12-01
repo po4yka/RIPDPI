@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.screens.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.FakeSeqModeDuplicate
-import com.poyka.ripdpi.data.FakeSeqModeSequential
+import com.poyka.ripdpi.data.strategy.FakeSeqModeDuplicate
+import com.poyka.ripdpi.data.strategy.FakeSeqModeSequential
 import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.state.SettingsUiState

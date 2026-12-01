@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.onboarding
 
 import android.content.Intent
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 
 private val DefaultOnboardingPageCount = OnboardingPages.size
 

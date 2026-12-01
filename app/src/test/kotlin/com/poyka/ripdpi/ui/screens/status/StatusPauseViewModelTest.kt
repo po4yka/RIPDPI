@@ -5,10 +5,8 @@ import android.content.ContextWrapper
 import android.content.Intent
 import androidx.lifecycle.ViewModelStore
 import com.poyka.ripdpi.activities.FakeServiceStateStore
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.DesiredRuntimeState
 import com.poyka.ripdpi.data.DurableCommandReceipt
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.PauseAuthorityState
 import com.poyka.ripdpi.data.PauseClock
@@ -19,6 +17,8 @@ import com.poyka.ripdpi.data.ProfileMutationOrigin
 import com.poyka.ripdpi.data.ProfileMutationPreparation
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.RuntimeIntentLinearizer
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import com.poyka.ripdpi.services.TimedPauseController

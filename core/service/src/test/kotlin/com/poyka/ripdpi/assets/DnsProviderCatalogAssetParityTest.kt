@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.assets
 
 import android.app.Application
-import com.poyka.ripdpi.data.BundledDnsProviderCatalog
+import com.poyka.ripdpi.data.dns.BundledDnsProviderCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
-import com.poyka.ripdpi.data.ServiceStatus
-import com.poyka.ripdpi.data.toStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
+import com.poyka.ripdpi.data.status.ServiceStatus
+import com.poyka.ripdpi.data.status.toStatus
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor

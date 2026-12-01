@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data.diagnostics
 
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusObserved
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

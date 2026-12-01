@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import kotlinx.serialization.Serializable
 
 /** Typed, persisted reason the latest subscription refresh did not become healthy. */

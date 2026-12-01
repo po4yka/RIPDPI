@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.vpn.killswitch
 
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.controller.allowsServiceStop
 import com.poyka.ripdpi.service.lifecycle.controller.notificationStopAction
 import org.junit.Assert.assertEquals

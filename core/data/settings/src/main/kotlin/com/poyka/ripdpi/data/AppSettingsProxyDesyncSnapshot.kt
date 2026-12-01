@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 

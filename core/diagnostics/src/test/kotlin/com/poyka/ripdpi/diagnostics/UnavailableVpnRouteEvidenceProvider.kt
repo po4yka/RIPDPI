@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal object UnavailableVpnRouteEvidenceProvider : VpnRouteEvidenceProvider {

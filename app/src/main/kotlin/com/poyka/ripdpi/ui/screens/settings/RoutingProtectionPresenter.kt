@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.FailureClass
+import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.platform.StringResolver
 
 internal class RoutingProtectionPresenter(

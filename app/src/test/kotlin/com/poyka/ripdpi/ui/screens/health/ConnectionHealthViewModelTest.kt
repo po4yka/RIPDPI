@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.health
 
 import app.cash.turbine.test
-import com.poyka.ripdpi.data.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.LatencyDistributions
 import com.poyka.ripdpi.data.LatencyPercentiles
+import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthBucket
 import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthDestinationClass
 import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthRepository
@@ -179,8 +179,8 @@ class ConnectionHealthViewModelTest {
                 com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource(
                     "tunnel",
                     5_000L,
-                    com.poyka.ripdpi.data.AppStatus.Halted,
-                    com.poyka.ripdpi.data.RuntimeTelemetryStatus.NoData,
+                    com.poyka.ripdpi.data.status.AppStatus.Halted,
+                    com.poyka.ripdpi.data.status.RuntimeTelemetryStatus.NoData,
                 )
             val viewModel =
                 ConnectionHealthViewModel(

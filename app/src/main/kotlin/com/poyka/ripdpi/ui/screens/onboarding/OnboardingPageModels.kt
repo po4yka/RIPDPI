@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 
 /** A tab or an action of the app, with the icon and the name that it has there. */

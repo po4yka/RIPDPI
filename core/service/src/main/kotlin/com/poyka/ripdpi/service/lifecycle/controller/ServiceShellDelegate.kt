@@ -4,8 +4,8 @@ import android.content.Intent
 import android.net.VpnService
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCommandStartAuthority
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.lifecycle.command.ServiceStopProvenance

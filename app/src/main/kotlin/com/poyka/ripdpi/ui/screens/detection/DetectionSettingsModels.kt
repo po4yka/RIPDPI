@@ -4,10 +4,10 @@ import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.core.detection.BypassPortRange
 import com.poyka.ripdpi.core.detection.ui.DetectionColorVisionMode
-import com.poyka.ripdpi.data.BundledDnsProviderCatalog
-import com.poyka.ripdpi.data.DnsProviderCatalogEntry
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.dns.BundledDnsProviderCatalog
+import com.poyka.ripdpi.data.dns.DnsProviderCatalogEntry
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.proto.AppSettings
 
 private const val DisabledControlAlpha = 0.38f

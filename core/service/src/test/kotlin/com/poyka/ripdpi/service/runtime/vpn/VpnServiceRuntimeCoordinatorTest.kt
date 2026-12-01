@@ -20,27 +20,27 @@ import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.DnsProviderGoogle
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.LocalNetworkPermission
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.WarpRouteModeRules
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.dns.DnsProviderGoogle
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
-import com.poyka.ripdpi.data.setBlocksTrafficOnEngineFailure
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProviderSelectionRecord
@@ -2676,8 +2676,8 @@ class VpnServiceRuntimeCoordinatorTest {
         val handoverMonitor: TestNetworkHandoverMonitor,
         val runtimeRegistry: DefaultServiceRuntimeRegistry,
         val oldRuntime: DelayedStopVpnProxyRuntime,
-        val newFingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
-        val initialFingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
+        val newFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
+        val initialFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
     ) {
         suspend fun startCaptured() =
             commands.start(store.status.value.first == AppStatus.Running && runtimeRegistry.current(Mode.VPN) != null) {
@@ -2750,7 +2750,7 @@ class VpnServiceRuntimeCoordinatorTest {
         store: TestServiceStateStore,
         events: MutableList<String>,
         host: TestVpnServiceHost,
-        initialFingerprint: com.poyka.ripdpi.data.NetworkFingerprint,
+        initialFingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint,
         resolver: TestConnectionPolicyResolver,
         runtimeRegistry: DefaultServiceRuntimeRegistry,
         handoverMonitor: TestNetworkHandoverMonitor,
@@ -2805,7 +2805,7 @@ class VpnServiceRuntimeCoordinatorTest {
             statusReporter =
                 ServiceStatusReporter(
                     mode = Mode.VPN,
-                    sender = com.poyka.ripdpi.data.Sender.VPN,
+                    sender = com.poyka.ripdpi.data.status.Sender.VPN,
                     serviceStateStore = store,
                     networkFingerprintProvider = TestNetworkFingerprintProvider(initialFingerprint),
                     telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
@@ -3291,7 +3291,7 @@ class VpnServiceRuntimeCoordinatorTest {
 
     @Suppress("LongMethod")
     internal fun TestScope.newEnv(
-        fingerprint: com.poyka.ripdpi.data.NetworkFingerprint? = sampleFingerprint(),
+        fingerprint: com.poyka.ripdpi.data.network.NetworkFingerprint? = sampleFingerprint(),
         resolutions: List<com.poyka.ripdpi.service.policy.ConnectionPolicyResolution> =
             listOf(sampleResolution(mode = Mode.VPN)),
         appSettingsRepository: TestAppSettingsRepository =
@@ -3444,7 +3444,7 @@ class VpnServiceRuntimeCoordinatorTest {
                 statusReporter =
                     ServiceStatusReporter(
                         mode = Mode.VPN,
-                        sender = com.poyka.ripdpi.data.Sender.VPN,
+                        sender = com.poyka.ripdpi.data.status.Sender.VPN,
                         serviceStateStore = store,
                         networkFingerprintProvider = fingerprintProvider,
                         telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
@@ -3513,7 +3513,7 @@ private class DelayedStopVpnProxyRuntime(
 
     override suspend fun pollTelemetry(): NativeRuntimeSnapshot = telemetry
 
-    override suspend fun updateNetworkSnapshot(snapshot: com.poyka.ripdpi.data.NativeNetworkSnapshot) = Unit
+    override suspend fun updateNetworkSnapshot(snapshot: com.poyka.ripdpi.data.network.NativeNetworkSnapshot) = Unit
 
     fun complete(code: Int) {
         if (!exitCode.isCompleted) {

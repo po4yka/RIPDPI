@@ -2,11 +2,11 @@ package com.poyka.ripdpi.diagnostics
 
 import com.poyka.ripdpi.core.LocalSocks5Client
 import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.NativeConfirmGoodDpiEvidence
 import com.poyka.ripdpi.data.NativeConfirmGoodDpiEvidenceSource
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screens.onboarding
 
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.DnsModeEncrypted
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.canonicalDefaultDnsProviderDefinition
-import com.poyka.ripdpi.data.dnsProviderById
+import com.poyka.ripdpi.data.dns.DnsModeEncrypted
+import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
+import com.poyka.ripdpi.data.dns.dnsProviderById
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.seed.PresetStatus
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection

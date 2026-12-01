@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.service.vpn.dns
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.ResolverOverrideStore
-import com.poyka.ripdpi.data.buildEncryptedDnsCandidatePlan
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsBlockedPathStore
 import com.poyka.ripdpi.data.diagnostics.NetworkDnsPathPreferenceStore
-import com.poyka.ripdpi.data.toEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.buildEncryptedDnsCandidatePlan
+import com.poyka.ripdpi.data.dns.toEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.toTemporaryResolverOverride
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.device.SystemServiceClock

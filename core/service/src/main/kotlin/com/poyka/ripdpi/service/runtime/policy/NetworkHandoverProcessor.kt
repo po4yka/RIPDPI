@@ -2,9 +2,9 @@ package com.poyka.ripdpi.service.runtime.policy
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.NetworkHandoverStates
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverEvent
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor

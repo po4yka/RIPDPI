@@ -38,7 +38,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.feedback.LocalRipDpiHandOff
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.BarrierScene
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.BenchScene

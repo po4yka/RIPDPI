@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.service.runtime.status
 
 import com.poyka.ripdpi.data.DefaultStartupJournal
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.data.Sender
-import com.poyka.ripdpi.data.ServiceStatus
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelection
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelectionProvider
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetryStatuses
@@ -142,10 +142,10 @@ class ServiceStatusReporterTest {
             tunnelRecoveryRetryCount = 0L,
         )
 
-        assertEquals(com.poyka.ripdpi.data.AppStatus.Halted, store.telemetry.value.status)
+        assertEquals(com.poyka.ripdpi.data.status.AppStatus.Halted, store.telemetry.value.status)
         assertPublishedReadyAutolearnSnapshot(store.telemetry.value.proxyTelemetry, readySnapshot)
         assertEquals(
-            com.poyka.ripdpi.data.RuntimeTelemetryState.Snapshot,
+            com.poyka.ripdpi.data.status.RuntimeTelemetryState.Snapshot,
             store.telemetry.value.proxyTelemetryStatus.state,
         )
 
@@ -160,7 +160,7 @@ class ServiceStatusReporterTest {
 
         assertPublishedReadyAutolearnSnapshot(store.telemetry.value.proxyTelemetry, readySnapshot)
         assertEquals(
-            com.poyka.ripdpi.data.RuntimeTelemetryState.Snapshot,
+            com.poyka.ripdpi.data.status.RuntimeTelemetryState.Snapshot,
             store.telemetry.value.proxyTelemetryStatus.state,
         )
     }

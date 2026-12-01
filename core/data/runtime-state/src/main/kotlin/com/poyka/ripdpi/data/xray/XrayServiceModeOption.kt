@@ -3,7 +3,7 @@ package com.poyka.ripdpi.data.xray
 /**
  * Selectable service-mode option for the Mode Editor / onboarding picker.
  *
- * RIPDPI's runtime mode axis ([com.poyka.ripdpi.data.Mode]) only distinguishes
+ * RIPDPI's runtime mode axis ([com.poyka.ripdpi.data.status.Mode]) only distinguishes
  * `Proxy` vs `VPN`. The *provider* that backs a VPN session is a second axis
  * ([VpnProviderKind]). This model flattens the two axes into the small,
  * mutually-exclusive set of choices a user actually picks between in the UI:

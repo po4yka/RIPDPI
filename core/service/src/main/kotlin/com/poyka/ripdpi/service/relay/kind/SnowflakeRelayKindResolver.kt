@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.relay.kind
 
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayKindSnowflake
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.config.RelayKindResolver
 import com.poyka.ripdpi.service.relay.config.RelayResolverRequest
 import com.poyka.ripdpi.service.relay.config.RelayResolverResult

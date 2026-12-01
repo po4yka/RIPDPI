@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.data.FailureClass
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage.Dns

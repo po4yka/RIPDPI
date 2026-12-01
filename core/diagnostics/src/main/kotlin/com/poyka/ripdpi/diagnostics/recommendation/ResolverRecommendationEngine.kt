@@ -2,16 +2,16 @@
 
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.EncryptedDnsPathCandidate
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDnsCrypt
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDoh
-import com.poyka.ripdpi.data.EncryptedDnsProtocolDot
-import com.poyka.ripdpi.data.NumericIp
-import com.poyka.ripdpi.data.activeDnsSettings
-import com.poyka.ripdpi.data.canonicalDefaultDnsProviderDefinition
-import com.poyka.ripdpi.data.dnsProviderById
-import com.poyka.ripdpi.data.toEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
+import com.poyka.ripdpi.data.dns.dnsProviderById
+import com.poyka.ripdpi.data.dns.toEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.network.NumericIp
 import java.net.URI
 import java.util.Locale
 

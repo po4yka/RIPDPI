@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.DefaultTlsRandRecFragmentCount
-import com.poyka.ripdpi.data.DefaultTlsRandRecMaxFragmentSize
-import com.poyka.ripdpi.data.DefaultTlsRandRecMinFragmentSize
-import com.poyka.ripdpi.data.DefaultTlsRecordMarker
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.normalizeOffsetExpression
-import com.poyka.ripdpi.data.replaceTlsPreludeTcpChainSteps
+import com.poyka.ripdpi.data.strategy.DefaultTlsRandRecFragmentCount
+import com.poyka.ripdpi.data.strategy.DefaultTlsRandRecMaxFragmentSize
+import com.poyka.ripdpi.data.strategy.DefaultTlsRandRecMinFragmentSize
+import com.poyka.ripdpi.data.strategy.DefaultTlsRecordMarker
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
+import com.poyka.ripdpi.data.strategy.replaceTlsPreludeTcpChainSteps
 import com.poyka.ripdpi.ui.state.SettingsUiState
 
 internal fun SettingsUiState.toTlsPreludeEditorStep(

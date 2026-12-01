@@ -318,14 +318,14 @@ class DiagnosticsDetailAndShareServicesTest {
         )
 
     private fun fingerprint(scopeKey: String) =
-        com.poyka.ripdpi.data.NetworkFingerprint(
+        com.poyka.ripdpi.data.network.NetworkFingerprint(
             transport = "wifi",
             networkValidated = true,
             captivePortalDetected = false,
             privateDnsMode = "system",
             dnsServers = emptyList(),
             wifi =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.data.network
                     .WifiNetworkIdentityTuple(ssid = scopeKey),
         )
 

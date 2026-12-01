@@ -8,16 +8,16 @@ import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.TunnelUpstream
 import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
-import com.poyka.ripdpi.data.ActiveDnsSettings
-import com.poyka.ripdpi.data.DnsModePlainUdp
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.RuntimeTelemetryState
-import com.poyka.ripdpi.data.RuntimeTelemetryStatus
-import com.poyka.ripdpi.data.Sender
-import com.poyka.ripdpi.data.ServiceStatus
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RuntimeTelemetryState
+import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.data.xray.VpnProviderKind
 import com.poyka.ripdpi.data.xray.VpnProviderState
 import com.poyka.ripdpi.data.xray.XrayProfile
@@ -529,12 +529,12 @@ internal class XrayProviderFailureGenerationTest : XrayProviderSessionTestFixtur
             val callbacks =
                 object : VpnTelemetryFailureCallbacks {
                     override suspend fun updateStatus(
-                        status: com.poyka.ripdpi.data.ServiceStatus,
-                        failureReason: com.poyka.ripdpi.data.FailureReason?,
+                        status: com.poyka.ripdpi.data.status.ServiceStatus,
+                        failureReason: com.poyka.ripdpi.data.status.FailureReason?,
                     ) = error("unguarded failure publication")
 
                     override suspend fun failAndStopService(
-                        failureReason: com.poyka.ripdpi.data.FailureReason,
+                        failureReason: com.poyka.ripdpi.data.status.FailureReason,
                         guard: RuntimeStopGuard?,
                         beforeFailureStatus: suspend () -> Unit,
                     ): Boolean = error("unexpected generic failure publication")

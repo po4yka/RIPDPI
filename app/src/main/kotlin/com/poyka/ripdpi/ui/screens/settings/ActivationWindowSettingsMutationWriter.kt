@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.ActivationFilterModel
-import com.poyka.ripdpi.data.normalizeActivationFilter
-import com.poyka.ripdpi.data.normalizePayloadSizeRange
-import com.poyka.ripdpi.data.normalizeRoundRange
-import com.poyka.ripdpi.data.normalizeStreamBytesRange
-import com.poyka.ripdpi.data.setGroupActivationFilterCompat
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.normalizeActivationFilter
+import com.poyka.ripdpi.data.strategy.normalizePayloadSizeRange
+import com.poyka.ripdpi.data.strategy.normalizeRoundRange
+import com.poyka.ripdpi.data.strategy.normalizeStreamBytesRange
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
 import com.poyka.ripdpi.ui.state.SettingsUiState
 
 internal class ActivationWindowSettingsMutationWriter(

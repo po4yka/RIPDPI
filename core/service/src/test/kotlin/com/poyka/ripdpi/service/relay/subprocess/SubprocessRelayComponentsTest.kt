@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.service.relay.subprocess
 
 import com.poyka.ripdpi.core.RelaySocketProtection
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindWebTunnel
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.relay.helper.ManagedClientSocksBridgeSpec
 import com.poyka.ripdpi.service.relay.helper.SubprocessRelayOutputEvent

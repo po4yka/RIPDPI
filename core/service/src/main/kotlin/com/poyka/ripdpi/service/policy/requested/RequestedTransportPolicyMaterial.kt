@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.policy.requested
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.relay.config.RelayResolutionInputs
 import com.poyka.ripdpi.service.session.config.RuntimeConfigurationIdentity

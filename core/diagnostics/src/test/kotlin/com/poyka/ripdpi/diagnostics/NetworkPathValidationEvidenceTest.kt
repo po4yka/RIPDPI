@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.NetworkPathAssociationServiceBinder
-import com.poyka.ripdpi.data.NetworkPathAssociationUnknown
-import com.poyka.ripdpi.data.NetworkPathObservation
-import com.poyka.ripdpi.data.VpnRouteAppRoutingShape
-import com.poyka.ripdpi.data.VpnRouteCallbackState
-import com.poyka.ripdpi.data.VpnRouteConsistency
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteLifecycleReceipt
-import com.poyka.ripdpi.data.VpnRouteLifecycleState
-import com.poyka.ripdpi.data.VpnRouteOwnerVerification
+import com.poyka.ripdpi.data.network.NetworkPathAssociationServiceBinder
+import com.poyka.ripdpi.data.network.NetworkPathAssociationUnknown
+import com.poyka.ripdpi.data.network.NetworkPathObservation
+import com.poyka.ripdpi.data.network.VpnRouteAppRoutingShape
+import com.poyka.ripdpi.data.network.VpnRouteCallbackState
+import com.poyka.ripdpi.data.network.VpnRouteConsistency
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleReceipt
+import com.poyka.ripdpi.data.network.VpnRouteLifecycleState
+import com.poyka.ripdpi.data.network.VpnRouteOwnerVerification
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals

@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.screens.settings
 
 import android.content.Context
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.parseStrategyChainDsl
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 
 internal fun strategyAccessNotice(

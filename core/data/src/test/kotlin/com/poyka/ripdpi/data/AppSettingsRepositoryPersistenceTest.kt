@@ -3,6 +3,8 @@ package com.poyka.ripdpi.data
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.test.core.app.ApplicationProvider
+import com.poyka.ripdpi.data.dns.DnsModePlainUdp
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.async

@@ -2,7 +2,7 @@
 
 package com.poyka.ripdpi.core.detection.dpi
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
 import java.net.InetAddress
 
 enum class IpAddressType {

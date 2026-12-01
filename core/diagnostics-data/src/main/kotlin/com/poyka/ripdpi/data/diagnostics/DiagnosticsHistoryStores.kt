@@ -1,15 +1,15 @@
 package com.poyka.ripdpi.data.diagnostics
 
 import androidx.room.withTransaction
-import com.poyka.ripdpi.data.NetworkDnsBlockedPathRetentionLimit
-import com.poyka.ripdpi.data.NetworkDnsBlockedPathRetentionMaxAgeMs
-import com.poyka.ripdpi.data.NetworkDnsPathPreferenceRetentionLimit
-import com.poyka.ripdpi.data.NetworkDnsPathPreferenceRetentionMaxAgeMs
-import com.poyka.ripdpi.data.NetworkEdgePreferenceRetentionLimit
-import com.poyka.ripdpi.data.NetworkEdgePreferenceRetentionMaxAgeMs
-import com.poyka.ripdpi.data.RememberedNetworkPolicyRetentionLimit
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated
+import com.poyka.ripdpi.data.dns.NetworkDnsBlockedPathRetentionLimit
+import com.poyka.ripdpi.data.dns.NetworkDnsBlockedPathRetentionMaxAgeMs
+import com.poyka.ripdpi.data.dns.NetworkDnsPathPreferenceRetentionLimit
+import com.poyka.ripdpi.data.dns.NetworkDnsPathPreferenceRetentionMaxAgeMs
+import com.poyka.ripdpi.data.network.NetworkEdgePreferenceRetentionLimit
+import com.poyka.ripdpi.data.network.NetworkEdgePreferenceRetentionMaxAgeMs
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyRetentionLimit
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject

@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.dns
 
-import com.poyka.ripdpi.data.DirectDnsClassification
-import com.poyka.ripdpi.data.DirectModeReasonCode
-import com.poyka.ripdpi.data.DirectTransportClass
-import com.poyka.ripdpi.data.DnsMode
-import com.poyka.ripdpi.data.NumericIp
-import com.poyka.ripdpi.data.TransportPolicyEnvelope
+import com.poyka.ripdpi.data.network.DirectDnsClassification
+import com.poyka.ripdpi.data.network.DirectModeReasonCode
+import com.poyka.ripdpi.data.network.DirectTransportClass
+import com.poyka.ripdpi.data.network.DnsMode
+import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
 import javax.inject.Inject
 
 internal enum class ResolvedIpFamily {

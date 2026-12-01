@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.packetbackend
 import android.content.Context
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

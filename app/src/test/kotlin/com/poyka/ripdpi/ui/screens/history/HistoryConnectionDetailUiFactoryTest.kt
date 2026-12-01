@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.history
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.RememberedPolicyApplicationAudit
 import com.poyka.ripdpi.platform.AndroidStringResolver

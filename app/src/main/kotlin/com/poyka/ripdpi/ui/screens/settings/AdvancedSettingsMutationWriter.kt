@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.data.CanonicalDefaultSplitMarker
-import com.poyka.ripdpi.data.FakeOrderDefault
-import com.poyka.ripdpi.data.NumericRangeModel
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.isAdaptiveOffsetExpression
+import com.poyka.ripdpi.data.strategy.CanonicalDefaultSplitMarker
+import com.poyka.ripdpi.data.strategy.FakeOrderDefault
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.isAdaptiveOffsetExpression
 import com.poyka.ripdpi.ui.state.SettingsUiState
 
 internal fun manualSplitMarkerFallback(uiState: SettingsUiState): String =

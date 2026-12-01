@@ -3,16 +3,16 @@ package com.poyka.ripdpi.activities
 import android.os.SystemClock
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PauseAuthorityRef
 import com.poyka.ripdpi.data.RuntimeCommandOrigin
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.displayMessage
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.displayMessage
 import com.poyka.ripdpi.diagnostics.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.deriveBypassStrategySignature
@@ -336,7 +336,7 @@ internal class MainConnectionActions(
         sender: Sender,
         reason: FailureReason,
     ) {
-        if (reason == FailureReason.PermissionLost(com.poyka.ripdpi.data.LocalNetworkPermission)) {
+        if (reason == FailureReason.PermissionLost(com.poyka.ripdpi.data.network.LocalNetworkPermission)) {
             val resumeVerification = startingVerifiedVpn
             startingVerifiedVpn = false
             if (showError(stringResolver.getString(R.string.permissions_local_network_needed))) {

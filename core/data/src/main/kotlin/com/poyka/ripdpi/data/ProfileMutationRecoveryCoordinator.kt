@@ -6,6 +6,7 @@ import com.poyka.ripdpi.data.persistence.ProfileDatabase
 import com.poyka.ripdpi.data.persistence.ProfileRows
 import com.poyka.ripdpi.data.selector.SelectorActiveGroupStore
 import com.poyka.ripdpi.data.selector.SelectorChoiceOrigin
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProfileMetadataStore
 import com.poyka.ripdpi.data.xray.XrayProfileSecretStore

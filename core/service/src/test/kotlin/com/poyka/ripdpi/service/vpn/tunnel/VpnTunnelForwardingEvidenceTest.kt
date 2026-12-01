@@ -2,8 +2,8 @@ package com.poyka.ripdpi.service.vpn.tunnel
 
 import com.poyka.ripdpi.core.TunForwardingEvidence
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.RuntimeTelemetryOutcome
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
+import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelRuntime
 import com.poyka.ripdpi.service.session.LocalProxyEndpoint
 import com.poyka.ripdpi.service.telemetry.evidence.RuntimeForwardingEvidence
@@ -57,7 +57,7 @@ class VpnTunnelForwardingEvidenceTest {
 
             val stale = poll.await()
             assertSame(RuntimeForwardingEvidence.Unavailable, stale.forwardingEvidence)
-            assertSame(com.poyka.ripdpi.data.RuntimeTelemetryOutcome.NoData, stale.telemetry)
+            assertSame(com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome.NoData, stale.telemetry)
             assertEquals(null, stale.tunnelGeneration)
             releaseNativeStop.complete(Unit)
             stopping.await()

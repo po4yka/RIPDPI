@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.RuntimeConfigurationPendingStatus
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectFailure
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
@@ -82,7 +82,7 @@ private fun RuntimeConfigurationApplication.statusKey(
     }
 
 private fun RuntimeConfigurationApplication.reconnectConfirmation(
-    mode: com.poyka.ripdpi.data.Mode,
+    mode: com.poyka.ripdpi.data.status.Mode,
     status: AppStatus,
     pending: Boolean,
     reconnecting: Boolean,

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.proxyimport
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadTrigger
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener

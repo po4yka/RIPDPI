@@ -2,10 +2,10 @@ package com.poyka.ripdpi.service.lifecycle.boot
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.ApplicationScope
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.status.AppStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -13,7 +13,7 @@ import javax.inject.Singleton
 
 /**
  * Records the non-secret last-active-session pointer (`profileId` + service
- * [com.poyka.ripdpi.data.Mode]) into device-protected storage every time a
+ * [com.poyka.ripdpi.data.status.Mode]) into device-protected storage every time a
  * RIPDPI session reaches [AppStatus.Running].
  *
  * The pointer is what the boot receiver reads at `BOOT_COMPLETED` to decide

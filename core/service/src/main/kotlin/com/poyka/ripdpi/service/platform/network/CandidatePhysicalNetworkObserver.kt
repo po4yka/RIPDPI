@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.platform.network
 
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpoch
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 

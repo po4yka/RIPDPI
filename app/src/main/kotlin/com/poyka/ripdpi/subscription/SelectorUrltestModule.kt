@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.subscription
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.FailureReason
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.selector.SelectorSelectionStore
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proxyimport.SelectorReloadScope
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import dagger.Binds

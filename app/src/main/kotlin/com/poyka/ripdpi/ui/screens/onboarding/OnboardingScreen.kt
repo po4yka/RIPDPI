@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.permissions.PermissionResult
 import com.poyka.ripdpi.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.proxyimport.ImportPayload

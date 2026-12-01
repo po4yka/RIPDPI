@@ -10,7 +10,7 @@ import android.net.NetworkRequest
 import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.MessageDigest
 import javax.inject.Inject

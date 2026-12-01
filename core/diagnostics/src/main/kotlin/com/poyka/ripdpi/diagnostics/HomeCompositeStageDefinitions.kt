@@ -189,7 +189,7 @@ internal sealed interface StageSessionSignal {
 
     data class RawPathSettled(
         val session: DiagnosticScanSession,
-        val result: com.poyka.ripdpi.data.RawPathExecutionResult?,
+        val result: com.poyka.ripdpi.data.status.RawPathExecutionResult?,
     ) : StageSessionSignal
 
     data object VpnHalted : StageSessionSignal

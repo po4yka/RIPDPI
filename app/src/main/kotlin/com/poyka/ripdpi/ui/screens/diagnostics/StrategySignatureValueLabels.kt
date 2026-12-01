@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.adaptiveOffsetPreset
+import com.poyka.ripdpi.data.strategy.adaptiveOffsetPreset
 import com.poyka.ripdpi.platform.StringResolver
 import java.util.Locale
 

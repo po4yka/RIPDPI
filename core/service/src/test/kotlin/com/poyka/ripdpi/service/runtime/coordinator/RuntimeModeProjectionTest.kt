@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.coordinator
 
-import com.poyka.ripdpi.data.AppStatus
-import com.poyka.ripdpi.data.Mode
-import com.poyka.ripdpi.data.ServiceStatus
+import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.service.lifecycle.command.ServiceLifecycleStateMachine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

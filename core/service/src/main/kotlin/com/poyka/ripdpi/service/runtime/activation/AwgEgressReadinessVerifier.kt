@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.runtime.activation
 
 import com.poyka.ripdpi.data.InitialTransportRaceCandidateSnapshot
 import com.poyka.ripdpi.data.InitialTransportRaceSnapshot
-import com.poyka.ripdpi.data.InitialTransportSelectionException
+import com.poyka.ripdpi.data.status.InitialTransportSelectionException
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgLocalSocksPort
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.health.RelayHealthDecision

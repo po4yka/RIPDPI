@@ -5,8 +5,8 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
-import com.poyka.ripdpi.data.NetworkPathAssociationServiceBinder
-import com.poyka.ripdpi.data.NetworkPathAssociationUnknown
+import com.poyka.ripdpi.data.network.NetworkPathAssociationServiceBinder
+import com.poyka.ripdpi.data.network.NetworkPathAssociationUnknown
 import com.poyka.ripdpi.service.dns.DirectDnsUnderlayAuthority
 import com.poyka.ripdpi.service.dns.parseDirectDnsNumericAddress
 import kotlinx.coroutines.CoroutineStart

@@ -3,13 +3,13 @@ package com.poyka.ripdpi.diagnostics
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.toRipDpiRuntimeContext
 import com.poyka.ripdpi.data.PolicyHandoverEvent
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import org.junit.Assert.fail
 
 internal fun FakeNetworkFingerprintProvider.transportSwitchHandoverEvent() =
     PolicyHandoverEvent(
         deliveryId = "delivery-transport-switch",
-        mode = com.poyka.ripdpi.data.Mode.VPN,
+        mode = com.poyka.ripdpi.data.status.Mode.VPN,
         currentFingerprintHash = capture().scopeKey(),
         classification = "transport_switch",
         currentNetworkValidated = true,

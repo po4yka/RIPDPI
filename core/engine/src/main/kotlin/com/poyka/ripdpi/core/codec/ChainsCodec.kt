@@ -3,15 +3,15 @@ package com.poyka.ripdpi.core.codec
 import com.poyka.ripdpi.core.RipDpiChainConfig
 import com.poyka.ripdpi.core.RipDpiTcpRotationCandidateConfig
 import com.poyka.ripdpi.core.RipDpiTcpRotationConfig
-import com.poyka.ripdpi.data.ActivationFilterModel
-import com.poyka.ripdpi.data.CanonicalDefaultSplitMarker
-import com.poyka.ripdpi.data.NumericRangeModel
-import com.poyka.ripdpi.data.TcpChainStepKind
-import com.poyka.ripdpi.data.TcpChainStepModel
-import com.poyka.ripdpi.data.UdpChainStepKind
-import com.poyka.ripdpi.data.UdpChainStepModel
-import com.poyka.ripdpi.data.normalizeActivationFilter
-import com.poyka.ripdpi.data.normalizeTcpChainStepModel
+import com.poyka.ripdpi.data.strategy.ActivationFilterModel
+import com.poyka.ripdpi.data.strategy.CanonicalDefaultSplitMarker
+import com.poyka.ripdpi.data.strategy.NumericRangeModel
+import com.poyka.ripdpi.data.strategy.TcpChainStepKind
+import com.poyka.ripdpi.data.strategy.TcpChainStepModel
+import com.poyka.ripdpi.data.strategy.UdpChainStepKind
+import com.poyka.ripdpi.data.strategy.UdpChainStepModel
+import com.poyka.ripdpi.data.strategy.normalizeActivationFilter
+import com.poyka.ripdpi.data.strategy.normalizeTcpChainStepModel
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 

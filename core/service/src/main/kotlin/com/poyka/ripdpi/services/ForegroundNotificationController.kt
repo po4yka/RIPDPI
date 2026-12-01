@@ -13,10 +13,10 @@ import com.poyka.ripdpi.core.service.R
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.PauseIntent
 import com.poyka.ripdpi.data.PausePhase
-import com.poyka.ripdpi.data.Sender
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationPhase
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationTarget
 import com.poyka.ripdpi.service.lifecycle.alert.cancelConnectionFailureAlert

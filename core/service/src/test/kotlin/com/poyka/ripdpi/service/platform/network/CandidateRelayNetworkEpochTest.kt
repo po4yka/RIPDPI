@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.platform.network
 
-import com.poyka.ripdpi.data.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull

@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.config.relay
 
-import com.poyka.ripdpi.data.AppStatus
 import com.poyka.ripdpi.data.RelayPresetSuggestion
 import com.poyka.ripdpi.data.ServerCapabilityRecord
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.ui.screens.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.screens.connection.RelayPresetSuggestionUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.TransportRemediationKind
-import com.poyka.ripdpi.data.FailureClass as RuntimeFailureClass
+import com.poyka.ripdpi.data.status.FailureClass as RuntimeFailureClass
 
 internal fun RelayPresetSuggestion?.toUiState(draft: ConnectionDraft): RelayPresetSuggestionUiState? =
     this

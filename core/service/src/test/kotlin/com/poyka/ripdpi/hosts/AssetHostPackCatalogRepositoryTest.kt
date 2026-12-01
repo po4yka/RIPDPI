@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.hosts
 
 import android.app.Application
-import com.poyka.ripdpi.data.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.DefaultStrategyPackSigningKeyId
 import com.poyka.ripdpi.data.HostPackCatalogSourceBundled
 import com.poyka.ripdpi.data.HostPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.HostPackManifest
 import com.poyka.ripdpi.data.StrategyPackSignatureAlgorithmSha256WithEcdsa
+import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.data.toJson
 import com.poyka.ripdpi.proto.GeositeCatalog
 import com.poyka.ripdpi.proto.GeositeDomain

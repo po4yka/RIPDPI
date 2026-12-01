@@ -3,8 +3,8 @@ package com.poyka.ripdpi.service.lifecycle.controller
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.boot.BootSessionStateStore
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import dagger.Binds

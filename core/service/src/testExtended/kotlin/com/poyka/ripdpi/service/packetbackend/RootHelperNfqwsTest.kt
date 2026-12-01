@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.packetbackend
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import kotlinx.coroutines.ExperimentalCoroutinesApi

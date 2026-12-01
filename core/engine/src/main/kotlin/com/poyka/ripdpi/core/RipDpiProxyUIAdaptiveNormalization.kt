@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.DefaultEvolutionEpsilon
 import com.poyka.ripdpi.data.normalizeAdaptiveFallbackCachePrefixV4
 import com.poyka.ripdpi.data.normalizeAdaptiveFallbackCacheTtlSeconds
+import com.poyka.ripdpi.data.strategy.DefaultEvolutionEpsilon
 
 internal fun normalizeAdaptiveFallbackConfig(config: RipDpiAdaptiveFallbackConfig): RipDpiAdaptiveFallbackConfig =
     config.copy(

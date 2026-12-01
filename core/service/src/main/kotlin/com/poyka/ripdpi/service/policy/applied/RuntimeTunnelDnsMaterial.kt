@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.policy.applied
 
-import com.poyka.ripdpi.data.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.service.policy.requested.connectionPolicyDnsMaterial
 import com.poyka.ripdpi.service.vpn.dns.ValidatedSplitStrictDnsPolicy
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelConfigurationInput

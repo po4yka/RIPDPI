@@ -9,8 +9,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.service.R
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCleanupIncompleteFailure
 
 private const val AlertChannelId = "RIPDPIConnectionAlerts"

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.provider.warp.endpoint
 
-import com.poyka.ripdpi.data.NumericIp
 import com.poyka.ripdpi.data.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.network.NumericIp
 
 internal const val MaxWarpEndpointPort = 65_535
 private const val MaxWarpEndpointHostLength = 253

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.lifecycle.controller
 
-import com.poyka.ripdpi.data.Mode
+import com.poyka.ripdpi.data.status.Mode
 import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.hilt.InstallIn

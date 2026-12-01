@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.core
 
-import com.poyka.ripdpi.data.entropyModeToProto
 import com.poyka.ripdpi.data.normalizeFakeTlsSource
 import com.poyka.ripdpi.data.normalizeIpIdMode
 import com.poyka.ripdpi.data.normalizeRelayVlessTransport
 import com.poyka.ripdpi.data.normalizeRelayXhttpMode
-import com.poyka.ripdpi.data.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.data.setAdvancedTcpSignatureRequested
-import com.poyka.ripdpi.data.setGroupActivationFilterCompat
-import com.poyka.ripdpi.data.setStrategyChains
+import com.poyka.ripdpi.data.strategy.entropyModeToProto
+import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
+import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
+import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.data.toWarpSettingsModel
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import com.poyka.ripdpi.proto.AppSettings

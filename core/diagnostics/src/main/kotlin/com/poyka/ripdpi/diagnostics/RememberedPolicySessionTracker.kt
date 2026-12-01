@@ -1,20 +1,20 @@
 package com.poyka.ripdpi.diagnostics
 
-import com.poyka.ripdpi.data.Mode
 import com.poyka.ripdpi.data.PolicyHandoverEvent
 import com.poyka.ripdpi.data.PolicyHandoverEventStore
-import com.poyka.ripdpi.data.RememberedNetworkPolicyProofDurationMs
-import com.poyka.ripdpi.data.RememberedNetworkPolicyProofTransferBytes
-import com.poyka.ripdpi.data.RememberedNetworkPolicySource
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusSuppressed
-import com.poyka.ripdpi.data.RememberedNetworkPolicyStatusValidated
 import com.poyka.ripdpi.data.diagnostics.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.diagnostics.TerminalPolicyDependencyDurableStatePrefix
 import com.poyka.ripdpi.data.diagnostics.decodedSource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyProofDurationMs
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyProofTransferBytes
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
 import com.poyka.ripdpi.data.policyHandoverDeliveryId
+import com.poyka.ripdpi.data.status.Mode
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 import javax.inject.Singleton

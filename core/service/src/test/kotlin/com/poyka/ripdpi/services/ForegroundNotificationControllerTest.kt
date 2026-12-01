@@ -8,8 +8,8 @@ import com.poyka.ripdpi.data.PauseIntent
 import com.poyka.ripdpi.data.PausePhase
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
-import com.poyka.ripdpi.data.startAction
-import com.poyka.ripdpi.data.stopAction
+import com.poyka.ripdpi.data.status.startAction
+import com.poyka.ripdpi.data.status.stopAction
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationTarget
 import com.poyka.ripdpi.service.lifecycle.controller.notificationStopAction
 import org.junit.Assert.assertEquals

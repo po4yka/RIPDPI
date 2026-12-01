@@ -3,7 +3,7 @@ package com.poyka.ripdpi.service.provider.warp
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.WarpCredentials
-import com.poyka.ripdpi.data.activeDnsSettings
+import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.service.policy.requested.RequestedRuntimeConfiguration
 import com.poyka.ripdpi.service.policy.requested.afterRuntimeProvisioning
 import com.poyka.ripdpi.service.relay.config.RelayResolutionInputs

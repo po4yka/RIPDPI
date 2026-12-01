@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.service.relay.kind
 
 import com.poyka.ripdpi.core.ResolvedChainRelayHopConfig
-import com.poyka.ripdpi.data.FailureReason
 import com.poyka.ripdpi.data.RelayFinalmaskTypeOff
 import com.poyka.ripdpi.data.RelayKindAnyTls
 import com.poyka.ripdpi.data.RelayKindMasque
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
-import com.poyka.ripdpi.data.ServiceStartupRejectedException
+import com.poyka.ripdpi.data.status.FailureReason
+import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
 import com.poyka.ripdpi.service.relay.config.ResolvedChainRelayConfig
 import com.poyka.ripdpi.service.relay.config.validateMasqueRelayUrl
 

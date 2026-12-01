@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.assets
 
 import android.content.Context
-import com.poyka.ripdpi.data.DnsProviderCatalog
-import com.poyka.ripdpi.data.DnsProviderCatalogEntry
-import com.poyka.ripdpi.data.DnsProviderCustom
-import com.poyka.ripdpi.data.dnsProviderCatalogFromJson
+import com.poyka.ripdpi.data.dns.DnsProviderCatalog
+import com.poyka.ripdpi.data.dns.DnsProviderCatalogEntry
+import com.poyka.ripdpi.data.dns.DnsProviderCustom
+import com.poyka.ripdpi.data.dns.dnsProviderCatalogFromJson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
