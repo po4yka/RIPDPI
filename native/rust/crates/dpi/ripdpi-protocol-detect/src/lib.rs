@@ -1,14 +1,17 @@
 #![forbid(unsafe_code)]
 
+mod udp;
+
+pub use udp::{UdpProtocolHint, udp_protocol_hint};
+
 use aes::Aes256;
 use cipher::{KeyIvInit, StreamCipher};
 use ripdpi_strategy_trait::{
-    DhtDissect, DnsDissect, DtlsDissect, L7Protocol, MtprotoDissect, QuicDissect, StunDissect, TlsDissect,
-    WireGuardDissect,
+    DhtDissect, DnsDissect, L7Protocol, MtprotoDissect, QuicDissect, StunDissect, TlsDissect, WireGuardDissect,
 };
 
-/// Classifies a first payload slice of a client-to-server flow into an L7 protocol without heap
-/// allocation.
+/// Classifies a TCP stream prefix or a complete UDP datagram without heap allocation.
+/// For a partial UDP capture, use [`udp_protocol_hint`] to inspect STUN and DTLS signatures.
 ///
 /// Dissect fields filled: `Quic.version`, `WireGuard.message_type`, `Dtls.is_client_hello`,
 /// `Dns.is_query`, and `Tls.is_client_hello` (always true). `Tls.sni` stays `None`: the
@@ -26,11 +29,14 @@ pub fn classify_l7(payload: &[u8], src_port: u16, dst_port: u16, is_udp: bool) -
         if is_wireguard(payload) {
             return L7Protocol::WireGuard(WireGuardDissect { message_type: Some(u32::from(payload[0])) });
         }
-        if is_dtls(payload) {
-            return L7Protocol::Dtls(DtlsDissect { is_client_hello: payload[0] == 22 && payload.get(13) == Some(&1) });
-        }
-        if is_stun(payload) {
-            return L7Protocol::Stun(StunDissect);
+        match udp_protocol_hint(payload) {
+            Some(UdpProtocolHint::Dtls) => {
+                if let Some(dissect) = udp::dtls_records(payload) {
+                    return L7Protocol::Dtls(dissect);
+                }
+            }
+            Some(UdpProtocolHint::Stun) if udp::stun_message(payload) => return L7Protocol::Stun(StunDissect),
+            _ => {}
         }
     } else if is_tls_client_hello(payload) {
         return L7Protocol::Tls(TlsDissect { sni: None, is_client_hello: true });
@@ -88,14 +94,6 @@ fn is_wireguard(payload: &[u8]) -> bool {
         [0x04, 0, 0, 0] => payload.len() >= 32,
         _ => false,
     }
-}
-
-fn is_dtls(payload: &[u8]) -> bool {
-    payload.len() >= 3 && matches!(payload[0], 0x14..=0x17) && matches!((payload[1], payload[2]), (0xFE, 0xFF | 0xFD))
-}
-
-fn is_stun(payload: &[u8]) -> bool {
-    payload.len() >= 8 && payload[0] & 0xC0 == 0 && payload.get(4..8) == Some(&[0x21, 0x12, 0xA4, 0x42][..])
 }
 
 /// BEP-5 KRPC: a bencoded dictionary with sorted keys that holds the key `y` whose value is the

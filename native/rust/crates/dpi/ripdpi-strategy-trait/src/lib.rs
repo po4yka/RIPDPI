@@ -113,11 +113,12 @@ pub struct TlsDissect {
     pub is_client_hello: bool,
 }
 
-/// DTLS ClientHello or ServerHello dissection metadata.
+/// Plaintext handshake type from the first record of a complete DTLS datagram.
+/// Both flags stay false for encrypted records.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DtlsDissect {
-    /// True when the payload is a ClientHello.
     pub is_client_hello: bool,
+    pub is_server_hello: bool,
 }
 
 /// QUIC Initial dissection metadata.

@@ -1,28 +1,61 @@
 use ripdpi_protocol_detect::classify_l7;
 use ripdpi_strategy_trait::L7Protocol;
 
-#[test]
-fn detects_dtls_client_hello_sample_payload() {
-    let client_hello = [
-        0x16, 0xFE, 0xFD, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2F, 0x01, 0x00, 0x00, 0x23, 0x00,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x23, 0xFE, 0xFD, 0x66, 0x31, 0x9A, 0x70, 0x00, 0x00, 0x00, 0x00, 0x9B,
-        0xC6, 0x3A, 0x85, 0x2D, 0x3A, 0x3D, 0x4B, 0x7A, 0x23, 0x0F, 0x43, 0xD1, 0x6B, 0xA7, 0x03, 0x65, 0x3B, 0x1E,
-        0x67, 0x3E, 0x51, 0x9D, 0x0C, 0xF8, 0xD4, 0x00, 0x00, 0x02, 0x13, 0x01, 0x01, 0x00,
-    ];
+fn client_hello_fragment() -> Vec<u8> {
+    vec![22, 0xfe, 0xfd, 0, 0, 0, 0, 0, 0, 0, 1, 0, 13, 1, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 1, 0xfe]
+}
 
-    let L7Protocol::Dtls(d) = classify_l7(&client_hello, 44444, 443, true) else {
-        panic!("expected DTLS");
-    };
-    assert!(d.is_client_hello);
+fn dtls(packet: &[u8]) -> Option<bool> {
+    match classify_l7(packet, 12000, 4444, true) {
+        L7Protocol::Dtls(d) => Some(d.is_client_hello),
+        _ => None,
+    }
 }
 
 #[test]
-fn detects_dtls_handshake_records() {
-    assert!(matches!(classify_l7(&[0x16, 0xFE, 0xFF, 0, 0, 0], 0, 443, true), L7Protocol::Dtls(_)));
-    assert!(matches!(classify_l7(&[0x16, 0xFE, 0xFD, 0, 0, 0], 0, 443, true), L7Protocol::Dtls(_)));
+fn recognizes_complete_records_and_fragments_in_both_classic_versions() {
+    let mut packet = client_hello_fragment();
+    for minor in [0xfd, 0xff] {
+        packet[2] = minor;
+        assert_eq!(dtls(&packet), Some(true));
+    }
+    packet[4] = 1;
+    assert_eq!(dtls(&packet), Some(false));
 }
 
 #[test]
-fn rejects_too_short_dtls_record_prefix() {
-    assert!(matches!(classify_l7(&[0x16, 0xFE], 0, 4444, true), L7Protocol::Unknown));
+fn requires_complete_records_through_the_end_of_the_datagram() {
+    let packet = client_hello_fragment();
+    for end in 0..packet.len() {
+        assert_eq!(dtls(&packet[..end]), None, "length {end}");
+    }
+    let mut packed = packet.clone();
+    packed.extend_from_slice(&[23, 0xfe, 0xfd, 0, 1, 0, 0, 0, 0, 0, 2, 0, 3, 5, 6, 7]);
+    assert_eq!(dtls(&packed), Some(true));
+    packed.pop();
+    assert_eq!(dtls(&packed), None);
+    let mut trailing = packet;
+    trailing.push(22);
+    assert_eq!(dtls(&trailing), None);
+}
+
+#[test]
+fn malformed_plaintext_fragment_is_not_a_hello() {
+    let mut packet = client_hello_fragment();
+    packet[24] = 2;
+    assert_ne!(dtls(&packet), Some(true));
+    packet[24] = 1;
+    packet[21] = 42;
+    assert_ne!(dtls(&packet), Some(true));
+}
+
+#[test]
+fn recognizes_reference_client_and_server_flights() {
+    for (flight, client) in [
+        (include_bytes!("../../../../../zapret2/upstream/files/fake/dtls_clienthello_w3_org.bin").as_slice(), true),
+        (include_bytes!("../../../../../zapret2/upstream/files/fake/dtls_serverhello.bin").as_slice(), false),
+    ] {
+        let L7Protocol::Dtls(details) = classify_l7(flight, 443, 12000, true) else { panic!("expected DTLS") };
+        assert_eq!((details.is_client_hello, details.is_server_hello), (client, !client));
+    }
 }

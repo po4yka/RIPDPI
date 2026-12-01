@@ -445,10 +445,16 @@ mod tests {
             let result = strategies.open_flow().plan(src, dst, "udp", &payload, None, None).unwrap().unwrap();
             assert_eq!(result.actions, vec![DesyncAction::Write(expected.as_bytes().to_vec())]);
         }
-        for (kind, expected) in [(1, "dtls_client_hello"), (2, "dtls_server_hello"), (11, "unknown")] {
-            let mut payload = [0; 14];
+        for (epoch, kind, expected) in
+            [(0, 1, "dtls_client_hello"), (0, 2, "dtls_server_hello"), (0, 11, "unknown"), (1, 2, "unknown")]
+        {
+            let mut payload = [0; 26];
             payload[..3].copy_from_slice(&[22, 0xfe, 0xfd]);
+            payload[4] = epoch;
+            payload[12] = 13;
             payload[13] = kind;
+            payload[16] = 42;
+            payload[24] = 1;
             let result = strategies.open_flow().plan(src, dst, "udp", &payload, None, None).unwrap().unwrap();
             assert_eq!(result.actions, vec![DesyncAction::Write(expected.as_bytes().to_vec())]);
         }

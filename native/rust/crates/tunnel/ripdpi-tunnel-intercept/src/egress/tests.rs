@@ -40,7 +40,16 @@ fn udp_protocol_rules_do_not_inject_other_protocols_on_either_ip_family() {
                 assert!(!interceptor.handle_packet(&wrong_port));
                 assert_eq!(interceptor.injector.packets.len(), before);
             }
-            for payload in [b"".as_slice(), &[0], b"abc", &[0xc0, 0, 0, 0], &[1, 0, 0, 0], &[0xaa; 64]] {
+            for payload in [
+                b"".as_slice(),
+                &[0],
+                b"abc",
+                &[0xc0, 0, 0, 0],
+                &[1, 0, 0, 0],
+                &[0xaa; 64],
+                &[22, 0xfe, 0xfd],
+                &[0, 1, 0, 0, 0x21, 0x12, 0xa4, 0x42],
+            ] {
                 let before = interceptor.injector.packets.len();
                 assert!(!interceptor.handle_packet(&udp_packet(ipv6, 49152, 443, payload)));
                 assert_eq!(interceptor.injector.packets.len(), before);
@@ -116,7 +125,7 @@ fn udp_protocol_payloads() -> Vec<(&'static str, Vec<u8>, &'static str)> {
     let mut payloads = vec![
         ("quic", build_realistic_quic_initial(QUIC_V1_VERSION, Some("example.org")).unwrap(), "quic_initial"),
         ("quic", build_realistic_quic_initial(QUIC_V2_VERSION, Some("example.org")).unwrap(), "quic_initial"),
-        ("stun", vec![0, 1, 0, 0, 0x21, 0x12, 0xa4, 0x42], "stun"),
+        ("stun", vec![0, 1, 0, 0, 0x21, 0x12, 0xa4, 0x42, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "stun"),
         ("dht", b"d1:y1:qe".to_vec(), "dht"),
     ];
     for (kind, length, subtype) in [
@@ -131,9 +140,12 @@ fn udp_protocol_payloads() -> Vec<(&'static str, Vec<u8>, &'static str)> {
         payloads.push(("wireguard", payload, subtype));
     }
     for (kind, subtype) in [(1, "dtls_client_hello"), (2, "dtls_server_hello"), (11, "unknown")] {
-        let mut payload = vec![0; 14];
+        let mut payload = vec![0; 26];
         payload[..3].copy_from_slice(&[22, 0xfe, 0xfd]);
+        payload[12] = 13;
         payload[13] = kind;
+        payload[16] = 42;
+        payload[24] = 1;
         payloads.push(("dtls", payload, subtype));
     }
     payloads

@@ -1501,12 +1501,10 @@ mod enabled {
             L7Protocol::Dtls(d) => {
                 if d.is_client_hello {
                     "dtls_client_hello"
+                } else if d.is_server_hello {
+                    "dtls_server_hello"
                 } else {
-                    if payload.first() == Some(&22) && payload.get(13) == Some(&2) {
-                        "dtls_server_hello"
-                    } else {
-                        "unknown"
-                    }
+                    "unknown"
                 }
             }
             L7Protocol::Quic(_) => "quic_initial",

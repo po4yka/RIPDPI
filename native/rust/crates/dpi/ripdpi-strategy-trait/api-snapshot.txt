@@ -106,6 +106,7 @@ pub struct ripdpi_strategy_trait::DnsDissect
 pub ripdpi_strategy_trait::DnsDissect::is_query: bool
 pub struct ripdpi_strategy_trait::DtlsDissect
 pub ripdpi_strategy_trait::DtlsDissect::is_client_hello: bool
+pub ripdpi_strategy_trait::DtlsDissect::is_server_hello: bool
 pub struct ripdpi_strategy_trait::FlowId(pub u64)
 pub struct ripdpi_strategy_trait::HttpDissect
 pub ripdpi_strategy_trait::HttpDissect::host: core::option::Option<alloc::string::String>
