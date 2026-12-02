@@ -2,7 +2,7 @@
 id: PRX-1796223116161086
 title: Warn about unreachable command-line profiles
 kind: feature
-status: doing
+status: review
 area: proxy
 priority: high
 owner: Proxy engineering
