@@ -23,16 +23,20 @@ class DiagnosticsIpv4WhitelistUiMapperTest {
                     WhitelistedSubnetResult(
                         provider = "Yandex",
                         cidr = "203.0.113.0/24",
-                        aliveCount = 4,
+                        asn = 13238,
+                        httpsResponseCount = 3,
+                        tlsFailureCount = 1,
                         aliveSampled = 25,
-                        whitelisted = true,
+                        subnetAliveMin = 3,
                     ),
                     WhitelistedSubnetResult(
                         provider = "VK",
                         cidr = "192.0.2.0/24",
-                        aliveCount = 1,
+                        asn = 28709,
+                        httpsResponseCount = 1,
+                        tlsFailureCount = 0,
                         aliveSampled = 25,
-                        whitelisted = false,
+                        subnetAliveMin = 3,
                     ),
                 )
 
@@ -44,7 +48,9 @@ class DiagnosticsIpv4WhitelistUiMapperTest {
             assertEquals("regular", model.rows.last().verdict)
             assertEquals(DiagnosticsTone.Neutral, model.rows.last().tone)
             assertEquals(
-                "provider,cidr,alive_count,whitelisted\nYandex,203.0.113.0/24,4,true\nVK,192.0.2.0/24,1,false\n",
+                "provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count\n" +
+                    "Yandex,203.0.113.0/24,4,true,13238,25,3,1\n" +
+                    "VK,192.0.2.0/24,1,false,28709,25,1,0\n",
                 model.csv,
             )
         }

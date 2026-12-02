@@ -63,10 +63,15 @@ data class SubnetCheckProgress(
 data class WhitelistedSubnetResult(
     val provider: String,
     val cidr: String,
-    val aliveCount: Int,
+    val asn: Int,
     val aliveSampled: Int,
-    val whitelisted: Boolean,
-)
+    val httpsResponseCount: Int,
+    val tlsFailureCount: Int,
+    private val subnetAliveMin: Int,
+) {
+    val aliveCount: Int get() = httpsResponseCount + tlsFailureCount
+    val whitelisted: Boolean get() = aliveCount >= subnetAliveMin
+}
 
 fun interface RipeStatPrefixSource {
     suspend fun announcedPrefixes(asn: Int): List<String>
@@ -165,12 +170,11 @@ class Ipv4WhitelistedSubnetDiscoverer(
             cached.forEachIndexed { index, subnet ->
                 val sampledIps = sampleIps(subnet.cidr, config.subnetSampleSize)
                 val permits = Semaphore(SampleProbeConcurrency)
-                val alive =
+                val outcomes =
                     coroutineScope {
                         sampledIps
                             .map { ip -> async { permits.withPermit { aliveProbe.probe(ip, config.timeoutMs) } } }
                             .awaitAll()
-                            .count { result -> result.countsAsAlive() }
                     }
                 emit(
                     SubnetCheckProgress(
@@ -178,9 +182,14 @@ class Ipv4WhitelistedSubnetDiscoverer(
                             WhitelistedSubnetResult(
                                 provider = subnet.provider,
                                 cidr = subnet.cidr,
-                                aliveCount = alive,
-                                aliveSampled = sampledIps.size,
-                                whitelisted = alive >= config.subnetAliveMin,
+                                asn = subnet.asn,
+                                aliveSampled = outcomes.size,
+                                httpsResponseCount = outcomes.count { it == SubnetAliveProbeResult.Alive },
+                                tlsFailureCount =
+                                    outcomes.count {
+                                        it == SubnetAliveProbeResult.TlsPostHandshakeFailure
+                                    },
+                                subnetAliveMin = config.subnetAliveMin,
                             ),
                         checkedCount = index + 1,
                         totalCount = cached.size,
@@ -252,20 +261,14 @@ class SubnetsCache(
 
 fun List<WhitelistedSubnetResult>.toWhitelistedSubnetCsv(): String =
     buildString {
-        appendLine("provider,cidr,alive_count,whitelisted")
+        appendLine("provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count")
         this@toWhitelistedSubnetCsv.forEach { result ->
-            append(result.provider.csvCell())
-            append(',')
-            append(result.cidr.csvCell())
-            append(',')
-            append(result.aliveCount)
-            append(',')
-            appendLine(result.whitelisted)
+            appendLine(
+                "${result.provider.csvCell()},${result.cidr.csvCell()},${result.aliveCount},${result.whitelisted}," +
+                    "${result.asn},${result.aliveSampled},${result.httpsResponseCount},${result.tlsFailureCount}",
+            )
         }
     }
-
-private fun SubnetAliveProbeResult.countsAsAlive(): Boolean =
-    this == SubnetAliveProbeResult.Alive || this == SubnetAliveProbeResult.TlsPostHandshakeFailure
 
 private fun String.csvCell(): String =
     if (any { char -> char == ',' || char == '"' || char == '\n' }) {

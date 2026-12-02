@@ -2,7 +2,7 @@
 id: DGN-1796211158704779
 title: Preserve diagnostic evidence in Android probe results
 kind: bug
-status: doing
+status: review
 area: diagnostics
 priority: high
 owner: diagnostics

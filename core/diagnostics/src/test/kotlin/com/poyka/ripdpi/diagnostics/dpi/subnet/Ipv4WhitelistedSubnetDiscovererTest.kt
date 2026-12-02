@@ -221,7 +221,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
         }
 
     @Test
-    fun checkCachedSubnetsMarksWhitelistedAtThresholdAndFormatsCsv() =
+    fun csvCountsTlsOnlyReachabilityAndActualSampleAtThreshold() =
         runTest {
             temp.create()
             val cache = SubnetsCache(temp.newFile("cache.json"))
@@ -233,8 +233,8 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     cache = cache,
                     aliveProbe =
                         FakeSubnetAliveProbe(
-                            aliveIps = setOf("192.0.2.1", "192.0.2.2"),
-                            tlsPostHandshakeFailures = setOf("192.0.2.3"),
+                            aliveIps = emptySet(),
+                            tlsPostHandshakeFailures = setOf("192.0.2.1", "192.0.2.2", "192.0.2.3"),
                         ),
                     random = Random(2),
                 )
@@ -243,7 +243,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                 discoverer
                     .checkCachedSubnets(
                         WhitelistedSubnetConfig(
-                            subnetSampleSize = 6,
+                            subnetSampleSize = 25,
                             subnetAliveMin = 3,
                         ),
                     ).toList()
@@ -253,7 +253,8 @@ class Ipv4WhitelistedSubnetDiscovererTest {
             assertEquals(true, result.whitelisted)
             assertEquals(3, result.aliveCount)
             assertEquals(
-                "provider,cidr,alive_count,whitelisted\nVK,192.0.2.0/29,3,true\n",
+                "provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count\n" +
+                    "VK,192.0.2.0/29,3,true,28709,6,0,3\n",
                 listOf(result).toWhitelistedSubnetCsv(),
             )
         }
