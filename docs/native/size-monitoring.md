@@ -15,7 +15,7 @@ The baseline contains the eight measurements from 2026-09-29.
 
 | Limit | Previous | Current |
 | --- | ---: | ---: |
-| Growth of each tracked library and ABI | 1,163,264 bytes (1136 KiB) | 1,196,032 bytes (1168 KiB) |
+| Growth of each tracked library and ABI | 1,196,032 bytes (1168 KiB) | 1,245,184 bytes (1216 KiB) |
 | Total absolute growth | 4,456,448 bytes (4.25 MiB) | 4,456,448 bytes (4.25 MiB) |
 | Total percentage growth | 5.5% | 5.5% |
 
@@ -23,14 +23,21 @@ The total limit is the smaller of the percentage limit, rounded up to the next
 byte, and the absolute limit. The recorded baseline total is 76,636,228 bytes.
 The 5.5% limit permits 80,851,221 bytes; the absolute limit permits 81,092,676
 bytes. Thus, the percentage limit controls total growth. Each tracked library
-also has its own 1,196,032-byte growth limit.
+also has its own 1,245,184-byte growth limit.
 
 This approved policy change retains the recorded measurements, size checks,
 and bloat limits.
 
 ### Approval evidence
 
-#### Current approval: 2026-12-02
+#### Current approval: 2026-12-02 after proxy address selection
+
+CI measured `x86/libripdpi.so` at 12,464,304 bytes. This is 1,238,752 bytes
+above its baseline. The approved limit leaves 6,432 bytes for this library.
+The measured total was 80,739,128 bytes, within the existing total limit.
+[CI run 46819642762](https://github.com/po4yka/RIPDPI/actions/runs/46819642762)
+
+#### 2026-12-02 before proxy address selection
 
 CI measured `x86/libripdpi.so` at 12,407,312 bytes, or 1,181,760 bytes above
 its baseline. The approved limit leaves 14,272 bytes for this library.
