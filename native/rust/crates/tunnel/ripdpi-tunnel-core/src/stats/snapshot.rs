@@ -31,6 +31,7 @@ pub struct DnsStatsSnapshot {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TunForwardingEvidenceSnapshot {
+    pub socks_payload_returns: u64,
     pub tun_read_packets: u64,
     pub tun_read_bytes: u64,
     pub tun_write_packets: u64,
@@ -54,6 +55,7 @@ pub(crate) fn tun_forwarding_evidence_snapshot(stats: &Stats) -> TunForwardingEv
     let first_tun_write_at_epoch_ms = time::non_zero_u64(stats.first_tun_write_at_epoch_ms.load(Ordering::Acquire));
     let last_tun_write_at_epoch_ms = time::non_zero_u64(stats.last_tun_write_at_epoch_ms.load(Ordering::Acquire));
     TunForwardingEvidenceSnapshot {
+        socks_payload_returns: stats.socks_payload_returns.load(Ordering::Relaxed),
         tun_read_packets: stats.tx_packets.load(Ordering::Relaxed),
         tun_read_bytes: stats.tx_bytes.load(Ordering::Relaxed),
         tun_write_packets,

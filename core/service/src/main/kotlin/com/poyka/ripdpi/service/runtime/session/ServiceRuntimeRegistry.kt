@@ -131,17 +131,18 @@ internal class VpnHandoverStatus(
 
 internal class VpnHandoverForwardingBaseline(
     val tunnelGeneration: Long?,
-    private var outboundBytes: Long?,
+    val xrayGeneration: Long?,
+    private var providerCounter: Long?,
     private var returnBytes: Long?,
 ) {
     fun hasFreshForwarding(
-        outbound: Long?,
+        provider: Long?,
         returned: Long?,
     ): Boolean {
-        if (outboundBytes == null) outboundBytes = outbound
+        if (providerCounter == null) providerCounter = provider
         if (returnBytes == null) returnBytes = returned
-        return outbound != null && returned != null &&
-            outbound > checkNotNull(outboundBytes) && returned > checkNotNull(returnBytes)
+        return provider != null && returned != null &&
+            provider > checkNotNull(providerCounter) && returned > checkNotNull(returnBytes)
     }
 }
 

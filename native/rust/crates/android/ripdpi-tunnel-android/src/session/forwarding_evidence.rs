@@ -46,6 +46,7 @@ fn forwarding_evidence_for_state(state: &TunnelSessionState) -> TunForwardingEvi
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct TunForwardingEvidenceWire {
+    socks_payload_returns: u64,
     tun_read_packets: u64,
     tun_read_bytes: u64,
     tun_write_packets: u64,
@@ -63,6 +64,7 @@ struct TunForwardingEvidenceWire {
 impl From<TunForwardingEvidenceSnapshot> for TunForwardingEvidenceWire {
     fn from(snapshot: TunForwardingEvidenceSnapshot) -> Self {
         Self {
+            socks_payload_returns: snapshot.socks_payload_returns,
             tun_read_packets: snapshot.tun_read_packets,
             tun_read_bytes: snapshot.tun_read_bytes,
             tun_write_packets: snapshot.tun_write_packets,
@@ -91,6 +93,7 @@ mod tests {
     #[test]
     fn forwarding_evidence_wire_uses_camel_case_counts_only() {
         let wire = TunForwardingEvidenceWire::from(TunForwardingEvidenceSnapshot {
+            socks_payload_returns: 7,
             tun_read_packets: 2,
             tun_read_bytes: 128,
             tun_write_packets: 1,
@@ -106,6 +109,7 @@ mod tests {
         });
 
         let json = serde_json::to_value(wire).expect("serialize forwarding evidence");
+        assert_eq!(json["socksPayloadReturns"], 7);
         assert_eq!(json["tunReadPackets"], 2);
         assert_eq!(json["tunWriteBytes"], 64);
         assert_eq!(json["tunParseFailures"], 5);

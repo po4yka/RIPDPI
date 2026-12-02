@@ -116,6 +116,36 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         |_| true,
     );
     assert!(device.tx_queue.is_empty(), "an old queued reply must not use a reassigned synthetic mapping");
+    assert_eq!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns, 0);
+    let active_reply = || UdpEvent::Packet {
+        src,
+        association_id: 1,
+        destination: Arc::clone(&active),
+        raw: crate::io_loop::packet::build_udp_response(destinations[1], src, b"new"),
+    };
+    handle_udp_event(
+        &mut device,
+        &stats,
+        &mut associations,
+        &mut heap,
+        &mut cache,
+        &mut Vec::new(),
+        active_reply(),
+        |_| true,
+    );
+    assert_eq!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns, 1);
+    while device.tx_queue.push_back(vec![1]) {}
+    handle_udp_event(
+        &mut device,
+        &stats,
+        &mut associations,
+        &mut heap,
+        &mut cache,
+        &mut Vec::new(),
+        active_reply(),
+        |_| true,
+    );
+    assert_eq!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns, 1, "a dropped reply does not count");
     shutdown_udp_associations(&mut associations, &mut cache).await;
 }
 

@@ -1270,6 +1270,43 @@ class VpnServiceRuntimeCoordinatorTest {
         }
 
     @Test
+    fun xrayHandoverRequiresAResponseThroughItsSocksInbound() =
+        runTest {
+            val initial = sampleFingerprint()
+            val selection = FakeSelectionStore()
+            selection.set(XrayProviderSelectionRecord.of(VpnProviderKind.Xray, "default"))
+            val profiles = FakeDurableXrayProfileStore()
+            profiles.save("default", xrayProfile())
+            val xray = FakeXrayNativeBridge()
+            val replacement = TestTun2SocksBridge()
+            val env =
+                newEnv(
+                    fingerprint = initial,
+                    resolutions = listOf(plainDnsResolution(), plainDnsResolution()),
+                    additionalTunnelBridges = listOf(replacement),
+                    xrayProviderSessionControllerFactory = { tunnel, dispatcher ->
+                        buildXrayProviderSessionController(tunnel, xray, selection, profiles, dispatcher)
+                    },
+                )
+            env.startCaptured()
+            runCurrent()
+            env.tunnelProvider.session = TestVpnTunnelSession(tunFd = 8)
+            env.handoverMonitor.emit(
+                NetworkHandoverEvent(initial, initial.copy(transport = "cellular"), "transport_switch", 2_000L),
+            )
+            runCurrent()
+            replacement.forwardingEvidence = TunForwardingEvidence(tunReadBytes = 144, tunWriteBytes = 120)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.RuntimeReady, env.store.telemetry.value.networkHandoverState)
+            replacement.forwardingEvidence =
+                TunForwardingEvidence(tunReadBytes = 200, tunWriteBytes = 180, socksPayloadReturns = 1)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.Revalidated, env.store.telemetry.value.networkHandoverState)
+        }
+
+    @Test
     fun dnsRefreshForXrayReusesActiveProviderEndpoint() =
         runTest {
             val selectionStore = FakeSelectionStore()

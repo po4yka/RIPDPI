@@ -562,7 +562,10 @@ class NativeBridgeWrappersTest {
             assertEquals(7L, evidence.tunQueueDrops)
             assertEquals(10L, evidence.firstTunWriteAtEpochMs)
             assertEquals(20L, evidence.lastTunWriteAtEpochMs)
+            assertEquals(0L, evidence.socksPayloadReturns)
             assertEquals(listOf(1L), bindings.forwardingEvidenceHandles)
+            bindings.forwardingEvidenceJson = """{"socksPayloadReturns":8}"""
+            assertEquals(8L, tunnel.forwardingEvidence().socksPayloadReturns)
             tunnel.stop()
         }
 

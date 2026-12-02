@@ -61,6 +61,7 @@ pub trait PacketObserver: Send + Sync {
 /// Atomic counters use `Relaxed` ordering because the values are read only for
 /// reporting; string fields are protected by `Mutex` for best-effort snapshots.
 pub struct Stats {
+    pub(crate) socks_payload_returns: AtomicU64,
     pub tx_packets: AtomicU64,
     pub tx_bytes: AtomicU64,
     pub rx_packets: AtomicU64,
@@ -154,6 +155,7 @@ impl Default for Stats {
 impl Stats {
     pub fn new() -> Self {
         Self {
+            socks_payload_returns: AtomicU64::new(0),
             tx_packets: AtomicU64::new(0),
             tx_bytes: AtomicU64::new(0),
             rx_packets: AtomicU64::new(0),

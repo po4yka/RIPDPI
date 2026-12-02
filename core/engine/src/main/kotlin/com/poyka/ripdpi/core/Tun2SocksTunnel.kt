@@ -339,6 +339,7 @@ data class TunForwardingEvidence(
     val tunQueueDrops: Long = 0,
     val firstTunWriteAtEpochMs: Long? = null,
     val lastTunWriteAtEpochMs: Long? = null,
+    val socksPayloadReturns: Long = 0,
 )
 
 @Serializable

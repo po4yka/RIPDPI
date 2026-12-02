@@ -212,7 +212,15 @@ impl TcpSession {
             _ = cancel.cancelled() => return Ok(()),
         }
         debug!("tcp session SOCKS5 CONNECT complete");
-        let result = splice_with_idle_timeout(local, proxy, self.read_write_timeout, self.stall_timeout, cancel).await;
+        let result = splice_with_idle_timeout(
+            local,
+            proxy,
+            self.read_write_timeout,
+            self.stall_timeout,
+            cancel,
+            self.stats.as_deref(),
+        )
+        .await;
         match &result {
             Ok((forward, backward)) => {
                 debug!(forward_bytes = *forward, backward_bytes = *backward, "tcp session relay completed");
@@ -275,6 +283,7 @@ async fn splice_with_idle_timeout<L, P>(
     idle_timeout: Duration,
     stall_timeout: Duration,
     cancel: CancellationToken,
+    stats: Option<&Stats>,
 ) -> io::Result<(u64, u64)>
 where
     L: AsyncRead + AsyncWrite + Unpin,
@@ -297,12 +306,14 @@ where
             &mut proxy_write,
             (forward_activity, forward_liveness, CopyDirection::Uplink),
             forward_cancel,
+            None,
         );
         let backward = copy_with_activity(
             &mut proxy_read,
             &mut local_write,
             (activity, backward_liveness, CopyDirection::Downlink),
             backward_cancel,
+            stats,
         );
         tokio::pin!(forward);
         tokio::pin!(backward);
@@ -401,6 +412,7 @@ async fn copy_with_activity<R, W>(
     writer: &mut W,
     (activity, liveness, direction): (tokio::sync::watch::Sender<u64>, Arc<RelayLiveness>, CopyDirection),
     cancel: CancellationToken,
+    return_stats: Option<&Stats>,
 ) -> io::Result<u64>
 where
     R: AsyncRead + Unpin,
@@ -439,6 +451,9 @@ where
             }
             written += count;
             activity.send_modify(|sequence| *sequence = sequence.wrapping_add(1));
+        }
+        if let Some(stats) = return_stats {
+            stats.socks_payload_returns.fetch_add(1, Ordering::Relaxed);
         }
         copied = copied.saturating_add(read as u64);
     }
@@ -892,6 +907,7 @@ mod tests {
             Duration::from_millis(25),
             Duration::from_secs(60),
             CancellationToken::new(),
+            None,
         )
         .await
         .expect_err("stalled drain must preserve the idle timeout failure");
@@ -973,7 +989,9 @@ mod tests {
         let auth = Auth::UserPass { username: "ripdpi".into(), password: "token".into() }
             .with_app_scope(&upstream, Some(scope));
         let target = TargetAddr::Ip("192.0.2.7:443".parse().unwrap());
-        let session = TcpSession::new(upstream, auth, target);
+        let stats = Arc::new(Stats::new());
+        let mut session = TcpSession::new(upstream, auth, target);
+        session.stats = Some(Arc::clone(&stats));
         let (mut local, mut app) = duplex(1024);
         let relay = tokio::spawn(async move { session.run(&mut local, CancellationToken::new()).await });
 
@@ -983,6 +1001,7 @@ mod tests {
         timeout(Duration::from_secs(2), app.read_to_end(&mut response)).await.expect("response end").unwrap();
 
         assert_eq!(response, b"full response");
+        assert!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns > 0);
         relay.await.unwrap().expect("session ends cleanly");
         let (username, request) = server.await.unwrap();
         assert_eq!(username, format!("vpn08:{scope}"));
@@ -1073,6 +1092,7 @@ mod tests {
                 Duration::from_millis(25),
                 Duration::from_secs(60),
                 CancellationToken::new(),
+                None,
             ),
         )
         .await
@@ -1093,6 +1113,7 @@ mod tests {
                 Duration::from_millis(75),
                 Duration::from_secs(60),
                 CancellationToken::new(),
+                None,
             )
             .await
         });
@@ -1126,9 +1147,10 @@ mod tests {
             (local_peer, proxy_peer)
         });
 
-        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
-            .await
-            .expect_err("a record cut in the middle must stall");
+        let error =
+            splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new(), None)
+                .await
+                .expect_err("a record cut in the middle must stall");
 
         drop(peers.await.expect("peer task"));
         assert_eq!(error.kind(), io::ErrorKind::TimedOut);
@@ -1151,9 +1173,10 @@ mod tests {
             (local_peer, proxy_peer)
         });
 
-        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
-            .await
-            .expect_err("a long poll ends only at the idle timeout");
+        let error =
+            splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new(), None)
+                .await
+                .expect_err("a long poll ends only at the idle timeout");
 
         drop(peers.await.expect("peer task"));
         assert!(error.to_string().contains("idle"), "{error}");
@@ -1170,9 +1193,10 @@ mod tests {
             proxy_peer
         });
 
-        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
-            .await
-            .expect_err("a blocked local write ends only at the idle timeout");
+        let error =
+            splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new(), None)
+                .await
+                .expect_err("a blocked local write ends only at the idle timeout");
 
         flood.abort();
         assert!(started.elapsed() >= TEST_IDLE, "local backpressure is not a cut: {error}");
@@ -1186,9 +1210,10 @@ mod tests {
             let _ = local_peer.write_all(&vec![0u8; 1 << 20]).await;
         });
 
-        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
-            .await
-            .expect_err("a stuck write must stall");
+        let error =
+            splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new(), None)
+                .await
+                .expect_err("a stuck write must stall");
 
         flood.abort();
         assert!(error.to_string().contains("stalled"), "stall must be distinguishable from idle: {error}");
@@ -1206,9 +1231,10 @@ mod tests {
             (local_peer, proxy_peer)
         });
 
-        let error = splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new())
-            .await
-            .expect_err("idle flow must end at the idle timeout");
+        let error =
+            splice_with_idle_timeout(&mut local, &mut proxy, TEST_IDLE, TEST_STALL, CancellationToken::new(), None)
+                .await
+                .expect_err("idle flow must end at the idle timeout");
 
         drop(peers.await.expect("peer task"));
         assert!(error.to_string().contains("idle"), "{error}");
