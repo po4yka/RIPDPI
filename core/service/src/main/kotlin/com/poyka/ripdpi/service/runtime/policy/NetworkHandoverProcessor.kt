@@ -212,12 +212,14 @@ internal class NetworkHandoverProcessor<TSession>(
         }
 
     private suspend fun handle(command: HandoverAttemptCommand): HandoverAttemptResult {
-        val context = currentAttemptContext(command)
-        return if (context == null || shouldSkip(context)) {
-            HandoverAttemptResult.Done
-        } else {
-            performCurrentRestart(context)
-        }
+        val context =
+            synchronized(monitoringLock) {
+                val current = currentAttemptContext(command) ?: return HandoverAttemptResult.Done
+                if (shouldSkip(current)) return HandoverAttemptResult.Done
+                current.session.lastSuccessfulHandoverFingerprintHash = null
+                current
+            }
+        return performCurrentRestart(context)
     }
 
     private fun currentAttemptContext(command: HandoverAttemptCommand): HandoverAttemptContext<TSession>? {
@@ -288,7 +290,7 @@ internal class NetworkHandoverProcessor<TSession>(
     private fun recordSuccess(
         context: HandoverAttemptContext<TSession>,
         appliedFingerprintHash: String,
-    ) {
+    ) = synchronized(monitoringLock) {
         if (isCurrent(context.command)) {
             context.session.lastSuccessfulHandoverFingerprintHash = appliedFingerprintHash
             context.session.lastSuccessfulHandoverPhysicalSignature = context.fingerprint.physicalNetworkSignature

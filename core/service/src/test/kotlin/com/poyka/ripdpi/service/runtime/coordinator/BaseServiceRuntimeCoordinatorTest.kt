@@ -907,6 +907,43 @@ class ServiceRuntimeHandoverTest {
         }
 
     @Test
+    fun returnWithinCooldownRestartsAfterFailedOrSupersededHandover() =
+        runTest {
+            val initial = sampleFingerprint(transport = "ethernet")
+            val wifi = sampleFingerprint()
+            val cellular = sampleFingerprint(transport = "cellular")
+            val env = newEnv(fingerprint = initial)
+            env.coordinator.start()
+            runCurrent()
+
+            suspend fun move(
+                from: NetworkFingerprint,
+                to: NetworkFingerprint,
+            ) {
+                env.clock.now += 1L
+                env.handoverMonitor.emit(NetworkHandoverEvent(from, to, "transport_switch", env.clock.nowMillis()))
+                runCurrent()
+            }
+
+            move(initial, wifi)
+            env.coordinator.handoverFailuresRemaining = 1
+            move(wifi, cellular)
+            move(cellular, wifi)
+
+            val restartGate = CompletableDeferred<Unit>()
+            env.coordinator.handoverRestartGate = restartGate
+            move(wifi, cellular)
+            move(cellular, wifi)
+            restartGate.complete(Unit)
+            runCurrent()
+
+            assertEquals(
+                listOf(wifi.scopeKey(), wifi.scopeKey(), wifi.scopeKey()),
+                env.handoverEvents.published.map { it.currentFingerprintHash },
+            )
+        }
+
+    @Test
     fun captivePortalHandoverIsDeferredWithoutRestart() =
         runTest {
             val initialFingerprint = sampleFingerprint()
