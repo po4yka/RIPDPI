@@ -129,7 +129,7 @@ Mobbin links resolve to individual captured screens or flows. Repository links a
 [R8]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/components/routes/RipDpiRouteComponents.kt
 [R9]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/components/feedback/RipDpiExportConsentDialog.kt
 [R10]: ../design-system.md
-[R11]: ../../app/src/test/screenshots/com.poyka.ripdpi.ui.screenshot.HomeDisclosureScreenshotTest.expandedDefault_full.png
+[R11]: ../../app/src/test/screenshots/com.poyka.ripdpi.ui.screenshot.status.HomeDisclosureScreenshotTest.expandedDefault_full.png
 [R12]: ../../DESIGN.md
 [R13]: ../../AGENTS.md
 [R14]: ../architecture/DIAGNOSTICS_ARCHITECTURE.md

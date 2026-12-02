@@ -36,7 +36,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
  */
 
 internal const val DefaultTestClassFqn =
-    "com.poyka.ripdpi.ui.screenshot.RdsComponentsScreenshotTest"
+    "com.poyka.ripdpi.ui.screenshot.components.RdsComponentsScreenshotTest"
 
 /**
  * Render one PNG. When [layoutDirection] is `null` the composition's default
