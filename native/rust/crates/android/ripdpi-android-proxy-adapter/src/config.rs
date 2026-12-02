@@ -1,3 +1,5 @@
+pub(super) mod profile_address;
+
 #[cfg(test)]
 use ripdpi_config::RuntimeConfig;
 use ripdpi_proxy_config::{

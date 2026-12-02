@@ -1393,4 +1393,23 @@ Origen: %2$s</string>
     <string name="server_action_in_use">La conexión, una cadena o una suscripción usa este servidor.</string>
     <string name="server_action_name_taken">Ya existe un servidor con este nombre.</string>
     <string name="server_action_failed">No se pudo guardar el cambio. Inténtalo de nuevo.</string>
+    <string name="profile_lookup_title">¿Qué grupo corresponde a esta dirección?</string>
+    <string name="profile_lookup_host">Nombre de host</string>
+    <string name="profile_lookup_ip">Dirección IP</string>
+    <string name="profile_lookup_group">Grupo %1$d</string>
+    <string name="profile_lookup_excluded_group">Grupo %1$d excluido</string>
+    <string name="profile_lookup_exact">Nombre de host exacto</string>
+    <string name="profile_lookup_domain">Dominio o subdominio</string>
+    <string name="profile_lookup_subnet">Subred IP</string>
+    <string name="profile_lookup_default">Grupo predeterminado</string>
+    <string name="profile_lookup_excluded_host">Regla de exclusión de host</string>
+    <string name="profile_lookup_excluded_subnet">Subred excluida</string>
+    <string name="profile_lookup_no_match">Ningún grupo coincide</string>
+    <string name="profile_lookup_ip_required">Introduce la dirección IP de destino para comprobar esta regla.</string>
+    <string name="profile_lookup_geo_unavailable">Los datos geográficos locales que necesita esta regla no están disponibles.</string>
+    <string name="profile_lookup_geosite">Lista de dominios</string>
+    <string name="profile_lookup_geoip">Lista de direcciones IP</string>
+    <string name="profile_lookup_invalid_target">Introduce un nombre de host o una dirección IP válidos y un puerto del 1 al 65535.</string>
+    <string name="profile_lookup_invalid_config">La configuración del perfil actual no es válida.</string>
+    <string name="profile_lookup_unavailable">La consulta de perfiles no está disponible.</string>
 </resources>

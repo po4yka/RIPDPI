@@ -14,25 +14,26 @@ impl FilterSet {
     }
 
     pub fn host_rule_decision(&self, host: &str) -> Option<bool> {
+        self.matching_host_rule(host).map(|rule| !rule.starts_with('!'))
+    }
+
+    pub fn matching_host_rule(&self, host: &str) -> Option<&str> {
         let host = host.trim_end_matches('.');
         let mut best_len = 0;
         let mut decision = None;
         for entry in &self.hosts {
-            let (include, rule) = match entry.strip_prefix('!') {
-                Some(rule) => (false, rule),
-                None => (true, entry.as_str()),
-            };
+            let rule = entry.strip_prefix('!').unwrap_or(entry);
             let exact = rule.strip_prefix('^');
             let name = exact.unwrap_or(rule);
             if name.len() <= best_len || !common_suffix_match(host, name) {
                 continue;
             }
             if name.len() == host.len() {
-                return Some(include);
+                return Some(entry);
             }
             if exact.is_none() {
                 best_len = name.len();
-                decision = Some(include);
+                decision = Some(entry.as_str());
             }
         }
         decision

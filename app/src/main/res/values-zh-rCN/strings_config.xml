@@ -1365,4 +1365,23 @@ fakeddisorder endhost</string>
     <string name="server_action_in_use">连接、链或订阅正在使用此服务器。</string>
     <string name="server_action_name_taken">已有同名服务器。</string>
     <string name="server_action_failed">无法保存更改。请重试。</string>
+    <string name="profile_lookup_title">哪个组匹配此地址？</string>
+    <string name="profile_lookup_host">主机名</string>
+    <string name="profile_lookup_ip">IP 地址</string>
+    <string name="profile_lookup_group">第 %1$d 组</string>
+    <string name="profile_lookup_excluded_group">已排除第 %1$d 组</string>
+    <string name="profile_lookup_exact">精确主机名</string>
+    <string name="profile_lookup_domain">域名或子域名</string>
+    <string name="profile_lookup_subnet">IP 子网</string>
+    <string name="profile_lookup_default">默认组</string>
+    <string name="profile_lookup_excluded_host">主机排除规则</string>
+    <string name="profile_lookup_excluded_subnet">已排除的子网</string>
+    <string name="profile_lookup_no_match">没有匹配的组</string>
+    <string name="profile_lookup_ip_required">请输入目标 IP 地址以检查此规则。</string>
+    <string name="profile_lookup_geo_unavailable">此规则所需的本地地理数据不可用。</string>
+    <string name="profile_lookup_geosite">域名列表</string>
+    <string name="profile_lookup_geoip">IP 地址列表</string>
+    <string name="profile_lookup_invalid_target">请输入有效的主机名或 IP 地址，以及 1 至 65535 范围内的端口。</string>
+    <string name="profile_lookup_invalid_config">当前配置文件无效。</string>
+    <string name="profile_lookup_unavailable">无法检查配置文件。</string>
 </resources>

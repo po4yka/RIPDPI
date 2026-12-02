@@ -1424,4 +1424,23 @@ fakeddisorder endhost</string>
     <string name="server_action_in_use">Этот сервер используется подключением, цепочкой или подпиской.</string>
     <string name="server_action_name_taken">Сервер с таким названием уже есть.</string>
     <string name="server_action_failed">Не удалось сохранить изменение. Повторите попытку.</string>
+    <string name="profile_lookup_title">Какая группа подходит для этого адреса?</string>
+    <string name="profile_lookup_host">Имя хоста</string>
+    <string name="profile_lookup_ip">IP-адрес</string>
+    <string name="profile_lookup_group">Группа %1$d</string>
+    <string name="profile_lookup_excluded_group">Группа %1$d исключена</string>
+    <string name="profile_lookup_exact">Точное имя хоста</string>
+    <string name="profile_lookup_domain">Домен или поддомен</string>
+    <string name="profile_lookup_subnet">IP-подсеть</string>
+    <string name="profile_lookup_default">Группа по умолчанию</string>
+    <string name="profile_lookup_excluded_host">Исключение по имени</string>
+    <string name="profile_lookup_excluded_subnet">Исключённая подсеть</string>
+    <string name="profile_lookup_no_match">Подходящей группы нет</string>
+    <string name="profile_lookup_ip_required">Укажите IP-адрес назначения для проверки этого правила.</string>
+    <string name="profile_lookup_geo_unavailable">Геоданные для проверки этого правила недоступны.</string>
+    <string name="profile_lookup_geosite">Список доменов</string>
+    <string name="profile_lookup_geoip">Список IP-адресов</string>
+    <string name="profile_lookup_invalid_target">Укажите корректное имя хоста или IP-адрес и порт от 1 до 65535.</string>
+    <string name="profile_lookup_invalid_config">В текущей конфигурации профиля есть ошибка.</string>
+    <string name="profile_lookup_unavailable">Проверка профиля недоступна.</string>
 </resources>

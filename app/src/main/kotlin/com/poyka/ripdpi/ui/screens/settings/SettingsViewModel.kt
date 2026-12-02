@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.activities.messageResource
+import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifyResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.session.config.ProfileAddressLookup
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
@@ -42,6 +44,7 @@ class SettingsViewModel
         private val settingsUiDependencies: SettingsUiDependencies,
         private val settingsActionDependencies: SettingsActionDependencies,
         private val settingsViewModelBootstrapper: SettingsViewModelBootstrapper,
+        private val profileAddressLookup: ProfileAddressLookup,
         settingsUiStateAssembler: SettingsUiStateAssembler,
         reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
         serviceIntentArbiter: ServiceIntentArbiter,
@@ -165,6 +168,16 @@ class SettingsViewModel
                             isRefreshing = false,
                         )
                 },
+            )
+        }
+
+        internal suspend fun lookupAddress(input: ProfileAddressInput): ProfileAddressResult {
+            val port = input.port.toIntOrNull() ?: return ProfileAddressResult(reason = "invalidTarget")
+            return profileAddressLookup.evaluate(
+                host = input.host.trim().ifEmpty { null },
+                ip = input.ip.trim().ifEmpty { null },
+                port = port,
+                protocol = input.protocol,
             )
         }
 

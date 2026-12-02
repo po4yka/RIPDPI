@@ -47,9 +47,7 @@ impl GeoMatcher for RuntimeGeoMatcher {
     }
 }
 
-pub(in crate::runtime) fn load_runtime_geo_matcher(
-    config: &RuntimeConfig,
-) -> Option<Arc<dyn GeoMatcher + Send + Sync>> {
+pub fn load_runtime_geo_matcher(config: &RuntimeConfig) -> Option<Arc<dyn GeoMatcher + Send + Sync>> {
     let geoip_db = config.process.geoip_db_path.as_ref()?;
     let geosite_db = config.process.geosite_db_path.as_ref()?;
     RuntimeGeoMatcher::load(GeoRuntimePaths {

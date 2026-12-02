@@ -1386,4 +1386,23 @@ Quelle: %2$s</string>
     <string name="server_action_in_use">Die Verbindung, eine Kette oder ein Abonnement verwendet diesen Server.</string>
     <string name="server_action_name_taken">Ein anderer Server hat diesen Namen.</string>
     <string name="server_action_failed">Die Änderung konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="profile_lookup_title">Welche Gruppe passt zu dieser Adresse?</string>
+    <string name="profile_lookup_host">Hostname</string>
+    <string name="profile_lookup_ip">IP-Adresse</string>
+    <string name="profile_lookup_group">Gruppe %1$d</string>
+    <string name="profile_lookup_excluded_group">Gruppe %1$d ausgeschlossen</string>
+    <string name="profile_lookup_exact">Exakter Hostname</string>
+    <string name="profile_lookup_domain">Domain oder Subdomain</string>
+    <string name="profile_lookup_subnet">IP-Subnetz</string>
+    <string name="profile_lookup_default">Standardgruppe</string>
+    <string name="profile_lookup_excluded_host">Ausschlussregel für Hostnamen</string>
+    <string name="profile_lookup_excluded_subnet">Ausgeschlossenes Subnetz</string>
+    <string name="profile_lookup_no_match">Keine passende Gruppe</string>
+    <string name="profile_lookup_ip_required">Gib die Ziel-IP-Adresse ein, um diese Regel zu prüfen.</string>
+    <string name="profile_lookup_geo_unavailable">Die für diese Regel benötigten lokalen Geodaten sind nicht verfügbar.</string>
+    <string name="profile_lookup_geosite">Domainliste</string>
+    <string name="profile_lookup_geoip">Liste der IP-Adressen</string>
+    <string name="profile_lookup_invalid_target">Gib einen gültigen Hostnamen oder eine gültige IP-Adresse und einen Port von 1 bis 65535 ein.</string>
+    <string name="profile_lookup_invalid_config">Die aktuelle Profilkonfiguration ist ungültig.</string>
+    <string name="profile_lookup_unavailable">Die Profilprüfung ist nicht verfügbar.</string>
 </resources>

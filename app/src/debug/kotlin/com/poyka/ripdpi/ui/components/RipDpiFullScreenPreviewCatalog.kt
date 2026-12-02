@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import com.poyka.ripdpi.activities.ConnectionState
 import com.poyka.ripdpi.activities.LauncherIconManager
 import com.poyka.ripdpi.activities.MainUiState
+import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.HostPackCatalogSnapshot
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
@@ -213,6 +214,7 @@ private fun noopAdvancedSettingsActions(): AdvancedSettingsActions =
         onOpenBlockcheck = {},
         onOpenAssetProvider = {},
         onOpenRememberedNetworks = {},
+        onLookupAddress = { ProfileAddressResult(reason = "unavailable") },
         onToggleChanged = { _, _ -> },
         onTextConfirmed = { _, _ -> },
         onOptionSelected = { _, _ -> },

@@ -1386,4 +1386,23 @@ fakeddisorder endhost</string>
     <string name="server_action_in_use">कनेक्शन, कोई चेन या कोई सदस्यता इस सर्वर का उपयोग करती है।</string>
     <string name="server_action_name_taken">इस नाम का एक और सर्वर मौजूद है।</string>
     <string name="server_action_failed">बदलाव सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="profile_lookup_title">इस पते के लिए कौन सा समूह लागू होता है?</string>
+    <string name="profile_lookup_host">होस्ट नाम</string>
+    <string name="profile_lookup_ip">IP पता</string>
+    <string name="profile_lookup_group">समूह %1$d</string>
+    <string name="profile_lookup_excluded_group">समूह %1$d बाहर रखा गया</string>
+    <string name="profile_lookup_exact">सटीक होस्ट नाम</string>
+    <string name="profile_lookup_domain">डोमेन या उपडोमेन</string>
+    <string name="profile_lookup_subnet">IP सबनेट</string>
+    <string name="profile_lookup_default">डिफ़ॉल्ट समूह</string>
+    <string name="profile_lookup_excluded_host">होस्ट को बाहर रखने का नियम</string>
+    <string name="profile_lookup_excluded_subnet">बाहर रखा गया सबनेट</string>
+    <string name="profile_lookup_no_match">कोई मेल खाता समूह नहीं है</string>
+    <string name="profile_lookup_ip_required">इस नियम की जाँच के लिए गंतव्य का IP पता दर्ज करें।</string>
+    <string name="profile_lookup_geo_unavailable">इस नियम के लिए आवश्यक स्थानीय भौगोलिक डेटा उपलब्ध नहीं है।</string>
+    <string name="profile_lookup_geosite">डोमेन सूची</string>
+    <string name="profile_lookup_geoip">IP पतों की सूची</string>
+    <string name="profile_lookup_invalid_target">एक मान्य होस्ट नाम या IP पता और 1 से 65535 के बीच का पोर्ट दर्ज करें।</string>
+    <string name="profile_lookup_invalid_config">वर्तमान प्रोफ़ाइल का कॉन्फ़िगरेशन अमान्य है।</string>
+    <string name="profile_lookup_unavailable">प्रोफ़ाइल की जाँच उपलब्ध नहीं है।</string>
 </resources>

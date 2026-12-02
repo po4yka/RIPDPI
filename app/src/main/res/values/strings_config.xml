@@ -1411,4 +1411,23 @@ Source: %2$s</string>
     <string name="server_action_in_use">The connection, a chain, or a subscription uses this server.</string>
     <string name="server_action_name_taken">Another server has this name.</string>
     <string name="server_action_failed">Could not save the change. Try again.</string>
+    <string name="profile_lookup_title">Which group matches this address?</string>
+    <string name="profile_lookup_host">Host name</string>
+    <string name="profile_lookup_ip">IP address</string>
+    <string name="profile_lookup_group">Group %1$d</string>
+    <string name="profile_lookup_excluded_group">Group %1$d excluded</string>
+    <string name="profile_lookup_exact">Exact host name</string>
+    <string name="profile_lookup_domain">Domain or subdomain</string>
+    <string name="profile_lookup_subnet">IP subnet</string>
+    <string name="profile_lookup_default">Default group</string>
+    <string name="profile_lookup_excluded_host">Excluded host rule</string>
+    <string name="profile_lookup_excluded_subnet">Excluded subnet</string>
+    <string name="profile_lookup_no_match">No matching group</string>
+    <string name="profile_lookup_ip_required">Enter the destination IP address to check this rule.</string>
+    <string name="profile_lookup_geo_unavailable">The local geographic data required by this rule is unavailable.</string>
+    <string name="profile_lookup_geosite">Domain list</string>
+    <string name="profile_lookup_geoip">IP address list</string>
+    <string name="profile_lookup_invalid_target">Enter a valid host name or IP address and a port from 1 to 65535.</string>
+    <string name="profile_lookup_invalid_config">The current profile configuration is invalid.</string>
+    <string name="profile_lookup_unavailable">Profile lookup is unavailable.</string>
 </resources>

@@ -21,9 +21,16 @@ impl FilterSet {
     }
 
     pub fn ipset_match(&self, ip: IpAddr) -> bool {
-        !self.excluded_ipset.iter().any(|net| net.contains(&ip))
-            && (self.ipset.iter().any(|net| net.contains(&ip))
-                || (self.ipset.is_empty() && !self.excluded_ipset.is_empty()))
+        self.matching_ip_rule(ip)
+            .map_or_else(|| self.ipset.is_empty() && !self.excluded_ipset.is_empty(), |(include, _)| include)
+    }
+
+    pub fn matching_ip_rule(&self, ip: IpAddr) -> Option<(bool, &IpNet)> {
+        self.excluded_ipset
+            .iter()
+            .find(|net| net.contains(&ip))
+            .map(|net| (false, net))
+            .or_else(|| self.ipset.iter().find(|net| net.contains(&ip)).map(|net| (true, net)))
     }
 
     pub fn has_ipset(&self) -> bool {

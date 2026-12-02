@@ -21,6 +21,8 @@ pub use ripdpi_runtime_decision_ports::policy_ports::{
 };
 use types::{CacheRecord, GroupPolicy, LearnedHostRecord, PendingBlockedHost};
 
+pub use matching::{ProfileLookupResult, ProfileLookupTarget, preview_profile};
+
 pub use response_failure::{classify_response_failure, response_requires_dns_tampering_evidence};
 
 #[doc(hidden)]

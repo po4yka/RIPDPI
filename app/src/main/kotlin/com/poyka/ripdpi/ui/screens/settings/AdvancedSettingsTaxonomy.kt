@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.annotation.StringRes
+import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.data.HostPackApplyModeMerge
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
@@ -37,6 +38,7 @@ internal data class AdvancedSettingsActions(
     val onOpenBlockcheck: () -> Unit,
     val onOpenAssetProvider: () -> Unit,
     val onOpenRememberedNetworks: () -> Unit,
+    val onLookupAddress: suspend (ProfileAddressInput) -> ProfileAddressResult,
     val onToggleChanged: (AdvancedToggleSetting, Boolean) -> Unit,
     val onTextConfirmed: (AdvancedTextSetting, String) -> Unit,
     val onOptionSelected: (AdvancedOptionSetting, String) -> Unit,

@@ -1386,4 +1386,23 @@ fakeddisorder endhost</string>
     <string name="server_action_in_use">اتصال، یک زنجیره یا یک اشتراک از این سرور استفاده می‌کند.</string>
     <string name="server_action_name_taken">سرور دیگری با این نام وجود دارد.</string>
     <string name="server_action_failed">ذخیره تغییر ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="profile_lookup_title">کدام گروه با این نشانی مطابقت دارد؟</string>
+    <string name="profile_lookup_host">نام میزبان</string>
+    <string name="profile_lookup_ip">نشانی IP</string>
+    <string name="profile_lookup_group">گروه %1$d</string>
+    <string name="profile_lookup_excluded_group">گروه %1$d کنار گذاشته شد</string>
+    <string name="profile_lookup_exact">نام دقیق میزبان</string>
+    <string name="profile_lookup_domain">دامنه یا زیردامنه</string>
+    <string name="profile_lookup_subnet">زیرشبکهٔ IP</string>
+    <string name="profile_lookup_default">گروه پیش‌فرض</string>
+    <string name="profile_lookup_excluded_host">قاعدهٔ استثنای میزبان</string>
+    <string name="profile_lookup_excluded_subnet">زیرشبکهٔ مستثنا</string>
+    <string name="profile_lookup_no_match">هیچ گروهی مطابقت ندارد</string>
+    <string name="profile_lookup_ip_required">برای بررسی این قاعده، نشانی IP مقصد را وارد کنید.</string>
+    <string name="profile_lookup_geo_unavailable">داده‌های جغرافیایی محلی مورد نیاز این قاعده در دسترس نیست.</string>
+    <string name="profile_lookup_geosite">فهرست دامنه‌ها</string>
+    <string name="profile_lookup_geoip">فهرست نشانی‌های IP</string>
+    <string name="profile_lookup_invalid_target">یک نام میزبان یا نشانی IP معتبر و یک درگاه بین ۱ تا ۶۵۵۳۵ وارد کنید.</string>
+    <string name="profile_lookup_invalid_config">پیکربندی نمایهٔ فعلی نامعتبر است.</string>
+    <string name="profile_lookup_unavailable">بررسی نمایه در دسترس نیست.</string>
 </resources>

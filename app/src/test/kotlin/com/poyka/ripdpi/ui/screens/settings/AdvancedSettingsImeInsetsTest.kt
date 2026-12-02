@@ -23,6 +23,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
@@ -172,6 +173,7 @@ class AdvancedSettingsImeInsetsTest {
             onOpenBlockcheck = {},
             onOpenAssetProvider = {},
             onOpenRememberedNetworks = {},
+            onLookupAddress = { ProfileAddressResult(reason = "unavailable") },
             onToggleChanged = { _, _ -> },
             onTextConfirmed = { _, _ -> },
             onOptionSelected = { _, _ -> },

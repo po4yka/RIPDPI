@@ -5586,6 +5586,7 @@ dependencies = [
  "ripdpi-quality",
  "ripdpi-runtime-api",
  "ripdpi-runtime-decision-ports",
+ "ripdpi-runtime-policy",
  "ripdpi-ws-tunnel",
  "serde",
  "serde_json",

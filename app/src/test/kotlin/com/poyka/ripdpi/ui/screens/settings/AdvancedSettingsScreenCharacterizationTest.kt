@@ -1,17 +1,20 @@
 package com.poyka.ripdpi.ui.screens.settings
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextReplacement
+import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -284,6 +287,62 @@ class AdvancedSettingsScreenCharacterizationTest {
         composeRule.onNodeWithText("Proxy mode limits browser-native TLS shaping").assertExists()
     }
 
+    @Test
+    fun `address lookup shows the selected and excluded groups and clears stale answers`() {
+        setScreen(
+            onLookupAddress = { input ->
+                if (input.host == "private.example.test") {
+                    ProfileAddressResult(
+                        groupIndex = 1,
+                        reason = "default",
+                        excludedGroupIndex = 0,
+                        excludedReason = "excludedHost",
+                        excludedRule = "private.example.test",
+                    )
+                } else if (input.host.isBlank()) {
+                    ProfileAddressResult(reason = "invalidTarget")
+                } else {
+                    ProfileAddressResult(reason = "noMatch")
+                }
+            },
+        )
+        scrollToKey("advanced_profile_address_lookup")
+        composeRule.onNodeWithText("Which group matches this address?").performClick()
+        val host = composeRule.onNodeWithContentDescription("Host name")
+        host.performTextReplacement("private.example.test")
+        composeRule.onNodeWithText("Check").performClick()
+        composeRule.onNodeWithText("Group 2", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Group 1 excluded", substring = true).assertExists()
+        host.performTextReplacement("other.example.test")
+        composeRule.onNodeWithText("Group 2", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Check").performClick()
+        composeRule.onNodeWithText("No matching group").assertExists()
+        host.performTextReplacement("")
+        composeRule.onNodeWithText("Check").performClick()
+        composeRule.onNodeWithText("Enter a valid host name", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("No matching group").assertDoesNotExist()
+    }
+
+    @Test
+    fun `terminal subnet exclusion explains the missing match once`() {
+        setScreen(
+            onLookupAddress = {
+                ProfileAddressResult(
+                    reason = "excludedSubnet",
+                    rule = "!192.0.2.0/24",
+                    excludedGroupIndex = 1,
+                    excludedReason = "excludedSubnet",
+                    excludedRule = "!192.0.2.0/24",
+                )
+            },
+        )
+        scrollToKey("advanced_profile_address_lookup")
+        composeRule.onNodeWithText("Which group matches this address?").performClick()
+        composeRule.onNodeWithContentDescription("IP address").performTextReplacement("192.0.2.1")
+        composeRule.onNodeWithText("Check").performClick()
+        composeRule.onNodeWithText("No matching group\nGroup 2 excluded\nExcluded subnet\n!192.0.2.0/24").assertExists()
+    }
+
     // -- Helper --
 
     private fun scrollToKey(key: String) {
@@ -294,6 +353,9 @@ class AdvancedSettingsScreenCharacterizationTest {
 
     private fun setScreen(
         uiState: SettingsUiState = SettingsUiState(),
+        onLookupAddress: suspend (
+            ProfileAddressInput,
+        ) -> ProfileAddressResult = { ProfileAddressResult(reason = "unavailable") },
         hostPackCatalog: HostPackCatalogUiState = HostPackCatalogUiState(),
         strategyPackCatalog: StrategyPackCatalogUiState = StrategyPackCatalogUiState(),
         notice: AdvancedNotice? = null,
@@ -316,6 +378,7 @@ class AdvancedSettingsScreenCharacterizationTest {
                             onOpenBlockcheck = {},
                             onOpenAssetProvider = {},
                             onOpenRememberedNetworks = {},
+                            onLookupAddress = onLookupAddress,
                             onToggleChanged = onToggleChanged,
                             onTextConfirmed = onTextConfirmed,
                             onOptionSelected = onOptionSelected,

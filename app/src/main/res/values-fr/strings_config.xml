@@ -1393,4 +1393,23 @@ Source : %2$s</string>
     <string name="server_action_in_use">La connexion, une chaîne ou un abonnement utilise ce serveur.</string>
     <string name="server_action_name_taken">Un autre serveur porte ce nom.</string>
     <string name="server_action_failed">Impossible d’enregistrer la modification. Réessayez.</string>
+    <string name="profile_lookup_title">Quel groupe correspond à cette adresse ?</string>
+    <string name="profile_lookup_host">Nom d’hôte</string>
+    <string name="profile_lookup_ip">Adresse IP</string>
+    <string name="profile_lookup_group">Groupe %1$d</string>
+    <string name="profile_lookup_excluded_group">Groupe %1$d exclu</string>
+    <string name="profile_lookup_exact">Nom d’hôte exact</string>
+    <string name="profile_lookup_domain">Domaine ou sous-domaine</string>
+    <string name="profile_lookup_subnet">Sous-réseau IP</string>
+    <string name="profile_lookup_default">Groupe par défaut</string>
+    <string name="profile_lookup_excluded_host">Règle d’exclusion d’hôte</string>
+    <string name="profile_lookup_excluded_subnet">Sous-réseau exclu</string>
+    <string name="profile_lookup_no_match">Aucun groupe correspondant</string>
+    <string name="profile_lookup_ip_required">Saisissez l’adresse IP de destination pour vérifier cette règle.</string>
+    <string name="profile_lookup_geo_unavailable">Les données géographiques locales requises par cette règle sont indisponibles.</string>
+    <string name="profile_lookup_geosite">Liste de domaines</string>
+    <string name="profile_lookup_geoip">Liste d’adresses IP</string>
+    <string name="profile_lookup_invalid_target">Saisissez un nom d’hôte ou une adresse IP valide et un port entre 1 et 65535.</string>
+    <string name="profile_lookup_invalid_config">La configuration du profil actuel est incorrecte.</string>
+    <string name="profile_lookup_unavailable">La vérification du profil est indisponible.</string>
 </resources>

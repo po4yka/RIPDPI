@@ -1466,4 +1466,23 @@ fakeddisorder endhost</string>
     <string name="server_action_in_use">يستخدم الاتصال أو سلسلة أو اشتراك هذا الخادم.</string>
     <string name="server_action_name_taken">يوجد خادم آخر بهذا الاسم.</string>
     <string name="server_action_failed">تعذّر حفظ التغيير. حاول مرة أخرى.</string>
+    <string name="profile_lookup_title">أي مجموعة تطابق هذا العنوان؟</string>
+    <string name="profile_lookup_host">اسم المضيف</string>
+    <string name="profile_lookup_ip">عنوان IP</string>
+    <string name="profile_lookup_group">المجموعة %1$d</string>
+    <string name="profile_lookup_excluded_group">المجموعة %1$d مستبعدة</string>
+    <string name="profile_lookup_exact">اسم المضيف المطابق تمامًا</string>
+    <string name="profile_lookup_domain">النطاق أو النطاق الفرعي</string>
+    <string name="profile_lookup_subnet">شبكة IP فرعية</string>
+    <string name="profile_lookup_default">المجموعة الافتراضية</string>
+    <string name="profile_lookup_excluded_host">قاعدة استبعاد المضيف</string>
+    <string name="profile_lookup_excluded_subnet">شبكة فرعية مستبعدة</string>
+    <string name="profile_lookup_no_match">لا توجد مجموعة مطابقة</string>
+    <string name="profile_lookup_ip_required">أدخل عنوان IP للوجهة للتحقق من هذه القاعدة.</string>
+    <string name="profile_lookup_geo_unavailable">البيانات الجغرافية المحلية اللازمة لهذه القاعدة غير متاحة.</string>
+    <string name="profile_lookup_geosite">قائمة النطاقات</string>
+    <string name="profile_lookup_geoip">قائمة عناوين IP</string>
+    <string name="profile_lookup_invalid_target">أدخل اسم مضيف أو عنوان IP صالحًا ومنفذًا بين 1 و65535.</string>
+    <string name="profile_lookup_invalid_config">إعدادات ملف التعريف الحالي غير صالحة.</string>
+    <string name="profile_lookup_unavailable">التحقق من ملف التعريف غير متاح.</string>
 </resources>

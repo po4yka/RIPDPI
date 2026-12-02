@@ -17,6 +17,7 @@ use self::listeners::{build_listener, run_proxy_with_listener_internal};
 use self::state::RuntimeState;
 pub use crate::runtime::state::model::geo::{
     RuntimeGeoDatabaseVersions, RuntimeGeoIpMetadata, load_geo_database_versions, load_geoip_metadata,
+    load_runtime_geo_matcher,
 };
 use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
 

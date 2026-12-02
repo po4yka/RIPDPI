@@ -9,7 +9,10 @@ use predicates::{
     group_matches as group_matches_predicate, group_requires_payload as group_requires_payload_predicate,
 };
 
+mod conditions;
 mod facts;
+mod preview;
+pub use preview::{ProfileLookupResult, ProfileLookupTarget, preview_profile};
 mod predicates;
 
 pub fn extract_host_info(config: &RuntimeConfig, payload: &[u8]) -> Option<ExtractedHost> {
@@ -80,8 +83,7 @@ pub(super) fn matches_observed_quic(
     geo: Option<&dyn GeoMatcher>,
 ) -> bool {
     predicates::matches_l34_with_geo(group, dest, TransportProtocol::Udp, geo)
-        && (group.matches.any_protocol
-            || group.matches.proto & !(ripdpi_packets::IS_IPV4 | ripdpi_packets::IS_TCP | ripdpi_packets::IS_UDP) == 0)
+        && predicates::protocol_matches(group, false, false)
         && predicates::matches_host_filter(group, Some(host), geo)
 }
 

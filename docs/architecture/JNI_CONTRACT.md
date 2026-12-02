@@ -82,6 +82,14 @@ class holds the raw `external fun`s; a sibling wrapper class
 | `RipDpiWarpKeyPairNativeBindings` (`.../core/RipDpiWarpKeyPair.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBindings_jniGenerateKeyPair` | `ripdpi-warp-android` · `src/keypair.rs` | `libripdpi-warp.so` |
 | `RipDpiAmneziaWgNativeBindings` (`.../core/RipDpiAmneziaWg.kt`) | `Java_com_poyka_ripdpi_core_RipDpiAmneziaWgNativeBindings_*` | `ripdpi-amneziawg-android` · `src/lib.rs` | `libripdpi-amneziawg.so` |
 
+`ProfileAddressNativeBindings.jniEvaluate(configJson, targetJson)` evaluates the static proxy
+groups on the IO dispatcher. It takes the editor's native proxy configuration and a target
+with an optional host and numeric IP, a port, and a protocol. The reply contains a reason
+and an optional zero-based group index, rule, and earlier exclusion. Missing address or
+Geo data can leave the selection undetermined. For opaque TCP, only the provisional group
+can use the SOCKS host hint. Later groups use packet facts. The lookup opens no proxy session, sends
+no DNS queries, and does not consult learned routes.
+
 `LearnedHostNativeBindings.jniManage(storePath, requestJson)` runs on an IO
 dispatcher and returns a JSON response. A `list` request can include a host
 search and the pair `afterScopeKey`, `afterHost`. Each row contains its network

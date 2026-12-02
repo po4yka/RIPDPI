@@ -1389,4 +1389,23 @@ Fonte: %2$s</string>
     <string name="server_action_in_use">A conexão, uma cadeia ou uma assinatura usa este servidor.</string>
     <string name="server_action_name_taken">Já existe um servidor com este nome.</string>
     <string name="server_action_failed">Não foi possível salvar a alteração. Tente novamente.</string>
+    <string name="profile_lookup_title">Qual grupo corresponde a este endereço?</string>
+    <string name="profile_lookup_host">Nome do host</string>
+    <string name="profile_lookup_ip">Endereço IP</string>
+    <string name="profile_lookup_group">Grupo %1$d</string>
+    <string name="profile_lookup_excluded_group">Grupo %1$d excluído</string>
+    <string name="profile_lookup_exact">Nome exato do host</string>
+    <string name="profile_lookup_domain">Domínio ou subdomínio</string>
+    <string name="profile_lookup_subnet">Sub-rede IP</string>
+    <string name="profile_lookup_default">Grupo padrão</string>
+    <string name="profile_lookup_excluded_host">Regra de exclusão de host</string>
+    <string name="profile_lookup_excluded_subnet">Sub-rede excluída</string>
+    <string name="profile_lookup_no_match">Nenhum grupo correspondente</string>
+    <string name="profile_lookup_ip_required">Informe o endereço IP de destino para verificar esta regra.</string>
+    <string name="profile_lookup_geo_unavailable">Os dados geográficos locais necessários para esta regra estão indisponíveis.</string>
+    <string name="profile_lookup_geosite">Lista de domínios</string>
+    <string name="profile_lookup_geoip">Lista de endereços IP</string>
+    <string name="profile_lookup_invalid_target">Informe um nome de host ou endereço IP válido e uma porta entre 1 e 65535.</string>
+    <string name="profile_lookup_invalid_config">A configuração do perfil atual é inválida.</string>
+    <string name="profile_lookup_unavailable">A consulta de perfil está indisponível.</string>
 </resources>

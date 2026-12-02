@@ -21,6 +21,7 @@ internal fun rememberAdvancedSettingsActions(
         onOpenBlockcheck = onOpenBlockcheck,
         onOpenAssetProvider = onOpenAssetProvider,
         onOpenRememberedNetworks = onOpenRememberedNetworks,
+        onLookupAddress = viewModel::lookupAddress,
         onToggleChanged = binder::onToggleChanged,
         onTextConfirmed = { setting, value -> binder.onTextConfirmed(setting, value, uiState) },
         onOptionSelected = { setting, value -> binder.onOptionSelected(setting, value, uiState) },
