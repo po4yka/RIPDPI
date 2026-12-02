@@ -861,7 +861,7 @@ Source: %2$s</string>
     <string name="host_pack_badge_bundled">Bundled</string>
     <string name="host_pack_badge_checksum_verified">SHA-256 verified</string>
     <string name="host_pack_badge_offline_snapshot">Offline snapshot</string>
-    <string name="host_pack_semantics_note">Domains from these packs include their subdomains, including entries converted from geosite full: rules.</string>
+    <string name="host_pack_semantics_note">A full: rule matches only the named domain. Plain names and domain: rules also match subdomains.</string>
     <string name="ripdpi_hosts_rule_syntax">A domain includes its subdomains. Use ^ for an exact name, ! to exclude a domain and its subdomains, and !^ to exclude only that name. Enter networks as CIDR (192.0.2.0/24). Use ! to exclude a network. When you enter both domain and network rules, both must match.</string>
     <string name="host_pack_apply_dialog_title">Apply %1$s pack</string>
     <string name="host_pack_apply_dialog_message">Choose where this curated host list should go. Only the selected text field changes.</string>

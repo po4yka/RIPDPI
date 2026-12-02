@@ -129,7 +129,7 @@ fun normalizeHostSpecToken(token: String): String? {
         val lowered =
             when {
                 char in 'A'..'Z' -> char.lowercaseChar()
-                char in '-'..'9' || char in 'a'..'z' -> char
+                char in '-'..'9' || char in 'a'..'z' || char == '_' -> char
                 else -> return null
             }
         normalized.append(lowered)
@@ -138,38 +138,51 @@ fun normalizeHostSpecToken(token: String): String? {
     return normalized.toString().takeIf { it.isNotEmpty() }
 }
 
+private fun normalizePackDomain(name: String): String? =
+    normalizeHostSpecToken(name.trimEnd('.'))?.takeUnless { '/' in it }
+
 fun extractNormalizedHostTokens(spec: String): List<String> =
     spec
         .splitToSequence(Regex("\\s+"))
-        .mapNotNull(::normalizeHostSpecToken)
-        .toList()
+        .mapNotNull { token ->
+            val name =
+                when {
+                    token.startsWith("!^") || token.startsWith("^!") -> token.drop(2)
+                    token.startsWith('!') || token.startsWith('^') -> token.drop(1)
+                    else -> token
+                }
+            normalizePackDomain(name)
+        }.toList()
+
+private fun collectPackHosts(tokens: Sequence<String>): List<String> {
+    val rules = linkedMapOf<String, String>()
+    for (token in tokens) {
+        val name = normalizePackDomain(token.removePrefix("^")) ?: continue
+        if (token.startsWith('^')) {
+            rules.putIfAbsent(name, "^$name")
+        } else {
+            rules[name] = name
+        }
+    }
+    return rules.values.toList()
+}
 
 fun formatHostPackHosts(hosts: List<String>): String =
-    hosts
-        .asSequence()
-        .mapNotNull(::normalizeHostSpecToken)
-        .distinct()
-        .joinToString(separator = "\n")
+    collectPackHosts(hosts.asSequence()).joinToString(separator = "\n")
 
 @Suppress("ReturnCount")
 fun mergeHostPackHosts(
     existingText: String,
     presetHosts: List<String>,
 ): String {
-    val existingHosts = extractNormalizedHostTokens(existingText).toSet()
-    val missingHosts =
-        presetHosts
-            .asSequence()
-            .mapNotNull(::normalizeHostSpecToken)
-            .distinct()
-            .filterNot(existingHosts::contains)
-            .toList()
+    val existingNames = extractNormalizedHostTokens(existingText).toSet()
+    val missingHosts = collectPackHosts(presetHosts.asSequence()).filterNot { it.removePrefix("^") in existingNames }
 
     if (missingHosts.isEmpty()) {
         return existingText
     }
 
-    val formattedMissing = formatHostPackHosts(missingHosts)
+    val formattedMissing = missingHosts.joinToString(separator = "\n")
     if (existingText.isBlank()) {
         return formattedMissing
     }
@@ -240,12 +253,7 @@ fun curatedHostPackCatalogFromGeosite(
                 requireNotNull(entriesById[definition.id]) {
                     "Missing geosite entry for ${definition.id}"
                 }
-            val hosts =
-                entry.domainList
-                    .asSequence()
-                    .mapNotNull(::safeGeositeDomainToHost)
-                    .distinct()
-                    .toList()
+            val hosts = collectPackHosts(entry.domainList.asSequence().mapNotNull(::safeGeositeDomainToHost))
             require(hosts.isNotEmpty()) {
                 "Geosite entry ${definition.id} did not produce any safe host rules"
             }
@@ -268,9 +276,7 @@ fun curatedHostPackCatalogFromGeosite(
 
 fun safeGeositeDomainToHost(domain: GeositeDomain): String? =
     when (domain.type) {
-        GeositeDomain.Type.ROOT_DOMAIN,
-        GeositeDomain.Type.FULL,
-        -> normalizeHostSpecToken(domain.value)
-
+        GeositeDomain.Type.ROOT_DOMAIN -> normalizePackDomain(domain.value)
+        GeositeDomain.Type.FULL -> normalizePackDomain(domain.value)?.let { "^$it" }
         else -> null
     }

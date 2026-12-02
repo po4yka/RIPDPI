@@ -89,7 +89,7 @@
     <string name="host_pack_invalid_snapshot_status_body">RIPDPI a vérifié le téléchargement, mais l\'instantané geosite distant n\'a pas pu former un catalogue de pack d\'hôtes complet et sélectionné. L\'instantané actuel est resté actif.</string>
     <string name="host_pack_last_refresh_attempt_never">Pas encore tenté</string>
     <string name="host_pack_refresh_action">Récupérer la dernière liste</string>
-    <string name="host_pack_semantics_note">Les domaines de ces listes incluent leurs sous-domaines, y compris ceux issus de règles geosite full:.</string>
+    <string name="host_pack_semantics_note">Une règle full: couvre uniquement le domaine indiqué. Les noms sans préfixe et les règles domain: couvrent aussi ses sous-domaines.</string>
     <string name="ripdpi_hosts_rule_syntax">Un domaine inclut ses sous-domaines. Utilisez ^ pour un nom exact, ! pour exclure un domaine et ses sous-domaines, et !^ pour exclure uniquement ce nom. Saisissez les réseaux au format CIDR (192.0.2.0/24). Utilisez ! pour exclure un réseau. Si vous indiquez des règles de domaine et de réseau, les deux conditions doivent être remplies.</string>
     <string name="host_pack_verification_failed_status_body">La dernière actualisation du pack d\'hôtes a été rejetée lors de la vérification de la somme de contrôle. RIPDPI a conservé l\'instantané local actuel.</string>
     <string name="http_fake_profile_scope_live">Utilisé pour les faux paquets HTTP complets sur la chaîne actuelle.</string>

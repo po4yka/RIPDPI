@@ -158,7 +158,7 @@ class AssetHostPackCatalogRepositoryTest {
                     .url,
             )
             assertEquals(
-                listOf("youtube.com", "ytimg.com"),
+                listOf("youtube.com", "^ytimg.com"),
                 reloaded.snapshot.packs
                     .first()
                     .hosts,

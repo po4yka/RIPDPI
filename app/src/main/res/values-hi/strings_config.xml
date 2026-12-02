@@ -873,7 +873,7 @@ fakeddisorder endhost</string>
     <string name="host_pack_badge_bundled">बंडल किया गया</string>
     <string name="host_pack_badge_checksum_verified">SHA-256 सत्यापित</string>
     <string name="host_pack_badge_offline_snapshot">ऑफ़लाइन स्नैपशॉट</string>
-    <string name="host_pack_semantics_note">इन पैक के डोमेन में उनके सबडोमेन भी शामिल हैं। यह geosite के full: नियमों से आए डोमेन पर भी लागू होता है।</string>
+    <string name="host_pack_semantics_note">full: नियम केवल दिए गए डोमेन से मेल खाता है। बिना प्रीफ़िक्स वाले नाम और domain: नियम उसके सबडोमेन से भी मेल खाते हैं।</string>
     <string name="ripdpi_hosts_rule_syntax">डोमेन में उसके सबडोमेन भी शामिल हैं। ठीक उसी नाम के लिए ^ लगाएँ। डोमेन और उसके सबडोमेन हटाने के लिए ! और केवल उस नाम को हटाने के लिए !^ लगाएँ। नेटवर्क CIDR प्रारूप (192.0.2.0/24) में लिखें। नेटवर्क हटाने के लिए ! लगाएँ। डोमेन और नेटवर्क दोनों के नियम देने पर दोनों शर्तें पूरी होनी चाहिए।</string>
     <string name="host_pack_apply_dialog_title">%1$s पैक लागू करें</string>
     <string name="host_pack_apply_dialog_message">चुनें कि यह क्यूरेटेड होस्ट सूची कहाँ जानी चाहिए. केवल चुना गया टेक्स्ट फ़ील्ड बदलता है.</string>

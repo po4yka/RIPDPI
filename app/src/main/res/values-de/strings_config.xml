@@ -89,7 +89,7 @@
     <string name="host_pack_invalid_snapshot_status_body">RIPDPI hat den Download verifiziert, aber der entfernte Geosite-Snapshot ließ sich nicht zu einem vollständigen kuratierten Host-Pack-Katalog kompilieren. Der aktuelle Snapshot blieb aktiv.</string>
     <string name="host_pack_last_refresh_attempt_never">Noch kein Versuch</string>
     <string name="host_pack_refresh_action">Neueste Liste abrufen</string>
-    <string name="host_pack_semantics_note">Domains aus diesen Paketen schließen ihre Subdomains ein. Das gilt auch für konvertierte full:-Regeln aus geosite.</string>
+    <string name="host_pack_semantics_note">Eine full:-Regel gilt nur für die angegebene Domain. Namen ohne Präfix und domain:-Regeln schließen auch Subdomains ein.</string>
     <string name="ripdpi_hosts_rule_syntax">Ein Domainname schließt seine Subdomains ein. ^ steht für den exakten Namen. ! schließt die Domain mit ihren Subdomains aus, !^ nur den exakten Namen. Netze im CIDR-Format eingeben (192.0.2.0/24). ! schließt ein Netz aus. Sind Domain- und Netzregeln angegeben, müssen beide zutreffen.</string>
     <string name="host_pack_verification_failed_status_body">Die letzte Host-Pack-Aktualisierung wurde während der Prüfsummenverifizierung abgelehnt. RIPDPI hat den aktuellen Snapshot auf dem Gerät beibehalten.</string>
     <string name="http_fake_profile_scope_live">Wird für vollständige Fake-HTTP-Pakete in der aktuellen Kette verwendet.</string>

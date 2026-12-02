@@ -59,20 +59,44 @@ class HostPackCatalogTest {
     }
 
     @Test
-    fun `extract normalized host tokens skips invalid entries`() {
-        val tokens = extractNormalizedHostTokens("Example.COM bad^host api-1.test")
+    fun `geosite raw values cannot supply their own match operators or addresses with a prefix length`() {
+        fun full(value: String) =
+            GeositeDomain
+                .newBuilder()
+                .setType(GeositeDomain.Type.FULL)
+                .setValue(value)
+                .build()
 
-        assertEquals(listOf("example.com", "api-1.test"), tokens)
+        assertEquals("^_service.example", safeGeositeDomainToHost(full("_Service.Example.")))
+        for (value in listOf("^injected.example", "!denied.example", "", ".", "192.0.2.0/24")) {
+            assertNull(safeGeositeDomainToHost(full(value)))
+        }
+    }
+
+    @Test
+    fun `extract normalized host tokens skips invalid entries`() {
+        val tokens = extractNormalizedHostTokens("Example.COM bad^host !^Api-1.test. !!bad ^!other.test")
+
+        assertEquals(listOf("example.com", "api-1.test", "other.test"), tokens)
     }
 
     @Test
     fun `format host pack hosts normalizes and deduplicates`() {
         val formatted =
             formatHostPackHosts(
-                listOf("Example.COM", "example.com", "ytimg.com", "bad^host"),
+                listOf(
+                    "^Example.COM",
+                    "^ytimg.com",
+                    "example.com",
+                    "^YTIMG.COM",
+                    "example.net",
+                    "^example.net",
+                    "bad^host",
+                    "^^bad",
+                ),
             )
 
-        assertEquals("example.com\nytimg.com", formatted)
+        assertEquals("example.com\n^ytimg.com\nexample.net", formatted)
     }
 
     @Test
@@ -87,12 +111,15 @@ class HostPackCatalogTest {
     }
 
     @Test
-    fun `merge preserves manual filter rules and adds missing plain pack domains`() {
+    fun `merge preserves existing scopes and appends only new names`() {
         val existing = "^Example.com\n!private.test\n!^only.test\n192.0.2.0/24\n!2001:db8::/32\nkept.test"
 
         assertEquals(
-            "$existing\nexample.com",
-            mergeHostPackHosts(existing, listOf("example.com", "KEPT.TEST")),
+            "$existing\n^new.test",
+            mergeHostPackHosts(
+                existing,
+                listOf("example.com", "^PRIVATE.test", "only.test", "^KEPT.TEST", "^New.test"),
+            ),
         )
     }
 
@@ -102,13 +129,13 @@ class HostPackCatalogTest {
             applyCuratedHostPack(
                 currentBlacklist = "old.example",
                 currentWhitelist = "allowed.example",
-                presetHosts = listOf("YouTube.com", "ytimg.com"),
+                presetHosts = listOf("YouTube.com", "^ytimg.com"),
                 targetMode = HostPackTargetBlacklist,
                 applyMode = HostPackApplyModeReplace,
             )
 
         assertEquals(HostPackTargetBlacklist, result.hostsMode)
-        assertEquals("youtube.com\nytimg.com", result.hostsBlacklist)
+        assertEquals("youtube.com\n^ytimg.com", result.hostsBlacklist)
         assertEquals("allowed.example", result.hostsWhitelist)
     }
 
@@ -154,7 +181,6 @@ class HostPackCatalogTest {
         )
     }
 
-    @Suppress("LongMethod")
     @Test
     fun `curated geosite extraction keeps root and full domains only`() {
         val source =
@@ -164,82 +190,60 @@ class HostPackCatalogTest {
                 ref = HostPackCatalogRemoteSourceRef,
             )
 
+        fun entry(
+            pack: String,
+            vararg rules: Pair<GeositeDomain.Type, String>,
+        ): GeositeEntry =
+            GeositeEntry
+                .newBuilder()
+                .setCountryCode(pack)
+                .addAllDomain(
+                    rules.map { (type, value) ->
+                        GeositeDomain
+                            .newBuilder()
+                            .setType(type)
+                            .setValue(value)
+                            .build()
+                    },
+                ).build()
+
+        val root = GeositeDomain.Type.ROOT_DOMAIN
+        val full = GeositeDomain.Type.FULL
         val catalog =
             curatedHostPackCatalogFromGeosite(
                 geositeCatalog =
                     GeositeCatalog
                         .newBuilder()
                         .addEntry(
-                            GeositeEntry
-                                .newBuilder()
-                                .setCountryCode("youtube")
-                                .addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.ROOT_DOMAIN)
-                                        .setValue("YouTube.com")
-                                        .build(),
-                                ).addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.FULL)
-                                        .setValue("ytimg.com")
-                                        .build(),
-                                ).addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.PLAIN)
-                                        .setValue("keyword-youtube")
-                                        .build(),
-                                ).build(),
+                            entry(
+                                "youtube",
+                                root to "YouTube.com",
+                                full to "ytimg.com",
+                                GeositeDomain.Type.PLAIN to "skip",
+                            ),
                         ).addEntry(
-                            GeositeEntry
-                                .newBuilder()
-                                .setCountryCode("telegram")
-                                .addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.ROOT_DOMAIN)
-                                        .setValue("Telegram.org")
-                                        .build(),
-                                ).addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.REGEX)
-                                        .setValue(".*telegram.*")
-                                        .build(),
-                                ).build(),
+                            entry(
+                                "telegram",
+                                full to "Telegram.org",
+                                GeositeDomain.Type.REGEX to ".*",
+                                root to "telegram.org",
+                            ),
                         ).addEntry(
-                            GeositeEntry
-                                .newBuilder()
-                                .setCountryCode("discord")
-                                .addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.FULL)
-                                        .setValue("discord.gg")
-                                        .build(),
-                                ).addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.ROOT_DOMAIN)
-                                        .setValue("Discord.com")
-                                        .build(),
-                                ).addDomain(
-                                    GeositeDomain
-                                        .newBuilder()
-                                        .setType(GeositeDomain.Type.FULL)
-                                        .setValue("discord.gg")
-                                        .build(),
-                                ).build(),
+                            entry(
+                                "discord",
+                                full to "discord.gg",
+                                root to "Discord.com",
+                                full to "discord.COM",
+                                full to "DISCORD.GG",
+                            ),
                         ).build(),
                 generatedAt = "2026-03-12T00:00:00Z",
                 source = source,
             )
 
-        assertEquals(listOf("youtube.com", "ytimg.com"), catalog.packs[0].hosts)
+        assertEquals(listOf("youtube.com", "^ytimg.com"), catalog.packs[0].hosts)
         assertEquals(listOf("telegram.org"), catalog.packs[1].hosts)
-        assertEquals(listOf("discord.gg", "discord.com"), catalog.packs[2].hosts)
+        assertEquals(listOf("^discord.gg", "discord.com"), catalog.packs[2].hosts)
         assertEquals(
             HostPackCatalogRemoteSourceUrl,
             catalog.packs[0]

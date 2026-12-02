@@ -760,7 +760,7 @@ fakeddisorder endhost</string>
     <string name="host_pack_last_fetch_never">هنوز دریافت نشده</string>
     <string name="host_pack_presets_title">بسته‌های میزبان گزینش‌شده</string>
     <string name="host_pack_refresh_source_hint">منبع: مخزن geosite در raw.githubusercontent.com انتشار release/geosite.dat به‌علاوه فایل SHA-256 منتشرشده آن.</string>
-    <string name="host_pack_semantics_note">دامنه‌های این بسته‌ها زیردامنه‌هایشان را هم شامل می‌شوند، حتی اگر از قواعد \u2066full:\u2069 در geosite گرفته شده باشند.</string>
+    <string name="host_pack_semantics_note">قاعدهٔ \u2066full:\u2069 فقط با نام دامنهٔ مشخص‌شده مطابقت دارد. نام‌های بدون پیشوند و قواعد \u2066domain:\u2069 زیردامنه‌ها را هم پوشش می‌دهند.</string>
     <string name="ripdpi_hosts_rule_syntax">هر دامنه زیردامنه‌هایش را هم شامل می‌شود. برای نام دقیق از \u2066^\u2069، برای مستثنا کردن دامنه و زیردامنه‌هایش از \u2066!\u2069 و برای مستثنا کردن فقط همان نام از \u2066!^\u2069 استفاده کنید. شبکه را به شکل CIDR بنویسید (\u2066192.0.2.0/24\u2069). برای مستثنا کردن شبکه از \u2066!\u2069 استفاده کنید. اگر هم قانون دامنه و هم قانون شبکه وارد کنید، هر دو شرط باید برقرار باشند.</string>
     <string name="host_pack_target_title">فهرست هدف</string>
     <string name="host_pack_verification_failed_status_title">آخرین به‌روزرسانی در تأیید ناموفق بود</string>

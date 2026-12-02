@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-03-12T05:11:04Z",
+  "generatedAt": "2026-12-02T05:47:55Z",
   "packs": [
     {
       "id": "youtube",
@@ -8,7 +8,7 @@
       "description": "Video playback, embeds, and CDN endpoints from public geosite lists.",
       "hostCount": 176,
       "hosts": [
-        "yt3.googleusercontent.com",
+        "^yt3.googleusercontent.com",
         "youtube",
         "youtube.ru",
         "youtube.az",
@@ -236,8 +236,8 @@
       "description": "App, media, invite, and attachment domains from public geosite lists.",
       "hostCount": 28,
       "hosts": [
-        "discord-attachments-uploads-prd.storage.googleapis.com",
-        "hammerandchisel.ssl.zendesk.com",
+        "^discord-attachments-uploads-prd.storage.googleapis.com",
+        "^hammerandchisel.ssl.zendesk.com",
         "dis.gd",
         "discord.co",
         "discord.com",

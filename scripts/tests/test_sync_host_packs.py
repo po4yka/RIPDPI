@@ -22,6 +22,13 @@ class SyncHostPacksTest(unittest.TestCase):
         # comment
         domain:YouTube.com
         full:YT3.googleusercontent.com
+        full:yt3.GOOGLEUSERCONTENT.COM
+        full:shared.test
+        domain:shared.test
+        domain:other.test
+        full:other.test
+        full:
+        full:^invalid.test
         keyword:skipme
         regexp:skipme
         t.me
@@ -32,8 +39,19 @@ class SyncHostPacksTest(unittest.TestCase):
         hosts = sync_host_packs.normalize_source_payload(payload)
 
         self.assertEqual(
-            ["youtube.com", "yt3.googleusercontent.com", "t.me"],
+            ["youtube.com", "^yt3.googleusercontent.com", "shared.test", "other.test", "t.me"],
             hosts,
+        )
+
+    def test_pack_accepts_only_native_domain_names(self) -> None:
+        payload = (
+            "full:bad/path domain:bad/path plain/path full:. domain:... . "
+            "full:_cdn.Example.Test... full:_CDN.EXAMPLE.TEST "
+            "full:shared.test. domain:SHARED.TEST root.test."
+        )
+        self.assertEqual(
+            ["^_cdn.example.test", "shared.test", "root.test"],
+            sync_host_packs.normalize_source_payload(payload),
         )
 
     def test_build_catalog_records_source_metadata(self) -> None:

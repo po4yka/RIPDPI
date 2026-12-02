@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,19 +29,10 @@ def repo_root() -> Path:
 
 
 def normalize_host_token(token: str) -> str | None:
-    token = token.strip()
-    if not token:
-        return None
-
-    normalized_chars: list[str] = []
-    for char in token:
-        if "A" <= char <= "Z":
-            normalized_chars.append(char.lower())
-        elif "-" <= char <= "9" or "a" <= char <= "z":
-            normalized_chars.append(char)
-        else:
-            return None
-    return "".join(normalized_chars) or None
+    host = token.strip().rstrip(".")
+    if host and host.isascii() and all(char.isalnum() or char in "._-" for char in host):
+        return host.lower()
+    return None
 
 
 def iter_meaningful_tokens(payload: str) -> list[str]:
@@ -56,7 +46,7 @@ def iter_meaningful_tokens(payload: str) -> list[str]:
 
 
 def normalize_source_payload(payload: str) -> list[str]:
-    hosts: "OrderedDict[str, None]" = OrderedDict()
+    hosts: dict[str, str] = {}
     for token in iter_meaningful_tokens(payload):
         candidate = token
         if ":" in token:
@@ -66,8 +56,11 @@ def normalize_source_payload(payload: str) -> list[str]:
             candidate = value
         normalized = normalize_host_token(candidate)
         if normalized is not None:
-            hosts.setdefault(normalized, None)
-    return list(hosts.keys())
+            if token.startswith("full:"):
+                hosts.setdefault(normalized, "^" + normalized)
+            else:
+                hosts[normalized] = normalized
+    return list(hosts.values())
 
 
 def http_get_text(url: str) -> str:

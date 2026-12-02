@@ -46,11 +46,12 @@ class BrazilianPortugueseLocalizationRegressionsTest(unittest.TestCase):
             self.assertIn(text(self.pt[key]), value)
         self.assertNotRegex(value, r"Duplicate|Sequential")
 
-    def test_geosite_full_entries_include_subdomains_in_host_packs(self):
+    def test_geosite_full_entries_keep_the_exact_domain_in_host_packs(self):
         value = text(self.pt["host_pack_semantics_note"])
         self.assertIn("full:", value)
         self.assertIn("subdomínios", value)
-        self.assertIn("vêm de regras", value)
+        self.assertIn("apenas o domínio", value)
+        self.assertIn("domain:", value)
         self.assertNotIn("formato completo", value)
 
     def test_system_dns_captions_use_the_android_setting_name(self):

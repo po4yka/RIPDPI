@@ -36,14 +36,16 @@ Runtime refresh behavior:
 
 ## Normalization Rules
 
-- Plain host tokens are kept after lowercase normalization.
-- `domain:` and `full:` geosite entries are converted by stripping the prefix.
+- Plain domain names, `domain:` entries and GeoSite `ROOT_DOMAIN` records match the name and its subdomains. The importer stores the lowercase name.
+- A `full:` entry or GeoSite `FULL` record matches only the exact name. For example, `full:Login.Example.com` becomes `^login.example.com`.
 - Unsupported geosite rule kinds such as `keyword:` and `regexp:` are skipped.
-- Duplicate hosts are removed case-insensitively while preserving first-seen order.
+- Each name keeps its first position in the pack. If the pack contains both an exact rule and a subtree rule for one name, the subtree rule covers both.
 
-## Matching Caveat
+## Matching and merging
 
-Pack domains match the name and its subdomains. This also applies to converted `full:` entries. Merging a pack keeps the existing manual rules and appends missing pack domains.
+Merging a pack keeps existing manual rules and appends rules for missing names. For example, if the list already contains `^example.com`, merging a pack that contains `domain:example.com` preserves the exact rule.
+
+Older downloaded catalogs store full names as plain entries. Refresh the catalog to recover the original scopes. In a previously applied list, add `^` to the affected names, or use Replace to overwrite that list with the corrected pack.
 
 In the advanced host editor, separate rules with spaces or newlines. The CLI accepts the same entries with `--hosts` and accepts addresses and networks with `--ipset`. In YAML or TOML strategy files, put each entry in `match.hosts`. Quote entries that start with `!` in YAML.
 

@@ -637,7 +637,7 @@ fakeddisorder endhost</string>
     <string name="host_pack_badge_bundled">Встроенный</string>
     <string name="host_pack_badge_checksum_verified">SHA-256 проверен</string>
     <string name="host_pack_badge_offline_snapshot">Офлайн-снимок</string>
-    <string name="host_pack_semantics_note">Домены из этих наборов включают поддомены. Это относится и к записям, полученным из правил geosite full:.</string>
+    <string name="host_pack_semantics_note">Правило full: действует только для указанного домена. Имена без префикса и правила domain: охватывают и поддомены.</string>
     <string name="ripdpi_hosts_rule_syntax">Домен включает поддомены. Префикс ^ задаёт точное имя, ! исключает домен с поддоменами, а !^ исключает только это имя. Сети задаются в формате CIDR (192.0.2.0/24). Префикс ! исключает сеть. Если заданы правила и для домена, и для сети, должны выполняться оба условия.</string>
     <string name="host_pack_apply_dialog_title">Применить набор %1$s</string>
     <string name="host_pack_apply_dialog_message">Выберите, куда должен попасть этот список хостов. Изменяется только выбранное текстовое поле.</string>
