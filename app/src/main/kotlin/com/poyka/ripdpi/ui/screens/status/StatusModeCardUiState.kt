@@ -2,8 +2,6 @@ package com.poyka.ripdpi.ui.screens.status
 
 import androidx.compose.runtime.Immutable
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.VpnDataPlaneStatus
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.status.Mode

@@ -19,6 +19,9 @@ import com.poyka.ripdpi.ui.journeys.reveal
 import com.poyka.ripdpi.ui.journeys.tagStartingWith
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.bottomNav
+import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.awg.AwgEditorField
 import com.poyka.ripdpi.ui.testing.AwgTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

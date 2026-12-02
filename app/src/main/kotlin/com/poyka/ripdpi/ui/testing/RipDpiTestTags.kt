@@ -5,16 +5,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.poyka.ripdpi.platform.permissions.PermissionKind
-import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
-import com.poyka.ripdpi.ui.screens.history.HistorySection
-import com.poyka.ripdpi.ui.screens.logs.LogSeverity
-import com.poyka.ripdpi.ui.screens.logs.LogSubsystem
-import com.poyka.ripdpi.ui.screens.settings.ActivationWindowDimension
-import com.poyka.ripdpi.ui.screens.settings.AdvancedOptionSetting
-import com.poyka.ripdpi.ui.screens.settings.AdvancedTextSetting
-import com.poyka.ripdpi.ui.screens.settings.AdvancedToggleSetting
 import java.util.Locale
 
 internal object RipDpiTestTags {
@@ -123,9 +113,6 @@ internal object RipDpiTestTags {
     const val ConnectionRelayAddServerPaste = "connection-relay-add-server-paste"
     const val ConnectionRelayAddServerScan = "connection-relay-add-server-scan"
     const val ConnectionRelayAddProfile = "connection-relay-add-profile"
-    val connectionRelayCreateProfile: (
-        Route,
-    ) -> String = { route -> "connection-relay-create-${sanitize(route.stableRoute)}" }
     const val ConnectionRelayProfileList = "connection-relay-profile-list"
     const val DiagnosticProfileSearchOpen = "diagnostic-profile-search-open"
     const val DiagnosticProfileSearch = "diagnostic-profile-search"
@@ -477,10 +464,6 @@ internal object RipDpiTestTags {
     const val HostPackTargetDropdown = "host-pack-target-dropdown"
     const val HostPackApplyModeDropdown = "host-pack-apply-mode-dropdown"
 
-    val screen: (Route) -> String = { route -> "${route.stableRoute}-screen" }
-
-    val bottomNav: (Route) -> String = { route -> "bottom-nav-${route.stableRoute}" }
-
     val connectionPreset: (String) -> String = { presetId -> "connection-preset-${sanitize(presetId)}" }
 
     val connectionScope: (String) -> String = { modeKey -> "connection-scope-${sanitize(modeKey)}" }
@@ -510,12 +493,6 @@ internal object RipDpiTestTags {
 
     val customizationIconPreview: (String) -> String = { key -> "customization-icon-preview-${sanitize(key)}" }
 
-    val diagnosticsSection: (DiagnosticsSection) -> String =
-        { section -> "diagnostics-section-${sanitize(section.name)}" }
-
-    val diagnosticsApproachMode: (DiagnosticsApproachMode) -> String =
-        { mode -> "diagnostics-approach-mode-${sanitize(mode.name)}" }
-
     val diagnosticsStrategyCandidate: (String) -> String =
         { candidateId -> "diagnostics-strategy-candidate-${sanitize(candidateId)}" }
 
@@ -534,12 +511,8 @@ internal object RipDpiTestTags {
     val diagnosticsLiveProbe: (String) -> String =
         { probeKey -> "diagnostics-live-probe-${sanitize(probeKey)}" }
 
-    val logsSubsystemFilter: (LogSubsystem) -> String = { type -> "logs-subsystem-${sanitize(type.name)}" }
-    val logsSeverityFilter: (LogSeverity) -> String = { severity -> "logs-severity-${sanitize(severity.name)}" }
     val logsEntry: (String) -> String = { id -> "logs-entry-${sanitize(id)}" }
     val logsEntryCopy: (String) -> String = { id -> "logs-entry-copy-${sanitize(id)}" }
-
-    val historySection: (HistorySection) -> String = { section -> "history-section-${sanitize(section.name)}" }
 
     val historyConnectionsModeFilter: (String) -> String =
         { mode -> "history-connections-mode-${sanitize(mode)}" }
@@ -579,30 +552,6 @@ internal object RipDpiTestTags {
     val advancedTitle: (String) -> String = { key -> "advanced-title-${sanitize(key)}" }
 
     val advancedDescription: (String) -> String = { key -> "advanced-description-${sanitize(key)}" }
-
-    val advancedToggle: (AdvancedToggleSetting) -> String =
-        { setting -> "advanced-toggle-${sanitize(setting.name)}" }
-
-    val advancedInput: (AdvancedTextSetting) -> String =
-        { setting -> "advanced-input-${sanitize(setting.name)}" }
-
-    val advancedSave: (AdvancedTextSetting) -> String =
-        { setting -> "advanced-save-${sanitize(setting.name)}" }
-
-    val advancedReset: (AdvancedTextSetting) -> String =
-        { setting -> "advanced-reset-${sanitize(setting.name)}" }
-
-    val advancedOption: (AdvancedOptionSetting) -> String =
-        { setting -> "advanced-option-${sanitize(setting.name)}" }
-
-    val activationStart: (ActivationWindowDimension) -> String =
-        { dimension -> "advanced-${sanitize(dimension.name)}-from" }
-
-    val activationEnd: (ActivationWindowDimension) -> String =
-        { dimension -> "advanced-${sanitize(dimension.name)}-to" }
-
-    val activationSave: (ActivationWindowDimension) -> String =
-        { dimension -> "advanced-${sanitize(dimension.name)}-save" }
 
     val advancedSummaryLabel: (String) -> String =
         { key -> "advanced-summary-label-${sanitize(key)}" }
@@ -667,7 +616,7 @@ internal object RipDpiTestTags {
     /** The Reveal button of the secret field tagged with the given tag. */
     val secretReveal: (String) -> String = { fieldTag -> "$fieldTag-reveal" }
 
-    private fun sanitize(value: String): String =
+    internal fun sanitize(value: String): String =
         value
             .replace(Regex("([a-z0-9])([A-Z])"), "$1-$2")
             .replace(Regex("[^A-Za-z0-9]+"), "-")

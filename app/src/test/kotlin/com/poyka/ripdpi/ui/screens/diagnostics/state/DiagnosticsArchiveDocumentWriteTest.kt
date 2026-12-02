@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import android.net.Uri
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.activities.writeDiagnosticsArchiveDocument
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals

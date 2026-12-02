@@ -5,7 +5,6 @@ import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.RecordingLogInputList
 import com.poyka.ripdpi.activities.StubDiagnosticsTimelineSource
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
@@ -16,6 +15,7 @@ import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
 import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.ui.logs.LogEntryMapper
+import com.poyka.ripdpi.ui.screens.status.message
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

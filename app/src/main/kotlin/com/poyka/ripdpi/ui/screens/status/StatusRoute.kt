@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.platform.launchSettingsIntents
 
 @Composable

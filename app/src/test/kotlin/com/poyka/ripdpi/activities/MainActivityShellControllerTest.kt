@@ -9,6 +9,8 @@ import com.poyka.ripdpi.platform.launcher.ExtraSelectProfileId
 import com.poyka.ripdpi.platform.launcher.mainActivityIntent
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.screens.status.MainEffect
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

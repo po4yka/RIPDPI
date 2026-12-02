@@ -2,9 +2,7 @@ package com.poyka.ripdpi.ui.screens.status
 
 import android.app.Application
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.ConnectionState
 import com.poyka.ripdpi.activities.ResourceStringResolver
-import com.poyka.ripdpi.activities.VpnDataPlaneStatus
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted

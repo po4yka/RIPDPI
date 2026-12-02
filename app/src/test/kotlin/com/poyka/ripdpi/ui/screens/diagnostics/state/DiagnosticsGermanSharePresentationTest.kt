@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.model.Diagnosis
 import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
@@ -14,6 +13,7 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.ui.screens.history.historyContext
 import com.poyka.ripdpi.ui.screens.history.historyScanSession
+import com.poyka.ripdpi.ui.screens.status.message
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

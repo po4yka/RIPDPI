@@ -2,8 +2,8 @@ package com.poyka.ripdpi.ui.screens.logs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.ui.screens.status.message
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet

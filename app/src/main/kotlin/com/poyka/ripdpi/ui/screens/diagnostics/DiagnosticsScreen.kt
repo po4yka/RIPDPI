@@ -44,6 +44,7 @@ import com.poyka.ripdpi.ui.components.navigation.rememberListDetailTwoPane
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScreenScaffold
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiToolsUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistToolUiModel

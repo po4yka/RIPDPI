@@ -3,18 +3,16 @@ package com.poyka.ripdpi.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.shell.RipDpiNavHost
-import com.poyka.ripdpi.ui.shell.TopLevelNavigationScaffold
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Navigation destinations for [RipDpiNavHost].
+ * Navigation destinations for `RipDpiNavHost`.
  *
  * Each leaf is a `@Serializable data object`, which Navigation Compose 2.8+ consumes as
  * a type-safe route. The sealed hierarchy keeps `titleRes` + `icon` metadata attached so
- * [TopLevelNavigationScaffold] and [com.poyka.ripdpi.ui.testing.RipDpiTestTags] can continue to read them
+ * `TopLevelNavigationScaffold` and `RipDpiTestTags` can continue to read them
  * from the same source of truth.
  *
  * `route` is preserved as a stable string key for tests, telemetry, and top-level-tab

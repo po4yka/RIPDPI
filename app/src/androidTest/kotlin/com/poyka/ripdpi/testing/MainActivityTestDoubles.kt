@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import com.poyka.ripdpi.activities.MainActivityHost
 import com.poyka.ripdpi.activities.MainActivityHostCommand
-import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.core.RipDpiProxyFactory
 import com.poyka.ripdpi.core.RipDpiProxyRuntime
 import com.poyka.ripdpi.core.Tun2SocksBridge
@@ -77,6 +76,7 @@ import com.poyka.ripdpi.service.session.config.EnginePlatformCapabilities
 import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelNetworkParameters
 import com.poyka.ripdpi.service.vpn.tunnel.VpnTunnelSession
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

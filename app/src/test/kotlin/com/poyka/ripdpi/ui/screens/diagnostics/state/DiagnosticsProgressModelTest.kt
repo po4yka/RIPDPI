@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeLiveProgress
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeProgressLane
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

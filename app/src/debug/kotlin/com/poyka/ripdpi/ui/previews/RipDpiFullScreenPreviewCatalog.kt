@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.HostPackCatalogSnapshot
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
@@ -51,6 +49,8 @@ import com.poyka.ripdpi.ui.screens.settings.StrategyConfigSource
 import com.poyka.ripdpi.ui.screens.settings.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.screens.settings.TlsPreludeModeDisabled
 import com.poyka.ripdpi.ui.screens.settings.TlsPreludeUiState
+import com.poyka.ripdpi.ui.screens.status.ConnectionState
+import com.poyka.ripdpi.ui.screens.status.MainUiState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusMode
 import com.poyka.ripdpi.ui.screens.status.StatusModeCardUiState

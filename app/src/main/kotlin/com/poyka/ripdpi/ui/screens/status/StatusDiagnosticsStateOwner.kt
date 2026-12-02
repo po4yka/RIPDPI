@@ -1,16 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.ConnectionRuntimeState
-import com.poyka.ripdpi.activities.HomeDiagnosticsRuntimeState
-import com.poyka.ripdpi.activities.MainDiagnosticsDependencies
-import com.poyka.ripdpi.activities.MainEffect
-import com.poyka.ripdpi.activities.MainHomeDiagnosticsActions
-import com.poyka.ripdpi.activities.MainMutationRunner
-import com.poyka.ripdpi.activities.PermissionRuntimeState
-import com.poyka.ripdpi.activities.buildHomeDiagnosticsUiState
-import com.poyka.ripdpi.activities.matchesKnownNetwork
-import com.poyka.ripdpi.activities.resolveEffectiveConnectionState
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings

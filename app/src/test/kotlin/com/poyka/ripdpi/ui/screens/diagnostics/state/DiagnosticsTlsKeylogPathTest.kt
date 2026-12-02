@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.AppSettingsSerializer
+import com.poyka.ripdpi.ui.screens.status.message
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

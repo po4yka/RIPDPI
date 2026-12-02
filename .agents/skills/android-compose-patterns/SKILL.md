@@ -90,7 +90,7 @@ fun ExampleScreen(uiState: UiState, onAction: () -> Unit) { /* ... */ }
 
 | ViewModel | Location | Purpose |
 |-----------|----------|---------|
-| `MainViewModel` | `activities/MainViewModel.kt` | Connection state, VPN/proxy toggle, metrics |
+| `MainViewModel` | `ui/screens/status/MainViewModel.kt` | Connection state, VPN/proxy toggle, metrics |
 | `ConnectionViewModel` | `ui/screens/connection/ConnectionViewModel.kt` | Proxy config presets, draft editing, validation |
 | `SettingsViewModel` | `ui/screens/settings/SettingsViewModel.kt` | App settings, theme, DataStore persistence |
 | `DiagnosticsViewModel` | `ui/screens/diagnostics/state/DiagnosticsViewModel.kt` | Diagnostics scan orchestration, history, export/share state, and strategy-probe presentation |

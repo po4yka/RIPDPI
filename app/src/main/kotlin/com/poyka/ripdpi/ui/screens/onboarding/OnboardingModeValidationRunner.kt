@@ -2,9 +2,6 @@ package com.poyka.ripdpi.ui.screens.onboarding
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.displayMessage
-import com.poyka.ripdpi.activities.suggestedModeFor
-import com.poyka.ripdpi.activities.validationRecoveryKind
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceEvent
@@ -29,6 +26,9 @@ import com.poyka.ripdpi.service.session.localSocksProxy
 import com.poyka.ripdpi.service.session.openTunnel
 import com.poyka.ripdpi.service.session.withLogin
 import com.poyka.ripdpi.ui.screens.dns.dnsSummaryLabel
+import com.poyka.ripdpi.ui.screens.status.displayMessage
+import com.poyka.ripdpi.ui.screens.status.suggestedModeFor
+import com.poyka.ripdpi.ui.screens.status.validationRecoveryKind
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

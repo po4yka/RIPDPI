@@ -41,6 +41,8 @@ import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.share.DiagnosticShareLinkDeepLink
 import com.poyka.ripdpi.ui.screens.onboarding.LocalOnboardingBadgeAnchor
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingBadgeAnchor
+import com.poyka.ripdpi.ui.screens.status.MainEffect
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow

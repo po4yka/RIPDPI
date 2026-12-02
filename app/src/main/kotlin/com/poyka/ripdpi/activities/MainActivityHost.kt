@@ -27,6 +27,8 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsShareIntents
 import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsArchiveSaveFeedback
 import com.poyka.ripdpi.ui.screens.diagnostics.state.launchDiagnosticsExport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
+import com.poyka.ripdpi.ui.screens.status.message
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -1,10 +1,7 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import android.app.Application
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.HomeDiagnosticsRuntimeState
 import com.poyka.ripdpi.activities.RetainedLocaleTestSupport
-import com.poyka.ripdpi.activities.buildHomeDiagnosticsUiState
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode

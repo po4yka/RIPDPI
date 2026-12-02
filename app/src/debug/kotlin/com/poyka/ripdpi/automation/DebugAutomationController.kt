@@ -5,7 +5,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.activities.AutomationHostCommandInterceptor
 import com.poyka.ripdpi.activities.MainActivityHostCommand
-import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.activities.resolveAutomationLaunchConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
@@ -50,6 +49,7 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceAutomationController
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

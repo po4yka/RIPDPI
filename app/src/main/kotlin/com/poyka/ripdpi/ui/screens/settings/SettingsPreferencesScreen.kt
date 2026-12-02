@@ -24,6 +24,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.dns.DnsUiState
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderSettingsStatusRow
 import com.poyka.ripdpi.ui.state.SettingsUiState

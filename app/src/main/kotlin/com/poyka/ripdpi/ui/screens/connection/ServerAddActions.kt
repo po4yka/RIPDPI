@@ -18,6 +18,7 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiContextMenu
 import com.poyka.ripdpi.ui.components.feedback.RipDpiContextMenuAction
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
 import com.poyka.ripdpi.ui.screens.awg.rememberAwgConfFileImport
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag

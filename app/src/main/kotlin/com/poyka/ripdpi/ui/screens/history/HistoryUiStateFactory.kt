@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.screens.history
 
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventFiltersUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventsUiModel
@@ -12,6 +11,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.matchesQuery
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toEventUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toSessionRowUiModel
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.toImmutableList
 import javax.inject.Inject
 

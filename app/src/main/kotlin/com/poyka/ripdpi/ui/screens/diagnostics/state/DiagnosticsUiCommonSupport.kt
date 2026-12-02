@@ -3,7 +3,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
@@ -21,6 +20,7 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyCandidateVerdict
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.status.homeProgressText
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
 import com.poyka.ripdpi.data.network.displayLabel as displayNetworkLabel

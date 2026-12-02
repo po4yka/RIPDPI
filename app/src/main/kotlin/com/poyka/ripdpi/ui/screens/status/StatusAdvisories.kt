@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.screens.status
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery

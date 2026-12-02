@@ -2,7 +2,6 @@ package com.poyka.ripdpi.ui.screens.history
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
@@ -40,6 +39,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.ui.screens.diagnostics.state.testDiagnosticsUiCoreSupport
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

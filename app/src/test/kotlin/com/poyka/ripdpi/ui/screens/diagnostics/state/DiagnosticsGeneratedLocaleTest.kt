@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
 import com.poyka.ripdpi.diagnostics.model.Diagnosis
 import com.poyka.ripdpi.diagnostics.model.ScanKind
@@ -15,6 +14,7 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.screens.status.message
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

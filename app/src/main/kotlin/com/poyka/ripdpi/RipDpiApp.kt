@@ -8,7 +8,6 @@ import androidx.work.Configuration
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.platformLogWriter
-import com.poyka.ripdpi.activities.RecentWarningTracker
 import com.poyka.ripdpi.backup.BackupShareTempFileOwner
 import com.poyka.ripdpi.data.runtime.ApplicationCoroutineScopeTerminator
 import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportWriter
@@ -18,6 +17,7 @@ import com.poyka.ripdpi.platform.MemoryTrimCoordinator
 import com.poyka.ripdpi.service.telemetry.evidence.AndroidRuntimeEvidenceReporter
 import com.poyka.ripdpi.startup.AppStartupInitializer
 import com.poyka.ripdpi.ui.screens.connection.pruneAwgConfShares
+import com.poyka.ripdpi.ui.screens.status.RecentWarningTracker
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 

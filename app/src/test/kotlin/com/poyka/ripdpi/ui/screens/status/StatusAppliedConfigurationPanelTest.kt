@@ -23,9 +23,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.ReconnectSettingsIdentity
-import com.poyka.ripdpi.activities.StatusAppliedConfigurationUiState
-import com.poyka.ripdpi.activities.StatusReconnectComparisonUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

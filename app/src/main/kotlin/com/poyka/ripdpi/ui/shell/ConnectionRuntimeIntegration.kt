@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRuntimeCallbacks
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRuntimeIntegration
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRuntimeOperation
+import com.poyka.ripdpi.ui.screens.status.ConnectionState
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 

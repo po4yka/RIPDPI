@@ -1,8 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.MainUiInputs
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.Mode

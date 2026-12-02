@@ -19,11 +19,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.security.AppPinCheck
 import com.poyka.ripdpi.security.SecretRevealPinViewModel
-import com.poyka.ripdpi.security.rememberSecretRevealGate
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
+import com.poyka.ripdpi.ui.components.inputs.rememberSecretRevealGate
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.awg.AmneziaWgProfileUiState
 import com.poyka.ripdpi.ui.screens.awg.AmneziaWgProfileViewModel

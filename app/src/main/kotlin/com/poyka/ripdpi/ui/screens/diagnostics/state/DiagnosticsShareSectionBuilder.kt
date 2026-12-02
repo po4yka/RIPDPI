@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticExportRecord
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
@@ -13,6 +12,7 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.ui.screens.diagnostics.uiEvidenceNote
 import com.poyka.ripdpi.ui.screens.diagnostics.uiVerificationLabel
 import com.poyka.ripdpi.ui.screens.onboarding.isBusy
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun DiagnosticsUiFactorySupport.buildShareUiModel(

@@ -27,6 +27,7 @@ import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
 import com.poyka.ripdpi.core.detection.verdict.StealthScore
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertTrue

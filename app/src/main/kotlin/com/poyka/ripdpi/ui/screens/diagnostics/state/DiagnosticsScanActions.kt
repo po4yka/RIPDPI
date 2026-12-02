@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
@@ -11,6 +10,7 @@ import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedExcep
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
 import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException

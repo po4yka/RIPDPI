@@ -8,11 +8,17 @@ import com.poyka.ripdpi.ui.journeys.JourneyRule
 import com.poyka.ripdpi.ui.journeys.exists
 import com.poyka.ripdpi.ui.journeys.reveal
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
+import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsApproachMode
+import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
 import com.poyka.ripdpi.ui.screens.history.HistorySection
+import com.poyka.ripdpi.ui.screens.history.historySection
 import com.poyka.ripdpi.ui.screens.logs.LogSeverity
 import com.poyka.ripdpi.ui.screens.logs.LogSubsystem
+import com.poyka.ripdpi.ui.screens.logs.logsSeverityFilter
+import com.poyka.ripdpi.ui.screens.logs.logsSubsystemFilter
 import com.poyka.ripdpi.ui.testing.LogsTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 

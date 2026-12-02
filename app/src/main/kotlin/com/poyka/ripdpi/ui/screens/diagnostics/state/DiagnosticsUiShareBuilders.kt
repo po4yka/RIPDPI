@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
@@ -16,6 +15,7 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeTargetSelection
 import com.poyka.ripdpi.diagnostics.model.SummaryMetric
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryTextRenderer
+import com.poyka.ripdpi.ui.screens.status.message
 import java.util.Locale
 import com.poyka.ripdpi.core.service.R as ServiceR
 

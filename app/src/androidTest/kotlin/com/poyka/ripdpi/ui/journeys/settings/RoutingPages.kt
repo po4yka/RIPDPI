@@ -18,6 +18,7 @@ import com.poyka.ripdpi.ui.journeys.tagExists
 import com.poyka.ripdpi.ui.journeys.waitForTag
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.BackupTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 

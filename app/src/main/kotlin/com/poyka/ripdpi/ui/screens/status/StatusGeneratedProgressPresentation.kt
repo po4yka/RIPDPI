@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 

@@ -1,8 +1,5 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.MainUiState
-import com.poyka.ripdpi.activities.resolveConnectionQuality
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.status.AppStatus
@@ -17,10 +14,13 @@ import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
+import com.poyka.ripdpi.ui.screens.status.ConnectionState
 import com.poyka.ripdpi.ui.screens.status.HardKillSwitchUiState
+import com.poyka.ripdpi.ui.screens.status.MainUiState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusPauseUiState
 import com.poyka.ripdpi.ui.screens.status.StatusScreen
+import com.poyka.ripdpi.ui.screens.status.resolveConnectionQuality
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

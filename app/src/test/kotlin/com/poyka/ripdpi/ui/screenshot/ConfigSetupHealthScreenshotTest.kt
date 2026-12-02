@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindTuicV5
 import com.poyka.ripdpi.data.RelayKindVlessReality
@@ -17,6 +16,7 @@ import com.poyka.ripdpi.ui.screens.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.screens.connection.RelayProfileUiState
 import com.poyka.ripdpi.ui.screens.connection.buildConfigPresets
 import com.poyka.ripdpi.ui.screens.status.HardKillSwitchUiState
+import com.poyka.ripdpi.ui.screens.status.MainUiState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorUiState
 import com.poyka.ripdpi.ui.screens.status.StatusMode

@@ -3,10 +3,10 @@ package com.poyka.ripdpi.ui.screens.connection
 import android.net.Uri
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.messageResource
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.security.ImportedMasqueClientIdentity
 import com.poyka.ripdpi.security.MasqueClientCredentialImporter
+import com.poyka.ripdpi.ui.screens.status.messageResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow

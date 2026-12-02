@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.ui.components.navigation.RipDpiNavigationItem
 import com.poyka.ripdpi.ui.components.navigation.RipDpiNavigationSuiteScaffold
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.bottomNav
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import kotlinx.collections.immutable.toImmutableList
 

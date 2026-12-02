@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.logs
 
-import com.poyka.ripdpi.activities.message
+import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableSet
 import org.junit.Assert.assertEquals

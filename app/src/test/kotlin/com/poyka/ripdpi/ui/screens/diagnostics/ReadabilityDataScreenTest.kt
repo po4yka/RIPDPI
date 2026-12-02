@@ -40,6 +40,7 @@ import com.poyka.ripdpi.ui.screens.history.FilterCard
 import com.poyka.ripdpi.ui.screens.history.HistoryFilterChipsConfig
 import com.poyka.ripdpi.ui.screens.history.HistorySection
 import com.poyka.ripdpi.ui.screens.history.HistorySectionChips
+import com.poyka.ripdpi.ui.screens.history.historySection
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

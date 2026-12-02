@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
+import com.poyka.ripdpi.ui.screens.status.message
 
 internal fun DiagnosticsUiFactorySupport.buildContextWarnings(
     context: DiagnosticContextModel?,

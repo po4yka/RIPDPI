@@ -9,7 +9,6 @@ import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugFormatte
 import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugSettings
 import com.poyka.ripdpi.core.detection.verdict.DetectionRecommendations
 import com.poyka.ripdpi.core.detection.verdict.Recommendation
-import com.poyka.ripdpi.detection.RoutingProtectionRecommendationStrings
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot

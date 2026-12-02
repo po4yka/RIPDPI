@@ -3,13 +3,13 @@ package com.poyka.ripdpi.ui.screens.permissions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
+import com.poyka.ripdpi.ui.screens.status.ConnectionState
+import com.poyka.ripdpi.ui.screens.status.MainUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone

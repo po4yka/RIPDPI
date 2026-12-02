@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.domain.winningStrategyFamily
+import com.poyka.ripdpi.ui.screens.status.message
 
 internal fun DiagnosticsUiFactorySupport.buildLiveHeadline(
     health: DiagnosticsHealth,

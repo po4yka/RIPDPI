@@ -22,17 +22,6 @@ import com.poyka.ripdpi.activities.FakeServiceController
 import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.FakeTrafficStatsReader
-import com.poyka.ripdpi.activities.MainAppLockLifecycleCoordinator
-import com.poyka.ripdpi.activities.MainControlPlaneDependencies
-import com.poyka.ripdpi.activities.MainCrashReportCoordinator
-import com.poyka.ripdpi.activities.MainDiagnosticsDependencies
-import com.poyka.ripdpi.activities.MainLifecycleDependencies
-import com.poyka.ripdpi.activities.MainPermissionDependencies
-import com.poyka.ripdpi.activities.MainServiceDependencies
-import com.poyka.ripdpi.activities.MainSettingsDismissCoordinator
-import com.poyka.ripdpi.activities.MainStartupSideEffectsCoordinator
-import com.poyka.ripdpi.activities.MainViewModel
-import com.poyka.ripdpi.activities.RecentWarningTracker
 import com.poyka.ripdpi.activities.StubDiagnosticsHomeCompositeRunService
 import com.poyka.ripdpi.activities.StubDiagnosticsHomeWorkflowService
 import com.poyka.ripdpi.activities.StubDiagnosticsScanController

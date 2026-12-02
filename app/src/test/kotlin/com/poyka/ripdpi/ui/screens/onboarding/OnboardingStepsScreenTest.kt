@@ -27,6 +27,7 @@ import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

@@ -27,6 +27,7 @@ import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSegmentedButton
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.routes.AppPickerSheet
 import com.poyka.ripdpi.ui.screens.routes.InstalledAppItem
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

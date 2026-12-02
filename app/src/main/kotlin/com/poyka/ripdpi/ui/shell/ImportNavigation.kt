@@ -5,7 +5,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.navigation.Route
@@ -19,6 +18,7 @@ import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionAddRoute
 import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmRoute
 import com.poyka.ripdpi.ui.screens.scanner.QrScannerRoute
 import com.poyka.ripdpi.ui.screens.ssh.SshProfileRoute
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import com.poyka.ripdpi.ui.screens.support.SupportSettingsRoute
 import com.poyka.ripdpi.ui.screens.xray.XrayProfileImportRoute
 

@@ -43,6 +43,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPerformanceUiMod
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsApproachMode
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderStatusCard
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderToolUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

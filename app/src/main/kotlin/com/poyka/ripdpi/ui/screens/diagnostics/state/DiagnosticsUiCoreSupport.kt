@@ -5,7 +5,6 @@ import android.text.format.DateFormat
 import android.text.format.Formatter
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
@@ -27,6 +26,7 @@ import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledT
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
 import com.poyka.ripdpi.service.check.ownedstack.ownedStackBrowserLaunchUrl
+import com.poyka.ripdpi.ui.screens.status.message
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.toImmutableList
 import java.time.ZoneId

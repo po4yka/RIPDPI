@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
@@ -15,6 +14,7 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.ui.screens.history.HistoryConnectionDetailUiFactory
 import com.poyka.ripdpi.ui.screens.history.historyConnectionSession
 import com.poyka.ripdpi.ui.screens.history.historyTelemetry
+import com.poyka.ripdpi.ui.screens.status.message
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

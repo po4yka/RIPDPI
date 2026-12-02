@@ -73,6 +73,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsWorkflowRestrict
 import com.poyka.ripdpi.ui.screens.diagnostics.state.HiddenProbeConflictDialogState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseStepUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toScreenUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

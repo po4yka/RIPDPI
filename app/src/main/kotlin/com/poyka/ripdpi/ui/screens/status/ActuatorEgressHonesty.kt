@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.ConnectionState
 import com.poyka.ripdpi.data.RelayKindOff
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.platform.StringResolver

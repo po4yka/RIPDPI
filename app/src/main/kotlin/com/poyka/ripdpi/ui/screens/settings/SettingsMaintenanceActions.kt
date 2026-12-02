@@ -2,7 +2,6 @@ package com.poyka.ripdpi.ui.screens.settings
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.data.LogTags
@@ -26,6 +25,7 @@ import com.poyka.ripdpi.hosts.LearnedHostsEraseResult
 import com.poyka.ripdpi.hosts.LearnedHostsEraser
 import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryInstallSaltStore
 import com.poyka.ripdpi.strategy.StrategyPackService
+import com.poyka.ripdpi.ui.screens.status.message
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update

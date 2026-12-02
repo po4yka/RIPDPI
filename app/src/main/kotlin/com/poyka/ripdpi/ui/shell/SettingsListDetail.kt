@@ -8,7 +8,6 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
-import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.navigation.rememberListDetailTwoPane
@@ -18,6 +17,7 @@ import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
 import com.poyka.ripdpi.ui.screens.settings.LocalSelectedSettingsDetail
 import com.poyka.ripdpi.ui.screens.settings.SettingsRoute
 import com.poyka.ripdpi.ui.screens.settings.SettingsViewModel
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 
 /** Settings destinations that open in the detail pane beside the Settings list on wide windows. */
 internal val settingsDetailRoutes: List<Route> =

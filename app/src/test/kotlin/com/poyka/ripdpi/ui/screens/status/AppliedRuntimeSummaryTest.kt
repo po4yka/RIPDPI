@@ -1,10 +1,5 @@
 package com.poyka.ripdpi.ui.screens.status
 
-import com.poyka.ripdpi.activities.ConnectionRuntimeState
-import com.poyka.ripdpi.activities.MainUiInputs
-import com.poyka.ripdpi.activities.PermissionRuntimeState
-import com.poyka.ripdpi.activities.buildAppliedConfigurationUiState
-import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyReason

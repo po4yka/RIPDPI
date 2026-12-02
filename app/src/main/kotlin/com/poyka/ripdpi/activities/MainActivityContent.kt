@@ -44,7 +44,11 @@ import com.poyka.ripdpi.ui.screens.crash.CrashReportDialog
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.ui.screens.permissions.VpnPermissionDialog
 import com.poyka.ripdpi.ui.screens.profiles.SavedServersViewModel
+import com.poyka.ripdpi.ui.screens.status.MainStartupState
+import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
+import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.screens.status.toActivityRuntimeUiState
 import com.poyka.ripdpi.ui.shell.LocalHasSavedServer
 import com.poyka.ripdpi.ui.shell.RipDpiNavHost
 import com.poyka.ripdpi.ui.shell.RipDpiNavHostActions

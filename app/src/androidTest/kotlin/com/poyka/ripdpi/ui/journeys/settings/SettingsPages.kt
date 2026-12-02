@@ -11,10 +11,19 @@ import com.poyka.ripdpi.ui.journeys.JourneyRule
 import com.poyka.ripdpi.ui.journeys.exists
 import com.poyka.ripdpi.ui.journeys.tagStartingWith
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.bottomNav
+import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.settings.ActivationWindowDimension
 import com.poyka.ripdpi.ui.screens.settings.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.screens.settings.AdvancedTextSetting
 import com.poyka.ripdpi.ui.screens.settings.AdvancedToggleSetting
+import com.poyka.ripdpi.ui.screens.settings.activationEnd
+import com.poyka.ripdpi.ui.screens.settings.activationSave
+import com.poyka.ripdpi.ui.screens.settings.activationStart
+import com.poyka.ripdpi.ui.screens.settings.advancedInput
+import com.poyka.ripdpi.ui.screens.settings.advancedOption
+import com.poyka.ripdpi.ui.screens.settings.advancedSave
+import com.poyka.ripdpi.ui.screens.settings.advancedToggle
 import com.poyka.ripdpi.ui.testing.LogsTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 
