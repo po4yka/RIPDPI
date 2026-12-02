@@ -2150,13 +2150,16 @@ jobs:
 
       - name: Install CLI packet capture tools
         run: |
-          # The HTTP endpoint can serve a stale index after the signed release updates.
-          sudo sed -i 's|http://ports\.ubuntu\.com/ubuntu-ports|https://ports.ubuntu.com/ubuntu-ports|g' \
-            /etc/apt/sources.list.d/ubuntu.sources
-          apt_options=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Languages=none)
+          ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+          sudo sed -i 's|http://ports\.ubuntu\.com/ubuntu-ports|https://ports.ubuntu.com/ubuntu-ports|g' "$ubuntu_sources"
+          apt_options=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Languages=none -o APT::Update::Error-Mode=any)
           packages=(libclang-dev tcpdump tshark)
           command -v cmake >/dev/null || packages+=(cmake)
-          sudo apt-get "${apt_options[@]}" update
+          # Use a second mirror if the Ubuntu Ports index is out of sync.
+          if ! sudo apt-get "${apt_options[@]}" update; then
+            sudo sed -i 's|https://ports\.ubuntu\.com/ubuntu-ports|https://mirrors.mit.edu/ubuntu-ports|g' "$ubuntu_sources"
+            sudo apt-get "${apt_options[@]}" update
+          fi
           sudo DEBIAN_FRONTEND=noninteractive apt-get "${apt_options[@]}" install -y --no-install-recommends "${packages[@]}"
           sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"
 
