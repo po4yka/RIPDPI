@@ -2,7 +2,7 @@
 id: PRX-1796207109047618
 title: Limit automatic retries for a silent target
 kind: feature
-status: doing
+status: review
 area: proxy
 priority: high
 owner: Proxy runtime

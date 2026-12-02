@@ -28,6 +28,27 @@ impl HandshakeAnswers {
         token: Option<AttemptCorrelationId>,
         reply: SuccessReply,
     ) -> Result<(), ConnectRelayError> {
+        let scoped = state.for_retry_series(first, host.as_deref(), token.is_some());
+        let result = self.connect_targets(client, first, &scoped, host, token, reply);
+        if result
+            .as_ref()
+            .err()
+            .is_none_or(|err| matches!(err.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock))
+        {
+            scoped.finish_retry_series();
+        }
+        result
+    }
+
+    fn connect_targets(
+        self,
+        client: &mut ClientStream,
+        first: SocketAddr,
+        state: &RuntimeState,
+        host: Option<String>,
+        token: Option<AttemptCorrelationId>,
+        reply: SuccessReply,
+    ) -> Result<(), ConnectRelayError> {
         let addresses = self.0.into_inner();
         if addresses.len() < 2 {
             return connect_and_relay(client, first, state, host, token, reply);
@@ -46,10 +67,12 @@ impl HandshakeAnswers {
             match result {
                 Err(ref err)
                     if !err.success_reply_sent()
+                        && !scoped.automatic_retries_paused()
                         && !scoped.domain_connection_started()
                         && !state.shutdown_requested() =>
                 {
                     let Some(next) = batches.next() else { return result };
+                    state.note_upstream_timeout(false);
                     addresses = next;
                 }
                 _ => return result,

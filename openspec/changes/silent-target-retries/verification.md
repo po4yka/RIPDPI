@@ -2,8 +2,8 @@
 task_id: PRX-1796207109047618
 change: silent-target-retries
 commit_sha: null
-local: required
-local_evidence: Pending native retry and scope tests.
+local: passed
+local_evidence: The loopback SOCKS test counted 2, 2, 2 upstream requests on the original revision and 2, 2, 1 with the limit. Runtime unit tests cover expiry, live replies, network changes, manual rechecks and memory bounds.
 remote_ci: not_applicable
 remote_ci_evidence: The native runtime policy can be verified locally.
 device: not_applicable
@@ -18,4 +18,4 @@ deployment_evidence: The requested publication is a git push.
 
 | Requirement | Execution step | Evidence | Result |
 |---|---|---|---|
-| REQ-SILENT-TARGET | PRX-1796207153730136 | Native timeout, retry, scope and recovery tests | Pending |
+| REQ-SILENT-TARGET | PRX-1796207153730136 | SOCKS request counts and controlled-clock runtime tests | Passed |

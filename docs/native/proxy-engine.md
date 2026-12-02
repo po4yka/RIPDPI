@@ -39,6 +39,12 @@ Relevant sources:
 
 When a client supplies a domain name and the proxy resolves it locally, the proxy queries A and, if IPv6 is enabled, AAAA in parallel. Concurrent lookups of the same query in the same proxy session can share an upstream exchange. A change of resolver, network or socket protection context starts a separate exchange. The proxy interleaves distinct answers from the two families and checks the route and access rules for each address. If a connection stalls, it starts another eligible address after a short delay. An immediate failure starts the next attempt sooner. Only the selected connection receives client data. Configured edge and tunnel preferences keep their order.
 
+### Automatic retries for a silent TCP destination
+
+After two connection attempts exhaust their retries without a reply because of a timeout, the proxy can pause automatic retries for that destination for five minutes. It starts the pause only if another host on the same network replied less than one minute ago. Each new connection still gets an initial attempt, including normal IPv4/IPv6 address selection. An ordinary request or a diagnostic recheck that receives a reply clears the pause. Further timeouts during the pause do not extend it.
+
+The destination is the name supplied by the proxy client and its port, or the IP address and port when the client supplies an address. The proxy keeps this history in bounded memory. A change in the network identity reported by Android or a proxy restart clears it. A standalone proxy without network snapshots keeps the history for its session.
+
 ### Local names on a selected Wi-Fi network
 
 In Android proxy mode, a user can enable local DNS for the current Wi-Fi network in DNS settings. The settings show which resolver serves that network. A SOCKS client can then use a name such as `printer` or `nas.home.arpa`. Android resolves it on the selected physical network, with that network's search domains and Private DNS settings. If Android uses an external DNS provider on this Wi-Fi network, that provider can receive the lookup.

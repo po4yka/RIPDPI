@@ -122,7 +122,14 @@ fn handle_transparent(mut client: ClientStream, state: &RuntimeState) -> io::Res
 
     let dc_host = state.telegram_dc_host_hint(target);
 
-    match connect_and_relay(&mut client, target, state, dc_host, None, SuccessReply::None) {
+    match domain_connect::HandshakeAnswers::default().connect(
+        &mut client,
+        target,
+        state,
+        dc_host,
+        None,
+        SuccessReply::None,
+    ) {
         Ok(()) => Ok(()),
         Err(err) => {
             if matches!(err.kind(), io::ErrorKind::ConnectionRefused | io::ErrorKind::TimedOut) {

@@ -32,6 +32,9 @@ pub(in crate::runtime) fn advance_route_for_failure(
     let host_ref = host.as_deref();
     let penalize =
         record_failure_feedback(state, target, route, host_ref, payload, failure, fake_ttl_attempt, evolution_attempt)?;
+    if state.automatic_retries_paused() {
+        return Ok(None);
+    }
     let retry_penalties =
         build_retry_selection_penalties(state, target, host_ref, payload, RuntimeTransportProtocol::Tcp)?;
     let next = advance_cache_route(state, target, route, host.clone(), payload, trigger, penalize, &retry_penalties)?;

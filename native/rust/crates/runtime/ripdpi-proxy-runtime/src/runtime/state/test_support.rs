@@ -116,6 +116,8 @@ impl RuntimeState {
             app_scope: None,
             dns_resolvers: Arc::default(),
             evidence_dns_resolvers: Arc::default(),
+            silent_targets: std::sync::Arc::default(),
+            retry_series: None,
             domain_candidates: None,
             lua_strategies: ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies::load(
                 runtime_context.as_ref(),

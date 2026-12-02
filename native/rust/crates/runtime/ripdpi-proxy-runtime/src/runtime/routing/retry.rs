@@ -115,7 +115,9 @@ fn connect_target_with_route_and_egress_mode(
                     return Err(err.into_io_error());
                 }
                 let mut failure = RuntimeState::classify_connect_transport_error(&err.source);
-                if RuntimeState::connect_failure_retries_without_tfo(err.tcp_fast_open_enabled, &failure) {
+                if !state.automatic_retries_paused()
+                    && RuntimeState::connect_failure_retries_without_tfo(err.tcp_fast_open_enabled, &failure)
+                {
                     tracing::debug!(group_index = route.group_index, "retrying connect without TCP Fast Open");
                     match connect_target_candidates_via_group(
                         &attempt_targets,
@@ -142,6 +144,7 @@ fn connect_target_with_route_and_egress_mode(
                 let next =
                     advance_route_for_failure(state, target, &route, host.clone(), payload, &failure, None, None)?;
                 let Some(next) = next else {
+                    state.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
                     note_direct_path_all_ips_failed(state, host.as_deref(), &attempt_targets)?;
                     return Err(err.into_io_error());
                 };
@@ -179,6 +182,7 @@ fn reconnect_target_with_tfo_mode(
     payload: Option<&[u8]>,
     allow_tfo: bool,
 ) -> io::Result<(TcpStream, RuntimeConnectionRoute, Option<ExitIpSessionGuard>)> {
+    state.note_upstream_timeout(false);
     let egress = state.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
     if egress == DestinationEgress::Block {
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "destination blocked by routing policy"));
@@ -210,7 +214,10 @@ fn reconnect_target_with_tfo_mode(
                     return Err(err.into_io_error());
                 }
                 let mut failure = RuntimeState::classify_connect_transport_error(&err.source);
-                if allow_tfo && RuntimeState::connect_failure_retries_without_tfo(err.tcp_fast_open_enabled, &failure) {
+                if allow_tfo
+                    && !state.automatic_retries_paused()
+                    && RuntimeState::connect_failure_retries_without_tfo(err.tcp_fast_open_enabled, &failure)
+                {
                     tracing::debug!(group_index = route.group_index, "retrying reconnect without TCP Fast Open");
                     match connect_target_candidates_via_group(
                         &attempt_targets,
@@ -236,6 +243,7 @@ fn reconnect_target_with_tfo_mode(
                 let next =
                     advance_route_for_failure(state, target, &route, host.clone(), payload, &failure, None, None)?;
                 let Some(next) = next else {
+                    state.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
                     return Err(err.into_io_error());
                 };
                 route = next;

@@ -76,7 +76,7 @@ pub(super) fn handle_first_write_failure(
         && ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred(upstream);
     let failure =
         if send_bounded { classify_bounded_first_write_failure(&err) } else { classify_first_write_failure(&err) };
-    if should_retry_syn_data(socket_used_tfo, &failure, retry_state) {
+    if !state.automatic_retries_paused() && should_retry_syn_data(socket_used_tfo, &failure, retry_state) {
         state.discard_evolver_attempt(evolution_attempt);
         tracing::debug!(
             group_index = route.group_index,
@@ -97,6 +97,7 @@ pub(super) fn handle_first_write_failure(
         evolution_attempt,
     )?
     else {
+        state.note_upstream_timeout(failure.class == RuntimeFailureClass::SilentDrop);
         return Err(err.into_io_error());
     };
     reconnect_route(state, target, next_route, host, original_request)
@@ -108,7 +109,9 @@ pub(super) fn handle_first_response_failure(
     retry_state: &mut RouteRetryState,
     context: FirstResponseFailureContext<'_>,
 ) -> io::Result<Option<ReconnectedRoute>> {
-    if should_retry_syn_data(context.socket_used_tfo, context.failure, retry_state) {
+    if !context.state.automatic_retries_paused()
+        && should_retry_syn_data(context.socket_used_tfo, context.failure, retry_state)
+    {
         context.state.discard_evolver_attempt(session_state.evolution_attempt.take());
         tracing::debug!(
             group_index = context.route.group_index,

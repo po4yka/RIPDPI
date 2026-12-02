@@ -113,6 +113,8 @@ pub(super) const UDP_FLOW_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 pub(super) struct RuntimeState {
     dns_resolvers: Arc<ProxyDnsResolvers>,
     evidence_dns_resolvers: Arc<ProxyDnsResolvers>,
+    silent_targets: std::sync::Arc<std::sync::Mutex<silent_retries::RetryHistory>>,
+    retry_series: Option<std::sync::Arc<silent_retries::RetrySeries>>,
     domain_candidates: Option<std::sync::Arc<domain_candidates::DomainCandidates>>,
     listener_settings: ListenerSettings,
     listener_binding: Option<listener::ListenerBinding>,
@@ -201,6 +203,7 @@ mod relay;
 mod routing;
 mod services;
 mod session;
+mod silent_retries;
 mod telemetry;
 mod test_support;
 mod udp;
@@ -382,6 +385,8 @@ impl RuntimeState {
             app_scope: None,
             dns_resolvers: Arc::default(),
             evidence_dns_resolvers: Arc::default(),
+            silent_targets: std::sync::Arc::default(),
+            retry_series: None,
             domain_candidates: None,
             runtime_context,
             lua_strategies,

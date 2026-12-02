@@ -58,6 +58,8 @@ pub(super) fn copy_inbound_half(
     detector: &mut FreezeDetector,
 ) -> io::Result<()> {
     let (mut buffer, target) = ([0u8; 16_384], reader.peer_addr().ok());
+    let mut witness = std::sync::Weak::new();
+    let track_replies = session.permits_success();
     let mut linger = HalfCloseLinger::default();
     if let Some(window) = detector.window() {
         // Wake once per freeze window so a fully stalled stream is checked on time.
@@ -82,6 +84,9 @@ pub(super) fn copy_inbound_half(
                 break;
             }
             Ok(n) => {
+                if track_replies {
+                    state.note_target_reply(&mut witness);
+                }
                 session.observe_inbound_payload(&buffer[..n]);
                 if rotation.is_some() && session.rotation_eligible() {
                     observe_rotation_inbound_chunk(

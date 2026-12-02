@@ -77,8 +77,8 @@ pub(in crate::runtime::routing) fn connect_target_candidates_with_policy(
             Ok(stream) => return Ok((stream, guard)),
             Err(err) => {
                 last_error = Some(err); // guard drops here -> slot freed for the failed candidate
-                if state.shutdown_requested() {
-                    // Each candidate can wait a full connect timeout; a stopped runtime tries no more.
+                if state.shutdown_requested() || state.automatic_retries_paused() {
+                    // Each additional candidate can consume a full connect timeout.
                     break;
                 }
             }

@@ -174,6 +174,10 @@ pub(super) fn read_first_response(
         if reader.response_owner_revoked()? {
             return Ok(FirstResponse::NoData);
         }
+        let no_reply_timeout = reader.collected.is_empty()
+            && read_result
+                .as_ref()
+                .is_err_and(|err| matches!(err.kind(), io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock));
         let result = match read_result {
             Ok(0) if reader.tls_partial.finish_http_on_eof() => {
                 let expired = reader.deadline.is_some_and(|deadline| Instant::now() >= deadline);
@@ -184,6 +188,7 @@ pub(super) fn read_first_response(
                 response_bytes: None,
             }),
             Ok(n) => {
+                state.note_upstream_bytes();
                 reader.collected.extend_from_slice(&reader.chunk[..n]);
                 reader.tls_partial.observe(&reader.chunk[..n]);
 
@@ -244,7 +249,11 @@ pub(super) fn read_first_response(
             }
             Err(err) => Err(err),
         };
+        if matches!(&result, Ok(FirstResponse::Forward(bytes, _)) if !bytes.is_empty()) {
+            state.note_target_reply(&mut std::sync::Weak::new());
+        }
         if let Ok(FirstResponse::Failure { failure, .. }) = &result {
+            state.note_upstream_timeout(no_reply_timeout);
             // The only block-signal emission for a first-response failure: autolearn confirms a
             // block on two signals, so the failure handlers must not note it again.
             let retransmissions = relay_platform::first_response_tcp_total_retransmissions(upstream).ok().flatten();

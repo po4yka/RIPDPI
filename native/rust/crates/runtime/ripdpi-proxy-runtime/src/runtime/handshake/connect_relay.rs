@@ -195,6 +195,7 @@ where
         Err(err)
             if matches!(reply, SuccessReply::PlainAddress)
                 || defer_ws_for_destination
+                || state.automatic_retries_paused()
                 || state.shutdown_requested() =>
         {
             Err(err)

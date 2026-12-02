@@ -268,6 +268,10 @@ impl RelaySharedSession {
         Ok(())
     }
 
+    pub(super) fn permits_success(&self) -> bool {
+        self.first_response.lock().is_ok_and(|outcome| outcome.permits_success())
+    }
+
     pub(super) fn rotation_eligible(&self) -> bool {
         self.first_response.lock().is_ok_and(|outcome| outcome.permits_rotation())
             && self.state.lock().is_ok_and(|state| RuntimeState::session_has_inbound_payload(&state))

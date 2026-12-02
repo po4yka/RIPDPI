@@ -1,7 +1,8 @@
-use std::io::{Read, Write};
+use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, TcpListener};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, mpsc};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ripdpi_packets::IS_TCP;
 use ripdpi_proxy_runtime_adapter::model::config::DesyncGroup;
@@ -9,7 +10,7 @@ use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetrySink;
 
 use super::RecordingTelemetry;
 use super::support::proxy::{ephemeral_proxy_config, start_proxy};
-use super::support::socks5::socks_connect_ip_round_trip_with_retry;
+use super::support::socks5::{socks_connect_domain, socks_connect_ip_round_trip_with_retry};
 
 #[test]
 fn single_tcp_reset_does_not_confirm_blocked_host() {
@@ -151,4 +152,83 @@ fn repeated_tcp_resets_confirm_blocked_host_and_expose_telemetry() {
             && event.host.as_deref() == Some("blocked.example")
             && event.group_index.is_none()
     }));
+}
+
+#[test]
+fn repeated_silence_limits_replays_but_keeps_the_first_connection() {
+    let _guard = super::test_guard();
+    let origin = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind local origin");
+    let port = origin.local_addr().unwrap().port();
+    let mut config = ephemeral_proxy_config(&["--ip", "127.0.0.1"]);
+    config.network.ipv6 = false;
+    config.groups.truncate(1);
+    config.timeouts.timeout_ms = 200;
+    let mut fallback = DesyncGroup::new(1);
+    fallback.matches.proto = IS_TCP;
+    fallback.matches.detect = ripdpi_proxy_runtime_adapter::model::config::DETECT_SILENT_DROP;
+    config.groups.push(fallback);
+    let telemetry = Arc::new(RecordingTelemetry::default());
+    let proxy = start_proxy(config, Some(telemetry.clone()));
+    proxy.control.update_network_snapshot(ripdpi_proxy_runtime_adapter::model::proxy_config::NetworkSnapshot {
+        transport: "wifi".into(),
+        validated: true,
+        ..Default::default()
+    });
+
+    let finished = telemetry.finished.load(Ordering::Relaxed);
+    let (mut client, reply) = socks_connect_domain(proxy.port, "healthy.localhost", port);
+    assert_eq!(reply[1], 0);
+    client.write_all(b"h").unwrap();
+    let (mut upstream, _) = origin.accept().unwrap();
+    let mut byte = [0; 1];
+    upstream.read_exact(&mut byte).unwrap();
+    upstream.write_all(&byte).unwrap();
+    client.read_exact(&mut byte).unwrap();
+    assert_eq!(&byte, b"h");
+    drop(upstream);
+    drop(client);
+    wait_for_completion(&telemetry, finished);
+
+    origin.set_nonblocking(true).unwrap();
+    let mut attempts = Vec::new();
+    for _ in 0..3 {
+        let finished = telemetry.finished.load(Ordering::Relaxed);
+        let mut observed_failures = telemetry.failures.load(Ordering::Relaxed);
+        let (mut client, reply) = socks_connect_domain(proxy.port, "silent.localhost", port);
+        assert_eq!(reply[1], 0);
+        client.write_all(b"s").unwrap();
+        client.set_nonblocking(true).unwrap();
+        let deadline = Instant::now() + super::support::START_TIMEOUT;
+        let mut connections = 0;
+        loop {
+            while observed_failures < telemetry.failures.load(Ordering::Relaxed) {
+                let (mut upstream, _) = origin.accept().expect("timed-out request reached the origin");
+                upstream.set_nonblocking(false).unwrap();
+                upstream.set_read_timeout(Some(super::support::START_TIMEOUT)).unwrap();
+                upstream.read_exact(&mut byte).unwrap();
+                assert_eq!(&byte, b"s");
+                observed_failures += 1;
+                connections += 1;
+            }
+            match client.peek(&mut byte) {
+                Ok(0) => break,
+                Err(err) if err.kind() == ErrorKind::WouldBlock => {}
+                other => panic!("unexpected response from silent origin: {other:?}"),
+            }
+            assert!(Instant::now() < deadline, "silent exchange did not finish");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        drop(client);
+        wait_for_completion(&telemetry, finished);
+        attempts.push(connections);
+    }
+    assert_eq!(attempts, [2, 2, 1], "count upstream requests, including the ordinary first attempt");
+}
+
+fn wait_for_completion(telemetry: &RecordingTelemetry, before: usize) {
+    let deadline = Instant::now() + super::support::START_TIMEOUT;
+    while telemetry.finished.load(Ordering::Relaxed) == before {
+        assert!(Instant::now() < deadline, "proxy did not finish the client connection");
+        std::thread::sleep(Duration::from_millis(5));
+    }
 }

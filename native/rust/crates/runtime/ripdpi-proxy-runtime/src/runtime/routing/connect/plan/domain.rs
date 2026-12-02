@@ -122,6 +122,7 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
             }
         }
         if next.is_empty() {
+            state.note_upstream_timeout(error.source.kind() == std::io::ErrorKind::TimedOut);
             note_direct_path_all_ips_failed(state, host, targets)?;
             return Err(error.into_io_error());
         }
