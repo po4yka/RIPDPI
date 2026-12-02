@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.activities.messageResource
-import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifyResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.session.config.ProfileAddressLookup
+import com.poyka.ripdpi.service.session.config.ProfileAddressResult
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart

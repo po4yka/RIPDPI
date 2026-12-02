@@ -3,7 +3,6 @@ package com.poyka.ripdpi.service.session.config
 import android.content.Context
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.core.routing.ProfileAddressResult
 import com.poyka.ripdpi.core.runtime.probe.ProfileAddressNativeBindings
 import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
 import com.poyka.ripdpi.data.AppSettingsRepository
@@ -16,6 +15,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
+import com.poyka.ripdpi.core.routing.ProfileAddressResult as NativeProfileAddressResult
+
+typealias ProfileAddressResult = NativeProfileAddressResult
 
 class ProfileAddressLookup
     @Inject
