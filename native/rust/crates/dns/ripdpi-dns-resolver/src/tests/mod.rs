@@ -1,3 +1,4 @@
+mod address_candidates;
 mod blocking_cancel;
 mod burst;
 mod dnscrypt_certs;

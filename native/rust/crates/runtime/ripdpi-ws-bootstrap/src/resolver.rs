@@ -1,5 +1,6 @@
 use std::io;
 use std::net::{IpAddr, SocketAddr};
+use std::time::Instant;
 
 use ripdpi_dns_resolver::{EncryptedDnsResolver, EncryptedDnsTransport, extract_ip_answers_for_query};
 use ripdpi_proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
@@ -36,9 +37,13 @@ pub fn build_encrypted_dns_resolver_for_host(
     protect_path: Option<&str>,
 ) -> io::Result<EncryptedDnsResolver> {
     let resolver_context = runtime_encrypted_dns_context_for_host(host, runtime_context);
+    build_resolver(&resolver_context, protect_path)
+}
+
+fn build_resolver(context: &ProxyEncryptedDnsContext, protect_path: Option<&str>) -> io::Result<EncryptedDnsResolver> {
     let connect_hooks = build_direct_connect_hooks(protect_path);
     EncryptedDnsResolver::with_connect_hooks(
-        encrypted_dns_endpoint(&resolver_context)?,
+        encrypted_dns_endpoint(context)?,
         EncryptedDnsTransport::Direct,
         connect_hooks,
     )
@@ -70,6 +75,39 @@ pub fn resolve_host_via_encrypted_dns_with_cancel(
         default_encrypted_dns_context,
         should_cancel,
     )
+}
+
+pub fn resolve_host_candidates_via_encrypted_dns_with_cancel(
+    host: &str,
+    runtime_context: Option<&ProxyRuntimeContext>,
+    protect_path: Option<&str>,
+    ipv6_enabled: bool,
+    deadline: Instant,
+    should_cancel: &dyn Fn() -> bool,
+) -> io::Result<Vec<IpAddr>> {
+    let context = runtime_encrypted_dns_context_for_host(host, runtime_context);
+    let resolver = build_resolver(&context, protect_path)?;
+    let a_query = build_dns_query(host, DNS_RECORD_TYPE_A, current_query_id())?;
+    let aaaa_query =
+        ipv6_enabled.then(|| build_dns_query(host, DNS_RECORD_TYPE_AAAA, current_query_id())).transpose()?;
+    let candidates = resolver
+        .resolve_address_candidates_blocking(&a_query, aaaa_query.as_deref(), deadline, should_cancel)
+        .map_err(|err| {
+            let kind = if should_cancel() {
+                io::ErrorKind::Interrupted
+            } else if Instant::now() >= deadline {
+                io::ErrorKind::TimedOut
+            } else if matches!(err, ripdpi_dns_resolver::EncryptedDnsError::NoAnswer) {
+                io::ErrorKind::AddrNotAvailable
+            } else {
+                io::ErrorKind::Other
+            };
+            io::Error::new(kind, err)
+        })?;
+    if let Some(&ip) = candidates.first() {
+        record_successful_resolver(host, &context, ip);
+    }
+    Ok(candidates)
 }
 
 pub fn encrypted_dns_ip_answers_for_host(
@@ -121,12 +159,7 @@ fn resolve_host_via_encrypted_dns_with_default_and_cancel(
     should_cancel: &dyn Fn() -> bool,
 ) -> io::Result<SocketAddr> {
     let resolver_context = runtime_encrypted_dns_context_for_host_with_default(host, runtime_context, default_context);
-    let resolver = EncryptedDnsResolver::with_connect_hooks(
-        encrypted_dns_endpoint(&resolver_context)?,
-        EncryptedDnsTransport::Direct,
-        build_direct_connect_hooks(protect_path),
-    )
-    .map_err(|err| io::Error::new(io::ErrorKind::InvalidInput, err.to_string()))?;
+    let resolver = build_resolver(&resolver_context, protect_path)?;
 
     if let Some(ip) = resolve_first_ip(&resolver, host, DNS_RECORD_TYPE_A, |ip| ip.is_ipv4(), should_cancel)? {
         record_successful_resolver(host, &resolver_context, ip);

@@ -391,3 +391,42 @@ fn a_plain_provisional_connection_is_not_reused_for_a_syn_data_route() {
     drop(peer);
     let _ = worker.join().unwrap();
 }
+
+#[test]
+fn ipv6_payload_group_is_selected_after_the_ipv4_candidate_refuses() {
+    use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, OffsetExpr, TcpChainStep, TcpChainStepKind};
+    use std::net::Ipv6Addr;
+    for (handshake, syn_data) in
+        [(Some(HandshakeKind::Socks5), false), (None, false), (Some(HandshakeKind::Socks5), true)]
+    {
+        let origin = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).unwrap();
+        let winner = origin.local_addr().unwrap();
+        let first = SocketAddr::from((Ipv4Addr::LOCALHOST, winner.port()));
+        let refused = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::STREAM, None).unwrap();
+        refused.bind(&first.into()).unwrap();
+        let mut config = RuntimeConfig::default();
+        config.network.ipv6 = true;
+        config.network.delay_conn = true;
+        config.groups[0].matches.filters.ipset.push("127.0.0.1/32".parse().unwrap());
+        let mut payload_group = DesyncGroup::new(1);
+        if syn_data {
+            payload_group.actions.tcp_chain =
+                vec![TcpChainStep::new(TcpChainStepKind::SynData, OffsetExpr::absolute(1))];
+        } else {
+            payload_group.matches.proto = ripdpi_packets::IS_HTTPS;
+        }
+        payload_group.matches.filters.ipset.push("::1/128".parse().unwrap());
+        config.groups.push(payload_group);
+        let host = "dual.test";
+        let state = RuntimeState::test(config).with_domain_candidates(vec![first, winner], Some(host.into()));
+        let hello = RuntimeState::build_probe_client_hello(host);
+        let (mut peer, client) = pair();
+        peer.write_all(&hello).unwrap();
+        let mut client = ClientStream::Tcp(client);
+        let outcome = maybe_delay_connect(&mut client, &state, first, Some(host), handshake).unwrap();
+        let DelayConnect::Connected(upstream) = outcome else { panic!("expected connected TLS route") };
+        assert_eq!(state.connected_domain_target(first), winner);
+        assert_eq!(upstream.route.group_index, 1);
+        assert_eq!(upstream.seed_request.as_deref(), Some(hello.as_slice()));
+    }
+}

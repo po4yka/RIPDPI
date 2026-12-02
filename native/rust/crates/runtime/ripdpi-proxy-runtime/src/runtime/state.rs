@@ -111,6 +111,7 @@ pub(super) const UDP_FLOW_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Clone)]
 pub(super) struct RuntimeState {
+    domain_candidates: Option<std::sync::Arc<domain_candidates::DomainCandidates>>,
     listener_settings: ListenerSettings,
     listener_binding: Option<listener::ListenerBinding>,
     handshake_settings: ProxyHandshakeSettings,
@@ -185,6 +186,7 @@ mod lua_tests;
 
 mod control;
 mod desync;
+mod domain_candidates;
 mod failure;
 mod handshake;
 pub(in crate::runtime) mod learning;
@@ -373,6 +375,7 @@ impl RuntimeState {
             telemetry,
             reports_failures: true,
             app_scope: None,
+            domain_candidates: None,
             runtime_context,
             lua_strategies,
             control,

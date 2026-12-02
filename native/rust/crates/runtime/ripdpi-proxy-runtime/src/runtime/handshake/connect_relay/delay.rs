@@ -7,6 +7,7 @@ use super::super::super::state::RuntimeState;
 use super::super::protocol_io::HandshakeKind;
 use super::ConnectRelayError;
 use super::socks_delay::DelayConnect;
+use crate::runtime::routing::{preferred_targets_for_transport, select_route};
 use crate::runtime::state::model::types::{RuntimeProxyProtocolMode, RuntimeTransportProtocol};
 
 enum FirstRequestRead {
@@ -38,19 +39,32 @@ pub(super) fn maybe_delay_connect(
     if !state.delayed_connect_enabled() && !destination_policy_requires_host {
         return Ok(DelayConnect::Immediate { success_reply_sent: false });
     }
-    let route = super::super::super::routing::select_route(state, target, None, host_hint, true)
-        .map_err(|err| ConnectRelayError::new(err, false))?;
-    let requires_delay =
-        state.route_requires_delay_payload(route.group_index).map_err(|err| ConnectRelayError::new(err, false))?;
+    let route = select_route(state, target, None, host_hint, true).map_err(|err| ConnectRelayError::new(err, false))?;
+    let needs_payload =
+        |index| state.route_requires_delay_payload(index).map_err(|err| ConnectRelayError::new(err, false));
+    let mut requires_delay = needs_payload(route.group_index)?;
+    let targets = preferred_targets_for_transport(state, target, host_hint, RuntimeTransportProtocol::Tcp);
+    let domain_race = state.is_domain_candidate_race(&targets);
+    if domain_race && !requires_delay {
+        for &candidate in &targets[1..] {
+            if let Ok(alternative) = select_route(state, candidate, None, host_hint, true)
+                && needs_payload(alternative.group_index)?
+            {
+                requires_delay = true;
+                break;
+            }
+        }
+    }
     if !requires_delay && !destination_policy_requires_host {
         return Ok(DelayConnect::Immediate { success_reply_sent: false });
     }
 
-    if let Some(handshake) = handshake {
+    if handshake.is_some() || domain_race {
         let reply = match handshake {
-            HandshakeKind::Socks4 => super::SuccessReply::Socks4,
-            HandshakeKind::Socks5 => super::SuccessReply::Socks5,
-            HandshakeKind::HttpConnect => super::SuccessReply::HttpConnect,
+            Some(HandshakeKind::Socks4) => super::SuccessReply::Socks4,
+            Some(HandshakeKind::Socks5) => super::SuccessReply::Socks5,
+            Some(HandshakeKind::HttpConnect) => super::SuccessReply::HttpConnect,
+            None => super::SuccessReply::None,
         };
         return super::socks_delay::connect(client, state, target, route, host_hint, &reply);
     }

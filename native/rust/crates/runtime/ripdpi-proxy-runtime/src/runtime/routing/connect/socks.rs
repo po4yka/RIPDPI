@@ -18,6 +18,7 @@ pub(in crate::runtime::routing::connect) fn connect_via_socks(
     tfo: bool,
     connect_timeout: Option<Duration>,
     state: &RuntimeState,
+    cancelled: Option<&dyn Fn() -> bool>,
 ) -> io::Result<TcpStream> {
     connect_via_socks_request(
         upstream,
@@ -27,6 +28,7 @@ pub(in crate::runtime::routing::connect) fn connect_via_socks(
         connect_timeout,
         state,
         RuntimeState::encode_upstream_socks_connect(target),
+        cancelled,
     )
 }
 
@@ -55,6 +57,7 @@ pub(in crate::runtime) fn connect_remote_domain(
         Some(state.remote_dns_connect_timeout()),
         state,
         request,
+        None,
     )
 }
 
@@ -66,6 +69,7 @@ fn connect_via_socks_request(
     connect_timeout: Option<Duration>,
     state: &RuntimeState,
     request: Vec<u8>,
+    cancelled: Option<&dyn Fn() -> bool>,
 ) -> io::Result<TcpStream> {
     let deadline = connect_timeout
         .map(|timeout| {
@@ -74,6 +78,7 @@ fn connect_via_socks_request(
             })
         })
         .transpose()?;
+    let stopped = || state.shutdown_requested() || cancelled.is_some_and(|stop| stop());
     let mut stream = super::socket::connect_socket_detailed_observed(
         upstream,
         bind_ip,
@@ -82,12 +87,14 @@ fn connect_via_socks_request(
         connect_timeout,
         None,
         state,
+        &stopped,
     )
     .map_err(ConnectAttemptError::into_io_error)?;
     let _active_upstream = state.register_active_upstream_tcp_socket(&stream)?;
     refuse_after_shutdown(state)?;
     {
-        let mut setup = setup_io::SocksSetupIo::new(&mut stream, deadline);
+        let mut setup =
+            setup_io::SocksSetupIo::new(&mut stream, deadline, cancelled.map(|_| &stopped as &dyn Fn() -> bool));
         state.negotiate_upstream_socks_auth(&mut setup, upstream)?;
 
         refuse_after_shutdown(state)?;
@@ -145,6 +152,7 @@ mod tests {
             false,
             Some(Duration::from_secs(2)),
             &state,
+            None,
         )
         .expect_err("shutdown must stop negotiation");
         assert_eq!(err.kind(), io::ErrorKind::ConnectionAborted);
@@ -171,6 +179,7 @@ mod tests {
             false,
             Some(Duration::from_millis(75)),
             &state,
+            None,
         )
         .expect_err("auth stall should time out");
 
@@ -204,6 +213,7 @@ mod tests {
             false,
             Some(Duration::from_millis(75)),
             &state,
+            None,
         )
         .expect_err("connect reply stall should time out");
 
@@ -236,6 +246,7 @@ mod tests {
             false,
             Some(Duration::from_millis(75)),
             &state,
+            None,
         )
         .expect("connect via upstream socks");
 
@@ -280,6 +291,7 @@ mod tests {
             false,
             Some(Duration::from_secs(2)),
             &state,
+            None,
         )
         .expect("authenticated connect via upstream socks");
 
@@ -319,6 +331,7 @@ mod tests {
             false,
             Some(Duration::from_secs(2)),
             &state,
+            None,
         )
         .expect_err("rejected credentials must fail the connect");
 

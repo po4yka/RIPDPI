@@ -68,6 +68,17 @@ pub(super) fn connect_with(
 ) -> Result<DelayConnect, ConnectRelayError> {
     // Standard clients wait for CONNECT success before sending the payload.
     // The first SYN follows IP/default policy; payload policy gates application bytes.
+    let provisional_route =
+        crate::runtime::routing::select_route(state, target, None, host_hint, false).unwrap_or_else(|_| route.clone());
+    let mut connected = connect_provisional_route(target, state, provisional_route, host_hint.map(str::to_owned))?;
+    let winning_target = state.connected_domain_target(target);
+    let route = if winning_target == target {
+        route
+    } else {
+        crate::runtime::routing::select_route(state, winning_target, None, host_hint, true)
+            .map_err(|err| ConnectRelayError::new(err, false))?
+    };
+    let target = winning_target;
     let original_targets = crate::runtime::routing::preferred_targets_for_transport(
         state,
         target,
@@ -75,9 +86,6 @@ pub(super) fn connect_with(
         RuntimeTransportProtocol::Tcp,
     );
     let initial_egress = state.destination_egress(target, host_hint, RuntimeTransportProtocol::Tcp);
-    let provisional_route =
-        crate::runtime::routing::select_route(state, target, None, host_hint, false).unwrap_or_else(|_| route.clone());
-    let mut connected = connect_provisional_route(target, state, provisional_route, host_hint.map(str::to_owned))?;
     let mut active = state
         .register_active_upstream_tcp_socket(&connected.upstream)
         .map_err(|err| ConnectRelayError::new(err, false))?;
@@ -181,7 +189,8 @@ pub(super) fn connect_with(
     // cookie that connect was the cookie-requesting handshake, and reconnecting would cost a second
     // origin connection. A socket opened without TFO is replaced so the route can request TFO.
     let wants_syn_data = state.route_uses_direct_syn_data_tfo(&route, Some(&payload));
-    let provisional_tfo = provisional_policy.is_some_and(|policy| policy.tfo_enabled);
+    let provisional_tfo =
+        provisional_policy.is_some_and(|policy| policy.tfo_enabled) && !state.domain_race_disabled_tfo();
     let deferred = ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred(&connected.upstream);
     let reusable_socket = if deferred { wants_syn_data } else { !wants_syn_data || provisional_tfo };
     if compatible_connect_policy && egress == initial_egress && original_targets == payload_targets && reusable_socket {

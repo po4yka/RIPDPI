@@ -113,6 +113,7 @@ impl RuntimeState {
             telemetry,
             reports_failures: true,
             app_scope: None,
+            domain_candidates: None,
             lua_strategies: ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies::load(
                 runtime_context.as_ref(),
             )

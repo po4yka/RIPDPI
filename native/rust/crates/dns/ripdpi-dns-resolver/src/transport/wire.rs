@@ -83,6 +83,10 @@ fn read_header_and_questions(message: &[u8]) -> Result<(Header, Vec<Query>), Dec
 
 /// Validate that a DNS reply answers the query that was actually sent.
 pub fn validate_dns_response_for_query(query: &[u8], response: &[u8]) -> Result<(), EncryptedDnsError> {
+    parsed_response_for_query(query, response).map(|_| ())
+}
+
+fn parsed_response_for_query(query: &[u8], response: &[u8]) -> Result<(RecordType, Message), EncryptedDnsError> {
     let request = Message::from_vec(query).map_err(|err| EncryptedDnsError::DnsParse(err.to_string()))?;
     let reply = Message::from_vec(response).map_err(|err| EncryptedDnsError::DnsParse(err.to_string()))?;
     if request.queries.len() != 1
@@ -120,22 +124,28 @@ pub fn validate_dns_response_for_query(query: &[u8], response: &[u8]) -> Result<
     }) {
         return Err(EncryptedDnsError::DnsParse("DNS answer owner does not match query".to_string()));
     }
-    Ok(())
+    Ok((request.queries[0].query_type, reply))
 }
 
 /// Return IP answers of the requested type only after validating the response.
 pub fn extract_ip_answers_for_query(query: &[u8], response: &[u8]) -> Result<Vec<IpAddr>, EncryptedDnsError> {
-    validate_dns_response_for_query(query, response)?;
-    let request = Message::from_vec(query).map_err(|err| EncryptedDnsError::DnsParse(err.to_string()))?;
-    Ok(extract_ip_answer_records(response)?
-        .into_iter()
-        .filter(|record| {
-            matches!(
-                (&record.family, request.queries[0].query_type),
-                (IpAnswerFamily::Ipv4, RecordType::A) | (IpAnswerFamily::Ipv6, RecordType::AAAA)
-            )
+    let mut addresses = ordered_ip_answers(query, response)?;
+    addresses.sort_unstable();
+    Ok(addresses)
+}
+
+pub(crate) fn ordered_ip_answers(query: &[u8], response: &[u8]) -> Result<Vec<IpAddr>, EncryptedDnsError> {
+    let (query_type, reply) = parsed_response_for_query(query, response)?;
+    let mut seen = BTreeSet::new();
+    Ok(reply
+        .answers
+        .iter()
+        .filter_map(|record| match (&record.data, query_type) {
+            (RData::A(address), RecordType::A) => Some(IpAddr::V4(address.0)),
+            (RData::AAAA(address), RecordType::AAAA) => Some(IpAddr::V6(address.0)),
+            _ => None,
         })
-        .map(|record| record.ip)
+        .filter(|ip| seen.insert(*ip))
         .collect())
 }
 

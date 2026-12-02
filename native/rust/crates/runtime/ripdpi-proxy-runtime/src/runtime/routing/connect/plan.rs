@@ -1,5 +1,10 @@
+mod address_race;
+pub(in crate::runtime::routing) use domain::connect_domain_addresses;
+mod domain;
+
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
+use std::time::Instant;
 
 use super::super::super::state::{RouteConnectPolicy, RuntimeState};
 use super::error::ConnectAttemptError;
@@ -40,6 +45,12 @@ pub(in crate::runtime::routing) fn connect_target_candidates_with_policy(
 ) -> Result<(TcpStream, Option<ripdpi_session_limit::ExitIpSessionGuard>), ConnectAttemptError> {
     // This budget counts direct sockets; relay carriers own a separate limiter.
     let acquire_cap_slot = acquire_cap_slot && policy.upstream_socks_addr.is_none();
+    let connect = |candidate| {
+        let (stream, started) = connect_target_via_group_with_policy(candidate, logical_target, state, policy, None)?;
+        state.note_connected_domain_candidate(candidate, false);
+        record_connect_telemetry(state, &stream, candidate, group_index, started);
+        Ok(stream)
+    };
     let mut last_error = None;
     let mut any_capped = false;
     for &candidate in targets {
@@ -62,7 +73,7 @@ pub(in crate::runtime::routing) fn connect_target_candidates_with_policy(
         } else {
             None
         };
-        match connect_target_via_group_with_policy(candidate, logical_target, state, group_index, policy) {
+        match connect(candidate) {
             Ok(stream) => return Ok((stream, guard)),
             Err(err) => {
                 last_error = Some(err); // guard drops here -> slot freed for the failed candidate
@@ -83,7 +94,7 @@ pub(in crate::runtime::routing) fn connect_target_candidates_with_policy(
             target: "ripdpi::proxy::exit_ip_cap",
             "all route candidates at per-exit-IP cap; proceeding without a slot (advisory cap)"
         );
-        match connect_target_via_group_with_policy(candidate, logical_target, state, group_index, policy) {
+        match connect(candidate) {
             Ok(stream) => return Ok((stream, None)),
             Err(err) => last_error = Some(err),
         }
@@ -99,9 +110,9 @@ fn connect_target_via_group_with_policy(
     target: SocketAddr,
     logical_target: Option<&str>,
     state: &RuntimeState,
-    group_index: usize,
     policy: &RouteConnectPolicy,
-) -> Result<TcpStream, ConnectAttemptError> {
+    race_cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<(TcpStream, Instant), ConnectAttemptError> {
     for endpoint in std::iter::once(target).chain(policy.upstream_socks_addr) {
         state.reject_listener_target(endpoint).map_err(|source| ConnectAttemptError {
             source,
@@ -119,6 +130,7 @@ fn connect_target_via_group_with_policy(
             policy.tfo_enabled,
             policy.connect_timeout,
             state,
+            race_cancelled,
         )
         .map_err(|source| ConnectAttemptError {
             source,
@@ -134,12 +146,13 @@ fn connect_target_via_group_with_policy(
             policy.connect_timeout,
             policy.pre_connect_rcvbuf,
             state,
+            &|| state.shutdown_requested() || race_cancelled.is_some_and(|cancel| cancel()),
         )
     };
     let stream = match connect_result {
         Ok(stream) => stream,
         Err(err) => {
-            if err.is_local_failure(state.shutdown_requested()) {
+            if race_cancelled.is_some_and(|cancel| cancel()) || err.is_local_failure(state.shutdown_requested()) {
                 return Err(err);
             }
             // Emit failure-path timing symmetrically with the success-path
@@ -160,8 +173,7 @@ fn connect_target_via_group_with_policy(
         return Err(err);
     }
     bound_deferred_first_write(&stream, policy.connect_timeout);
-    record_connect_telemetry(state, &stream, target, group_index, started);
-    Ok(stream)
+    Ok((stream, started))
 }
 
 pub(super) fn unspecified_ip_for(addr: SocketAddr) -> IpAddr {

@@ -181,3 +181,99 @@ fn exact_ipv4_listener_allows_a_distinct_ipv6_service_on_the_same_port() {
     assert_eq!(&payload, b"DISTINCT");
     assert_eq!(proxy.accept().expect_err("proxy was not reached").kind(), io::ErrorKind::WouldBlock);
 }
+
+#[test]
+fn a_direct_ipv6_address_wins_while_the_ipv4_socks_route_is_waiting() {
+    use ripdpi_proxy_runtime_adapter::model::config::{
+        DestinationIpMatcher, DestinationIpMatcherKind, DestinationRoutingAction, DestinationRoutingNetwork,
+        DestinationRoutingRule,
+    };
+    use std::net::Ipv6Addr;
+
+    let upstream = listener();
+    let origin = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).expect("bind IPv6 origin");
+    let second = origin.local_addr().unwrap();
+    let first = SocketAddr::from((Ipv4Addr::LOCALHOST, second.port()));
+    let forbidden_direct = TcpListener::bind(first).expect("reserve IPv4 origin");
+    forbidden_direct.set_nonblocking(true).unwrap();
+    let mut config = RuntimeConfig::default();
+    config.network.ipv6 = true;
+    config.timeouts.connect_timeout_ms = 3000;
+    config.groups[0].matches.filters.ipset.push("127.0.0.1/32".parse().unwrap());
+    config.groups.push(DesyncGroup::new(1));
+    config.groups[0].policy.ext_socks = Some(UpstreamSocksConfig { addr: upstream.local_addr().unwrap(), auth: None });
+    config.destination_routing.rules.push(DestinationRoutingRule {
+        action: DestinationRoutingAction::Direct,
+        network: DestinationRoutingNetwork::Tcp,
+        domains: Vec::new(),
+        ip_ranges: vec![DestinationIpMatcher { kind: DestinationIpMatcherKind::Cidr, value: "::1/128".into() }],
+        destination_ports: Vec::new(),
+    });
+    let state = RuntimeState::test(config).with_domain_candidates(vec![first, second], Some("dual.test".into()));
+    let carrier = std::thread::spawn(move || {
+        let mut socket = accept_service(&upstream);
+        let mut greeting = [0; 3];
+        socket.read_exact(&mut greeting).unwrap();
+        assert_eq!(greeting, [5, 1, 0]);
+        socket.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        assert_eq!(socket.read(&mut [0; 1]).unwrap(), 0);
+    });
+    let (mut winner, route, _) =
+        crate::runtime::routing::connect_target(first, &state, None, false, Some("dual.test".into())).unwrap();
+    assert_eq!(route.group_index, 1);
+    winner.write_all(b"test").unwrap();
+    assert_eq!(state.connected_domain_target(first), second);
+    let mut payload = [0; 4];
+    origin.accept().unwrap().0.read_exact(&mut payload).unwrap();
+    assert_eq!(&payload, b"test");
+    assert_eq!(forbidden_direct.accept().unwrap_err().kind(), io::ErrorKind::WouldBlock);
+    carrier.join().unwrap();
+}
+
+#[test]
+fn ipv6_uses_its_own_fallback_route_after_both_first_attempts_fail() {
+    use ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT;
+    use std::net::Ipv6Addr;
+
+    let origin = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).unwrap();
+    origin.set_nonblocking(true).unwrap();
+    let second = origin.local_addr().unwrap();
+    let first = SocketAddr::from((Ipv4Addr::LOCALHOST, second.port()));
+    let refused = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::STREAM, None).unwrap();
+    refused.bind(&first.into()).unwrap();
+    let upstream = listener();
+    let mut ipv4 = DesyncGroup::new(0);
+    ipv4.matches.filters.ipset.push("127.0.0.1/32".parse().unwrap());
+    let mut ipv6 = DesyncGroup::new(1);
+    ipv6.matches.filters.ipset.push("::1/128".parse().unwrap());
+    ipv6.policy.ext_socks = Some(UpstreamSocksConfig { addr: upstream.local_addr().unwrap(), auth: None });
+    let mut fallback = DesyncGroup::new(2);
+    fallback.matches.filters.ipset.push("::1/128".parse().unwrap());
+    fallback.matches.detect = DETECT_CONNECT;
+    let mut config = RuntimeConfig { groups: vec![ipv4, ipv6, fallback], ..Default::default() };
+    config.network.ipv6 = true;
+    config.timeouts.connect_timeout_ms = 3000;
+    let state = RuntimeState::test(config).with_domain_candidates(vec![first, second], Some("dual.test".into()));
+    let carrier = std::thread::spawn(move || {
+        let mut socket = accept_service(&upstream);
+        let mut greeting = [0; 3];
+        socket.read_exact(&mut greeting).unwrap();
+        assert_eq!(greeting, [5, 1, 0]);
+        socket.write_all(&[5, 0]).unwrap();
+        let mut request = [0; 22];
+        socket.read_exact(&mut request).unwrap();
+        assert_eq!(&request[..4], &[5, 1, 0, 4]);
+        assert_eq!(&request[4..20], &Ipv6Addr::LOCALHOST.octets());
+        socket.write_all(&[5, 5, 0, 1, 0, 0, 0, 0, 0, 0]).unwrap();
+    });
+
+    let connection = crate::runtime::routing::connect_target(first, &state, None, false, Some("dual.test".into()));
+    carrier.join().unwrap();
+    let (mut winner, route, _) = connection.expect("IPv6 fallback must remain eligible");
+    assert_eq!(route.group_index, 2);
+    assert_eq!(state.connected_domain_target(first), second);
+    winner.write_all(b"once").unwrap();
+    let mut payload = [0; 4];
+    accept_service(&origin).read_exact(&mut payload).unwrap();
+    assert_eq!(&payload, b"once");
+}

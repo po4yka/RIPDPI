@@ -78,6 +78,7 @@ fn run(phase: SlowPhase, timeout: Option<Duration>) -> io::Result<TcpStream> {
         false,
         timeout,
         &state,
+        None,
     );
     let elapsed = started.elapsed();
     peer.join().expect("join upstream");

@@ -19,7 +19,7 @@ pub use wire::{
     IpAnswerFamily, IpAnswerRecord, ensure_response_matches_query, extract_ip_answer_records, extract_ip_answers,
     extract_ip_answers_for_query, validate_dns_response_for_query,
 };
-pub(crate) use wire::{build_dns_query, ensure_doq_response_matches_query};
+pub(crate) use wire::{build_dns_query, ensure_doq_response_matches_query, ordered_ip_answers};
 
 use std::time::Duration;
 

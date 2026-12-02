@@ -299,7 +299,7 @@ impl RuntimeState {
     }
 }
 
-fn resolve_localhost(host: &str, ipv6_enabled: bool) -> Option<SocketAddr> {
+pub(super) fn resolve_localhost(host: &str, ipv6_enabled: bool) -> Option<SocketAddr> {
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
     if !host.eq_ignore_ascii_case("localhost") && !host.eq_ignore_ascii_case("localhost.") {

@@ -8,6 +8,7 @@ use tokio::runtime::Builder;
 use crate::transport::DEFAULT_TIMEOUT;
 use crate::types::*;
 
+mod address_candidates;
 mod connection;
 mod dispatch;
 mod dnscrypt_transport;

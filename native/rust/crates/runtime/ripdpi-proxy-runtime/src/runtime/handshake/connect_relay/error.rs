@@ -26,7 +26,7 @@ impl ConnectRelayError {
         Self { error, success_reply_sent, seed_request, policy_rejection: None }
     }
 
-    pub(in crate::runtime::handshake::connect_relay) fn ruleset_denied(reason: &'static str) -> Self {
+    pub(in crate::runtime::handshake) fn ruleset_denied(reason: &'static str) -> Self {
         Self {
             error: io::Error::new(io::ErrorKind::PermissionDenied, reason),
             success_reply_sent: false,

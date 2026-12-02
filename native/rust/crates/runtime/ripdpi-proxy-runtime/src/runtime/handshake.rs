@@ -1,5 +1,6 @@
 mod client_identity;
 mod connect_relay;
+mod domain_connect;
 mod protocol_io;
 mod remote_dns;
 #[cfg(all(test, not(feature = "loom")))]
@@ -149,13 +150,14 @@ fn handle_socks4(mut client: ClientStream, state: &RuntimeState, version: u8, de
     if remote_dns::relay(&mut client, state, &request, SuccessReply::Socks4)? {
         return Ok(());
     }
-    let resolver = |host: &str| state.resolve_handshake_name(host, deadline);
+    let answers = domain_connect::HandshakeAnswers::default();
+    let resolver = |host: &str| answers.resolve(state, host, deadline);
     let parsed = state.parse_socks4_client_request(&request, resolver);
     match parsed {
         Ok(RuntimeClientRequest::Socks4Connect(target)) => {
             let dc_host = state.telegram_dc_host_hint(target.addr);
             let host_hint = target.host.or(dc_host);
-            match connect_and_relay(&mut client, target.addr, state, host_hint, None, SuccessReply::Socks4) {
+            match answers.connect(&mut client, target.addr, state, host_hint, None, SuccessReply::Socks4) {
                 Ok(()) => Ok(()),
                 Err(err) => handle_socks4_connect_error(&mut client, err),
             }
@@ -198,13 +200,20 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
     if remote_dns::relay(&mut client, state, &request, SuccessReply::Socks5)? {
         return Ok(());
     }
-    let resolver = |host: &str| state.resolve_handshake_name(host, deadline);
+    let answers = domain_connect::HandshakeAnswers::default();
+    let resolver = |host: &str| {
+        if request.get(1) == Some(&1) {
+            answers.resolve(state, host, deadline)
+        } else {
+            state.resolve_handshake_name(host, deadline)
+        }
+    };
 
     match state.parse_socks5_client_request(&request, resolver) {
         Ok(RuntimeClientRequest::Socks5Connect(target)) => {
             let dc_host = state.telegram_dc_host_hint(target.addr);
             let host_hint = target.host.or(dc_host);
-            match connect_and_relay(&mut client, target.addr, state, host_hint, attempt_token, SuccessReply::Socks5) {
+            match answers.connect(&mut client, target.addr, state, host_hint, attempt_token, SuccessReply::Socks5) {
                 Ok(()) => Ok(()),
                 Err(err) => handle_socks5_connect_error(&mut client, err),
             }
@@ -260,12 +269,13 @@ fn handle_http_connect(mut client: ClientStream, state: &RuntimeState, deadline:
     if remote_dns::relay(&mut client, state, &request, SuccessReply::HttpConnect)? {
         return Ok(());
     }
-    let resolver = |host: &str| state.resolve_handshake_name(host, deadline);
+    let answers = domain_connect::HandshakeAnswers::default();
+    let resolver = |host: &str| answers.resolve(state, host, deadline);
     match RuntimeState::parse_http_connect_client_request(head, resolver) {
         Ok(RuntimeClientRequest::HttpConnect(target)) => {
             let dc_host = state.telegram_dc_host_hint(target.addr);
             let host_hint = target.host.or(dc_host);
-            match connect_and_relay(&mut client, target.addr, state, host_hint, None, SuccessReply::HttpConnect) {
+            match answers.connect(&mut client, target.addr, state, host_hint, None, SuccessReply::HttpConnect) {
                 Ok(()) => Ok(()),
                 Err(err) => handle_http_connect_error(&mut client, err),
             }
@@ -288,7 +298,8 @@ fn handle_shadowsocks(
     first_byte: u8,
     deadline: Instant,
 ) -> io::Result<()> {
-    let resolver = |host: &str| state.resolve_handshake_name(host, deadline);
+    let answers = domain_connect::HandshakeAnswers::default();
+    let resolver = |host: &str| answers.resolve(state, host, deadline);
     let target = if first_byte == 3 && state.remote_dns_upstream().is_some() {
         let request = remote_dns::plain_domain_request(&mut client, deadline)?;
         if remote_dns::relay(&mut client, state, &request, SuccessReply::PlainAddress)? {
@@ -301,7 +312,8 @@ fn handle_shadowsocks(
     } else {
         read_shadowsocks_request(&mut client, first_byte, state, resolver, deadline)?
     };
-    connect_and_relay(&mut client, target.addr, state, target.host, None, SuccessReply::PlainAddress)
+    answers
+        .connect(&mut client, target.addr, state, target.host, None, SuccessReply::PlainAddress)
         .map_err(ConnectRelayError::into_io_error)
 }
 

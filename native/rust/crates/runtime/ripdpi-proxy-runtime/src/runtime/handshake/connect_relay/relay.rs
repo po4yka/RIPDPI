@@ -84,7 +84,7 @@ fn relay_upstream(
         client,
         upstream_route.upstream,
         state,
-        target,
+        state.connected_domain_target(target),
         upstream_route.route,
         upstream_route.seed_request,
         RelayFlow { attempt_token, host_hint: upstream_route.host_hint },

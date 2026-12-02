@@ -48,6 +48,12 @@ impl RuntimeState {
         if decision.suppressed_udp {
             self.note_direct_path_udp_suppressed(host, &decision.suppressed_targets, now_ms.max(0) as u64);
         }
+        if transport == RuntimeTransportProtocol::Tcp
+            && decision.targets == [original_target]
+            && let Some(targets) = self.resolved_domain_targets(original_target, host)
+        {
+            return targets;
+        }
         decision.targets
     }
     pub(in crate::runtime) fn owned_stack_required_for_transparent_target(

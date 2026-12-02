@@ -35,6 +35,10 @@ Relevant sources:
 - `native/rust/crates/dev/ripdpi-cli/src/main.rs`
 - `native/rust/crates/dev/ripdpi-cli/src/telemetry.rs`
 
+### Address selection for local TCP connections
+
+When a client supplies a domain name and the proxy resolves it locally, the proxy queries A and, if IPv6 is enabled, AAAA in parallel. It interleaves distinct answers from the two families and checks the route and access rules for each address. If a connection stalls, it starts another eligible address after a short delay. An immediate failure starts the next attempt sooner. Only the selected connection receives client data. Configured edge and tunnel preferences keep their order.
+
 ### Transparent TCP ingress
 
 `-E` / `--transparent` selects raw TCP ingress on Linux and Android. The OS supplies the original destination through `SO_ORIGINAL_DST` or `IP6T_SO_ORIGINAL_DST`. The listener does not read a SOCKS or HTTP request and sends no proxy success reply.

@@ -1,0 +1,102 @@
+use std::cell::Cell;
+use std::net::{IpAddr, SocketAddr};
+use std::time::Instant;
+
+use super::{ClientStream, ConnectRelayError, RuntimeState, SuccessReply, connect_and_relay, forbidden_target_reason};
+use crate::runtime::state::learning::notes::now_millis;
+use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::state::model::types::RuntimeTransportProtocol;
+use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+
+#[derive(Default)]
+pub(super) struct HandshakeAnswers(Cell<Vec<IpAddr>>);
+
+impl HandshakeAnswers {
+    pub(super) fn resolve(&self, state: &RuntimeState, name: &str, deadline: Instant) -> Option<SocketAddr> {
+        let addresses = state.resolve_tcp_addresses(name, deadline);
+        let first = addresses.first().copied()?;
+        self.0.set(addresses);
+        Some(SocketAddr::new(first, 0))
+    }
+
+    pub(super) fn connect(
+        self,
+        client: &mut ClientStream,
+        first: SocketAddr,
+        state: &RuntimeState,
+        host: Option<String>,
+        token: Option<AttemptCorrelationId>,
+        reply: SuccessReply,
+    ) -> Result<(), ConnectRelayError> {
+        let addresses = self.0.into_inner();
+        if addresses.len() < 2 {
+            return connect_and_relay(client, first, state, host, token, reply);
+        }
+        let mut batches = address_batches(client, state, first.port(), host.as_deref(), addresses)?.into_iter();
+        let Some(mut addresses) = batches.next() else {
+            if state.owned_stack_required_for_transparent_target(first, host.as_deref(), now_millis()) {
+                return Err(ConnectRelayError::owned_stack_required());
+            }
+            return Err(ConnectRelayError::ruleset_denied("no eligible proxy destination"));
+        };
+        loop {
+            let target = addresses[0];
+            let scoped = state.with_domain_candidates(addresses, host.clone());
+            let result = connect_and_relay(client, target, &scoped, host.clone(), token.clone(), reply.clone());
+            match result {
+                Err(ref err)
+                    if !err.success_reply_sent()
+                        && !scoped.domain_connection_started()
+                        && !state.shutdown_requested() =>
+                {
+                    let Some(next) = batches.next() else { return result };
+                    addresses = next;
+                }
+                _ => return result,
+            }
+        }
+    }
+}
+
+fn address_batches(
+    client: &ClientStream,
+    state: &RuntimeState,
+    port: u16,
+    host: Option<&str>,
+    addresses: Vec<IpAddr>,
+) -> std::io::Result<Vec<Vec<SocketAddr>>> {
+    let peer = client.peer()?;
+    let local = client.local_addr()?;
+    let mut batches = Vec::new();
+    let mut ordinary = Vec::new();
+    let now = now_millis();
+    for ip in addresses {
+        let addr = SocketAddr::new(ip, port);
+        if forbidden_target_reason(peer, local, addr, state).is_some()
+            || !state.transparent_target_allowed(addr)
+            || state.destination_egress(addr, host, RuntimeTransportProtocol::Tcp) == DestinationEgress::Block
+            || state.select_initial_route(addr, None, host, true, RuntimeTransportProtocol::Tcp).is_none()
+        {
+            continue;
+        }
+        let preferred = state.preferred_targets_for_transport(addr, host, RuntimeTransportProtocol::Tcp, now);
+        if preferred.is_empty() {
+            continue;
+        }
+        if preferred != [addr]
+            || state.should_ws_tunnel_first(addr).is_some()
+            || state.should_ws_tunnel_fallback(addr).is_some()
+        {
+            if !ordinary.is_empty() {
+                batches.push(std::mem::take(&mut ordinary));
+            }
+            batches.push(vec![addr]);
+        } else {
+            ordinary.push(addr);
+        }
+    }
+    if !ordinary.is_empty() {
+        batches.push(ordinary);
+    }
+    Ok(batches)
+}

@@ -84,6 +84,24 @@ fn resolve_host_via_encrypted_dns_uses_runtime_context_for_regular_runtime_resol
 }
 
 #[test]
+fn proxy_candidates_follow_the_selected_resolver_and_ipv4_policy() {
+    let stack = shared_fixture();
+    let context = fixture_runtime_context(stack.manifest().dns_http_port);
+    let resolve = |cancel| {
+        crate::resolve_host_candidates_via_encrypted_dns_with_cancel(
+            "fixture.test",
+            Some(&context),
+            None,
+            false,
+            std::time::Instant::now() + std::time::Duration::from_secs(2),
+            &|| cancel,
+        )
+    };
+    assert_eq!(resolve(false).unwrap(), [stack.manifest().dns_answer_ipv4.parse::<IpAddr>().unwrap()]);
+    assert_eq!(resolve(true).unwrap_err().kind(), std::io::ErrorKind::Interrupted);
+}
+
+#[test]
 fn resolve_host_via_encrypted_dns_uses_supplied_default_context_for_fixture_resolution() {
     let stack = shared_fixture();
 

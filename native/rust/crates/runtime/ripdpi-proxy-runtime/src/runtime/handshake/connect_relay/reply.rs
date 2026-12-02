@@ -6,6 +6,7 @@ use super::super::protocol_io::HandshakeKind;
 use crate::runtime::state::RuntimeState;
 
 /// Protocol-specific reply sent to the client on successful upstream connect.
+#[derive(Clone)]
 pub(in crate::runtime::handshake) enum SuccessReply {
     /// Transparent proxy: no reply needed.
     None,
