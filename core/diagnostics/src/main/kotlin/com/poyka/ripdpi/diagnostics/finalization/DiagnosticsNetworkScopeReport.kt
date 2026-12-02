@@ -15,6 +15,7 @@ import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.engine.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.decodeEngineScanReportWire
 import com.poyka.ripdpi.diagnostics.hasAuthoritativeManualConflictCancellation
+import com.poyka.ripdpi.diagnostics.quicVersionWithoutScopeAuthority
 import com.poyka.ripdpi.diagnostics.toEngineProbeResultWire
 import com.poyka.ripdpi.diagnostics.toEngineScanReportWire
 import com.poyka.ripdpi.diagnostics.toProbeResult
@@ -140,6 +141,12 @@ private fun EngineProbeResultWire.withoutNetworkScopeAuthority(): EngineProbeRes
     when {
         probeType == TlsHopComparisonProbeType -> {
             withoutTlsScopeAuthority()
+        }
+
+        probeType in QuicVersionMatrixProbeTypes -> {
+            quicVersionWithoutScopeAuthority(probeType, details)?.let { (scopedOutcome, scopedDetails) ->
+                copy(outcome = scopedOutcome, details = scopedDetails)
+            } ?: this
         }
 
         probeType == "pmtu" -> {
