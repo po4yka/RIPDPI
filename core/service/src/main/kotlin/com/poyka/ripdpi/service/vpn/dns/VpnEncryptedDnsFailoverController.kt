@@ -108,7 +108,7 @@ internal class VpnEncryptedDnsFailoverController(
             encryptedDns.isOdoh ||
                 isLocalTunnelDnsFailure(lastDnsError) ||
                 (source.usesSharedProxy && isAmbiguousProxyFailure(lastDnsError))
-        return if (keepCurrentPath || networkScopeKey == null || currentNetworkScope() != networkScopeKey) {
+        return if (keepCurrentPath || networkScopeKey == null || currentFailoverScope() != networkScopeKey) {
             // These failures cannot identify a blocked DNS endpoint (or failover is not allowed).
             // Consume their counters so they cannot trigger a later endpoint failover.
             resetCounters(
@@ -124,7 +124,8 @@ internal class VpnEncryptedDnsFailoverController(
         }
     }
 
-    private fun currentNetworkScope(): String? = networkFingerprintProvider.capture()?.scopeKey()
+    private fun currentFailoverScope(): String? =
+        networkFingerprintProvider.capture()?.takeUnless { it.captivePortalDetected }?.scopeKey()
 
     private suspend fun synchronizeNetworkScope(
         state: VpnEncryptedDnsFailoverState,
@@ -256,7 +257,7 @@ internal class VpnEncryptedDnsFailoverController(
         }
         if ((!failureObserved && !retryExhausted) || state.exhausted) return false
 
-        if (currentNetworkScope() != networkScopeKey) {
+        if (currentFailoverScope() != networkScopeKey) {
             resetCounters(
                 state,
                 telemetry.dnsQueriesTotal,

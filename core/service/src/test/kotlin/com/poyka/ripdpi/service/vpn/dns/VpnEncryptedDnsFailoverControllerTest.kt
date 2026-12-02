@@ -651,6 +651,45 @@ class VpnEncryptedDnsFailoverControllerTest {
         }
 
     @Test
+    fun `portal timeouts preserve the resolver until fresh failures after login`() =
+        runTest {
+            val env = newEnv()
+            val dns = cloudflareDohDns()
+            val captive = env.fingerprint.copy(networkValidated = false, captivePortalDetected = true)
+            val signature = dnsSignature(dns, null)
+
+            suspend fun observe(
+                scope: String,
+                queries: Long,
+                failures: Long,
+            ) = env.controller.evaluate(
+                env.state,
+                dns,
+                signature,
+                scope,
+                dnsTelemetry(queries, failures, "resolver timeout"),
+            )
+
+            env.fingerprintProvider.fingerprint = captive
+            observe(captive.scopeKey(), 10, 0)
+            assertFalse(observe(captive.scopeKey(), 11, 1))
+            assertFalse(observe(captive.scopeKey(), 12, 2))
+            assertNull(env.overrides.override.value)
+            assertTrue(env.blockedPaths.getBlockedPathKeys(captive.scopeKey()).isEmpty())
+
+            env.fingerprintProvider.fingerprint = env.fingerprint
+            val validatedScope = env.fingerprint.scopeKey()
+            assertFalse(observe(validatedScope, 12, 2))
+            assertFalse(observe(validatedScope, 13, 3))
+            assertTrue(observe(validatedScope, 14, 4))
+            assertEquals(
+                validatedScope,
+                env.overrides.override.value
+                    ?.networkScopeKey,
+            )
+        }
+
+    @Test
     fun `failover override is scoped to the live network`() =
         runTest {
             val env = newEnv()
