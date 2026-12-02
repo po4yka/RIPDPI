@@ -1,7 +1,7 @@
 ---
 task_id: PRX-1796207109047618
 change: silent-target-retries
-commit_sha: null
+commit_sha: d50ccf52ad070e7106aada8f4a90c0de27bf4859
 local: passed
 local_evidence: The loopback SOCKS test counted 2, 2, 2 upstream requests on the original revision and 2, 2, 1 with the limit. Runtime unit tests cover expiry, live replies, network changes, manual rechecks and memory bounds.
 remote_ci: not_applicable

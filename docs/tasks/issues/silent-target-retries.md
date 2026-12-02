@@ -2,7 +2,7 @@
 id: PRX-1796207109047618
 title: Limit automatic retries for a silent target
 kind: feature
-status: review
+status: done
 area: proxy
 priority: high
 owner: Proxy runtime
@@ -12,6 +12,9 @@ spec_mode: required
 openspec_change: silent-target-retries
 created: 2026-12-02
 updated: 2026-12-02
+closed_at: "2026-12-02T10:49:51Z"
+closed_reason: All acceptance criteria and required evidence passed.
+evidence_summary: The loopback SOCKS client sent 2, 2, 1 requests instead of 2, 2, 2. Runtime tests cover the one-minute witness, five-minute pause, recovery, handover, manual rechecks and capacity.
 ---
 
 ## Goal

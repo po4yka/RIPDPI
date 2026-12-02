@@ -1,0 +1,11 @@
+{
+  "change": "silent-target-retries",
+  "evidence_summary": "The loopback SOCKS client sent 2, 2, 1 requests instead of 2, 2, 2. Runtime tests cover the one-minute witness, five-minute pause, recovery, handover, manual rechecks and capacity.",
+  "execution_sha256": "9af348817b8daa20a70c7fd278b0539e93232ed76baebe72a3fa50752ea34f47",
+  "issue_sha256": "21a384b65a00fce1be45b8647c6f72b3da6704844b5ed13a8ab90ff4f72ca8bf",
+  "outcome": "done",
+  "prepared_at": "2026-12-02T10:49:51Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "PRX-1796207109047618"
+}
