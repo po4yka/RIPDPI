@@ -9,28 +9,38 @@ This document describes the current native size policy and attribution workflow.
 - always upload human-readable reports for both lanes so growth is attributable, not just pass/fail
 - defer protocol feature-gating unless the packaged `.so` trend becomes a real release constraint
 
-The user approved all three limits on 2026-11-28 for the private Unix proxy
-listener change. All eight measured library sizes from the approved 2026-09-29
-baseline remain unchanged.
+The user approved the per-library limit on 2026-12-02. The two total limits
+come from the 2026-11-28 approval for the private Unix proxy listener change.
+The baseline contains the eight measurements from 2026-09-29.
 
 | Limit | Previous | Current |
 | --- | ---: | ---: |
-| Growth of each tracked library and ABI | 950,272 bytes (928 KiB) | 1,163,264 bytes (1136 KiB) |
-| Total absolute growth | 3,670,016 bytes (3.5 MiB) | 4,456,448 bytes (4.25 MiB) |
-| Total percentage growth | 4.7% | 5.5% |
+| Growth of each tracked library and ABI | 1,163,264 bytes (1136 KiB) | 1,196,032 bytes (1168 KiB) |
+| Total absolute growth | 4,456,448 bytes (4.25 MiB) | 4,456,448 bytes (4.25 MiB) |
+| Total percentage growth | 5.5% | 5.5% |
 
 The total limit is the smaller of the percentage limit, rounded up to the next
 byte, and the absolute limit. The recorded baseline total is 76,636,228 bytes.
 The 5.5% limit permits 80,851,221 bytes; the absolute limit permits 81,092,676
 bytes. Thus, the percentage limit controls total growth. Each tracked library
-also has its own 1,163,264-byte growth limit.
+also has its own 1,196,032-byte growth limit.
 
 This approved policy change retains the recorded measurements, size checks,
 and bloat limits.
 
 ### Approval evidence
 
-#### Current approval: 2026-11-28
+#### Current approval: 2026-12-02
+
+CI measured `x86/libripdpi.so` at 12,407,312 bytes, or 1,181,760 bytes above
+its baseline. The approved limit leaves 14,272 bytes for this library.
+[CI run 46802471757](https://github.com/po4yka/RIPDPI/actions/runs/46802471757)
+
+The local check used the ARMv7 rebuild with packed relocations and the three
+other ABI artifacts from that run. All eight libraries passed at the approved
+limit. The measured total was 80,545,796 bytes.
+
+#### 2026-11-28
 
 The user explicitly approved the three limits above for the private Unix proxy
 listener change (task `VPN-1795773987131888`).
