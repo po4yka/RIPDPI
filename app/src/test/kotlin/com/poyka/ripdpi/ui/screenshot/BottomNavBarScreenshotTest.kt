@@ -4,7 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.navigation.TopLevelNavigationScaffold
+import com.poyka.ripdpi.ui.shell.TopLevelNavigationScaffold
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

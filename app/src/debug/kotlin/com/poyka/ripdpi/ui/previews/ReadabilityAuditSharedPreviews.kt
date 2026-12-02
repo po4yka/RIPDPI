@@ -22,7 +22,7 @@ import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.navigation.TopLevelNavigationScaffold
+import com.poyka.ripdpi.ui.shell.TopLevelNavigationScaffold
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 

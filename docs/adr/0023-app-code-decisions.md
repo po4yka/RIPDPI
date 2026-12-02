@@ -39,3 +39,7 @@ The tone and variant enums of the shared components (`RipDpiCardVariant`, `RipDp
 ### ui/components/foundation/RipDpiContentViewport.kt#LocalRipDpiContentViewportHeight
 
 `LocalRipDpiContentViewportHeight` is the free height of a scrolling content scaffold. Content that is alone on the screen reads it to center itself. The scaffolds provide the value, and the screen chrome reads it, so the local is in `foundation`, below both.
+
+### ui/navigation/NavigationGraphs.kt#ConnectionGraph
+
+`ConnectionGraph` and `SettingsGraph` are the type-safe keys of the nested Connection and Settings graphs, so `NavHostController.getBackStackEntry` can match a graph. They are not in `Route`, because a graph is a wrapper and never a leaf of the back stack. They stay in `ui.navigation` with `Route`: the navigation library stores their serial names, which are their fully qualified names, in the saved back stack. The navigation host that builds the graphs is in `ui.shell`.

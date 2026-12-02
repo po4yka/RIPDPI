@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -11,6 +11,8 @@ import androidx.navigation.toRoute
 import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.navigation.LocalShownBesideList
+import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.SettingsGraph
 import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckRoute
 import com.poyka.ripdpi.ui.screens.browser.OwnedStackBrowserRoute
 import com.poyka.ripdpi.ui.screens.customization.AppCustomizationRoute

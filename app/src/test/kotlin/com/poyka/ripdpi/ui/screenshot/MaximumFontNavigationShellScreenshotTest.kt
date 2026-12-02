@@ -6,9 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.navigation.TopLevelNavigationScaffold
 import com.poyka.ripdpi.ui.previews.RipDpiDiagnosticsScanPreviewScene
 import com.poyka.ripdpi.ui.previews.RipDpiSettingsMediumPreviewScene
+import com.poyka.ripdpi.ui.shell.TopLevelNavigationScaffold
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

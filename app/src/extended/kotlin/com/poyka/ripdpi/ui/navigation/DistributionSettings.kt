@@ -1,12 +1,8 @@
 package com.poyka.ripdpi.ui.navigation
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.composable
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.screens.settings.RootModeStrategiesRoute
-import com.poyka.ripdpi.ui.screens.settings.RootModeTestTags
+import com.poyka.ripdpi.ui.testing.RootModeTestTags
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -26,12 +22,3 @@ internal val distributionSettingsDetails =
             testTag = RootModeTestTags.SettingsEntry,
         ),
     )
-
-internal fun NavGraphBuilder.addDistributionSettingsRoutes(navController: NavHostController) {
-    composable<RootModeStrategies> {
-        RootModeStrategiesRoute(
-            onBack = { navController.popBackStack() },
-            onOpenStrategyConfig = { navController.navigate(Route.StrategyConfig) },
-        )
-    }
-}

@@ -28,6 +28,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.RootModeStrategies
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.testing.RootModeTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -45,13 +46,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-
-internal object RootModeTestTags {
-    const val SettingsEntry = "settings-root-mode-strategies"
-    const val Configure = "root-mode-strategies-configure"
-    const val Retry = "root-mode-retry"
-    const val Toggle = "root-mode-toggle"
-}
 
 data class RootModeStrategiesUiState(
     val rootModeEnabled: Boolean = false,

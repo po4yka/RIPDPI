@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,6 +12,9 @@ import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.navigation.rememberListDetailTwoPane
+import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.SettingsGraph
+import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
 import com.poyka.ripdpi.ui.screens.settings.LocalSelectedSettingsDetail
 import com.poyka.ripdpi.ui.screens.settings.SettingsRoute
 import com.poyka.ripdpi.ui.screens.settings.SettingsViewModel

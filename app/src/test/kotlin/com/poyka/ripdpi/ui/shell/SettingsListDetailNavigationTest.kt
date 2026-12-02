@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -30,6 +30,8 @@ import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.navigation.LocalShownBesideList
 import com.poyka.ripdpi.ui.components.navigation.RipDpiListDetailLayout
 import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar
+import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.SettingsGraph
 import com.poyka.ripdpi.ui.screens.settings.LocalSelectedSettingsDetail
 import com.poyka.ripdpi.ui.screens.settings.SettingsDetailPlaceholder
 import com.poyka.ripdpi.ui.screens.settings.SettingsScreen

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.poyka.ripdpi.ui.navigation.Route
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule

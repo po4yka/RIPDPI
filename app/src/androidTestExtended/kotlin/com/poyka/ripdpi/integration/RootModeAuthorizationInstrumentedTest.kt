@@ -28,7 +28,7 @@ import com.poyka.ripdpi.service.packetbackend.RootHelperManager
 import com.poyka.ripdpi.service.packetbackend.RootHelperState
 import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import com.poyka.ripdpi.ui.navigation.RootModeStrategies
-import com.poyka.ripdpi.ui.screens.settings.RootModeTestTags
+import com.poyka.ripdpi.ui.testing.RootModeTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first

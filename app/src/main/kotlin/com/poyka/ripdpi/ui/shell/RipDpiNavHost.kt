@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -31,12 +31,10 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.poyka.ripdpi.activities.MainViewModel
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
@@ -44,6 +42,8 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.feedback.RipDpiSnackbarHost
 import com.poyka.ripdpi.ui.components.navigation.RipDpiListDetailLayout
+import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
 import com.poyka.ripdpi.ui.screens.customization.AboutRoute
 import com.poyka.ripdpi.ui.screens.customization.OpenSourceLicensesRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
@@ -51,20 +51,8 @@ import com.poyka.ripdpi.ui.screens.settings.LocalSettingsListState
 import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
 import com.poyka.ripdpi.ui.theme.RipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import kotlinx.serialization.Serializable
 
 internal const val DeepLinkScheme = "ripdpi"
-
-/**
- * Marker used by [NavGraphBuilder.navigation] so the Config graph has a type-safe key that
- * [NavHostController.getBackStackEntry] can match. Declared here (rather than in [Route])
- * because graphs are wrappers, not destinations that ever appear in the back stack as leaves.
- */
-@Serializable
-internal data object ConnectionGraph
-
-@Serializable
-internal data object SettingsGraph
 
 data class RipDpiNavHostActions(
     val onSaveLogs: () -> Unit = {},

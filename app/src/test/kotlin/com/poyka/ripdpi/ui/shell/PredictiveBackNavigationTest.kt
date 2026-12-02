@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedDispatcher
@@ -15,6 +15,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.theme.RipDpiMotion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

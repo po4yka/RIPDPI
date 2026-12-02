@@ -1,6 +1,7 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import com.poyka.ripdpi.core.detection.verdict.RecommendationDestination
+import com.poyka.ripdpi.ui.navigation.Route
 
 internal fun RecommendationDestination.toRoute(): Route =
     when (this) {

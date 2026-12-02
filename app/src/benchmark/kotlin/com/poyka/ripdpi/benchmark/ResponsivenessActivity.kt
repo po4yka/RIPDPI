@@ -26,14 +26,14 @@ import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
-import com.poyka.ripdpi.ui.navigation.RipDpiNavHost
-import com.poyka.ripdpi.ui.navigation.RipDpiNavHostLaunchRequests
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.logs.LogsRoute
 import com.poyka.ripdpi.ui.screens.logs.LogsViewModel
 import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityActions
 import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityScreen
 import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
+import com.poyka.ripdpi.ui.shell.RipDpiNavHost
+import com.poyka.ripdpi.ui.shell.RipDpiNavHostLaunchRequests
 import com.poyka.ripdpi.ui.testing.ripDpiAutomationTreeRoot
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
 import com.poyka.ripdpi.activities.MainViewModel
+import com.poyka.ripdpi.ui.navigation.ConnectionGraph
+import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.ConnectionPath
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRoute
 import com.poyka.ripdpi.ui.screens.connection.ConnectionViewModel

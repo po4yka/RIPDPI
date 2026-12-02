@@ -1,7 +1,10 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
+import com.poyka.ripdpi.ui.navigation.isTopLevelRoute
 import com.poyka.ripdpi.ui.screens.connection.ConnectionPath
 import com.poyka.ripdpi.ui.screens.status.StatusMode
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -118,7 +121,7 @@ class RipDpiNavHostLogicTest {
 
     @Test
     fun `common route registry and stable matchers cover every common NavHost destination`() {
-        val navHostSource = File("src/main/kotlin/com/poyka/ripdpi/ui/navigation/RipDpiNavHost.kt").readText()
+        val navHostSource = File("src/main/kotlin/com/poyka/ripdpi/ui/shell/RipDpiNavHost.kt").readText()
         val importNavigationSource =
             listOf(
                 "ImportNavigation",
@@ -127,7 +130,7 @@ class RipDpiNavHostLogicTest {
                 "ConnectionNavigation",
                 "SettingsNavigation",
             ).joinToString("") { name ->
-                File("src/main/kotlin/com/poyka/ripdpi/ui/navigation/$name.kt").readText()
+                File("src/main/kotlin/com/poyka/ripdpi/ui/shell/$name.kt").readText()
             }
         val registeredDestinationTypes =
             Regex("""composable<Route\.([A-Za-z0-9_]+)>""")
@@ -183,7 +186,7 @@ class RipDpiNavHostLogicTest {
 
     @Test
     fun `outer scaffold insets are consumed before nested screen scaffolds`() {
-        val navHostSource = File("src/main/kotlin/com/poyka/ripdpi/ui/navigation/RipDpiNavHost.kt").readText()
+        val navHostSource = File("src/main/kotlin/com/poyka/ripdpi/ui/shell/RipDpiNavHost.kt").readText()
         val navGraphSource = navHostSource.substringAfter("private fun RipDpiNavGraph(")
 
         assertTrue(
@@ -196,7 +199,7 @@ class RipDpiNavHostLogicTest {
 
     @Test
     fun `diagnostic history app bars use Up without changing system Back`() {
-        val navHostSource = File("src/main/kotlin/com/poyka/ripdpi/ui/navigation/SettingsNavigation.kt").readText()
+        val navHostSource = File("src/main/kotlin/com/poyka/ripdpi/ui/shell/SettingsNavigation.kt").readText()
         val pcapRoute =
             navHostSource
                 .substringAfter("composable<Route.PcapCaptureList>")

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import android.content.Context
 import android.content.res.Configuration
@@ -35,6 +35,7 @@ import com.poyka.ripdpi.ui.components.navigation.ExpandedRailFontScale
 import com.poyka.ripdpi.ui.components.navigation.RipDpiNavigationItem
 import com.poyka.ripdpi.ui.components.navigation.RipDpiNavigationSuiteScaffold
 import com.poyka.ripdpi.ui.components.navigation.ripDpiNavigationSuiteType
+import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiWidthClass

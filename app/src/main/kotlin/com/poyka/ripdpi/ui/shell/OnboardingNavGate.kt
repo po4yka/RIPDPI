@@ -1,9 +1,10 @@
-package com.poyka.ripdpi.ui.navigation
+package com.poyka.ripdpi.ui.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import com.poyka.ripdpi.ui.navigation.Route
 
 /** True while onboarding is anywhere on the back stack, including screens opened from it. */
 @Composable
