@@ -28,7 +28,7 @@ fn raw_tcp_packets_share_live_ipv4_ids_with_fragments_across_ports() {
         let mut source = source;
         source.set_port(port);
         let packets =
-            build_fake_tcp_packets(source, target, 8, 37, &snapshot, b"real-payload", b"first-fake", false, &options)
+            build_fake_tcp_packets((source, target), 8, 37, &snapshot, b"real-payload", b"first-fake", false, &options)
                 .unwrap();
         assert_eq!(packets.len(), 3);
         for (packet, expected_payload) in

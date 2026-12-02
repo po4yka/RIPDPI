@@ -213,8 +213,7 @@ fn send_fake_tcp_via_raw_packets(
         let snapshot = snapshot_tcp_repair_state(fd)?;
 
         let packets = build_fake_tcp_packets(
-            source,
-            target,
+            (source, target),
             ttl,
             real_ttl,
             &snapshot,

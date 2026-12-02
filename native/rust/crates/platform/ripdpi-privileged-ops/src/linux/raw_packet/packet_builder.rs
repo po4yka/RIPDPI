@@ -285,8 +285,7 @@ pub(crate) fn mutate_fake_timestamp(
 }
 
 pub(crate) fn build_fake_tcp_packets(
-    source: SocketAddr,
-    target: SocketAddr,
+    (source, target): (SocketAddr, SocketAddr),
     fake_ttl: u8,
     real_ttl: u8,
     snapshot: &TcpRepairSnapshot,

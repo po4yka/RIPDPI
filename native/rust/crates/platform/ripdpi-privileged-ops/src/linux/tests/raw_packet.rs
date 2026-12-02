@@ -523,8 +523,7 @@ fn fake_packet_batch_keeps_genuine_ttl_and_md5_independent() {
             ..Default::default()
         };
         let packets = raw_packet::build_fake_tcp_packets(
-            source.parse().expect("source"),
-            target.parse().expect("target"),
+            (source.parse().expect("source"), target.parse().expect("target")),
             8,
             37,
             &sample_tcp_repair_snapshot(),
@@ -552,8 +551,7 @@ fn raw_fake_preserves_explicit_disorder_ttl_without_changing_normal_fake() {
                 ..Default::default()
             };
             let packets = raw_packet::build_fake_tcp_packets(
-                source.parse().expect("source"),
-                target.parse().expect("target"),
+                (source.parse().expect("source"), target.parse().expect("target")),
                 fake_ttl,
                 64,
                 &sample_tcp_repair_snapshot(),
@@ -589,8 +587,7 @@ fn explicit_zero_original_ttl_is_rejected_before_emission() {
     peer.set_nonblocking(true).expect("observe without blocking");
     assert_eq!(peer.read(&mut [0; 4]).expect_err("no bytes emitted").kind(), io::ErrorKind::WouldBlock);
     let error = raw_packet::build_fake_tcp_packets(
-        "192.0.2.1:50000".parse().expect("source"),
-        "198.51.100.2:443".parse().expect("target"),
+        ("192.0.2.1:50000".parse().expect("source"), "198.51.100.2:443".parse().expect("target")),
         8,
         64,
         &sample_tcp_repair_snapshot(),
