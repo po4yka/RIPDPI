@@ -1,0 +1,11 @@
+{
+  "change": "learned-host-actions",
+  "evidence_summary": "Verified feature commit 9a62af3faf on the API 37 arm64 emulator, with scoped deletion across shutdown, TLS recheck tests, Android settings tests and source gates.",
+  "execution_sha256": "daea62f2cf0e68b61c7db41506c9904610c34fd3be4a7369b4766e50a1400897",
+  "issue_sha256": "86faa022c858b8b0f282c77f6a73192a6339ecfd0518966ab75100ef815f2937",
+  "outcome": "done",
+  "prepared_at": "2026-12-02T11:53:31Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "PRX-1796209133322311"
+}

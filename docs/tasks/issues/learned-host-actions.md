@@ -2,7 +2,7 @@
 id: PRX-1796209133322311
 title: Inspect, recheck or forget a learned host
 kind: feature
-status: review
+status: done
 area: proxy
 priority: high
 owner: Proxy runtime
@@ -12,6 +12,9 @@ spec_mode: required
 openspec_change: learned-host-actions
 created: 2026-12-02
 updated: 2026-12-02
+closed_at: "2026-12-02T11:53:31Z"
+closed_reason: All acceptance criteria and required evidence passed.
+evidence_summary: Verified feature commit 9a62af3faf on the API 37 arm64 emulator, with scoped deletion across shutdown, TLS recheck tests, Android settings tests and source gates.
 ---
 
 ## Goal

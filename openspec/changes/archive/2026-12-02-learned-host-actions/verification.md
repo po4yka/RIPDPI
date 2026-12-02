@@ -1,7 +1,7 @@
 ---
 task_id: PRX-1796209133322311
 change: learned-host-actions
-commit_sha: null
+commit_sha: 9a62af3faf0571e8a71f667d5fb7fc8ae4fe4b57
 local: passed
 local_evidence: 675 Rust library tests, strict Clippy for seven crates, ten Android unit tests, app and both service variant lint tasks, just ci-gates and the arm64 JNI symbol check passed. The separate staticAnalysis task stopped at eight unchanged service resource imports in verifyAppEngineBoundary.
 remote_ci: not_applicable
