@@ -150,17 +150,16 @@ class RuntimeSessionCoordinator
                 }
                 failure?.let { throw it }
                 startSampling()
-                return
-            }
-
-            stopSampling()
-            stateMutex.withLock {
-                try {
-                    persistPendingTerminalSession()
-                } finally {
-                    deviceStateEventRecorder.recordStop()
-                    reconnectInProgress = false
-                    finalizeActiveUsageSession(serviceStateStore.telemetry.value)
+            } else {
+                stopSampling()
+                stateMutex.withLock {
+                    try {
+                        persistPendingTerminalSession()
+                    } finally {
+                        deviceStateEventRecorder.recordStop()
+                        reconnectInProgress = false
+                        finalizeActiveUsageSession(serviceStateStore.telemetry.value)
+                    }
                 }
             }
         }

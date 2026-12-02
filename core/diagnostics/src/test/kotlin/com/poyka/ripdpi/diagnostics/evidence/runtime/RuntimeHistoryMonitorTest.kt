@@ -524,7 +524,9 @@ class RuntimeHistoryMonitorTest {
             assertEquals(1, stores.nativeEventsState.value.count { it.source == "proxy" })
             assertEquals(1, stores.telemetryState.value.size)
         }
+}
 
+class RuntimeHistoryMonitorPolicyOutcomeTest {
     @Test
     fun `used remembered policy records failure when session ends before proof`() =
         runTest {

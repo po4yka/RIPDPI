@@ -359,28 +359,7 @@ internal fun buildConnectionActuatorUiState(
         telemetryFailureStage(telemetry)
             .takeIf { connectionState == ConnectionState.Error }
             ?: StatusConnectionActuatorStage.Tunnel.takeIf { connectionState == ConnectionState.Error }
-    val status =
-        when {
-            connectionState == ConnectionState.Connected && warningStage != null -> {
-                StatusConnectionActuatorStatus.Degraded
-            }
-
-            connectionState == ConnectionState.Connected -> {
-                StatusConnectionActuatorStatus.Locked
-            }
-
-            connectionState == ConnectionState.Connecting -> {
-                StatusConnectionActuatorStatus.Engaging
-            }
-
-            connectionState == ConnectionState.Error -> {
-                StatusConnectionActuatorStatus.Fault
-            }
-
-            else -> {
-                StatusConnectionActuatorStatus.Open
-            }
-        }
+    val status = connectionState.actuatorStatus(warningStage)
 
     val isActivation =
         appStatus?.let {
@@ -419,6 +398,27 @@ internal fun buildConnectionActuatorUiState(
         deactivationEnabled = !isActivation && !hardKillSwitch.blocksDisconnect,
     )
 }
+
+private fun ConnectionState.actuatorStatus(
+    warningStage: StatusConnectionActuatorStage?,
+): StatusConnectionActuatorStatus =
+    when (this) {
+        ConnectionState.Connected -> {
+            if (warningStage == null) StatusConnectionActuatorStatus.Locked else StatusConnectionActuatorStatus.Degraded
+        }
+
+        ConnectionState.Connecting -> {
+            StatusConnectionActuatorStatus.Engaging
+        }
+
+        ConnectionState.Error -> {
+            StatusConnectionActuatorStatus.Fault
+        }
+
+        ConnectionState.Disconnected -> {
+            StatusConnectionActuatorStatus.Open
+        }
+    }
 
 private fun buildActuatorStages(
     status: StatusConnectionActuatorStatus,

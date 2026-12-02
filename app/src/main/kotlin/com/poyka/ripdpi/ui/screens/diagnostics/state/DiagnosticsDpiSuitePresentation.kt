@@ -662,7 +662,7 @@ private fun DpiSuiteProbeResult.tone(): DiagnosticsTone =
 
         is DpiSuiteProbeResult.Tcp16 -> {
             when {
-                results.isEmpty() || results.all { it.verdict == Tcp16Verdict.UNSUPPORTED } -> DiagnosticsTone.Neutral
+                results.all { it.verdict == Tcp16Verdict.UNSUPPORTED } -> DiagnosticsTone.Neutral
                 else -> countTone(results.count { it.verdict != Tcp16Verdict.OK })
             }
         }

@@ -143,28 +143,27 @@ class QuickTileService :
                 }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 subtitle =
-                    if (managedByAndroid) {
-                        localizedContext.getString(R.string.status_connection_actuator_action_android_managed)
-                    } else {
-                        when (state) {
-                            QuickTileVisualState.Active,
-                            QuickTileVisualState.Blocked,
-                            QuickTileVisualState.Reconnecting,
-                            -> {
-                                localizedContext.getString(
-                                    R.string.qs_tile_subtitle_tap_disconnect,
-                                )
-                            }
+                    when {
+                        managedByAndroid -> {
+                            localizedContext.getString(
+                                R.string.status_connection_actuator_action_android_managed,
+                            )
+                        }
 
-                            QuickTileVisualState.Inactive -> {
-                                localizedContext.getString(
-                                    R.string.qs_tile_subtitle_tap_connect,
-                                )
-                            }
+                        tileState == Tile.STATE_ACTIVE -> {
+                            localizedContext.getString(
+                                R.string.qs_tile_subtitle_tap_disconnect,
+                            )
+                        }
 
-                            QuickTileVisualState.Unavailable -> {
-                                null
-                            }
+                        tileState == Tile.STATE_INACTIVE -> {
+                            localizedContext.getString(
+                                R.string.qs_tile_subtitle_tap_connect,
+                            )
+                        }
+
+                        else -> {
+                            null
                         }
                     }
             }

@@ -65,49 +65,24 @@ internal class DiagnosticsSelectionActions(
     }
 
     fun updateSelectiveMatrixHosts(input: String) {
-        if ((
-                mutations.diagnosticsTimelineSource.activeScanProgress.value != null ||
-                    mutations.diagnosticsScanController.hasActiveHomeRun()
-            )
-        ) {
-            return
-        }
-        selection.update { it.copy(selectiveMatrixHostsInput = input) }
+        updateManualProbeInput { it.copy(selectiveMatrixHostsInput = input) }
     }
 
     val manualProbeInput =
         DiagnosticsManualProbeInputActions(
-            onTlsHopComparisonChanged = ::updateTlsHopComparison,
-            onQuicVersionMatrixChanged = ::updateQuicVersionMatrix,
-            onVerifiedDownloadChanged = { input -> updateTransferInput { it.copy(verifiedDownloadInput = input) } },
-            onVerifiedUploadChanged = { input -> updateTransferInput { it.copy(verifiedUploadInput = input) } },
-            onTransferComparisonChanged = { input -> updateTransferInput { it.copy(transferComparisonInput = input) } },
-            onVolumeComparisonChanged = { input -> updateTransferInput { it.copy(volumeComparisonInput = input) } },
+            onTlsHopComparisonChanged = { input -> updateManualProbeInput { it.copy(tlsHopComparisonInput = input) } },
+            onQuicVersionMatrixChanged = { input ->
+                updateManualProbeInput { it.copy(quicVersionMatrixInput = input) }
+            },
+            onVerifiedDownloadChanged = { input -> updateManualProbeInput { it.copy(verifiedDownloadInput = input) } },
+            onVerifiedUploadChanged = { input -> updateManualProbeInput { it.copy(verifiedUploadInput = input) } },
+            onTransferComparisonChanged = { input ->
+                updateManualProbeInput { it.copy(transferComparisonInput = input) }
+            },
+            onVolumeComparisonChanged = { input -> updateManualProbeInput { it.copy(volumeComparisonInput = input) } },
         )
 
-    fun updateTlsHopComparison(input: TlsHopComparisonConfig) {
-        if ((
-                mutations.diagnosticsTimelineSource.activeScanProgress.value != null ||
-                    mutations.diagnosticsScanController.hasActiveHomeRun()
-            )
-        ) {
-            return
-        }
-        selection.update { it.copy(tlsHopComparisonInput = input) }
-    }
-
-    fun updateQuicVersionMatrix(input: QuicVersionMatrixConfig) {
-        if ((
-                mutations.diagnosticsTimelineSource.activeScanProgress.value != null ||
-                    mutations.diagnosticsScanController.hasActiveHomeRun()
-            )
-        ) {
-            return
-        }
-        selection.update { it.copy(quicVersionMatrixInput = input) }
-    }
-
-    private fun updateTransferInput(update: (SelectionState) -> SelectionState) {
+    private fun updateManualProbeInput(update: (SelectionState) -> SelectionState) {
         if (mutations.diagnosticsTimelineSource.activeScanProgress.value != null ||
             mutations.diagnosticsScanController.hasActiveHomeRun()
         ) {

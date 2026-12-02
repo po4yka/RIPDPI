@@ -89,7 +89,9 @@ class DiagnosticsDnsIntegrityUiMappersTest {
             details.first().detail,
         )
         assertEquals(
-            "DNS · UDP · 203.0.113.17\nDNS · DoH JSON · No response before timeout\nDNS · DoH wire · No response before timeout",
+            "DNS · UDP · 203.0.113.17\n" +
+                "DNS · DoH JSON · No response before timeout\n" +
+                "DNS · DoH wire · No response before timeout",
             details.last().detail,
         )
     }
