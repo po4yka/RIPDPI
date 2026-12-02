@@ -5,11 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
-import com.poyka.ripdpi.ui.screens.connection.AndroidKeystoreConfigEditorDraftCipher
-import com.poyka.ripdpi.ui.screens.connection.ConnectionEditorDraftRecordKey
-import com.poyka.ripdpi.ui.screens.connection.ConnectionEditorDraftRestoreResult
-import com.poyka.ripdpi.ui.screens.connection.EncryptedConfigEditorDraftStore
-import com.poyka.ripdpi.ui.screens.connection.newConfigEditorRecoverySessionId
+import com.poyka.ripdpi.ui.screens.connection.state.AndroidKeystoreConfigEditorDraftCipher
+import com.poyka.ripdpi.ui.screens.connection.state.ConnectionEditorDraftRecordKey
+import com.poyka.ripdpi.ui.screens.connection.state.ConnectionEditorDraftRestoreResult
+import com.poyka.ripdpi.ui.screens.connection.state.EncryptedConfigEditorDraftStore
+import com.poyka.ripdpi.ui.screens.connection.state.newConfigEditorRecoverySessionId
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

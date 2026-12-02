@@ -13,19 +13,19 @@ import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.screens.connection.MasqueAuthModeRow
-import com.poyka.ripdpi.ui.screens.connection.MasqueCloudflareMtlsFields
-import com.poyka.ripdpi.ui.screens.connection.RelayMasqueActions
-import com.poyka.ripdpi.ui.screens.connection.RelayVlessActions
-import com.poyka.ripdpi.ui.screens.connection.VlessTransportFields
+import com.poyka.ripdpi.ui.screens.connection.relay.RelayMasqueActions
+import com.poyka.ripdpi.ui.screens.connection.relay.RelayVlessActions
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.VlessTransportFields
+import com.poyka.ripdpi.ui.screens.connection.relay.masque.MasqueAuthModeRow
+import com.poyka.ripdpi.ui.screens.connection.relay.masque.MasqueCloudflareMtlsFields
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionServerRow
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionServerStatus
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionServerUiState
-import com.poyka.ripdpi.ui.screens.settings.RememberedNetworkCard
 import com.poyka.ripdpi.ui.screens.settings.dns.DnsOptionCard
 import com.poyka.ripdpi.ui.screens.settings.dns.DnsResolverCard
 import com.poyka.ripdpi.ui.screens.settings.dns.resolverOptions
-import com.poyka.ripdpi.ui.screens.settings.rememberedNetworksPreviewEntries
+import com.poyka.ripdpi.ui.screens.settings.routes.networks.RememberedNetworkCard
+import com.poyka.ripdpi.ui.screens.settings.routes.networks.rememberedNetworksPreviewEntries
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 
 @Preview(name = "DNS light", widthDp = 420, heightDp = 900, locale = "ru")

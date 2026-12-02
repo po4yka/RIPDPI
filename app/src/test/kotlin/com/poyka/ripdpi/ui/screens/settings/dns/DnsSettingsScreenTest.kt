@@ -30,7 +30,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
-import com.poyka.ripdpi.ui.screens.settings.ValidOdohConfigsHex
+import com.poyka.ripdpi.ui.screens.settings.main.ValidOdohConfigsHex
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

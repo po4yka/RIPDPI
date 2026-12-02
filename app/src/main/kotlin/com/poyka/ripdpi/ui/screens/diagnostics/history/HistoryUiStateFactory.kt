@@ -10,7 +10,8 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiMode
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionsUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toEventUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiMapper
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.selectiveMatrixPairing
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiMapper
 import kotlinx.collections.immutable.toImmutableList
 import javax.inject.Inject
 

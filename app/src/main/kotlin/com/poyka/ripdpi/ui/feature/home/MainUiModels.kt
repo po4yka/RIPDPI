@@ -96,7 +96,7 @@ data class MainUiState(
         com.poyka.ripdpi.service.platform.network.NetworkCondition.Normal,
     /**
      * Live embedded-Xray provider engine snapshot, surfaced DISTINCTLY from the
-     * tunnel data plane on Home (see [com.poyka.ripdpi.ui.screens.status.StatusXrayProviderBanner]).
+     * tunnel data plane on Home (see [com.poyka.ripdpi.ui.screens.status.advisories.StatusXrayProviderBanner]).
      * Null on the native provider path or when no Xray session is active.
      */
     val xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,

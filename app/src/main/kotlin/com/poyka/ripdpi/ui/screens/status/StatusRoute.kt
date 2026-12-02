@@ -24,7 +24,7 @@ fun StatusRoute(
     onOpenVpnConfig: () -> Unit,
     viewModel: MainViewModel,
     onAddServer: (() -> Unit)? = null,
-    pauseViewModel: com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel =
+    pauseViewModel: com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel =
         androidx.hilt.lifecycle.viewmodel.compose
             .hiltViewModel(),
 ) {

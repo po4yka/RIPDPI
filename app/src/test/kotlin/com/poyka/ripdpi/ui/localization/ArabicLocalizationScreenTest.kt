@@ -34,12 +34,12 @@ import com.poyka.ripdpi.data.support.SupportSettingsSensitivity
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiDashboardScaffold
 import com.poyka.ripdpi.ui.screens.settings.support.SupportSettingsScreen
 import com.poyka.ripdpi.ui.screens.settings.support.SupportSettingsUiState
-import com.poyka.ripdpi.ui.screens.status.StatusPauseControls
-import com.poyka.ripdpi.ui.screens.status.StatusPauseUiState
-import com.poyka.ripdpi.ui.screens.status.StatusTopBar
 import com.poyka.ripdpi.ui.screens.status.health.ConnectionHealthScreen
 import com.poyka.ripdpi.ui.screens.status.health.ConnectionHealthUiState
 import com.poyka.ripdpi.ui.screens.status.health.DnsCountersUiState
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseControls
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseUiState
+import com.poyka.ripdpi.ui.screens.status.sections.StatusTopBar
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

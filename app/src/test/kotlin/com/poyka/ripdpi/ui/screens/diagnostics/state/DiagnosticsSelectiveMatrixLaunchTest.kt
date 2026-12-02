@@ -8,6 +8,8 @@ import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.SelectiveMatrixProfileId
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.canOpenSelectiveMatrix
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

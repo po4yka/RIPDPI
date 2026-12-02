@@ -11,7 +11,11 @@ import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.toUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignaturePresenter
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.AuditAssessmentPresenter
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.CandidateDetailMapper
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.ResolverRecommendationPresenter
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.StrategyReportSummaryMapper
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.StrategySignaturePresenter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

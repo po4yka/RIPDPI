@@ -26,6 +26,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventFiltersUiMo
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventsUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionFiltersUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionsUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.history.cards.HistoryEmptyState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

@@ -7,12 +7,12 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsHealth
-import com.poyka.ripdpi.ui.screens.diagnostics.LiveHighlightsGrid
-import com.poyka.ripdpi.ui.screens.diagnostics.OverviewStatGrid
-import com.poyka.ripdpi.ui.screens.diagnostics.history.MetricList
+import com.poyka.ripdpi.ui.screens.diagnostics.history.cards.MetricList
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyTelemetry
-import com.poyka.ripdpi.ui.screens.diagnostics.state.buildOverviewMetrics
-import com.poyka.ripdpi.ui.screens.diagnostics.state.buildTelemetryLiveMetrics
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.LiveHighlightsGrid
+import com.poyka.ripdpi.ui.screens.diagnostics.state.live.buildOverviewMetrics
+import com.poyka.ripdpi.ui.screens.diagnostics.state.live.buildTelemetryLiveMetrics
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.OverviewStatGrid
 import com.poyka.ripdpi.ui.screens.status.health.ConnectionHealthScreen
 import com.poyka.ripdpi.ui.screens.status.health.previewConnectionHealthUiState
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

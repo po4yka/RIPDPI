@@ -9,7 +9,7 @@ import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.ui.journeys.waitForSettings
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.settings.SplitTunnelSystemUiGate
+import com.poyka.ripdpi.ui.screens.settings.routes.split.SplitTunnelSystemUiGate
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

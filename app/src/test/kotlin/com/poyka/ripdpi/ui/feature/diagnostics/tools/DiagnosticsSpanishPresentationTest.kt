@@ -29,10 +29,10 @@ import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryConnectionDetailUiFactory
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyConnectionSession
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historySnapshot
-import com.poyka.ripdpi.ui.screens.diagnostics.state.networkSnapshotTitle
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toAllowlistSniUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toByohUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.networkSnapshotTitle
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.toNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.toAllowlistSniUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.toByohUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

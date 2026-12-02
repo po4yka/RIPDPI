@@ -34,10 +34,10 @@ import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.SettingsGraph
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.settings.LocalSelectedSettingsDetail
-import com.poyka.ripdpi.ui.screens.settings.SettingsDetailPlaceholder
-import com.poyka.ripdpi.ui.screens.settings.SettingsScreen
-import com.poyka.ripdpi.ui.screens.settings.SettingsScreenActions
+import com.poyka.ripdpi.ui.screens.settings.preferences.LocalSelectedSettingsDetail
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsDetailPlaceholder
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsScreen
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsScreenActions
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

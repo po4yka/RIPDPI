@@ -73,8 +73,16 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsWorkflowRestrict
 import com.poyka.ripdpi.ui.feature.diagnostics.model.HiddenProbeConflictDialogState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseStepUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.diagnosticsSection
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.RemoteDeviceAcceptanceCard
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.recommendedCandidate
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsShareActions
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsSimpleFunnelAction
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsToolsUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.ToolsSection
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.simpleFunnelAction
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toScreenUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.label
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

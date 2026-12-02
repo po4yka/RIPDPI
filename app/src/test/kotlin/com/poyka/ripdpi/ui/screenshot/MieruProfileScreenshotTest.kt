@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.RelayMieruMultiplexingHigh
 import com.poyka.ripdpi.data.RelayMieruProtocolUdp
-import com.poyka.ripdpi.ui.screens.connection.mieru.MieruEditorField
-import com.poyka.ripdpi.ui.screens.connection.mieru.MieruProfileEditorState
-import com.poyka.ripdpi.ui.screens.connection.mieru.MieruProfileScreen
-import com.poyka.ripdpi.ui.screens.connection.mieru.MieruProfileUiState
+import com.poyka.ripdpi.ui.screens.connection.editors.mieru.MieruEditorField
+import com.poyka.ripdpi.ui.screens.connection.editors.mieru.MieruProfileEditorState
+import com.poyka.ripdpi.ui.screens.connection.editors.mieru.MieruProfileScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.mieru.MieruProfileUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

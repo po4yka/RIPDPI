@@ -6,7 +6,8 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.probe.SelectiveMatrixRevisions
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
-import com.poyka.ripdpi.ui.screens.diagnostics.state.loadSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.selectiveMatrixPairing
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.loadSessionDetail
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

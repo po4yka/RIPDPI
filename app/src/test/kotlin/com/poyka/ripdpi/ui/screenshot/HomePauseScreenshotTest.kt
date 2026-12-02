@@ -4,8 +4,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.data.runtime.state.PauseFailure
 import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.ui.screens.status.StatusPauseControls
-import com.poyka.ripdpi.ui.screens.status.StatusPauseUiState
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseControls
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

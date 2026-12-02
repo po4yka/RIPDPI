@@ -12,6 +12,8 @@ import com.poyka.ripdpi.core.detection.verdict.Recommendation
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionPortRangeMode
+import com.poyka.ripdpi.ui.screens.detection.settings.toDetectionResolverConfig
 
 /**
  * Pure, stateless mapping from a [DetectionCheckResult] (+ the [AppSettings] snapshot and the

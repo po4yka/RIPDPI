@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.rules.DomainBypassList
-import com.poyka.ripdpi.ui.screens.settings.DomainBypassListScreen
-import com.poyka.ripdpi.ui.screens.settings.DomainBypassListScreenState
+import com.poyka.ripdpi.ui.screens.settings.routes.bypass.DomainBypassListScreen
+import com.poyka.ripdpi.ui.screens.settings.routes.bypass.DomainBypassListScreenState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

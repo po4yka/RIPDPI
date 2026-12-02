@@ -13,6 +13,15 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.FilterState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.ScanLifecycleState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.SelectionState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.SessionDetailState
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsApproachesUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsEventsUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsLiveUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsOverviewUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsScanUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsSessionsUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsShareUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsPerformanceUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

@@ -39,12 +39,12 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorUiState
 import com.poyka.ripdpi.ui.feature.home.actuator.RipDpiConnectionActuator
-import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsOutcomeCard
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.DiagnosticsOutcomeCard
 import com.poyka.ripdpi.ui.screens.diagnostics.history.EventsSection
 import com.poyka.ripdpi.ui.screens.diagnostics.history.GroupedEventUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryUiState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOutcomeSource
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOutcomeUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsOutcomeSource
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsOutcomeUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiMotion

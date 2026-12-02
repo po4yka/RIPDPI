@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.RelaySshAuthTypePassword
-import com.poyka.ripdpi.ui.screens.connection.ssh.SshEditorField
-import com.poyka.ripdpi.ui.screens.connection.ssh.SshProfileEditorState
-import com.poyka.ripdpi.ui.screens.connection.ssh.SshProfileScreen
-import com.poyka.ripdpi.ui.screens.connection.ssh.SshProfileUiState
+import com.poyka.ripdpi.ui.screens.connection.editors.ssh.SshEditorField
+import com.poyka.ripdpi.ui.screens.connection.editors.ssh.SshProfileEditorState
+import com.poyka.ripdpi.ui.screens.connection.editors.ssh.SshProfileScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.ssh.SshProfileUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

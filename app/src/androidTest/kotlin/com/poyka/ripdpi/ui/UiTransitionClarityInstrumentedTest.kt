@@ -46,7 +46,7 @@ import com.poyka.ripdpi.ui.feature.home.applied.StatusReconnectComparisonUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistorySection
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryUiState
-import com.poyka.ripdpi.ui.screens.status.StatusAppliedConfigurationPanel
+import com.poyka.ripdpi.ui.screens.status.sections.StatusAppliedConfigurationPanel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiMotion

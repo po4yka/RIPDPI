@@ -17,7 +17,7 @@ import androidx.core.os.LocaleListCompat
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.services.createConnectionNotification
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFormatter
-import com.poyka.ripdpi.ui.screens.diagnostics.state.formatTelegramThroughput
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.formatTelegramThroughput
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

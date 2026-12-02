@@ -87,11 +87,11 @@ import com.poyka.ripdpi.testing.StubInstrumentedTun2SocksBridgeFactory
 import com.poyka.ripdpi.testing.StubInstrumentedVpnTunnelSessionProvider
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.diagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.diagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.bottomNav
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule

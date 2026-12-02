@@ -21,7 +21,13 @@ import com.poyka.ripdpi.ui.feature.diagnostics.toProbeResultUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toProfileOptionUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toRememberedNetworkUiModel
 import com.poyka.ripdpi.ui.feature.settings.toRememberedNetworkUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.buildContextWarnings
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.toNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.live.deriveHealth
+import com.poyka.ripdpi.ui.screens.diagnostics.state.live.toWatchList
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.finalizedMatrixResults
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.toResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.toStrategyProbeReportUiModel
 import javax.inject.Inject
 
 private const val MaxOverviewWarnings = 3

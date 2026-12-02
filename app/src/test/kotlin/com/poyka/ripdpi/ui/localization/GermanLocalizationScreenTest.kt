@@ -34,9 +34,9 @@ import com.poyka.ripdpi.data.support.SupportSettingsPreview
 import com.poyka.ripdpi.data.support.SupportSettingsSensitivity
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.screens.connection.ModeEditorChainBlockEditor
-import com.poyka.ripdpi.ui.screens.connection.NoOpModeEditorActions
-import com.poyka.ripdpi.ui.screens.settings.DataTransparencyScreen
+import com.poyka.ripdpi.ui.screens.connection.mode.ModeEditorChainBlockEditor
+import com.poyka.ripdpi.ui.screens.connection.mode.NoOpModeEditorActions
+import com.poyka.ripdpi.ui.screens.settings.backup.DataTransparencyScreen
 import com.poyka.ripdpi.ui.screens.settings.customization.AboutScreen
 import com.poyka.ripdpi.ui.screens.settings.support.SupportSettingsScreen
 import com.poyka.ripdpi.ui.screens.settings.support.SupportSettingsUiState

@@ -13,8 +13,8 @@ import com.poyka.ripdpi.ui.navigation.ConnectionGraph
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.ConnectionPath
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRoute
-import com.poyka.ripdpi.ui.screens.connection.ConnectionViewModel
-import com.poyka.ripdpi.ui.screens.connection.ModeEditorRoute
+import com.poyka.ripdpi.ui.screens.connection.mode.ModeEditorRoute
+import com.poyka.ripdpi.ui.screens.connection.state.ConnectionViewModel
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 
 @Composable

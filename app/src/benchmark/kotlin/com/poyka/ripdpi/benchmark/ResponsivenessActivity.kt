@@ -31,7 +31,7 @@ import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsViewModel
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
-import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 import com.poyka.ripdpi.ui.shell.RipDpiNavHost
 import com.poyka.ripdpi.ui.shell.RipDpiNavHostLaunchRequests
 import com.poyka.ripdpi.ui.testing.ripDpiAutomationTreeRoot

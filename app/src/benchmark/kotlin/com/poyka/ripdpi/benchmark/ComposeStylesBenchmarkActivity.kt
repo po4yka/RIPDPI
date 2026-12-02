@@ -32,8 +32,8 @@ import com.poyka.ripdpi.ui.feature.logs.LogSubsystem
 import com.poyka.ripdpi.ui.feature.logs.LogsUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsScreen
-import com.poyka.ripdpi.ui.screens.settings.SettingsScreen
-import com.poyka.ripdpi.ui.screens.settings.SettingsScreenActions
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsScreen
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsScreenActions
 import com.poyka.ripdpi.ui.testing.ripDpiAutomationTreeRoot
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

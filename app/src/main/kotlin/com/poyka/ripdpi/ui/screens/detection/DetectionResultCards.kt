@@ -62,6 +62,9 @@ import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinnerSize
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.screens.detection.settings.StatusVisualIndicator
+import com.poyka.ripdpi.ui.screens.detection.settings.detectionCategoryVisualState
+import com.poyka.ripdpi.ui.screens.detection.settings.toDetectionVisualState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes

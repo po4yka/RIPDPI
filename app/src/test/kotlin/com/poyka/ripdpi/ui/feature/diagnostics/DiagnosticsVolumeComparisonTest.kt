@@ -18,9 +18,9 @@ import com.poyka.ripdpi.diagnostics.model.probe.TransferEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.TransferMeasurement
 import com.poyka.ripdpi.diagnostics.model.probe.TransferProgressSample
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.volumeTransferLegTitleResource
 import com.poyka.ripdpi.ui.screens.diagnostics.state.FakeDiagnosticsManager
 import com.poyka.ripdpi.ui.screens.diagnostics.state.createDiagnosticsViewModel
-import com.poyka.ripdpi.ui.screens.diagnostics.volumeTransferLegTitleResource
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

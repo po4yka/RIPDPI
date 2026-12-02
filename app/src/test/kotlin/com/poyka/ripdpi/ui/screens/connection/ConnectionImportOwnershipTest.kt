@@ -26,5 +26,7 @@ class ConnectionImportOwnershipTest {
         sequenceOf(
             File("src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/$name"),
             File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/$name"),
+            File("src/main/kotlin/com/poyka/ripdpi/ui/feature/imports/$name"),
+            File("app/src/main/kotlin/com/poyka/ripdpi/ui/feature/imports/$name"),
         ).first(File::isFile)
 }

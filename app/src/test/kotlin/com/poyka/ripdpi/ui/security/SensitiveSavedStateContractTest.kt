@@ -8,22 +8,22 @@ import java.io.File
 class SensitiveSavedStateContractTest {
     @Test
     fun `credential drafts never use rememberSaveable`() {
-        val settings = source("ui/screens/settings/SettingsScreenLocalState.kt").readText()
-        val modeEditor = source("ui/screens/connection/ModeEditorRoute.kt").readText()
+        val settings = source("ui/screens/settings/preferences/SettingsScreenLocalState.kt").readText()
+        val modeEditor = source("ui/screens/connection/mode/ModeEditorRoute.kt").readText()
 
         assertTrue(settings.contains("backupPinDraft by remember {"))
         assertFalse(settings.contains("backupPinDraft by rememberSaveable"))
         assertTrue(modeEditor.contains("SecureWindowEffect()"))
 
-        val dialogs = source("ui/screens/connection/ModeEditorRouteDialogs.kt").readText()
+        val dialogs = source("ui/screens/connection/mode/ModeEditorRouteDialogs.kt").readText()
         assertTrue(dialogs.contains("pkcs12Password by remember {"))
         assertFalse(dialogs.contains("pkcs12Password by rememberSaveable"))
         assertTrue(dialogs.contains("KeyboardType.Password"))
         assertTrue(dialogs.contains("TextObfuscationMode.Hidden"))
 
-        val viewModel = source("ui/screens/connection/ConnectionViewModel.kt").readText()
-        val recoverySupport = source("ui/screens/connection/ConnectionEditorRecoverySupport.kt").readText()
-        val recoveryStore = source("ui/screens/connection/ConnectionEditorDraftStore.kt").readText()
+        val viewModel = source("ui/screens/connection/state/ConnectionViewModel.kt").readText()
+        val recoverySupport = source("ui/screens/connection/state/ConnectionEditorRecoverySupport.kt").readText()
+        val recoveryStore = source("ui/screens/connection/state/ConnectionEditorDraftStore.kt").readText()
         assertTrue(viewModel.contains("ConnectionEditorRecoverySessionIdSavedStateKey"))
         assertTrue(
             recoverySupport.contains("savedStateHandle[ConnectionEditorInvalidatedRecoverySessionIdsSavedStateKey]"),
@@ -35,7 +35,7 @@ class SensitiveSavedStateContractTest {
         assertTrue(recoveryStore.contains("AndroidKeyStore"))
         assertTrue(recoveryStore.contains("AES/GCM/NoPadding"))
 
-        val workerTransport = source("ui/screens/settings/WsTunnelWorkerSettingsUi.kt").readText()
+        val workerTransport = source("ui/screens/settings/providers/WsTunnelWorkerSettingsUi.kt").readText()
         assertTrue(workerTransport.contains("var bearer by remember {"))
         assertFalse(workerTransport.contains("bearer by rememberSaveable"))
         assertTrue(workerTransport.contains("SecureWindowEffect()"))

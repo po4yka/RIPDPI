@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screenshot
 import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.feature.home.StatusAppliedConfigurationUiState
-import com.poyka.ripdpi.ui.screens.status.StatusAppliedConfigurationPanel
+import com.poyka.ripdpi.ui.screens.status.sections.StatusAppliedConfigurationPanel
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

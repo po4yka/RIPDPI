@@ -11,11 +11,11 @@ import com.poyka.ripdpi.data.HostPackTargetWhitelist
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.screens.settings.defaultHostPackTargetMode
-import com.poyka.ripdpi.ui.screens.settings.hostPackApplyEnabled
-import com.poyka.ripdpi.ui.screens.settings.hostPackCatalogStatusSpec
-import com.poyka.ripdpi.ui.screens.settings.hostPackRefreshEnabled
-import com.poyka.ripdpi.ui.screens.settings.hostPackSourceSummary
+import com.poyka.ripdpi.ui.screens.settings.advanced.routing.defaultHostPackTargetMode
+import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostPackApplyEnabled
+import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostPackCatalogStatusSpec
+import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostPackRefreshEnabled
+import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostPackSourceSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

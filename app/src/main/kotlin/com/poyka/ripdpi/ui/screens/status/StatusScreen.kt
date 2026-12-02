@@ -34,6 +34,16 @@ import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.feature.home.actuator.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
+import com.poyka.ripdpi.ui.screens.status.advisories.StatusAdvisorySlot
+import com.poyka.ripdpi.ui.screens.status.advisories.buildStatusAdvisories
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsBottomSheetHost
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseControls
+import com.poyka.ripdpi.ui.screens.status.sections.StatusAppliedConfigurationPanel
+import com.poyka.ripdpi.ui.screens.status.sections.StatusConnectionMeasurements
+import com.poyka.ripdpi.ui.screens.status.sections.StatusModeCard
+import com.poyka.ripdpi.ui.screens.status.sections.StatusStaggeredReveal
+import com.poyka.ripdpi.ui.screens.status.sections.StatusSupportingPaneLayout
+import com.poyka.ripdpi.ui.screens.status.sections.StatusTopBar
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -44,8 +54,8 @@ import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 @Composable
 fun StatusScreen(
     uiState: MainUiState,
-    pause: com.poyka.ripdpi.ui.screens.status.StatusPauseUiState =
-        com.poyka.ripdpi.ui.screens.status
+    pause: com.poyka.ripdpi.ui.screens.status.pause.StatusPauseUiState =
+        com.poyka.ripdpi.ui.screens.status.pause
             .StatusPauseUiState(),
     onPause: (Long) -> Unit = {},
     onResumePause: () -> Unit = {},

@@ -28,9 +28,9 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
 import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsAnalysisSheetUiState
 import com.poyka.ripdpi.ui.localization.assertArabicTextLayout
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsBottomSheetHost
-import com.poyka.ripdpi.ui.screens.status.homeOutcome
-import com.poyka.ripdpi.ui.screens.status.projectHome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsBottomSheetHost
+import com.poyka.ripdpi.ui.screens.status.diagnostics.homeOutcome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.projectHome
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

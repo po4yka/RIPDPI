@@ -14,7 +14,16 @@ import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toneForProbeOutcome
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.initialDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
-import com.poyka.ripdpi.ui.screens.diagnostics.toApproachDetailUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsApproachesUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsEventsUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsLiveUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsOverviewUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsScanUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsSessionsUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.DiagnosticsShareUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsPerformanceUiStateFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiMapper
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.toApproachDetailUiModel
 import javax.inject.Inject
 
 internal class DiagnosticsUiStateFactory

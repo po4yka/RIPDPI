@@ -44,9 +44,9 @@ import com.poyka.ripdpi.ui.screens.connection.imports.previewProfileShareUiState
 import com.poyka.ripdpi.ui.screens.connection.imports.renderShareQrBitmap
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionFailoverScreen
 import com.poyka.ripdpi.ui.screens.connection.subscription.previewSubscriptionFailoverUiState
-import com.poyka.ripdpi.ui.screens.diagnostics.ReplayHistoryScreen
-import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerScreen
-import com.poyka.ripdpi.ui.screens.diagnostics.tuner.previewStrategyTunerUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.replay.ReplayHistoryScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tuner.StrategyTunerScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tuner.previewStrategyTunerUiState
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingScreen
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingScreenActions
 import com.poyka.ripdpi.ui.screens.status.health.ConnectionHealthScreen

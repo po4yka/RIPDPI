@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.feature.connection
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
-import com.poyka.ripdpi.ui.screens.connection.validateConfigDraft
+import com.poyka.ripdpi.ui.screens.connection.state.validateConfigDraft
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

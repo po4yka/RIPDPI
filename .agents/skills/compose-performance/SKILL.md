@@ -24,7 +24,7 @@ MutableState (SettingsUiModels: DesyncCoreUiState, ProxyNetworkUiState, etc.).
 
 - `ui/feature/diagnostics/model/DiagnosticsUiModels.kt` -- 60+ annotations, @Immutable for data,
   @Stable for models with callbacks.
-- `ui/screens/settings/SettingsUiModels.kt` -- @Stable on all section state holders.
+- `ui/screens/settings/main/SettingsUiModels.kt` -- @Stable on all section state holders.
 - `ui/screens/diagnostics/history/HistoryUiModels.kt` -- @Immutable on all models (pure data).
 - `ui/screens/status/MainViewModel.kt` -- @Immutable on sealed states.
 - `ui/theme/` -- @Immutable on all token classes.

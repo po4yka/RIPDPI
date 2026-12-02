@@ -3,10 +3,10 @@ package com.poyka.ripdpi.ui.previews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.screens.settings.WarpEnrollmentUiState
-import com.poyka.ripdpi.ui.screens.settings.WarpProfileSetupRows
-import com.poyka.ripdpi.ui.screens.settings.WarpSetupFailure
-import com.poyka.ripdpi.ui.screens.settings.WarpSetupOperation
+import com.poyka.ripdpi.ui.screens.settings.providers.WarpEnrollmentUiState
+import com.poyka.ripdpi.ui.screens.settings.providers.WarpProfileSetupRows
+import com.poyka.ripdpi.ui.screens.settings.providers.WarpSetupFailure
+import com.poyka.ripdpi.ui.screens.settings.providers.WarpSetupOperation
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 @Preview(showBackground = true, widthDp = 360)

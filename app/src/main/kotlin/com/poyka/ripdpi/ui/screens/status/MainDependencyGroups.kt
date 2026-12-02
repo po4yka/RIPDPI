@@ -20,6 +20,12 @@ import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProviders
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateCoordinator
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateStore
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsServices
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainAppLockLifecycleCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainCrashReportCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainSettingsDismissCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainStartupSideEffectsCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.RecentWarningTracker
 import javax.inject.Inject
 
 class MainServiceDependencies

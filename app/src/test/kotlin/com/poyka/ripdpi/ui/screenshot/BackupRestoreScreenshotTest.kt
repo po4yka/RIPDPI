@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screenshot
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
 import com.poyka.ripdpi.backup.BackupRestoreUiState
-import com.poyka.ripdpi.ui.screens.settings.BackupRestoreScreen
+import com.poyka.ripdpi.ui.screens.settings.backup.BackupRestoreScreen
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

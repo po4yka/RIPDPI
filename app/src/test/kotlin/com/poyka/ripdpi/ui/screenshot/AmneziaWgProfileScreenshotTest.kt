@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.awg.AwgProfileForm
-import com.poyka.ripdpi.ui.screens.connection.awg.AmneziaWgEditorState
-import com.poyka.ripdpi.ui.screens.connection.awg.AmneziaWgProfileScreen
-import com.poyka.ripdpi.ui.screens.connection.awg.AmneziaWgProfileUiState
-import com.poyka.ripdpi.ui.screens.connection.awg.AwgCohortOption
-import com.poyka.ripdpi.ui.screens.connection.awg.AwgEditorField
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AmneziaWgEditorState
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AmneziaWgProfileScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AmneziaWgProfileUiState
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgCohortOption
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgEditorField
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -4,8 +4,8 @@ import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
-import com.poyka.ripdpi.ui.screens.connection.awg.AwgPeerTestKey
-import com.poyka.ripdpi.ui.screens.connection.awg.AwgProfileViewModelFixture
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgPeerTestKey
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgProfileViewModelFixture
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityFailure
 import com.poyka.ripdpi.ui.screens.connection.profiles.SavedAwgProfilesViewModel

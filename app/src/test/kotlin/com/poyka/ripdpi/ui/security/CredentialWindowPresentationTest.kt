@@ -10,10 +10,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportRestoreStatus
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportUiState
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileEditorState
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileScreen
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileUiState
-import com.poyka.ripdpi.ui.screens.connection.xray.XrayProfileImportScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsProfileEditorState
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsProfileScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsProfileUiState
+import com.poyka.ripdpi.ui.screens.connection.imports.XrayProfileImportScreen
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

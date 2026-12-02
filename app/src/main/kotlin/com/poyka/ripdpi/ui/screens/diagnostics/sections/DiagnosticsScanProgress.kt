@@ -1,0 +1,472 @@
+package com.poyka.ripdpi.ui.screens.diagnostics.sections
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
+import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
+import com.poyka.ripdpi.ui.components.cards.PresetCard
+import com.poyka.ripdpi.ui.components.cards.RipDpiCard
+import com.poyka.ripdpi.ui.components.cards.SettingsRow
+import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricPill
+import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricSurface
+import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricTone
+import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
+import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.components.indicators.ripDpiMetricToneStyle
+import com.poyka.ripdpi.ui.debug.TrackRecomposition
+import com.poyka.ripdpi.ui.feature.diagnostics.model.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeLiveProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeProgressLaneUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DnsBaselineStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DpiFailureClass
+import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.ScanNetworkContextUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyCandidateTimelineEntryUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.displayLabelRes
+import com.poyka.ripdpi.ui.screens.diagnostics.strategy.diagnosticProfileTextResources
+import com.poyka.ripdpi.ui.screens.diagnostics.strategy.displayedDiagnosticProfileDescription
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.label
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.metricTone
+import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.testing.ripDpiTestTag
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
+
+private const val SparklineBarWidthPerTarget = 4
+private const val SparklineMaxBarWidth = 24
+
+@Suppress("LongMethod")
+@Composable
+internal fun ScanProgressCard(
+    progress: DiagnosticsProgressUiModel,
+    strategyProbeSelected: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    TrackRecomposition("ScanProgressCard")
+    val spacing = RipDpiThemeTokens.spacing
+    val timing = progress.scanStartedAtMs.takeIf { it > 0L }?.let { rememberScanTimingLabels(progress) }
+    RipDpiCard(variant = RipDpiCardVariant.Tonal, modifier = modifier) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        ) {
+            StatusIndicator(
+                label =
+                    if (strategyProbeSelected) {
+                        stringResource(R.string.diagnostics_probe_progress_title)
+                    } else {
+                        stringResource(R.string.diagnostics_status_running)
+                    },
+                // This card only renders under scan.activeProgress, so a scan is always in flight here.
+                pulsing = true,
+                tone = StatusIndicatorTone.Warning,
+            )
+            timing?.let {
+                Text(
+                    text = it.elapsed,
+                    softWrap = false,
+                    style = RipDpiThemeTokens.type.monoInline,
+                    color = RipDpiThemeTokens.colors.mutedForeground,
+                )
+            }
+        }
+        progress.strategyProbeProgress?.let { liveProgress ->
+            StrategyProbeLaneRow(liveProgress)
+        }
+        progress.dnsBaselineStatus?.let { dnsStatus ->
+            DnsBaselineBadge(status = dnsStatus)
+        }
+        progress.dpiFailureClass?.let { failureClass ->
+            DpiFailureClassBadge(failureClass = failureClass)
+        }
+        if (progress.candidateTimeline.isNotEmpty()) {
+            CandidateTimeline(entries = progress.candidateTimeline)
+        }
+        DiagnosticsCurrentProbeLabel(progress.currentProbeLabel)
+        if (progress.phaseSteps.isNotEmpty()) {
+            DiagnosticsPhaseStrip(progress.phaseSteps)
+        }
+        DiagnosticsMeasuredProgress(
+            progress = progress.fraction.takeIf { progress.totalSteps > 0 },
+            scanIdentity = progress.scanStartedAtMs,
+            contentDescription = progress.activePhaseLabel(),
+        )
+        if (progress.totalSteps > 0) {
+            Text(
+                text = "${progress.completedSteps}/${progress.totalSteps}",
+                style = RipDpiThemeTokens.type.monoInline,
+                color = RipDpiThemeTokens.colors.mutedForeground,
+            )
+        }
+        progress.networkContext?.let { ctx ->
+            NetworkContextRow(context = ctx)
+        }
+    }
+}
+
+/**
+ * Name of the phase the scan is currently in, for the progress bar's announcement.
+ *
+ * Already localized, and says more than a bare percentage; the numeric value still reaches the
+ * screen reader through the indicator's own progress semantics.
+ */
+@Composable
+private fun StrategyProbeLaneRow(liveProgress: DiagnosticsStrategyProbeLiveProgressUiModel) {
+    val laneLabel =
+        stringResource(
+            when (liveProgress.lane) {
+                DiagnosticsStrategyProbeProgressLaneUiModel.TCP -> R.string.diagnostics_phase_tcp
+                DiagnosticsStrategyProbeProgressLaneUiModel.QUIC -> R.string.diagnostics_phase_quic
+            },
+        )
+    val laneDescription = stringResource(R.string.status_indicator_description, laneLabel)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StatusIndicator(
+            label = laneLabel,
+            // The phase strip owns phase-change speech; this label remains readable on focus.
+            modifier = Modifier.clearAndSetSemantics { contentDescription = laneDescription },
+            tone = StatusIndicatorTone.Warning,
+            // strategyProbeProgress is only non-null while that lane is probing.
+            pulsing = true,
+        )
+        Text(
+            text = "${liveProgress.candidateIndex}/${liveProgress.candidateTotal}",
+            style = RipDpiThemeTokens.type.monoInline,
+            color = RipDpiThemeTokens.colors.mutedForeground,
+        )
+    }
+}
+
+private fun DiagnosticsProgressUiModel.activePhaseLabel(): String? =
+    phaseSteps.firstOrNull { it.state == PhaseState.Active }?.label
+
+@Composable
+private fun DnsBaselineBadge(status: DnsBaselineStatus) {
+    val tone =
+        when (status) {
+            DnsBaselineStatus.CLEAN -> DiagnosticsTone.Positive
+            DnsBaselineStatus.TAMPERED -> DiagnosticsTone.Warning
+            DnsBaselineStatus.RESOLUTION_FAILED -> DiagnosticsTone.Warning
+        }
+    RipDpiMetricPill(
+        text =
+            when (status) {
+                DnsBaselineStatus.CLEAN -> {
+                    stringResource(R.string.diagnostics_scan_dns_baseline_clean)
+                }
+
+                DnsBaselineStatus.TAMPERED -> {
+                    stringResource(R.string.diagnostics_scan_dns_baseline_tampered)
+                }
+
+                DnsBaselineStatus.RESOLUTION_FAILED -> {
+                    stringResource(R.string.diagnostics_scan_dns_baseline_resolution_failed)
+                }
+            },
+        tone = metricTone(tone),
+        shape = RipDpiThemeTokens.shapes.full,
+        paddingValues =
+            PaddingValues(
+                horizontal = RipDpiThemeTokens.spacing.sm,
+                vertical = 4.dp,
+            ),
+    )
+}
+
+@Composable
+private fun DpiFailureClassBadge(failureClass: DpiFailureClass) {
+    RipDpiMetricPill(
+        text =
+            stringResource(R.string.diagnostics_scan_dpi_failure_label, stringResource(failureClass.displayLabelRes)),
+        tone = RipDpiMetricTone.Negative,
+        shape = RipDpiThemeTokens.shapes.full,
+        paddingValues =
+            PaddingValues(
+                horizontal = RipDpiThemeTokens.spacing.sm,
+                vertical = 4.dp,
+            ),
+    )
+}
+
+@Composable
+private fun NetworkContextRow(context: ScanNetworkContextUiModel) {
+    val spacing = RipDpiThemeTokens.spacing
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        NetworkContextChip(
+            text = context.transport + (context.signalLabel?.let { " $it" } ?: ""),
+            tone = RipDpiMetricTone.Info,
+        )
+        context.resolverLabel?.let { resolver ->
+            NetworkContextChip(text = resolver, tone = RipDpiMetricTone.Info)
+        }
+        NetworkContextChip(
+            text =
+                stringResource(
+                    if (context.validated) {
+                        R.string.diagnostics_status_validated
+                    } else {
+                        R.string.diagnostics_scan_network_not_validated
+                    },
+                ),
+            tone = if (context.validated) RipDpiMetricTone.Positive else RipDpiMetricTone.Neutral,
+        )
+    }
+}
+
+@Composable
+private fun NetworkContextChip(
+    text: String,
+    tone: RipDpiMetricTone,
+) {
+    RipDpiMetricPill(
+        text = text,
+        tone = tone,
+        shape = RipDpiThemeTokens.shapes.full,
+        paddingValues =
+            PaddingValues(
+                horizontal = RipDpiThemeTokens.spacing.sm,
+                vertical = 4.dp,
+            ),
+    )
+}
+
+@Composable
+private fun CandidateTimeline(entries: List<StrategyCandidateTimelineEntryUiModel>) {
+    val spacing = RipDpiThemeTokens.spacing
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        items(
+            items = entries,
+            key = { it.candidateId },
+            contentType = { "candidate_dot" },
+        ) { entry ->
+            CandidateTimelineChip(entry = entry)
+        }
+    }
+}
+
+@Composable
+private fun CandidateTimelineChip(entry: StrategyCandidateTimelineEntryUiModel) {
+    RipDpiMetricSurface(
+        tone = metricTone(entry.tone),
+        shape = RipDpiThemeTokens.shapes.full,
+    ) { contentColor ->
+        Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text =
+                    when {
+                        entry.outcome.equals("success", ignoreCase = true) -> "+"
+
+                        entry.outcome.equals("skipped", ignoreCase = true) ||
+                            entry.outcome.equals("not_applicable", ignoreCase = true) -> "-"
+
+                        else -> "x"
+                    },
+                style = RipDpiThemeTokens.type.monoSmall,
+            )
+            if (entry.totalTargets > 0) {
+                CandidateSparkline(
+                    succeeded = entry.succeededTargets,
+                    total = entry.totalTargets,
+                    color = contentColor,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CandidateSparkline(
+    succeeded: Int,
+    total: Int,
+    color: androidx.compose.ui.graphics.Color,
+) {
+    val barWidth = (total * SparklineBarWidthPerTarget).coerceAtMost(SparklineMaxBarWidth)
+    val fraction = if (total > 0) succeeded.toFloat() / total.toFloat() else 0f
+    Canvas(
+        modifier = Modifier.size(width = barWidth.dp, height = 6.dp),
+    ) {
+        drawRoundRect(
+            color = color.copy(alpha = 0.25f),
+            size = size,
+            cornerRadius =
+                androidx.compose.ui.geometry
+                    .CornerRadius(3.dp.toPx()),
+        )
+        if (fraction > 0f) {
+            val filled = size.width * fraction
+            drawRoundRect(
+                color = color,
+                // Canvas does not mirror, so in RTL the fill starts at the right edge.
+                topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - filled else 0f, 0f),
+                size = size.copy(width = filled),
+                cornerRadius =
+                    androidx.compose.ui.geometry
+                        .CornerRadius(3.dp.toPx()),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun LiveProbeResultRow(
+    probe: CompletedProbeUiModel,
+    modifier: Modifier = Modifier,
+) {
+    TrackRecomposition("LiveProbeResultRow")
+    val metricStyle = ripDpiMetricToneStyle(metricTone(probe.tone))
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = RipDpiThemeTokens.spacing.md, vertical = RipDpiThemeTokens.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StatusIndicator(
+            label = probe.outcome,
+            tone =
+                when (probe.tone) {
+                    DiagnosticsTone.Positive -> StatusIndicatorTone.Active
+                    DiagnosticsTone.Negative -> StatusIndicatorTone.Error
+                    DiagnosticsTone.Warning -> StatusIndicatorTone.Warning
+                    else -> StatusIndicatorTone.Idle
+                },
+        )
+        Text(
+            text = probe.target,
+            style = RipDpiThemeTokens.type.monoInline,
+            color = metricStyle.content,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+internal fun DiagnosticsProfileCard(
+    profile: com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val (badge, _) = diagnosticProfileTextResources(profile)
+
+    PresetCard(
+        title = profile.name,
+        description =
+            displayedDiagnosticProfileDescription(profile),
+        badgeText =
+            buildString {
+                append(if (profile.regionTag?.equals("ru", ignoreCase = true) == true) "$badge · RU" else badge)
+                if (profile.requiresExplicitConsent) {
+                    append(" · ")
+                    append(stringResource(R.string.diagnostics_profile_badge_consent))
+                }
+            },
+        modifier = Modifier.ripDpiTestTag(RipDpiTestTags.diagnosticsProfile(profile.id)),
+        selected = selected,
+        onClick = onClick,
+    )
+}
+
+@Composable
+internal fun ResolverRecommendationCard(
+    recommendation: DiagnosticsResolverRecommendationUiModel,
+    onKeepForSession: () -> Unit,
+    onSaveAsSetting: () -> Unit,
+) {
+    TrackRecomposition("ResolverRecommendationCard")
+    val spacing = RipDpiThemeTokens.spacing
+    RipDpiCard(
+        modifier = Modifier.ripDpiTestTag(RipDpiTestTags.DiagnosticsResolverRecommendationCard),
+        variant = RipDpiCardVariant.Tonal,
+    ) {
+        StatusIndicator(
+            label =
+                stringResource(
+                    if (recommendation.appliedTemporarily) {
+                        R.string.diagnostics_resolver_override_active
+                    } else {
+                        R.string.diagnostics_resolver_encrypted_recommended
+                    },
+                ),
+            tone =
+                if (recommendation.appliedTemporarily) StatusIndicatorTone.Active else StatusIndicatorTone.Warning,
+        )
+        Text(
+            text = recommendation.headline,
+            style = RipDpiThemeTokens.type.bodyEmphasis,
+            color = RipDpiThemeTokens.colors.foreground,
+        )
+        Text(
+            text = recommendation.rationale,
+            style = RipDpiThemeTokens.type.secondaryBody,
+            color = RipDpiThemeTokens.colors.mutedForeground,
+        )
+        recommendation.fields.forEach { field ->
+            SettingsRow(
+                title = field.label,
+                value = field.value,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            RipDpiButton(
+                text = stringResource(R.string.diagnostics_resolver_keep_session),
+                onClick = onKeepForSession,
+                variant = RipDpiButtonVariant.Secondary,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .ripDpiTestTag(RipDpiTestTags.DiagnosticsResolverKeepSession),
+            )
+            // Saving is an explicit user choice; `persistable` only gates automatic DNS changes.
+            RipDpiButton(
+                text = stringResource(R.string.diagnostics_resolver_save_setting),
+                onClick = onSaveAsSetting,
+                variant = RipDpiButtonVariant.Primary,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .ripDpiTestTag(RipDpiTestTags.DiagnosticsResolverSaveSetting),
+            )
+        }
+    }
+}

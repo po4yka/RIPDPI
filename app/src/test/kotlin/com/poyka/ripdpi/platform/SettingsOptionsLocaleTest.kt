@@ -3,7 +3,7 @@ package com.poyka.ripdpi.platform
 import android.app.Application
 import android.content.res.Configuration
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.screens.settings.settingsOptionValues
+import com.poyka.ripdpi.ui.screens.settings.options.settingsOptionValues
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

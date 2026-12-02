@@ -4,7 +4,7 @@ import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistedSubnetResult
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toIpv4WhitelistUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.toIpv4WhitelistUiModel
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

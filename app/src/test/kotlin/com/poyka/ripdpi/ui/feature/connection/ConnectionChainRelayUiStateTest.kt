@@ -13,7 +13,7 @@ import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.profile.serverNames
-import com.poyka.ripdpi.ui.screens.connection.validateConfigDraft
+import com.poyka.ripdpi.ui.screens.connection.state.validateConfigDraft
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

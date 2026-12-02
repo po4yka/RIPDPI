@@ -25,11 +25,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.screens.settings.BackupPinEditor
-import com.poyka.ripdpi.ui.screens.settings.CommunityApiUrlEditor
-import com.poyka.ripdpi.ui.screens.settings.DomainBypassEditorCard
-import com.poyka.ripdpi.ui.screens.settings.DomainBypassListScreenState
-import com.poyka.ripdpi.ui.screens.settings.WsTunnelWorkerSettingsUi
+import com.poyka.ripdpi.ui.screens.settings.preferences.BackupPinEditor
+import com.poyka.ripdpi.ui.screens.settings.preferences.CommunityApiUrlEditor
+import com.poyka.ripdpi.ui.screens.settings.providers.WsTunnelWorkerSettingsUi
+import com.poyka.ripdpi.ui.screens.settings.routes.bypass.DomainBypassEditorCard
+import com.poyka.ripdpi.ui.screens.settings.routes.bypass.DomainBypassListScreenState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

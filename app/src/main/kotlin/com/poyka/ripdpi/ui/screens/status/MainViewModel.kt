@@ -29,6 +29,16 @@ import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.feature.home.toActivityRuntimeUiState
 import com.poyka.ripdpi.ui.feature.settings.StrategyConfigApplyResult
+import com.poyka.ripdpi.ui.screens.status.connect.ConnectionRuntimeStateReducer
+import com.poyka.ripdpi.ui.screens.status.connect.MainConnectionActions
+import com.poyka.ripdpi.ui.screens.status.connect.MainStrategyConfigApplyActions
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsStateOwner
+import com.poyka.ripdpi.ui.screens.status.lifecycle.ActiveTransportProvider
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainLifecycleStateOwner
+import com.poyka.ripdpi.ui.screens.status.permissions.MainPermissionActions
+import com.poyka.ripdpi.ui.screens.status.state.MainPrimaryConnectionAction
+import com.poyka.ripdpi.ui.screens.status.state.MainUiStateOwner
+import com.poyka.ripdpi.ui.screens.status.state.resolvePrimaryConnectionAction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow

@@ -17,7 +17,7 @@ import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFormatter
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.util.MainDispatcherRule
 import org.junit.After

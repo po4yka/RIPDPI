@@ -4,6 +4,9 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import com.poyka.ripdpi.ui.feature.diagnostics.label
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.screens.status.diagnostics.assertArabic
+import com.poyka.ripdpi.ui.screens.status.diagnostics.homeOutcome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.projectHome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

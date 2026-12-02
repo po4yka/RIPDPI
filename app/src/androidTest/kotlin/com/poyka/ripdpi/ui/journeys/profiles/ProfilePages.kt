@@ -22,7 +22,7 @@ import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.bottomNav
 import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.connection.awg.AwgEditorField
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgEditorField
 import com.poyka.ripdpi.ui.testing.AwgTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 

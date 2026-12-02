@@ -32,11 +32,11 @@ import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toScreenUiState
-import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerTopBarAction
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tuner.StrategyTunerTopBarAction
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingScreen
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingScreenActions
-import com.poyka.ripdpi.ui.screens.settings.SettingsScreen
-import com.poyka.ripdpi.ui.screens.settings.SettingsScreenActions
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsScreen
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsScreenActions
 import com.poyka.ripdpi.ui.screens.status.StatusScreen
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

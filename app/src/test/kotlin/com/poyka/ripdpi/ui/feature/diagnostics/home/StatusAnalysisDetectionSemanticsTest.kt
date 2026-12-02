@@ -6,7 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import com.poyka.ripdpi.ui.screens.status.StatusAnalysisSheetEvidenceContent
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusAnalysisSheetEvidenceContent
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

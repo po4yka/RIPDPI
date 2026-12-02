@@ -27,9 +27,13 @@ class DiagnosticsUiFactoryLocalizationContractTest {
 
     private fun activitySource(name: String): File =
         sequenceOf(
-            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/$name"),
-            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/$name"),
-            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/history/$name"),
-            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/history/$name"),
+            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/$name"),
+            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/$name"),
+            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/$name"),
+            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/$name"),
+            File("src/main/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/$name"),
+            File("app/src/main/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/$name"),
+            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/sections/$name"),
+            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/sections/$name"),
         ).first(File::isFile)
 }

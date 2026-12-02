@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
-import com.poyka.ripdpi.ui.screens.detection.DetectionDnsPreset
-import com.poyka.ripdpi.ui.screens.detection.DetectionDnsResolverMode
-import com.poyka.ripdpi.ui.screens.detection.DetectionPortRangeMode
-import com.poyka.ripdpi.ui.screens.detection.DetectionSettingsScreen
-import com.poyka.ripdpi.ui.screens.detection.DetectionSettingsUiState
-import com.poyka.ripdpi.ui.screens.detection.DetectionTunProbeMode
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionDnsPreset
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionDnsResolverMode
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionPortRangeMode
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionSettingsScreen
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionSettingsUiState
+import com.poyka.ripdpi.ui.screens.detection.settings.DetectionTunProbeMode
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Test
 import org.junit.runner.RunWith

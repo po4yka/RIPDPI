@@ -34,7 +34,7 @@ An unreadable catalog leaves the events without names.
 
 The relay profile token is transient. It is the `sha256(profileId)` of the relay that the event concerns. Exports carry only the archive alias.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/awg/AmneziaWgProfileViewModel.kt#AmneziaWgProfileViewModel
+### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/editors/awg/AmneziaWgProfileViewModel.kt#AmneziaWgProfileViewModel
 
 A config exception can contain secrets. The view model exposes only the failed status and never the exception text.
 
@@ -42,7 +42,7 @@ An edit made while a write runs is not in the stored row. The view model must no
 
 The default profile name comes from the cohort id. The cohort id is server-coordinated and not private to the user. The endpoint host is not used, so the host does not appear in a profile list label unless the user types it.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/awg/AmneziaWgProfileScreen.kt#AmneziaWgProfileScreen
+### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/editors/awg/AmneziaWgProfileScreen.kt#AmneziaWgProfileScreen
 
 The generated public key is not a secret. The copy action uses the plain clipboard and not the sensitive clip.
 
@@ -78,7 +78,7 @@ After a bundle file import, the view model finds the saved group with `localBund
 
 The exporter reuses `AmneziaWgProfile.toWgQuickConf`, so the share link and the `.conf` share write the same keys. A server with no obfuscation is written as plain WireGuard, so any WireGuard client can import it. `S3`, `S4`, and `I1`-`I5` are written only when set, because the import reads an omitted key as `0` or empty, and AmneziaWG 1.x clients do not know them. A `.conf` has no WebSocket carrier and needs the private key, so a server with the WS carrier or with no key is not exported. `isConfExportable` states this rule once.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/AwgConfShare.kt#AwgConfShareEffect
+### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/servers/AwgConfShare.kt#AwgConfShareEffect
 
 Subscription-owned AmneziaWG servers have no Share action. Subscription relay members are not individual share targets either: their credentials stay in the sealed group catalogue, and the user shares the subscription instead. A subscription AWG row also holds a per-device private key, which another device must not reuse.
 

@@ -4,9 +4,9 @@ import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserBackend
 import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserSupport
 import com.poyka.ripdpi.service.check.ownedstack.OwnedStackExecutionTrace
 import com.poyka.ripdpi.service.check.ownedstack.SecureHttpEchMode
-import com.poyka.ripdpi.ui.screens.diagnostics.browser.OwnedStackBrowserPageUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.browser.OwnedStackBrowserScreen
-import com.poyka.ripdpi.ui.screens.diagnostics.browser.OwnedStackBrowserUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.browser.OwnedStackBrowserPageUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.browser.OwnedStackBrowserScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.browser.OwnedStackBrowserUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

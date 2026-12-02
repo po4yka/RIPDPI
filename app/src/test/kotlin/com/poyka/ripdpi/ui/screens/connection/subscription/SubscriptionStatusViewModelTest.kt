@@ -17,9 +17,9 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
-import com.poyka.ripdpi.ui.screens.connection.awg.AwgPeerTestKey
-import com.poyka.ripdpi.ui.screens.connection.awg.InMemoryAwgCredentialStore
-import com.poyka.ripdpi.ui.screens.connection.awg.InMemoryAwgProfileDao
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgPeerTestKey
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.InMemoryAwgCredentialStore
+import com.poyka.ripdpi.ui.screens.connection.editors.awg.InMemoryAwgProfileDao
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

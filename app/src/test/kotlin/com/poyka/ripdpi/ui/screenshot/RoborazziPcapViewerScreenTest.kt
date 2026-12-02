@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.ui.screens.diagnostics.PcapDesyncActionKind
-import com.poyka.ripdpi.ui.screens.diagnostics.PcapDesyncPlanAction
-import com.poyka.ripdpi.ui.screens.diagnostics.PcapPacket
-import com.poyka.ripdpi.ui.screens.diagnostics.PcapPacketProtocol
-import com.poyka.ripdpi.ui.screens.diagnostics.PcapViewerScreen
-import com.poyka.ripdpi.ui.screens.diagnostics.annotatePcapPackets
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapDesyncActionKind
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapDesyncPlanAction
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapPacket
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapPacketProtocol
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapViewerScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.annotatePcapPackets
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test

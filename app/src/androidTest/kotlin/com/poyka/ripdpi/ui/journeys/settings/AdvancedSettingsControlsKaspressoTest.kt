@@ -9,8 +9,8 @@ import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.waitForSettings
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.settings.ActivationWindowDimension
-import com.poyka.ripdpi.ui.screens.settings.AdvancedToggleSetting
+import com.poyka.ripdpi.ui.screens.settings.options.ActivationWindowDimension
+import com.poyka.ripdpi.ui.screens.settings.options.AdvancedToggleSetting
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

@@ -7,9 +7,9 @@ import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidenceKey
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixStatus
-import com.poyka.ripdpi.ui.screens.diagnostics.state.SelectiveMatrixInputLimit
-import com.poyka.ripdpi.ui.screens.diagnostics.state.finalizedMatrixResults
-import com.poyka.ripdpi.ui.screens.diagnostics.state.parseSelectiveMatrixHosts
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.SelectiveMatrixInputLimit
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.finalizedMatrixResults
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.parseSelectiveMatrixHosts
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

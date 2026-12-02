@@ -1,0 +1,172 @@
+package com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import com.poyka.ripdpi.R
+import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckResult
+import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
+import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
+import com.poyka.ripdpi.ui.components.cards.RipDpiCard
+import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
+import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
+import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
+import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentWidth
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScreenScaffold
+import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.navigation.screen
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.running
+import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.testing.ripDpiTestTag
+import com.poyka.ripdpi.ui.theme.RipDpiIcons
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+
+@Composable
+fun NodeAddressCheckScreen(
+    state: NodeAddressCheckUiState,
+    onAddressChanged: (String) -> Unit,
+    onPortChanged: (String) -> Unit,
+    onServerNameChanged: (String) -> Unit,
+    onRun: () -> Unit,
+    onExport: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val spacing = RipDpiThemeTokens.spacing
+    RipDpiScreenScaffold(
+        scrollBehavior = topBarScrollBehavior,
+        modifier = modifier.ripDpiTestTag(RipDpiTestTags.screen(Route.NodeAddressCheck)),
+        topBar = {
+            RipDpiTopAppBar(
+                scrollBehavior = topBarScrollBehavior,
+                title = stringResource(R.string.title_node_address_check),
+                navigationIcon = RipDpiIcons.Back,
+                onNavigationClick = onBack,
+                navigationContentDescription = stringResource(R.string.navigation_back),
+            )
+        },
+    ) { innerPadding ->
+        RipDpiContentWidth(Modifier.padding(innerPadding)) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = RipDpiThemeTokens.layout.horizontalPadding, vertical = spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(spacing.md),
+            ) {
+                RipDpiTextField(
+                    value = state.address,
+                    onValueChange = onAddressChanged,
+                    modifier = Modifier.fillMaxWidth(),
+                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_address)),
+                    behavior =
+                        RipDpiTextFieldBehavior(
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        ),
+                )
+                RipDpiTextField(
+                    value = state.port,
+                    onValueChange = onPortChanged,
+                    modifier = Modifier.fillMaxWidth(),
+                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_port)),
+                    behavior =
+                        RipDpiTextFieldBehavior(
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        ),
+                )
+                RipDpiTextField(
+                    value = state.serverName,
+                    onValueChange = onServerNameChanged,
+                    modifier = Modifier.fillMaxWidth(),
+                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_server_name)),
+                    behavior =
+                        RipDpiTextFieldBehavior(
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        ),
+                )
+                RipDpiButton(
+                    text = stringResource(R.string.node_check_run),
+                    onClick = onRun,
+                    enabled = state.target != null && !state.running,
+                    loading = state.running,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                NodeCheckResult(result = state.result, onExport = onExport)
+                NodeCheckPublicKey(publicKey = state.publicKey)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NodeCheckResult(
+    result: NodeAddressCheckResult?,
+    onExport: () -> Unit,
+) {
+    val colors = RipDpiThemeTokens.colors
+    val type = RipDpiThemeTokens.type
+    when (result) {
+        is NodeAddressCheckResult.Attested -> {
+            val probes = result.check.outcome
+            RipDpiCard {
+                listOf(
+                    "tcp" to probes.tcp.wire,
+                    "tls" to probes.tls.wire,
+                    "bulk" to probes.bulk.wire,
+                    "icmp" to probes.icmp.wire,
+                ).forEach { (stage, value) ->
+                    Text(text = "$stage  $value", style = type.monoValue, color = colors.foreground)
+                }
+            }
+            RipDpiButton(
+                text = stringResource(R.string.node_check_export),
+                onClick = onExport,
+                variant = RipDpiButtonVariant.Outline,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        NodeAddressCheckResult.NoVantage -> {
+            Text(
+                text = stringResource(R.string.node_check_no_vantage),
+                style = type.secondaryBody,
+                color = colors.destructive,
+            )
+        }
+
+        null -> {
+            Unit
+        }
+    }
+}
+
+@Composable
+private fun NodeCheckPublicKey(publicKey: String) {
+    if (publicKey.isEmpty()) return
+    val colors = RipDpiThemeTokens.colors
+    val type = RipDpiThemeTokens.type
+    Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs)) {
+        Text(
+            text = stringResource(R.string.node_check_public_key),
+            style = type.smallLabel,
+            color = colors.mutedForeground,
+        )
+        SelectionContainer {
+            Text(text = publicKey, style = type.monoValue, color = colors.foreground)
+        }
+    }
+}

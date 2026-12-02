@@ -8,7 +8,7 @@ import javax.inject.Singleton
 /**
  * Persists the one-time "redacted SHARE backup is not zero-knowledge" reminder flag.
  *
- * Modelled on [com.poyka.ripdpi.ui.screens.detection.DetectionCheckPreferences]: a
+ * Modelled on [com.poyka.ripdpi.ui.screens.detection.check.DetectionCheckPreferences]: a
  * small dedicated [android.content.SharedPreferences] store for a single UI
  * first-run flag, kept out of the protobuf-backed `AppSettings` (which is a config
  * contract) precisely because this is throwaway presentation state, not a setting

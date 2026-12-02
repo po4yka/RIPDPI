@@ -7,8 +7,8 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
-import com.poyka.ripdpi.ui.screens.connection.ModeEditorScreen
-import com.poyka.ripdpi.ui.screens.connection.NoOpModeEditorActions
+import com.poyka.ripdpi.ui.screens.connection.mode.ModeEditorScreen
+import com.poyka.ripdpi.ui.screens.connection.mode.NoOpModeEditorActions
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

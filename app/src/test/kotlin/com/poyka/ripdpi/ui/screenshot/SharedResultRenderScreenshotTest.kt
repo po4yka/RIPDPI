@@ -5,7 +5,7 @@ import com.poyka.ripdpi.diagnostics.dpi.suite.DpiState
 import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkDecodeError
 import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkItem
 import com.poyka.ripdpi.diagnostics.dpi.suite.ShareLinkPayload
-import com.poyka.ripdpi.ui.screens.diagnostics.share.SharedResultRenderScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.share.SharedResultRenderScreen
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

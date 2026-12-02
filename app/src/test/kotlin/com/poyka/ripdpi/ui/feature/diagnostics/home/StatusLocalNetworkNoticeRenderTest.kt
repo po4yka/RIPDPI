@@ -6,9 +6,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsBottomSheetHost
-import com.poyka.ripdpi.ui.screens.status.homeOutcome
-import com.poyka.ripdpi.ui.screens.status.projectHome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsBottomSheetHost
+import com.poyka.ripdpi.ui.screens.status.diagnostics.homeOutcome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.projectHome
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Rule
 import org.junit.Test

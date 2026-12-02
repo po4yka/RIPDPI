@@ -20,15 +20,15 @@ import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRouteCallbacks
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PcapCaptureViewModel
-import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerRoute
-import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerTopBarAction
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapCaptureViewModel
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tuner.StrategyTunerRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tuner.StrategyTunerTopBarAction
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingRoute
 import com.poyka.ripdpi.ui.screens.settings.permissions.BiometricPromptRoute
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
-import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
 import com.poyka.ripdpi.ui.screens.status.StatusRoute
 import com.poyka.ripdpi.ui.screens.status.health.ConnectionHealthRoute
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 
 internal fun NavGraphBuilder.addPrimaryRoutes(
     navController: NavHostController,

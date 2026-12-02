@@ -44,7 +44,35 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiMod
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsScanUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeCandidateDetailUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsManualProbeInputActions
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.DiagnosticsTransferCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.QuicVersionInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.QuicVersionResultsCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.SelectiveMatrixInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.SelectiveMatrixResultsCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.TelegramResultCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.TlsHopInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.TlsHopResultsCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.TlsMatrixResultsCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.TransferVolumeComparisonInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.VerifiedDownloadInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.VerifiedTransferComparisonInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.VerifiedUploadInputCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.isSelectiveMatrixProbe
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.isTelegramAvailabilityProbe
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.CompactProbeRow
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.DiagnosisMeasurementNotes
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.SessionRow
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.hasDedicatedEvidenceCard
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.CompactProfileRow
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsScanScopeCard
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsScanWorkflowCard
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.LiveProbeResultRow
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.ScanProgressCard
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.scopeLayout
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsManualProbeInputActions
+import com.poyka.ripdpi.ui.screens.diagnostics.strategy.StrategyProbeReportCard
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.statusTone
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.tone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -277,7 +305,7 @@ internal fun ScanSection(
                 )
             }
         }
-        if (selectedProfile?.id == com.poyka.ripdpi.ui.screens.diagnostics.state.SelectiveMatrixProfileId) {
+        if (selectedProfile?.id == com.poyka.ripdpi.ui.screens.diagnostics.state.session.SelectiveMatrixProfileId) {
             item {
                 SelectiveMatrixInputCard(
                     input = scan.selectiveMatrixHostsInput,

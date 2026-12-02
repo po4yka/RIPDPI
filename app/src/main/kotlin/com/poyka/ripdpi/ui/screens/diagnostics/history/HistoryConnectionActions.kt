@@ -4,7 +4,7 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.evidence.selective.compareSelectiveMatrixSessions
 import com.poyka.ripdpi.diagnostics.evidence.selective.toSelectiveMatrixLeg
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
-import com.poyka.ripdpi.ui.screens.diagnostics.state.loadSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.loadSessionDetail
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update

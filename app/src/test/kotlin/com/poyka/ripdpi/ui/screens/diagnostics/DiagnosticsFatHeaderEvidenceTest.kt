@@ -12,10 +12,10 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.network.toFatHeaderEvidence
-import com.poyka.ripdpi.ui.screens.diagnostics.history.DiagnosticsDetailContent
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.DiagnosticsDetailContent
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyDiagnosticsDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyProbeResult
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

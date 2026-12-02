@@ -35,11 +35,10 @@ import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportUiState
 import com.poyka.ripdpi.ui.feature.settings.RememberedNetworksUiState
 import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmScreen
 import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmUiState
+import com.poyka.ripdpi.ui.screens.connection.imports.XrayProfileImportScreen
+import com.poyka.ripdpi.ui.screens.connection.imports.stringIdFor
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionStatusScreen
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionStatusUiState
-import com.poyka.ripdpi.ui.screens.connection.xray.XrayProfileImportScreen
-import com.poyka.ripdpi.ui.screens.connection.xray.stringIdFor
-import com.poyka.ripdpi.ui.screens.settings.RememberedNetworksScreen
 import com.poyka.ripdpi.ui.screens.settings.routes.AppPickerSheet
 import com.poyka.ripdpi.ui.screens.settings.routes.InstalledAppItem
 import com.poyka.ripdpi.ui.screens.settings.routes.RoutesScreen
@@ -49,6 +48,7 @@ import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorPersistenceActions
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorScreen
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorUiState
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleRow
+import com.poyka.ripdpi.ui.screens.settings.routes.networks.RememberedNetworksScreen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

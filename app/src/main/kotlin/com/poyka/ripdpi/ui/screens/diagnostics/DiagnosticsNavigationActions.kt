@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsRunUiStatus
 import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.recommendedCandidate
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
 
 internal val StatusDiagnosticsUiState.compositeRunBusy: Boolean

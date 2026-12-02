@@ -47,7 +47,7 @@ import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.foundation.ripDpiSelectable
 import com.poyka.ripdpi.ui.components.foundation.ripDpiToggleable
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
-import com.poyka.ripdpi.ui.screens.settings.HapticFeedbackPreference
+import com.poyka.ripdpi.ui.screens.settings.preferences.HapticFeedbackPreference
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.coroutines.channels.Channel

@@ -11,8 +11,8 @@ import com.poyka.ripdpi.ui.components.inputs.ProfileSearchState
 import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel
 import com.poyka.ripdpi.ui.screens.connection.ConnectionProfileActions
-import com.poyka.ripdpi.ui.screens.connection.VpnProfilePickerContent
-import com.poyka.ripdpi.ui.screens.diagnostics.ProfilePickerContent
+import com.poyka.ripdpi.ui.screens.connection.servers.VpnProfilePickerContent
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.ProfilePickerContent
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

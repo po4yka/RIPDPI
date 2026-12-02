@@ -37,6 +37,12 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
 import com.poyka.ripdpi.ui.localization.assertArabicTextLayout
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.toApproachDetailUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.toStrategyProbeReportUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.strategy.StrategyProbeReportCard
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.label
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.persianRenderApproach
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.persianRenderStrategyReport
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

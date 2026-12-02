@@ -35,28 +35,28 @@ import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.screens.connection.ConnectionScreen
-import com.poyka.ripdpi.ui.screens.connection.ModeEditorChainBlockEditor
-import com.poyka.ripdpi.ui.screens.connection.NoOpModeEditorActions
+import com.poyka.ripdpi.ui.screens.connection.mode.ModeEditorChainBlockEditor
+import com.poyka.ripdpi.ui.screens.connection.mode.NoOpModeEditorActions
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryConnectionFiltersUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryConnectionRowUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryConnectionsUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsScreen
-import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsActions
-import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsScreen
-import com.poyka.ripdpi.ui.screens.settings.DataTransparencyScreen
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigScreen
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigScreenState
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigSource
-import com.poyka.ripdpi.ui.screens.settings.TlsPreludeModeDisabled
+import com.poyka.ripdpi.ui.screens.settings.advanced.AdvancedSettingsScreen
+import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsActions
+import com.poyka.ripdpi.ui.screens.settings.advanced.sections.TlsPreludeModeDisabled
+import com.poyka.ripdpi.ui.screens.settings.backup.DataTransparencyScreen
 import com.poyka.ripdpi.ui.screens.settings.customization.AboutScreen
 import com.poyka.ripdpi.ui.screens.settings.customization.AppCustomizationScreen
 import com.poyka.ripdpi.ui.screens.settings.dns.DnsSettingsScreen
 import com.poyka.ripdpi.ui.screens.settings.permissions.BiometricPromptScreen
 import com.poyka.ripdpi.ui.screens.settings.permissions.BiometricPromptStage
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigScreen
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigScreenState
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigSource
 import com.poyka.ripdpi.ui.screens.status.StatusScreen
-import com.poyka.ripdpi.ui.screens.status.VpnPermissionDialog
+import com.poyka.ripdpi.ui.screens.status.permissions.VpnPermissionDialog
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.persistentListOf
@@ -515,9 +515,9 @@ internal fun RipDpiVpnPermissionDialogPreviewScene() {
 @Composable
 internal fun RipDpiDetectionCheckPreviewScene() {
     RipDpiTheme(themePreference = "light") {
-        com.poyka.ripdpi.ui.screens.detection.DetectionCheckScreen(
+        com.poyka.ripdpi.ui.screens.detection.check.DetectionCheckScreen(
             uiState =
-                com.poyka.ripdpi.ui.screens.detection.DetectionCheckUiState(
+                com.poyka.ripdpi.ui.screens.detection.check.DetectionCheckUiState(
                     stealthScore = 78,
                     stealthLabel = "Good",
                 ),
@@ -534,9 +534,9 @@ internal fun RipDpiDetectionCheckPreviewScene() {
 @Composable
 internal fun RipDpiDetectionCheckDarkPreviewScene() {
     RipDpiTheme(themePreference = "dark") {
-        com.poyka.ripdpi.ui.screens.detection.DetectionCheckScreen(
+        com.poyka.ripdpi.ui.screens.detection.check.DetectionCheckScreen(
             uiState =
-                com.poyka.ripdpi.ui.screens.detection.DetectionCheckUiState(
+                com.poyka.ripdpi.ui.screens.detection.check.DetectionCheckUiState(
                     stealthScore = 42,
                     stealthLabel = "Moderate",
                 ),
@@ -555,7 +555,7 @@ internal fun RipDpiDetectionCheckDarkPreviewScene() {
 @Composable
 internal fun RipDpiModeEditorPreviewScene() {
     val draft = AppSettingsSerializer.defaultValue.toConfigDraft()
-    com.poyka.ripdpi.ui.screens.connection.ModeEditorScreenWithNoOpCallbacks(
+    com.poyka.ripdpi.ui.screens.connection.mode.ModeEditorScreenWithNoOpCallbacks(
         uiState =
             ConnectionUiState(
                 activeMode = Mode.VPN,

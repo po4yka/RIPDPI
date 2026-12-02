@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.pcap.PcapCaptureMetadata
-import com.poyka.ripdpi.ui.screens.diagnostics.PcapCaptureListScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapCaptureListScreen
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf

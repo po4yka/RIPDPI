@@ -19,9 +19,9 @@ import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.diagnostics.toDpiSuiteProbeRowUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.displayLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.withFailure
-import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignaturePresenter
-import com.poyka.ripdpi.ui.screens.diagnostics.state.progressRow
-import com.poyka.ripdpi.ui.screens.diagnostics.state.startedRow
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.StrategySignaturePresenter
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.progressRow
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.startedRow
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CancellationException
 import org.junit.Assert.assertEquals

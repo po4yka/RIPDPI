@@ -17,7 +17,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryConnectionDetailUi
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyConnectionSession
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyTelemetry
 import com.poyka.ripdpi.ui.screens.diagnostics.state.buildCurrentServiceTelemetry
-import com.poyka.ripdpi.ui.screens.diagnostics.state.buildLiveUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.buildLiveUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

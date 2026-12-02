@@ -9,9 +9,9 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileProjection
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsScanWorkflowCard
-import com.poyka.ripdpi.ui.screens.diagnostics.state.BuildScanUiModelParams
-import com.poyka.ripdpi.ui.screens.diagnostics.state.buildScanUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsScanWorkflowCard
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.BuildScanUiModelParams
+import com.poyka.ripdpi.ui.screens.diagnostics.state.sections.buildScanUiModel
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

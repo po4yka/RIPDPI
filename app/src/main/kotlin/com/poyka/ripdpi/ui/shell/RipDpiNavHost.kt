@@ -44,11 +44,11 @@ import com.poyka.ripdpi.ui.components.navigation.RipDpiListDetailLayout
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
-import com.poyka.ripdpi.ui.screens.settings.LocalSettingsListState
 import com.poyka.ripdpi.ui.screens.settings.customization.AboutRoute
 import com.poyka.ripdpi.ui.screens.settings.customization.OpenSourceLicensesRoute
+import com.poyka.ripdpi.ui.screens.settings.preferences.LocalSettingsListState
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
-import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 import com.poyka.ripdpi.ui.theme.RipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 

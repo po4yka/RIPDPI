@@ -16,7 +16,7 @@ class AuthPromptInsetContractTest {
 
     private fun source(): File =
         sequenceOf(
-            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/permissions/VpnPermissionScreen.kt"),
-            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/permissions/VpnPermissionScreen.kt"),
+            File("src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/permissions/VpnPermissionScreen.kt"),
+            File("app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/permissions/VpnPermissionScreen.kt"),
         ).first(File::isFile)
 }

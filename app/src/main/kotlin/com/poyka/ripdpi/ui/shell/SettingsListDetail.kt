@@ -14,9 +14,9 @@ import com.poyka.ripdpi.ui.components.navigation.rememberListDetailTwoPane
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.SettingsGraph
 import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
-import com.poyka.ripdpi.ui.screens.settings.LocalSelectedSettingsDetail
-import com.poyka.ripdpi.ui.screens.settings.SettingsRoute
-import com.poyka.ripdpi.ui.screens.settings.SettingsViewModel
+import com.poyka.ripdpi.ui.screens.settings.main.SettingsViewModel
+import com.poyka.ripdpi.ui.screens.settings.preferences.LocalSelectedSettingsDetail
+import com.poyka.ripdpi.ui.screens.settings.preferences.SettingsRoute
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 
 /** Settings destinations that open in the detail pane beside the Settings list on wide windows. */

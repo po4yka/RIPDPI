@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.feature.settings.dns
 
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
-import com.poyka.ripdpi.ui.screens.settings.ValidOdohConfigsHex
+import com.poyka.ripdpi.ui.screens.settings.main.ValidOdohConfigsHex
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

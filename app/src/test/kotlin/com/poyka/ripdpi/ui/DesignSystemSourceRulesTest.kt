@@ -119,17 +119,17 @@ class DesignSystemSourceRulesTest {
     fun `accent container token is not used as foreground content`() {
         val foregroundOnlyFiles =
             setOf(
-                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/blockcheck/BlockcheckRoute.kt",
-                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/detection/DetectionHistoryCommunityCards.kt",
+                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckRoute.kt",
+                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/detection/check/DetectionHistoryCommunityCards.kt",
                 "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/detection/DetectionResultCards.kt",
-                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/history/HistoryFilters.kt",
-                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/DesyncSection.kt",
+                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/cards/HistoryFilters.kt",
+                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/handlers/DesyncSection.kt",
             )
         val directAccentContent =
             Regex("""\b(?:contentColor|tint)\s*=\s*colors\.accent\b""")
         val governedPaths =
             foregroundOnlyFiles +
-                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/PcapViewerScreen.kt"
+                "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/pcap/PcapViewerScreen.kt"
 
         // Two tiers. The per-file denylist stays as-is: in those files any accent use at all is wrong.
         // The narrower content-role regex now sweeps the whole UI tree, so a new screen that tints

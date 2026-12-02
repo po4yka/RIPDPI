@@ -5,6 +5,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.diagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.diagnosticsSection
 import com.poyka.ripdpi.ui.feature.logs.LogSeverity
 import com.poyka.ripdpi.ui.feature.logs.LogSubsystem
 import com.poyka.ripdpi.ui.journeys.JourneyPage
@@ -17,8 +19,6 @@ import com.poyka.ripdpi.ui.screens.diagnostics.history.HistorySection
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historySection
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.logsSeverityFilter
 import com.poyka.ripdpi.ui.screens.diagnostics.logs.logsSubsystemFilter
-import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
 import com.poyka.ripdpi.ui.testing.LogsTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 

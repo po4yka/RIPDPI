@@ -8,12 +8,12 @@ import java.io.File
 class RecreationStateOwnershipTest {
     @Test
     fun `activity result operations and large drafts use retained owners`() {
-        val backupRoute = source("ui/screens/settings/BackupRestoreScreen.kt")
+        val backupRoute = source("ui/screens/settings/backup/BackupRestoreScreen.kt")
         val backupViewModel = source("backup/BackupRestoreViewModel.kt")
-        val modeEditor = source("ui/screens/connection/ModeEditorRoute.kt")
-        val configViewModel = source("ui/screens/connection/ConnectionViewModel.kt")
-        val strategyRoute = source("ui/screens/settings/StrategyConfigRoute.kt")
-        val domainRoute = source("ui/screens/settings/DomainBypassListScreen.kt")
+        val modeEditor = source("ui/screens/connection/mode/ModeEditorRoute.kt")
+        val configViewModel = source("ui/screens/connection/state/ConnectionViewModel.kt")
+        val strategyRoute = source("ui/screens/settings/strategy/StrategyConfigRoute.kt")
+        val domainRoute = source("ui/screens/settings/routes/bypass/DomainBypassListScreen.kt")
 
         assertFalse(backupRoute.contains("pendingPassphrase by remember"))
         assertFalse(backupRoute.contains("pendingVariant by rememberSaveable"))

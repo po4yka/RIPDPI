@@ -18,9 +18,9 @@ import com.poyka.ripdpi.ui.feature.home.HardKillSwitchUiState
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
-import com.poyka.ripdpi.ui.screens.status.StatusPauseUiState
 import com.poyka.ripdpi.ui.screens.status.StatusScreen
-import com.poyka.ripdpi.ui.screens.status.resolveConnectionQuality
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseUiState
+import com.poyka.ripdpi.ui.screens.status.state.resolveConnectionQuality
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

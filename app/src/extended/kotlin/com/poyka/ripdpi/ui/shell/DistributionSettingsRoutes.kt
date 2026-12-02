@@ -5,7 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.poyka.ripdpi.ui.navigation.RootModeStrategies
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.settings.RootModeStrategiesRoute
+import com.poyka.ripdpi.ui.screens.settings.strategy.RootModeStrategiesRoute
 
 internal fun NavGraphBuilder.addDistributionSettingsRoutes(navController: NavHostController) {
     composable<RootModeStrategies> {

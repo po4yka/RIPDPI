@@ -7,9 +7,9 @@ import com.poyka.ripdpi.diagnostics.model.EnvironmentContextModel
 import com.poyka.ripdpi.diagnostics.model.PermissionContextModel
 import com.poyka.ripdpi.diagnostics.model.ServiceContextModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsContextGroupUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.buildContextWarnings
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toLiveContextGroups
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toOverviewContextGroup
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.buildContextWarnings
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.toLiveContextGroups
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.toOverviewContextGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

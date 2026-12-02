@@ -52,7 +52,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProgressUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseStepUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.ScanProgressCard
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.ScanProgressCard
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

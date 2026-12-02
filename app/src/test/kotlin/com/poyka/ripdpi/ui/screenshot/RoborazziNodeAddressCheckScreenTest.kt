@@ -8,8 +8,8 @@ import com.poyka.ripdpi.service.check.nodecheck.NodeIcmpHint
 import com.poyka.ripdpi.service.check.nodecheck.NodeNetworkType
 import com.poyka.ripdpi.service.check.nodecheck.NodeProbeOutcome
 import com.poyka.ripdpi.service.check.nodecheck.NodeProbeStatus
-import com.poyka.ripdpi.ui.screens.diagnostics.NodeAddressCheckScreen
-import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.NodeAddressCheckScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.NodeAddressCheckUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Test
 import org.junit.runner.RunWith

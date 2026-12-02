@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.ui.feature.settings.RememberedNetworksUiState
-import com.poyka.ripdpi.ui.screens.settings.RememberedNetworksScreen
-import com.poyka.ripdpi.ui.screens.settings.rememberedNetworksPreviewEntries
+import com.poyka.ripdpi.ui.screens.settings.routes.networks.RememberedNetworksScreen
+import com.poyka.ripdpi.ui.screens.settings.routes.networks.rememberedNetworksPreviewEntries
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

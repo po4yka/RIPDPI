@@ -1,10 +1,10 @@
 ---
 paths:
   - "app/src/main/kotlin/com/poyka/ripdpi/activities/Main*.kt"
-  - "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/Main*.kt"
+  - "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/**/Main*.kt"
   - "app/src/main/kotlin/com/poyka/ripdpi/services/**/*.kt"
   - "app/src/main/kotlin/com/poyka/ripdpi/platform/permissions/**/*.kt"
-  - "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/permissions/**/*.kt"
+  - "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/permissions/**/*.kt"
   - "core/service/**/*.kt"
   - "core/engine/**/*.kt"
   - "native/rust/crates/android/ripdpi-*-android/**/*.rs"

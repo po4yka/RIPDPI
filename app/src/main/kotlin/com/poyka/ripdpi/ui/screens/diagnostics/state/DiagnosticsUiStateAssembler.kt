@@ -19,6 +19,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.ScanLifecycleState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.SelectionState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.SessionDetailState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.UiControlState
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.selectActiveConnectionPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -7,9 +7,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
-import com.poyka.ripdpi.ui.screens.settings.ScrollToNewNotice
-import com.poyka.ripdpi.ui.screens.settings.SettingsNoticeBanner
-import com.poyka.ripdpi.ui.screens.settings.SettingsViewModel
+import com.poyka.ripdpi.ui.screens.settings.main.ScrollToNewNotice
+import com.poyka.ripdpi.ui.screens.settings.main.SettingsNoticeBanner
+import com.poyka.ripdpi.ui.screens.settings.main.SettingsViewModel
 
 @Composable
 fun DnsSettingsRoute(

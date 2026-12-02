@@ -5,7 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.diagnostics.ReplayFailureRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.replay.ReplayFailureRoute
 
 internal fun NavGraphBuilder.addReplayRoutes(navController: NavHostController) {
     composable<Route.ReplayFailure> { backStackEntry ->

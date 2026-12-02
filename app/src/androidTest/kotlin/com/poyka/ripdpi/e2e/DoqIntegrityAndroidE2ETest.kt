@@ -45,8 +45,8 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDnsIntegrityState
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.toUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.DnsIntegrityToolCard
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiToolsController
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DnsIntegrityToolCard
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.DiagnosticsDpiToolsController
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

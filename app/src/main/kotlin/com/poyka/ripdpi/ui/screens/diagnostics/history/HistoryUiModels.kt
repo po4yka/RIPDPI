@@ -9,6 +9,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsNetworkSnapshotU
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionsUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.SelectiveMatrixPairingUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

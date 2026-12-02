@@ -12,9 +12,9 @@ import com.poyka.ripdpi.diagnostics.model.network.LocalSimConstraints
 import com.poyka.ripdpi.diagnostics.model.network.LocalSimScope
 import com.poyka.ripdpi.diagnostics.model.network.LocalSimState
 import com.poyka.ripdpi.diagnostics.model.network.LocalTransport
-import com.poyka.ripdpi.ui.screens.diagnostics.state.localConstraintText
-import com.poyka.ripdpi.ui.screens.diagnostics.state.localValue
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toLocalNetworkGroups
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.localConstraintText
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.localValue
+import com.poyka.ripdpi.ui.screens.diagnostics.state.context.toLocalNetworkGroups
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

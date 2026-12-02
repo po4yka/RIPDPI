@@ -4,6 +4,8 @@ import com.poyka.ripdpi.core.detection.BypassPortRange
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.ui.screens.detection.check.RecordingStringResolver
+import com.poyka.ripdpi.ui.screens.detection.check.detectionResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

@@ -37,6 +37,10 @@ import com.poyka.ripdpi.ui.components.navigation.rememberListDetailTwoPane
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScreenScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.ConnectionDetailSheet
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.DiagnosticsDetailSheet
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.EventDetailSheet
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.HistoryDetailPane
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

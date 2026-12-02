@@ -14,6 +14,9 @@ import com.poyka.ripdpi.ui.feature.home.StatusModeSummaryFacet
 import com.poyka.ripdpi.ui.feature.home.actuator.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.feature.home.actuator.RipDpiConnectionStrategyPanel
 import com.poyka.ripdpi.ui.feature.home.actuator.compileStrategyPassageScene
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseControls
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseUiState
+import com.poyka.ripdpi.ui.screens.status.sections.StatusAppliedConfigurationPanel
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.time.Duration.Companion.minutes
 

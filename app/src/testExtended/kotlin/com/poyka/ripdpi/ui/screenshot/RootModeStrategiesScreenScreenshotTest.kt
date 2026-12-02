@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.ui.screens.settings.RootModeStrategiesScreen
-import com.poyka.ripdpi.ui.screens.settings.RootModeStrategiesUiState
+import com.poyka.ripdpi.ui.screens.settings.strategy.RootModeStrategiesScreen
+import com.poyka.ripdpi.ui.screens.settings.strategy.RootModeStrategiesUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Test
 import org.junit.runner.RunWith

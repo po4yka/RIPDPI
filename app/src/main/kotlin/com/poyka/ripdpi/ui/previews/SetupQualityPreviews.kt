@@ -9,15 +9,15 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.ui.feature.settings.RememberedNetworksUiState
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsEditorField
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileEditorState
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileScreen
-import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileUiState
-import com.poyka.ripdpi.ui.screens.settings.RememberedNetworksScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsEditorField
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsProfileEditorState
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsProfileScreen
+import com.poyka.ripdpi.ui.screens.connection.editors.anytls.AnyTlsProfileUiState
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorFailure
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorPersistenceActions
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorScreen
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorUiState
+import com.poyka.ripdpi.ui.screens.settings.routes.networks.RememberedNetworksScreen
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 @Preview(name = "Light compact", widthDp = 320, heightDp = 640, showBackground = true)

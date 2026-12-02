@@ -41,9 +41,11 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsIpv4WhitelistToolUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsPluggableTransportToolUiModel
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.screens.diagnostics.evidence.XrayProviderToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PcapCaptureViewModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.canStopCapture
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.PcapCaptureViewModel
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.canStopCapture
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.running
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow

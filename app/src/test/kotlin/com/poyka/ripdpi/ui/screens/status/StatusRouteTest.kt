@@ -34,6 +34,13 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
+import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsServices
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainAppLockLifecycleCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainCrashReportCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainSettingsDismissCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.MainStartupSideEffectsCoordinator
+import com.poyka.ripdpi.ui.screens.status.lifecycle.RecentWarningTracker
+import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.util.MainDispatcherRule

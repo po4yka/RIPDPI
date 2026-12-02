@@ -14,8 +14,8 @@ import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DpiFailureClass
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportController
-import com.poyka.ripdpi.ui.screens.diagnostics.state.displayLabelRes
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.displayLabelRes
+import com.poyka.ripdpi.ui.screens.diagnostics.state.tools.DiagnosticsPluggableTransportController
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable

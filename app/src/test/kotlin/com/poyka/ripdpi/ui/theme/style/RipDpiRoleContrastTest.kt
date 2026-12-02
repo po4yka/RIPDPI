@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import com.poyka.ripdpi.ui.screens.status.activeModeMarkerColor
+import com.poyka.ripdpi.ui.screens.status.sections.activeModeMarkerColor
 import com.poyka.ripdpi.ui.theme.ContrastAssertions.Enhanced
 import com.poyka.ripdpi.ui.theme.ContrastAssertions.NonText
 import com.poyka.ripdpi.ui.theme.ContrastAssertions.Text

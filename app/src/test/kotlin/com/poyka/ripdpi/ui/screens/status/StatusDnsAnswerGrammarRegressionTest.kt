@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.screens.status.diagnostics.homeOutcome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.projectHome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

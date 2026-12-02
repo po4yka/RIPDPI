@@ -4,8 +4,8 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
-import com.poyka.ripdpi.ui.screens.status.homeOutcome
-import com.poyka.ripdpi.ui.screens.status.projectHome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.homeOutcome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.projectHome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

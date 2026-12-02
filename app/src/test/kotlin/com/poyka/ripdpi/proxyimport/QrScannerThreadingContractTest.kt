@@ -10,7 +10,7 @@ class QrScannerThreadingContractTest {
     fun `camera provider is not awaited synchronously from compose`() {
         val source =
             File(
-                "src/main/kotlin/com/poyka/ripdpi/ui/screens/scanner/QrScannerScreen.kt",
+                "src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/imports/scanner/QrScannerScreen.kt",
             ).readText()
 
         assertFalse(
@@ -31,7 +31,7 @@ class QrScannerThreadingContractTest {
     fun `picked image is decoded off the main thread`() {
         val source =
             File(
-                "src/main/kotlin/com/poyka/ripdpi/ui/screens/scanner/QrImageScanner.kt",
+                "src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/imports/scanner/QrImageScanner.kt",
             ).readText()
 
         assertTrue(

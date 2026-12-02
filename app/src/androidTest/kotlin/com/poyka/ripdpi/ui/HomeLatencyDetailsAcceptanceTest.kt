@@ -50,7 +50,7 @@ import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionMeasurements
+import com.poyka.ripdpi.ui.screens.status.sections.StatusConnectionMeasurements
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiAutomationTreeRoot
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion

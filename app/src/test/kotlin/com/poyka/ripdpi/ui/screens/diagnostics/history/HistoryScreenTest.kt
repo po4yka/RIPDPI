@@ -31,7 +31,10 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionsUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.history.cards.FilterCard
+import com.poyka.ripdpi.ui.screens.diagnostics.history.cards.HistoryFilterChipsConfig
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.DiagnosticsDetailContent
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.feature.diagnostics.model
 
-import com.poyka.ripdpi.ui.screens.diagnostics.state.dnsBaselineStatusForOutcome
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.dnsBaselineStatusForOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

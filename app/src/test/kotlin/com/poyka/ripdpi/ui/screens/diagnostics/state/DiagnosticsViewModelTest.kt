@@ -78,6 +78,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsWorkflowRestrict
 import com.poyka.ripdpi.ui.feature.diagnostics.model.isFullAudit
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import com.poyka.ripdpi.ui.feature.onboarding.isBusy
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.buildScanCompletionEffect
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineStart

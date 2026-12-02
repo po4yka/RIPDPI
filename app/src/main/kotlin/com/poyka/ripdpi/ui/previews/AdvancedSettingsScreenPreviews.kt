@@ -14,10 +14,10 @@ import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.TlsPreludeUiState
 import com.poyka.ripdpi.ui.feature.settings.WarpUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
-import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsActions
-import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsScreen
-import com.poyka.ripdpi.ui.screens.settings.TlsPreludeModeDisabled
-import com.poyka.ripdpi.ui.screens.settings.previewHostPackCatalog
+import com.poyka.ripdpi.ui.screens.settings.advanced.AdvancedSettingsScreen
+import com.poyka.ripdpi.ui.screens.settings.advanced.routing.previewHostPackCatalog
+import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsActions
+import com.poyka.ripdpi.ui.screens.settings.advanced.sections.TlsPreludeModeDisabled
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 @Preview(showBackground = true)

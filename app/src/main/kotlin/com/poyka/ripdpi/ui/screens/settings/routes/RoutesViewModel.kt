@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
 import com.poyka.ripdpi.data.rules.RuleRepository
-import com.poyka.ripdpi.ui.screens.settings.launchSettingsWrite
+import com.poyka.ripdpi.ui.screens.settings.main.launchSettingsWrite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf

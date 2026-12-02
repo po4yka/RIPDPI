@@ -19,7 +19,7 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingSettingsCoordinator
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
-import com.poyka.ripdpi.ui.screens.connection.RecordingXrayNativeProviderSelection
+import com.poyka.ripdpi.ui.screens.connection.state.RecordingXrayNativeProviderSelection
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

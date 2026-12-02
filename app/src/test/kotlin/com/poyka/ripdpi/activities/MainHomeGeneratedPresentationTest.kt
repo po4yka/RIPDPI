@@ -8,9 +8,9 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
-import com.poyka.ripdpi.ui.screens.status.assertArabic
-import com.poyka.ripdpi.ui.screens.status.homeOutcome
-import com.poyka.ripdpi.ui.screens.status.projectHome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.assertArabic
+import com.poyka.ripdpi.ui.screens.status.diagnostics.homeOutcome
+import com.poyka.ripdpi.ui.screens.status.diagnostics.projectHome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

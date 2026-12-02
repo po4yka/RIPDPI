@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigScreen
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigScreenState
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigSource
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigScreen
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigScreenState
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigSource
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

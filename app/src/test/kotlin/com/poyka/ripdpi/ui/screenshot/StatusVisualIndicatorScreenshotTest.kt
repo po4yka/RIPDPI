@@ -13,8 +13,8 @@ import com.poyka.ripdpi.core.detection.CategoryResult
 import com.poyka.ripdpi.core.detection.DetectionCheckResult
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
-import com.poyka.ripdpi.ui.screens.detection.StatusVisualPreviewRow
 import com.poyka.ripdpi.ui.screens.detection.VerdictScoreCard
+import com.poyka.ripdpi.ui.screens.detection.settings.StatusVisualPreviewRow
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import org.junit.Test

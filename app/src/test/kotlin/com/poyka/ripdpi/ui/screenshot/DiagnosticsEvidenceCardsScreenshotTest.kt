@@ -17,11 +17,11 @@ import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopStatus
 import com.poyka.ripdpi.ui.feature.diagnostics.model.QuicVersionRowUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.TlsHopResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.QuicVersionResultsCard
-import com.poyka.ripdpi.ui.screens.diagnostics.TlsHopResultsCard
-import com.poyka.ripdpi.ui.screens.diagnostics.history.SelectiveMatrixPairCandidateUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.history.SelectiveMatrixPairCard
-import com.poyka.ripdpi.ui.screens.diagnostics.history.SelectiveMatrixPairingUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.QuicVersionResultsCard
+import com.poyka.ripdpi.ui.screens.diagnostics.cards.TlsHopResultsCard
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.SelectiveMatrixPairCandidateUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.SelectiveMatrixPairCard
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.SelectiveMatrixPairingUiModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import org.junit.Test

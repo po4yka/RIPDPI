@@ -4,9 +4,9 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiMapper
-import com.poyka.ripdpi.ui.screens.diagnostics.state.loadSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.loadSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiFactory
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiMapper
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
