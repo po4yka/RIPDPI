@@ -16,7 +16,7 @@ import com.poyka.ripdpi.diagnostics.model.TelegramTarget
 import com.poyka.ripdpi.diagnostics.model.probe.IpProbeMaxPort
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixPort
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProbeType
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonPort
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonPort
 import java.net.URI
 
 private const val ProxyPort = 1080

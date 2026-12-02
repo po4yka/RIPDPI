@@ -30,7 +30,7 @@ import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonPr
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics.application.home
 
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.VpnRouteEvidence
-import com.poyka.ripdpi.data.VpnRouteEvidenceProvider
+import com.poyka.ripdpi.data.network.VpnRouteEvidence
+import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import com.poyka.ripdpi.diagnostics.application.home.stage.HomeCompositeStageSpec
 import com.poyka.ripdpi.diagnostics.evidence.context.PassiveVpnRouteEvidenceBuilder
 import com.poyka.ripdpi.diagnostics.evidence.context.PassiveVpnRouteEvidenceDisposition

@@ -2,8 +2,6 @@ package com.poyka.ripdpi.diagnostics.application.home
 
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.NetworkHandoverEvent
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity
 import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent

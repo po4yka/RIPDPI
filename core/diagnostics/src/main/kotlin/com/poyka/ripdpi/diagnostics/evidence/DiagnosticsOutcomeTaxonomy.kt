@@ -8,9 +8,9 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProbeTypes
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProbeType
 import com.poyka.ripdpi.diagnostics.model.probe.bucketQuicVersionMatrix
-import com.poyka.ripdpi.diagnostics.model.probe.bucketTlsHopComparison
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.model.probe.tls.bucketTlsHopComparison
 
 enum class DiagnosticsOutcomeTone {
     Positive,

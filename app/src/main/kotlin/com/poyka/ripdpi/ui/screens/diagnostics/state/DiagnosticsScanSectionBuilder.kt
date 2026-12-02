@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.diagnostics.ScanProgress
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.evidence.transfer.EchTransferComparisonProfileId
@@ -21,8 +20,8 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
 import com.poyka.ripdpi.ui.screens.diagnostics.toScopeLabel
 import com.poyka.ripdpi.ui.screens.onboarding.isBusy
 import kotlinx.collections.immutable.toImmutableList

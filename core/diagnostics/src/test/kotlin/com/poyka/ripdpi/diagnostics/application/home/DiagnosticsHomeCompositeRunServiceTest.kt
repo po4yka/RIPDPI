@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.diagnostics.application.home
 
-import com.poyka.ripdpi.data.NetworkHandoverEvent
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkHandoverEvent
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor

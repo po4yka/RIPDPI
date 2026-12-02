@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.service.dns
 
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkDnsPathPreferenceEntity
 import com.poyka.ripdpi.data.diagnostics.store.NetworkDnsPathPreferenceStore
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate

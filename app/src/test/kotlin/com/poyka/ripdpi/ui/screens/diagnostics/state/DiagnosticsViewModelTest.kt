@@ -13,7 +13,6 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.HttpFakeProfileCloudflareGet
 import com.poyka.ripdpi.data.strategy.TlsFakeProfileGoogleChrome
 import com.poyka.ripdpi.data.strategy.UdpFakeProfileDnsQuery
-import com.poyka.ripdpi.diagnostics.ScanProgress
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.contract.profile.ProbePersistencePolicyWire
@@ -867,7 +866,7 @@ class DiagnosticsViewModelTest {
         runTest {
             val context = RuntimeEnvironment.getApplication()
             listOf(
-                com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId,
+                com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId,
                 com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId,
             ).forEach { profileId ->
                 val manager =

@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.data.diagnostics.store
 
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkEdgePreferenceEntity
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.PreferredEdgeCandidate

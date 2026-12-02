@@ -8,7 +8,6 @@ import com.poyka.ripdpi.core.preferences.applyStrategyToSettings
 import com.poyka.ripdpi.core.preferences.preservingUnmeasuredStrategyLanes
 import com.poyka.ripdpi.core.stripRipDpiRuntimeContext
 import com.poyka.ripdpi.core.withConnectionConcurrencyPolicy
-import com.poyka.ripdpi.data.deriveStrategyLaneFamilies
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.EncryptedDnsPathCandidate
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride

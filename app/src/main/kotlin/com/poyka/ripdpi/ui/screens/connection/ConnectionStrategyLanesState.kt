@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.screens.connection
 import androidx.compose.runtime.Immutable
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.currentNetworkScopeKey

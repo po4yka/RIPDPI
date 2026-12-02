@@ -15,7 +15,6 @@ import com.poyka.ripdpi.data.network.TransportPolicyEnvelope
 import com.poyka.ripdpi.data.network.VpnDnsPolicyJson
 import com.poyka.ripdpi.data.network.toActiveDnsSettings
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.toActiveDnsSettings
 import com.poyka.ripdpi.service.dns.ResolvedMapping
 import com.poyka.ripdpi.service.dns.ResolverMappingCache
 import com.poyka.ripdpi.service.dns.ResolverMappingCandidate

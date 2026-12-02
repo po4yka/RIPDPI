@@ -2,7 +2,6 @@ package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.NetworkHandoverEvent
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq

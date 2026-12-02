@@ -1,16 +1,16 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.diagnostics.TlsMatrixEvidence
-import com.poyka.ripdpi.diagnostics.TlsMatrixLocal
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopAttempt
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonEvidence
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProbeType
-import com.poyka.ripdpi.diagnostics.model.probe.parseTlsHopComparisonEvidence
-import com.poyka.ripdpi.diagnostics.model.probe.parseTlsHopComparisonLocal
-import com.poyka.ripdpi.diagnostics.parseTlsMatrixEvidence
-import com.poyka.ripdpi.diagnostics.parseTlsMatrixLocal
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopAttempt
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixLocal
+import com.poyka.ripdpi.diagnostics.model.probe.tls.parseTlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.parseTlsHopComparisonLocal
+import com.poyka.ripdpi.diagnostics.model.probe.tls.parseTlsMatrixEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.parseTlsMatrixLocal
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

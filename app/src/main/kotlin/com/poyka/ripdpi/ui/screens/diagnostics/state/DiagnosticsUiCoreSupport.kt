@@ -7,10 +7,6 @@ import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.message
 import com.poyka.ripdpi.data.network.DirectModeVerdictResult
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.ScanTerminationReason
-import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
-import com.poyka.ripdpi.diagnostics.TlsMatrixLocalKey
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeTaxonomy
@@ -23,8 +19,10 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
 import com.poyka.ripdpi.diagnostics.model.deriveProbeRetryCount
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionEvidenceKey
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopEvidenceKey
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixLocalKey
 import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp

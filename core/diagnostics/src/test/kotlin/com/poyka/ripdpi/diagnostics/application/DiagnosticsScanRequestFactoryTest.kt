@@ -21,7 +21,6 @@ import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.data.network.toActiveDnsSettings
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEvent
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.toActiveDnsSettings
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.execution.decodeRuntimeDns
 import com.poyka.ripdpi.diagnostics.application.planning.ActiveProbeSafetyPolicy

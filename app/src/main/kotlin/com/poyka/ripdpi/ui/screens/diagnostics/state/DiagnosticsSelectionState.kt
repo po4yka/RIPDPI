@@ -5,7 +5,7 @@ import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadInput
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
 

@@ -9,9 +9,6 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.domain.retryCount
 import com.poyka.ripdpi.diagnostics.domain.rttBand
 import com.poyka.ripdpi.diagnostics.domain.winningStrategyFamily
-import com.poyka.ripdpi.diagnostics.retryCount
-import com.poyka.ripdpi.diagnostics.rttBand
-import com.poyka.ripdpi.diagnostics.winningStrategyFamily
 import com.poyka.ripdpi.ui.screens.status.labelRes
 
 internal fun DiagnosticsUiFactorySupport.buildOverviewMetrics(

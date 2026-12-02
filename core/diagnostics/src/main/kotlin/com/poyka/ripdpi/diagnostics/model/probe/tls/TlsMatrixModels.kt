@@ -1,6 +1,9 @@
-package com.poyka.ripdpi.diagnostics
+package com.poyka.ripdpi.diagnostics.model.probe.tls
 
-import com.poyka.ripdpi.data.NumericIp
+import com.poyka.ripdpi.data.network.NumericIp
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.isAsciiDnsHost
 import com.poyka.ripdpi.serialization.RipDpiStrictJson
 import kotlinx.serialization.Serializable
 

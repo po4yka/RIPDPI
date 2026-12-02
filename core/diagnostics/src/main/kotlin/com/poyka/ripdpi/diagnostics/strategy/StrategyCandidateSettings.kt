@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.strategy
 
-import com.poyka.ripdpi.core.applyStrategyToSettings
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
+import com.poyka.ripdpi.core.preferences.applyStrategyToSettings
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditConfidenceLevel
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport

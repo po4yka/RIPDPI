@@ -6,7 +6,6 @@ import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
 import com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity
 import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
-import com.poyka.ripdpi.diagnostics.TlsMatrixLocalKey
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.evidence.context.local.toSafeLocalNetworkContext
 import com.poyka.ripdpi.diagnostics.evidence.context.sanitizeVpnRouteEvidenceForArchive
@@ -31,7 +30,8 @@ import com.poyka.ripdpi.diagnostics.model.RuntimeComponentSummary
 import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.diagnostics.model.network.canonicalDnsResponseSemantics
 import com.poyka.ripdpi.diagnostics.model.observedPrivateDnsMode
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixLocalKey
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

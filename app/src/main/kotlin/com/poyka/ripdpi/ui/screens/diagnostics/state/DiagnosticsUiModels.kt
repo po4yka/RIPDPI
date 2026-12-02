@@ -25,7 +25,7 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeAuditAssessment
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -42,7 +42,7 @@ internal val DiagnosticsProfileOptionUiModel.isStrategyProbe: Boolean
 internal val DiagnosticsProfileOptionUiModel.isRawPathOnly: Boolean
     get() =
         isStrategyProbe ||
-            id == com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId ||
+            id == com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId ||
             id == com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId ||
             id == com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonProfileId ||
             id == TransferVolumeComparisonProfileId

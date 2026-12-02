@@ -9,7 +9,6 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.evidence.runtime.RuntimeArtifactPersister
 import com.poyka.ripdpi.diagnostics.evidence.runtime.toKeyValueTokens
-import com.poyka.ripdpi.diagnostics.toKeyValueTokens
 import kotlinx.coroutines.flow.first
 import java.security.MessageDigest
 import javax.inject.Inject

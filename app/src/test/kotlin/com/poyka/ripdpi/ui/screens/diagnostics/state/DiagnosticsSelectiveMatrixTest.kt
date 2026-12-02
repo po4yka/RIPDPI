@@ -1,13 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
-import com.poyka.ripdpi.diagnostics.TlsMatrixStatus
 import com.poyka.ripdpi.diagnostics.model.Diagnosis
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixStatus
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

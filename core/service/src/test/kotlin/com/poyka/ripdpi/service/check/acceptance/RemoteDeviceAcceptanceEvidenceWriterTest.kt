@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.service.check.acceptance
 
-import com.poyka.ripdpi.data.DeviceRuntimeBackgroundSurvivalReason
-import com.poyka.ripdpi.data.DeviceRuntimeEvidence
 import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsDurableStateStore

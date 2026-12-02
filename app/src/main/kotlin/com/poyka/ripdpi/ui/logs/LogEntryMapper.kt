@@ -2,7 +2,6 @@ package com.poyka.ripdpi.ui.logs
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.NativeRuntimeEvent
-import com.poyka.ripdpi.data.displayMessage
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender

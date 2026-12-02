@@ -2,9 +2,6 @@ package com.poyka.ripdpi.core.detection.checker.ip
 
 import com.poyka.ripdpi.core.detection.CheckExecutionStatus
 import com.poyka.ripdpi.core.detection.EvidenceSource
-import com.poyka.ripdpi.core.detection.checker.GeoIpChecker.GeoIpProvider
-import com.poyka.ripdpi.core.detection.checker.GeoIpChecker.GeoIpProviderClient
-import com.poyka.ripdpi.core.detection.checker.GeoIpChecker.GeoIpSnapshot
 import com.poyka.ripdpi.core.detection.checker.ip.GeoIpChecker.GeoIpProvider
 import com.poyka.ripdpi.core.detection.checker.ip.GeoIpChecker.GeoIpProviderClient
 import com.poyka.ripdpi.core.detection.checker.ip.GeoIpChecker.GeoIpSnapshot

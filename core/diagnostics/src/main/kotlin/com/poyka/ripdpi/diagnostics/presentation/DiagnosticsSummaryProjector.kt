@@ -24,9 +24,9 @@ import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProbeType
 import com.poyka.ripdpi.diagnostics.model.probe.quicVersionMatrixSummaryLines
-import com.poyka.ripdpi.diagnostics.model.probe.tlsHopComparisonSummaryLines
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.model.probe.tls.tlsHopComparisonSummaryLines
 import com.poyka.ripdpi.diagnostics.model.strategy.editionRecommendationMetadata
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.builtins.ListSerializer

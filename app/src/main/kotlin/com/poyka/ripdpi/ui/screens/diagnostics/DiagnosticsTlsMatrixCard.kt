@@ -8,8 +8,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.text.BidiFormatter
 import androidx.core.text.TextDirectionHeuristicsCompat
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.diagnostics.TlsMatrixCell
-import com.poyka.ripdpi.diagnostics.TlsMatrixStatus
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixCell
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixStatus
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsMatrixResultUiModel

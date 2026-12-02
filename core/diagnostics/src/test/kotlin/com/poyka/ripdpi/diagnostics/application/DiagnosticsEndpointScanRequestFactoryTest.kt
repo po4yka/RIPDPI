@@ -33,8 +33,8 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.probe.DownloadVerification
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
 import com.poyka.ripdpi.diagnostics.model.strategy.strategyProbeContext
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

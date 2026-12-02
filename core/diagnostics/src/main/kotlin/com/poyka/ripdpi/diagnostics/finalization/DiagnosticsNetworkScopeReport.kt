@@ -9,6 +9,7 @@ import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.domain.decodeEngineScanReportWire
 import com.poyka.ripdpi.diagnostics.domain.toEngineProbeResultWire
 import com.poyka.ripdpi.diagnostics.domain.toEngineScanReportWire
+import com.poyka.ripdpi.diagnostics.domain.toProbeResult
 import com.poyka.ripdpi.diagnostics.domain.toScanReport
 import com.poyka.ripdpi.diagnostics.evidence.path.withoutHttp3ScopeAuthority
 import com.poyka.ripdpi.diagnostics.evidence.path.withoutIpFamilyScopeAuthority
@@ -19,13 +20,12 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ScanReport
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProbeTypes
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProbeType
 import com.poyka.ripdpi.diagnostics.model.probe.quicVersionWithoutScopeAuthority
-import com.poyka.ripdpi.diagnostics.model.probe.withoutTlsHopScopeAuthority
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.model.probe.tls.withoutTlsHopScopeAuthority
+import com.poyka.ripdpi.diagnostics.model.probe.tls.withoutTlsMatrixScopeAuthority
 import com.poyka.ripdpi.diagnostics.model.scan.hasAuthoritativeManualConflictCancellation
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyActivePathAuthority
-import com.poyka.ripdpi.diagnostics.toProbeResult
-import com.poyka.ripdpi.diagnostics.withoutTlsMatrixScopeAuthority
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 

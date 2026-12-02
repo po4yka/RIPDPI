@@ -45,6 +45,7 @@ import com.poyka.ripdpi.diagnostics.model.TelegramTarget
 import com.poyka.ripdpi.diagnostics.model.ThroughputTarget
 import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeConfig
 import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

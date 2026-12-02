@@ -57,7 +57,7 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStarte
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomePacketCaptureDisposition
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcome
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction

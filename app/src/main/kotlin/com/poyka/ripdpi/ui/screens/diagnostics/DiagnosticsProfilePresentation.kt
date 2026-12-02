@@ -21,7 +21,7 @@ internal fun diagnosticProfileTextResources(profile: DiagnosticsProfileOptionUiM
             stringResource(R.string.diagnostics_ip_title) to stringResource(R.string.diagnostics_ip_caution)
         }
 
-        profile.id == com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId -> {
+        profile.id == com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId -> {
             stringResource(R.string.diagnostics_profile_connectivity_badge) to
                 stringResource(R.string.diagnostics_tls_matrix_profile_description)
         }

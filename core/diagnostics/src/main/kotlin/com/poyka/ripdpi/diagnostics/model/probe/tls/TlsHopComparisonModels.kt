@@ -1,8 +1,12 @@
-package com.poyka.ripdpi.diagnostics.model.probe
+package com.poyka.ripdpi.diagnostics.model.probe.tls
 
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
+import com.poyka.ripdpi.diagnostics.model.probe.controlStatusText
+import com.poyka.ripdpi.diagnostics.model.probe.isHttp3Host
+import com.poyka.ripdpi.diagnostics.model.probe.isIpProbeV4
+import com.poyka.ripdpi.diagnostics.model.probe.isIpProbeV6
 import com.poyka.ripdpi.serialization.RipDpiTolerantEncodeDefaultsJson
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable

@@ -2,7 +2,6 @@ package com.poyka.ripdpi.data.diagnostics.store
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.NetworkFingerprint
 import com.poyka.ripdpi.data.diagnostics.schema.policy.NetworkEdgePreferenceEntity
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.network.NetworkFingerprintSummary

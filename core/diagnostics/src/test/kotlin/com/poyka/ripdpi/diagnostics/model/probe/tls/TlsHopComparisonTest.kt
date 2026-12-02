@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.diagnostics.model.probe
+package com.poyka.ripdpi.diagnostics.model.probe.tls
 
 import com.poyka.ripdpi.data.diagnostics.schema.scan.ProbeResultEntity
 import com.poyka.ripdpi.data.status.Mode
@@ -22,15 +22,15 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbePersistencePolicy
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProbeType
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonProfileId
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopEvidenceKey
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopLocalKey
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopStatus
-import com.poyka.ripdpi.diagnostics.model.probe.bucketTlsHopComparison
-import com.poyka.ripdpi.diagnostics.model.probe.parseTlsHopComparisonEvidence
-import com.poyka.ripdpi.diagnostics.model.probe.parseTlsHopComparisonLocal
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProbeType
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopLocalKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopStatus
+import com.poyka.ripdpi.diagnostics.model.probe.tls.bucketTlsHopComparison
+import com.poyka.ripdpi.diagnostics.model.probe.tls.parseTlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.parseTlsHopComparisonLocal
 import com.poyka.ripdpi.diagnostics.model.strategy.createStoredApproachSnapshot
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryProjector
 import com.poyka.ripdpi.serialization.RipDpiJson

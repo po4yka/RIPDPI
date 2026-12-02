@@ -1,12 +1,11 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.diagnostics.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.probe.normalizeSelectiveMatrixHost
-import com.poyka.ripdpi.diagnostics.withoutTlsMatrixScopeAuthority
+import com.poyka.ripdpi.diagnostics.model.probe.tls.withoutTlsMatrixScopeAuthority
 
 internal const val SelectiveMatrixProfileId = "selective-availability-matrix"
 internal const val SelectiveMatrixInputLimit = 1_024

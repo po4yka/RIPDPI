@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.data.status.AppStatus
-import com.poyka.ripdpi.diagnostics.ScanProgress
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticContextSnapshot
@@ -19,7 +18,7 @@ import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.proto.AppSettings
 

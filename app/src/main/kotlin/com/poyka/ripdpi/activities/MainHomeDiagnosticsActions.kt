@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.data.network.isMeasuredOn
 import com.poyka.ripdpi.data.runtime.evidence.LatestDirectModeOutcomeSnapshot

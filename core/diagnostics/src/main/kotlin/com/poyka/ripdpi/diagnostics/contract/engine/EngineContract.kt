@@ -30,8 +30,8 @@ import com.poyka.ripdpi.diagnostics.model.probe.IpFamilyProbeConfig
 import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeConfig
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.diagnostics.model.probe.SelectiveMatrixConfig
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.model.probe.TransferProgress
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.model.strategy.CandidateRuntimeCleanupReceipt
 import com.poyka.ripdpi.diagnostics.model.strategy.ConfirmGoodDpiEvidence
 import com.poyka.ripdpi.diagnostics.model.strategy.ConfirmGoodDpiVerdict

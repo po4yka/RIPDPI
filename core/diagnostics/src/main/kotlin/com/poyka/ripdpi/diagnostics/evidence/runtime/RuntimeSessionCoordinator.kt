@@ -12,7 +12,6 @@ import com.poyka.ripdpi.data.diagnostics.store.BypassUsageHistoryStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsTerminalOutboxStore
 import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyRecordStore
-import com.poyka.ripdpi.data.displayMessage
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.DeviceRuntimeEvidence
 import com.poyka.ripdpi.data.status.AppStatus

@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.diagnostics.evidence.redaction
 
-import com.poyka.ripdpi.diagnostics.TlsMatrixEvidenceKey
-import com.poyka.ripdpi.diagnostics.canonicalTlsMatrixEvidence
 import com.poyka.ripdpi.diagnostics.evidence.path.canonicalHttp3ProbeEvidence
 import com.poyka.ripdpi.diagnostics.evidence.path.canonicalIpFamilyProbeEvidence
 import com.poyka.ripdpi.diagnostics.evidence.path.canonicalPmtuProbeEvidence
@@ -9,10 +7,12 @@ import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
 import com.poyka.ripdpi.diagnostics.model.network.canonicalDnsResponseSemantics
 import com.poyka.ripdpi.diagnostics.model.observedPrivateDnsMode
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionEvidenceKey
-import com.poyka.ripdpi.diagnostics.model.probe.TlsHopEvidenceKey
 import com.poyka.ripdpi.diagnostics.model.probe.canonicalQuicVersionMatrixEvidence
-import com.poyka.ripdpi.diagnostics.model.probe.canonicalTlsHopComparisonEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.canonicalTransferEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidenceKey
+import com.poyka.ripdpi.diagnostics.model.probe.tls.canonicalTlsHopComparisonEvidence
+import com.poyka.ripdpi.diagnostics.model.probe.tls.canonicalTlsMatrixEvidence
 
 internal fun NetworkSnapshotModel.redactPrivateDnsMode(): String =
     when (val mode = observedPrivateDnsMode.lowercase()) {

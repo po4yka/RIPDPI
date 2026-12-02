@@ -16,8 +16,6 @@ import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.diagnostics.archiveEventClass
-import com.poyka.ripdpi.data.diagnostics.archiveEventClassCounts
 import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.schema.ExportRecordEntity
 import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
