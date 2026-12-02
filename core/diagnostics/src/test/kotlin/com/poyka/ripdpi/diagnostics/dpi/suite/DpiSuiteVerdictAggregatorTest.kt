@@ -4,11 +4,14 @@ import com.poyka.ripdpi.diagnostics.dpi.QuicFingerprint
 import com.poyka.ripdpi.diagnostics.dpi.QuicProbeOutcome
 import com.poyka.ripdpi.diagnostics.dpi.QuicProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.QuicProbeSample
+import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityDomainResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsServerResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsServerType
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapAddress
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqVerdict
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchProbeResult
@@ -28,6 +31,26 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DpiSuiteVerdictAggregatorTest {
+    @Test
+    fun mixedBootstrapKeepsOtherwiseHealthyDnsInconclusive() {
+        val bootstrap =
+            DohBootstrapResult(
+                "Google",
+                "dns.google",
+                "as(15169)",
+                listOf(
+                    DohBootstrapAddress("8.8.8.8", 15169, "Google", BootstrapVerdict.OK),
+                    DohBootstrapAddress("127.0.0.2", null, null, BootstrapVerdict.SPOOFED),
+                ),
+            )
+        val dns = dnsIntegrity(DnsIntegrityVerdict.DNS_OK).result.copy(dohBootstrapResults = listOf(bootstrap))
+
+        assertEquals(
+            SuiteVerdict.INCONCLUSIVE,
+            DpiSuiteVerdictAggregator.aggregate(listOf(DpiSuiteProbeResult.DnsIntegrity(dns))).verdict,
+        )
+    }
+
     @Test
     fun unsupportedTargetsAreExcludedButNeverCountAsMeasurements() {
         val unsupported = tcp16(Tcp16Verdict.UNSUPPORTED)

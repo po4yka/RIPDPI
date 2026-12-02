@@ -1572,6 +1572,7 @@
     <string name="diagnostics_doq_tls_failed">Falló TLS para DoQ</string>
     <string name="diagnostics_doq_integrity_divergent">Respuestas de DoQ divergentes</string>
     <string name="diagnostics_bootstrap_ok">correcto</string>
+    <string name="diagnostics_bootstrap_mixed">Resultados distintos por dirección</string>
     <string name="diagnostics_bootstrap_spoofed">suplantado</string>
     <string name="diagnostics_bootstrap_resolve_failed">Error de resolución</string>
     <string name="diagnostics_byoh_partial_body">Cuerpo incompleto</string>

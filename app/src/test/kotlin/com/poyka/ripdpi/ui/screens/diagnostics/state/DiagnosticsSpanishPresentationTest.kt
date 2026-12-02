@@ -7,6 +7,7 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsProbeAnswer
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapAddress
 import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqBaselineLane
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqBaselineObservation
@@ -52,7 +53,17 @@ class DiagnosticsSpanishPresentationTest {
             ),
             model.doqRows.map { it.verdict },
         )
-        assertEquals(listOf("correcto", "suplantado", "Error de resolución"), model.dohBootstrapRows.map { it.verdict })
+        assertEquals(
+            listOf(
+                "correcto",
+                "suplantado",
+                "Error de resolución",
+                "Resultados distintos por dirección",
+            ),
+            model.dohBootstrapRows.map {
+                it.verdict
+            },
+        )
         model.doqRows.forEach { row ->
             assertEquals("Provider_Name", row.provider)
             assertEquals("example.test", row.domain)
@@ -60,11 +71,15 @@ class DiagnosticsSpanishPresentationTest {
             assertEquals("198.51.100.7", row.resolvedIps)
             assertEquals("raw_error_Detail", row.detail)
         }
-        model.dohBootstrapRows.forEach { row ->
+        model.dohBootstrapRows.dropLast(1).forEach { row ->
             assertEquals("Provider_Name", row.provider)
             assertEquals("dns.example.test", row.hostname)
             assertEquals("192.0.2.1 · AS64500 · Example_Org", row.detail)
         }
+        assertEquals(
+            "192.0.2.1 · AS64500 · Example_Org · correcto\n127.0.0.1 · suplantado",
+            model.dohBootstrapRows.last().detail,
+        )
         assertEquals(DoqVerdict.entries, result.doqResults.map { it.verdict })
         assertEquals(BootstrapVerdict.entries, result.dohBootstrapResults.map { it.verdict })
     }
@@ -139,7 +154,12 @@ class DiagnosticsSpanishPresentationTest {
             ),
             model.doqRows.map { it.verdict },
         )
-        assertEquals(listOf("ok", "spoofed", "resolve failed"), model.dohBootstrapRows.map { it.verdict })
+        assertEquals(
+            listOf("ok", "spoofed", "resolve failed", "Mixed address results"),
+            model.dohBootstrapRows.map {
+                it.verdict
+            },
+        )
     }
 
     @Test
@@ -269,11 +289,15 @@ class DiagnosticsSpanishPresentationTest {
                     DohBootstrapResult(
                         "Provider_Name",
                         "dns.example.test",
-                        "192.0.2.1",
-                        64500,
-                        "Example_Org",
-                        verdict,
                         "as(64500)",
+                        if (verdict == BootstrapVerdict.MIXED) {
+                            listOf(
+                                DohBootstrapAddress("192.0.2.1", 64500, "Example_Org", BootstrapVerdict.OK),
+                                DohBootstrapAddress("127.0.0.1", null, null, BootstrapVerdict.SPOOFED),
+                            )
+                        } else {
+                            listOf(DohBootstrapAddress("192.0.2.1", 64500, "Example_Org", verdict))
+                        },
                     )
                 },
         )

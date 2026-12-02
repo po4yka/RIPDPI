@@ -1544,6 +1544,7 @@
     <string name="diagnostics_doq_tls_failed">DoQ 的 TLS 连接失败</string>
     <string name="diagnostics_doq_integrity_divergent">DoQ 响应不一致</string>
     <string name="diagnostics_bootstrap_ok">正常</string>
+    <string name="diagnostics_bootstrap_mixed">各地址的结果不一致</string>
     <string name="diagnostics_bootstrap_spoofed">已伪造</string>
     <string name="diagnostics_bootstrap_resolve_failed">解析失败</string>
     <string name="diagnostics_byoh_partial_body">响应正文不完整</string>

@@ -1578,6 +1578,7 @@
     <string name="diagnostics_doq_tls_failed">DoQ के लिए TLS विफल</string>
     <string name="diagnostics_doq_integrity_divergent">DoQ के उत्तर भिन्न हैं</string>
     <string name="diagnostics_bootstrap_ok">सफल</string>
+    <string name="diagnostics_bootstrap_mixed">अलग-अलग पतों के परिणाम भिन्न हैं</string>
     <string name="diagnostics_bootstrap_spoofed">जाली</string>
     <string name="diagnostics_bootstrap_resolve_failed">नाम रिज़ॉल्व नहीं हुआ</string>
     <string name="diagnostics_byoh_partial_body">अधूरा उत्तर</string>

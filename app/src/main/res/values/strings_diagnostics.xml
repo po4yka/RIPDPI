@@ -1597,6 +1597,7 @@
     <string name="diagnostics_doq_tls_failed">DoQ TLS failed</string>
     <string name="diagnostics_doq_integrity_divergent">doq integrity divergent</string>
     <string name="diagnostics_bootstrap_ok">ok</string>
+    <string name="diagnostics_bootstrap_mixed">Mixed address results</string>
     <string name="diagnostics_bootstrap_spoofed">spoofed</string>
     <string name="diagnostics_bootstrap_resolve_failed">resolve failed</string>
     <string name="diagnostics_byoh_partial_body">partial body</string>

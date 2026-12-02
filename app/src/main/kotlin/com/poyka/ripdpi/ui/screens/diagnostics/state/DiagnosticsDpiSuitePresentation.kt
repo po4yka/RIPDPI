@@ -8,6 +8,7 @@ import com.poyka.ripdpi.diagnostics.dpi.QuicProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.QuicProbeSample
 import com.poyka.ripdpi.diagnostics.dpi.QuicProbeStartFailure
 import com.poyka.ripdpi.diagnostics.dpi.QuicProbeVerdict
+import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityVerdict
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchBindingAttempt
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchProbeResult
@@ -47,16 +48,23 @@ private fun DpiSuiteProbeResult.detailRows(
 ): ImmutableList<DiagnosticsDpiSuiteProbeDetailUiModel> =
     when (this) {
         is DpiSuiteProbeResult.DnsIntegrity -> {
-            result.doqResults
-                .groupingBy { it.verdict }
-                .eachCount()
-                .map { (verdict, count) ->
-                    DiagnosticsDpiSuiteProbeDetailUiModel(
-                        label = verdict.displayLabel(stringResolver),
-                        detail = count.toString(),
-                        tone = verdict.tone(),
-                    )
-                }.toPersistentList()
+            val doqRows =
+                result.doqResults
+                    .groupingBy { it.verdict }
+                    .eachCount()
+                    .map { (verdict, count) ->
+                        DiagnosticsDpiSuiteProbeDetailUiModel(
+                            label = verdict.displayLabel(stringResolver),
+                            detail = count.toString(),
+                            tone = verdict.tone(),
+                        )
+                    }
+            val bootstrapRows =
+                result.dohBootstrapResults.filter { it.verdict != BootstrapVerdict.OK }.map { bootstrap ->
+                    val row = bootstrap.toUiModel(stringResolver)
+                    DiagnosticsDpiSuiteProbeDetailUiModel("${row.hostname} · ${row.verdict}", row.detail, row.tone)
+                }
+            (doqRows + bootstrapRows).toPersistentList()
         }
 
         is DpiSuiteProbeResult.DomainReachability -> {
@@ -492,12 +500,12 @@ private fun DpiSuiteProbeResult.AllowlistSni.statusResource(): Int =
 
 private fun DpiSuiteProbeResult.DnsIntegrity.statusResource(): Int =
     when {
-        !result.doqIncomplete && result.domains.isNotEmpty() &&
+        result.bootstrapFlagged == 0 && !result.doqIncomplete && result.domains.isNotEmpty() &&
             result.domains.all { it.verdict == DnsIntegrityVerdict.DNS_OK } -> {
             R.string.diagnostics_cidr_whitelist_status_ok
         }
 
-        result.doqFlagged > 0 ||
+        result.bootstrapFlagged > 0 || result.doqFlagged > 0 ||
             result.domains.any {
                 it.verdict == DnsIntegrityVerdict.DNS_DISAGREEMENT ||
                     it.verdict == DnsIntegrityVerdict.DNS_FAILURE_AGREEMENT ||
@@ -630,7 +638,7 @@ private fun DpiSuiteProbeResult.tone(): DiagnosticsTone =
         }
 
         is DpiSuiteProbeResult.DnsIntegrity -> {
-            if (result.doqIncomplete) {
+            if (result.doqIncomplete || result.bootstrapFlagged > 0) {
                 DiagnosticsTone.Warning
             } else {
                 countTone(result.domains.count { domain -> domain.verdict != DnsIntegrityVerdict.DNS_OK })

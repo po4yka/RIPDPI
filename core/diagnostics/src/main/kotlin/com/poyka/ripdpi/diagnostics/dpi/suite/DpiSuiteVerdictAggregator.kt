@@ -40,7 +40,7 @@ object DpiSuiteVerdictAggregator {
         when (result) {
             is DpiSuiteProbeResult.DnsIntegrity -> {
                 result.result.domains.allMeasured { it.verdict == DnsIntegrityVerdict.DNS_OK } &&
-                    !result.result.doqIncomplete
+                    !result.result.doqIncomplete && result.result.bootstrapFlagged == 0
             }
 
             is DpiSuiteProbeResult.DnsAvailability -> {
@@ -110,7 +110,15 @@ object DpiSuiteVerdictAggregator {
                     doq.doqExpectedChecks?.let { expected ->
                         "${doq.doqResults.size}/$expected observed, ${doq.doqFlagged} flagged"
                     } ?: "skipped"
-                "DNS comparison: $flagged/${doq.domains.size} flagged · DoQ: $doqSummary"
+                val bootstrap =
+                    if (doq.bootstrapFlagged >
+                        0
+                    ) {
+                        " · DoH bootstrap: ${doq.bootstrapFlagged} flagged"
+                    } else {
+                        ""
+                    }
+                "DNS comparison: $flagged/${doq.domains.size} flagged · DoQ: $doqSummary$bootstrap"
             }
 
             is DpiSuiteProbeResult.DnsAvailability -> {

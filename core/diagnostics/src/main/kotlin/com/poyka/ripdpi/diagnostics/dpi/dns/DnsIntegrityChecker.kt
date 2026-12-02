@@ -57,6 +57,7 @@ data class DnsIntegrityResult(
     val dohBootstrapResults: List<DohBootstrapResult> = emptyList(),
     val doqExpectedChecks: Int? = doqResults.size.takeIf { it > 0 },
 ) {
+    val bootstrapFlagged: Int = dohBootstrapResults.count { it.verdict != BootstrapVerdict.OK }
     val doqFlagged: Int = doqResults.count { it.verdict != DoqVerdict.DOQ_OK }
     val doqMissing: Int = ((doqExpectedChecks ?: 0) - doqResults.size).coerceAtLeast(0)
     val doqIncomplete: Boolean = doqExpectedChecks == 0 || doqMissing > 0 || doqFlagged > 0

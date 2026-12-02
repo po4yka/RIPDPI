@@ -99,9 +99,9 @@ class DohBootstrapSpoofingDetectorTest {
             val result = detector.checkAll().getValue("Google")
 
             assertEquals(BootstrapVerdict.OK, result.verdict)
-            assertEquals("8.8.8.8", result.bootstrapIp)
-            assertEquals(15169, result.discoveredAsn)
-            assertEquals("Google LLC", result.discoveredOrg)
+            assertEquals("8.8.8.8", result.addresses.single().ip)
+            assertEquals(15169, result.addresses.single().discoveredAsn)
+            assertEquals("Google LLC", result.addresses.single().discoveredOrg)
         }
 
     @Test
@@ -117,9 +117,9 @@ class DohBootstrapSpoofingDetectorTest {
             val result = detector.checkAll().getValue("Google")
 
             assertEquals(BootstrapVerdict.SPOOFED, result.verdict)
-            assertEquals("1.2.3.4", result.bootstrapIp)
-            assertEquals(12389, result.discoveredAsn)
-            assertEquals("Rostelecom", result.discoveredOrg)
+            assertEquals("1.2.3.4", result.addresses.single().ip)
+            assertEquals(12389, result.addresses.single().discoveredAsn)
+            assertEquals("Rostelecom", result.addresses.single().discoveredOrg)
         }
 
     @Test
@@ -138,7 +138,7 @@ class DohBootstrapSpoofingDetectorTest {
             val result = detector.checkAll().getValue("Cloudflare")
 
             assertEquals(BootstrapVerdict.RESOLVE_FAILED, result.verdict)
-            assertEquals("104.16.248.249", result.bootstrapIp)
+            assertEquals("104.16.248.249", result.addresses.single().ip)
         }
 
     @Test
@@ -174,7 +174,72 @@ class DohBootstrapSpoofingDetectorTest {
         }
 
     @Test
-    fun matchingAddressAfterAnUnknownIpv6AnswerIsOk() =
+    fun matchingAndSinkholeAddressesProduceAMixedResultInEitherOrder() =
+        runTest {
+            val addresses = listOf("8.8.8.8", "127.0.0.2")
+            for (answer in listOf(addresses, addresses.reversed())) {
+                val result =
+                    detector(
+                        resolver = mapResolver("dns.google" to answer),
+                        metadata = metadata(),
+                        providers = listOf(DohProviderFilter("Google", "dns.google", "as(15169)")),
+                    ).checkAll().getValue("Google")
+
+                assertEquals(BootstrapVerdict.MIXED, result.verdict)
+                assertEquals(
+                    mapOf("8.8.8.8" to BootstrapVerdict.OK, "127.0.0.2" to BootstrapVerdict.SPOOFED),
+                    result.addresses.associate { it.ip to it.verdict },
+                )
+            }
+        }
+
+    @Test
+    fun metadataIoFailureRetainsOtherAddressesAndTheOtherProvider() =
+        runTest {
+            val known = metadata()
+            val sometimesUnavailable =
+                object : SubnetMetadataLookup by known {
+                    override fun asnForIp(ip: String): Int? =
+                        when (ip) {
+                            "1.2.3.4" -> throw IOException("metadata unavailable")
+                            "127.0.0.2" -> 64500
+                            else -> known.asnForIp(ip)
+                        }
+
+                    override fun orgTermsForIp(ip: String): Set<String> =
+                        if (ip == "127.0.0.2") throw IOException("owner unavailable") else known.orgTermsForIp(ip)
+                }
+            val results =
+                detector(
+                    resolver =
+                        mapResolver(
+                            "dns.google" to listOf("1.2.3.4", "127.0.0.2", "8.8.8.8"),
+                            "cloudflare-dns.com" to listOf("1.1.1.1"),
+                        ),
+                    metadata = sometimesUnavailable,
+                    providers =
+                        listOf(
+                            DohProviderFilter("Google", "dns.google", "as(15169)"),
+                            DohProviderFilter("Cloudflare", "cloudflare-dns.com", "as(13335)"),
+                        ),
+                ).checkAll()
+
+            val google = results.getValue("Google")
+            assertEquals(BootstrapVerdict.MIXED, google.verdict)
+            assertEquals(
+                mapOf(
+                    "1.2.3.4" to BootstrapVerdict.RESOLVE_FAILED,
+                    "127.0.0.2" to BootstrapVerdict.SPOOFED,
+                    "8.8.8.8" to BootstrapVerdict.OK,
+                ),
+                google.addresses.associate { it.ip to it.verdict },
+            )
+            assertEquals(64500, google.addresses.single { it.ip == "127.0.0.2" }.discoveredAsn)
+            assertEquals(BootstrapVerdict.OK, results.getValue("Cloudflare").verdict)
+        }
+
+    @Test
+    fun matchingAndUnknownAddressesKeepTheUnverifiedAddress() =
         runTest {
             val detector =
                 detector(
@@ -185,8 +250,11 @@ class DohBootstrapSpoofingDetectorTest {
 
             val result = detector.checkAll().getValue("Google")
 
-            assertEquals(BootstrapVerdict.OK, result.verdict)
-            assertEquals("8.8.8.8", result.bootstrapIp)
+            assertEquals(BootstrapVerdict.MIXED, result.verdict)
+            assertEquals(
+                mapOf("2001:4860:4860::8888" to BootstrapVerdict.RESOLVE_FAILED, "8.8.8.8" to BootstrapVerdict.OK),
+                result.addresses.associate { it.ip to it.verdict },
+            )
         }
 
     @Test
@@ -232,8 +300,8 @@ class DohBootstrapSpoofingDetectorTest {
             val result = detector.checkAll().getValue("Google")
 
             assertEquals(BootstrapVerdict.OK, result.verdict)
-            assertEquals(15169, result.discoveredAsn)
-            assertEquals("Google LLC", result.discoveredOrg)
+            assertEquals(15169, result.addresses.single().discoveredAsn)
+            assertEquals("Google LLC", result.addresses.single().discoveredOrg)
         }
 
     @Test
@@ -253,7 +321,7 @@ class DohBootstrapSpoofingDetectorTest {
             val result = detector.checkAll().getValue("Google")
 
             assertEquals(BootstrapVerdict.RESOLVE_FAILED, result.verdict)
-            assertEquals(null, result.bootstrapIp)
+            assertEquals(emptyList<DohBootstrapAddress>(), result.addresses)
         }
 
     @Test
@@ -273,7 +341,7 @@ class DohBootstrapSpoofingDetectorTest {
             val result = detector.checkAll().getValue("Google")
 
             assertEquals(BootstrapVerdict.RESOLVE_FAILED, result.verdict)
-            assertEquals(null, result.bootstrapIp)
+            assertEquals(emptyList<DohBootstrapAddress>(), result.addresses)
         }
 
     @Test

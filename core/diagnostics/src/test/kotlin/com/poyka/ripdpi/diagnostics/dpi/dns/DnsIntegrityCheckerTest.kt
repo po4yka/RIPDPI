@@ -236,7 +236,7 @@ class DnsIntegrityCheckerTest {
         }
 
     @Test
-    fun spoofedBootstrapProvidersAreExcludedFromBootstrapAwareDohProbes() =
+    fun mixedBootstrapProvidersAreExcludedFromBootstrapAwareDohProbes() =
         runTest {
             val dohJson = RecordingBootstrapAwareProbe(setOf("5.6.7.8"))
             val dohWire = RecordingBootstrapAwareProbe(setOf("5.6.7.8"))
@@ -246,10 +246,10 @@ class DnsIntegrityCheckerTest {
                     udpProbe = DnsUdpProbe { listOf("5.6.7.8") },
                     dohJsonProbe = dohJson,
                     dohWireProbe = dohWire,
-                    dohBootstrapDetector = spoofedGoogleBootstrapDetector(),
+                    dohBootstrapDetector = mixedGoogleBootstrapDetector(),
                 ).check(listOf("blocked.example"))
 
-            assertEquals(BootstrapVerdict.SPOOFED, result.dohBootstrapResults.single().verdict)
+            assertEquals(BootstrapVerdict.MIXED, result.dohBootstrapResults.single().verdict)
             assertEquals(setOf("dns.google"), dohJson.excludedHostnames)
             assertEquals(setOf("dns.google"), dohWire.excludedHostnames)
         }
@@ -337,9 +337,9 @@ class DnsIntegrityCheckerTest {
         ip: String,
     ): ByteArray = DoqIntegrityProbeTestFixtures.dnsResponse("blocked.example", transactionId, ip)
 
-    private fun spoofedGoogleBootstrapDetector(): DohBootstrapSpoofingDetector =
+    private fun mixedGoogleBootstrapDetector(): DohBootstrapSpoofingDetector =
         DohBootstrapSpoofingDetector(
-            resolver = { listOf("1.2.3.4") },
+            resolver = { listOf("8.8.8.8", "1.2.3.4") },
             metadata =
                 FakeSubnetMetadataLookup(
                     records =
@@ -347,7 +347,7 @@ class DnsIntegrityCheckerTest {
                             SubnetMetadata(IpRange("8.8.8.0/24"), asn = 15169, org = "Google LLC", country = "US"),
                             SubnetMetadata(IpRange("1.2.3.0/24"), asn = 12389, org = "Rostelecom", country = "RU"),
                         ),
-                    ipToAsn = mapOf("1.2.3.4" to 12389),
+                    ipToAsn = mapOf("8.8.8.8" to 15169, "1.2.3.4" to 12389),
                     ipToSubnet = mapOf("1.2.3.4" to IpRange("1.2.3.0/24")),
                 ),
             providers = listOf(DohProviderFilter("Google", "dns.google", "as(15169)")),

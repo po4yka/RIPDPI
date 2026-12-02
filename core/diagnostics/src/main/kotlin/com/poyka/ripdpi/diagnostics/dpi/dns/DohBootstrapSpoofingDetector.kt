@@ -26,6 +26,7 @@ enum class BootstrapVerdict {
     OK,
     SPOOFED,
     RESOLVE_FAILED,
+    MIXED,
 }
 
 data class DohProviderFilter(
@@ -37,11 +38,22 @@ data class DohProviderFilter(
 data class DohBootstrapResult(
     val providerName: String,
     val dohHostname: String,
-    val bootstrapIp: String?,
+    val expectedFilter: String,
+    val addresses: List<DohBootstrapAddress>,
+) {
+    val verdict: BootstrapVerdict =
+        when {
+            addresses.isEmpty() -> BootstrapVerdict.RESOLVE_FAILED
+            addresses.all { it.verdict == addresses.first().verdict } -> addresses.first().verdict
+            else -> BootstrapVerdict.MIXED
+        }
+}
+
+data class DohBootstrapAddress(
+    val ip: String,
     val discoveredAsn: Int?,
     val discoveredOrg: String?,
     val verdict: BootstrapVerdict,
-    val expectedFilter: String,
 )
 
 fun interface DohBootstrapResolver {
@@ -87,70 +99,66 @@ class DohBootstrapSpoofingDetector(
         }
 
     private suspend fun check(provider: DohProviderFilter): DohBootstrapResult =
-        withContext(ioDispatcher) { checkBlocking(provider) }
-
-    private suspend fun checkBlocking(provider: DohProviderFilter): DohBootstrapResult =
-        try {
-            val results = resolver.resolve(provider.dohHostname).map { address -> provider.classify(address) }
-            results.firstOrNull { result -> result.verdict == BootstrapVerdict.OK }
-                ?: results.firstOrNull { result -> result.verdict == BootstrapVerdict.SPOOFED }
-                ?: results.firstOrNull()
-                ?: provider.result(BootstrapVerdict.RESOLVE_FAILED)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: IOException) {
-            provider.result(BootstrapVerdict.RESOLVE_FAILED)
+        withContext(ioDispatcher) {
+            val addresses =
+                try {
+                    resolver.resolve(provider.dohHostname).distinct()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: IOException) {
+                    emptyList()
+                }
+            DohBootstrapResult(
+                provider.providerName,
+                provider.dohHostname,
+                provider.expectedFilter,
+                addresses.map { ip -> provider.classify(ip) },
+            )
         }
 
-    private suspend fun DohProviderFilter.classify(bootstrapIp: String): DohBootstrapResult {
-        val discoveredAsn = metadata.asnForIp(bootstrapIp)
-        val discoveredOrg = metadata.orgTermsForIp(bootstrapIp).firstOrNull()
-        val expectedFilterAst = SubnetFilterDsl.parse(expectedFilter)
-        val discoveredRange = metadata.subnetForIp(bootstrapIp)
-        val matchesIpMetadata = metadata.matchesFilterForIp(bootstrapIp, expectedFilterAst)
-        val expectedRanges = SubnetFilterEvaluator(metadata).evaluate(expectedFilterAst)
-        val knownToMetadata = discoveredAsn != null || discoveredOrg != null || discoveredRange != null
+    private suspend fun DohProviderFilter.classify(bootstrapIp: String): DohBootstrapAddress {
+        var nonPublic = false
+        var asn: Int? = null
+        var org: String? = null
         val verdict =
-            when {
-                !isPublicAddress(bootstrapIp) -> {
+            try {
+                nonPublic = !isPublicAddress(bootstrapIp)
+                asn = metadata.asnForIp(bootstrapIp)
+                org = metadata.orgTermsForIp(bootstrapIp).firstOrNull()
+                if (nonPublic) {
                     BootstrapVerdict.SPOOFED
+                } else {
+                    classifyPublicMetadata(
+                        bootstrapIp,
+                        asn != null || org != null,
+                    )
                 }
-
-                matchesIpMetadata || (discoveredRange != null && discoveredRange in expectedRanges) -> {
-                    BootstrapVerdict.OK
-                }
-
-                !knownToMetadata -> {
-                    BootstrapVerdict.RESOLVE_FAILED
-                }
-
-                else -> {
-                    BootstrapVerdict.SPOOFED
-                }
+            } catch (_: IOException) {
+                if (nonPublic) BootstrapVerdict.SPOOFED else BootstrapVerdict.RESOLVE_FAILED
             }
-        return result(
-            verdict = verdict,
-            bootstrapIp = bootstrapIp,
-            discoveredAsn = discoveredAsn,
-            discoveredOrg = discoveredOrg,
-        )
+        return DohBootstrapAddress(bootstrapIp, asn, org, verdict)
     }
 
-    private fun DohProviderFilter.result(
-        verdict: BootstrapVerdict,
-        bootstrapIp: String? = null,
-        discoveredAsn: Int? = null,
-        discoveredOrg: String? = null,
-    ): DohBootstrapResult =
-        DohBootstrapResult(
-            providerName = providerName,
-            dohHostname = dohHostname,
-            bootstrapIp = bootstrapIp,
-            discoveredAsn = discoveredAsn,
-            discoveredOrg = discoveredOrg,
-            verdict = verdict,
-            expectedFilter = expectedFilter,
-        )
+    private suspend fun DohProviderFilter.classifyPublicMetadata(
+        ip: String,
+        knownOwner: Boolean,
+    ): BootstrapVerdict {
+        val filter = SubnetFilterDsl.parse(expectedFilter)
+        val range = metadata.subnetForIp(ip)
+        val matches = metadata.matchesFilterForIp(ip, filter)
+        return when {
+            matches || (
+                range != null && range in
+                    SubnetFilterEvaluator(
+                        metadata,
+                    ).evaluate(filter)
+            ) -> BootstrapVerdict.OK
+
+            !knownOwner && range == null -> BootstrapVerdict.RESOLVE_FAILED
+
+            else -> BootstrapVerdict.SPOOFED
+        }
+    }
 }
 
 private fun isPublicAddress(ip: String): Boolean {

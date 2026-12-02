@@ -1678,6 +1678,7 @@
     <string name="diagnostics_doq_tls_failed">فشل TLS لاتصال DoQ</string>
     <string name="diagnostics_doq_integrity_divergent">استجابات DoQ متباينة</string>
     <string name="diagnostics_bootstrap_ok">ناجح</string>
+    <string name="diagnostics_bootstrap_mixed">نتائج مختلفة حسب العنوان</string>
     <string name="diagnostics_bootstrap_spoofed">مزوّر</string>
     <string name="diagnostics_bootstrap_resolve_failed">فشل حل الاسم</string>
     <string name="diagnostics_byoh_partial_body">محتوى غير مكتمل</string>

@@ -21,5 +21,5 @@ deployment_evidence: Repository change only.
 | Requirement | Execution step | Evidence | Result |
 |---|---|---|---|
 | REQ-SUITE-TIMEOUT | DGN-1796211317604777 | A single 18 KiB stall was detected before the fix. Suite and domain reachability JVM tests pass after the fix. | Pass |
-| REQ-BOOTSTRAP-ANSWERS | DGN-1796211319595638 | Mixed DNS address and presentation tests | Pending |
+| REQ-BOOTSTRAP-ANSWERS | DGN-1796211319595638 | All 45 targeted core tests passed. They check mixed addresses, partial ASN results and suite aggregation. | Pass |
 | REQ-SUBNET-CSV | DGN-1796211322295725 | Subnet discovery and CSV tests | Pending |

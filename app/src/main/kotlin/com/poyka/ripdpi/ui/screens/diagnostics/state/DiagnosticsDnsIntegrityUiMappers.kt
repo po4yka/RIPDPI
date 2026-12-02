@@ -5,6 +5,7 @@ import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityDomainResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityVerdict
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapAddress
 import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqBaselineLane
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqProbeResult
@@ -14,7 +15,6 @@ import kotlinx.collections.immutable.toPersistentList
 
 internal fun DnsIntegrityResult.toUiModel(stringResolver: StringResolver): DiagnosticsDnsIntegrityToolUiModel {
     val flagged = domains.count { result -> result.verdict != DnsIntegrityVerdict.DNS_OK }
-    val bootstrapFlagged = dohBootstrapResults.count { result -> result.verdict != BootstrapVerdict.OK }
     val checked = domains.size
     val dnsAgreement = checked > 0 && flagged == 0
     return DiagnosticsDnsIntegrityToolUiModel(
@@ -36,7 +36,6 @@ internal fun DnsIntegrityResult.toUiModel(stringResolver: StringResolver): Diagn
                 stringResolver,
                 checked,
                 flagged,
-                bootstrapFlagged,
             ),
         rows =
             domains
@@ -90,7 +89,6 @@ private fun DnsIntegrityResult.buildDnsIntegrityMetrics(
     stringResolver: StringResolver,
     checked: Int,
     flagged: Int,
-    bootstrapFlagged: Int,
 ) = buildList {
     add(
         DiagnosticsMetricUiModel(
@@ -154,12 +152,17 @@ private fun DnsIntegrityResult.buildDnsIntegrityMetrics(
     }
 }.toPersistentList()
 
-private fun DohBootstrapResult.toUiModel(stringResolver: StringResolver): DiagnosticsDohBootstrapUiModel =
+internal fun DohBootstrapResult.toUiModel(stringResolver: StringResolver): DiagnosticsDohBootstrapUiModel =
     DiagnosticsDohBootstrapUiModel(
         provider = providerName,
         hostname = dohHostname,
         verdict = verdict.displayLabel(stringResolver),
-        detail = bootstrapDetail(),
+        detail =
+            addresses
+                .joinToString("\n") { address ->
+                    val detail = address.bootstrapDetail()
+                    if (addresses.size == 1) detail else "$detail · ${address.verdict.displayLabel(stringResolver)}"
+                }.ifEmpty { expectedFilter },
         tone = verdict.tone(),
     )
 
@@ -237,18 +240,19 @@ internal fun DoqVerdict.displayLabel(strings: StringResolver): String =
 private fun BootstrapVerdict.displayLabel(strings: StringResolver): String =
     strings.getString(
         when (this) {
+            BootstrapVerdict.MIXED -> R.string.diagnostics_bootstrap_mixed
             BootstrapVerdict.OK -> R.string.diagnostics_bootstrap_ok
             BootstrapVerdict.SPOOFED -> R.string.diagnostics_bootstrap_spoofed
             BootstrapVerdict.RESOLVE_FAILED -> R.string.diagnostics_bootstrap_resolve_failed
         },
     )
 
-private fun DohBootstrapResult.bootstrapDetail(): String =
+private fun DohBootstrapAddress.bootstrapDetail(): String =
     buildList {
-        bootstrapIp?.let(::add)
+        add(ip)
         discoveredAsn?.let { asn -> add("AS$asn") }
         discoveredOrg?.let(::add)
-    }.joinToString(" · ").ifBlank { expectedFilter }
+    }.joinToString(" · ")
 
 private fun DnsIntegrityVerdict.tone(): DiagnosticsTone =
     when (this) {
@@ -291,7 +295,7 @@ internal fun DoqVerdict.tone(): DiagnosticsTone =
 private fun BootstrapVerdict.tone(): DiagnosticsTone =
     when (this) {
         BootstrapVerdict.OK -> DiagnosticsTone.Positive
-        BootstrapVerdict.SPOOFED -> DiagnosticsTone.Warning
+        BootstrapVerdict.MIXED, BootstrapVerdict.SPOOFED -> DiagnosticsTone.Warning
         BootstrapVerdict.RESOLVE_FAILED -> DiagnosticsTone.Neutral
     }
 

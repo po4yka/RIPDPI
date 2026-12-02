@@ -1571,6 +1571,7 @@
     <string name="diagnostics_doq_tls_failed">DoQ-TLS fehlgeschlagen</string>
     <string name="diagnostics_doq_integrity_divergent">Abweichende DoQ-Antworten</string>
     <string name="diagnostics_bootstrap_ok">erfolgreich</string>
+    <string name="diagnostics_bootstrap_mixed">Unterschiedliche Ergebnisse je Adresse</string>
     <string name="diagnostics_bootstrap_spoofed">gefälscht</string>
     <string name="diagnostics_bootstrap_resolve_failed">Namensauflösung fehlgeschlagen</string>
     <string name="diagnostics_byoh_partial_body">Unvollständiger Antwortinhalt</string>

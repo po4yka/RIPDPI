@@ -4,7 +4,9 @@ import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapAddress
 import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteProbeResult
 import com.poyka.ripdpi.platform.StringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -17,8 +19,8 @@ class DiagnosticsDnsIntegrityUiMappersTest {
     private val stringResolver = ResourceStringResolver()
 
     @Test
-    fun dnsIntegrityMapperSurfacesDohBootstrapTrustRows() {
-        val uiModel =
+    fun mixedBootstrapShowsEveryAddressAndFlagsTheSuiteRow() {
+        val result =
             DnsIntegrityResult(
                 domains = emptyList(),
                 stubIps = emptySet(),
@@ -28,21 +30,25 @@ class DiagnosticsDnsIntegrityUiMappersTest {
                         DohBootstrapResult(
                             providerName = "Google",
                             dohHostname = "dns.google",
-                            bootstrapIp = "1.2.3.4",
-                            discoveredAsn = 12389,
-                            discoveredOrg = "Rostelecom",
-                            verdict = BootstrapVerdict.SPOOFED,
+                            addresses =
+                                listOf(
+                                    DohBootstrapAddress("8.8.8.8", 15169, "Google LLC", BootstrapVerdict.OK),
+                                    DohBootstrapAddress("1.2.3.4", 12389, "Rostelecom", BootstrapVerdict.SPOOFED),
+                                ),
                             expectedFilter = "as(15169)",
                         ),
                     ),
-            ).toUiModel(stringResolver)
+            )
 
-        val row = uiModel.dohBootstrapRows.single()
+        val row = result.toUiModel(stringResolver).dohBootstrapRows.single()
         assertEquals("Google", row.provider)
         assertEquals("dns.google", row.hostname)
-        assertEquals("spoofed", row.verdict)
-        assertEquals("1.2.3.4 · AS12389 · Rostelecom", row.detail)
+        assertEquals("Mixed address results", row.verdict)
+        assertEquals("8.8.8.8 · AS15169 · Google LLC · ok\n1.2.3.4 · AS12389 · Rostelecom · spoofed", row.detail)
         assertEquals(DiagnosticsTone.Warning, row.tone)
+        val suiteRow = DpiSuiteProbeResult.DnsIntegrity(result).toDpiSuiteProbeRowUiModel(stringResolver)
+        assertEquals(DiagnosticsTone.Warning, suiteRow.tone)
+        assertEquals(row.detail, suiteRow.detailRows.single().detail)
     }
 
     private class ResourceStringResolver : StringResolver {
