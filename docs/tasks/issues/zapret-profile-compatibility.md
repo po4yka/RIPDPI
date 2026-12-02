@@ -2,7 +2,7 @@
 id: UIX-1796230496656872
 title: Report imported zapret2 profile compatibility
 kind: feature
-status: doing
+status: review
 area: ui
 priority: high
 owner: Android settings
