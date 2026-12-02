@@ -35,8 +35,8 @@ object ProfileAddressNativeBindings {
         val args = RipDpiProxyCmdPreferences(commandLine).args.drop(1)
         if (args.none { it == "-A" || it == "--auto" }) return emptyList()
         RipDpiNativeLoader.ensureLoaded()
-        val result = jniShadowedGroups(RipDpiJson.encodeToString(args)) ?: return emptyList()
-        return RipDpiJson.decodeFromString<List<Int>>(result)
+        val result = jniShadowedGroups(RipDpiJson.encodeToString(args))
+        return result?.let { RipDpiJson.decodeFromString<List<Int>>(it) }.orEmpty()
     }
 
     private external fun jniShadowedGroups(args: String): String?
