@@ -10,6 +10,8 @@ import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.dns.buildEncryptedDnsCandidatePlan
 import com.poyka.ripdpi.data.dns.builtInEncryptedDnsPathCandidates
 import com.poyka.ripdpi.data.dns.toEncryptedDnsPathCandidate
+import com.poyka.ripdpi.data.network.NetworkFingerprint
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.service.policy.applied.RuntimeTunnelReadyEvidence
 import com.poyka.ripdpi.service.testsupport.TestNetworkDnsBlockedPathStore
 import com.poyka.ripdpi.service.testsupport.TestNetworkDnsPathPreferenceStore
@@ -108,6 +110,42 @@ class VpnEncryptedDnsFailoverControllerTest {
 
             assertNull(env.overrides.override.value)
             assertEquals(0, env.state.consecutiveFailureEvents)
+        }
+
+    @Test
+    fun `losing or replacing the network while choosing a fallback keeps the configured resolver`() =
+        runTest {
+            val cellular = sampleFingerprint().copy(transport = "cellular")
+            for (replacement in listOf(null, cellular)) {
+                val env = newEnv()
+                var switchOnCapture = false
+                val network =
+                    object : NetworkFingerprintProvider {
+                        override fun capture(): NetworkFingerprint? =
+                            env.fingerprintProvider.capture().also {
+                                if (switchOnCapture) env.fingerprintProvider.fingerprint = replacement
+                            }
+                    }
+                val controller =
+                    VpnEncryptedDnsFailoverController(env.overrides, env.preferredPaths, env.blockedPaths, network)
+                val dns = cloudflareDohDns()
+                val signature = dnsSignature(dns, null)
+                val scope = env.fingerprint.scopeKey()
+                controller.evaluate(env.state, dns, signature, scope, dnsTelemetry(0, 0))
+                switchOnCapture = true
+
+                val changed =
+                    controller.evaluate(
+                        env.state,
+                        dns,
+                        signature,
+                        scope,
+                        dnsTelemetry(2, 2, "resolver timeout"),
+                    )
+                assertFalse(changed)
+                assertNull(env.overrides.override.value)
+                assertTrue(env.blockedPaths.getBlockedPathKeys(scope).isEmpty())
+            }
         }
 
     @Test
@@ -588,35 +626,28 @@ class VpnEncryptedDnsFailoverControllerTest {
         }
 
     @Test
-    fun `failover during a deferred handover records no block for the previous network`() =
+    fun `unapplied network changes cannot use the previous sessions DNS failures`() =
         runTest {
             val env = newEnv()
             val dns = cloudflareDohDns()
+            val signature = dnsSignature(dns, null)
             val previousScope = env.fingerprint.scopeKey()
-            val captive = env.fingerprint.copy(networkValidated = false, captivePortalDetected = true)
-            env.fingerprintProvider.fingerprint = captive
+            val cellular = env.fingerprint.copy(transport = "cellular")
+            env.controller.evaluate(env.state, dns, signature, previousScope, dnsTelemetry(0, 0))
+            env.fingerprintProvider.fingerprint = cellular
 
-            suspend fun observe(
-                queries: Long,
-                failures: Long,
-                error: String?,
-            ) = env.controller.evaluate(
-                env.state,
-                dns,
-                dnsSignature(dns, null),
-                previousScope,
-                dnsTelemetry(queries, failures, error),
+            assertFalse(
+                env.controller.evaluate(
+                    env.state,
+                    dns,
+                    signature,
+                    previousScope,
+                    dnsTelemetry(2, 2, "resolver timeout"),
+                ),
             )
-            observe(10, 0, null)
-            assertFalse(observe(11, 1, "Timeout: resolver timed out"))
-            assertTrue(observe(12, 2, "Timeout: resolver timed out"))
-
+            assertNull(env.overrides.override.value)
             assertTrue(env.blockedPaths.getBlockedPathKeys(previousScope).isEmpty())
-            assertEquals(
-                captive.scopeKey(),
-                env.overrides.override.value
-                    ?.networkScopeKey,
-            )
+            assertTrue(env.blockedPaths.getBlockedPathKeys(cellular.scopeKey()).isEmpty())
         }
 
     @Test

@@ -107,24 +107,24 @@ internal class VpnEncryptedDnsFailoverController(
             // ODoH fails closed: every built-in candidate would reveal the client address to the resolver.
             encryptedDns.isOdoh ||
                 isLocalTunnelDnsFailure(lastDnsError) ||
-                // With no network at all, every resolver fails; that says nothing about a path.
-                networkFingerprintProvider.capture() == null ||
                 (source.usesSharedProxy && isAmbiguousProxyFailure(lastDnsError))
-        return if (keepCurrentPath) {
+        return if (keepCurrentPath || networkScopeKey == null || currentNetworkScope() != networkScopeKey) {
             // These failures cannot identify a blocked DNS endpoint (or failover is not allowed).
             // Consume their counters so they cannot trigger a later endpoint failover.
-            state.lastObservedDnsQueriesTotal = telemetry.dnsQueriesTotal
-            state.lastObservedDnsFailuresTotal = telemetry.dnsFailuresTotal
-            state.lastObservedResolverFailuresTotal = telemetry.dnsResolverFailuresTotal
-            state.pathStartQueries = telemetry.dnsQueriesTotal
-            state.pathStartFailures = telemetry.dnsFailuresTotal
-            state.consecutiveFailureEvents = 0
+            resetCounters(
+                state,
+                telemetry.dnsQueriesTotal,
+                telemetry.dnsFailuresTotal,
+                telemetry.dnsResolverFailuresTotal,
+            )
             false
         } else {
             observeSuccessfulPath(state, currentPath, networkScopeKey, telemetry)
             failoverAfterFailure(state, encryptedDns, currentPath, networkScopeKey, telemetry, source.usesSharedProxy)
         }
     }
+
+    private fun currentNetworkScope(): String? = networkFingerprintProvider.capture()?.scopeKey()
 
     private suspend fun synchronizeNetworkScope(
         state: VpnEncryptedDnsFailoverState,
@@ -238,7 +238,7 @@ internal class VpnEncryptedDnsFailoverController(
         state: VpnEncryptedDnsFailoverState,
         encryptedDns: ActiveDnsSettings,
         currentPath: EncryptedDnsPathCandidate,
-        networkScopeKey: String?,
+        networkScopeKey: String,
         telemetry: NativeRuntimeSnapshot,
         dnsUsesSharedProxy: Boolean,
     ): Boolean {
@@ -256,11 +256,16 @@ internal class VpnEncryptedDnsFailoverController(
         }
         if ((!failureObserved && !retryExhausted) || state.exhausted) return false
 
-        // The session scope lags a deferred (captive-portal) handover; use the live network.
-        val liveScopeKey = networkFingerprintProvider.capture()?.scopeKey()
-        if (liveScopeKey == networkScopeKey) {
-            recordBlockedPath(state, currentPath.pathKey(), networkScopeKey, telemetry.lastDnsError.orEmpty())
+        if (currentNetworkScope() != networkScopeKey) {
+            resetCounters(
+                state,
+                telemetry.dnsQueriesTotal,
+                telemetry.dnsFailuresTotal,
+                telemetry.dnsResolverFailuresTotal,
+            )
+            return false
         }
+        recordBlockedPath(state, currentPath.pathKey(), networkScopeKey, telemetry.lastDnsError.orEmpty())
         val nextPath = selectNextPath(state, encryptedDns, currentPath.pathKey())
         return if (nextPath == null) {
             log.w { "all candidates exhausted after ${state.attemptedPathKeys.size} attempts" }
@@ -268,7 +273,7 @@ internal class VpnEncryptedDnsFailoverController(
             state.exhaustedAt = clock.nowMillis()
             false
         } else {
-            activatePath(state, nextPath, telemetry.lastDnsError.orEmpty(), liveScopeKey)
+            activatePath(state, nextPath, telemetry.lastDnsError.orEmpty(), networkScopeKey)
             true
         }
     }
@@ -317,12 +322,11 @@ internal class VpnEncryptedDnsFailoverController(
     private suspend fun recordBlockedPath(
         state: VpnEncryptedDnsFailoverState,
         currentPathKey: String,
-        networkScopeKey: String?,
+        networkScopeKey: String,
         error: String,
     ) {
         val blockReason = classifyBlockReason(error) ?: return
-        val fingerprintHash = networkScopeKey ?: return
-        networkDnsBlockedPathStore.recordBlockedPath(fingerprintHash, currentPathKey, blockReason)
+        networkDnsBlockedPathStore.recordBlockedPath(networkScopeKey, currentPathKey, blockReason)
         state.blockedPathKeys = state.blockedPathKeys + currentPathKey
         log.w { "DNS path blocked; reason=$blockReason" }
     }
@@ -342,7 +346,7 @@ internal class VpnEncryptedDnsFailoverController(
         state: VpnEncryptedDnsFailoverState,
         nextPath: EncryptedDnsPathCandidate,
         lastDnsError: String,
-        networkScopeKey: String?,
+        networkScopeKey: String,
     ) {
         resolverOverrideStore.setTemporaryOverride(
             nextPath.toTemporaryResolverOverride(
