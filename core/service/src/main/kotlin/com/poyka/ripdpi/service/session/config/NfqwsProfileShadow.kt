@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.service.session.config
 
-// The root helper accepts at most 256 strategy arguments after the executable.
-private const val MaxStrategyArgs = 256
+private const val MaxRootHelperStrategyArgs = 256
 
 internal data class NfqwsProfileShadow(
     val coveringProfile: Int,
@@ -9,7 +8,7 @@ internal data class NfqwsProfileShadow(
 )
 
 internal fun nfqwsProfileShadow(args: List<String>): NfqwsProfileShadow? {
-    if (args.size > MaxStrategyArgs + 1 || args.firstOrNull() != "nfqws2") return null
+    if (args.size > MaxRootHelperStrategyArgs + 1 || args.firstOrNull() != "nfqws2") return null
     val scan = ProfileScan()
     return if (args.asSequence().drop(1).all(scan::accept)) scan.result() else null
 }
