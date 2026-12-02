@@ -91,6 +91,19 @@ class DpiSuiteVerdictAggregatorTest {
     }
 
     @Test
+    fun oneBandTimeoutWithSuccessfulOtherAttemptsIsInconclusive() {
+        val reachability = domainReachability(DomainVerdict.TCP16_BAND)
+        val domain =
+            reachability.results.single().copy(
+                tls13 = AttemptResult(AttemptStatus.TCP16_BAND_TIMEOUT, bytesRead = 18 * 1024),
+            )
+        val result = reachability.copy(results = listOf(domain))
+        val aggregate = DpiSuiteVerdictAggregator.aggregate(listOf(result))
+        assertEquals(SuiteVerdict.INCONCLUSIVE, aggregate.verdict)
+        assertEquals(listOf(result), aggregate.results)
+    }
+
+    @Test
     fun interruptedTcp16TrainDoesNotEstablishDpi() {
         val aggregate =
             DpiSuiteVerdictAggregator.aggregate(

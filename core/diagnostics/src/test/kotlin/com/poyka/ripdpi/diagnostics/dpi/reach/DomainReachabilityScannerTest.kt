@@ -152,6 +152,35 @@ class DomainReachabilityScannerTest {
         }
 
     @Test
+    fun blockPageEvidenceSurvivesATimeoutOnAnotherAttempt() =
+        runTest {
+            val result =
+                scanner(
+                    attempts = { kind ->
+                        when (kind) {
+                            ReachabilityProbeKind.HTTP -> {
+                                AttemptResult(AttemptStatus.ISP_PAGE)
+                            }
+
+                            ReachabilityProbeKind.TLS13 -> {
+                                AttemptResult(
+                                    AttemptStatus.TCP16_BAND_TIMEOUT,
+                                    bytesRead = 18_432,
+                                )
+                            }
+
+                            ReachabilityProbeKind.TLS12 -> {
+                                AttemptResult(AttemptStatus.OK)
+                            }
+                        }
+                    },
+                ).scan(listOf("example.com"), stubIps = emptySet()).single()
+
+            assertEquals(DomainVerdict.ISP_PAGE, result.verdict)
+            assertEquals(18_432, result.tls13.bytesRead)
+        }
+
+    @Test
     fun tls12OnlyBlockDetectedWhenTls13Succeeds() =
         runTest {
             val result =

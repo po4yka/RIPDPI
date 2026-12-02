@@ -257,8 +257,8 @@ class DomainReachabilityScanner(
         val tls12OnlyWorks = tls12.completed() && tls13.isVersionInterference()
 
         return when {
-            hasTcp16Band -> DomainVerdict.TCP16_BAND
             hasIspPage -> DomainVerdict.ISP_PAGE
+            hasTcp16Band -> DomainVerdict.TCP16_BAND
             hasHttpBlock || hasTlsBlock -> DomainVerdict.BLOCKED
             tls13OnlyWorks || tls12OnlyWorks -> DomainVerdict.TLS_VERSION_BLOCK
             attempts.all { it.status == AttemptStatus.ERROR } -> DomainVerdict.UNREACHABLE

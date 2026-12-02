@@ -93,9 +93,7 @@ object DpiSuiteVerdictAggregator {
     private fun hasDpiDetection(result: DpiSuiteProbeResult): Boolean =
         when (result) {
             is DpiSuiteProbeResult.DomainReachability -> {
-                result.results.any { domain ->
-                    domain.verdict == DomainVerdict.ISP_PAGE || domain.verdict == DomainVerdict.TCP16_BAND
-                }
+                result.results.any { domain -> domain.verdict == DomainVerdict.ISP_PAGE }
             }
 
             else -> {
