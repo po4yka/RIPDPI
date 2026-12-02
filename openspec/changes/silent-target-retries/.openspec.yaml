@@ -1,0 +1,3 @@
+schema: ripdpi-change
+created: 2026-12-02
+goal: PRX-1796207109047618 Limit automatic retries for a silent target
