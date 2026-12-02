@@ -52,10 +52,13 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     // ripdpi-proxy-runtime feeds the process-wide QualityWindow. See
     // `quality_sink.rs` for the composition rationale.
     let observer = ProxyTelemetryObserver { state: session.telemetry.clone() };
-    let control = Arc::new(EmbeddedProxyControl::new_with_context(
-        Some(Arc::new(CompositeProxyTelemetrySink::new(observer))),
-        session.runtime_context.clone(),
-    ));
+    let control = Arc::new(
+        EmbeddedProxyControl::new_with_context(
+            Some(Arc::new(CompositeProxyTelemetrySink::new(observer))),
+            session.runtime_context.clone(),
+        )
+        .with_local_name_resolver(session.local_resolver.clone()),
+    );
 
     {
         let mut state = session.state.lock().unwrap_or_else(PoisonError::into_inner);

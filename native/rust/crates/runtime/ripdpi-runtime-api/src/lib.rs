@@ -74,7 +74,7 @@ pub use desync_evidence::{
 pub use telemetry_sink::{ListenerAddress, RuntimeTelemetrySink};
 
 // --- Control surface ---
-pub use embedded_control::EmbeddedProxyControl;
+pub use embedded_control::{EmbeddedProxyControl, LocalNameResolver};
 
 // --- Process-global telemetry registry ---
 pub use global_telemetry::{clear_runtime_telemetry, current_runtime_telemetry, install_runtime_telemetry};

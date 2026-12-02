@@ -1,10 +1,14 @@
 package com.poyka.ripdpi.ui.screens.dns
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +24,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
+import com.poyka.ripdpi.data.dns.LocalNetworkDnsState
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.screens.settings.ValidOdohConfigsHex
@@ -41,6 +46,27 @@ import org.robolectric.annotation.GraphicsMode
 class DnsSettingsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun localDnsShowsTheResolverAndDisablesTheRuleAfterLeavingWifi() {
+        val rule =
+            mutableStateOf(
+                LocalNetworkDnsState(scopeKey = "home", enabled = true, resolver = "192.168.1.1", wifiAvailable = true),
+            )
+        val updates = mutableListOf<Pair<String, Boolean>>()
+        composeRule.setContent {
+            RipDpiTheme {
+                LocalNetworkDnsCard(rule.value, null, false, {}, { key, enabled -> updates += key to enabled })
+            }
+        }
+        val toggle = composeRule.onNode(isToggleable())
+        toggle.assertIsOn().performClick()
+        composeRule.onNode(hasContentDescription("192.168.1.1", substring = true)).assertExists()
+        assertEquals(listOf("home" to false), updates)
+        composeRule.runOnIdle { rule.value = LocalNetworkDnsState() }
+        toggle.assertIsNotEnabled()
+        composeRule.onNode(hasContentDescription("192.168.1.1", substring = true)).assertDoesNotExist()
+    }
 
     @Test
     fun ipv6PlainDnsIsRejectedWhileIpv6IsOff() {

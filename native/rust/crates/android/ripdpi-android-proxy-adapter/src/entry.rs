@@ -1,5 +1,5 @@
 use android_support::init_android_logging;
-use jni::objects::JString;
+use jni::objects::{JObject, JString};
 use jni::sys::{jboolean, jint, jlong, jstring};
 use jni::{EnvUnowned, Outcome};
 
@@ -7,16 +7,23 @@ use ripdpi_android_bridge_support::{NativeBridgeError, NativeBridgeErrorDomain, 
 
 use crate::entry_error::{log_and_throw, log_and_throw_with_payload};
 use crate::geo_versions::{geoip_metadata, validate_database};
-use crate::lifecycle::{create_session, destroy_session, start_session, stop_session, update_network_snapshot};
+use crate::lifecycle::{
+    create_session, destroy_session, local_name_resolver, start_session, stop_session, update_network_snapshot,
+};
 use crate::telemetry::{poll_proxy_forwarding_evidence, poll_proxy_telemetry};
 
 fn proxy_bridge_error(code: &'static str, message: &str) -> NativeBridgeError {
     NativeBridgeError::new(NativeBridgeErrorDomain::Proxy, code, message)
 }
 
-pub fn proxy_create_entry(mut env: EnvUnowned<'_>, config_json: JString) -> jlong {
+pub fn proxy_create_entry(mut env: EnvUnowned<'_>, bindings: JObject, config_json: JString) -> jlong {
     init_android_logging("ripdpi-native");
-    match env.with_env(move |env| -> jni::errors::Result<jlong> { Ok(create_session(env, config_json)) }).into_outcome()
+    match env
+        .with_env(move |env| -> jni::errors::Result<jlong> {
+            let resolver = local_name_resolver(env, bindings)?;
+            Ok(create_session(env, config_json, resolver))
+        })
+        .into_outcome()
     {
         Outcome::Ok(handle) => handle,
         Outcome::Err(err) => {

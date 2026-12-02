@@ -17,6 +17,7 @@ pub(crate) static SESSIONS: std::sync::LazyLock<HandleRegistry<ProxySession>> =
 
 pub(crate) struct ProxySession {
     pub(crate) config: RuntimeConfig,
+    pub(crate) local_resolver: Arc<ripdpi_runtime_api::LocalNameResolver>,
     pub(crate) runtime_context: Option<ProxyRuntimeContext>,
     pub(crate) telemetry: Arc<ProxyTelemetryState>,
     pub(crate) state: Mutex<ProxySessionState>,

@@ -46,7 +46,7 @@
     <string name="dns_active_route_saved">يحل الأسماء التي يعالجها الوكيل المحلي. يظل DNS الجهاز دون تغيير.</string>
     <string name="dns_proxy_banner_title">وضع الوكيل نشط</string>
     <string name="dns_save_in_progress">جارٍ حفظ إعدادات DNS. حاول مرة أخرى.</string>
-    <string name="dns_proxy_banner_body">لا يغيّر وضع الوكيل DNS الجهاز. يحل DNS المشفّر الأسماء التي يعالجها الوكيل المحلي؛ ويمكن لوضع VPN اعتراض DNS الجهاز باستخدام محلل متوافق.</string>
+    <string name="dns_proxy_banner_body">لا يغيّر وضع الوكيل DNS الجهاز. يحل DNS المشفّر الأسماء العامة التي يعالجها الوكيل المحلي؛ ويمكن لوضع VPN اعتراض DNS الجهاز باستخدام محلل متوافق.</string>
     <string name="dns_private_dns_info_title">يتولَّى RIPDPI معالجة DNS بنفسه</string>
     <string name="dns_private_dns_info_body">يحلِّل RIPDPI DNS عبر معترِض مدمج داخل VPN. إعداد DNS الخاص بنظام Android لا يغيِّر طريقة حلِّ الأسماء أثناء تشغيل VPN.</string>
     <string name="dns_private_dns_warning_title">DNS الخاص بالنظام مُفعَّل</string>
@@ -86,4 +86,10 @@
     <string name="dns_custom_doq_unavailable">يعمل DoQ في وضع الوكيل فقط. يستخدم DNS في VPN بروتوكول SOCKS5 الذي لا يدعم DoQ. أوقف VPN النشط قبل تبديل الوضع.</string>
     <string name="dns_custom_odoh_config_invalid">أدخل بايتات إعداد ODoH صالحة بمفتاح مدعوم.</string>
     <string name="dns_custom_odoh_config_expired">انتهت صلاحية إعداد ODoH. أدخل بايتات جديدة ووقت الحصول عليها.</string>
+    <string name="dns_local_title">استخدام DNS لشبكة Wi-Fi هذه للأسماء المحلية</string>
+    <string name="dns_local_location">اسمح بالوصول إلى الموقع الجغرافي الدقيق ليتمكن Android من التعرّف على شبكة Wi-Fi هذه.</string>
+    <string name="dns_local_network_access">اسمح بالوصول إلى الشبكة المحلية لحلّ الأسماء على شبكة Wi-Fi هذه.</string>
+    <string name="dns_local_unavailable">اتصل بشبكة Wi-Fi وفعّل الموقع الجغرافي للجهاز للتعرّف على الشبكة.</string>
+    <string name="dns_local_resolver">DNS لشبكة Wi-Fi · %1$s</string>
+    <string name="dns_local_system">يستخدم Android نظام DNS الخاص بشبكة Wi-Fi هذه.</string>
 </resources>

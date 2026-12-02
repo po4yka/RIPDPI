@@ -141,6 +141,7 @@ pub(super) struct RuntimeState {
     awg_dns_servers: Box<[IpAddr]>,
     services: ServicesStateHandle,
     active_clients: Arc<AtomicUsize>,
+    local_lookups: Arc<AtomicUsize>,
     active_tcp_sockets: ActiveSocketRegistry,
     active_upstream_tcp_sockets: ActiveSocketRegistry,
     candidate_refusal_trials: std::sync::Arc<CandidateRefusalTrials>,
@@ -193,6 +194,7 @@ mod failure;
 mod handshake;
 pub(in crate::runtime) mod learning;
 mod listener;
+mod local_names;
 pub(in crate::runtime) mod model;
 mod payload;
 mod relay;
@@ -371,6 +373,7 @@ impl RuntimeState {
             awg_dns_servers: config.awg_dns_servers.clone().into_boxed_slice(),
             services: handle,
             active_clients: Arc::new(AtomicUsize::new(0)),
+            local_lookups: Arc::new(AtomicUsize::new(0)),
             active_tcp_sockets: ActiveSocketRegistry::default(),
             active_upstream_tcp_sockets: ActiveSocketRegistry::default(),
             candidate_refusal_trials: std::sync::Arc::new(CandidateRefusalTrials::default()),

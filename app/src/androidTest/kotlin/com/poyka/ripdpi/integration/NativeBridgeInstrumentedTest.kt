@@ -14,6 +14,8 @@ import com.poyka.ripdpi.core.WarpProbeSocketController
 import com.poyka.ripdpi.core.runtime.RipDpiProxy
 import com.poyka.ripdpi.core.runtime.Tun2SocksTunnel
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.dns.LocalNetworkHostResolver
+import com.poyka.ripdpi.e2e.socksTcpRoundTrip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -205,6 +207,39 @@ class NativeBridgeInstrumentedTest {
             assertStoppedExitCode(proxyJob.await())
         }
     }
+
+    @Test
+    fun proxyResolvesPrinterWithItsOwnAndroidBinding() =
+        runBlocking {
+            val resolver =
+                LocalNetworkHostResolver { name ->
+                    if (name == "printer") arrayOf("127.0.0.1") else emptyArray()
+                }
+            val proxy = RipDpiProxy(RipDpiProxyNativeBindings(resolver))
+            val port = reserveLoopbackPort()
+            val preferences = RipDpiProxyCmdPreferences("--ip 127.0.0.1 --port $port")
+            ServerSocket().use { origin ->
+                origin.bind(InetSocketAddress("127.0.0.1", 0))
+                origin.soTimeout = 5_000
+                val proxyJob = async(Dispatchers.IO) { proxy.startProxy(preferences) }
+                try {
+                    awaitPortOpen(port)
+                    val echo =
+                        async(Dispatchers.IO) {
+                            origin.accept().use { socket ->
+                                socket.soTimeout = 5_000
+                                socket.getOutputStream().write(socket.getInputStream().read())
+                            }
+                        }
+                    val reply = socksTcpRoundTrip(port, "printer", origin.localPort, byteArrayOf(42))
+                    assertArrayEquals(byteArrayOf(42), reply)
+                    echo.await()
+                } finally {
+                    proxy.stopProxy()
+                    assertStoppedExitCode(proxyJob.await())
+                }
+            }
+        }
 
     @Test
     fun proxyWrapperStartsWithCommandLinePayload() {

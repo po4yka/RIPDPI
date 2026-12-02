@@ -1,4 +1,4 @@
-use super::{RuntimeState, handshake::resolve_localhost};
+use super::RuntimeState;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -21,14 +21,8 @@ impl RuntimeState {
             return Vec::new();
         }
         let config = self.handshake_settings.session_config;
-        if let Ok(ip) = host.parse() {
-            return vec![ip];
-        }
-        if let Some(local) = resolve_localhost(host, config.ipv6) {
-            return vec![local.ip()];
-        }
-        if !config.resolve {
-            return Vec::new();
+        if let Some(addresses) = self.client_local_addresses(host, config.ipv6, config.resolve, &cancelled) {
+            return addresses;
         }
         self.dns_lookup(host, self.handshake_protect_path().as_deref())
             .and_then(|lookup| lookup.addresses(config.ipv6, deadline, &|| self.shutdown_requested()))

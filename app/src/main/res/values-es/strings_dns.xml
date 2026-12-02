@@ -34,7 +34,7 @@
     <string name="dns_protocol_builtin_and_custom">Integrado + personalizado</string>
     <string name="dns_protocol_doh_body">Mejor flujo por defecto. Los perfiles integrados de Cloudflare, Google, Quad9 y AdGuard están listos para usar.</string>
     <string name="dns_save_in_progress">Se está guardando la configuración DNS. Inténtalo de nuevo.</string>
-    <string name="dns_proxy_banner_body">El modo Proxy no cambia el DNS del dispositivo. El DNS cifrado resuelve los nombres que maneja el proxy local; el modo VPN puede interceptar el DNS del dispositivo con un resolutor compatible.</string>
+    <string name="dns_proxy_banner_body">El modo Proxy no cambia el DNS del dispositivo. El DNS cifrado resuelve los nombres públicos que maneja el proxy local; el modo VPN puede interceptar el DNS del dispositivo con un resolutor compatible.</string>
     <string name="dns_private_dns_info_title">RIPDPI gestiona el DNS por sí mismo</string>
     <string name="dns_private_dns_info_body">RIPDPI resuelve el DNS mediante su propio interceptor dentro de la VPN. El ajuste de DNS privado del sistema Android no cambia cómo se resuelven los nombres mientras la VPN está activa.</string>
     <string name="dns_private_dns_warning_title">El DNS privado del sistema está activado</string>
@@ -86,4 +86,10 @@
     <string name="dns_custom_doq_unavailable">DoQ solo funciona en modo Proxy. El DNS de la VPN usa SOCKS5 y no admite DoQ. Detén la VPN activa antes de cambiar de modo.</string>
     <string name="dns_custom_odoh_config_invalid">Introduce bytes de configuración ODoH válidos con una clave compatible.</string>
     <string name="dns_custom_odoh_config_expired">La configuración ODoH ha caducado. Introduce nuevos bytes y la hora de obtención.</string>
+    <string name="dns_local_title">Usar el DNS de esta red Wi-Fi para los nombres locales</string>
+    <string name="dns_local_location">Permite el acceso a la ubicación precisa para que Android pueda identificar esta red Wi-Fi.</string>
+    <string name="dns_local_network_access">Permite el acceso a la red local para resolver nombres en esta red Wi-Fi.</string>
+    <string name="dns_local_unavailable">Conéctate a una red Wi-Fi y activa la ubicación del dispositivo para identificarla.</string>
+    <string name="dns_local_resolver">DNS de la red Wi-Fi · %1$s</string>
+    <string name="dns_local_system">Android usa el DNS de esta red Wi-Fi.</string>
 </resources>

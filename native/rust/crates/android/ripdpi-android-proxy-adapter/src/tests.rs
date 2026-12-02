@@ -175,6 +175,7 @@ fn proxy_state_rejects_destroy_when_running() {
 fn destroy_removes_idle_proxy_session() {
     let handle = SESSIONS.insert(ProxySession {
         config: RuntimeConfig::default(),
+        local_resolver: Arc::new(|_| Vec::new()),
         runtime_context: None,
         telemetry: Arc::new(ProxyTelemetryState::new(None)),
         state: Mutex::new(ProxySessionState::Idle),
@@ -446,6 +447,7 @@ impl ProxySessionHarness {
 
         let handle = SESSIONS.insert(ProxySession {
             config: RuntimeConfig::default(),
+            local_resolver: Arc::new(|_| Vec::new()),
             runtime_context: None,
             telemetry: Arc::new(ProxyTelemetryState::new(None)),
             state: Mutex::new(ProxySessionState::Idle),
@@ -588,7 +590,8 @@ fn test_listen_port() -> u16 {
 
 fn jni_create(env: &mut Env<'_>, config_json: &str) -> jlong {
     let config_json = env.new_string(config_json).expect("create config json");
-    crate::proxy_create_entry(env_to_unowned(env), config_json)
+    let receiver = env.new_string("proxy bindings").expect("create bindings receiver");
+    crate::proxy_create_entry(env_to_unowned(env), receiver.into(), config_json)
 }
 
 fn jni_start(env: &mut Env<'_>, handle: jlong) -> i32 {

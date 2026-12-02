@@ -16,6 +16,8 @@ use crate::network_snapshot::NetworkSnapshotState;
 use crate::sync::{Arc, AtomicBool, Mutex, Ordering};
 use crate::telemetry_sink::RuntimeTelemetrySink;
 
+pub type LocalNameResolver = dyn Fn(&str) -> Vec<std::net::IpAddr> + Send + Sync;
+
 const DESYNC_EXECUTION_EVIDENCE_LIMIT: usize = 32;
 
 /// Shared, cloneable control handle for an embedded proxy runtime.
@@ -37,6 +39,7 @@ pub struct EmbeddedProxyControl {
     /// Uses `std::sync::Arc` explicitly: arc-swap is not loom-compatible,
     /// and no loom tests exercise this field.
     network_snapshot: NetworkSnapshotState,
+    local_name_resolver: Option<std::sync::Arc<LocalNameResolver>>,
 }
 
 impl EmbeddedProxyControl {
@@ -66,7 +69,17 @@ impl EmbeddedProxyControl {
             desync_execution_evidence: DesyncExecutionEvidenceCollector::new(desync_evidence_generation),
             runtime_context,
             network_snapshot: NetworkSnapshotState::default(),
+            local_name_resolver: None,
         }
+    }
+
+    pub fn with_local_name_resolver(mut self, resolver: std::sync::Arc<LocalNameResolver>) -> Self {
+        self.local_name_resolver = Some(resolver);
+        self
+    }
+
+    pub fn local_name_resolver(&self) -> Option<std::sync::Arc<LocalNameResolver>> {
+        self.local_name_resolver.clone()
     }
 
     /// Signal a cooperative shutdown. Visible to every clone of this handle.

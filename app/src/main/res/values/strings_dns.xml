@@ -48,7 +48,7 @@
     <string name="dns_active_route_saved">Resolves names handled by the local proxy. Device DNS is unchanged.</string>
     <string name="dns_proxy_banner_title">Proxy mode is active</string>
     <string name="dns_save_in_progress">DNS settings are being saved. Try again.</string>
-    <string name="dns_proxy_banner_body">Proxy mode leaves device DNS unchanged. Encrypted DNS resolves names handled by the local proxy; VPN mode can intercept device DNS with a supported resolver.</string>
+    <string name="dns_proxy_banner_body">Proxy mode leaves device DNS unchanged. Encrypted DNS resolves public names handled by the local proxy; VPN mode can intercept device DNS with a supported resolver.</string>
     <string name="dns_private_dns_info_title">RIPDPI handles DNS itself</string>
     <string name="dns_private_dns_info_body">RIPDPI resolves DNS through its own in-VPN interceptor. Android\'s system Private DNS setting does not change how names are resolved while the VPN is active.</string>
     <string name="dns_private_dns_warning_title">System Private DNS is on</string>
@@ -90,4 +90,10 @@
     <string name="dns_custom_doq_unavailable">DoQ works only in Proxy mode. VPN DNS uses SOCKS5 and cannot use DoQ. Stop an active VPN before switching.</string>
     <string name="dns_custom_odoh_config_invalid">Enter valid ODoH target configuration bytes with a supported key.</string>
     <string name="dns_custom_odoh_config_expired">The ODoH target configuration has expired. Enter fresh bytes and retrieval time.</string>
+    <string name="dns_local_title">Use this Wi-Fi network’s DNS for local names</string>
+    <string name="dns_local_location">Allow precise location so Android can identify this Wi-Fi network.</string>
+    <string name="dns_local_network_access">Allow local network access to resolve names on this Wi-Fi network.</string>
+    <string name="dns_local_unavailable">Connect to Wi-Fi and turn on device location to identify the network.</string>
+    <string name="dns_local_resolver">Wi-Fi DNS · %1$s</string>
+    <string name="dns_local_system">Android uses the DNS of this Wi-Fi network.</string>
 </resources>

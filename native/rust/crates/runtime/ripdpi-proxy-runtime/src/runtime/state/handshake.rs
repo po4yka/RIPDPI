@@ -25,6 +25,7 @@ impl RuntimeState {
         self.handshake_settings.connect_timeout
     }
     pub(in crate::runtime) fn check_remote_domain_policy(&self, host: &str, port: u16) -> io::Result<()> {
+        self.require_public_name(host)?;
         let action = self.destination_routing.evaluate_unresolved(
             host,
             port,
@@ -215,28 +216,18 @@ impl RuntimeState {
         host: &str,
         should_cancel: Option<&dyn Fn() -> bool>,
     ) -> Option<SocketAddr> {
-        use std::net::IpAddr;
-
-        if should_cancel.is_some_and(|cancelled| cancelled()) {
+        let cancelled = || self.shutdown_requested() || should_cancel.is_some_and(|check| check());
+        if cancelled() {
             return None;
         }
-        if let Ok(ip) = host.parse::<IpAddr>() {
-            return Some(SocketAddr::new(ip, 0));
-        }
-
         let session_config = self.handshake_settings.session_config;
-        if let Some(loopback) = resolve_localhost(host, session_config.ipv6) {
-            return Some(loopback);
+        if let Some(addresses) =
+            self.client_local_addresses(host, session_config.ipv6, session_config.resolve, &cancelled)
+        {
+            return addresses.into_iter().next().map(|ip| SocketAddr::new(ip, 0));
         }
-        if !session_config.resolve {
-            return None;
-        }
-
         let protect_path = self.handshake_protect_path();
-        self.dns_lookup(host, protect_path.as_deref())
-            .ok()?
-            .first_address(session_config.ipv6, should_cancel.unwrap_or(&|| false))
-            .ok()
+        self.dns_lookup(host, protect_path.as_deref()).ok()?.first_address(session_config.ipv6, &cancelled).ok()
     }
     pub(in crate::runtime) fn resolve_handshake_name(&self, host: &str, deadline: Instant) -> Option<SocketAddr> {
         self.resolve_proxy_name_with_cancellation(
@@ -290,15 +281,4 @@ impl RuntimeState {
             resolve_name(host)
         })
     }
-}
-
-pub(super) fn resolve_localhost(host: &str, ipv6_enabled: bool) -> Option<SocketAddr> {
-    use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-
-    if !host.eq_ignore_ascii_case("localhost") && !host.eq_ignore_ascii_case("localhost.") {
-        return None;
-    }
-
-    let ip = if ipv6_enabled { IpAddr::V6(Ipv6Addr::LOCALHOST) } else { IpAddr::V4(Ipv4Addr::LOCALHOST) };
-    Some(SocketAddr::new(ip, 0))
 }

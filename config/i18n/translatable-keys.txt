@@ -2952,6 +2952,12 @@ app:dns_custom_switch_hint
 app:dns_custom_title
 app:dns_custom_tls_server_name_label
 app:dns_ipv6_helper
+app:dns_local_location
+app:dns_local_network_access
+app:dns_local_resolver
+app:dns_local_system
+app:dns_local_title
+app:dns_local_unavailable
 app:dns_mode_doh
 app:dns_mode_encrypted_body
 app:dns_mode_plain

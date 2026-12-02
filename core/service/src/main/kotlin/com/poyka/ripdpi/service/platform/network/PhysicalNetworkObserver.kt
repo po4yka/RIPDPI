@@ -147,7 +147,7 @@ class PhysicalNetworkObserver
                             }
                         val fingerprint =
                             (
-                                properties.routingMaterial() +
+                                properties.routingMaterial() + properties.domains.orEmpty() +
                                     properties.dnsServers
                                         .map { it.hostAddress.orEmpty() }
                                         .sorted() + privateDns

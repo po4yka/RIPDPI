@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.core
 
+import androidx.annotation.Keep
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
+import com.poyka.ripdpi.data.dns.LocalNetworkHostResolver
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.Serializable
@@ -133,7 +135,14 @@ data class RipDpiGeoIpMetadata(
 
 class RipDpiProxyNativeBindings
     @Inject
-    constructor() : RipDpiProxyBindings {
+    constructor(
+        private val localNetworkResolver: LocalNetworkHostResolver,
+    ) : RipDpiProxyBindings {
+        constructor() : this(LocalNetworkHostResolver { emptyArray() })
+
+        @Keep
+        fun resolveLocalNetworkHost(host: String): Array<String> = localNetworkResolver.resolveLocalNetworkHost(host)
+
         companion object {
             init {
                 RipDpiNativeLoader.ensureLoaded()

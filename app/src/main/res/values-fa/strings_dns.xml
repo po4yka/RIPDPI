@@ -19,7 +19,7 @@
     <string name="dns_protocol_custom_only">فقط سفارشی</string>
     <string name="dns_protocol_doh_body">بهترین جریان کار پیش‌فرض. نمایه‌های داخلی Cloudflare، Google، Quad9 و AdGuard آماده استفاده‌اند.</string>
     <string name="dns_save_in_progress">تنظیمات DNS در حال ذخیره است. دوباره تلاش کنید.</string>
-    <string name="dns_proxy_banner_body">حالت پروکسی DNS دستگاه را تغییر نمی‌دهد. DNS رمزگذاری‌شده نام‌های پردازش‌شده توسط پروکسی محلی را حل می‌کند؛ حالت VPN با حل‌کننده سازگار می‌تواند DNS دستگاه را رهگیری کند.</string>
+    <string name="dns_proxy_banner_body">حالت پروکسی DNS دستگاه را تغییر نمی‌دهد. DNS رمزگذاری‌شده نام‌های عمومی پردازش‌شده توسط پروکسی محلی را حل می‌کند؛ حالت VPN با حل‌کننده سازگار می‌تواند DNS دستگاه را رهگیری کند.</string>
     <string name="dns_private_dns_info_title">RIPDPI خودش DNS را مدیریت می‌کند</string>
     <string name="dns_private_dns_info_body">RIPDPI نام‌ها را از طریق رهگیر اختصاصی خود درون VPN حل می‌کند. تنظیم «DNS خصوصی» سیستم اندروید تا زمانی که VPN فعال است، نحوهٔ حل نام‌ها را تغییر نمی‌دهد.</string>
     <string name="dns_private_dns_warning_title">DNS خصوصی سیستم روشن است</string>
@@ -86,4 +86,10 @@
     <string name="dns_custom_doq_unavailable">DoQ فقط در حالت پروکسی کار می‌کند. DNS در VPN از SOCKS5 استفاده می‌کند و از DoQ پشتیبانی نمی‌کند. پیش از تغییر حالت، VPN فعال را متوقف کنید.</string>
     <string name="dns_custom_odoh_config_invalid">بایت‌های معتبر پیکربندی ODoH را با کلید پشتیبانی‌شده وارد کنید.</string>
     <string name="dns_custom_odoh_config_expired">اعتبار پیکربندی ODoH پایان یافته است. بایت‌های تازه و زمان دریافت را وارد کنید.</string>
+    <string name="dns_local_title">استفاده از DNS این شبکهٔ وای‌فای برای نام‌های محلی</string>
+    <string name="dns_local_location">اجازهٔ دسترسی به موقعیت مکانی دقیق را بدهید تا Android بتواند این شبکهٔ وای‌فای را شناسایی کند.</string>
+    <string name="dns_local_network_access">برای یافتن نشانی نام‌ها در این شبکهٔ وای‌فای، دسترسی به شبکهٔ محلی را مجاز کنید.</string>
+    <string name="dns_local_unavailable">به وای‌فای وصل شوید و مکان‌یابی دستگاه را روشن کنید تا شبکه شناسایی شود.</string>
+    <string name="dns_local_resolver">DNS وای‌فای · %1$s</string>
+    <string name="dns_local_system">Android از DNS این شبکهٔ وای‌فای استفاده می‌کند.</string>
 </resources>

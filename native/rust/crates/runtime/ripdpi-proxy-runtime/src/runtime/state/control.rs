@@ -11,6 +11,7 @@ impl RuntimeState {
         &self,
         host: &str,
     ) -> io::Result<RuntimeEncryptedDnsIpAnswers> {
+        self.require_public_name(host)?;
         self.evidence_dns_resolvers
             .for_host(
                 host,
@@ -40,6 +41,7 @@ impl RuntimeState {
         host: &'a str,
         protect_path: Option<&str>,
     ) -> io::Result<ripdpi_proxy_runtime_adapter::ws_bootstrap::ProxyHostLookup<'a>> {
+        self.require_public_name(host)?;
         self.dns_resolvers.for_host(host, self.runtime_context.as_ref(), protect_path, self.current_network_snapshot())
     }
 }

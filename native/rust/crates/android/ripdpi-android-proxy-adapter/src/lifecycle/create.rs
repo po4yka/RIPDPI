@@ -15,7 +15,11 @@ use crate::session::{ProxySession, ProxySessionState, SESSIONS};
 use ripdpi_android_bridge_support::{JniProxyError, throw_illegal_argument_env_with_payload};
 use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
 
-pub(crate) fn create_session(env: &mut Env<'_>, config_json: JString) -> jlong {
+pub(crate) fn create_session(
+    env: &mut Env<'_>,
+    config_json: JString,
+    local_resolver: Arc<ripdpi_runtime_api::LocalNameResolver>,
+) -> jlong {
     let Ok(json) = config_json.try_to_string(env) else {
         throw_illegal_argument_env_with_payload(
             env,
@@ -74,6 +78,7 @@ pub(crate) fn create_session(env: &mut Env<'_>, config_json: JString) -> jlong {
 
     SESSIONS.insert(ProxySession {
         config,
+        local_resolver,
         runtime_context: envelope.runtime_context,
         telemetry,
         state: Mutex::new(ProxySessionState::Idle),

@@ -335,6 +335,11 @@ a deliberate follow-up rather than a mechanical refactor:
   **symmetric** — see [§10](#10-vpnserviceprotect-callback-rules); the
   generation guard makes an *asymmetric* (stale) unregister a safe no-op rather
   than a clobber — see below.
+- **Local proxy name lookup** — the Android proxy session retains its own
+  `RipDpiProxyNativeBindings` receiver for
+  `resolveLocalNetworkHost(Ljava/lang/String;)[Ljava/lang/String;`.
+  The callback returns numeric addresses from the selected Wi-Fi network.
+  An empty result ends that lookup. It does not authorize a public DNS retry.
 - **Direct-DNS underlay binder** — `Tun2SocksNativeBindings` loads
   `libripdpi-tunnel.so` before its static register/unregister wrappers call the
   private JNI exports. Registration preflights

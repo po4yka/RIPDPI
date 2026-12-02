@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.dns
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,9 +27,6 @@ import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.settings.ScrollToNewNotice
-import com.poyka.ripdpi.ui.screens.settings.SettingsEffect
-import com.poyka.ripdpi.ui.screens.settings.SettingsNoticeBanner
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -52,8 +50,8 @@ internal fun DnsSettingsScreen(
     onSavePlainDns: (String) -> Unit,
     onIpv6Changed: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    notice: SettingsEffect.Notice? = null,
-    onDismissNotice: () -> Unit = {},
+    noticeBanner: @Composable (ScrollState) -> Unit = {},
+    localNetworkDns: @Composable () -> Unit = {},
 ) {
     var draftProtocol by rememberSaveable(uiState.dns.encryptedDnsProtocol) { mutableStateOf<String?>(null) }
     val editorUiState =
@@ -76,7 +74,6 @@ internal fun DnsSettingsScreen(
     val selectedResolver = selectedResolverOption(uiState.dns)
 
     val scrollState = rememberScrollState()
-    ScrollToNewNotice(notice) { scrollState.animateScrollTo(0) }
     RipDpiContentScreenScaffold(
         scrollState = scrollState,
         modifier =
@@ -89,9 +86,10 @@ internal fun DnsSettingsScreen(
         onNavigationClick = onBack,
         contentWidth = RipDpiScaffoldWidth.Form,
     ) {
-        notice?.let { SettingsNoticeBanner(it, onDismissNotice) }
+        noticeBanner(scrollState)
         DnsProxyModeWarning(uiState)
         DnsActiveConfigurationCard(uiState = uiState, selectedResolver = selectedResolver)
+        if (!uiState.isVpn) localNetworkDns()
         DnsModeSection(uiState = uiState, onModeSelected = onModeSelected)
         DnsResolverCatalogSection(uiState = editorUiState, onResolverSelected = onResolverSelected)
         DnsCustomResolverSettingsSection(

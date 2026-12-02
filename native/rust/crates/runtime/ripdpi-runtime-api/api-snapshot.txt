@@ -124,6 +124,7 @@ pub fn ripdpi_runtime_api::EmbeddedProxyControl::current_network_snapshot(&self)
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::desync_execution_evidence(&self) -> alloc::vec::Vec<ripdpi_runtime_api::DesyncExecutionEvidence>
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::desync_execution_evidence_overflowed(&self) -> bool
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::desync_execution_generation(&self) -> u64
+pub fn ripdpi_runtime_api::EmbeddedProxyControl::local_name_resolver(&self) -> core::option::Option<alloc::sync::Arc<ripdpi_runtime_api::LocalNameResolver>>
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::new(core::option::Option<alloc::sync::Arc<dyn ripdpi_runtime_api::RuntimeTelemetrySink>>) -> Self
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::new_with_context(core::option::Option<alloc::sync::Arc<dyn ripdpi_runtime_api::RuntimeTelemetrySink>>, core::option::Option<ripdpi_proxy_config::types::runtime_context::ProxyRuntimeContext>) -> Self
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::new_with_desync_execution_evidence(core::option::Option<alloc::sync::Arc<dyn ripdpi_runtime_api::RuntimeTelemetrySink>>, core::option::Option<ripdpi_proxy_config::types::runtime_context::ProxyRuntimeContext>, u64) -> Self
@@ -135,6 +136,7 @@ pub fn ripdpi_runtime_api::EmbeddedProxyControl::runtime_context(&self) -> core:
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::shutdown_requested(&self) -> bool
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::telemetry_sink(&self) -> core::option::Option<alloc::sync::Arc<dyn ripdpi_runtime_api::RuntimeTelemetrySink>>
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::update_network_snapshot(&self, ripdpi_proxy_config::types::network::NetworkSnapshot)
+pub fn ripdpi_runtime_api::EmbeddedProxyControl::with_local_name_resolver(self, alloc::sync::Arc<ripdpi_runtime_api::LocalNameResolver>) -> Self
 impl core::default::Default for ripdpi_runtime_api::EmbeddedProxyControl
 pub fn ripdpi_runtime_api::EmbeddedProxyControl::default() -> Self
 impl core::fmt::Debug for ripdpi_runtime_api::EmbeddedProxyControl
@@ -177,3 +179,4 @@ pub fn ripdpi_runtime_api::RuntimeTelemetrySink::on_ws_tunnel_fake_sni_active(&s
 pub fn ripdpi_runtime_api::clear_runtime_telemetry()
 pub fn ripdpi_runtime_api::current_runtime_telemetry() -> core::option::Option<alloc::sync::Arc<dyn ripdpi_runtime_api::RuntimeTelemetrySink>>
 pub fn ripdpi_runtime_api::install_runtime_telemetry(alloc::sync::Arc<dyn ripdpi_runtime_api::RuntimeTelemetrySink>)
+pub type ripdpi_runtime_api::LocalNameResolver = (dyn core::ops::function::Fn(&str) -> alloc::vec::Vec<core::net::ip_addr::IpAddr> + core::marker::Send + core::marker::Sync)

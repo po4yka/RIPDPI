@@ -107,6 +107,7 @@ impl RuntimeState {
             awg_dns_servers: config.awg_dns_servers.clone().into_boxed_slice(),
             services: handle,
             active_clients: Arc::new(AtomicUsize::new(0)),
+            local_lookups: Arc::new(AtomicUsize::new(0)),
             active_tcp_sockets: ActiveSocketRegistry::default(),
             active_upstream_tcp_sockets: ActiveSocketRegistry::default(),
             candidate_refusal_trials: std::sync::Arc::new(CandidateRefusalTrials::default()),

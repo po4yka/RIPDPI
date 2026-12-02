@@ -28,7 +28,7 @@
     <string name="dns_protocol_dnscrypt_body">带提供商名称和公钥验证的 DNSCrypt。仅用于自定义解析器。</string>
     <string name="dns_protocol_dot_body">853 端口上的 DoT。适用于您控制主机名和 TLS 服务器名的场景。</string>
     <string name="dns_save_in_progress">正在保存 DNS 设置。请重试。</string>
-    <string name="dns_proxy_banner_body">代理模式不会更改设备 DNS。加密 DNS 解析本地代理处理的域名；使用受支持的解析器时，VPN 模式可以拦截设备 DNS。</string>
+    <string name="dns_proxy_banner_body">代理模式不会更改设备 DNS。加密 DNS 解析本地代理处理的公共域名；使用受支持的解析器时，VPN 模式可以拦截设备 DNS。</string>
     <string name="dns_private_dns_info_title">RIPDPI 自行处理 DNS</string>
     <string name="dns_private_dns_info_body">RIPDPI 通过 VPN 内部自带的拦截器解析 DNS。在 VPN 处于活动状态时，Android 系统的“私人 DNS”设置不会改变名称的解析方式。</string>
     <string name="dns_private_dns_warning_title">系统私人 DNS 已开启</string>
@@ -86,4 +86,10 @@
     <string name="dns_custom_doq_unavailable">DoQ 仅适用于代理模式。VPN DNS 使用 SOCKS5，不支持 DoQ。切换模式前请停止正在运行的 VPN。</string>
     <string name="dns_custom_odoh_config_invalid">输入包含受支持密钥的有效 ODoH 目标配置字节。</string>
     <string name="dns_custom_odoh_config_expired">ODoH 目标配置已过期。请输入新配置字节和获取时间。</string>
+    <string name="dns_local_title">使用此 Wi-Fi 网络的 DNS 解析本地名称</string>
+    <string name="dns_local_location">请允许访问精确位置，以便 Android 识别此 Wi-Fi 网络。</string>
+    <string name="dns_local_network_access">请允许访问本地网络，以便在此 Wi-Fi 网络中解析名称。</string>
+    <string name="dns_local_unavailable">请连接 Wi-Fi 并开启设备定位，以便识别网络。</string>
+    <string name="dns_local_resolver">Wi-Fi DNS · %1$s</string>
+    <string name="dns_local_system">Android 使用此 Wi-Fi 网络的 DNS。</string>
 </resources>

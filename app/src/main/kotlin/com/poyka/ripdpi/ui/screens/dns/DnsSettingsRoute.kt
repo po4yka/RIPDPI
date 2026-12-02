@@ -7,6 +7,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
+import com.poyka.ripdpi.ui.screens.settings.ScrollToNewNotice
+import com.poyka.ripdpi.ui.screens.settings.SettingsNoticeBanner
 import com.poyka.ripdpi.ui.screens.settings.SettingsViewModel
 
 @Composable
@@ -21,8 +23,10 @@ fun DnsSettingsRoute(
     DnsSettingsScreen(
         uiState = uiState,
         onBack = onBack,
-        notice = notice,
-        onDismissNotice = { notice?.let(viewModel::acknowledgeDnsNotice) },
+        noticeBanner = { scroll ->
+            ScrollToNewNotice(notice) { scroll.animateScrollTo(0) }
+            notice?.let { SettingsNoticeBanner(it) { viewModel.acknowledgeDnsNotice(it) } }
+        },
         onModeSelected = { mode ->
             if (mode == DnsModeEncrypted) {
                 if (uiState.dns.dnsMode != DnsModeEncrypted) {
@@ -69,6 +73,7 @@ fun DnsSettingsRoute(
         onIpv6Changed = { enabled ->
             viewModel.dnsActions.setIpv6Enabled(enabled)
         },
+        localNetworkDns = { LocalNetworkDnsRoute() },
         modifier = modifier,
     )
 }

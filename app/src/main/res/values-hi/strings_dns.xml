@@ -46,7 +46,7 @@
     <string name="dns_active_route_saved">स्थानीय प्रॉक्सी के लक्ष्य नाम हल करता है। डिवाइस DNS नहीं बदलता।</string>
     <string name="dns_proxy_banner_title">प्रॉक्सी मोड सक्रिय है</string>
     <string name="dns_save_in_progress">DNS सेटिंग सहेजी जा रही हैं। फिर से प्रयास करें।</string>
-    <string name="dns_proxy_banner_body">प्रॉक्सी मोड डिवाइस DNS नहीं बदलता। एन्क्रिप्टेड DNS स्थानीय प्रॉक्सी के लक्ष्य नाम हल करता है; VPN मोड समर्थित रिज़ॉल्वर से डिवाइस DNS संभाल सकता है।</string>
+    <string name="dns_proxy_banner_body">प्रॉक्सी मोड डिवाइस DNS नहीं बदलता। एन्क्रिप्टेड DNS स्थानीय प्रॉक्सी के सार्वजनिक नाम हल करता है; VPN मोड समर्थित रिज़ॉल्वर से डिवाइस DNS संभाल सकता है।</string>
     <string name="dns_private_dns_info_title">RIPDPI खुद DNS संभालता है</string>
     <string name="dns_private_dns_info_body">RIPDPI अपने VPN-आंतरिक इंटरसेप्टर के माध्यम से DNS हल करता है। VPN सक्रिय रहने पर Android\'s सिस्टम Private DNS सेटिंग नाम हल करने के तरीके को नहीं बदलती।</string>
     <string name="dns_private_dns_warning_title">सिस्टम Private DNS चालू है</string>
@@ -87,4 +87,10 @@
     <string name="dns_placeholder_dnscrypt_cert">2.dnscrypt-cert.resolver.example</string>
     <string name="dns_placeholder_public_key">0123abcd…</string>
     <string name="dns_placeholder_bootstrap_ips">1.1.1.1, 1.0.0.1</string>
+    <string name="dns_local_title">स्थानीय नामों के लिए इस वाई-फ़ाई नेटवर्क का DNS इस्तेमाल करें</string>
+    <string name="dns_local_location">सटीक जगह की अनुमति दें ताकि Android इस वाई-फ़ाई नेटवर्क को पहचान सके।</string>
+    <string name="dns_local_network_access">इस वाई-फ़ाई नेटवर्क पर नामों का पता लगाने के लिए स्थानीय नेटवर्क का ऐक्सेस दें।</string>
+    <string name="dns_local_unavailable">नेटवर्क की पहचान के लिए वाई-फ़ाई से कनेक्ट करें और डिवाइस की जगह की सुविधा चालू करें।</string>
+    <string name="dns_local_resolver">वाई-फ़ाई DNS · %1$s</string>
+    <string name="dns_local_system">Android इस वाई-फ़ाई नेटवर्क का DNS इस्तेमाल करता है।</string>
 </resources>

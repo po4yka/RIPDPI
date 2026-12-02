@@ -14,9 +14,11 @@ use crate::session::{
 };
 
 mod create;
+mod local_dns;
 mod start;
 
 pub(crate) use create::create_session;
+pub(crate) use local_dns::local_name_resolver;
 #[cfg(test)]
 pub(crate) use start::open_proxy_listener;
 pub(crate) use start::start_session;

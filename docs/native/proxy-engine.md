@@ -39,6 +39,12 @@ Relevant sources:
 
 When a client supplies a domain name and the proxy resolves it locally, the proxy queries A and, if IPv6 is enabled, AAAA in parallel. Concurrent lookups of the same query in the same proxy session can share an upstream exchange. A change of resolver, network or socket protection context starts a separate exchange. The proxy interleaves distinct answers from the two families and checks the route and access rules for each address. If a connection stalls, it starts another eligible address after a short delay. An immediate failure starts the next attempt sooner. Only the selected connection receives client data. Configured edge and tunnel preferences keep their order.
 
+### Local names on a selected Wi-Fi network
+
+In Android proxy mode, a user can enable local DNS for the current Wi-Fi network in DNS settings. The settings show which resolver serves that network. A SOCKS client can then use a name such as `printer` or `nas.home.arpa`. Android resolves it on the selected physical network, with that network's search domains and Private DNS settings. If Android uses an external DNS provider on this Wi-Fi network, that provider can receive the lookup.
+
+If the rule is off, the network cannot be identified, or the device switches networks during the lookup, the proxy refuses the private name. It never retries that name on the public encrypted resolver. The proxy accepts IPv4 and unscoped IPv6 answers. An IPv6 link-local address that requires an interface identifier cannot be used. Public names continue to use the configured proxy DNS path. VPN packet interception follows the VPN split-DNS policy.
+
 ### Transparent TCP ingress
 
 `-E` / `--transparent` selects raw TCP ingress on Linux and Android. The OS supplies the original destination through `SO_ORIGINAL_DST` or `IP6T_SO_ORIGINAL_DST`. The listener does not read a SOCKS or HTTP request and sends no proxy success reply.
