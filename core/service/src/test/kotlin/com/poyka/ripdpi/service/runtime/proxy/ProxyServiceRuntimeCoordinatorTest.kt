@@ -8,6 +8,7 @@ import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.relayConfigOrNull
+import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
@@ -622,6 +623,9 @@ class ProxyServiceRuntimeCoordinatorTest {
 
             assertEquals(2, env.factory.runtimes.size)
             assertEquals(1, firstRuntime.stopCount)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.RuntimeReady, env.store.telemetry.value.networkHandoverState)
             assertTrue(
                 env.handoverEvents.published
                     .single()

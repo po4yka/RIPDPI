@@ -4,7 +4,6 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.network.NetworkFingerprint
-import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverEvent
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
@@ -247,7 +246,7 @@ internal class NetworkHandoverProcessor<TSession>(
                 context.session.lastSuccessfulHandoverPhysicalSignature == physicalSignature &&
                 context.appliedAt - context.session.lastSuccessfulHandoverAt < handoverCooldownMillis
         if (isCoolingDown) {
-            updateHandoverState(context.session.completedHandoverState())
+            updateHandoverState(NetworkHandoverStates.RuntimeReady)
         }
         return isCoolingDown
     }
@@ -295,7 +294,7 @@ internal class NetworkHandoverProcessor<TSession>(
             context.session.lastSuccessfulHandoverFingerprintHash = appliedFingerprintHash
             context.session.lastSuccessfulHandoverPhysicalSignature = context.fingerprint.physicalNetworkSignature
             context.session.lastSuccessfulHandoverAt = context.appliedAt
-            updateHandoverState(context.session.completedHandoverState())
+            updateHandoverState(NetworkHandoverStates.RuntimeReady)
         }
     }
 
@@ -407,6 +406,3 @@ private sealed interface RestartOutcome {
 
     data object Ignored : RestartOutcome
 }
-
-private fun ServiceRuntimeSession.completedHandoverState(): String =
-    if (mode == Mode.VPN) NetworkHandoverStates.RuntimeReady else NetworkHandoverStates.Revalidated
