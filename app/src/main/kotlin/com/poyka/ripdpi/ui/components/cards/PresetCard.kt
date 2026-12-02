@@ -29,12 +29,12 @@ import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.ripDpiSelectable
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.presetBadge
-import com.poyka.ripdpi.ui.theme.presetBadgeColors
-import com.poyka.ripdpi.ui.theme.presetRadio
-import com.poyka.ripdpi.ui.theme.presetRadioDot
-import com.poyka.ripdpi.ui.theme.rememberRipDpiStyleResolver
-import com.poyka.ripdpi.ui.theme.ripDpiStyleSurface
+import com.poyka.ripdpi.ui.theme.style.presetBadge
+import com.poyka.ripdpi.ui.theme.style.presetBadgeColors
+import com.poyka.ripdpi.ui.theme.style.presetRadio
+import com.poyka.ripdpi.ui.theme.style.presetRadioDot
+import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
+import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
 
 private const val disabledAlpha = 0.38f
 

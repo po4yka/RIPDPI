@@ -45,7 +45,7 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiScreenBackground
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 import com.poyka.ripdpi.updates.AvailableAppUpdate
 import com.poyka.ripdpi.updates.DistributionChannel
 import com.poyka.ripdpi.updates.UpdateFailureReason

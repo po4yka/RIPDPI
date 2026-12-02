@@ -1,10 +1,12 @@
 @file:OptIn(androidx.compose.foundation.style.ExperimentalFoundationStyleApi::class)
 
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.foundation.style.CommonStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.ui.theme.LocalRipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.RipDpiStroke
 
 /** Cached recipes read the current RDS tokens only when their attached resolver runs. */
 object RipDpiComponentStyles {

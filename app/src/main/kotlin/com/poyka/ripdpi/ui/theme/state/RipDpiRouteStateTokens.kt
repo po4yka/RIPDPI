@@ -1,10 +1,11 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.state
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
 
 private const val DisabledAlpha = 0.38f
 

@@ -51,9 +51,9 @@ import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.rememberRipDpiStyleResolver
-import com.poyka.ripdpi.ui.theme.ripDpiStyleSurface
-import com.poyka.ripdpi.ui.theme.sheetHandle
+import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
+import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
+import com.poyka.ripdpi.ui.theme.style.sheetHandle
 
 enum class RipDpiSheetScrollPolicy {
     Container,

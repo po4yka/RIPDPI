@@ -65,8 +65,8 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiScreenSurface
-import com.poyka.ripdpi.ui.theme.screens
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenSurface
+import com.poyka.ripdpi.ui.theme.style.screens
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

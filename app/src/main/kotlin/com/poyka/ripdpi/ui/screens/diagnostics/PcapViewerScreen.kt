@@ -45,8 +45,8 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiFeatureSurface
-import com.poyka.ripdpi.ui.theme.ripDpiScreenBackground
+import com.poyka.ripdpi.ui.theme.style.ripDpiFeatureSurface
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

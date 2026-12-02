@@ -1,6 +1,6 @@
 @file:OptIn(androidx.compose.foundation.style.ExperimentalFoundationStyleApi::class)
 
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -28,6 +28,7 @@ import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteAvailabilityState
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteOpportunityPanel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

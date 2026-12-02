@@ -30,8 +30,8 @@ import com.poyka.ripdpi.ui.components.intro.rememberRipDpiIntroScaffoldMetrics
 import com.poyka.ripdpi.ui.components.ripDpiClickable
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiIntroScaffold
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiFeatureSurface
-import com.poyka.ripdpi.ui.theme.ripDpiScreenBackground
+import com.poyka.ripdpi.ui.theme.style.ripDpiFeatureSurface
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 
 // Corner radius for pill-shaped rect (large value → fully rounded)
 private const val cornerRadiusPill = 99f

@@ -21,7 +21,7 @@ import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiScreenBackground
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 
 /** The selected entry of the current History section, shown beside the list on wide windows instead of a sheet. */
 @Composable

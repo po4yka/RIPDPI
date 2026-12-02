@@ -1,6 +1,7 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.state
 
 import androidx.compose.runtime.Immutable
+import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
 
 @Immutable
 data class RipDpiBannerStateTokens(

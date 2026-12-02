@@ -36,8 +36,8 @@ import com.poyka.ripdpi.ui.screens.health.measurementNow
 import com.poyka.ripdpi.ui.screens.health.selectedLatencyDetailSnapshot
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
-import com.poyka.ripdpi.ui.theme.DefaultRipDpiNetworkQualityThresholds
-import com.poyka.ripdpi.ui.theme.resolveMeasurementTone
+import com.poyka.ripdpi.ui.theme.state.DefaultRipDpiNetworkQualityThresholds
+import com.poyka.ripdpi.ui.theme.state.resolveMeasurementTone
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.first
 import kotlin.time.Duration

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
@@ -6,6 +6,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.ui.theme.LightRipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.ripDpiLightColorScheme
 
 enum class RipDpiSurfaceRole {
     Card,

@@ -1,6 +1,6 @@
 @file:OptIn(androidx.compose.foundation.style.ExperimentalFoundationStyleApi::class)
 
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.foundation.style.CommonStyle
 import androidx.compose.foundation.style.rememberUpdatedStyleState
@@ -13,6 +13,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.ui.theme.LocalRipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.RipDpiStroke
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 /** Shared feature shells. Layout, behavior, text, and clipping remain caller-owned. */
 internal object RipDpiScreenStyles {

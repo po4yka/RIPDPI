@@ -1,9 +1,10 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.state
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
 
 private const val ActuatorEngagingRailBlend = 0.08f
 

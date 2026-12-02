@@ -35,8 +35,8 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.displayTriggerClassificatio
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiScreenSurface
-import com.poyka.ripdpi.ui.theme.screens
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenSurface
+import com.poyka.ripdpi.ui.theme.style.screens
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable

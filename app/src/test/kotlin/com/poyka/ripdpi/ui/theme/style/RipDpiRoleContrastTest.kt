@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -8,6 +8,17 @@ import com.poyka.ripdpi.ui.theme.ContrastAssertions.NonText
 import com.poyka.ripdpi.ui.theme.ContrastAssertions.Text
 import com.poyka.ripdpi.ui.theme.ContrastAssertions.assertAtLeast
 import com.poyka.ripdpi.ui.theme.ContrastAssertions.ratio
+import com.poyka.ripdpi.ui.theme.RipDpiContrastLevel
+import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.ripDpiDarkColorScheme
+import com.poyka.ripdpi.ui.theme.ripDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.ripDpiLightColorScheme
+import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStageRole
+import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStateRole
+import com.poyka.ripdpi.ui.theme.state.RipDpiBannerStateRole
+import com.poyka.ripdpi.ui.theme.state.RipDpiRouteAvailabilityStateRole
+import com.poyka.ripdpi.ui.theme.state.RipDpiStateTokens
+import com.poyka.ripdpi.ui.theme.state.ripDpiStateTokens
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

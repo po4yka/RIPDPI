@@ -44,15 +44,15 @@ import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
-import com.poyka.ripdpi.ui.theme.RipDpiRouteAvailabilityStateRole
-import com.poyka.ripdpi.ui.theme.RipDpiStyleStateKeys
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.rememberRipDpiStyleResolver
-import com.poyka.ripdpi.ui.theme.ripDpiStyleSurface
-import com.poyka.ripdpi.ui.theme.routeBadge
-import com.poyka.ripdpi.ui.theme.routeConnector
-import com.poyka.ripdpi.ui.theme.routeOpportunity
-import com.poyka.ripdpi.ui.theme.routeProfile
+import com.poyka.ripdpi.ui.theme.state.RipDpiRouteAvailabilityStateRole
+import com.poyka.ripdpi.ui.theme.style.RipDpiStyleStateKeys
+import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
+import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
+import com.poyka.ripdpi.ui.theme.style.routeBadge
+import com.poyka.ripdpi.ui.theme.style.routeConnector
+import com.poyka.ripdpi.ui.theme.style.routeOpportunity
+import com.poyka.ripdpi.ui.theme.style.routeProfile
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -221,7 +221,7 @@ fun RipDpiRouteProfileCard(
 private fun RouteProfileHeader(
     state: RipDpiRouteProfileUiState,
     effectiveContent: androidx.compose.ui.graphics.Color,
-    routeState: com.poyka.ripdpi.ui.theme.RipDpiRouteAvailabilityStateStyle,
+    routeState: com.poyka.ripdpi.ui.theme.state.RipDpiRouteAvailabilityStateStyle,
 ) {
     val spacing = RipDpiThemeTokens.spacing
     val type = RipDpiThemeTokens.type

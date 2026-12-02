@@ -1,6 +1,6 @@
 @file:OptIn(androidx.compose.foundation.style.ExperimentalFoundationStyleApi::class)
 
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

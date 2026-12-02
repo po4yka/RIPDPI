@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.state
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color

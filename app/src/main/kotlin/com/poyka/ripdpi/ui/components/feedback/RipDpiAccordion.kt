@@ -43,11 +43,11 @@ import com.poyka.ripdpi.ui.components.ripDpiClickable
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
-import com.poyka.ripdpi.ui.theme.RipDpiStyleStateKeys
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.accordion
-import com.poyka.ripdpi.ui.theme.rememberRipDpiStyleResolver
-import com.poyka.ripdpi.ui.theme.ripDpiStyleSurface
+import com.poyka.ripdpi.ui.theme.style.RipDpiStyleStateKeys
+import com.poyka.ripdpi.ui.theme.style.accordion
+import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
+import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
 
 /**
  * Single-row expandable accordion. Title row + trailing chevron that

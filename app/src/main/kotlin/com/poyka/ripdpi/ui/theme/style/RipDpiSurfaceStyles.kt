@@ -1,9 +1,14 @@
 @file:OptIn(androidx.compose.foundation.style.ExperimentalFoundationStyleApi::class)
 
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.foundation.style.CommonStyle
 import androidx.compose.ui.graphics.Color
+import com.poyka.ripdpi.ui.theme.LocalRipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.RipDpiStroke
+import com.poyka.ripdpi.ui.theme.state.LocalRipDpiStateTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStateRole
+import com.poyka.ripdpi.ui.theme.state.RipDpiRouteAvailabilityStateRole
 
 /** Surface recipes extend the same catalog as controls. All defaults use layer zero. */
 internal fun RipDpiComponentStyles.presetBadge(role: RipDpiSurfaceRole): CommonStyle = PresetBadgeStyles.getValue(role)

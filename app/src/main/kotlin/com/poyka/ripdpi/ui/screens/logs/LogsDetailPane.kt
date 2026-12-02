@@ -15,7 +15,7 @@ import com.poyka.ripdpi.ui.components.scaffold.RipDpiDetailPaneEmptyState
 import com.poyka.ripdpi.ui.testing.LogsTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiScreenBackground
+import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 
 /** The selected log entry, shown beside the stream on wide windows. */
 @Composable

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.state
 
 /**
  * Presentation thresholds for [com.poyka.ripdpi.data.status.ConnectionQualitySnapshot]

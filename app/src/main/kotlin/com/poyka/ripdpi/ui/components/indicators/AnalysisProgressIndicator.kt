@@ -51,9 +51,9 @@ import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.screens.status.AnalysisStageStatus
 import com.poyka.ripdpi.ui.screens.status.AnalysisStageUiState
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.analysisContainer
-import com.poyka.ripdpi.ui.theme.rememberRipDpiStyleResolver
-import com.poyka.ripdpi.ui.theme.ripDpiStyleSurface
+import com.poyka.ripdpi.ui.theme.style.analysisContainer
+import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
+import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

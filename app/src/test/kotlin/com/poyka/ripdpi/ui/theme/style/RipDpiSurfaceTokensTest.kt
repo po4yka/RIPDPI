@@ -1,9 +1,11 @@
-package com.poyka.ripdpi.ui.theme
+package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone
+import com.poyka.ripdpi.ui.theme.LightRipDpiExtendedColors
+import com.poyka.ripdpi.ui.theme.ripDpiLightColorScheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

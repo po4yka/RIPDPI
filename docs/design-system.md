@@ -24,9 +24,9 @@ When any of these disagree, the Compose theme code and screenshot baselines win.
 | Component metrics | `ui/theme/Spacing.kt` | Control heights, paddings, switch and actuator sizes, badge sizes, row heights |
 | Shapes | `ui/theme/Shape.kt` | Rounded-corner token scale and the full Material 3 corner scale, including increased tokens |
 | Motion | `ui/theme/RipDpiMotion.kt` | Durations, scales, easing, spring behavior, reduced-motion handling, and `RipDpiMotionScheme` for Material components |
-| Surface tokens | `ui/theme/RipDpiSurface.kt` | First-class panel, modal, feedback, menu, and navigation-chrome surfaces |
-| State tokens | `ui/theme/RipDpiState.kt` | State resolution for the banner, actuator, and route families. Material 3 components resolve their own interaction states |
-| Component styles | `ui/theme/RipDpiComponentStyles.kt` and family extensions | Typed `CommonStyle` recipes that apply existing RDS values to owned shells such as surfaces, badges, indicators, and route pieces |
+| Surface tokens | `ui/theme/style/RipDpiSurface.kt` | First-class panel, modal, feedback, menu, and navigation-chrome surfaces |
+| State tokens | `ui/theme/state/RipDpiState.kt` | State resolution for the banner, actuator, and route families. Material 3 components resolve their own interaction states |
+| Component styles | `ui/theme/style/RipDpiComponentStyles.kt` and family extensions | Typed `CommonStyle` recipes that apply existing RDS values to owned shells such as surfaces, badges, indicators, and route pieces |
 
 Feature geometry does not belong in the shared theme. Flow-specific measurements stay close to the screen family that owns them, for example `HomeChromeMetrics` and `RipDpiIntroScaffoldMetrics`.
 

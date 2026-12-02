@@ -34,7 +34,7 @@ import com.poyka.ripdpi.ui.screens.status.StrategyPassageScene
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.ripDpiFeatureSurface
+import com.poyka.ripdpi.ui.theme.style.ripDpiFeatureSurface
 import kotlinx.collections.immutable.ImmutableList
 
 private const val StackedFacetFontScale = 1.3f
