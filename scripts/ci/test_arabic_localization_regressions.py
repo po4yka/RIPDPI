@@ -61,9 +61,9 @@ class ArabicLocalizationRegressionsTest(unittest.TestCase):
         for token in ("example.com", ".example.com", "domain:", "domain_suffix:", "domain_regex:"):
             self.assertIn(token, value)
         value = self.value("host_pack_semantics_note")
-        self.assertIn("لاحقة", value)
         self.assertIn("full:", value)
-        self.assertIn("نطاقاته الفرعية", value)
+        self.assertIn("نطاقاتها الفرعية", value)
+        self.assertIn("المحوّلة من قواعد", value)
         self.assertNotIn("البادئة النهائية", value)
 
     def test_network_port_and_data_spans_are_not_seaports_or_time_periods(self):

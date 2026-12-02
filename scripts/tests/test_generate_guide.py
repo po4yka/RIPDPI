@@ -190,6 +190,7 @@ class GenerateGuideTest(unittest.TestCase):
         self.assertCountEqual(
             [
                 "pcap_viewer",
+                "node_address_check",
                 "replay_failure",
                 "owned_stack_browser",
                 "import/profile_confirm",
