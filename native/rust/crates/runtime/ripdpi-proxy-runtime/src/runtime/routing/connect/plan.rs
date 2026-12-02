@@ -35,7 +35,7 @@ pub(in crate::runtime::routing) fn missing_group_error() -> ConnectAttemptError 
     }
 }
 
-pub(in crate::runtime::routing) fn connect_target_candidates_with_policy(
+pub(in crate::runtime) fn connect_target_candidates_with_policy(
     targets: &[SocketAddr],
     logical_target: Option<&str>,
     state: &RuntimeState,

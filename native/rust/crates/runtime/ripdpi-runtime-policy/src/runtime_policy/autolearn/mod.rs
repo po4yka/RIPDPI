@@ -4,6 +4,8 @@ use ripdpi_config::RuntimeConfig;
 use ripdpi_failure_classifier::BlockSignal;
 
 mod host_filter;
+mod management;
+pub use management::{LearnedHostProbe, ManagedHostPolicy, manage_learned_hosts};
 mod state;
 mod store;
 
@@ -79,7 +81,8 @@ impl RuntimePolicy {
         };
         let now_ms = now_millis();
         self.prune_expired_autolearn_state(now_ms);
-        let record = self.learned_hosts_mut(config).entry(host.clone()).or_default();
+        let record =
+            self.learned_hosts_mut(config).entry(host.clone()).or_insert_with(LearnedHostRecord::new_incarnation);
         let stats = record.group_stats.entry(group_index).or_default();
         stats.failure_count = stats.failure_count.saturating_add(1);
         stats.last_failure_at_ms = now_ms;
@@ -104,7 +107,8 @@ impl RuntimePolicy {
         };
         let now_ms = now_millis();
         self.prune_expired_autolearn_state(now_ms);
-        let record = self.learned_hosts_mut(config).entry(host.clone()).or_default();
+        let record =
+            self.learned_hosts_mut(config).entry(host.clone()).or_insert_with(LearnedHostRecord::new_incarnation);
         let stats = record.group_stats.entry(group_index).or_default();
         stats.success_count = stats.success_count.saturating_add(1);
         stats.last_success_at_ms = now_ms;
@@ -141,7 +145,8 @@ impl RuntimePolicy {
             self.learned_hosts(config).get(&host).is_some_and(|record| host_has_active_block(record, now_ms));
 
         let confirmed = if already_blocked {
-            let record = self.learned_hosts_mut(config).entry(host.clone()).or_default();
+            let record =
+                self.learned_hosts_mut(config).entry(host.clone()).or_insert_with(LearnedHostRecord::new_incarnation);
             refresh_block_metadata(record, now_ms, signal, provider.clone());
             true
         } else {
@@ -159,7 +164,10 @@ impl RuntimePolicy {
                 pending.last_signal = Some(signal);
                 pending.last_provider = provider.clone();
                 if pending.count >= 2 {
-                    let record = self.learned_hosts_mut(config).entry(host.clone()).or_default();
+                    let record = self
+                        .learned_hosts_mut(config)
+                        .entry(host.clone())
+                        .or_insert_with(LearnedHostRecord::new_incarnation);
                     refresh_block_metadata(record, now_ms, signal, provider.clone());
                     self.pending_blocked_hosts_mut(config).remove(&host);
                     true

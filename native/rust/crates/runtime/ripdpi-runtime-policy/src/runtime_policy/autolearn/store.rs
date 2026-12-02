@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use ring::digest;
 use ripdpi_config::RuntimeConfig;
@@ -47,7 +47,7 @@ impl RuntimePolicy {
         }
     }
 
-    fn write_host_store(&self, config: &RuntimeConfig) -> io::Result<()> {
+    pub(super) fn write_host_store(&self, config: &RuntimeConfig) -> io::Result<()> {
         if !config.host_autolearn.enabled {
             return Ok(());
         }
@@ -65,7 +65,7 @@ impl RuntimePolicy {
         };
         let payload = serde_json::to_vec(&store)
             .map_err(|err| io::Error::other(format!("failed to serialize host autolearn store: {err}")))?;
-        atomic_write(Path::new(path), &payload)
+        atomic_write(&store_key(Path::new(path)), &payload)
     }
 }
 
@@ -134,7 +134,7 @@ pub(super) fn network_scope_key(config: &RuntimeConfig) -> &str {
         .unwrap_or(DEFAULT_NETWORK_SCOPE_KEY)
 }
 
-fn atomic_write(path: &Path, payload: &[u8]) -> io::Result<()> {
+pub(super) fn atomic_write(path: &Path, payload: &[u8]) -> io::Result<()> {
     let parent = path.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."));
     fs::create_dir_all(parent)?;
     let mut file = tempfile::NamedTempFile::new_in(parent)?;
@@ -149,6 +149,29 @@ fn atomic_write(path: &Path, payload: &[u8]) -> io::Result<()> {
     // Best-effort directory sync keeps the existing durability contract.
     let _ = fs::File::open(parent).and_then(|dir| dir.sync_all());
     Ok(())
+}
+
+pub(super) fn store_key(path: &Path) -> PathBuf {
+    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_owned());
+    if let Ok(real) = absolute.canonicalize() {
+        return real;
+    }
+    let mut resolved = PathBuf::new();
+    for component in absolute.components() {
+        match component {
+            std::path::Component::ParentDir => {
+                resolved.pop();
+            }
+            std::path::Component::CurDir => {}
+            _ => {
+                resolved.push(component);
+                if let Ok(real) = resolved.canonicalize() {
+                    resolved = real;
+                }
+            }
+        }
+    }
+    resolved
 }
 
 #[cfg(test)]

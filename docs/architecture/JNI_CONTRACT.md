@@ -61,6 +61,7 @@ class holds the raw `external fun`s; a sibling wrapper class
 |--------------------|-------------------|---------------------------|------------|
 | `RipDpiProxyNativeBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge.rs` (+ `proxy_bridge/{core,geo,vpn_protect}.rs`) | `libripdpi.so` |
 | `RipDpiProxyNativeForwardingEvidenceBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeForwardingEvidenceBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
+| `LearnedHostNativeBindings` (`.../core/RipDpiNativeLoader.kt`) | `Java_com_poyka_ripdpi_core_LearnedHostNativeBindings_jniManage` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
 | `NetworkDiagnosticsNativeBindings` (`.../core/NetworkDiagnostics.kt`) | `Java_com_poyka_ripdpi_core_NetworkDiagnosticsNativeBindings_*` | `ripdpi-android` · `src/ffi/diagnostics_bridge.rs` | `libripdpi.so` |
 | `StrategyEngineNativeBindings` (`.../core/StrategyEngineNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_*` | `ripdpi-android` · `src/ffi/strategy_engine_bridge.rs` | `libripdpi.so` |
 | `RipDpiCdnEchNativeBindings` (`.../core/RipDpiCdnEchNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_RipDpiCdnEchNativeBindings_*` | `ripdpi-android` · `src/ffi/cdn_ech_bridge.rs` | `libripdpi.so` |
@@ -80,6 +81,19 @@ class holds the raw `external fun`s; a sibling wrapper class
 | `RipDpiWarpNativeBindings` (`.../core/RipDpiWarp.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpNativeBindings_*` | `ripdpi-warp-android` · `src/lib.rs` (+ `lifecycle.rs`, `provisioning.rs`, `endpoint_probe.rs`, `telemetry.rs`, `vpn_protect.rs`) | `libripdpi-warp.so` |
 | `RipDpiWarpKeyPairNativeBindings` (`.../core/RipDpiWarpKeyPair.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBindings_jniGenerateKeyPair` | `ripdpi-warp-android` · `src/keypair.rs` | `libripdpi-warp.so` |
 | `RipDpiAmneziaWgNativeBindings` (`.../core/RipDpiAmneziaWg.kt`) | `Java_com_poyka_ripdpi_core_RipDpiAmneziaWgNativeBindings_*` | `ripdpi-amneziawg-android` · `src/lib.rs` | `libripdpi-amneziawg.so` |
+
+`LearnedHostNativeBindings.jniManage(storePath, requestJson)` runs on an IO
+dispatcher and returns a JSON response. A `list` request can include a host
+search and the pair `afterScopeKey`, `afterHost`. Each row contains its network
+scope, host, revision and learning evidence. To continue, use both fields from
+the response cursor. Both `forget` and `recheck` require the scope, host and
+revision from the selected row. A stale selection requires a new list request.
+A successful probe returns `ready` and a one-time confirmation token. The
+service checks both the Android network scope and its continuity token again
+before it sends `confirm`.
+The runtime checks the session, revision and token before it saves the result.
+The runtime owns updates while the store is open. With the proxy stopped,
+the bridge can list or forget persisted rows.
 
 `RipDpiWarpKeyPairNativeBindings.jniGenerateKeyPair(): String?` is a private
 instance method. It generates a local WireGuard keypair from OS entropy without

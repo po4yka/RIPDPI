@@ -830,6 +830,21 @@ flowchart TD
     K & L --> A
 ```
 
+#### Manage one learned host
+
+In host autolearn settings, open the learned host list and select a name and
+network. The details show the preferred groups and the recorded successes,
+failures and penalties. The same name can have different records on two networks.
+
+**Recheck** tests the selected name on TCP port 443 through the active proxy
+configuration. A complete TLS ServerHello replaces the selected record with one success for
+the tested group. A timeout keeps the previous evidence. A network change
+during the check discards the result, even if the original network returns.
+This check covers the start of TLS. Certificate validation and application
+availability require a complete connection. **Forget** removes one record and
+works with the proxy running or stopped. The proxy can learn the name again
+from later traffic. The full reset remains available in settings.
+
 ### Network-aware policy resolution
 
 Before the native runtime starts, the Android service layer now resolves policy against the current network:

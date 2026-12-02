@@ -1,10 +1,16 @@
 use std::io;
 
 #[derive(Debug)]
-pub(in crate::runtime::routing) struct ConnectAttemptError {
+pub(in crate::runtime) struct ConnectAttemptError {
     pub(in crate::runtime::routing) source: io::Error,
     pub(in crate::runtime::routing) tcp_total_retransmissions: Option<u32>,
     pub(in crate::runtime::routing) tcp_fast_open_enabled: bool,
+}
+
+impl From<ConnectAttemptError> for io::Error {
+    fn from(error: ConnectAttemptError) -> Self {
+        error.into_io_error()
+    }
 }
 
 impl ConnectAttemptError {

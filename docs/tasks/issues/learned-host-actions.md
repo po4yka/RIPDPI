@@ -2,7 +2,7 @@
 id: PRX-1796209133322311
 title: Inspect, recheck or forget a learned host
 kind: feature
-status: doing
+status: review
 area: proxy
 priority: high
 owner: Proxy runtime

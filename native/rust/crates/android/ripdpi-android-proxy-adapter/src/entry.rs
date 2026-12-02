@@ -214,3 +214,25 @@ pub fn proxy_validate_geo_database_entry(mut env: EnvUnowned<'_>, path: JString,
         }
     }
 }
+
+pub fn proxy_manage_learned_hosts_entry(mut env: EnvUnowned<'_>, store_path: JString, request: JString) -> jstring {
+    match env
+        .with_env(move |env| -> jni::errors::Result<jstring> {
+            let path = store_path.try_to_string(env)?;
+            let request = request.try_to_string(env)?;
+            let response = ripdpi_proxy_runtime::manage_learned_hosts(std::path::Path::new(&path), &request);
+            Ok(env.new_string(response)?.into_raw())
+        })
+        .into_outcome()
+    {
+        Outcome::Ok(value) => value,
+        Outcome::Err(err) => {
+            log_and_throw(&mut env, "Learned host action failed", &err.to_string());
+            std::ptr::null_mut()
+        }
+        Outcome::Panic(payload) => {
+            log_and_throw(&mut env, "Learned host action panicked", &extract_panic_message(payload));
+            std::ptr::null_mut()
+        }
+    }
+}

@@ -8,7 +8,9 @@ use super::runtime_api::RuntimeTelemetrySink;
 pub use ripdpi_runtime_decision_engine::{
     FlowRouteInputs, RuntimeDecisionEngine, RuntimeDecisionInputs, RuntimeDecisionOutputs,
 };
-pub use ripdpi_runtime_services::{GeoMatcher, ServicesState, ServicesStateHandle};
+pub use ripdpi_runtime_services::{
+    GeoMatcher, LearnedHostProbe, ServicesState, ServicesStateHandle, manage_learned_hosts,
+};
 
 pub fn new_services_handle(
     config: RuntimeConfig,

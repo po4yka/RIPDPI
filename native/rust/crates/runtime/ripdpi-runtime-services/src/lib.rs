@@ -10,6 +10,7 @@ mod strategy_evolution;
 use std::sync::Arc;
 
 pub use ripdpi_runtime_policy::GeoMatcher;
+pub use ripdpi_runtime_policy::runtime_policy::{LearnedHostProbe, manage_learned_hosts};
 pub use services_state::ServicesState;
 
 /// A cheaply-cloneable handle to [`ServicesState`] that implements the

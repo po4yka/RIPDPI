@@ -32,8 +32,8 @@ use jni::objects::{JObject, JString};
 use jni::sys::{jint, jlong, jstring};
 
 use ripdpi_android_proxy_adapter::{
-    proxy_create_entry, proxy_destroy_entry, proxy_poll_forwarding_evidence_entry, proxy_poll_telemetry_entry,
-    proxy_register_readiness_listener_entry, proxy_start_entry, proxy_stop_entry,
+    proxy_create_entry, proxy_destroy_entry, proxy_manage_learned_hosts_entry, proxy_poll_forwarding_evidence_entry,
+    proxy_poll_telemetry_entry, proxy_register_readiness_listener_entry, proxy_start_entry, proxy_stop_entry,
     proxy_unregister_readiness_listener_entry, proxy_update_network_snapshot_entry,
 };
 
@@ -107,4 +107,12 @@ export_jni!(
     (),
     proxy_unregister_readiness_listener_entry,
     (),
+);
+
+export_jni!(
+    Java_com_poyka_ripdpi_core_LearnedHostNativeBindings_jniManage,
+    (store_path: JString, request: JString),
+    jstring,
+    proxy_manage_learned_hosts_entry,
+    core::ptr::null_mut(),
 );

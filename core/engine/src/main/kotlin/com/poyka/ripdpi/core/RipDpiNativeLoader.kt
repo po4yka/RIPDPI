@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.core
 
 import android.util.Base64
+import androidx.annotation.Keep
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.SerialName
@@ -18,6 +19,18 @@ internal object RipDpiNativeLoader {
     fun ensureLoaded() {
         // Accessing this object triggers the init block (library load).
     }
+}
+
+@Keep
+object LearnedHostNativeBindings {
+    init {
+        RipDpiNativeLoader.ensureLoaded()
+    }
+
+    external fun jniManage(
+        storePath: String,
+        requestJson: String,
+    ): String
 }
 
 interface NativeOwnedTlsHttpFetcherBindings {

@@ -42,14 +42,28 @@ impl ServicesState {
         telemetry: Option<Arc<dyn RuntimeTelemetrySink>>,
         runtime_context: Option<ProxyRuntimeContext>,
     ) -> Arc<Self> {
+        let config = Arc::new(config);
         Arc::new(Self {
             policy: PolicyServicesHandle::from_config(&config),
             adaptive: AdaptiveServicesHandle::from_config(&config),
             runtime: RuntimeContextHandle::new(telemetry, runtime_context),
             network: NetworkStateHandle::new(),
             warmup: WarmupQueueHandle::new(32),
-            config: Arc::new(config),
+            config,
         })
+    }
+
+    pub fn set_learned_host_probe(&self, probe: Option<&Arc<dyn crate::LearnedHostProbe>>) {
+        self.policy.cache.set_probe(probe);
+    }
+
+    pub fn select_recheck_group(
+        &self,
+        dest: std::net::SocketAddr,
+        payload: &[u8],
+        geo: Option<&dyn crate::GeoMatcher>,
+    ) -> Option<usize> {
+        self.policy.cache.write().ok()?.select_recheck_group(&self.config, dest, payload, geo)
     }
 
     /// Take the warmup receiver for consumption by proxy-runtime.
@@ -64,8 +78,7 @@ impl ServicesState {
 
 impl Drop for ServicesState {
     fn drop(&mut self) {
-        if let Ok(mut cache) = self.policy.cache.write() {
-            cache.flush_host_store(&self.config);
+        if let Ok(cache) = self.policy.cache.write() {
             let _ = cache.dump_stdout_groups(&self.config, std::io::stdout());
         }
         if let Ok(mut adaptive_tuning) = self.adaptive.tuning.write() {

@@ -1,4 +1,5 @@
 use ripdpi_proxy_runtime_adapter::model::config::FirstResponseSettings;
+pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::protocol_payload::tls_server_hello_version;
 #[cfg(test)]
 use ripdpi_proxy_runtime_adapter::protocol_payload::{
     DEFAULT_FAKE_TLS, FIRST_TLS_CLIENT_HELLO_ASSEMBLY_TIMEOUT, FIRST_TLS_CLIENT_HELLO_BYTES_LIMIT,

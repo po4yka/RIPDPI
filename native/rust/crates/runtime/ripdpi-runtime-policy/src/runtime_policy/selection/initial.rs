@@ -42,6 +42,19 @@ impl RuntimePolicy {
         })
     }
 
+    pub fn select_recheck_group(
+        &mut self,
+        config: &RuntimeConfig,
+        dest: SocketAddr,
+        payload: &[u8],
+        geo: Option<&dyn GeoMatcher>,
+    ) -> Option<usize> {
+        self.select_initial_matching(config, dest, false, |group| {
+            group_matches_with_geo(config, group, dest, Some(payload), false, TransportProtocol::Tcp, geo)
+        })
+        .map(|route| route.group_index)
+    }
+
     pub fn select_quic_initial_with_host(
         &mut self,
         config: &RuntimeConfig,

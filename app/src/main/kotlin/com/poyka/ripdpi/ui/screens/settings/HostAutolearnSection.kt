@@ -188,6 +188,21 @@ private fun HostAutolearnFooter(
     onForgetClick: () -> Unit,
 ) {
     val colors = RipDpiThemeTokens.colors
+    var showHosts by remember { mutableStateOf(false) }
+    val hostsTitle =
+        if (uiState.enableCmdSettings) {
+            stringResource(R.string.host_autolearn_default_store)
+        } else {
+            stringResource(R.string.host_autolearn_entries)
+        }
+    SettingsRow(
+        title = hostsTitle,
+        onClick = { showHosts = true },
+        showChevron = true,
+    )
+    if (showHosts) {
+        LearnedHostsRoute(onDismiss = { showHosts = false }, title = hostsTitle)
+    }
 
     Text(
         text = stringResource(R.string.host_autolearn_helper),
@@ -490,7 +505,7 @@ private fun hostAutolearnLastUpdate(uiState: SettingsUiState): String? {
 }
 
 @Composable
-private fun hostAutolearnBlockSignalLabel(signal: String): String =
+internal fun hostAutolearnBlockSignalLabel(signal: String): String =
     when (signal) {
         "http_blockpage" -> stringResource(R.string.block_signal_http_blockpage)
         "http_redirect" -> stringResource(R.string.block_signal_http_redirect)
@@ -503,7 +518,7 @@ private fun hostAutolearnBlockSignalLabel(signal: String): String =
         else -> signal.replace('_', ' ')
     }
 
-private fun hostAutolearnBlockProviderLabel(provider: String): String {
+internal fun hostAutolearnBlockProviderLabel(provider: String): String {
     val normalized = provider.trim()
     val isShortAcronym =
         normalized.none { it == '_' || it == '-' || it == ' ' } &&

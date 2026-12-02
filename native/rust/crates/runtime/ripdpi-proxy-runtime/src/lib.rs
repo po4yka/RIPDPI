@@ -22,3 +22,5 @@ pub use runtime::{
     run_proxy_with_embedded_control_receipt, run_proxy_with_listener, validate_proxy_config,
 };
 pub use same_sni_cap::{SameSniProfileCaps, SameSniProfileGuard, SameSniProfileLimiter};
+
+pub use ripdpi_proxy_runtime_adapter::model::services::manage_learned_hosts;

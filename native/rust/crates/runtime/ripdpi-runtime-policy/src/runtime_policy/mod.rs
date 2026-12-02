@@ -1,4 +1,5 @@
 mod autolearn;
+pub use autolearn::{LearnedHostProbe, ManagedHostPolicy, manage_learned_hosts};
 mod cache;
 mod matching;
 mod response_failure;

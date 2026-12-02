@@ -29,6 +29,8 @@ pub(super) struct LearnedGroupStats {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub(super) struct LearnedHostRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub incarnation: Option<String>,
     pub preferred_groups: Vec<usize>,
     pub group_stats: BTreeMap<usize, LearnedGroupStats>,
     pub updated_at_ms: u64,
@@ -40,6 +42,17 @@ pub(super) struct LearnedHostRecord {
     pub last_block_signal: Option<BlockSignal>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_block_provider: Option<String>,
+}
+
+impl LearnedHostRecord {
+    pub(super) fn new_incarnation() -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::time::{SystemTime, UNIX_EPOCH};
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
+        let incarnation = format!("{:x}-{nanos:x}-{:x}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        Self { incarnation: Some(incarnation), ..Self::default() }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

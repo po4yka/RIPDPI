@@ -4,7 +4,7 @@ mod response;
 
 pub use request::OutboundRequestAssembler;
 pub use response::FirstResponseBoundaryTracker;
-pub use ripdpi_packets::TlsRecordCursor;
+pub use ripdpi_packets::{TlsRecordCursor, tls_server_hello_version};
 
 use ripdpi_packets::{TlsFakeProfile, tls_fake_profile_bytes, tune_tls_padding_size_into};
 use std::time::{Duration, Instant};

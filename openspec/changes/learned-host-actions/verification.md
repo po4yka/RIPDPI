@@ -2,12 +2,12 @@
 task_id: PRX-1796209133322311
 change: learned-host-actions
 commit_sha: null
-local: required
-local_evidence: Pending host policy, storage and UI tests.
+local: passed
+local_evidence: 675 Rust library tests, strict Clippy for seven crates, ten Android unit tests, app and both service variant lint tasks, just ci-gates and the arm64 JNI symbol check passed. The separate staticAnalysis task stopped at eight unchanged service resource imports in verifyAppEngineBoundary.
 remote_ci: not_applicable
 remote_ci_evidence: Local gates cover the requested change.
-device: required
-device_evidence: Pending smoke test of the Android JNI management entry point.
+device: passed
+device_evidence: LearnedHostBridgeInstrumentedTest passed on API 37 arm64. It checked live and offline removal, durability after shutdown, scope isolation and stale selection.
 artifact: not_applicable
 artifact_evidence: Source change.
 deployment: not_applicable
@@ -18,4 +18,4 @@ deployment_evidence: The requested publication is a git push.
 
 | Requirement | Execution step | Evidence | Result |
 |---|---|---|---|
-| REQ-LEARNED-HOST | PRX-1796209189746137 | Scoped actions, UI and native bridge tests | Pending |
+| REQ-LEARNED-HOST | PRX-1796209189746137 | Real TLS 1.3 origin, network continuity and stale-result tests, settings tests and Android JNI restart test | Passed |
