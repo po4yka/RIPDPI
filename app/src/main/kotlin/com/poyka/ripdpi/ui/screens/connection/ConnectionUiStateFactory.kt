@@ -125,6 +125,7 @@ internal class ConnectionUiStateFactory(
             relayPresetSuggestion = relayPresetSuggestion,
             supportsMasquePrivacyPass = supportsMasquePrivacyPass,
             rawPacketOperationsEnabled = projection.settings.rawPacketOperationsEnabled(),
+            hasStrategyConfig = projection.settings.strategyChainYaml.isNotBlank(),
             masquePrivacyPassBuildStatus = masquePrivacyPassBuildStatus,
             isEditorDirty = projection.editorState.session.isDirty,
             isEditorLoading =

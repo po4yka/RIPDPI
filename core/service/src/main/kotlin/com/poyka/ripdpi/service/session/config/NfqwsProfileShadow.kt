@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.session.config
 
-private const val MaxRootHelperStrategyArgs = 256
+internal const val MaxRootHelperStrategyArgs = 256
 
 internal data class NfqwsProfileShadow(
     val coveringProfile: Int,
@@ -159,3 +159,12 @@ private val OptionalValueOptions =
         "--hostlist-auto-retrans-reset",
         "--filter-ssid-neg",
     )
+
+private val ProfileOptions = setOf("--new", "--skip", "--name", "--template", "--import")
+
+internal fun nfqwsOptionAllowed(name: String): Boolean =
+    name in ProfileOptions || name in MatchOptions || name in ValueOptions || name in FlagOptions ||
+        name in OptionalValueOptions
+
+internal fun nfqwsOptionRequiresValue(name: String): Boolean =
+    name in MatchOptions || name in ValueOptions || name == "--name" || name == "--import"

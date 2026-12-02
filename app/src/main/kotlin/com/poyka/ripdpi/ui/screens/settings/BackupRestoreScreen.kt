@@ -45,6 +45,7 @@ import com.poyka.ripdpi.backup.BackupRestoreViewModel
 import com.poyka.ripdpi.data.backup.BackupMaxArchiveBytes
 import com.poyka.ripdpi.data.backup.BackupVariant
 import com.poyka.ripdpi.security.BiometricAuthManager
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -57,7 +58,7 @@ import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.feedback.showRipDpiSnackbar
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
-import com.poyka.ripdpi.ui.components.profiles.ProfileReachabilityNotice
+import com.poyka.ripdpi.ui.components.profiles.CommandLineProfileNotices
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.testing.BackupTestTags
@@ -947,26 +948,7 @@ private fun BackupImportPreviewSheet(
         testTag = BackupTestTags.BackupImportPreviewSheet,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
-            // SHARE backups cannot restore profiles: surface that honestly.
-            if (summary.hasUndecodableProfiles) {
-                WarningBanner(
-                    title = stringResource(R.string.backup_import_shareable_title),
-                    message =
-                        pluralStringResource(
-                            R.plurals.backup_import_shareable_body,
-                            summary.undecodableProfiles.size,
-                            summary.undecodableProfiles.size,
-                        ),
-                    tone = WarningBannerTone.Restricted,
-                )
-            }
-            if (summary.containsCredentials && !preview.encrypted) {
-                WarningBanner(
-                    title = stringResource(R.string.backup_variant_full_warning_title),
-                    message = stringResource(R.string.backup_import_legacy_full_warning),
-                    tone = WarningBannerTone.Restricted,
-                )
-            }
+            BackupPreviewWarnings(preview)
             // Profiles + groups category.
             RipDpiSwitch(
                 checked = selection.profilesAndGroups,
@@ -997,7 +979,15 @@ private fun BackupImportPreviewSheet(
                 enabled = !restoring && summary.settingCount > 0,
                 modifier = Modifier.ripDpiTestTag(BackupTestTags.BackupImportToggleSettings),
             )
-            if (selection.settings) summary.commandLineForReachability?.value?.let { ProfileReachabilityNotice(it) }
+            if (selection.settings) {
+                summary.commandLineForReachability?.value?.let { command ->
+                    CommandLineProfileNotices(
+                        text = command,
+                        mode = summary.commandLineMode?.let { StrategyCompatibilityMode.from(it, false) },
+                        conflictingProfiles = summary.commandLineConflictsWithStrategy,
+                    )
+                }
+            }
             RipDpiButton(
                 text = stringResource(R.string.backup_import_confirm_action),
                 onClick = onConfirm,
@@ -1011,6 +1001,31 @@ private fun BackupImportPreviewSheet(
                 leadingIcon = RipDpiIcons.Restore,
             )
         }
+    }
+}
+
+@Composable
+private fun BackupPreviewWarnings(preview: BackupImportPreview) {
+    val summary = preview.preview
+    // SHARE backups cannot restore profiles: surface that honestly.
+    if (summary.hasUndecodableProfiles) {
+        WarningBanner(
+            title = stringResource(R.string.backup_import_shareable_title),
+            message =
+                pluralStringResource(
+                    R.plurals.backup_import_shareable_body,
+                    summary.undecodableProfiles.size,
+                    summary.undecodableProfiles.size,
+                ),
+            tone = WarningBannerTone.Restricted,
+        )
+    }
+    if (summary.containsCredentials && !preview.encrypted) {
+        WarningBanner(
+            title = stringResource(R.string.backup_variant_full_warning_title),
+            message = stringResource(R.string.backup_import_legacy_full_warning),
+            tone = WarningBannerTone.Restricted,
+        )
     }
 }
 

@@ -64,6 +64,7 @@ class holds the raw `external fun`s; a sibling wrapper class
 | `LearnedHostNativeBindings` (`.../core/RipDpiNativeLoader.kt`) | `Java_com_poyka_ripdpi_core_LearnedHostNativeBindings_jniManage` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
 | `NetworkDiagnosticsNativeBindings` (`.../core/NetworkDiagnostics.kt`) | `Java_com_poyka_ripdpi_core_NetworkDiagnosticsNativeBindings_*` | `ripdpi-android` · `src/ffi/diagnostics_bridge.rs` | `libripdpi.so` |
 | `StrategyEngineNativeBindings` (`.../core/StrategyEngineNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_*` | `ripdpi-android` · `src/ffi/strategy_engine_bridge.rs` | `libripdpi.so` |
+| `StrategyCompatibilityNativeBindings` (`.../core/runtime/probe/StrategyCompatibilityNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_runtime_probe_StrategyCompatibilityNativeBindings_jniInspect` | `ripdpi-android` · `src/ffi/strategy_engine_bridge.rs` | `libripdpi.so` |
 | `RipDpiCdnEchNativeBindings` (`.../core/RipDpiCdnEchNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_RipDpiCdnEchNativeBindings_*` | `ripdpi-android` · `src/ffi/cdn_ech_bridge.rs` | `libripdpi.so` |
 | `RipDpiSharedPriorsNativeBindings` (`.../core/RipDpiSharedPriorsNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_RipDpiSharedPriorsNativeBindings_*` | `ripdpi-android` · `src/ffi/shared_priors_bridge.rs` | `libripdpi.so` |
 | `RipDpiPlatformCapabilities` (`.../core/RipDpiPlatformCapabilities.kt`) | `Java_com_poyka_ripdpi_core_RipDpiPlatformCapabilities_*` | `ripdpi-android` · `src/ffi/platform_bridge.rs` | `libripdpi.so` |
@@ -81,6 +82,12 @@ class holds the raw `external fun`s; a sibling wrapper class
 | `RipDpiWarpNativeBindings` (`.../core/RipDpiWarp.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpNativeBindings_*` | `ripdpi-warp-android` · `src/lib.rs` (+ `lifecycle.rs`, `provisioning.rs`, `endpoint_probe.rs`, `telemetry.rs`, `vpn_protect.rs`) | `libripdpi-warp.so` |
 | `RipDpiWarpKeyPairNativeBindings` (`.../core/RipDpiWarpKeyPair.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBindings_jniGenerateKeyPair` | `ripdpi-warp-android` · `src/keypair.rs` | `libripdpi-warp.so` |
 | `RipDpiAmneziaWgNativeBindings` (`.../core/RipDpiAmneziaWg.kt`) | `Java_com_poyka_ripdpi_core_RipDpiAmneziaWgNativeBindings_*` | `ripdpi-amneziawg-android` · `src/lib.rs` | `libripdpi-amneziawg.so` |
+
+`StrategyCompatibilityNativeBindings.jniInspect(text, mode)` accepts up to 64 KiB of UTF-8
+strategy text. The mode is `proxy`, `vpn`, `proxyRoot`, or `vpnRoot`. The JSON object contains
+a `rows` array with a `strategy` ID, one-based `step`, operation `name` and `reason` ID for
+each step. The `externalHosts` flag indicates that a rule refers to an external host list.
+Invalid input returns null. Inspection reads no referenced files and starts no engine.
 
 `ProfileAddressNativeBindings.jniShadowedGroups(argsJson)` accepts tokenized CLI arguments.
 Its JSON array contains the one-based covering group followed by the user groups hidden during

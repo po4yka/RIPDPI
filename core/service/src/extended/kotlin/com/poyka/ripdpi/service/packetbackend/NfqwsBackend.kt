@@ -10,7 +10,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -35,16 +34,6 @@ internal fun nfqwsArguments(settings: AppSettings): List<String>? {
 }
 
 internal object NfqwsBackendAssets {
-    private val scripts =
-        listOf(
-            "zapret-lib.lua",
-            "zapret-antidpi.lua",
-            "zapret-auto.lua",
-            "zapret-obfs.lua",
-            "zapret-pcap.lua",
-            "zapret-tests.lua",
-        )
-
     @Synchronized
     fun extract(context: Context): File {
         val directory = File(context.filesDir, "nfqws2").apply { mkdirs() }
@@ -55,8 +44,6 @@ internal object NfqwsBackendAssets {
         copyTree(context, "zapret2", directory)
         return directory
     }
-
-    fun initializers(): List<String> = scripts.map { "--lua-init=@lua/$it" }
 
     private fun copyTree(
         context: Context,
@@ -90,11 +77,9 @@ internal object NfqwsBackendAssets {
 
 /** The helper uses a bounded big-endian length frame, not newline-delimited JSON. */
 internal object RootHelperIpc {
-    private const val Version = 4
-    private const val MaxMessageBytes = 8192
     private const val StartTimeoutMillis = 15000
     private const val RequestTimeoutMillis = 2000
-    private val ValidNonce = Regex("[A-Za-z0-9_-]{32,128}")
+    private val ValidNonce = Regex("[A-Za-z0-9_-]{$MinRootHelperNonceLength,128}")
 
     fun shutdown(
         socketPath: String,
@@ -109,7 +94,7 @@ internal object RootHelperIpc {
         command: String,
         params: JsonObject,
     ): JsonObject {
-        val timeoutMillis = if (command == "v4/start_nfqws2") StartTimeoutMillis else RequestTimeoutMillis
+        val timeoutMillis = if (command == StartNfqwsCommand) StartTimeoutMillis else RequestTimeoutMillis
         val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis.toLong())
         return requestBefore(socketPath, noncePath, command, params, deadlineNanos)
     }
@@ -131,13 +116,7 @@ internal object RootHelperIpc {
     ): JsonObject {
         val nonce = File(noncePath).readText(Charsets.US_ASCII).trim()
         if (!ValidNonce.matches(nonce)) throw IOException("Invalid root-helper nonce")
-        val payload =
-            buildJsonObject {
-                put("protocol_version", Version)
-                put("command", command)
-                put("session_nonce", nonce)
-                put("params", params)
-            }.toString().toByteArray(Charsets.UTF_8)
+        val payload = rootHelperRequestBytes(command, nonce, params)
         return withRootHelperSocket(socketPath, deadlineNanos) { socket ->
             writeFrame(socket.outputStream, payload)
             parseResponse(readFrame(socket.inputStream))
@@ -146,7 +125,7 @@ internal object RootHelperIpc {
 
     private fun parseResponse(payload: ByteArray): JsonObject {
         val response = Json.parseToJsonElement(payload.toString(Charsets.UTF_8)).jsonObject
-        if (response["protocol_version"]?.jsonPrimitive?.content != Version.toString()) {
+        if (response["protocol_version"]?.jsonPrimitive?.content != RootHelperProtocolVersion.toString()) {
             throw IOException("Unsupported root-helper protocol")
         }
         if (response["ok"]?.jsonPrimitive?.booleanOrNull != true) {
@@ -159,7 +138,7 @@ internal object RootHelperIpc {
         output: OutputStream,
         payload: ByteArray,
     ) {
-        if (payload.size !in 1..MaxMessageBytes) throw IOException("Invalid root-helper frame length")
+        if (payload.size !in 1..MaxRootHelperFrameBytes) throw IOException("Invalid root-helper frame length")
         val framed = DataOutputStream(output)
         framed.writeInt(payload.size)
         framed.write(payload)
@@ -169,7 +148,7 @@ internal object RootHelperIpc {
     fun readFrame(input: InputStream): ByteArray {
         val framed = DataInputStream(input)
         val length = framed.readInt()
-        if (length !in 1..MaxMessageBytes) throw IOException("Invalid root-helper frame length")
+        if (length !in 1..MaxRootHelperFrameBytes) throw IOException("Invalid root-helper frame length")
         return ByteArray(length).also(framed::readFully)
     }
 }

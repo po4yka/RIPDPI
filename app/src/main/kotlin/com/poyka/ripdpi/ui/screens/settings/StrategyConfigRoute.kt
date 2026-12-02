@@ -25,6 +25,8 @@ import com.poyka.ripdpi.service.catalog.lua.luaJailRelativeScriptPath
 import com.poyka.ripdpi.service.catalog.lua.luaStrategyScriptPaths
 import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
 import com.poyka.ripdpi.service.session.config.StrategyConfigRuntime
+import com.poyka.ripdpi.service.session.config.isNfqwsProfile
+import com.poyka.ripdpi.service.session.config.selectedStrategyCompatibilityMode
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.security.SecureWindowEffect
 import com.poyka.ripdpi.ui.state.SettingsUiState
@@ -133,6 +135,7 @@ private fun StrategyConfigRouteScreen(
     StrategyConfigScreen(
         state =
             editorSession.toRouteScreenState(
+                uiState = uiState,
                 context = context,
                 banner = banner ?: accessNotice,
                 isHydrating = editorViewModel.isHydrating,
@@ -224,7 +227,9 @@ internal suspend fun runStrategyConfigRouteSave(
             )
         }
 
+@Composable
 private fun StrategyConfigEditorSession.toRouteScreenState(
+    uiState: SettingsUiState,
     context: Context,
     banner: StrategyConfigBanner?,
     isHydrating: Boolean,
@@ -237,6 +242,19 @@ private fun StrategyConfigEditorSession.toRouteScreenState(
         isHydrating = isHydrating,
         hasHydrationError = hasHydrationError,
         isFinalizingSave = isFinalizingSave,
+    ).copy(
+        compatibilityMode =
+            remember(uiState.settings, uiState.rawPacketOperationsEnabled, draft.source, draft.configText) {
+                selectedStrategyCompatibilityMode(
+                    uiState.settings,
+                    uiState.rawPacketOperationsEnabled,
+                    draft.source == StrategyConfigSource.CustomYaml && isNfqwsProfile(draft.configText),
+                )
+            },
+        conflictingCommandLine =
+            remember(uiState.enableCmdSettings, uiState.cmdArgs) {
+                uiState.enableCmdSettings && isNfqwsProfile(uiState.cmdArgs)
+            },
     )
 
 internal fun resolveStrategyConfigRouteBanner(

@@ -17,6 +17,10 @@
 //! crate is distinct from the Android protobuf settings path (Kotlin
 //! `StrategyChain*`); see `README.md` and `FEATURE_EXTENSION_GUIDE.md` §1.
 
+mod compatibility;
+
+pub use compatibility::{CompatibilityReport, inspect_compatibility};
+
 use std::fmt;
 use std::fs;
 use std::net::IpAddr;

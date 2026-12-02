@@ -42,7 +42,6 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownLabels
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.components.profiles.ProfileReachabilityNotice
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
@@ -137,7 +136,6 @@ internal fun AdvancedTextSetting(
     setting: AdvancedTextSetting,
     onConfirm: (AdvancedTextSetting, String) -> Unit,
     description: String? = null,
-    descriptionContent: @Composable (() -> Unit)? = null,
     placeholder: String? = null,
     enabled: Boolean = true,
     multiline: Boolean = false,
@@ -150,6 +148,7 @@ internal fun AdvancedTextSetting(
             imeAction = ImeAction.Done,
         ),
     showDivider: Boolean = false,
+    draftPreview: @Composable ((String) -> Unit)? = null,
 ) {
     val colors = RipDpiThemeTokens.colors
     val spacing = RipDpiThemeTokens.spacing
@@ -171,17 +170,7 @@ internal fun AdvancedTextSetting(
             style = type.bodyEmphasis,
             color = colors.foreground,
         )
-        if (descriptionContent != null) {
-            descriptionContent()
-        } else {
-            description?.let {
-                Text(
-                    text = it,
-                    style = type.secondaryBody,
-                    color = colors.mutedForeground,
-                )
-            }
-        }
+        description?.let { Text(it, style = type.secondaryBody, color = colors.mutedForeground) }
         RipDpiConfigTextField(
             value = input,
             onValueChange = { input = it },
@@ -204,7 +193,7 @@ internal fun AdvancedTextSetting(
                 ),
             multiline = multiline,
         )
-        if (enabled && setting == AdvancedTextSetting.CommandLineArgs) ProfileReachabilityNotice(input)
+        if (enabled) draftPreview?.invoke(input)
         AdvancedTextSettingFooter(
             disabledReason = disabledReason,
             showUnsaved = enabled && isDirty,

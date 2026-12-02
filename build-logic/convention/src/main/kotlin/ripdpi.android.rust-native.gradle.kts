@@ -1738,6 +1738,9 @@ fun registerAppNativeBuild(
     group = "build"
     description = "Builds Rust native libraries into Gradle-managed jniLibs outputs."
 
+    for (directory in listOf("app/src/play/assets/lua", "core/engine/src/main/assets/lua")) {
+        nativeSources.from(rootProject.fileTree(directory) { include("zapret-lib.lua", "zapret-antidpi.lua") })
+    }
     nativeSources.from(rustWorkspaceManifestFile)
     nativeSources.from(
         listOf("Cargo.lock", "rust-toolchain.toml")

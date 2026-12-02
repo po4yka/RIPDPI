@@ -6,7 +6,7 @@ import com.poyka.ripdpi.utility.shellSplit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val MaxAnalyzedCommandChars = 256 * 1024
+internal const val MaxAnalyzedCommandChars = 256 * 1024
 
 data class ProfileReachabilityWarning(
     val coveringGroup: Int,

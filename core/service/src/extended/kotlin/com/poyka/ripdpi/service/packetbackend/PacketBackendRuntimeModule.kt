@@ -52,7 +52,8 @@ internal class ExtendedPacketBackendRuntime(
         withContext(Dispatchers.IO) {
             val uiPreferences = preferences as? RipDpiProxyUIPreferences
             val nfqws = settings.enableCmdSettings && isNfqwsCommand(settings.cmdArgs)
-            val usesHelper = nfqws || uiPreferences?.usesHelper() == true
+            val usesHelper =
+                nfqws || uiPreferences?.chains?.let { requestsPacketHelper(it.tcpSteps, it.udpSteps) } == true
             manager.claimedBy = mode
             val authorized = settings.rootModeAuthorized && settingsRepository.snapshot().rootModeAuthorized
             val path =
@@ -102,21 +103,6 @@ internal class ExtendedPacketBackendRuntime(
 }
 
 private fun isNfqwsCommand(arguments: String): Boolean = shellSplit(arguments).firstOrNull() == "nfqws2"
-
-private val helperTcpSteps =
-    setOf(
-        TcpChainStepKind.SeqOverlap,
-        TcpChainStepKind.MultiDisorder,
-        TcpChainStepKind.Fake,
-        TcpChainStepKind.FakeSplit,
-        TcpChainStepKind.FakeDisorder,
-        TcpChainStepKind.HostFake,
-        TcpChainStepKind.FakeRst,
-        TcpChainStepKind.IpFrag2,
-    )
-
-private fun RipDpiProxyUIPreferences.usesHelper(): Boolean =
-    chains.tcpSteps.any { it.kind in helperTcpSteps } || chains.udpSteps.any { it.kind == UdpChainStepKind.IpFrag2Udp }
 
 private val requiredHelperTcpSteps =
     setOf(TcpChainStepKind.FakeRst, TcpChainStepKind.IpFrag2, TcpChainStepKind.MultiDisorder)

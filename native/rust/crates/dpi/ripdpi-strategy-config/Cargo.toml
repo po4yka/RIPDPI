@@ -7,6 +7,9 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+privileged-packets = []
+
 [dependencies]
 ripdpi-config = { workspace = true }
 serde = { workspace = true }

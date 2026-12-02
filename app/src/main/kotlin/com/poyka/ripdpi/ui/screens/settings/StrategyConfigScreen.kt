@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -19,6 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.service.catalog.lua.LuaAssetManager
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityIssue
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityReport
+import com.poyka.ripdpi.service.session.config.strategyCompatibilityReport
 import com.poyka.ripdpi.ui.components.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
@@ -32,6 +39,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
+import com.poyka.ripdpi.ui.components.profiles.StrategyCompatibilityNotice
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -39,6 +47,8 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.persistentListOf
+import java.nio.file.InvalidPathException
+import java.nio.file.Paths
 
 private const val RecoveryActionsStackFontScale = 1.3f
 private val RecoveryActionsSideBySideMinWidth = 320.dp
@@ -63,6 +73,8 @@ internal data class StrategyConfigScreenState(
     val luaPath: String,
     val luaFunction: String,
     val banner: StrategyConfigBanner?,
+    val compatibilityMode: StrategyCompatibilityMode? = null,
+    val conflictingCommandLine: Boolean = false,
     val isSaving: Boolean = false,
     val isHydrating: Boolean = false,
     val hasHydrationError: Boolean = false,
@@ -148,10 +160,60 @@ internal fun StrategyConfigScreen(
                         )
                     }
                 }
+                if (state.compatibilityMode != null && state.source != StrategyConfigSource.BuiltIn) {
+                    item(key = "strategy_compatibility") { StrategyConfigProfileReport(state, state.compatibilityMode) }
+                }
             }
         }
     }
 }
+
+@Composable
+private fun StrategyConfigProfileReport(
+    state: StrategyConfigScreenState,
+    mode: StrategyCompatibilityMode,
+) {
+    if (state.source != StrategyConfigSource.LuaScript) {
+        StrategyCompatibilityNotice(state.configText, mode, conflictingProfiles = state.conflictingCommandLine)
+        return
+    }
+    if (state.luaPath.isBlank() || state.luaFunction.isBlank()) return
+    val context = LocalContext.current
+    key(context, state.luaPath, state.luaFunction, mode, state.conflictingCommandLine) {
+        StrategyCompatibilityNotice(mode) {
+            val yaml =
+                luaDraftCompatibilityYaml(
+                    LuaAssetManager.targetDirectory(context).path,
+                    state.luaPath,
+                    state.luaFunction,
+                )
+            if (yaml == null) {
+                StrategyCompatibilityReport(issue = StrategyCompatibilityIssue.Invalid)
+            } else {
+                strategyCompatibilityReport(yaml, mode, conflictingProfiles = state.conflictingCommandLine)
+            }
+        }
+    }
+}
+
+internal fun luaDraftCompatibilityYaml(
+    baseDir: String,
+    path: String,
+    function: String,
+): String? =
+    try {
+        val base = Paths.get(baseDir).normalize()
+        val target = base.resolve(path.trim()).normalize()
+        if (target == base ||
+            !target.startsWith(base)
+        ) {
+            null
+        } else {
+            luaStrategyConfigYaml(function.trim(), base.relativize(target).toString())
+        }
+    } catch (_: InvalidPathException) {
+        null
+    }
 
 @Composable
 private fun StrategyConfigRestoringCard() {

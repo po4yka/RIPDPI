@@ -137,6 +137,8 @@ class BackupRestoreUseCaseTest {
                 .toBuilder()
                 .setEnableCmdSettings(true)
                 .setCmdArgs(cmd)
+                .setRipdpiMode("proxy")
+                .setStrategyChainYaml("saved profile")
                 .build()
 
         fun preview(settings: AppSettings) =
@@ -144,6 +146,8 @@ class BackupRestoreUseCaseTest {
 
         val active = preview(enabled)
         assertEquals(cmd, active.commandLineForReachability?.value)
+        assertEquals("proxy", active.commandLineMode)
+        assertTrue(active.commandLineConflictsWithStrategy)
         assertFalse(active.toString().contains(cmd))
         assertEquals(null, preview(enabled.toBuilder().setEnableCmdSettings(false).build()).commandLineForReachability)
     }

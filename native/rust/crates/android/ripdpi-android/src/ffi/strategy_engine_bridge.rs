@@ -140,6 +140,27 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_v
     })
 }
 
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_poyka_ripdpi_core_runtime_probe_StrategyCompatibilityNativeBindings_jniInspect(
+    mut env: EnvUnowned<'_>,
+    _thiz: JObject<'_>,
+    text: JString<'_>,
+    mode: JString<'_>,
+) -> jstring {
+    ffi_boundary(core::ptr::null_mut(), move || {
+        env.with_env(|env| -> jni::errors::Result<jstring> {
+            let text = text.try_to_string(env)?;
+            let mode = mode.try_to_string(env)?;
+            let report = ripdpi_strategy_config::inspect_compatibility(&text, &mode);
+            let Some(json) = report.and_then(|report| serde_json::to_string(&report).ok()) else {
+                return Ok(core::ptr::null_mut());
+            };
+            Ok(env.new_string(json)?.into_raw())
+        })
+        .resolve::<ThrowRuntimeExAndDefault>()
+    })
+}
+
 fn validate_strategy_config_text(config_text: &str) -> Result<(), String> {
     match ripdpi_strategy_config::parse_yaml_str(config_text, ".") {
         Ok(_) => Ok(()),

@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.service.catalog.lua.LuaAssetManager
 import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +62,17 @@ class StrategyConfigRouteTest {
             """.trimIndent(),
             yaml,
         )
+    }
+
+    @Test
+    fun `Lua draft preview accepts absolute bundled paths and rejects paths outside the jail`() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val jail = LuaAssetManager.targetDirectory(context)
+        val bundled = jail.resolve("zapret-antidpi.lua")
+        val yaml = luaDraftCompatibilityYaml(jail.path, " ${bundled.path} ", " http_domcase ")
+
+        assertEquals(luaStrategyConfigYaml("http_domcase", "zapret-antidpi.lua"), yaml)
+        assertNull(luaDraftCompatibilityYaml(jail.path, jail.parentFile!!.resolve("outside.lua").path, "http_domcase"))
     }
 
     @Test

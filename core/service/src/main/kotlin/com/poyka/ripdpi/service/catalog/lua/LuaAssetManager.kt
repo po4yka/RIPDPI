@@ -98,7 +98,7 @@ object LuaAssetManager {
         )
     }
 
-    private fun targetDirectory(context: Context): File = File(context.filesDir, TargetDirectoryName)
+    fun targetDirectory(context: Context): File = File(context.filesDir, TargetDirectoryName)
 }
 
 private data class LuaManifest(

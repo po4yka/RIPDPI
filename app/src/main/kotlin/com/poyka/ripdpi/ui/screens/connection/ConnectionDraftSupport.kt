@@ -344,6 +344,7 @@ data class ConnectionUiState(
     val relayPresetSuggestion: RelayPresetSuggestionUiState? = null,
     val supportsMasquePrivacyPass: Boolean = false,
     val rawPacketOperationsEnabled: Boolean = false,
+    val hasStrategyConfig: Boolean = false,
     val masquePrivacyPassBuildStatus: MasquePrivacyPassBuildStatus = MasquePrivacyPassBuildStatus.MissingProviderUrl,
     val isEditorDirty: Boolean = false,
     val isEditorLoading: Boolean = false,

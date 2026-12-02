@@ -5,7 +5,14 @@ package com.poyka.ripdpi.utility
  * and a backslash outside single quotes takes the next character literally. An empty quoted string ('' or "")
  * is kept as an empty argument.
  */
-fun shellSplit(input: CharSequence): List<String> {
+fun shellSplit(input: CharSequence): List<String> = splitArguments(input, firstOnly = false)
+
+fun firstShellArgument(input: CharSequence): String? = splitArguments(input, firstOnly = true).firstOrNull()
+
+private fun splitArguments(
+    input: CharSequence,
+    firstOnly: Boolean,
+): List<String> {
     val args = mutableListOf<String>()
     val arg = StringBuilder()
     var started = false
@@ -33,11 +40,11 @@ fun shellSplit(input: CharSequence): List<String> {
             }
 
             Character.isWhitespace(c) -> {
-                if (started) {
-                    args += arg.toString()
-                    arg.clear()
-                    started = false
-                }
+                if (!started) continue
+                args += arg.toString()
+                if (firstOnly) return args
+                arg.clear()
+                started = false
             }
 
             else -> {

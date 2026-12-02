@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -44,7 +45,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
-import com.poyka.ripdpi.ui.components.profiles.ProfileReachabilityNotice
+import com.poyka.ripdpi.ui.components.profiles.CommandLineProfileNotices
 import com.poyka.ripdpi.ui.screens.dns.localizedDnsSummary
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -304,7 +305,7 @@ private fun ModeEditorAdvancedSection(
     AdvancedSection(testTag = RipDpiTestTags.ModeEditorAdvanced) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
             ModeEditorEngineSection(draft = draft, uiState = uiState, actions = actions)
-            ModeEditorOverridesSection(draft = draft, actions = actions)
+            ModeEditorOverridesSection(draft = draft, uiState = uiState, actions = actions)
         }
     }
 }
@@ -394,6 +395,7 @@ private fun ModeEditorChainFields(
 @Composable
 private fun ModeEditorOverridesSection(
     draft: ConnectionDraft,
+    uiState: ConnectionUiState,
     actions: ModeEditorActions,
 ) {
     val spacing = RipDpiThemeTokens.spacing
@@ -401,6 +403,13 @@ private fun ModeEditorOverridesSection(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         SettingsCategoryHeader(title = stringResource(R.string.config_overrides_section))
         ModeEditorOverrideFields(draft = draft, actions = actions)
+        if (draft.useCommandLineSettings) {
+            CommandLineProfileNotices(
+                text = draft.commandLineArgs,
+                mode = StrategyCompatibilityMode.from(draft.mode.preferenceValue, uiState.rawPacketOperationsEnabled),
+                conflictingProfiles = uiState.hasStrategyConfig,
+            )
+        }
     }
 }
 
@@ -452,6 +461,5 @@ private fun ModeEditorOverrideFields(
                     testTag = RipDpiTestTags.ModeEditorCommandLineArgs,
                 ),
         )
-        if (draft.useCommandLineSettings) ProfileReachabilityNotice(draft.commandLineArgs)
     }
 }

@@ -22,13 +22,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -180,19 +177,8 @@ open class RootHelperManager
                 backendSession.set(pending)
                 val directory = nfqwsExtractor(context)
                 val params =
-                    buildJsonObject {
-                        put("binary_path", File(directory, "nfqws2").absolutePath)
-                        put("working_directory", directory.absolutePath)
-                        put("owner_pid", android.os.Process.myPid())
-                        protectPath?.let { put("protect_path", it) }
-                        put(
-                            "args",
-                            buildJsonArray {
-                                (NfqwsBackendAssets.initializers() + requested).forEach { add(it) }
-                            },
-                        )
-                    }
-                val status = nfqwsRequester(socket, nonce, "v4/start_nfqws2", params)
+                    nfqwsStartParameters(requested, directory.absolutePath, android.os.Process.myPid(), protectPath)
+                val status = nfqwsRequester(socket, nonce, StartNfqwsCommand, params)
                 if (status["running"]?.jsonPrimitive?.booleanOrNull != true ||
                     status["capability_error"]?.jsonPrimitive?.contentOrNull != null
                 ) {

@@ -18,6 +18,19 @@ The runtime now supports these packet actions in strategy configs:
 
 The same registry IDs are accepted by YAML strategy configs and by the app's saved strategy-config workflow. Saved configs can be imported, validated, stored, exported, and applied to the next active service start.
 
+## Imported profile compatibility
+
+Before saving a strategy, the editor shows the execution mode and a result for
+each step. The report uses the strategy parser and the Lua functions shipped
+with the installed edition. It identifies rules that the runtime skips, steps
+that require packet access, and steps with different socket delivery guarantees.
+File-backed host lists and custom Lua behavior remain unverified.
+
+For an imported `nfqws2` command, the command-line editor and backup preview
+show each option, its helper requirement, and any known restriction. A backup
+does not restore device-specific root authorization. The report runs locally.
+Opening it does not execute a script, activate the helper, or start a connection.
+
 ## Runtime Flow
 
 ```mermaid

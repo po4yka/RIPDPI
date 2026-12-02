@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -35,6 +36,7 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
+import com.poyka.ripdpi.ui.components.profiles.CommandLineProfileNotices
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -295,6 +297,17 @@ internal fun LazyListScope.commandLineOverridesSection(
                     multiline = true,
                     disabledMessage = stringResource(R.string.advanced_settings_command_line_disabled),
                     setting = AdvancedTextSetting.CommandLineArgs,
+                    draftPreview = { input ->
+                        CommandLineProfileNotices(
+                            text = input,
+                            mode =
+                                StrategyCompatibilityMode.from(
+                                    uiState.ripdpiMode,
+                                    uiState.rawPacketOperationsEnabled,
+                                ),
+                            conflictingProfiles = uiState.settings.strategyChainYaml.isNotBlank(),
+                        )
+                    },
                     onConfirm = onTextConfirmed,
                 )
             }

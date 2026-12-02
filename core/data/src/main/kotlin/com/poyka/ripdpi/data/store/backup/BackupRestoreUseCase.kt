@@ -82,6 +82,8 @@ data class BackupPreview(
      */
     val undecodableProfiles: List<String>,
     val commandLineForReachability: SecretString? = null,
+    val commandLineMode: String? = null,
+    val commandLineConflictsWithStrategy: Boolean = false,
 ) {
     /** `true` when no profile could be decoded but the backup claims to carry some. */
     val hasUndecodableProfiles: Boolean get() = undecodableProfiles.isNotEmpty()
@@ -181,10 +183,10 @@ class BackupRestoreUseCase
                 }
             }
 
-        private fun previewCommandLine(settings: Map<String, String>): SecretString? =
+        private fun previewCommandSettings(settings: Map<String, String>): AppSettings? =
             try {
                 val restored = BackupSettingsConverter.fromMap(settings)
-                restored?.takeIf { it.enableCmdSettings }?.let { SecretString(it.cmdArgs) }
+                restored?.takeIf { it.enableCmdSettings }
             } catch (_: IllegalArgumentException) {
                 null
             } catch (_: IllegalStateException) {
@@ -205,6 +207,7 @@ class BackupRestoreUseCase
                     it.relayProfiles.size + it.warpProfiles.size + it.awgProfiles.size + it.xrayMetadata.size
                 } ?: 0
 
+            val commandSettings = previewCommandSettings(settings)
             return BackupPreviewResult.Ready(
                 BackupPreview(
                     schemaVersion = schemaVersion,
@@ -216,7 +219,9 @@ class BackupRestoreUseCase
                     ruleCount = rules.size,
                     settingCount = settings.size,
                     undecodableProfiles = failed.map { it.displayName },
-                    commandLineForReachability = previewCommandLine(settings),
+                    commandLineForReachability = commandSettings?.let { SecretString(it.cmdArgs) },
+                    commandLineMode = commandSettings?.ripdpiMode,
+                    commandLineConflictsWithStrategy = !commandSettings?.strategyChainYaml.isNullOrBlank(),
                 ),
             )
         }

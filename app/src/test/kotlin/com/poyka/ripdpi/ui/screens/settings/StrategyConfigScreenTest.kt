@@ -4,19 +4,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
@@ -51,6 +57,47 @@ class StrategyConfigScreenTest {
 
         assertEquals(1, importClicks)
         assertEquals(1, exportClicks)
+    }
+
+    @Test
+    fun importedCommandReportPaginatesAndRefreshesWhenModeChanges() {
+        val draft = mutableStateOf("")
+        val mode = mutableStateOf(StrategyCompatibilityMode.Proxy)
+        setScreen(
+            onImport = {
+                draft.value =
+                    "nfqws2 " + (1..6).joinToString(" ") { "--lua-desync=operation$it" }
+            },
+            configText = { draft.value },
+            compatibilityMode = { mode.value },
+        )
+        composeRule.onNodeWithText("Import").performScrollTo().performClick()
+        composeRule.onNode(hasScrollToKeyAction()).performScrollToKey("strategy_compatibility")
+        waitForText("Compatibility · Proxy")
+        composeRule.onNodeWithText("Open this nfqws2 profile in the command-line editor.").assertExists()
+        composeRule.onNodeWithText("Step 1 · operation1").assertExists()
+        composeRule.onNodeWithText("Step 6 · operation6").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Next steps").performScrollTo().performClick()
+        composeRule.onNodeWithText("Step 6 · operation6").assertExists()
+        composeRule.onNodeWithText("Requires another mode").assertExists()
+        composeRule.onNodeWithContentDescription("Next steps").assertIsNotEnabled()
+
+        composeRule.runOnIdle { mode.value = StrategyCompatibilityMode.VpnRoot }
+        waitForText("Compatibility · VPN with packet access requested")
+        composeRule.onNodeWithText("Compatibility · Proxy").assertDoesNotExist()
+        composeRule.onNodeWithText("Requires another mode").assertDoesNotExist()
+        composeRule.onNodeWithText("Step 1 · operation1").assertExists()
+        composeRule.onNodeWithContentDescription("Next steps").performScrollTo().performClick()
+        composeRule.onNodeWithText("Unverified").assertExists()
+        composeRule.runOnIdle { draft.value = "" }
+        composeRule.onNodeWithText("Step 6 · operation6").assertDoesNotExist()
+    }
+
+    private fun waitForText(text: String) {
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test
@@ -139,6 +186,8 @@ class StrategyConfigScreenTest {
         onRetryRecovery: () -> Unit = {},
         onDiscardRecovery: () -> Unit = {},
         fontScale: Float = 1f,
+        configText: () -> String = { "version: 1\nstrategies: []\n" },
+        compatibilityMode: () -> StrategyCompatibilityMode? = { null },
     ) {
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = fontScale)) {
@@ -153,10 +202,11 @@ class StrategyConfigScreenTest {
                             state =
                                 StrategyConfigScreenState(
                                     source = StrategyConfigSource.CustomYaml,
-                                    configText = "version: 1\nstrategies: []\n",
+                                    configText = configText(),
                                     luaPath = "",
                                     luaFunction = "",
                                     banner = null,
+                                    compatibilityMode = compatibilityMode(),
                                     isSaving = isSaving,
                                     isFinalizingSave = isFinalizingSave,
                                     isHydrating = isHydrating,

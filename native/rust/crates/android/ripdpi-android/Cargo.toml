@@ -32,7 +32,11 @@ thiserror = { workspace = true }
 jni = { workspace = true, features = ["invocation"] }
 
 [features]
-privileged-packets = ["ripdpi-android-proxy-adapter/privileged-packets", "ripdpi-android-diagnostics-adapter/privileged-packets"]
+privileged-packets = [
+    "ripdpi-android-proxy-adapter/privileged-packets",
+    "ripdpi-android-diagnostics-adapter/privileged-packets",
+    "ripdpi-strategy-config/privileged-packets",
+]
 instrumented-diagnostics-tls = [
     "ripdpi-android-diagnostics-adapter/instrumented-diagnostics-tls",
     "ripdpi-android-platform-adapter/instrumented-diagnostics-tls",
