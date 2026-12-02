@@ -7,6 +7,7 @@ import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeCleanupIncompleteFailure
 import com.poyka.ripdpi.service.lifecycle.controller.notificationStopAction
@@ -60,6 +61,10 @@ class ConnectionNotificationTest {
         val running = ServiceTelemetrySnapshot(serviceStartedAt = 7L)
 
         assertNull(connectionNotificationPhase(ServiceTelemetrySnapshot(), traffic))
+        assertEquals(
+            ConnectionNotificationPhase.Blocked,
+            connectionNotificationPhase(ServiceTelemetrySnapshot(status = AppStatus.Blocked), traffic),
+        )
         assertEquals(
             ConnectionNotificationPhase.Connected(warning = false, traffic = traffic, startedAt = 7L),
             connectionNotificationPhase(running, traffic),

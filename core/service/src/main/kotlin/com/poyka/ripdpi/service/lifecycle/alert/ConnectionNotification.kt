@@ -18,6 +18,7 @@ import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 
 /** Identity of the one foreground notification that each service owns. */
@@ -37,6 +38,8 @@ internal sealed interface ConnectionNotificationPhase {
     data object Reconnecting : ConnectionNotificationPhase
 
     data object Stopping : ConnectionNotificationPhase
+
+    data object Blocked : ConnectionNotificationPhase
 
     data object Failed : ConnectionNotificationPhase
 
@@ -58,6 +61,7 @@ internal fun connectionNotificationPhase(
     telemetry: ServiceTelemetrySnapshot,
     traffic: TunnelStats,
 ): ConnectionNotificationPhase? {
+    if (telemetry.status == AppStatus.Blocked) return ConnectionNotificationPhase.Blocked
     val startedAt = telemetry.serviceStartedAt ?: return null
     return if (telemetry.networkHandoverState in HandoverInProgressStates) {
         ConnectionNotificationPhase.Reconnecting
@@ -117,6 +121,10 @@ internal fun connectionNotificationContent(
 
         ConnectionNotificationPhase.Stopping -> {
             ConnectionNotificationContent(localized.getString(R.string.notification_status_stopping))
+        }
+
+        ConnectionNotificationPhase.Blocked -> {
+            ConnectionNotificationContent(localized.getString(R.string.vpn_traffic_blocked))
         }
 
         ConnectionNotificationPhase.Failed -> {

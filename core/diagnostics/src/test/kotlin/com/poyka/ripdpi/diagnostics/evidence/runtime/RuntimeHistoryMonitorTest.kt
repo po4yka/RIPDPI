@@ -132,6 +132,46 @@ class RuntimeHistoryMonitorTest {
         }
 
     @Test
+    fun `a blocked VPN records its failure and recovery in one open session`() =
+        runTest {
+            val stores = FakeDiagnosticsHistoryStores()
+            val state = DefaultServiceStateStore()
+            createRuntimeHistoryMonitor(
+                appSettingsRepository = RecorderFakeAppSettingsRepository(),
+                stores = stores,
+                networkMetadataProvider = RecorderFakeNetworkMetadataProvider(),
+                diagnosticsContextProvider = RecorderFakeDiagnosticsContextProvider(),
+                serviceStateStore = state,
+            ).start()
+            state.setStatus(AppStatus.Running, Mode.VPN)
+            waitUntil { stores.usageSessionsState.value.any { it.connectionState == "Running" } }
+            val id =
+                stores.usageSessionsState.value
+                    .single()
+                    .id
+            state.setStatus(AppStatus.Blocked, Mode.VPN)
+            state.emitFailed(Sender.Proxy, FailureReason.NativeError("handover failed"))
+            waitUntil {
+                stores.usageSessionsState.value.any {
+                    it.connectionState == "Blocked" &&
+                        it.failureMessage == "handover failed"
+                }
+            }
+            val blocked = stores.usageSessionsState.value.single()
+            assertEquals(id, blocked.id)
+            assertNull(blocked.finishedAt)
+            assertNull(blocked.endedReason)
+            state.setStatus(AppStatus.Running, Mode.VPN)
+            waitUntil { stores.usageSessionsState.value.any { it.connectionState == "Running" } }
+            state.setStatus(AppStatus.Halted, Mode.VPN)
+            waitUntil { stores.usageSessionsState.value.any { it.finishedAt != null } }
+            val stopped = stores.usageSessionsState.value.single()
+            assertEquals(id, stopped.id)
+            assertEquals("Stopped", stopped.connectionState)
+            assertNull(stopped.failureMessage)
+        }
+
+    @Test
     fun `failed batch leaves no partial session or evidence`() =
         runTest {
             val stores = FakeDiagnosticsHistoryStores()

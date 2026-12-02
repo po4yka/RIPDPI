@@ -83,10 +83,14 @@ enum class RawPathRuntimeStatus {
 
     @SerialName("running")
     Running,
+
+    @SerialName("blocked")
+    Blocked,
 }
 
 fun AppStatus.toRawPathRuntimeStatus(): RawPathRuntimeStatus =
     when (this) {
+        AppStatus.Blocked -> RawPathRuntimeStatus.Blocked
         AppStatus.Halted -> RawPathRuntimeStatus.Halted
         AppStatus.Reconnecting -> RawPathRuntimeStatus.Reconnecting
         AppStatus.Running -> RawPathRuntimeStatus.Running

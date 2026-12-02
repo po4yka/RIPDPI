@@ -25,6 +25,7 @@ import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
 import com.poyka.ripdpi.ui.screens.diagnostics.toScopeLabel
 import com.poyka.ripdpi.ui.screens.onboarding.isBusy
 import kotlinx.collections.immutable.toImmutableList
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 internal data class BuildScanUiModelParams(
     val selectiveMatrixHostsInput: String = "",
@@ -229,6 +230,7 @@ private fun DiagnosticsUiFactorySupport.buildInPathHint(
     when {
         strategyProbeSelected -> context.getString(R.string.diagnostics_scan_raw_only_format, workflowLabel)
         rawPathOnly -> null
+        params.serviceStatus == AppStatus.Blocked -> context.getString(ServiceR.string.vpn_traffic_blocked)
         params.serviceStatus == AppStatus.Reconnecting -> context.getString(R.string.diagnostics_scope_reconnecting)
         params.serviceStatus != AppStatus.Running -> context.getString(R.string.diagnostics_scan_in_path_service_halted)
         params.serviceMode == Mode.VPN -> context.getString(R.string.diagnostics_scope_active_vpn_description)

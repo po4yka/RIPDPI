@@ -17,18 +17,24 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.NotificationsPermissionMissing
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.VpnConsentMissing
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 enum class QuickTileVisualState {
     Active,
+    Blocked,
     Inactive,
     Unavailable,
 }
 
 internal interface QuickTileHost {
-    fun renderTileState(state: QuickTileVisualState)
+    fun renderTileState(
+        state: QuickTileVisualState,
+        managedByAndroid: Boolean = false,
+    )
 
     fun showStartFailure(senderName: String)
 
@@ -43,9 +49,11 @@ internal class QuickTileController(
     private val serviceController: ServiceController,
     private val serviceStateStore: ServiceStateStore,
     private val serviceStartPreflight: ServiceStartPreflight,
+    private val hardKillSwitch: AndroidHardKillSwitchStateStore,
 ) {
     private var statusJob: Job? = null
     private var eventsJob: Job? = null
+    private var managedByAndroid = false
     private var currentTileState: QuickTileVisualState? = null
 
     fun onStartListening(
@@ -53,11 +61,12 @@ internal class QuickTileController(
         scope: CoroutineScope,
     ) {
         clearSubscriptions()
+        serviceController.refreshHardKillSwitchState()
         updateStatus(host)
 
         statusJob =
             scope.launch {
-                serviceStateStore.status.collect {
+                combine(serviceStateStore.status, hardKillSwitch.snapshot) { _, _ -> Unit }.collect {
                     updateStatus(host)
                 }
             }
@@ -69,7 +78,7 @@ internal class QuickTileController(
                         is ServiceEvent.Failed -> {
                             if (event.reason == FailureReason.PermissionLost(LocalNetworkPermission)) {
                                 host.launchStartResolution()
-                            } else {
+                            } else if (serviceStateStore.status.value.first != AppStatus.Blocked) {
                                 host.showStartFailure(event.sender.senderName)
                             }
                             updateStatus(host)
@@ -90,11 +99,15 @@ internal class QuickTileController(
         host: QuickTileHost,
         actionScope: CoroutineScope,
     ) {
+        if (isManagedVpn()) {
+            updateStatus(host)
+            return
+        }
         if (currentTileState == QuickTileVisualState.Unavailable) {
             return
         }
 
-        render(host, QuickTileVisualState.Active)
+        if (currentTileState != QuickTileVisualState.Blocked) render(host, QuickTileVisualState.Active)
         render(host, QuickTileVisualState.Unavailable)
 
         when (serviceStateStore.status.value.first) {
@@ -132,6 +145,7 @@ internal class QuickTileController(
             }
 
             // Reconnecting is an in-flight resume: a tile tap stops it, same as Running.
+            AppStatus.Blocked,
             AppStatus.Reconnecting,
             AppStatus.Running,
             -> {
@@ -176,10 +190,10 @@ internal class QuickTileController(
 
     private fun updateStatus(host: QuickTileHost) {
         val state =
-            if (serviceStateStore.status.value.first == AppStatus.Halted) {
-                QuickTileVisualState.Inactive
-            } else {
-                QuickTileVisualState.Active
+            when (serviceStateStore.status.value.first) {
+                AppStatus.Blocked -> QuickTileVisualState.Blocked
+                AppStatus.Halted -> QuickTileVisualState.Inactive
+                AppStatus.Reconnecting, AppStatus.Running -> QuickTileVisualState.Active
             }
         render(host, state)
     }
@@ -188,11 +202,18 @@ internal class QuickTileController(
         host: QuickTileHost,
         state: QuickTileVisualState,
     ) {
-        if (currentTileState == state) {
+        val managed = isManagedVpn()
+        if (currentTileState == state && managedByAndroid == managed) {
             return
         }
         currentTileState = state
-        host.renderTileState(state)
+        managedByAndroid = managed
+        host.renderTileState(state, managed)
+    }
+
+    private fun isManagedVpn(): Boolean {
+        val (status, mode) = serviceStateStore.status.value
+        return mode == Mode.VPN && status != AppStatus.Halted && hardKillSwitch.snapshot.value.isEnabled
     }
 
     private fun clearSubscriptions() {

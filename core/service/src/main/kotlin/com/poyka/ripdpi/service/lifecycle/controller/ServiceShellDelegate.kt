@@ -286,7 +286,8 @@ internal class ServiceShellDelegate(
                         startId,
                         ServiceStopProvenance.DiagnosticsRawPathScan,
                         RuntimeStopGuard(isCurrent = {
-                            guard.isCurrent() && snapshot != null && serviceIntentArbiter.durableSnapshot() == snapshot
+                            isStopAllowed(action) && guard.isCurrent() && snapshot != null &&
+                                serviceIntentArbiter.durableSnapshot() == snapshot
                         }),
                     )
                 }

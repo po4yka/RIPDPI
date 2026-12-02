@@ -31,10 +31,11 @@ internal fun buildHardKillSwitchUiState(
     stringResolver: StringResolver,
 ): HardKillSwitchUiState {
     val relevantToCurrentPath =
-        configuredMode == Mode.VPN || (appStatus == AppStatus.Running && activeMode == Mode.VPN)
+        configuredMode == Mode.VPN ||
+            ((appStatus == AppStatus.Running || appStatus == AppStatus.Blocked) && activeMode == Mode.VPN)
     val blocksDisconnect =
         snapshot.status == AndroidHardKillSwitchStatus.ENABLED &&
-            appStatus == AppStatus.Running &&
+            (appStatus == AppStatus.Running || appStatus == AppStatus.Blocked) &&
             activeMode == Mode.VPN
     return HardKillSwitchUiState(
         status = snapshot.status,

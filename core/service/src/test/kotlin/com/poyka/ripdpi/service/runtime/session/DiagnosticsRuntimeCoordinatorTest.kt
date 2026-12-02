@@ -430,6 +430,26 @@ class DiagnosticsRuntimeCoordinatorTest {
         }
 
     @Test
+    fun `a retained VPN rejects manual and automatic raw scans without changing the runtime`() =
+        runTest {
+            val state = FakeCoordinatorStateStore(AppStatus.Blocked to Mode.VPN)
+            val controller = FakeServiceController(state)
+            val coordinator = buildCoordinator(controller, state)
+            val manual = coordinator.runRawPathScan { error("Raw probe entered a blocked VPN") }
+            val automatic = coordinator.runAutomaticRawPathScan { error("Raw probe entered a blocked VPN") }
+
+            for (result in listOf(manual, automatic)) {
+                assertEquals(RawPathExecutionOutcome.EntryFailed, result.executionOutcome)
+                assertEquals(RawPathRuntimeStatus.Blocked, result.settlement.postRuntimeContext.status)
+                assertEquals(RawPathExecutionSettlementOutcome.RestoreNotRequired, result.settlement.outcome)
+                assertFalse(result.settlement.resumeRequired)
+            }
+            assertEquals(AppStatus.Blocked to Mode.VPN, state.status.value)
+            assertEquals(0, controller.stopCount)
+            assertEquals(0, controller.startCount)
+        }
+
+    @Test
     fun `entry stop failure settles raw path window before block runs`() =
         runTest {
             val stateStore = FakeCoordinatorStateStore(AppStatus.Running to Mode.Proxy)

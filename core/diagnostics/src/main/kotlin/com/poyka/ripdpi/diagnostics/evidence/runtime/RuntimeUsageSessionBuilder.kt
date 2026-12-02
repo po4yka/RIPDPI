@@ -20,6 +20,7 @@ internal data class RuntimeSessionSeed(
 
 internal object RuntimeUsageSessionBuilder {
     fun createActiveSession(
+        status: AppStatus,
         sessionId: String,
         mode: Mode,
         startedAt: Long,
@@ -35,8 +36,8 @@ internal object RuntimeUsageSessionBuilder {
                 finishedAt = null,
                 updatedAt = startedAt,
                 serviceMode = mode.name,
-                connectionState = AppStatus.Running.name,
-                health = deriveConnectionHealth(telemetry),
+                connectionState = status.name,
+                health = if (status == AppStatus.Blocked) "degraded" else deriveConnectionHealth(telemetry),
                 approachProfileId = seed.approach.profileId,
                 approachProfileName = seed.approach.profileName,
                 strategyId = seed.approach.strategyId,
@@ -106,6 +107,10 @@ internal object RuntimeUsageSessionBuilder {
                 updatedAt = timestamp,
                 serviceMode = serviceMode.name,
                 connectionState = telemetry.status.name,
+                failureMessage =
+                    current.failureMessage.takeUnless {
+                        current.connectionState == AppStatus.Blocked.name
+                    },
                 health = deriveConnectionHealth(telemetry),
                 networkType = networkType,
                 publicIp = publicIp ?: current.publicIp,
@@ -130,7 +135,14 @@ internal object RuntimeUsageSessionBuilder {
         applyRuntimeFieldTelemetry(
             current.copy(
                 updatedAt = timestamp,
-                connectionState = "Failed",
+                connectionState =
+                    if (current.connectionState ==
+                        AppStatus.Blocked.name
+                    ) {
+                        current.connectionState
+                    } else {
+                        "Failed"
+                    },
                 health = "degraded",
                 networkType = networkType,
                 publicIp = publicIp ?: current.publicIp,
@@ -139,7 +151,14 @@ internal object RuntimeUsageSessionBuilder {
                 totalErrors = totalErrors(telemetry),
                 routeChanges = routeChanges(telemetry),
                 restartCount = telemetry.restartCount,
-                endedReason = "failed:${sender.senderName.lowercase(Locale.US)}",
+                endedReason =
+                    if (current.connectionState ==
+                        AppStatus.Blocked.name
+                    ) {
+                        null
+                    } else {
+                        "failed:${sender.senderName.lowercase(Locale.US)}"
+                    },
                 failureMessage = failureMessage,
             ),
             telemetry.runtimeFieldTelemetry,

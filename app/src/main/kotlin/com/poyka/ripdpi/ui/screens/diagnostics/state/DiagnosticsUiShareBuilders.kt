@@ -17,6 +17,7 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeTargetSelection
 import com.poyka.ripdpi.diagnostics.model.SummaryMetric
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryTextRenderer
 import java.util.Locale
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 private const val ShareSessionIdPreviewLength = 8
 private const val MaxShareHighlights = 3
@@ -334,6 +335,7 @@ private fun DiagnosticsUiFactorySupport.shareConnectionStateLabel(value: String)
         "failed" -> context.getString(R.string.history_connection_state_failed)
         "stopped" -> context.getString(R.string.history_connection_state_stopped)
         "halted" -> context.getString(R.string.history_connection_state_halted)
+        "blocked" -> context.getString(ServiceR.string.vpn_traffic_blocked)
         "reconnecting" -> context.getString(R.string.history_connection_state_reconnecting)
         "connected" -> context.getString(R.string.vpn_connected)
         "connecting" -> context.getString(R.string.status_connecting)

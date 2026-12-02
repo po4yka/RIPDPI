@@ -28,7 +28,8 @@ class AppStatusTest {
 
     @Test
     fun `AppStatus enum values exist`() {
-        assertEquals(3, AppStatus.entries.size)
+        assertEquals(4, AppStatus.entries.size)
+        assertEquals(AppStatus.Blocked, AppStatus.valueOf("Blocked"))
         assertEquals(AppStatus.Halted, AppStatus.valueOf("Halted"))
         assertEquals(AppStatus.Reconnecting, AppStatus.valueOf("Reconnecting"))
         assertEquals(AppStatus.Running, AppStatus.valueOf("Running"))

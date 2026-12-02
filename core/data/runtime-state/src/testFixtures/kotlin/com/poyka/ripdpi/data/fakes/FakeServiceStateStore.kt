@@ -39,12 +39,17 @@ class FakeServiceStateStore(
                 status = status,
                 serviceStartedAt =
                     when {
-                        status == AppStatus.Running && currentTelemetry.status != AppStatus.Running -> now
-                        status == AppStatus.Running -> currentTelemetry.serviceStartedAt
+                        status == AppStatus.Running && currentTelemetry.status != AppStatus.Running &&
+                            currentTelemetry.status != AppStatus.Blocked -> now
+
+                        status == AppStatus.Running || status == AppStatus.Blocked -> currentTelemetry.serviceStartedAt
+
                         else -> null
                     },
                 restartCount =
-                    if (status == AppStatus.Running && currentTelemetry.status != AppStatus.Running) {
+                    if (status == AppStatus.Running && currentTelemetry.status != AppStatus.Running &&
+                        currentTelemetry.status != AppStatus.Blocked
+                    ) {
                         currentTelemetry.restartCount + 1
                     } else {
                         currentTelemetry.restartCount

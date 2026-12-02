@@ -85,6 +85,26 @@ class RuntimeSessionCoordinator
             status: AppStatus,
             mode: Mode,
         ) {
+            if (status == AppStatus.Blocked) {
+                stopSampling()
+                stateMutex.withLock {
+                    persistPendingTerminalSession()
+                    ensureActiveUsageSession(mode, status)
+                    val current = checkNotNull(activeUsageSession)
+                    if (current.connectionState != status.name) {
+                        val blocked =
+                            current.copy(
+                                connectionState = status.name,
+                                health = "degraded",
+                                endedReason = null,
+                            )
+                        bypassUsageHistoryStore.upsertBypassUsageSession(blocked)
+                        activeUsageSession = blocked
+                    }
+                    reconnectInProgress = true
+                }
+                return
+            }
             if (status == AppStatus.Reconnecting) {
                 stateMutex.withLock {
                     try {
@@ -324,7 +344,10 @@ class RuntimeSessionCoordinator
             samplingJob = null
         }
 
-        private suspend fun ensureActiveUsageSession(mode: Mode) {
+        private suspend fun ensureActiveUsageSession(
+            mode: Mode,
+            status: AppStatus = AppStatus.Running,
+        ) {
             val current = activeUsageSession
             if (current != null && current.serviceMode == mode.name && current.finishedAt == null) {
                 return
@@ -340,6 +363,7 @@ class RuntimeSessionCoordinator
             val startedAt = maxOf(System.currentTimeMillis(), telemetry.updatedAt)
             val session =
                 RuntimeUsageSessionBuilder.createActiveSession(
+                    status = status,
                     sessionId = UUID.randomUUID().toString(),
                     mode = mode,
                     startedAt = startedAt,
@@ -371,7 +395,7 @@ class RuntimeSessionCoordinator
             }
             ensureActiveUsageSession(mode)
             val connectionSessionId = checkNotNull(activeUsageSession).id
-            if (requiresNewSession) {
+            if (requiresNewSession || current?.connectionState == AppStatus.Blocked.name) {
                 deviceStateEventRecorder.attachRunningSession(connectionSessionId, mode)
             }
             return connectionSessionId

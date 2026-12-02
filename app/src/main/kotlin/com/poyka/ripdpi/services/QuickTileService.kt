@@ -16,12 +16,14 @@ import com.poyka.ripdpi.activities.MainActivity
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import javax.inject.Inject
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 @AndroidEntryPoint
 class QuickTileService :
@@ -42,6 +44,9 @@ class QuickTileService :
     @Inject
     lateinit var serviceStartPreflight: ServiceStartPreflight
 
+    @Inject
+    lateinit var hardKillSwitch: AndroidHardKillSwitchStateStore
+
     private var scope: CoroutineScope? = null
     private val actionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val controller by lazy {
@@ -51,6 +56,7 @@ class QuickTileService :
             serviceController = serviceController,
             serviceStateStore = serviceStateStore,
             serviceStartPreflight = serviceStartPreflight,
+            hardKillSwitch = hardKillSwitch,
         )
     }
 
@@ -97,10 +103,13 @@ class QuickTileService :
         }
     }
 
-    override fun renderTileState(state: QuickTileVisualState) {
+    override fun renderTileState(
+        state: QuickTileVisualState,
+        managedByAndroid: Boolean,
+    ) {
         val tileState =
             when (state) {
-                QuickTileVisualState.Active -> Tile.STATE_ACTIVE
+                QuickTileVisualState.Blocked, QuickTileVisualState.Active -> Tile.STATE_ACTIVE
                 QuickTileVisualState.Inactive -> Tile.STATE_INACTIVE
                 QuickTileVisualState.Unavailable -> Tile.STATE_UNAVAILABLE
             }
@@ -109,26 +118,31 @@ class QuickTileService :
             this.state = tileState
             label =
                 when (state) {
+                    QuickTileVisualState.Blocked -> localizedContext.getString(ServiceR.string.vpn_traffic_blocked)
                     QuickTileVisualState.Active -> localizedContext.getString(R.string.qs_tile_label_connected)
                     else -> localizedContext.getString(R.string.qs_tile_label_disconnected)
                 }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 subtitle =
-                    when (state) {
-                        QuickTileVisualState.Active -> {
-                            localizedContext.getString(
-                                R.string.qs_tile_subtitle_tap_disconnect,
-                            )
-                        }
+                    if (managedByAndroid) {
+                        localizedContext.getString(R.string.status_connection_actuator_action_android_managed)
+                    } else {
+                        when (state) {
+                            QuickTileVisualState.Blocked, QuickTileVisualState.Active -> {
+                                localizedContext.getString(
+                                    R.string.qs_tile_subtitle_tap_disconnect,
+                                )
+                            }
 
-                        QuickTileVisualState.Inactive -> {
-                            localizedContext.getString(
-                                R.string.qs_tile_subtitle_tap_connect,
-                            )
-                        }
+                            QuickTileVisualState.Inactive -> {
+                                localizedContext.getString(
+                                    R.string.qs_tile_subtitle_tap_connect,
+                                )
+                            }
 
-                        QuickTileVisualState.Unavailable -> {
-                            null
+                            QuickTileVisualState.Unavailable -> {
+                                null
+                            }
                         }
                     }
             }

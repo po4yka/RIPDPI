@@ -61,7 +61,7 @@ internal class RuntimeTelemetryProjection(
 
         return ServiceTelemetrySnapshot(
             mode = mode,
-            status = statusFor(newStatus),
+            status = currentTelemetry.status,
             tunnelStats = tunnelStatsFor(proxyTelemetry, tunnelTelemetry),
             proxyTelemetry = enrichRuntimeSnapshot(proxyTelemetry),
             proxyTelemetryStatus = proxyTelemetryStatusFor(newStatus, currentTelemetry, telemetryStatuses.proxy),
@@ -277,14 +277,5 @@ internal class RuntimeTelemetryProjection(
             proxyTelemetry.tunnelStats
         } else {
             tunnelTelemetry.tunnelStats
-        }
-
-    private fun statusFor(newStatus: ServiceStatus): AppStatus =
-        when (newStatus) {
-            ServiceStatus.Connected -> AppStatus.Running
-
-            ServiceStatus.Failed,
-            ServiceStatus.Disconnected,
-            -> AppStatus.Halted
         }
 }

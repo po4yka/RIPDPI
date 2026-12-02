@@ -433,7 +433,7 @@ class VpnServiceRuntimeCoordinatorTest {
         reason: FailureReason,
         expectedBridgeStops: Int = 1,
     ) {
-        assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+        assertEquals((if (block) AppStatus.Blocked else AppStatus.Halted) to Mode.VPN, env.store.status.value)
         assertEquals(
             reason,
             env.store.eventHistory
@@ -458,7 +458,7 @@ class VpnServiceRuntimeCoordinatorTest {
             env.relayFactory.lastRuntime.complete(17)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertEquals(
                 FailureReason.NativeError("Relay exited with code 17"),
                 env.store.eventHistory
@@ -501,7 +501,7 @@ class VpnServiceRuntimeCoordinatorTest {
             env.relayFactory.lastRuntime.complete(17)
             repeat(5) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertNotNull(env.runtimeRegistry.current(Mode.VPN))
             assertFalse(barrierSession.closed)
             assertEquals(
@@ -530,7 +530,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(1_000L)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertEquals(
                 FailureReason.NativeError("tunnel process exited"),
                 env.store.eventHistory
@@ -1088,7 +1088,7 @@ class VpnServiceRuntimeCoordinatorTest {
                 TransportFailoverApplyOutcome.TimedOutInFlight,
                 env.transportFailoverApplyTracker.awaitOutcome(requestId, timeoutMillis = 1L),
             )
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertFalse(stopGate.isCompleted)
             val originalRuntime =
                 env.factory.runtimes
@@ -1097,7 +1097,7 @@ class VpnServiceRuntimeCoordinatorTest {
             assertEquals(1, env.bridgeFactory.bridge.stopCount)
             assertFalse(env.tunnelProvider.session.closed)
             assertTrue(env.transportFailoverApplyTracker.begin() > requestId)
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
         }
 
     @Test
@@ -1988,7 +1988,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(1_000L)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertTrue(env.store.eventHistory.any { it is ServiceEvent.Failed })
         }
 
@@ -2013,7 +2013,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(1_000L)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertTrue(env.store.eventHistory.any { it is ServiceEvent.Failed })
         }
 
@@ -2287,7 +2287,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(31_000L)
             repeat(6) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertTrue(env.store.eventHistory.any { it is ServiceEvent.Failed })
             assertNotNull(env.runtimeRegistry.current(Mode.VPN))
             assertFalse(env.tunnelProvider.session.closed)
@@ -2328,7 +2328,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(31_000L)
             runCurrent()
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertFalse(originalTun.closed)
             assertEquals(1, env.bridgeFactory.bridge.stopCount)
             assertEquals(6, env.events.count { it == "proxy:start" })
@@ -2337,7 +2337,7 @@ class VpnServiceRuntimeCoordinatorTest {
             val unvalidated = initial.copy(networkValidated = false)
             env.handoverMonitor.emit(NetworkHandoverEvent(null, unvalidated, "connectivity_restore", 34_000L))
             runCurrent()
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertFalse(originalTun.closed)
 
             proxyStartupFails = false
@@ -2354,7 +2354,7 @@ class VpnServiceRuntimeCoordinatorTest {
             runCurrent()
             allowObsoleteStart.complete(Unit)
             runCurrent()
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertEquals(1, obsoleteBridge.stopCount)
             assertFalse(obsoleteTun.closed)
 
@@ -2391,9 +2391,7 @@ class VpnServiceRuntimeCoordinatorTest {
             env.startCaptured()
             runCurrent()
             assertNotNull(env.runtimeRegistry.current(Mode.VPN)?.diagnosticsInPathRouteLease)
-            repeat(5) {
-                env.resolver.enqueueFailure(IllegalStateException("handover policy unavailable"))
-            }
+            env.resolver.handoverFailure = IllegalStateException("handover policy unavailable")
 
             env.handoverMonitor.emit(
                 NetworkHandoverEvent(
@@ -2409,7 +2407,9 @@ class VpnServiceRuntimeCoordinatorTest {
             }
             runCurrent()
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(5, env.resolver.calls.count { it.handoverClassification == "transport_switch" })
+            assertEquals(1, env.bridgeFactory.bridge.stopCount)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertNotNull(env.runtimeRegistry.current(Mode.VPN))
             assertFalse(env.tunnelProvider.session.closed)
             assertNull(env.runtimeRegistry.current(Mode.VPN)?.diagnosticsInPathRouteLease)
@@ -2471,7 +2471,7 @@ class VpnServiceRuntimeCoordinatorTest {
             allowStop.complete(Unit)
             repeat(6) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertFalse(env.tunnelProvider.session.closed)
             assertEquals(1, env.bridgeFactory.bridge.stopCount)
         }
@@ -2590,7 +2590,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(31_000L)
             repeat(6) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertNotNull(env.runtimeRegistry.current(Mode.VPN))
             assertFalse(env.tunnelProvider.session.closed)
             assertEquals(1, env.bridgeFactory.bridge.stopCount)
@@ -2634,7 +2634,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(31_000L)
             repeat(5) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertNotNull(env.runtimeRegistry.current(Mode.VPN))
             assertFalse(env.tunnelProvider.session.closed)
             assertEquals(1, env.bridgeFactory.bridge.stopCount)
@@ -2663,7 +2663,7 @@ class VpnServiceRuntimeCoordinatorTest {
             env.oldRuntime.complete(23)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertTrue(env.store.eventHistory.any { it is ServiceEvent.Failed })
             // The engine death keeps the original session as a blocking barrier instead of a replacement.
             assertSame(originalSession, env.runtimeRegistry.current(Mode.VPN))
@@ -3107,7 +3107,7 @@ class VpnServiceRuntimeCoordinatorTest {
             advanceTimeBy(1_000L)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertEquals(AppStatus.Blocked to Mode.VPN, env.store.status.value)
             assertFalse(failedSession.closed)
 
             val recoveredSession = TestVpnTunnelSession(tunFd = 9, events = env.events)

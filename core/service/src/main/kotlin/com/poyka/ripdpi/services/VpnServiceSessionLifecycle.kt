@@ -19,6 +19,7 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceShellDelegate
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceShellIntentCallbacks
 import com.poyka.ripdpi.service.lifecycle.controller.TransportFailoverCommandHandler
 import com.poyka.ripdpi.service.lifecycle.controller.allowsServiceStop
+import com.poyka.ripdpi.service.lifecycle.controller.diagnosticsStopAction
 import com.poyka.ripdpi.service.lifecycle.controller.isServiceRecoveryStartAction
 import com.poyka.ripdpi.service.protect.ActiveProtectSocketPathProvider
 import com.poyka.ripdpi.service.protect.VpnNativeProtectRegistration
@@ -130,7 +131,10 @@ internal class VpnServiceSessionLifecycle(
                 shouldPrepareUserStart = {
                     stateStore.status.value.first != AppStatus.Running
                 },
-                isStopAllowed = { service.refreshHardKillSwitchState().allowsServiceStop(it) },
+                isStopAllowed = { action ->
+                    (action != diagnosticsStopAction || stateStore.status.value.first != AppStatus.Blocked) &&
+                        service.refreshHardKillSwitchState().allowsServiceStop(action)
+                },
                 intentCallbacks = intentCallbacks,
                 isCompensatingStopCurrent = runtimeResumeIntentTracker::isCurrentIntentStopped,
                 onRevoke = { revokeSession(runtimeCoordinator) },

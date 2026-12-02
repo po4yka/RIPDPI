@@ -290,6 +290,9 @@ class DefaultServiceStateStore
             synchronized(lock) {
                 val currentProjection = projection.value
                 val previousStatus = currentProjection.status.first
+                val startsSession =
+                    status == AppStatus.Running && previousStatus != AppStatus.Running &&
+                        previousStatus != AppStatus.Blocked
                 val previousStatusPair = currentProjection.status
                 val now = System.currentTimeMillis()
                 val currentTelemetry = currentProjection.telemetry
@@ -302,11 +305,11 @@ class DefaultServiceStateStore
                                 status = status,
                                 serviceStartedAt =
                                     when {
-                                        status == AppStatus.Running && previousStatus != AppStatus.Running -> {
+                                        startsSession -> {
                                             now
                                         }
 
-                                        status == AppStatus.Running -> {
+                                        status == AppStatus.Running || status == AppStatus.Blocked -> {
                                             currentTelemetry.serviceStartedAt
                                         }
 
@@ -316,7 +319,7 @@ class DefaultServiceStateStore
                                     },
                                 restartCount =
                                     when {
-                                        status == AppStatus.Running && previousStatus != AppStatus.Running -> {
+                                        startsSession -> {
                                             currentTelemetry.restartCount +
                                                 1
                                         }

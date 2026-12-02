@@ -36,6 +36,7 @@ import com.poyka.ripdpi.ui.screens.status.labelRes
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 internal enum class MainPrimaryConnectionAction {
     NONE,
@@ -48,6 +49,10 @@ internal fun resolveEffectiveConnectionState(
     runtimeConnectionState: ConnectionState,
 ): ConnectionState =
     when {
+        appStatus == AppStatus.Blocked -> {
+            ConnectionState.Error
+        }
+
         appStatus == AppStatus.Halted && runtimeConnectionState == ConnectionState.Connected -> {
             ConnectionState.Disconnected
         }
@@ -91,6 +96,7 @@ internal fun resolvePrimaryConnectionAction(
                 // resolveEffectiveConnectionState maps Reconnecting to Connecting
                 // (-> STOP) above, so the same actuator cancels both startup and
                 // transport failover.
+                AppStatus.Blocked,
                 AppStatus.Reconnecting,
                 AppStatus.Running,
                 -> MainPrimaryConnectionAction.STOP
@@ -331,7 +337,14 @@ internal fun buildConnectionActuatorUiState(
     hardKillSwitch: HardKillSwitchUiState = HardKillSwitchUiState(),
     stringResolver: StringResolver,
 ): StatusConnectionActuatorUiState {
-    val mode = if (connectionState == ConnectionState.Connected) activeMode else configuredMode
+    val mode =
+        if (appStatus == AppStatus.Blocked ||
+            connectionState == ConnectionState.Connected
+        ) {
+            activeMode
+        } else {
+            configuredMode
+        }
     val egressBacked = isForeignExitLive(settings, telemetry)
     val exit = actuatorExit(settings, connectionState, activeExit)
     val vpnWarning = vpnDataPlaneWarning(connectionState, vpnDataPlaneStatus)
@@ -383,13 +396,17 @@ internal fun buildConnectionActuatorUiState(
         strategyFacets = approachSummary?.facets.takeIf { exit == null } ?: persistentListOf(),
         strategyPassage = approachSummary?.passage.takeIf { exit == null },
         statusDescription =
-            actuatorStatusDescription(
-                status = status,
-                vpnDataPlaneStatus = vpnWarning,
-                warningStage = warningStage,
-                failedStage = failedStage,
-                stringResolver = stringResolver,
-            ),
+            if (appStatus == AppStatus.Blocked) {
+                stringResolver.getString(ServiceR.string.vpn_traffic_blocked)
+            } else {
+                actuatorStatusDescription(
+                    status = status,
+                    vpnDataPlaneStatus = vpnWarning,
+                    warningStage = warningStage,
+                    failedStage = failedStage,
+                    stringResolver = stringResolver,
+                )
+            },
         actionLabel =
             hardKillSwitch.actionLabel.takeIf { hardKillSwitch.blocksDisconnect }
                 ?: actuatorActionLabel(status, isActivation, stringResolver),

@@ -17,6 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.atomic.AtomicLong
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 internal class ConnectionRelayProfileSelector(
     private val dependencies: ConnectionViewModelDependencies,
@@ -138,6 +139,12 @@ internal class ConnectionRelayProfileSelector(
             saveJob?.join()
             selectionLock.withLock {
                 if (generation.get() != request) return@withLock
+                if (dependencies.serviceStateStore.status.value.first == AppStatus.Blocked) {
+                    effects.tryEmit(
+                        ConnectionEffect.Message(stringResolver.getString(ServiceR.string.vpn_traffic_blocked)),
+                    )
+                    return@withLock
+                }
                 runCatching {
                     when (val change = pathChange()) {
                         PathChange.None -> Unit

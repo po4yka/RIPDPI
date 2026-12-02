@@ -13,7 +13,6 @@ import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
-import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
@@ -347,7 +346,7 @@ internal class VpnServiceRuntimeCoordinator(
                     classifyStartupFailure = ::classifyRuntimeFailure,
                     reportCallbackFailure = ::reportCallbackFailure,
                 ),
-            permissionHooks = ServiceRuntimePermissionHooks(::onPermissionRevoked),
+            permissionHooks = ServiceRuntimePermissionHooks(permissionRevocationHandler::handle),
         )
 
     private fun createRuntimeSession(): VpnRuntimeSession = VpnRuntimeSession()
@@ -711,8 +710,14 @@ internal class VpnServiceRuntimeCoordinator(
             runtimeSession?.revokeInPathLease()
         }
         configurationLifecycle.serviceStatusChanged(runtimeSession, newStatus, retainClaim)
+        val publication =
+            if (newStatus == ServiceStatus.Failed && runtimeSession != null && vpnTunnelRuntime.hasTrafficBarrier) {
+                ServiceStatusPublication.RetainedBarrier
+            } else {
+                ServiceStatusPublication.Apply
+            }
         status = newStatus
-        reportStatusEffects(newStatus, failureReason, ServiceStatusPublication.Apply)
+        reportStatusEffects(newStatus, failureReason, publication)
     }
 
     private fun publishConnected() {
@@ -746,11 +751,6 @@ internal class VpnServiceRuntimeCoordinator(
 
     private fun classifyRuntimeFailure(error: Exception): FailureReason =
         classifyFailureReason(error, isTunnelContext = true)
-
-    private fun onPermissionRevoked(
-        runtimeId: String,
-        event: PermissionChangeEvent,
-    ) = permissionRevocationHandler.handle(runtimeId, event)
 
     private fun onAfterStopCleanup(session: VpnRuntimeSession?) {
         telemetryCoordinator.stopProtectFailureMonitoring()

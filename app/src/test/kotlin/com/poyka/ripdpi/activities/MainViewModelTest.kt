@@ -2004,6 +2004,24 @@ class MainViewModelTest {
         }
 
     @Test
+    fun `external stop clears a retained VPN fault on an open Home screen`() =
+        runTest {
+            val store = FakeServiceStateStore(AppStatus.Running to Mode.VPN)
+            val viewModel = createViewModel(serviceStateStore = store)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+            store.setStatus(AppStatus.Blocked, Mode.VPN)
+            store.emitFailed(Sender.VPN, FailureReason.NativeError("engine exited"))
+            runCurrent()
+            assertEquals(ConnectionState.Error, viewModel.uiState.value.connectionState)
+
+            store.setStatus(AppStatus.Halted, Mode.VPN)
+            runCurrent()
+            assertEquals(ConnectionState.Disconnected, viewModel.uiState.value.connectionState)
+            assertEquals(StatusConnectionActuatorStatus.Open, viewModel.uiState.value.connectionActuator.status)
+        }
+
+    @Test
     fun `vpn toggle stops active vpn session when disabled`() =
         runTest {
             val serviceController = FakeServiceController()

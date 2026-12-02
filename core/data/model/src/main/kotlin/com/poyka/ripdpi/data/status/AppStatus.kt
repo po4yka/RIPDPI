@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Coarse run status — is a RIPDPI runtime active or not.
+ * Coarse runtime state. A blocked VPN owns its TUN and has stopped forwarding traffic.
  *
  * One of the two explicit runtime-state axes; the other is [Mode]. The
  * canonical runtime observable is `ServiceStateStore.status`, an
@@ -33,6 +33,8 @@ enum class AppStatus {
     Reconnecting,
 
     Running,
+
+    Blocked,
 }
 
 /**

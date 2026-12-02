@@ -4,6 +4,7 @@
     <string name="proxy_channel_name">الوكيل</string>
     <string name="notification_stop">إيقاف</string>
     <string name="notification_status_connecting">جارٍ الاتصال…</string>
+    <string name="vpn_traffic_blocked">حركة بيانات VPN محظورة</string>
     <string name="notification_status_reconnecting">جارٍ إعادة الاتصال…</string>
     <string name="notification_status_connected">متصل · %1$s</string>
     <string name="notification_status_warning">متصل · %1$s · تحذير</string>

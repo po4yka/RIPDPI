@@ -32,6 +32,7 @@ import com.poyka.ripdpi.widget.actions.ConnectAction
 import com.poyka.ripdpi.widget.actions.DisconnectAction
 import com.poyka.ripdpi.widget.state.loadSnapshot
 import com.poyka.ripdpi.widget.theme.RipDpiGlanceTheme
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 class ConnectToggleWidget : GlanceAppWidget() {
     override val sizeMode =
@@ -80,6 +81,7 @@ private fun ConnectToggleContent(
     val statusText =
         when (snap.status) {
             AppStatus.Running -> context.getString(R.string.widget_status_running)
+            AppStatus.Blocked -> context.getString(ServiceR.string.vpn_traffic_blocked)
             AppStatus.Reconnecting -> context.getString(R.string.widget_status_reconnecting)
             AppStatus.Halted -> context.getString(R.string.widget_status_halted)
         }

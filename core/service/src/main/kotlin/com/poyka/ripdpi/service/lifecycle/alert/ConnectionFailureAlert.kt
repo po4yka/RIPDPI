@@ -27,6 +27,7 @@ internal fun FailureReason?.warrantsConnectionAlert(): Boolean =
 internal fun showConnectionFailureAlert(
     context: Context,
     appVisible: Boolean = isAppVisible(),
+    trafficBlocked: Boolean = false,
 ) {
     if (appVisible) return
     @Suppress("TooGenericExceptionCaught")
@@ -40,13 +41,14 @@ internal fun showConnectionFailureAlert(
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = localized.getString(R.string.notification_alert_channel_description) },
         )
+        val message = if (trafficBlocked) null else localized.getString(R.string.notification_alert_text)
         manager.notify(
             AlertNotificationId,
             NotificationCompat
                 .Builder(context, AlertChannelId)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(localized.getString(R.string.notification_alert_title))
-                .setContentText(localized.getString(R.string.notification_alert_text))
+                .setContentText(message)
                 .setCategory(Notification.CATEGORY_ERROR)
                 .setAutoCancel(true)
                 .setContentIntent(openAppPendingIntent(context))

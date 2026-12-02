@@ -4,6 +4,7 @@ import android.content.Context
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.runtime.evidence.StartupJournal
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.alert.showConnectionFailureAlert
@@ -57,7 +58,13 @@ internal class DefaultServiceStatusReporterFactory
                 startupJournal = startupJournal,
                 clock = clock,
                 onFailed = { reason ->
-                    if (reason.warrantsConnectionAlert()) showConnectionFailureAlert(context)
+                    if (reason.warrantsConnectionAlert()) {
+                        showConnectionFailureAlert(
+                            context,
+                            trafficBlocked =
+                                serviceStateStore.status.value.first == AppStatus.Blocked,
+                        )
+                    }
                 },
             )
     }

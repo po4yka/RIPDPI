@@ -137,6 +137,9 @@ internal class VpnTunnelRuntime(
             return checkNotNull(consumedConfigurationInput)
         }
 
+    val hasTrafficBarrier: Boolean
+        get() = tunSession != null && tun2SocksBridge == null && retiringBridge == null
+
     val isForwarding: Boolean
         get() = tun2SocksBridge != null
 

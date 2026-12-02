@@ -10,11 +10,55 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ServiceShellCapturedDiagnosticsStopTest {
+    @Test fun `raw stop rejected when the VPN starts blocking before its queued command runs`() =
+        runTest {
+            val authority = testPauseAuthority()
+            val arbiter = ServiceIntentArbiter(authority)
+            val start = checkNotNull(arbiter.dispatchExplicit(authority.reserveStart(Mode.VPN)))
+            var allowed = true
+            var stopped = false
+            val shell =
+                ServiceShellDelegate(
+                    backgroundScope,
+                    arbiter,
+                    "vpn",
+                    onStart = {},
+                    onStop = { _, _ -> stopped = true },
+                    isStopAllowed = { allowed },
+                    intentCallbacks = testShellIntentCallbacks(arbiter::durableReference),
+                    ioDispatcher = StandardTestDispatcher(testScheduler),
+                )
+            shell.onStartCommand(
+                diagnosticsStopAction,
+                1,
+                explicitUserIntentGeneration = start.processGeneration,
+                durableReference = start.durable.authority,
+                activation = null,
+                stopSnapshot = authority.snapshotAuthority(),
+            )
+            allowed = false
+            runCurrent()
+            assertFalse(stopped)
+            allowed = true
+            shell.onStartCommand(
+                diagnosticsStopAction,
+                2,
+                explicitUserIntentGeneration = start.processGeneration,
+                durableReference = start.durable.authority,
+                activation = null,
+                stopSnapshot = authority.snapshotAuthority(),
+            )
+            runCurrent()
+            assertTrue(stopped)
+            shell.close()
+        }
+
     @Test fun `queued old raw diagnostic stop cannot stop a newer explicit start`() =
         runTest {
             val authority = testPauseAuthority()

@@ -867,6 +867,28 @@ class ConnectionViewModelApplyChangesTest {
         }
 
     @Test
+    fun `selecting direct preserves the retained VPN and its provider`() =
+        runTest {
+            val store = FakeServiceStateStore()
+            store.setStatus(AppStatus.Blocked, Mode.VPN)
+            val providers =
+                FakeExternalProviders(
+                    active = ConnectionExternalProvider.AmneziaWg,
+                    stopsSession = true,
+                    onStop = { store.setStatus(AppStatus.Halted, Mode.VPN) },
+                )
+            val viewModel = createConfigViewModel(serviceStateStore = store, externalProviders = providers)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            advanceUntilIdle()
+
+            viewModel.relayProfileSelector.selectDirect()
+            advanceUntilIdle()
+
+            assertEquals(ConnectionExternalProvider.AmneziaWg, viewModel.uiState.value.activeExternalProvider)
+            assertEquals(AppStatus.Blocked to Mode.VPN, store.status.value)
+        }
+
+    @Test
     fun `a provider that refuses to turn off reports a message and starts nothing`() =
         runTest {
             val store = FakeServiceStateStore()

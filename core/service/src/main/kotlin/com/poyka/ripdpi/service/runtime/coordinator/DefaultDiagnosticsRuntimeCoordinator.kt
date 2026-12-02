@@ -165,7 +165,9 @@ internal class DefaultDiagnosticsRuntimeCoordinator
             resumeIfRuntimeWasRunning: Boolean,
         ): RawPathExecutionResult? =
             rawPathWindowMutex.withLock {
-                rawPathWindow?.let { activeWindow ->
+                val resumeLease = runtimeResumeIntentTracker.captureResumeLease()
+                val (status, mode) = serviceStateStore.status.value
+                rawPathWindow?.takeUnless { status == AppStatus.Blocked }?.let { activeWindow ->
                     activeWindow.participantCount += 1
                     activeWindow.shouldResume =
                         activeWindow.shouldResume ||
@@ -174,11 +176,9 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                     return@withLock null
                 }
 
-                val resumeLease = runtimeResumeIntentTracker.captureResumeLease()
-                val (status, mode) = serviceStateStore.status.value
                 val runtimeWasRunning = status == AppStatus.Running
                 nextRawPathWindowGeneration += 1
-                rawPathWindow =
+                val window =
                     RawPathWindow(
                         rawWindowGeneration = nextRawPathWindowGeneration,
                         mode = mode,
@@ -186,10 +186,19 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                         runtimeWasRunning = runtimeWasRunning,
                         shouldResume = runtimeWasRunning && resumeIfRuntimeWasRunning,
                     )
+                if (status == AppStatus.Blocked) {
+                    return@withLock RawPathExecutionResult(
+                        settlement = settleRawPathWindow(window),
+                        executionOutcome = RawPathExecutionOutcome.EntryFailed,
+                        executionFailure = RetainedVpnRawPathFailure,
+                    )
+                }
+                rawPathWindow = window
                 runtimeModeProjectionStore.markDiagnosticsScanActive(true)
                 try {
                     val projection = runtimeModeProjectionStore.projection.first()
                     Logger.d(tag = LogTags.SERVICE) { "$label starting; runtime mode = $projection" }
+                    check(serviceStateStore.status.value.first != AppStatus.Blocked) { RetainedVpnRawPathFailure }
                     if (runtimeWasRunning) {
                         runtimeControlPlane.execute(
                             RuntimeControlCommand.StopRuntime(
@@ -270,7 +279,7 @@ internal class DefaultDiagnosticsRuntimeCoordinator
             val stopMayStillConverge = activeWindow.stopIssued && !activeWindow.stopObserved
             val restoration =
                 when {
-                    !activeWindow.runtimeWasRunning -> {
+                    !activeWindow.runtimeWasRunning || serviceStateStore.status.value.first == AppStatus.Blocked -> {
                         RestoreSettlement(RawPathExecutionSettlementOutcome.RestoreNotRequired)
                     }
 
@@ -298,7 +307,9 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                 resumeIntentGeneration = activeWindow.resumeLease.generation,
                 outcome = restoration.outcome,
                 runtimeWasRunning = activeWindow.runtimeWasRunning,
-                resumeRequired = activeWindow.shouldResume,
+                resumeRequired =
+                    activeWindow.shouldResume &&
+                        restoration.outcome != RawPathExecutionSettlementOutcome.RestoreNotRequired,
                 postRuntimeContext =
                     RawPathRuntimeContext(
                         status = postStatus.toRawPathRuntimeStatus(),
@@ -500,3 +511,5 @@ internal class DefaultDiagnosticsRuntimeCoordinator
             val settlement: CompletableDeferred<RawPathExecutionSettlement> = CompletableDeferred(),
         )
     }
+
+private const val RetainedVpnRawPathFailure = "Raw-path diagnostics unavailable while the VPN blocks traffic"

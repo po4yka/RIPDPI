@@ -15,15 +15,16 @@ internal class ServiceStatusPersistence(
     fun applyStatus(
         newStatus: ServiceStatus,
         failureReason: FailureReason?,
+        retainedBarrier: Boolean = false,
     ) {
+        if (retainedBarrier) serviceStateStore.setStatus(AppStatus.Blocked, mode)
         if (newStatus == ServiceStatus.Failed) {
             serviceStateStore.emitFailed(
                 sender,
                 failureReason ?: FailureReason.Unexpected(IllegalStateException("Unknown failure")),
             )
         }
-
-        serviceStateStore.setStatus(statusFor(newStatus), mode)
+        if (!retainedBarrier) serviceStateStore.setStatus(statusFor(newStatus), mode)
     }
 
     private fun statusFor(newStatus: ServiceStatus): AppStatus =

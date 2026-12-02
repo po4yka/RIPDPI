@@ -56,6 +56,21 @@ class ServiceStateStoreReconnectingTest {
     }
 
     @Test
+    fun `recovering a retained VPN keeps its session start and restart count`() {
+        val store = DefaultServiceStateStore()
+        store.setStatus(AppStatus.Running, Mode.VPN)
+        val start = store.telemetry.value.serviceStartedAt
+        val count = store.telemetry.value.restartCount
+        store.setStatus(AppStatus.Blocked, Mode.VPN)
+        assertEquals(start, store.telemetry.value.serviceStartedAt)
+        store.setStatus(AppStatus.Running, Mode.VPN)
+        assertEquals(start, store.telemetry.value.serviceStartedAt)
+        assertEquals(count, store.telemetry.value.restartCount)
+        store.setStatus(AppStatus.Halted, Mode.VPN)
+        assertNull(store.telemetry.value.serviceStartedAt)
+    }
+
+    @Test
     fun `a failed resume returns to Halted and clears the uptime clock`() {
         val store = DefaultServiceStateStore()
 

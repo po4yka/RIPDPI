@@ -475,6 +475,10 @@ internal fun resolveCurrentConnectionState(
             activeConnectionSession?.connectionState ?: AppStatus.Running.name
         }
 
+        AppStatus.Blocked -> {
+            AppStatus.Blocked.name
+        }
+
         AppStatus.Reconnecting -> {
             activeConnectionSession?.connectionState ?: AppStatus.Reconnecting.name
         }

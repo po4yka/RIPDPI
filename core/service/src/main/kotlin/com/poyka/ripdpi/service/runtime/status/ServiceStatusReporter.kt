@@ -82,8 +82,21 @@ internal class ServiceStatusReporter(
         xrayProviderSnapshot: com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot? = null,
     ) {
         when (publication) {
-            ServiceStatusPublication.Apply -> statusPersistence.applyStatus(newStatus, failureReason)
-            ServiceStatusPublication.ConnectedAlreadyPublished -> check(newStatus == ServiceStatus.Connected)
+            ServiceStatusPublication.Apply -> {
+                statusPersistence.applyStatus(newStatus, failureReason)
+            }
+
+            ServiceStatusPublication.RetainedBarrier -> {
+                statusPersistence.applyStatus(
+                    newStatus,
+                    failureReason,
+                    retainedBarrier = true,
+                )
+            }
+
+            ServiceStatusPublication.ConnectedAlreadyPublished -> {
+                check(newStatus == ServiceStatus.Connected)
+            }
         }
         val priorJournalStatus = journalStatus.getAndSet(newStatus)
         val failedNow = newStatus == ServiceStatus.Failed && priorJournalStatus != newStatus
@@ -222,4 +235,4 @@ internal fun FailureReason?.startupJournalKind(): String =
         null -> "unavailable"
     }
 
-internal enum class ServiceStatusPublication { Apply, ConnectedAlreadyPublished }
+internal enum class ServiceStatusPublication { Apply, RetainedBarrier, ConnectedAlreadyPublished }

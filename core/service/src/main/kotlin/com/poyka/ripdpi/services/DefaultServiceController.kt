@@ -267,7 +267,7 @@ class DefaultServiceController private constructor(
 
     override fun refreshHardKillSwitchState() {
         val (status, mode) = serviceStateStore.status.value
-        if (status != AppStatus.Running || mode != Mode.VPN) {
+        if ((status != AppStatus.Running && status != AppStatus.Blocked) || mode != Mode.VPN) {
             return
         }
         context.sendBroadcast(

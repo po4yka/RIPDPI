@@ -33,8 +33,8 @@ map; §1–§8 elaborate each flow.
 | Type | Values | Owns | Defined in |
 |------|--------|------|------------|
 | `Mode` | `Proxy`, `VPN` | *which* runtime kind. Persisted (`@SerialName`); mutually exclusive at runtime. | `core/data/model/.../data/AppStatus.kt` |
-| `AppStatus` | `Halted`, `Running` | coarse *is a runtime active*. | `core/data/model/.../data/AppStatus.kt` |
-| `ServiceStatus` | `Disconnected`, `Connected`, `Failed` | finer per-supervisor connection health; projected into `AppStatus` by `RuntimeTelemetryProjection`. | `core/data/model/.../data/ServiceStatus.kt` |
+| `AppStatus` | `Halted`, `Reconnecting`, `Running`, `Blocked` | Runtime state. A blocked VPN still owns its TUN and has stopped forwarding traffic. | `core/data/model/.../data/AppStatus.kt` |
+| `ServiceStatus` | `Disconnected`, `Connected`, `Failed` | finer per-supervisor connection health; projected into `AppStatus` by `ServiceStatusReporter`. | `core/data/model/.../data/ServiceStatus.kt` |
 | `ServiceLifecycleStateMachine.State` | `STOPPED`, `STARTING`, `RUNNING`, `STOPPING` | the service-internal start/stop phase guard. | `core/service/.../service/lifecycle/command/ServiceLifecycleStateMachine.kt` |
 
 The **canonical runtime observable** is `ServiceStateStore.status`, a

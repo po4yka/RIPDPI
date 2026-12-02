@@ -16,6 +16,7 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.runtime.state.PauseIntent
 import com.poyka.ripdpi.data.runtime.state.PausePhase
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationPhase
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationTarget
@@ -98,7 +99,12 @@ internal class ForegroundNotificationController(
     fun onConnectionFailed(): Unit =
         synchronized(lock) {
             if (pauseIntent() == null) {
-                phase = ConnectionNotificationPhase.Failed
+                phase =
+                    if (telemetry()?.status == AppStatus.Blocked) {
+                        ConnectionNotificationPhase.Blocked
+                    } else {
+                        ConnectionNotificationPhase.Failed
+                    }
                 shownPause = null
                 post()
             }

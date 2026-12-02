@@ -228,6 +228,7 @@ internal class MainConnectionActions(
 
     private fun observeStatus() {
         mutations.launch {
+            var previous: AppStatus? = null
             serviceStateStore.status.collect { (status, mode) ->
                 when (status) {
                     AppStatus.Running -> {
@@ -236,6 +237,7 @@ internal class MainConnectionActions(
                     }
 
                     AppStatus.Halted -> {
+                        if (previous == AppStatus.Blocked) runtimeState.update { ConnectionRuntimeState() }
                         onHalted()
                     }
 
@@ -243,8 +245,13 @@ internal class MainConnectionActions(
                     // resolveEffectiveConnectionState (single source of truth); no
                     // runtime-state mutation is needed here, and the terminal
                     // Running/Halted edge resolves the state.
+                    AppStatus.Blocked -> {
+                        stopConnectionMetricsPolling()
+                    }
+
                     AppStatus.Reconnecting -> {}
                 }
+                previous = status
                 refreshPermissionSnapshot()
             }
         }
@@ -350,7 +357,12 @@ internal class MainConnectionActions(
             } else {
                 reason.displayMessage
             }
-        val message = stringResolver.getString(R.string.failed_to_start, sender.senderName) + ": $detail"
+        val message =
+            if (sender == Sender.VPN && serviceStateStore.status.value.first == AppStatus.Blocked) {
+                detail
+            } else {
+                stringResolver.getString(R.string.failed_to_start, sender.senderName) + ": $detail"
+            }
         showError(message)
     }
 

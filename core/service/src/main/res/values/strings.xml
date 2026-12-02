@@ -3,6 +3,7 @@
     <string name="proxy_channel_name">Proxy</string>
     <string name="notification_stop">Stop</string>
     <string name="notification_status_connecting">Connecting…</string>
+    <string name="vpn_traffic_blocked">VPN traffic blocked</string>
     <string name="notification_status_reconnecting">Reconnecting…</string>
     <string name="notification_status_connected">Connected · %1$s</string>
     <string name="notification_status_warning">Connected · %1$s · warning</string>

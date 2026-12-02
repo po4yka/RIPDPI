@@ -724,6 +724,7 @@ internal class TestConnectionPolicyResolver(
     private var fallbackResolution: ConnectionPolicyResolution = initialResolution
 
     val calls = mutableListOf<ResolveCall>()
+    var handoverFailure: Exception? = null
 
     fun enqueue(vararg resolutions: ConnectionPolicyResolution) {
         queuedResolutions.addAll(resolutions.map(Result.Companion::success))
@@ -743,6 +744,7 @@ internal class TestConnectionPolicyResolver(
         handoverClassification: String?,
     ): ConnectionPolicyResolution {
         calls += ResolveCall(mode, resolverOverride, fingerprint, handoverClassification)
+        if (handoverClassification != null) handoverFailure?.let { throw it }
         queuedResolutions.removeFirstOrNull()?.let { return it.getOrThrow() }
         return if (resolverOverride != null) {
             fallbackResolution.copy(

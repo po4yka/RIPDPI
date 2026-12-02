@@ -33,6 +33,7 @@ import com.poyka.ripdpi.widget.theme.GlanceOnPrimary
 import com.poyka.ripdpi.widget.theme.GlanceSuccess
 import com.poyka.ripdpi.widget.theme.GlanceWarning
 import com.poyka.ripdpi.widget.theme.RipDpiGlanceTheme
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 class StatusDisplayWidget : GlanceAppWidget() {
     override val sizeMode =
@@ -67,13 +68,14 @@ private fun StatusDisplayContent(
     val statusText =
         when (snap.status) {
             AppStatus.Running -> context.getString(R.string.widget_status_running)
+            AppStatus.Blocked -> context.getString(ServiceR.string.vpn_traffic_blocked)
             AppStatus.Reconnecting -> context.getString(R.string.widget_status_reconnecting)
             AppStatus.Halted -> context.getString(R.string.widget_status_halted)
         }
     val badgeColor =
         when (snap.status) {
             AppStatus.Running -> GlanceSuccess
-            AppStatus.Reconnecting -> GlanceWarning
+            AppStatus.Blocked, AppStatus.Reconnecting -> GlanceWarning
             AppStatus.Halted -> GlanceError
         }
     val modeText =

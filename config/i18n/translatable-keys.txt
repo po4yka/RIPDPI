@@ -5545,3 +5545,4 @@ service:pause_notification_resuming
 service:pause_notification_title
 service:pause_notification_until
 service:proxy_channel_name
+service:vpn_traffic_blocked

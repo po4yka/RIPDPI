@@ -198,8 +198,8 @@ internal abstract class BaseServiceRuntimeCoordinator<TSession>(
     ) {
         val isCurrent = { runtimeSession?.runtimeId == runtimeId }
         if (!isCurrent()) return
-        // A Failed session keeps its first reason; a stop still publishes the new one under the mutex.
-        if (!engineFailure || status != ServiceStatus.Failed) {
+        // The VPN decides under the mutex whether engine loss leaves a blocking TUN.
+        if (!engineFailure || (mode != Mode.VPN && status != ServiceStatus.Failed)) {
             failureReason?.let(runtimeHooks.statusHooks.reportCallbackFailure)
         }
         host.serviceScope.launch(ioDispatcher) {

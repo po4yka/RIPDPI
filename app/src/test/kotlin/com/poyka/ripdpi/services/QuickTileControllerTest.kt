@@ -3,6 +3,7 @@ package com.poyka.ripdpi.services
 import com.poyka.ripdpi.AppStartupReadiness
 import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.ReadyAppStartupReadiness
+import com.poyka.ripdpi.activities.FakeAndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeServiceController
 import com.poyka.ripdpi.activities.FakeServiceStateStore
@@ -14,6 +15,8 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
+import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,6 +42,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = FakeServiceController(),
                     serviceStateStore = serviceStateStore,
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -48,8 +53,10 @@ class QuickTileControllerTest {
             serviceStateStore.setStatus(AppStatus.Running, Mode.VPN)
             listeningScope.advanceUntilIdle()
 
+            serviceStateStore.setStatus(AppStatus.Blocked, Mode.VPN)
+            listeningScope.advanceUntilIdle()
             assertEquals(
-                listOf(QuickTileVisualState.Inactive, QuickTileVisualState.Active),
+                listOf(QuickTileVisualState.Inactive, QuickTileVisualState.Active, QuickTileVisualState.Blocked),
                 host.renderedStates,
             )
         }
@@ -64,6 +71,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = FakeServiceController(),
                     serviceStateStore = serviceStateStore,
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -88,6 +96,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = FakeServiceController(),
                     serviceStateStore = serviceStateStore,
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -112,6 +121,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = FakeServiceController(),
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host =
@@ -152,6 +162,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(settings),
                     serviceController = serviceController,
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -176,6 +187,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = serviceController,
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight =
                         ServiceStartPreflight {
                             LocalNetworkStartPreflightResult.LocalNetworkPermissionRequired
@@ -214,6 +226,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = serviceController,
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -251,6 +264,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(settings),
                     serviceController = serviceController,
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -266,27 +280,61 @@ class QuickTileControllerTest {
         }
 
     @Test
-    fun `click stops service when runtime is active`() =
+    fun `Android lockdown prevents a tile stop until the retained VPN can disconnect`() =
         runTest {
             val serviceController = FakeServiceController()
+            val hardKillSwitch = FakeAndroidHardKillSwitchStateStore()
+            hardKillSwitch.update(AndroidHardKillSwitchSnapshot(status = AndroidHardKillSwitchStatus.ENABLED))
             val controller =
                 QuickTileController(
-                    appStartupReadiness = MutableAppStartupReadiness(AppStartupReadinessState.Failed),
-                    appSettingsRepository = FakeAppSettingsRepository(),
-                    serviceController = serviceController,
-                    serviceStateStore = FakeServiceStateStore(AppStatus.Running to Mode.VPN),
-                    serviceStartPreflight = AllowedServiceStartPreflight,
+                    ReadyAppStartupReadiness,
+                    FakeAppSettingsRepository(),
+                    serviceController,
+                    FakeServiceStateStore(AppStatus.Blocked to Mode.VPN),
+                    AllowedServiceStartPreflight,
+                    hardKillSwitch,
                 )
             val host = FakeQuickTileHost()
-            val listeningScope = TestScope(StandardTestDispatcher(testScheduler))
-
-            controller.onStartListening(host = host, scope = listeningScope)
-            listeningScope.advanceUntilIdle()
-            controller.onClick(host, listeningScope)
-            listeningScope.advanceUntilIdle()
-
+            controller.onStartListening(host, backgroundScope)
+            runCurrent()
+            controller.onClick(host, backgroundScope)
+            runCurrent()
+            assertEquals(0, serviceController.stopCount)
+            assertEquals(QuickTileVisualState.Blocked, host.renderedStates.last())
+            assertTrue(host.managed)
+            hardKillSwitch.update(AndroidHardKillSwitchSnapshot(status = AndroidHardKillSwitchStatus.NOT_ENABLED))
+            runCurrent()
+            assertEquals(false, host.managed)
+            controller.onClick(host, backgroundScope)
+            runCurrent()
             assertEquals(1, serviceController.stopCount)
-            assertTrue(serviceController.startedModes.isEmpty())
+        }
+
+    @Test
+    fun `click stops service when runtime is active`() =
+        runTest {
+            for (status in listOf(AppStatus.Running, AppStatus.Blocked)) {
+                val serviceController = FakeServiceController()
+                val controller =
+                    QuickTileController(
+                        appStartupReadiness = MutableAppStartupReadiness(AppStartupReadinessState.Failed),
+                        appSettingsRepository = FakeAppSettingsRepository(),
+                        serviceController = serviceController,
+                        serviceStateStore = FakeServiceStateStore(status to Mode.VPN),
+                        hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
+                        serviceStartPreflight = AllowedServiceStartPreflight,
+                    )
+                val host = FakeQuickTileHost()
+                val listeningScope = TestScope(StandardTestDispatcher(testScheduler))
+
+                controller.onStartListening(host = host, scope = listeningScope)
+                listeningScope.advanceUntilIdle()
+                controller.onClick(host, listeningScope)
+                listeningScope.advanceUntilIdle()
+
+                assertEquals(1, serviceController.stopCount)
+                assertTrue(serviceController.startedModes.isEmpty())
+            }
         }
 
     @Test
@@ -299,6 +347,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = serviceController,
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -324,6 +373,7 @@ class QuickTileControllerTest {
                     appSettingsRepository = FakeAppSettingsRepository(),
                     serviceController = serviceController,
                     serviceStateStore = FakeServiceStateStore(),
+                    hardKillSwitch = FakeAndroidHardKillSwitchStateStore(AndroidHardKillSwitchSnapshot()),
                     serviceStartPreflight = AllowedServiceStartPreflight,
                 )
             val host = FakeQuickTileHost()
@@ -356,10 +406,15 @@ class QuickTileControllerTest {
         private val vpnPermissionRequired: Boolean = false,
     ) : QuickTileHost {
         val renderedStates = mutableListOf<QuickTileVisualState>()
+        var managed = false
         val failures = mutableListOf<String>()
         var launchResolutionCount: Int = 0
 
-        override fun renderTileState(state: QuickTileVisualState) {
+        override fun renderTileState(
+            state: QuickTileVisualState,
+            managedByAndroid: Boolean,
+        ) {
+            managed = managedByAndroid
             renderedStates += state
         }
 

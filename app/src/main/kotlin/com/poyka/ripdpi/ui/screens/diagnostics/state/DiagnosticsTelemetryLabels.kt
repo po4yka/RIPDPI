@@ -4,6 +4,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.RttBand
 import com.poyka.ripdpi.platform.StringResolver
 import java.util.Locale
+import com.poyka.ripdpi.core.service.R as ServiceR
 
 private const val LowRttThresholdMs = 50
 private const val MediumRttThresholdMs = 100
@@ -16,6 +17,7 @@ private fun connectionStateRes(state: String): Int? =
         "failed" -> R.string.history_connection_state_failed
         "stopped" -> R.string.history_connection_state_stopped
         "halted" -> R.string.history_connection_state_halted
+        "blocked" -> ServiceR.string.vpn_traffic_blocked
         "reconnecting" -> R.string.history_connection_state_reconnecting
         else -> null
     }
