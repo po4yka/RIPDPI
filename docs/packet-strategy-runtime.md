@@ -24,10 +24,15 @@ Before saving a strategy, the editor shows the execution mode and a result for
 each step. The report uses the strategy parser and the Lua functions shipped
 with the installed edition. It identifies rules that the runtime skips, steps
 that require packet access, and steps with different socket delivery guarantees.
-File-backed host lists and custom Lua behavior remain unverified.
+The build reads function names from the shipped scripts. Only an exact match for
+the bundled script list uses that catalog. A legacy absolute path in imported
+YAML has to be checked at activation. File-backed host lists and custom Lua
+behavior remain unverified.
 
 For an imported `nfqws2` command, the command-line editor and backup preview
-show each option, its helper requirement, and any known restriction. A backup
+show each option, its helper requirement, and any known restriction. The size
+check includes the bundled options and the required IPC request fields. The
+device directory, nonce, and optional socket path can increase that size. A backup
 does not restore device-specific root authorization. The report runs locally.
 Opening it does not execute a script, activate the helper, or start a connection.
 

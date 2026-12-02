@@ -41,8 +41,6 @@ const STANDARD: Edition = Edition { extended: false, library: STANDARD_LIB, anti
 #[cfg(any(test, feature = "privileged-packets"))]
 const EXTENDED: Edition = Edition { extended: true, library: EXTENDED_LIB, antidpi: EXTENDED_ANTIDPI };
 
-/// Describes each imported step for the selected path in this build. Inspection
-/// does not open referenced files or load Lua.
 pub fn inspect_compatibility(text: &str, mode: &str) -> Option<CompatibilityReport> {
     #[cfg(feature = "privileged-packets")]
     let edition = EXTENDED;
@@ -155,7 +153,6 @@ fn packet_reason(mode: Mode) -> &'static str {
     if mode == Mode::PacketVpn { "packetConditional" } else { "packetRequired" }
 }
 
-// Only these exact path lists get stock-file omission behavior in the socket registry.
 fn stock_recipe(step: &StrategyStep) -> Option<bool> {
     let mut paths = step.script_paths.iter().map(String::as_str);
     if paths.next() != Some("zapret-lib.lua") {
@@ -181,8 +178,6 @@ fn lua_reason(step: &StrategyStep, mode: Mode) -> &'static str {
     let Some(name) = step.function.as_deref().map(str::trim).filter(|name| !name.is_empty()) else {
         return "invalidParameters";
     };
-    // Android can rewrite old absolute in-jail paths before activation. The text
-    // alone cannot distinguish such a path from an unavailable custom script.
     if step.script_paths.iter().any(|path| Path::new(path.trim()).is_absolute()) {
         return "customLua";
     }

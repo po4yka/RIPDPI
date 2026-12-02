@@ -30,7 +30,6 @@ internal fun inspectNfqwsArguments(
 
 private fun exceedsHelperLimits(args: List<String>): Boolean {
     if (args.size + nfqwsInitializers.size > MaxRootHelperStrategyArgs) return true
-    // The real directory, nonce and optional socket path can increase the frame size.
     val minimum = nfqwsStartParameters(args, directory = "/", pid = 1, protectPath = null)
     return rootHelperRequestBytes(StartNfqwsCommand, "0".repeat(MinRootHelperNonceLength), minimum).size >
         MaxRootHelperFrameBytes

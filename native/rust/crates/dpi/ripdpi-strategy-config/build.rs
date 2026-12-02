@@ -6,8 +6,6 @@ use std::path::PathBuf;
 fn main() -> std::io::Result<()> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../..");
     let mut catalog = String::new();
-    // The shipped scripts declare their global functions at the start of a line.
-    // Only names enter the binary. Local helpers and script bodies stay in the assets.
     for (edition, directory) in
         [("STANDARD", "app/src/play/assets/lua"), ("EXTENDED", "core/engine/src/main/assets/lua")]
     {
