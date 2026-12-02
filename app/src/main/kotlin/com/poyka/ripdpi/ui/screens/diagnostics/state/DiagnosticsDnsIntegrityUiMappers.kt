@@ -10,6 +10,7 @@ import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqBaselineLane
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DoqVerdict
+import com.poyka.ripdpi.diagnostics.model.network.DnsResponseSemantics
 import com.poyka.ripdpi.platform.StringResolver
 import kotlinx.collections.immutable.toPersistentList
 
@@ -39,7 +40,7 @@ internal fun DnsIntegrityResult.toUiModel(stringResolver: StringResolver): Diagn
             ),
         rows =
             domains
-                .map { it.toDomainUiModel(stringResolver) }
+                .map { it.toDomainUiModel(stringResolver, stubIps) }
                 .toPersistentList(),
         doqRows =
             doqResults
@@ -52,12 +53,15 @@ internal fun DnsIntegrityResult.toUiModel(stringResolver: StringResolver): Diagn
     )
 }
 
-private fun DnsIntegrityDomainResult.toDomainUiModel(strings: StringResolver): DiagnosticsDnsIntegrityDomainUiModel =
+private fun DnsIntegrityDomainResult.toDomainUiModel(
+    strings: StringResolver,
+    candidates: Set<String>,
+): DiagnosticsDnsIntegrityDomainUiModel =
     DiagnosticsDnsIntegrityDomainUiModel(
         domain = domain,
         verdict = strings.getString(verdict.dnsVerdictLabel()),
         udpAnswer =
-            udpRecords.joinToString().ifBlank {
+            udpAnswerLabel(strings, candidates).ifBlank {
                 strings.getString(udpResponse?.let { dnsOutcomeLabel(it.outcome) } ?: R.string.diagnostics_dns_missing)
             },
         dohAnswer = dohIps.joinToString().ifBlank { strings.getString(R.string.diagnostics_dns_unknown) },
@@ -77,6 +81,51 @@ private fun DnsIntegrityDomainResult.toDomainUiModel(strings: StringResolver): D
                 ).withResolver(dohWireResolver),
             ).toPersistentList(),
     )
+
+private fun DnsIntegrityDomainResult.udpAnswerLabel(
+    strings: StringResolver,
+    candidates: Set<String>,
+): String =
+    udpRecords.joinToString { ip ->
+        if (ip in candidates) "$ip (${strings.getString(R.string.diagnostics_blockpage_dns_candidate)})" else ip
+    }
+
+internal fun DnsIntegrityResult.blockpageDnsDetails(
+    strings: StringResolver,
+): List<DiagnosticsDpiSuiteProbeDetailUiModel> =
+    domains
+        .filter { domain ->
+            domain.udpIps.isNotEmpty() &&
+                (domain.udpIps.any(stubIps::contains) || domain.verdict == DnsIntegrityVerdict.ENCRYPTED_UNAVAILABLE)
+        }.map { domain ->
+            fun dohAnswer(
+                ips: Set<String>,
+                response: DnsResponseSemantics?,
+            ): String =
+                ips.joinToString().ifBlank {
+                    val status = response?.let { dnsOutcomeLabel(it.outcome) } ?: R.string.diagnostics_dns_missing
+                    strings.getString(status)
+                }
+
+            DiagnosticsDpiSuiteProbeDetailUiModel(
+                label = domain.domain,
+                detail =
+                    listOf(
+                        R.string.diagnostics_dns_source_udp to domain.udpAnswerLabel(strings, stubIps),
+                        R.string.diagnostics_dns_source_doh_json to
+                            dohAnswer(
+                                domain.dohJsonIps,
+                                domain.dohJsonResponse,
+                            ),
+                        R.string.diagnostics_dns_source_doh_wire to
+                            dohAnswer(
+                                domain.dohWireIps,
+                                domain.dohWireResponse,
+                            ),
+                    ).joinToString("\n") { (source, value) -> "${strings.getString(source)} · $value" },
+                tone = DiagnosticsTone.Warning,
+            )
+        }
 
 internal fun DnsIntegrityResult.doqCoverageLabel(strings: StringResolver): String =
     doqExpectedChecks?.let { expected -> "${doqResults.size}/$expected" }

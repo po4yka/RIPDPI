@@ -815,12 +815,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">DoQ-Prüfungen</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ markiert</string>
     <string name="diagnostics_dns_integrity_metric_flagged">markiert</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">Stub-IPs</string>
+    <string name="diagnostics_blockpage_dns_candidate">DNS-Kandidat</string>
+    <string name="diagnostics_blockpage_signature">Signatur %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">Mögliche Sperrseiten-IPs</string>
     <string name="diagnostics_dns_integrity_running">UDP/53-Antworten werden gegen DoH-Kontrollen geprüft …</string>
     <string name="diagnostics_domain_reachability_failed">Domain-Erreichbarkeitsscan fehlgeschlagen.</string>
     <string name="diagnostics_domain_reachability_metric_checked">geprüft</string>
     <string name="diagnostics_domain_reachability_metric_flagged">markiert</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">Stub-IPs</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">Mögliche Sperrseiten-IPs</string>
     <string name="diagnostics_dpi_probe_kind_ech">ECH-Bereitschaft</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">TCP16-Fat-Header</string>
@@ -1035,8 +1037,8 @@
         <item quantity="other">%1$d von %2$d Domains zeigten Erreichbarkeitswarnungen.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="one">Erreichbarkeit wird mit %1$d DNS-Stub-IP geprüft …</item>
-        <item quantity="other">Erreichbarkeit wird mit %1$d DNS-Stub-IPs geprüft …</item>
+        <item quantity="one">Erreichbarkeit wird geprüft · mögliche Sperrseiten-IPs: %1$d</item>
+        <item quantity="other">Erreichbarkeit wird geprüft · mögliche Sperrseiten-IPs: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="one">%1$d Kandidaten-/24-Bereich zwischengespeichert.</item>
@@ -1417,7 +1419,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN: %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR: %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">ausgehandelt: %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">Auffällige Domains: %1$d/%2$d; Platzhalter-IPs: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">Auffällige Domains: %1$d/%2$d · mögliche Sperrseiten-IPs: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">Verfügbare Resolver: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">Erreichbare Domains: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">Ziele mit vollständigen Initial/VN-Antworten: %1$d/%2$d</string>

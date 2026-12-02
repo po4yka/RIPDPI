@@ -4,6 +4,10 @@ import com.poyka.ripdpi.core.detection.EvidenceConfidence
 import com.poyka.ripdpi.core.detection.verdict.BlockLayer
 import com.poyka.ripdpi.core.detection.verdict.BlockLayerDiagnosis
 import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
+import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptStatus
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityResult
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainVerdict
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidateProvider
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeConfig
@@ -24,6 +28,30 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BlockcheckProbeOrchestratorTest {
+    @Test
+    fun reachabilityRequiresPageEvidenceForHttpBlockpageDiagnosis() {
+        val tls = AttemptResult(AttemptStatus.OK)
+        val result =
+            DomainReachabilityResult(
+                "example.test",
+                emptyList(),
+                tls,
+                tls,
+                AttemptResult(AttemptStatus.REDIR_SUSPICIOUS, statusCode = 302),
+                DomainVerdict.BLOCKED,
+            )
+        val bare451 = result.copy(http = AttemptResult(AttemptStatus.BLOCKED, statusCode = 451))
+        val confirmed =
+            result.copy(
+                http = AttemptResult(AttemptStatus.ISP_PAGE, blockpageFingerprint = "mts_block"),
+                verdict = DomainVerdict.ISP_PAGE,
+            )
+
+        assertEquals(BlockLayer.UNKNOWN, diagnoseReachability(result)?.diagnosis?.layer)
+        assertEquals(BlockLayer.UNKNOWN, diagnoseReachability(bare451)?.diagnosis?.layer)
+        assertEquals(BlockLayer.HTTP_BLOCKPAGE, diagnoseReachability(confirmed)?.diagnosis?.layer)
+    }
+
     @Test
     fun `run emits running snapshot first then complete`() =
         runTest {

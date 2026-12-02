@@ -9,6 +9,34 @@ plugins {
     id("ripdpi.android.serialization")
 }
 
+abstract class PackageBlockpageCatalog : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val catalog: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun copyCatalog() {
+        val destination = outputDirectory.file("ripdpi/blockpage_fingerprints.csv").get().asFile
+        catalog.get().asFile.copyTo(destination, overwrite = true)
+    }
+}
+
+val blockpageCatalog =
+    tasks.register<PackageBlockpageCatalog>("packageBlockpageCatalog") {
+        catalog.set(
+            rootProject.layout.projectDirectory.file(
+                "native/rust/crates/foundation/ripdpi-failure-classifier/blockpage_fingerprints.csv",
+            ),
+        )
+    }
+
+androidComponents.onVariants { variant ->
+    variant.sources.resources?.addGeneratedSourceDirectory(blockpageCatalog, PackageBlockpageCatalog::outputDirectory)
+}
+
 extensions.configure<LibraryExtension> {
     namespace = "com.poyka.ripdpi.core.diagnostics"
     flavorDimensions += "runtimeEdition"

@@ -95,8 +95,16 @@ class DnsIntegrityChecker(
         val encryptedIps = results.flatMapTo(hashSetOf()) { it.dohIps }
         val stubIps =
             results
-                .flatMap { result -> result.udpIps - encryptedIps }
-                .groupingBy { ip -> ip }
+                .filter { result ->
+                    result.dohJsonIps.isNotEmpty() &&
+                        result.dohJsonIps == result.dohWireIps &&
+                        listOfNotNull(result.udpResponse, result.dohJsonResponse, result.dohWireResponse)
+                            .all { it.outcome == DnsResponseOutcome.ANSWER }
+                }.flatMap { result ->
+                    val queryName = result.domain.removeSuffix(".").lowercase()
+                    (result.udpIps - encryptedIps).map { ip -> ip to queryName }
+                }.distinct()
+                .groupingBy { (ip, _) -> ip }
                 .eachCount()
                 .filterValues { count -> count >= StubIpMinimumOccurrences }
                 .keys

@@ -818,12 +818,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">فحوص DoQ</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ معلّم</string>
     <string name="diagnostics_dns_integrity_metric_flagged">معلّم</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">عناوين IP بديلة</string>
+    <string name="diagnostics_blockpage_dns_candidate">عنوان مرشّح وفق DNS</string>
+    <string name="diagnostics_blockpage_signature">التوقيع %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">عناوين IP المحتملة لصفحات الحجب</string>
     <string name="diagnostics_dns_integrity_running">جارٍ فحص إجابات UDP/53 مقابل ضوابط DoH…</string>
     <string name="diagnostics_domain_reachability_failed">فشل فحص وصول النطاق.</string>
     <string name="diagnostics_domain_reachability_metric_checked">مفحوص</string>
     <string name="diagnostics_domain_reachability_metric_flagged">معلّم</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">عناوين IP بديلة</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">عناوين IP المحتملة لصفحات الحجب</string>
     <string name="diagnostics_dpi_probe_kind_ech">جاهزية ECH</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">ترويسة TCP16 الكبيرة</string>
@@ -1086,12 +1088,12 @@
         <item quantity="other">أظهر %1$d من %2$d نطاقًا تحذيرات وصول.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="zero">جارٍ فحص الوصول باستخدام %1$d عنوان IP بديل لـ DNS…</item>
-        <item quantity="one">جارٍ فحص الوصول باستخدام %1$d عنوان IP بديل لـ DNS…</item>
-        <item quantity="two">جارٍ فحص الوصول باستخدام %1$d عنواني IP بديلين لـ DNS…</item>
-        <item quantity="few">جارٍ فحص الوصول باستخدام %1$d عناوين IP بديلة لـ DNS…</item>
-        <item quantity="many">جارٍ فحص الوصول باستخدام %1$d عنوان IP بديل لـ DNS…</item>
-        <item quantity="other">جارٍ فحص الوصول باستخدام %1$d عنوان IP بديل لـ DNS…</item>
+        <item quantity="zero">جارٍ فحص إمكانية الوصول · عدد عناوين IP المحتملة لصفحات الحجب: %1$d</item>
+        <item quantity="one">جارٍ فحص إمكانية الوصول · عدد عناوين IP المحتملة لصفحات الحجب: %1$d</item>
+        <item quantity="two">جارٍ فحص إمكانية الوصول · عدد عناوين IP المحتملة لصفحات الحجب: %1$d</item>
+        <item quantity="few">جارٍ فحص إمكانية الوصول · عدد عناوين IP المحتملة لصفحات الحجب: %1$d</item>
+        <item quantity="many">جارٍ فحص إمكانية الوصول · عدد عناوين IP المحتملة لصفحات الحجب: %1$d</item>
+        <item quantity="other">جارٍ فحص إمكانية الوصول · عدد عناوين IP المحتملة لصفحات الحجب: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="zero">تم تخزين %1$d نطاق /24 مرشح مؤقتًا.</item>
@@ -1524,7 +1526,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN: %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR: %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">متفق عليه: %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">النطاقات المحددة: %1$d/%2$d؛ عناوين IP وهمية: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">النطاقات المُعلَّمة: %1$d/%2$d · عدد عناوين IP المحتملة لصفحات الحجب: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">محللات الأسماء المتاحة: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">النطاقات المتاحة: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">الأهداف ذات ردود Initial/VN المكتملة: %1$d/%2$d</string>

@@ -5,8 +5,10 @@ import com.poyka.ripdpi.core.detection.dpi.DpiProbeError
 import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptResult
 import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptStatus
 import com.poyka.ripdpi.diagnostics.dpi.reach.CompressionProbeVerdict
+import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityResult
 import com.poyka.ripdpi.diagnostics.dpi.reach.DomainVerdict
 import com.poyka.ripdpi.platform.StringResolver
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal fun DomainVerdict.displayLabel(strings: StringResolver): String =
     strings.getString(
@@ -38,8 +40,35 @@ internal fun AttemptResult.displayLabel(strings: StringResolver): String =
     buildList {
         add(status.displayLabel(strings))
         statusCode?.let { code -> add(code.toString()) }
+        if (status == AttemptStatus.REDIR_SUSPICIOUS || status == AttemptStatus.ISP_PAGE) {
+            val location = if (detail.startsWith("//")) "https:$detail" else detail
+            location.toHttpUrlOrNull()?.host?.let(::add)
+            if (dnsStubCandidate) add(strings.getString(R.string.diagnostics_blockpage_dns_candidate))
+            blockpageFingerprint?.let { add(strings.getString(R.string.diagnostics_blockpage_signature, it)) }
+        }
         error?.let { error -> add(error.displayLabel(strings)) }
     }.joinToString(" · ")
+
+internal fun DomainReachabilityResult.pageDetails(
+    strings: StringResolver,
+): List<DiagnosticsDpiSuiteProbeDetailUiModel> =
+    listOf(
+        R.string.diagnostics_stages_lane_tls13 to tls13,
+        R.string.diagnostics_stages_lane_tls12 to tls12,
+        R.string.diagnostics_stages_lane_http to http,
+    ).mapNotNull { (lane, attempt) ->
+        val tone =
+            when (attempt.status) {
+                AttemptStatus.ISP_PAGE -> DiagnosticsTone.Negative
+                AttemptStatus.REDIR_SUSPICIOUS -> DiagnosticsTone.Warning
+                else -> return@mapNotNull null
+            }
+        DiagnosticsDpiSuiteProbeDetailUiModel(
+            label = "$domain · ${strings.getString(lane)}",
+            detail = attempt.displayLabel(strings),
+            tone = tone,
+        )
+    }
 
 private fun AttemptStatus.displayLabel(strings: StringResolver): String =
     strings.getString(

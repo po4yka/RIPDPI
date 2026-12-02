@@ -4,6 +4,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsServerResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsServerType
+import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptStatus
 import com.poyka.ripdpi.diagnostics.dpi.reach.CompressionCodec
 import com.poyka.ripdpi.diagnostics.dpi.reach.CompressionProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.reach.CompressionProbeVerdict
@@ -128,9 +129,19 @@ internal fun List<DomainReachabilityResult>.toUiModel(
             ).toPersistentList(),
         rows =
             map { result ->
+                val attempts = listOf(result.tls13, result.tls12, result.http)
+                val onlyRedirectEvidence =
+                    result.verdict == DomainVerdict.BLOCKED &&
+                        attempts.any { it.status == AttemptStatus.REDIR_SUSPICIOUS } &&
+                        attempts.none { it.status == AttemptStatus.BLOCKED }
                 DiagnosticsDomainReachabilityDomainUiModel(
                     domain = result.domain,
-                    verdict = result.verdict.displayLabel(stringResolver),
+                    verdict =
+                        if (onlyRedirectEvidence) {
+                            stringResolver.getString(R.string.diagnostics_probe_redirect_suspicious)
+                        } else {
+                            result.verdict.displayLabel(stringResolver)
+                        },
                     resolvedIps =
                         result.resolvedIps.joinToString().ifBlank {
                             stringResolver.getString(R.string.diagnostics_value_unresolved)
@@ -138,7 +149,7 @@ internal fun List<DomainReachabilityResult>.toUiModel(
                     tls13 = result.tls13.displayLabel(stringResolver),
                     tls12 = result.tls12.displayLabel(stringResolver),
                     http = result.http.displayLabel(stringResolver),
-                    tone = result.verdict.tone(),
+                    tone = if (onlyRedirectEvidence) DiagnosticsTone.Warning else result.verdict.tone(),
                 )
             }.toPersistentList(),
     )

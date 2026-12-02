@@ -69,7 +69,7 @@ class DomainReachabilityScannerTest {
         }
 
     @Test
-    fun redirectToStubIpReturnsIspPage() =
+    fun redirectToDnsCandidateAloneRemainsSuspicious() =
         runTest {
             val result =
                 scanner(
@@ -82,8 +82,8 @@ class DomainReachabilityScannerTest {
                     },
                 ).scan(listOf("example.com"), stubIps = setOf("100.64.0.5")).single()
 
-            assertEquals(AttemptStatus.ISP_PAGE, result.http.status)
-            assertEquals(DomainVerdict.ISP_PAGE, result.verdict)
+            assertEquals(AttemptStatus.REDIR_SUSPICIOUS, result.http.status)
+            assertEquals(DomainVerdict.BLOCKED, result.verdict)
         }
 
     @Test
@@ -356,7 +356,7 @@ class DomainReachabilityScannerTest {
                 assertEquals(AttemptStatus.BLOCKED, result.status)
                 assertEquals(451, result.statusCode)
                 assertEquals(ProbeStage.READING_DATA, result.stage)
-                assertEquals("HEAD", server.takeRequest(1, TimeUnit.SECONDS)?.method)
+                assertEquals("GET", server.takeRequest(1, TimeUnit.SECONDS)?.method)
             }
         }
 
@@ -390,7 +390,7 @@ class DomainReachabilityScannerTest {
         }
 
     @Test
-    fun httpHeadStreamThatStallsInsideTheTcp16BandIsNotATcp16Cut() =
+    fun partialHttpResponseThatStallsInsideTheTcp16BandIsNotATcp16Cut() =
         runTest {
             java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress()).use { server ->
                 val serverThread =
@@ -525,63 +525,63 @@ class DomainReachabilityScannerTest {
             attemptRunner =
                 { _, kind, _, _ -> attempts(kind) },
         )
-
-    private suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomainReachabilityAttemptRunner) -> Unit) {
-        val host =
-            java.net.InetAddress
-                .getByName("localhost")
-                .canonicalHostName
-        val certificate =
-            okhttp3.tls.HeldCertificate
-                .Builder()
-                .addSubjectAlternativeName(host)
-                .build()
-        val serverCertificates =
-            okhttp3.tls.HandshakeCertificates
-                .Builder()
-                .heldCertificate(certificate)
-                .build()
-        val clientCertificates =
-            okhttp3.tls.HandshakeCertificates
-                .Builder()
-                .addTrustedCertificate(certificate.certificate)
-                .build()
-        MockWebServer().use { server ->
-            server.useHttps(serverCertificates.sslSocketFactory())
-            server.start()
-            val runner =
-                OkHttpDomainReachabilityAttemptRunner(
-                    timeoutMs = 1_500,
-                    endpointResolver =
-                        ReachabilityProbeEndpointResolver { domain, _ ->
-                            ReachabilityProbeEndpoint(
-                                connectHost = server.hostName,
-                                port = server.port,
-                                hostHeader = domain,
-                            )
-                        },
-                    clientBuilder = { configure ->
-                        OkHttpClient
-                            .Builder()
-                            .apply(configure)
-                            .sslSocketFactory(clientCertificates.sslSocketFactory(), clientCertificates.trustManager)
-                            .build()
-                    },
-                )
-            block(server, runner)
-        }
-    }
-
-    private fun mockHttpRunner(server: MockWebServer): OkHttpDomainReachabilityAttemptRunner =
-        OkHttpDomainReachabilityAttemptRunner(
-            timeoutMs = 1_000,
-            endpointResolver =
-                ReachabilityProbeEndpointResolver { domain, _ ->
-                    ReachabilityProbeEndpoint(
-                        connectHost = "127.0.0.1",
-                        port = server.port,
-                        hostHeader = domain,
-                    )
-                },
-        )
 }
+
+internal suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomainReachabilityAttemptRunner) -> Unit) {
+    val host =
+        java.net.InetAddress
+            .getByName("localhost")
+            .canonicalHostName
+    val certificate =
+        okhttp3.tls.HeldCertificate
+            .Builder()
+            .addSubjectAlternativeName(host)
+            .build()
+    val serverCertificates =
+        okhttp3.tls.HandshakeCertificates
+            .Builder()
+            .heldCertificate(certificate)
+            .build()
+    val clientCertificates =
+        okhttp3.tls.HandshakeCertificates
+            .Builder()
+            .addTrustedCertificate(certificate.certificate)
+            .build()
+    MockWebServer().use { server ->
+        server.useHttps(serverCertificates.sslSocketFactory())
+        server.start()
+        val runner =
+            OkHttpDomainReachabilityAttemptRunner(
+                timeoutMs = 1_500,
+                endpointResolver =
+                    ReachabilityProbeEndpointResolver { domain, _ ->
+                        ReachabilityProbeEndpoint(
+                            connectHost = server.hostName,
+                            port = server.port,
+                            hostHeader = domain,
+                        )
+                    },
+                clientBuilder = { configure ->
+                    OkHttpClient
+                        .Builder()
+                        .apply(configure)
+                        .sslSocketFactory(clientCertificates.sslSocketFactory(), clientCertificates.trustManager)
+                        .build()
+                },
+            )
+        block(server, runner)
+    }
+}
+
+internal fun mockHttpRunner(server: MockWebServer): OkHttpDomainReachabilityAttemptRunner =
+    OkHttpDomainReachabilityAttemptRunner(
+        timeoutMs = 1_000,
+        endpointResolver =
+            ReachabilityProbeEndpointResolver { domain, _ ->
+                ReachabilityProbeEndpoint(
+                    connectHost = "127.0.0.1",
+                    port = server.port,
+                    hostHeader = domain,
+                )
+            },
+    )

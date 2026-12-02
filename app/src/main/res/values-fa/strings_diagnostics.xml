@@ -815,12 +815,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">بررسی‌های DoQ</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ نشانه‌گذاری‌شده</string>
     <string name="diagnostics_dns_integrity_metric_flagged">نشانه‌گذاری‌شده</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">IPهای stub</string>
+    <string name="diagnostics_blockpage_dns_candidate">نامزد بر اساس DNS</string>
+    <string name="diagnostics_blockpage_signature">امضای %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">آدرس‌های IP احتمالی صفحهٔ مسدودسازی</string>
     <string name="diagnostics_dns_integrity_running">در حال بررسی پاسخ‌های UDP/53 در برابر کنترل‌های DoH...</string>
     <string name="diagnostics_domain_reachability_failed">پویش دسترس‌پذیری دامنه ناموفق بود.</string>
     <string name="diagnostics_domain_reachability_metric_checked">بررسی‌شده</string>
     <string name="diagnostics_domain_reachability_metric_flagged">نشانه‌گذاری‌شده</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">IPهای stub</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">آدرس‌های IP احتمالی صفحهٔ مسدودسازی</string>
     <string name="diagnostics_dpi_probe_kind_ech">آمادگی ECH</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">سرآیند چاق TCP16</string>
@@ -1035,8 +1037,8 @@
         <item quantity="other">%1$d از %2$d دامنه هشدار دسترس‌پذیری نشان دادند.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="one">در حال کاوش دسترس‌پذیری با %1$d آی‌پی stub مربوط به DNS...</item>
-        <item quantity="other">در حال کاوش دسترس‌پذیری با %1$d آی‌پی stub مربوط به DNS...</item>
+        <item quantity="one">در حال بررسی دسترسی · تعداد IPهای احتمالی صفحهٔ مسدودسازی: %1$d</item>
+        <item quantity="other">در حال بررسی دسترسی · تعداد IPهای احتمالی صفحهٔ مسدودسازی: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="one">%1$d بازهٔ نامزد /24 در حافظهٔ نهان ذخیره شد.</item>
@@ -1417,7 +1419,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN: %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR: %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">توافق‌شده: %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">دامنه‌های علامت‌گذاری‌شده: %1$d/%2$d؛ IP ساختگی: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">دامنه‌های علامت‌گذاری‌شده: %1$d/%2$d · تعداد IPهای احتمالی صفحهٔ مسدودسازی: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">حل‌کننده‌های در دسترس: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">دامنه‌های در دسترس: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">هدف‌های دارای پاسخ کامل Initial/VN: %1$d/%2$d</string>

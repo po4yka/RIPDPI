@@ -64,11 +64,14 @@ private fun DpiSuiteProbeResult.detailRows(
                     val row = bootstrap.toUiModel(stringResolver)
                     DiagnosticsDpiSuiteProbeDetailUiModel("${row.hostname} · ${row.verdict}", row.detail, row.tone)
                 }
-            (doqRows + bootstrapRows).toPersistentList()
+            (result.blockpageDnsDetails(stringResolver) + doqRows + bootstrapRows).toPersistentList()
         }
 
         is DpiSuiteProbeResult.DomainReachability -> {
-            results.mapNotNull { result -> result.tlsClientState }.toDiagnosticsTlsDetailRows(stringResolver)
+            (
+                results.mapNotNull { it.tlsClientState }.toDiagnosticsTlsDetailRows(stringResolver) +
+                    results.flatMap { it.pageDetails(stringResolver) }
+            ).toPersistentList()
         }
 
         is DpiSuiteProbeResult.Tcp16 -> {

@@ -1327,6 +1327,8 @@ app:diagnostics_autolearn_penalized
 app:diagnostics_autolearn_promoted
 app:diagnostics_autolearn_route_format
 app:diagnostics_autolearn_store_reset
+app:diagnostics_blockpage_dns_candidate
+app:diagnostics_blockpage_signature
 app:diagnostics_body_attention
 app:diagnostics_body_degraded
 app:diagnostics_body_healthy

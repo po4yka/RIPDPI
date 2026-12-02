@@ -841,12 +841,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">DoQ checks</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ flagged</string>
     <string name="diagnostics_dns_integrity_metric_flagged">flagged</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">stub IPs</string>
+    <string name="diagnostics_blockpage_dns_candidate">DNS candidate</string>
+    <string name="diagnostics_blockpage_signature">Signature %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">Possible block-page IPs</string>
     <string name="diagnostics_dns_integrity_running">Checking UDP/53 answers against DoH controls...</string>
     <string name="diagnostics_domain_reachability_failed">Domain reachability scan failed.</string>
     <string name="diagnostics_domain_reachability_metric_checked">checked</string>
     <string name="diagnostics_domain_reachability_metric_flagged">flagged</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">stub IPs</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">Possible block-page IPs</string>
     <string name="diagnostics_dpi_probe_kind_ech">ECH readiness</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">TCP16 fat header</string>
@@ -1061,8 +1063,8 @@
         <item quantity="other">%1$d of %2$d domains showed reachability warnings.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="one">Probing reachability with %1$d DNS stub IP...</item>
-        <item quantity="other">Probing reachability with %1$d DNS stub IPs...</item>
+        <item quantity="one">Checking reachability · possible block-page IPs: %1$d</item>
+        <item quantity="other">Checking reachability · possible block-page IPs: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="one">Cached %1$d candidate /24 range.</item>
@@ -1443,7 +1445,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">negotiated %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">Flagged domains: %1$d/%2$d; stub IPs: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">Flagged domains: %1$d/%2$d · possible block-page IPs: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">Resolvers available: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">Domains reachable: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">Targets with complete Initial/VN replies: %1$d/%2$d</string>

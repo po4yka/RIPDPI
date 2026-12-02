@@ -620,12 +620,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">проверки DoQ</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ помечено</string>
     <string name="diagnostics_dns_integrity_metric_flagged">помечено</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">stub-IP</string>
+    <string name="diagnostics_blockpage_dns_candidate">Кандидат по DNS</string>
+    <string name="diagnostics_blockpage_signature">Сигнатура %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">Возможные IP заглушек</string>
     <string name="diagnostics_dns_integrity_running">Сверка ответов UDP/53 с контрольными DoH…</string>
     <string name="diagnostics_domain_reachability_failed">Сканирование достижимости доменов не удалось.</string>
     <string name="diagnostics_domain_reachability_metric_checked">проверено</string>
     <string name="diagnostics_domain_reachability_metric_flagged">помечено</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">stub-IP</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">Возможные IP заглушек</string>
     <string name="diagnostics_dpi_probe_kind_ech">Готовность ECH</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">Толстый заголовок TCP16</string>
@@ -859,10 +861,10 @@
         <item quantity="other">%1$d из %2$d доменов показали предупреждения о достижимости.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="one">Проверка достижимости с %1$d stub-IP DNS…</item>
-        <item quantity="few">Проверка достижимости с %1$d stub-IP DNS…</item>
-        <item quantity="many">Проверка достижимости с %1$d stub-IP DNS…</item>
-        <item quantity="other">Проверка достижимости с %1$d stub-IP DNS…</item>
+        <item quantity="one">Проверка доступности · возможные IP заглушек: %1$d</item>
+        <item quantity="few">Проверка доступности · возможные IP заглушек: %1$d</item>
+        <item quantity="many">Проверка доступности · возможные IP заглушек: %1$d</item>
+        <item quantity="other">Проверка доступности · возможные IP заглушек: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="one">Закэширован %1$d кандидатный диапазон /24.</item>
@@ -1458,7 +1460,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN: %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR: %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">согласовано: %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">Доменов с замечаниями: %1$d/%2$d; IP-заглушек: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">Доменов с замечаниями: %1$d/%2$d · возможные IP заглушек: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">Доступно резолверов: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">Доступно доменов: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">Целей с полными ответами Initial/VN: %1$d/%2$d</string>

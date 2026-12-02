@@ -169,13 +169,12 @@ private fun DomainReachabilityResult.firstProbeDiagnosis(): BlockLayerDiagnosis 
 
 private fun AttemptStatus.toDiagnosis(): BlockLayerDiagnosis? =
     when (this) {
-        AttemptStatus.BLOCKED,
-        AttemptStatus.REDIR_SUSPICIOUS,
-        AttemptStatus.ISP_PAGE,
-        -> BlockLayerDiagnosisMapper.forHttpBlockpage()
+        AttemptStatus.ISP_PAGE -> BlockLayerDiagnosisMapper.forHttpBlockpage()
 
         AttemptStatus.TCP16_BAND_TIMEOUT -> BlockLayerDiagnosisMapper.forTlsVersionBlock()
 
+        AttemptStatus.BLOCKED,
+        AttemptStatus.REDIR_SUSPICIOUS,
         AttemptStatus.OK,
         AttemptStatus.NOT_COVERED,
         AttemptStatus.REDIR_OK,

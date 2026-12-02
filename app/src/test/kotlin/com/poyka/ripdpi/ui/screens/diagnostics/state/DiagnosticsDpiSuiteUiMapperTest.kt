@@ -61,6 +61,45 @@ class DiagnosticsDpiSuiteUiMapperTest {
     }
 
     @Test
+    fun redirectCandidateAndMatchedPageShowTheirEvidenceInBothReports() {
+        val ok = AttemptResult(AttemptStatus.OK)
+        val redirect =
+            AttemptResult(
+                AttemptStatus.REDIR_SUSPICIOUS,
+                statusCode = 302,
+                detail = "http://192.0.2.9/?session=secret",
+                dnsStubCandidate = true,
+            )
+        val weak = DomainReachabilityResult("one.test", emptyList(), ok, ok, redirect, DomainVerdict.BLOCKED)
+        val confirmed =
+            weak.copy(
+                domain = "two.test",
+                verdict = DomainVerdict.ISP_PAGE,
+                http = AttemptResult(AttemptStatus.ISP_PAGE, statusCode = 200, blockpageFingerprint = "mts_block"),
+            )
+        val results = listOf(weak, confirmed)
+        val rows = results.toUiModel(1, stringResolver).rows
+        assertEquals("suspicious redirect", rows.first().verdict)
+        assertEquals("suspicious redirect · 302 · 192.0.2.9 · DNS candidate", rows.first().http)
+        assertEquals("ISP block page · 200 · Signature mts_block", rows.last().http)
+        val suite = DpiSuiteProbeResult.DomainReachability(results).toDpiSuiteProbeRowUiModel(stringResolver)
+        assertEquals(listOf("one.test · Plain HTTP", "two.test · Plain HTTP"), suite.detailRows.map { it.label })
+        assertEquals(rows.map { it.http }, suite.detailRows.map { it.detail })
+    }
+
+    @Test
+    fun schemeRelativeRedirectShowsOnlyItsHost() {
+        val redirect =
+            AttemptResult(
+                AttemptStatus.REDIR_SUSPICIOUS,
+                statusCode = 302,
+                detail = "//user:secret@203.0.113.10/path?token=secret#private",
+            )
+
+        assertEquals("suspicious redirect · 302 · 203.0.113.10", redirect.displayLabel(stringResolver))
+    }
+
+    @Test
     fun domainReachabilityRowIncludesDiagnosticTlsFallbackState() {
         val row =
             DpiSuiteProbeResult

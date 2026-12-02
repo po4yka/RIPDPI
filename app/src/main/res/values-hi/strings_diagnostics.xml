@@ -851,12 +851,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">DoQ जाँचें</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ फ़्लैग किया गया</string>
     <string name="diagnostics_dns_integrity_metric_flagged">फ़्लैग किया गया</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">stub IP</string>
+    <string name="diagnostics_blockpage_dns_candidate">DNS के आधार पर संभावित IP</string>
+    <string name="diagnostics_blockpage_signature">हस्ताक्षर %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">ब्लॉक पेज के संभावित IP</string>
     <string name="diagnostics_dns_integrity_running">UDP/53 उत्तरों की DoH नियंत्रणों से जाँच की जा रही है...</string>
     <string name="diagnostics_domain_reachability_failed">डोमेन पहुँच स्कैन विफल रहा.</string>
     <string name="diagnostics_domain_reachability_metric_checked">जाँचा गया</string>
     <string name="diagnostics_domain_reachability_metric_flagged">फ़्लैग किया गया</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">stub IP</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">ब्लॉक पेज के संभावित IP</string>
     <string name="diagnostics_dpi_probe_kind_ech">ECH तैयारी</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">TCP16 फैट हेडर</string>
@@ -1042,8 +1044,8 @@
         <item quantity="other">%2$d में से %1$d डोमेन में पहुँच चेतावनियाँ दिखीं.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="one">%1$d DNS stub IP के साथ पहुँच की जाँच की जा रही है...</item>
-        <item quantity="other">%1$d DNS stub IP के साथ पहुँच की जाँच की जा रही है...</item>
+        <item quantity="one">उपलब्धता की जाँच जारी है · ब्लॉक पेज के संभावित IP: %1$d</item>
+        <item quantity="other">उपलब्धता की जाँच जारी है · ब्लॉक पेज के संभावित IP: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="one">%1$d संभावित /24 रेंज कैश की गई.</item>
@@ -1424,7 +1426,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN: %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR: %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">सहमत: %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">चिह्नित डोमेन: %1$d/%2$d; स्टब IP: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">चिह्नित डोमेन: %1$d/%2$d · ब्लॉक पेज के संभावित IP: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">उपलब्ध रिज़ॉल्वर: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">उपलब्ध डोमेन: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">पूर्ण Initial/VN जवाब वाले लक्ष्य: %1$d/%2$d</string>

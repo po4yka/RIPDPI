@@ -160,6 +160,51 @@ class DnsIntegrityCheckerTest {
         }
 
     @Test
+    fun repeatedUdpAddressNeedsTwoDistinctNamesWithCompleteAgreeingControls() =
+        runTest {
+            val ip = "192.0.2.10"
+            val domains =
+                listOf(
+                    "one.example",
+                    "ONE.EXAMPLE.",
+                    "partial.example",
+                    "conflict.example",
+                    "offline.example",
+                    "negative.example",
+                )
+            val result =
+                checker(
+                    udp = { listOf(ip) },
+                    dohJson = { domain ->
+                        when (domain) {
+                            "offline.example" -> throw SocketTimeoutException()
+                            "negative.example" -> setOf(DnsWireBuilder.NXDOMAIN)
+                            else -> setOf("198.51.100.1")
+                        }
+                    },
+                    dohWire = { domain ->
+                        when (domain) {
+                            "offline.example", "partial.example" -> throw SocketTimeoutException()
+                            "conflict.example" -> setOf("203.0.113.1")
+                            "negative.example" -> setOf(DnsWireBuilder.NXDOMAIN)
+                            else -> setOf("198.51.100.1")
+                        }
+                    },
+                ).check(domains)
+
+            assertTrue(result.stubIps.isEmpty())
+            val observations = result.domains.associateBy { it.domain }
+            assertTrue(observations.values.all { it.udpIps == setOf(ip) })
+            assertEquals(domains.toSet(), observations.keys)
+            val offline = observations.getValue("offline.example")
+            assertEquals(DnsResponseOutcome.TIMEOUT, offline.dohJsonResponse?.outcome)
+            assertEquals(DnsResponseOutcome.TIMEOUT, offline.dohWireResponse?.outcome)
+            val conflict = observations.getValue("conflict.example")
+            assertEquals(setOf("198.51.100.1"), conflict.dohJsonIps)
+            assertEquals(setOf("203.0.113.1"), conflict.dohWireIps)
+        }
+
+    @Test
     fun emptyDohDoesNotProveBlocking() =
         runTest {
             val result =

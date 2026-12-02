@@ -815,12 +815,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">comprobaciones DoQ</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ marcado</string>
     <string name="diagnostics_dns_integrity_metric_flagged">marcados</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">IPs stub</string>
+    <string name="diagnostics_blockpage_dns_candidate">Posible IP según DNS</string>
+    <string name="diagnostics_blockpage_signature">Firma %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">Posibles IP de páginas de bloqueo</string>
     <string name="diagnostics_dns_integrity_running">Comprobando respuestas UDP/53 frente a controles DoH...</string>
     <string name="diagnostics_domain_reachability_failed">El escaneo de accesibilidad de dominios falló.</string>
     <string name="diagnostics_domain_reachability_metric_checked">comprobados</string>
     <string name="diagnostics_domain_reachability_metric_flagged">marcados</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">IPs stub</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">Posibles IP de páginas de bloqueo</string>
     <string name="diagnostics_dpi_probe_kind_ech">Preparación de ECH</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">Encabezado gordo TCP16</string>
@@ -1036,8 +1038,8 @@
         <item quantity="other">%1$d de %2$d dominios mostraron advertencias de accesibilidad.</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="one">Sondeando la accesibilidad con %1$d IP stub de DNS...</item>
-        <item quantity="other">Sondeando la accesibilidad con %1$d IPs stub de DNS...</item>
+        <item quantity="one">Comprobando la accesibilidad · posibles IP de páginas de bloqueo: %1$d</item>
+        <item quantity="other">Comprobando la accesibilidad · posibles IP de páginas de bloqueo: %1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="one">Se almacenó en caché %1$d rango /24 candidato.</item>
@@ -1418,7 +1420,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN: %1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR: %1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">negociado: %1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">Dominios señalados: %1$d/%2$d; IP de relleno: %3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">Dominios marcados: %1$d/%2$d · posibles IP de páginas de bloqueo: %3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">Resolutores disponibles: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">Dominios accesibles: %1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">Destinos con respuestas Initial/VN completas: %1$d/%2$d</string>

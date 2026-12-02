@@ -3,10 +3,14 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import android.app.Application
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.diagnostics.dpi.dns.BootstrapVerdict
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityDomainResult
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityResult
+import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityVerdict
 import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapAddress
 import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapResult
 import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteProbeResult
+import com.poyka.ripdpi.diagnostics.model.network.DnsResponseOutcome
+import com.poyka.ripdpi.diagnostics.model.network.DnsResponseSemantics
 import com.poyka.ripdpi.platform.StringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -49,6 +53,45 @@ class DiagnosticsDnsIntegrityUiMappersTest {
         val suiteRow = DpiSuiteProbeResult.DnsIntegrity(result).toDpiSuiteProbeRowUiModel(stringResolver)
         assertEquals(DiagnosticsTone.Warning, suiteRow.tone)
         assertEquals(row.detail, suiteRow.detailRows.single().detail)
+    }
+
+    @Test
+    fun perDomainDnsDetailsShowCandidateSourceAndUnavailableControls() {
+        val candidate = "192.0.2.8"
+        val answered =
+            DnsIntegrityDomainResult(
+                "one.test",
+                DnsIntegrityVerdict.DNS_DISAGREEMENT,
+                listOf(candidate),
+                setOf("198.51.100.8"),
+                setOf("198.51.100.8"),
+            )
+        val timeout = DnsResponseSemantics(outcome = DnsResponseOutcome.TIMEOUT)
+        val unavailable =
+            DnsIntegrityDomainResult(
+                "other.test",
+                DnsIntegrityVerdict.ENCRYPTED_UNAVAILABLE,
+                listOf("203.0.113.17"),
+                emptySet(),
+                emptySet(),
+                dohJsonResponse = timeout,
+                dohWireResponse = timeout,
+            )
+        val result = DnsIntegrityResult(listOf(answered, unavailable), setOf(candidate), 0)
+        val rows = result.toUiModel(stringResolver).rows
+
+        assertEquals("192.0.2.8 (DNS candidate)", rows.first().udpAnswer)
+        assertEquals("203.0.113.17", rows.last().udpAnswer)
+        val details = DpiSuiteProbeResult.DnsIntegrity(result).toDpiSuiteProbeRowUiModel(stringResolver).detailRows
+        assertEquals(listOf("one.test", "other.test"), details.map { it.label })
+        assertEquals(
+            "DNS · UDP · 192.0.2.8 (DNS candidate)\nDNS · DoH JSON · 198.51.100.8\nDNS · DoH wire · 198.51.100.8",
+            details.first().detail,
+        )
+        assertEquals(
+            "DNS · UDP · 203.0.113.17\nDNS · DoH JSON · No response before timeout\nDNS · DoH wire · No response before timeout",
+            details.last().detail,
+        )
     }
 
     private class ResourceStringResolver : StringResolver {

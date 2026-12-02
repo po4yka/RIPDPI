@@ -814,12 +814,14 @@
     <string name="diagnostics_dns_integrity_metric_doq_checks">DoQ 检查</string>
     <string name="diagnostics_dns_integrity_metric_doq_flagged">DoQ 被标记</string>
     <string name="diagnostics_dns_integrity_metric_flagged">被标记</string>
-    <string name="diagnostics_dns_integrity_metric_stub_ips">存根 IP</string>
+    <string name="diagnostics_blockpage_dns_candidate">DNS 候选地址</string>
+    <string name="diagnostics_blockpage_signature">特征 %1$s</string>
+    <string name="diagnostics_dns_integrity_metric_stub_ips">疑似拦截页 IP</string>
     <string name="diagnostics_dns_integrity_running">正在将 UDP/53 应答与 DoH 对照结果进行比对……</string>
     <string name="diagnostics_domain_reachability_failed">域名可达性扫描失败。</string>
     <string name="diagnostics_domain_reachability_metric_checked">已检查</string>
     <string name="diagnostics_domain_reachability_metric_flagged">被标记</string>
-    <string name="diagnostics_domain_reachability_metric_stub_ips">存根 IP</string>
+    <string name="diagnostics_domain_reachability_metric_stub_ips">疑似拦截页 IP</string>
     <string name="diagnostics_dpi_probe_kind_ech">ECH 就绪度</string>
     <string name="diagnostics_dpi_probe_kind_quic_h3">QUIC Initial/VN</string>
     <string name="diagnostics_dpi_probe_kind_tcp16">TCP16 肥头部</string>
@@ -1022,7 +1024,7 @@
         <item quantity="other">%2$d 个域名中有 %1$d 个显示出可达性警告。</item>
     </plurals>
     <plurals name="diagnostics_domain_reachability_running">
-        <item quantity="other">正在用 %1$d 个 DNS 存根 IP 探测可达性……</item>
+        <item quantity="other">正在检查可达性 · 疑似拦截页 IP 数：%1$d</item>
     </plurals>
     <plurals name="diagnostics_ipv4_whitelist_cached_complete">
         <item quantity="other">已缓存 %1$d 个候选 /24 范围。</item>
@@ -1390,7 +1392,7 @@
     <string name="diagnostics_dpi_suite_vn_format">VN：%1$s</string>
     <string name="diagnostics_dpi_suite_https_rr_format">HTTPS RR：%1$s</string>
     <string name="diagnostics_dpi_suite_negotiated_format">已协商：%1$s</string>
-    <string name="diagnostics_dpi_suite_dns_integrity_format">异常域名：%1$d/%2$d；占位 IP：%3$d</string>
+    <string name="diagnostics_dpi_suite_dns_integrity_format">异常域名：%1$d/%2$d · 疑似拦截页 IP 数：%3$d</string>
     <string name="diagnostics_dpi_suite_dns_availability_format">可用解析器：%1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_domains_format">可访问域名：%1$d/%2$d</string>
     <string name="diagnostics_dpi_suite_quic_format">收到完整 Initial/VN 响应的目标：%1$d/%2$d</string>
