@@ -11,14 +11,16 @@ class ConnectionImportOwnershipTest {
     fun `config route is the sole clipboard navigation owner`() {
         val routeSource = source("ConnectionScreen.kt").readText()
         val menuSource = source("ConnectionImportMenu.kt").readText()
+        val navigationSource = source("ClipboardImportNavigation.kt").readText()
 
         assertEquals(
             "Clipboard navigation must be consumed exactly once",
             1,
-            Regex("""consumeNavigation\(\)""").findAll(routeSource + menuSource).count(),
+            Regex("""consumeNavigation\(\)""").findAll(routeSource + menuSource + navigationSource).count(),
         )
         assertFalse(menuSource.contains("ClipboardImportViewModel"))
         assertFalse(menuSource.contains("LaunchedEffect"))
+        assertTrue(routeSource.contains("ClipboardImportNavigation(clipboardImportViewModel"))
         assertTrue(routeSource.contains("clipboardImportViewModel::onImportFromClipboard"))
     }
 
