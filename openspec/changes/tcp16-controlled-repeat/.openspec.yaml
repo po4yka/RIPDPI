@@ -1,0 +1,4 @@
+schema: ripdpi-change
+created: 2026-12-02
+goal: DGN-1796219181826371 Measure TCP16 transfers and verify stalls with a
+  controlled repeat

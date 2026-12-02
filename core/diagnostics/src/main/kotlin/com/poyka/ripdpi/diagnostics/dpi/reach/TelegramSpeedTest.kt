@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.diagnostics.dpi.reach
 
+import com.poyka.ripdpi.diagnostics.dpi.http.HttpFullResponse
+import com.poyka.ripdpi.diagnostics.dpi.http.HttpSuccessStatusRange
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import kotlinx.coroutines.async
@@ -310,9 +312,6 @@ private class TelegramTransferSample(
         const val NanosecondsPerSecond = 1_000_000_000L
     }
 }
-
-internal const val HttpFullResponse = 200
-internal val HttpSuccessStatusRange = HttpFullResponse..299
 
 private fun Int?.isAccepted(): Boolean = this != null && this in HttpSuccessStatusRange
 

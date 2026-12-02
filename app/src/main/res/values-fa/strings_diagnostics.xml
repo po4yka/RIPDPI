@@ -1501,12 +1501,12 @@
     <string name="diagnostics_probe_ok">موفق</string>
     <string name="diagnostics_probe_tls_version_block">نسخه TLS مسدود است</string>
     <string name="diagnostics_probe_isp_page">صفحه مسدودسازی ارائه‌دهنده اینترنت</string>
-    <string name="diagnostics_probe_tcp16_band">اختلال TCP16</string>
+    <string name="diagnostics_probe_tcp16_band">انتقال در محدودۀ TCP16 متوقف شد</string>
     <string name="diagnostics_probe_unreachable">دسترس‌ناپذیر</string>
     <string name="diagnostics_probe_fake_ip">IP جعلی</string>
     <string name="diagnostics_probe_redirect_ok">تغییر مسیر موفق</string>
     <string name="diagnostics_probe_redirect_suspicious">تغییر مسیر مشکوک</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">پایان مهلت با اختلال TCP16</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">مهلت خواندن در محدودۀ TCP16 پایان یافت</string>
     <string name="diagnostics_probe_error">خطا</string>
     <string name="diagnostics_compression_not_supported">پشتیبانی نمی‌شود</string>
     <string name="diagnostics_compression_eof_before_min">پاسخ پیش از رسیدن به اندازه حداقل پایان یافت</string>
@@ -2141,4 +2141,21 @@
     <string name="node_check_public_key">کلید عمومی</string>
     <string name="node_check_no_vantage">VPN را خاموش کنید و از شبکه تلفن همراه، Wi-Fi یا شبکه سیمی استفاده کنید.</string>
     <string name="node_check_export_failed">فایل گواهی نوشته نشد</string>
+    <string name="diagnostics_tcp16_initial_attempt">تلاش نخست</string>
+    <string name="diagnostics_tcp16_repeat_attempt">تلاش مجدد</string>
+    <string name="diagnostics_tcp16_isolated_stall">توقف یک‌بارۀ انتقال</string>
+    <string name="diagnostics_tcp16_reproduced_stall">توقف انتقال تکرار شد</string>
+    <string name="diagnostics_tcp16_network_scope">یکسان بودن شبکه تأیید نشد</string>
+    <string name="diagnostics_tcp16_target_identity">یکسان بودن مقصد تأیید نشد</string>
+    <string name="diagnostics_tcp16_control_unavailable">بارگیری کنترلی در دسترس نیست یا کامل نشده است</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">مقایسهٔ دو تلاش ممکن نبود</string>
+    <string name="diagnostics_tcp16_request_train">دنبالۀ درخواست‌های HEAD</string>
+    <string name="diagnostics_tcp16_setup">آماده‌سازی</string>
+    <string name="diagnostics_tcp16_write_request">ارسال درخواست</string>
+    <string name="diagnostics_tcp16_read_response">خواندن پاسخ</string>
+    <string name="diagnostics_tcp16_basis_body">بدنۀ HTTP</string>
+    <string name="diagnostics_tcp16_basis_headers">بلوک‌های سرآیند HTTP/1</string>
+    <string name="diagnostics_tcp16_bytes">%1$d بایت</string>
+    <string name="diagnostics_tcp16_tx_rx">ارسال %1$s / %2$s · دریافت %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">کنترل · %1$s · %2$d کیبی‌بایت</string>
 </resources>

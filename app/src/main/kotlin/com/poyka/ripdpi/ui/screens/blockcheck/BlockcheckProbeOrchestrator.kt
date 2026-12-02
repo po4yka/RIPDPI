@@ -137,7 +137,7 @@ class BlockcheckProbeOrchestrator
 internal fun diagnoseReachability(result: DomainReachabilityResult): BlockcheckSiteDiagnosis? {
     val diagnosis =
         when (result.verdict) {
-            DomainVerdict.OK -> null
+            DomainVerdict.OK, DomainVerdict.TCP16_BAND -> null
 
             DomainVerdict.DNS_FAIL,
             DomainVerdict.FAKE_IP,
@@ -145,9 +145,7 @@ internal fun diagnoseReachability(result: DomainReachabilityResult): BlockcheckS
 
             DomainVerdict.ISP_PAGE -> BlockLayerDiagnosisMapper.forHttpBlockpage()
 
-            DomainVerdict.TCP16_BAND,
-            DomainVerdict.TLS_VERSION_BLOCK,
-            -> BlockLayerDiagnosisMapper.forTlsVersionBlock()
+            DomainVerdict.TLS_VERSION_BLOCK -> BlockLayerDiagnosisMapper.forTlsVersionBlock()
 
             DomainVerdict.BLOCKED,
             DomainVerdict.UNREACHABLE,
@@ -171,8 +169,7 @@ private fun AttemptStatus.toDiagnosis(): BlockLayerDiagnosis? =
     when (this) {
         AttemptStatus.ISP_PAGE -> BlockLayerDiagnosisMapper.forHttpBlockpage()
 
-        AttemptStatus.TCP16_BAND_TIMEOUT -> BlockLayerDiagnosisMapper.forTlsVersionBlock()
-
+        AttemptStatus.TCP16_BAND_TIMEOUT,
         AttemptStatus.BLOCKED,
         AttemptStatus.REDIR_SUSPICIOUS,
         AttemptStatus.OK,

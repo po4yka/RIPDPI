@@ -1501,12 +1501,12 @@
     <string name="diagnostics_probe_ok">ok</string>
     <string name="diagnostics_probe_tls_version_block">TLS-Version blockiert</string>
     <string name="diagnostics_probe_isp_page">Sperrseite des Internetanbieters</string>
-    <string name="diagnostics_probe_tcp16_band">TCP16-Eingriff</string>
+    <string name="diagnostics_probe_tcp16_band">Übertragung im TCP16-Bereich stecken geblieben</string>
     <string name="diagnostics_probe_unreachable">nicht erreichbar</string>
     <string name="diagnostics_probe_fake_ip">gefälschte IP</string>
     <string name="diagnostics_probe_redirect_ok">Weiterleitung erfolgreich</string>
     <string name="diagnostics_probe_redirect_suspicious">verdächtige Weiterleitung</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">Zeitüberschreitung bei TCP16-Eingriff</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">Zeitüberschreitung beim Lesen im TCP16-Bereich</string>
     <string name="diagnostics_probe_error">Fehler</string>
     <string name="diagnostics_compression_not_supported">nicht unterstützt</string>
     <string name="diagnostics_compression_eof_before_min">Antwort endete vor der Mindestgröße</string>
@@ -2141,4 +2141,21 @@
     <string name="node_check_public_key">Public Key</string>
     <string name="node_check_no_vantage">VPN ausschalten und ein Mobilfunk-, WLAN- oder Kabelnetz verwenden.</string>
     <string name="node_check_export_failed">Die Attestierungsdatei konnte nicht geschrieben werden</string>
+    <string name="diagnostics_tcp16_initial_attempt">Erster Versuch</string>
+    <string name="diagnostics_tcp16_repeat_attempt">Wiederholung</string>
+    <string name="diagnostics_tcp16_isolated_stall">Einmaliger Übertragungsstillstand</string>
+    <string name="diagnostics_tcp16_reproduced_stall">Übertragungsstillstand wiederholt</string>
+    <string name="diagnostics_tcp16_network_scope">Gleiches Netzwerk konnte nicht bestätigt werden</string>
+    <string name="diagnostics_tcp16_target_identity">Gleiches Ziel konnte nicht bestätigt werden</string>
+    <string name="diagnostics_tcp16_control_unavailable">Kontrolldownload nicht verfügbar oder unvollständig</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">Wiederholung konnte nicht verglichen werden</string>
+    <string name="diagnostics_tcp16_request_train">Folge von HEAD-Anfragen</string>
+    <string name="diagnostics_tcp16_setup">Vorbereitung</string>
+    <string name="diagnostics_tcp16_write_request">Anfrage senden</string>
+    <string name="diagnostics_tcp16_read_response">Antwort lesen</string>
+    <string name="diagnostics_tcp16_basis_body">HTTP-Nachrichtenkörper</string>
+    <string name="diagnostics_tcp16_basis_headers">HTTP/1-Headerblöcke</string>
+    <string name="diagnostics_tcp16_bytes">%1$d B</string>
+    <string name="diagnostics_tcp16_tx_rx">Gesendet %1$s / %2$s · Empfangen %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">Kontrolle · %1$s · %2$d KiB</string>
 </resources>

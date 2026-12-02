@@ -655,7 +655,7 @@ private fun DomainReachabilityToolCard(
                         tone = statusTone(row.tone),
                     )
                     androidx.compose.material3.Text(
-                        text = "TLS1.3 ${row.tls13} · TLS1.2 ${row.tls12} · HTTP ${row.http}",
+                        text = "TLS1.3 ${row.tls13}\nTLS1.2 ${row.tls12}\nHTTP ${row.http}",
                         style = RipDpiThemeTokens.type.monoSmall,
                         color = colors.mutedForeground,
                     )

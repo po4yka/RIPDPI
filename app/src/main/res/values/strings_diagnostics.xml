@@ -1527,12 +1527,12 @@
     <string name="diagnostics_probe_ok">ok</string>
     <string name="diagnostics_probe_tls_version_block">TLS version blocked</string>
     <string name="diagnostics_probe_isp_page">ISP block page</string>
-    <string name="diagnostics_probe_tcp16_band">TCP16 interference</string>
+    <string name="diagnostics_probe_tcp16_band">Transfer stalled in the TCP16 range</string>
     <string name="diagnostics_probe_unreachable">unreachable</string>
     <string name="diagnostics_probe_fake_ip">fake IP</string>
     <string name="diagnostics_probe_redirect_ok">redirect ok</string>
     <string name="diagnostics_probe_redirect_suspicious">suspicious redirect</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">TCP16 interference timeout</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">Read timeout in the TCP16 range</string>
     <string name="diagnostics_probe_error">error</string>
     <string name="diagnostics_compression_not_supported">not supported</string>
     <string name="diagnostics_compression_eof_before_min">response ended before minimum size</string>
@@ -2167,4 +2167,21 @@
     <string name="node_check_public_key">Public key</string>
     <string name="node_check_no_vantage">Turn off the VPN and use a mobile, Wi-Fi or wired network.</string>
     <string name="node_check_export_failed">Could not write the attestation file</string>
+    <string name="diagnostics_tcp16_initial_attempt">Initial attempt</string>
+    <string name="diagnostics_tcp16_repeat_attempt">Repeat attempt</string>
+    <string name="diagnostics_tcp16_isolated_stall">Isolated transfer stall</string>
+    <string name="diagnostics_tcp16_reproduced_stall">Transfer stall reproduced</string>
+    <string name="diagnostics_tcp16_network_scope">Could not verify the same network</string>
+    <string name="diagnostics_tcp16_target_identity">Could not verify the same target</string>
+    <string name="diagnostics_tcp16_control_unavailable">Control download unavailable or incomplete</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">Repeat attempt could not be compared</string>
+    <string name="diagnostics_tcp16_request_train">HEAD request train</string>
+    <string name="diagnostics_tcp16_setup">Setup</string>
+    <string name="diagnostics_tcp16_write_request">Send request</string>
+    <string name="diagnostics_tcp16_read_response">Read response</string>
+    <string name="diagnostics_tcp16_basis_body">HTTP body</string>
+    <string name="diagnostics_tcp16_basis_headers">HTTP/1 header blocks</string>
+    <string name="diagnostics_tcp16_bytes">%1$d B</string>
+    <string name="diagnostics_tcp16_tx_rx">TX %1$s / %2$s · RX %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">Control · %1$s · %2$d KiB</string>
 </resources>

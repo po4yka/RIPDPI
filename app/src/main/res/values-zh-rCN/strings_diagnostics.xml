@@ -1474,12 +1474,12 @@
     <string name="diagnostics_probe_ok">正常</string>
     <string name="diagnostics_probe_tls_version_block">TLS 版本被阻止</string>
     <string name="diagnostics_probe_isp_page">运营商封锁页面</string>
-    <string name="diagnostics_probe_tcp16_band">TCP16 干扰</string>
+    <string name="diagnostics_probe_tcp16_band">传输在 TCP16 范围内停滞</string>
     <string name="diagnostics_probe_unreachable">无法访问</string>
     <string name="diagnostics_probe_fake_ip">伪造 IP</string>
     <string name="diagnostics_probe_redirect_ok">重定向正常</string>
     <string name="diagnostics_probe_redirect_suspicious">可疑重定向</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">TCP16 干扰超时</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">在 TCP16 范围内读取超时</string>
     <string name="diagnostics_probe_error">错误</string>
     <string name="diagnostics_compression_not_supported">不支持</string>
     <string name="diagnostics_compression_eof_before_min">响应在达到最小大小前结束</string>
@@ -2099,4 +2099,21 @@
     <string name="node_check_public_key">公钥</string>
     <string name="node_check_no_vantage">请关闭 VPN，并使用移动网络、Wi-Fi 或有线网络。</string>
     <string name="node_check_export_failed">无法写入证明文件</string>
+    <string name="diagnostics_tcp16_initial_attempt">首次尝试</string>
+    <string name="diagnostics_tcp16_repeat_attempt">重复尝试</string>
+    <string name="diagnostics_tcp16_isolated_stall">传输仅在首次尝试时停滞</string>
+    <string name="diagnostics_tcp16_reproduced_stall">传输再次停滞</string>
+    <string name="diagnostics_tcp16_network_scope">无法确认网络是否相同</string>
+    <string name="diagnostics_tcp16_target_identity">无法确认目标是否相同</string>
+    <string name="diagnostics_tcp16_control_unavailable">对照下载不可用或未完成</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">无法比较两次尝试</string>
+    <string name="diagnostics_tcp16_request_train">HEAD 请求序列</string>
+    <string name="diagnostics_tcp16_setup">准备</string>
+    <string name="diagnostics_tcp16_write_request">发送请求</string>
+    <string name="diagnostics_tcp16_read_response">读取响应</string>
+    <string name="diagnostics_tcp16_basis_body">HTTP 正文</string>
+    <string name="diagnostics_tcp16_basis_headers">HTTP/1 标头块</string>
+    <string name="diagnostics_tcp16_bytes">%1$d 字节</string>
+    <string name="diagnostics_tcp16_tx_rx">发送 %1$s / %2$s · 接收 %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">对照 · %1$s · %2$d KiB</string>
 </resources>

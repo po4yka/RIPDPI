@@ -29,6 +29,23 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class BlockcheckProbeOrchestratorTest {
     @Test
+    fun transferStallCannotIdentifyTlsVersionInterference() {
+        val stalled = AttemptResult(AttemptStatus.TCP16_BAND_TIMEOUT, bytesRead = 18 * 1024)
+        val ok = AttemptResult(AttemptStatus.OK)
+        val result = DomainReachabilityResult("example.test", emptyList(), stalled, ok, ok, DomainVerdict.TCP16_BAND)
+
+        assertEquals(null, diagnoseReachability(result))
+        assertEquals(
+            BlockLayer.UNKNOWN,
+            diagnoseReachability(result.copy(verdict = DomainVerdict.BLOCKED))?.diagnosis?.layer,
+        )
+        assertEquals(
+            BlockLayer.TLS_HANDSHAKE_INTERFERENCE,
+            diagnoseReachability(result.copy(verdict = DomainVerdict.TLS_VERSION_BLOCK))?.diagnosis?.layer,
+        )
+    }
+
+    @Test
     fun reachabilityRequiresPageEvidenceForHttpBlockpageDiagnosis() {
         val tls = AttemptResult(AttemptStatus.OK)
         val result =

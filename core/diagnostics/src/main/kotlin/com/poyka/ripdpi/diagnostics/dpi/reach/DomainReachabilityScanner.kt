@@ -6,6 +6,10 @@ import com.poyka.ripdpi.core.detection.dpi.IpAddressClassifier
 import com.poyka.ripdpi.core.detection.dpi.IpAddressType
 import com.poyka.ripdpi.core.detection.dpi.ProbeStage
 import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
+import com.poyka.ripdpi.diagnostics.dpi.http.RandomHostHeaderGenerator
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Confirmation
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ConfirmationRunner
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16TransferAttempt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -15,11 +19,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.ConnectionSpec
-import okhttp3.EventListener
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.TlsVersion
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -31,7 +32,6 @@ import java.net.Socket
 import java.net.UnknownHostException
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 
 enum class DomainVerdict {
     OK,
@@ -73,6 +73,8 @@ data class AttemptResult(
     val statusCode: Int? = null,
     val dnsStubCandidate: Boolean = false,
     val blockpageFingerprint: String? = null,
+    val transfer: Tcp16TransferAttempt? = null,
+    val confirmation: Tcp16Confirmation? = null,
 )
 
 data class DomainReachabilityResult(
@@ -270,7 +272,7 @@ class DomainReachabilityScanner(
             bytesRead: Int,
             knownObjectBytes: Long?,
         ): Boolean {
-            if (knownObjectBytes == null || bytesRead !in Tcp16MinBytes..Tcp16MaxBytes) return false
+            if (knownObjectBytes == null || bytesRead.toLong() !in Tcp16StallBand) return false
             return knownObjectBytes >= Tcp16ThresholdBytes && bytesRead < knownObjectBytes
         }
 
@@ -280,7 +282,9 @@ class DomainReachabilityScanner(
             bytesRead: Int,
             knownObjectBytes: Long? = null,
         ): AttemptResult {
-            if (error is InterruptedIOException && isTcp16BandCut(bytesRead, knownObjectBytes)) {
+            if (stage == ProbeStage.READING_DATA && error is InterruptedIOException &&
+                isTcp16BandCut(bytesRead, knownObjectBytes)
+            ) {
                 return AttemptResult(
                     status = AttemptStatus.TCP16_BAND_TIMEOUT,
                     detail = "TCP16 band timeout after $bytesRead bytes",
@@ -318,9 +322,12 @@ class OkHttpDomainReachabilityAttemptRunner(
     private val timeoutMs: Long = DefaultAttemptTimeoutMs,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val endpointResolver: ReachabilityProbeEndpointResolver = DefaultReachabilityProbeEndpointResolver,
-    private val clientBuilder: (OkHttpClient.Builder.() -> Unit) -> OkHttpClient =
+    clientBuilder: (OkHttpClient.Builder.() -> Unit) -> OkHttpClient =
         { configure -> OkHttpClient.Builder().apply(configure).build() },
+    confirmationRunner: Tcp16ConfirmationRunner? = null,
 ) {
+    private val download = DomainTlsDownload(timeoutMs, clientBuilder, confirmationRunner)
+
     suspend operator fun invoke(
         domain: String,
         kind: ReachabilityProbeKind,
@@ -329,85 +336,22 @@ class OkHttpDomainReachabilityAttemptRunner(
     ): AttemptResult =
         withContext(dispatcher) {
             when (kind) {
-                ReachabilityProbeKind.HTTP -> runHttp(domain, stubIps, requestedHost)
+                ReachabilityProbeKind.HTTP -> {
+                    runHttp(domain, stubIps, requestedHost)
+                }
 
                 ReachabilityProbeKind.TLS13,
                 ReachabilityProbeKind.TLS12,
-                -> runTls(domain, kind, stubIps, requestedHost)
+                -> {
+                    download.run(
+                        endpointResolver.endpointFor(domain, kind).withHostHeader(requestedHost),
+                        kind,
+                        domain,
+                        stubIps,
+                    )
+                }
             }
         }
-
-    private fun runTls(
-        domain: String,
-        kind: ReachabilityProbeKind,
-        stubIps: Set<String>,
-        requestedHost: String?,
-    ): AttemptResult {
-        val stage = AtomicReference(ProbeStage.TCP_CONNECT)
-        val endpoint = endpointResolver.endpointFor(domain, kind).withHostHeader(requestedHost)
-        val client = clientFor(kind, stage)
-        val request = tlsRequest(endpoint)
-        var bytesRead = 0
-        var headerBytes = 0
-        var knownObjectBytes: Long? = null
-        val startedAt = System.nanoTime()
-        return try {
-            client.newCall(request).execute().use { response ->
-                stage.set(ProbeStage.READING_DATA)
-                val observed =
-                    responseAttempt("https://$domain/", response.code, response.header("Location"), 0, stubIps, null)
-                if (observed.blockpageFingerprint !=
-                    null
-                ) {
-                    return@use observed.copy(latencyMs = elapsedMillis(startedAt))
-                }
-                headerBytes = response.headerBytes()
-                knownObjectBytes =
-                    response.body
-                        .contentLength()
-                        .takeIf { it >= 0 }
-                        ?.plus(headerBytes)
-                val body = response.body.byteStream()
-                val prefix = ByteArrayOutputStream()
-                val buffer = ByteArray(HttpReadBufferSize)
-                var read = body.read(buffer)
-                while (read >= 0) {
-                    val remaining = (BlockpageEvidence.MaxBodyBytes - prefix.size()).coerceAtLeast(0)
-                    prefix.write(buffer, 0, minOf(read, remaining))
-                    bytesRead += read
-                    read = body.read(buffer)
-                }
-                val fingerprint = BlockpageEvidence.body(prefix.toByteArray(), response.header("Content-Type"))
-                responseAttempt(
-                    "https://$domain/",
-                    response.code,
-                    response.header("Location"),
-                    bytesRead,
-                    stubIps,
-                    fingerprint,
-                ).withTcp16Coverage(headerBytes + bytesRead)
-                    .copy(latencyMs = elapsedMillis(startedAt))
-            }
-        } catch (error: IOException) {
-            DomainReachabilityScanner
-                .classifyException(
-                    error = error,
-                    stage = stage.get(),
-                    bytesRead = headerBytes + bytesRead,
-                    knownObjectBytes = knownObjectBytes,
-                ).copy(latencyMs = elapsedMillis(startedAt))
-        }
-    }
-
-    private fun tlsRequest(endpoint: ReachabilityProbeEndpoint): Request =
-        Request
-            .Builder()
-            .url("https://${endpoint.connectHost}:${endpoint.port}/")
-            .method("GET", null)
-            .header("Host", endpoint.hostHeader)
-            .header("Accept-Encoding", "identity")
-            .header("Connection", "close")
-            .build()
 
     private fun runHttp(
         domain: String,
@@ -547,87 +491,63 @@ class OkHttpDomainReachabilityAttemptRunner(
             }
         return responseAttempt("http://$domain/", code, headers["location"], bytes.size, stubIps, fingerprint)
     }
+}
 
-    private fun clientFor(
-        kind: ReachabilityProbeKind,
-        stage: AtomicReference<ProbeStage>,
-    ): OkHttpClient =
-        clientBuilder {
-            eventListenerFactory(ProbeEventListenerFactory(stage))
-            addNetworkInterceptor(StageTrackingInterceptor(stage))
-            followRedirects(false)
-            followSslRedirects(false)
-            connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-            readTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-            callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-            when (kind) {
-                ReachabilityProbeKind.TLS13 -> withPinnedTls(TlsVersion.TLS_1_3)
-                ReachabilityProbeKind.TLS12 -> withPinnedTls(TlsVersion.TLS_1_2)
-                ReachabilityProbeKind.HTTP -> Unit
-            }
-        }
-
-    private fun okhttp3.Response.headerBytes(): Int =
-        "HTTP/1.1 $code $message\r\n".length +
-            headers.sumOf { (name, value) -> name.length + value.length + HeaderLineOverhead } +
-            CrLfBytes
-
-    private fun AttemptResult.withTcp16Coverage(responseBytes: Int): AttemptResult =
-        if (status == AttemptStatus.OK && responseBytes < Tcp16ThresholdBytes) {
-            copy(status = AttemptStatus.NOT_COVERED, detail = "response of $responseBytes bytes")
-        } else {
-            this
-        }
-
-    private fun responseAttempt(
-        origin: String,
-        code: Int,
-        location: String?,
-        bytesRead: Int,
-        stubIps: Set<String>,
-        bodyFingerprint: String?,
-    ): AttemptResult {
-        val redirect = location?.takeIf { code in HttpRedirectStatusRange }
-        val base = origin.toHttpUrlOrNull()
-        val url = redirect?.let { base?.resolve(it) }
-        val sameDomain = url?.host?.let { it == base?.host || it.endsWith(".${base?.host}") } == true
-        val fingerprint = BlockpageEvidence.redirect(url) ?: bodyFingerprint
-        val status =
-            when {
-                fingerprint != null -> {
-                    AttemptStatus.ISP_PAGE
-                }
-
-                code == HttpStatusUnavailableForLegalReasons -> {
-                    AttemptStatus.BLOCKED
-                }
-
-                redirect != null -> {
-                    if (sameDomain) {
-                        AttemptStatus.REDIR_OK
-                    } else {
-                        AttemptStatus.REDIR_SUSPICIOUS
-                    }
-                }
-
-                code in HttpOkToClientErrorStatusRange -> {
-                    AttemptStatus.OK
-                }
-
-                else -> {
-                    AttemptStatus.ERROR
-                }
-            }
-        return AttemptResult(
-            status = status,
-            detail = redirect ?: fingerprint ?: if (status == AttemptStatus.ERROR) "HTTP $code" else "",
-            statusCode = code,
-            bytesRead = bytesRead,
-            stage = ProbeStage.READING_DATA,
-            dnsStubCandidate = url?.host in stubIps,
-            blockpageFingerprint = fingerprint,
-        )
+internal fun AttemptResult.withTcp16Coverage(responseBytes: Int): AttemptResult =
+    if (status == AttemptStatus.OK && responseBytes < Tcp16ThresholdBytes) {
+        copy(status = AttemptStatus.NOT_COVERED, detail = "response of $responseBytes bytes")
+    } else {
+        this
     }
+
+internal fun responseAttempt(
+    origin: String,
+    code: Int,
+    location: String?,
+    bytesRead: Int,
+    stubIps: Set<String>,
+    bodyFingerprint: String?,
+): AttemptResult {
+    val redirect = location?.takeIf { code in HttpRedirectStatusRange }
+    val base = origin.toHttpUrlOrNull()
+    val url = redirect?.let { base?.resolve(it) }
+    val sameDomain = url?.host?.let { it == base?.host || it.endsWith(".${base?.host}") } == true
+    val fingerprint = BlockpageEvidence.redirect(url) ?: bodyFingerprint
+    val status =
+        when {
+            fingerprint != null -> {
+                AttemptStatus.ISP_PAGE
+            }
+
+            code == HttpStatusUnavailableForLegalReasons -> {
+                AttemptStatus.BLOCKED
+            }
+
+            redirect != null -> {
+                if (sameDomain) {
+                    AttemptStatus.REDIR_OK
+                } else {
+                    AttemptStatus.REDIR_SUSPICIOUS
+                }
+            }
+
+            code in HttpOkToClientErrorStatusRange -> {
+                AttemptStatus.OK
+            }
+
+            else -> {
+                AttemptStatus.ERROR
+            }
+        }
+    return AttemptResult(
+        status = status,
+        detail = redirect ?: fingerprint ?: if (status == AttemptStatus.ERROR) "HTTP $code" else "",
+        statusCode = code,
+        bytesRead = bytesRead,
+        stage = ProbeStage.READING_DATA,
+        dnsStubCandidate = url?.host in stubIps,
+        blockpageFingerprint = fingerprint,
+    )
 }
 
 fun interface ReachabilityProbeEndpointResolver {
@@ -664,65 +584,18 @@ object TlsVersionPinner {
             .build()
 }
 
-private fun OkHttpClient.Builder.withPinnedTls(version: TlsVersion): OkHttpClient.Builder =
-    connectionSpecs(listOf(TlsVersionPinner.tlsSpec(version)))
-
 private fun elapsedMillis(startedAt: Long): Long = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
-
-private class ProbeEventListenerFactory(
-    private val stage: AtomicReference<ProbeStage>,
-) : EventListener.Factory {
-    override fun create(call: okhttp3.Call): EventListener = OkHttpProbeEventListener(stage)
-}
-
-private class OkHttpProbeEventListener(
-    private val stage: AtomicReference<ProbeStage>,
-) : EventListener() {
-    override fun connectStart(
-        call: okhttp3.Call,
-        inetSocketAddress: java.net.InetSocketAddress,
-        proxy: java.net.Proxy,
-    ) {
-        stage.set(ProbeStage.TCP_CONNECT)
-    }
-
-    override fun secureConnectStart(call: okhttp3.Call) {
-        stage.set(ProbeStage.TLS_HANDSHAKE)
-    }
-
-    override fun requestHeadersStart(call: okhttp3.Call) {
-        stage.set(ProbeStage.SENDING_DATA)
-    }
-
-    override fun responseHeadersStart(call: okhttp3.Call) {
-        stage.set(ProbeStage.READING_DATA)
-    }
-}
-
-private class StageTrackingInterceptor(
-    private val stage: AtomicReference<ProbeStage>,
-) : Interceptor {
-    override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
-        stage.set(ProbeStage.SENDING_DATA)
-        val response = chain.proceed(chain.request())
-        stage.set(ProbeStage.READING_DATA)
-        return response
-    }
-}
 
 private const val DefaultMaxConcurrent = 8
 private const val DefaultAttemptTimeoutMs = 5_000L
 private const val HttpPort = 80
 private const val HttpsPort = 443
 private const val HttpStatusUnavailableForLegalReasons = 451
-private const val HttpReadBufferSize = 2_048
+internal const val HttpReadBufferSize = 2_048
 private const val HttpResponseReadLimit = 64 * 1_024
 private const val Tcp16ThresholdBytes = 16_384
 private const val HeaderTerminator = "\r\n\r\n"
-private const val CrLfBytes = 2
 
-private const val HeaderLineOverhead = 4
-private const val Tcp16MinBytes = Tcp16ThresholdBytes - 2_048
-private const val Tcp16MaxBytes = 20_480
+internal val Tcp16StallBand = (Tcp16ThresholdBytes - 2_048L)..20_480L
 private val HttpRedirectStatusRange = 300..399
 private val HttpOkToClientErrorStatusRange = 200..499

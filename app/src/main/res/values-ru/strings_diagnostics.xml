@@ -1542,12 +1542,12 @@
     <string name="diagnostics_probe_ok">успешно</string>
     <string name="diagnostics_probe_tls_version_block">версия TLS заблокирована</string>
     <string name="diagnostics_probe_isp_page">страница блокировки провайдера</string>
-    <string name="diagnostics_probe_tcp16_band">вмешательство TCP16</string>
+    <string name="diagnostics_probe_tcp16_band">Передача остановилась в диапазоне TCP16</string>
     <string name="diagnostics_probe_unreachable">недоступно</string>
     <string name="diagnostics_probe_fake_ip">поддельный IP</string>
     <string name="diagnostics_probe_redirect_ok">перенаправление успешно</string>
     <string name="diagnostics_probe_redirect_suspicious">подозрительное перенаправление</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">тайм-аут при вмешательстве TCP16</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">Тайм-аут чтения в диапазоне TCP16</string>
     <string name="diagnostics_probe_error">ошибка</string>
     <string name="diagnostics_compression_not_supported">не поддерживается</string>
     <string name="diagnostics_compression_eof_before_min">ответ завершился до минимального размера</string>
@@ -2212,4 +2212,21 @@
     <string name="node_check_public_key">Публичный ключ</string>
     <string name="node_check_no_vantage">Отключите VPN и используйте мобильную сеть, Wi-Fi или проводное подключение.</string>
     <string name="node_check_export_failed">Не удалось записать файл аттестации</string>
+    <string name="diagnostics_tcp16_initial_attempt">Первая попытка</string>
+    <string name="diagnostics_tcp16_repeat_attempt">Повторная попытка</string>
+    <string name="diagnostics_tcp16_isolated_stall">Единичная остановка передачи</string>
+    <string name="diagnostics_tcp16_reproduced_stall">Остановка передачи повторилась</string>
+    <string name="diagnostics_tcp16_network_scope">Не удалось подтвердить, что сеть осталась прежней</string>
+    <string name="diagnostics_tcp16_target_identity">Не удалось подтвердить, что узел остался прежним</string>
+    <string name="diagnostics_tcp16_control_unavailable">Контрольная загрузка недоступна или не завершилась</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">Не удалось сравнить повторную попытку с первой</string>
+    <string name="diagnostics_tcp16_request_train">Серия HEAD-запросов</string>
+    <string name="diagnostics_tcp16_setup">Подготовка</string>
+    <string name="diagnostics_tcp16_write_request">Отправка запроса</string>
+    <string name="diagnostics_tcp16_read_response">Чтение ответа</string>
+    <string name="diagnostics_tcp16_basis_body">Тело HTTP</string>
+    <string name="diagnostics_tcp16_basis_headers">Блоки заголовков HTTP/1</string>
+    <string name="diagnostics_tcp16_bytes">%1$d Б</string>
+    <string name="diagnostics_tcp16_tx_rx">Отправлено %1$s / %2$s · Получено %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">Контроль · %1$s · %2$d КиБ</string>
 </resources>

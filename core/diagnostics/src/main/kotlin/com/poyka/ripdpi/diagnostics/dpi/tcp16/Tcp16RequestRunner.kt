@@ -5,12 +5,15 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Connection
 import okhttp3.ConnectionPool
+import okhttp3.ConnectionSpec
 import okhttp3.Dns
 import okhttp3.EventListener
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
+import okhttp3.Response
+import okhttp3.TlsVersion
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -27,6 +30,7 @@ data class Tcp16FatHeaderRequest(
     val timeoutMs: Long,
     val url: HttpUrl,
     val httpAuthority: String,
+    val requiredTlsVersion: TlsVersion? = null,
 )
 
 data class Tcp16FatHeaderResponse(
@@ -49,6 +53,14 @@ typealias Tcp16OkHttpClientBuilder = (OkHttpClient.Builder.() -> Unit) -> OkHttp
 
 class Tcp16ConnectionTracker {
     private val sockets = Collections.newSetFromMap(IdentityHashMap<Socket, Boolean>())
+
+    internal val transfer = Tcp16HeaderTransfer()
+    internal var peerIp: String? = null
+        private set
+    internal var tlsVersion: TlsVersion? = null
+        private set
+    internal var http1: Boolean = false
+        private set
 
     var connectStarts: Int = 0
         private set
@@ -89,10 +101,14 @@ class Tcp16ConnectionTracker {
                 connection: Connection,
             ) {
                 sockets += connection.socket()
+                peerIp = connection.socket().inetAddress?.hostAddress
+                tlsVersion = connection.handshake()?.tlsVersion
+                http1 = connection.protocol() == Protocol.HTTP_1_1 || connection.protocol() == Protocol.HTTP_1_0
             }
 
             override fun requestHeadersStart(call: Call) {
                 stage = Tcp16Stage.WRITE_REQUEST
+                transfer.startSending()
             }
 
             override fun requestHeadersEnd(
@@ -100,6 +116,14 @@ class Tcp16ConnectionTracker {
                 request: Request,
             ) {
                 stage = Tcp16Stage.READ_RESPONSE
+                transfer.sent(request)
+            }
+
+            override fun responseHeadersEnd(
+                call: Call,
+                response: Response,
+            ) {
+                transfer.received(response)
             }
 
             override fun requestFailed(
@@ -123,13 +147,23 @@ class OkHttpTcp16RequestRunner(
         tracker: Tcp16ConnectionTracker,
     ): Tcp16FatHeaderResponse {
         val url = request.url
-        if (!hasDirectRoute(url)) throw Tcp16RouteUnavailable()
+        if (!baseClient.hasDirectRoute(url)) throw Tcp16RouteUnavailable()
         val client =
             baseClient
                 .newBuilder()
                 .proxy(Proxy.NO_PROXY)
                 .dns(TargetDns(ip = target.ip, host = url.host))
-                .connectionPool(tracker.connectionPool)
+                .apply {
+                    request.requiredTlsVersion?.let { version ->
+                        val permitted =
+                            baseClient.connectionSpecs.filter {
+                                it.isTls &&
+                                    it.tlsVersions?.contains(version) != false
+                            }
+                        if (permitted.isEmpty()) throw Tcp16RouteUnavailable()
+                        connectionSpecs(permitted.map { ConnectionSpec.Builder(it).tlsVersions(version).build() })
+                    }
+                }.connectionPool(tracker.connectionPool)
                 .eventListenerFactory { tracker.eventListener() }
                 .build()
         val call =
@@ -169,11 +203,6 @@ class OkHttpTcp16RequestRunner(
         }
     }
 
-    private fun hasDirectRoute(url: HttpUrl): Boolean {
-        val proxy = baseClient.proxy ?: baseClient.proxySelector.select(url.toUri())?.firstOrNull()
-        return proxy == null || proxy.type() == Proxy.Type.DIRECT
-    }
-
     companion object {
         private const val NanosPerMillis = 1_000_000L
 
@@ -205,4 +234,9 @@ private data class TargetDns(
         } else {
             throw UnknownHostException("Unexpected TCP16 route host")
         }
+}
+
+internal fun OkHttpClient.hasDirectRoute(url: HttpUrl): Boolean {
+    val route = proxy ?: proxySelector.select(url.toUri())?.firstOrNull()
+    return route == null || route.type() == Proxy.Type.DIRECT
 }

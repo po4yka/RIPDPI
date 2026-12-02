@@ -1508,12 +1508,12 @@
     <string name="diagnostics_probe_ok">सफल</string>
     <string name="diagnostics_probe_tls_version_block">TLS संस्करण अवरुद्ध</string>
     <string name="diagnostics_probe_isp_page">इंटरनेट प्रदाता का अवरोध पृष्ठ</string>
-    <string name="diagnostics_probe_tcp16_band">TCP16 हस्तक्षेप</string>
+    <string name="diagnostics_probe_tcp16_band">TCP16 सीमा में स्थानांतरण रुका</string>
     <string name="diagnostics_probe_unreachable">पहुँच नहीं है</string>
     <string name="diagnostics_probe_fake_ip">नकली IP</string>
     <string name="diagnostics_probe_redirect_ok">रीडायरेक्ट सफल</string>
     <string name="diagnostics_probe_redirect_suspicious">संदिग्ध रीडायरेक्ट</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">TCP16 हस्तक्षेप के साथ समय सीमा समाप्त</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">TCP16 सीमा में पढ़ने का समय समाप्त हुआ</string>
     <string name="diagnostics_probe_error">त्रुटि</string>
     <string name="diagnostics_compression_not_supported">समर्थित नहीं</string>
     <string name="diagnostics_compression_eof_before_min">न्यूनतम आकार से पहले उत्तर समाप्त हुआ</string>
@@ -2148,4 +2148,21 @@
     <string name="node_check_public_key">सार्वजनिक कुंजी</string>
     <string name="node_check_no_vantage">VPN बंद करें और मोबाइल, Wi-Fi या वायर्ड नेटवर्क का उपयोग करें।</string>
     <string name="node_check_export_failed">अटेस्टेशन फ़ाइल नहीं लिखी जा सकी</string>
+    <string name="diagnostics_tcp16_initial_attempt">पहला प्रयास</string>
+    <string name="diagnostics_tcp16_repeat_attempt">दोबारा प्रयास</string>
+    <string name="diagnostics_tcp16_isolated_stall">स्थानांतरण केवल एक बार रुका</string>
+    <string name="diagnostics_tcp16_reproduced_stall">स्थानांतरण दोबारा रुका</string>
+    <string name="diagnostics_tcp16_network_scope">एक ही नेटवर्क की पुष्टि नहीं हो सकी</string>
+    <string name="diagnostics_tcp16_target_identity">एक ही लक्ष्य की पुष्टि नहीं हो सकी</string>
+    <string name="diagnostics_tcp16_control_unavailable">नियंत्रण डाउनलोड उपलब्ध नहीं है या अधूरा है</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">दोनों प्रयासों की तुलना नहीं हो सकी</string>
+    <string name="diagnostics_tcp16_request_train">HEAD अनुरोधों की शृंखला</string>
+    <string name="diagnostics_tcp16_setup">तैयारी</string>
+    <string name="diagnostics_tcp16_write_request">अनुरोध भेजना</string>
+    <string name="diagnostics_tcp16_read_response">जवाब पढ़ना</string>
+    <string name="diagnostics_tcp16_basis_body">HTTP बॉडी</string>
+    <string name="diagnostics_tcp16_basis_headers">HTTP/1 हेडर ब्लॉक</string>
+    <string name="diagnostics_tcp16_bytes">%1$d बाइट</string>
+    <string name="diagnostics_tcp16_tx_rx">भेजे गए %1$s / %2$s · मिले %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">नियंत्रण · %1$s · %2$d KiB</string>
 </resources>

@@ -4,6 +4,9 @@ import android.content.Context
 import com.poyka.ripdpi.core.RipDpiProxyBindings
 import com.poyka.ripdpi.core.storage.resolveGeoDatabasePaths
 import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsHttpClientFactory
+import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticsNetworkScope
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsAvailabilitySurvey
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityChecker
 import com.poyka.ripdpi.diagnostics.dpi.dns.DohBootstrapSpoofingDetector
@@ -31,6 +34,8 @@ import com.poyka.ripdpi.diagnostics.dpi.subnet.RuntimeSubnetMetadataLookup
 import com.poyka.ripdpi.diagnostics.dpi.subnet.SubnetsCache
 import com.poyka.ripdpi.diagnostics.dpi.subnet.WebhostFarm
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.OkHttpTcp16RequestRunner
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ConfirmationRunner
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ControlDownload
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16FatHeaderProbe
 import dagger.Module
 import dagger.Provides
@@ -78,18 +83,37 @@ object DpiDiagnosticsToolModule {
     fun provideDnsAvailabilitySurvey(): DnsAvailabilitySurvey = DnsAvailabilitySurvey()
 
     @Provides
-    fun provideDomainReachabilityScanner(tlsClientFactory: DiagnosticsHttpClientFactory): DomainReachabilityScanner =
+    fun provideTcp16ConfirmationRunner(
+        tlsClientFactory: DiagnosticsHttpClientFactory,
+        epochs: DiagnosticsNetworkEpochProvider,
+        fingerprints: NetworkFingerprintProvider,
+    ): Tcp16ConfirmationRunner =
+        Tcp16ConfirmationRunner(
+            scopeFactory = { DiagnosticsNetworkScope(epochs, fingerprints)::isCurrent },
+            controlDownload = { Tcp16ControlDownload(tlsClientFactory.createClient()).measure() },
+        )
+
+    @Provides
+    fun provideDomainReachabilityScanner(
+        tlsClientFactory: DiagnosticsHttpClientFactory,
+        confirmationRunner: Tcp16ConfirmationRunner,
+    ): DomainReachabilityScanner =
         DomainReachabilityScanner(
             tlsClientStateProvider = tlsClientFactory::tlsClientState,
             attemptRunner =
                 OkHttpDomainReachabilityAttemptRunner(
+                    confirmationRunner = confirmationRunner,
                     clientBuilder = tlsClientFactory::createClient,
                 )::invoke,
         )
 
     @Provides
-    fun provideTcp16FatHeaderProbe(tlsClientFactory: DiagnosticsHttpClientFactory): Tcp16FatHeaderProbe =
+    fun provideTcp16FatHeaderProbe(
+        tlsClientFactory: DiagnosticsHttpClientFactory,
+        confirmationRunner: Tcp16ConfirmationRunner,
+    ): Tcp16FatHeaderProbe =
         Tcp16FatHeaderProbe(
+            confirmationRunner = confirmationRunner,
             requestRunner = OkHttpTcp16RequestRunner.withClientBuilder(tlsClientFactory::createClient),
             tlsClientStateProvider = tlsClientFactory::tlsClientState,
         )

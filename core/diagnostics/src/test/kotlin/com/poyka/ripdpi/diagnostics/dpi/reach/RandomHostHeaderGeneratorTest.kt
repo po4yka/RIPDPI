@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.diagnostics.dpi.reach
 
+import com.poyka.ripdpi.diagnostics.dpi.http.RandomHostHeaderGenerator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

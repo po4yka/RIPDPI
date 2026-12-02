@@ -3,9 +3,12 @@ package com.poyka.ripdpi.diagnostics.dpi.reach
 import com.poyka.ripdpi.core.detection.dpi.DpiProbeError
 import com.poyka.ripdpi.core.detection.dpi.ProbeStage
 import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
+import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ConfirmationRunner
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.ConnectionSpec
+import okhttp3.Dns
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -527,7 +530,12 @@ class DomainReachabilityScannerTest {
         )
 }
 
-internal suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomainReachabilityAttemptRunner) -> Unit) {
+internal suspend fun withHttpsServer(
+    confirmationRunner: Tcp16ConfirmationRunner? = null,
+    dns: Dns = Dns.SYSTEM,
+    tlsHost: String? = null,
+    block: suspend (MockWebServer, OkHttpDomainReachabilityAttemptRunner) -> Unit,
+) {
     val host =
         java.net.InetAddress
             .getByName("localhost")
@@ -535,7 +543,7 @@ internal suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomain
     val certificate =
         okhttp3.tls.HeldCertificate
             .Builder()
-            .addSubjectAlternativeName(host)
+            .addSubjectAlternativeName(tlsHost ?: host)
             .build()
     val serverCertificates =
         okhttp3.tls.HandshakeCertificates
@@ -553,10 +561,11 @@ internal suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomain
         val runner =
             OkHttpDomainReachabilityAttemptRunner(
                 timeoutMs = 1_500,
+                confirmationRunner = confirmationRunner,
                 endpointResolver =
                     ReachabilityProbeEndpointResolver { domain, _ ->
                         ReachabilityProbeEndpoint(
-                            connectHost = server.hostName,
+                            connectHost = tlsHost ?: server.hostName,
                             port = server.port,
                             hostHeader = domain,
                         )
@@ -564,7 +573,9 @@ internal suspend fun withHttpsServer(block: suspend (MockWebServer, OkHttpDomain
                 clientBuilder = { configure ->
                     OkHttpClient
                         .Builder()
+                        .dns(dns)
                         .apply(configure)
+                        .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
                         .sslSocketFactory(clientCertificates.sslSocketFactory(), clientCertificates.trustManager)
                         .build()
                 },

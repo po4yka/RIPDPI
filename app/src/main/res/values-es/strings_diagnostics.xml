@@ -1502,12 +1502,12 @@
     <string name="diagnostics_probe_ok">correcto</string>
     <string name="diagnostics_probe_tls_version_block">versión TLS bloqueada</string>
     <string name="diagnostics_probe_isp_page">página de bloqueo del proveedor</string>
-    <string name="diagnostics_probe_tcp16_band">interferencia TCP16</string>
+    <string name="diagnostics_probe_tcp16_band">Transferencia detenida en el intervalo TCP16</string>
     <string name="diagnostics_probe_unreachable">inaccesible</string>
     <string name="diagnostics_probe_fake_ip">IP falsa</string>
     <string name="diagnostics_probe_redirect_ok">redirección correcta</string>
     <string name="diagnostics_probe_redirect_suspicious">redirección sospechosa</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">tiempo agotado con interferencia TCP16</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">Tiempo de espera de lectura agotado en el intervalo TCP16</string>
     <string name="diagnostics_probe_error">error</string>
     <string name="diagnostics_compression_not_supported">no compatible</string>
     <string name="diagnostics_compression_eof_before_min">la respuesta terminó antes del tamaño mínimo</string>
@@ -2157,4 +2157,21 @@
     <string name="node_check_public_key">Clave pública</string>
     <string name="node_check_no_vantage">Desactiva la VPN y usa una red móvil, Wi-Fi o por cable.</string>
     <string name="node_check_export_failed">No se pudo escribir el archivo de atestación</string>
+    <string name="diagnostics_tcp16_initial_attempt">Primer intento</string>
+    <string name="diagnostics_tcp16_repeat_attempt">Segundo intento</string>
+    <string name="diagnostics_tcp16_isolated_stall">Interrupción aislada de la transferencia</string>
+    <string name="diagnostics_tcp16_reproduced_stall">Se repitió la interrupción de la transferencia</string>
+    <string name="diagnostics_tcp16_network_scope">No se pudo verificar que la red fuera la misma</string>
+    <string name="diagnostics_tcp16_target_identity">No se pudo verificar que el destino fuera el mismo</string>
+    <string name="diagnostics_tcp16_control_unavailable">Descarga de control incompleta o no disponible</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">No se pudieron comparar los intentos</string>
+    <string name="diagnostics_tcp16_request_train">Serie de solicitudes HEAD</string>
+    <string name="diagnostics_tcp16_setup">Preparación</string>
+    <string name="diagnostics_tcp16_write_request">Envío de la solicitud</string>
+    <string name="diagnostics_tcp16_read_response">Lectura de la respuesta</string>
+    <string name="diagnostics_tcp16_basis_body">Cuerpo HTTP</string>
+    <string name="diagnostics_tcp16_basis_headers">Bloques de cabeceras HTTP/1</string>
+    <string name="diagnostics_tcp16_bytes">%1$d B</string>
+    <string name="diagnostics_tcp16_tx_rx">Enviado %1$s / %2$s · Recibido %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">Control · %1$s · %2$d KiB</string>
 </resources>

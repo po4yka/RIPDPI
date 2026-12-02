@@ -1,20 +1,15 @@
 package com.poyka.ripdpi.diagnostics.dpi.reach
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import okhttp3.Call
+import com.poyka.ripdpi.diagnostics.dpi.http.HttpFullResponse
+import com.poyka.ripdpi.diagnostics.dpi.http.readTransferResponse
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.Response
 import okio.BufferedSink
-import java.io.IOException
 import java.net.ProtocolException
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 class OkHttpTelegramDownloadClient(
     client: OkHttpClient = OkHttpClient(),
@@ -100,23 +95,6 @@ private class CountingZeroRequestBody(
             sink.write(chunk, 0, toWrite)
             observer.transferred(toWrite)
             remaining -= toWrite
-        }
-    }
-}
-
-private suspend fun Call.readTransferResponse(read: (Response) -> Unit) {
-    withContext(Dispatchers.IO) {
-        suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { cancel() }
-            if (!continuation.isActive) return@suspendCancellableCoroutine
-            try {
-                execute().use(read)
-                continuation.resume(Unit)
-            } catch (error: IOException) {
-                continuation.resumeWithException(error)
-            } catch (error: SecurityException) {
-                continuation.resumeWithException(error)
-            }
         }
     }
 }

@@ -242,6 +242,7 @@ internal fun List<Tcp16ProbeResult>.toTcp16UiModel(
                 .sortedWith(compareByDescending<Tcp16AsnSummary> { summary -> summary.detected }.thenBy { it.asn })
                 .map { summary -> summary.toUiModel() }
                 .toPersistentList(),
+        transferDetails = toTcp16DetailRows(stringResolver).toPersistentList(),
         detectedResults =
             filter { it.canCompareSni }
                 .map { result ->

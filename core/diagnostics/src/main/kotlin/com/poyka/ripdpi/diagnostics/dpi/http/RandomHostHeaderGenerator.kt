@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.diagnostics.dpi.reach
+package com.poyka.ripdpi.diagnostics.dpi.http
 
 import java.util.concurrent.ThreadLocalRandom
 

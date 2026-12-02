@@ -47,9 +47,9 @@ internal fun AttemptResult.displayLabel(strings: StringResolver): String =
             blockpageFingerprint?.let { add(strings.getString(R.string.diagnostics_blockpage_signature, it)) }
         }
         error?.let { error -> add(error.displayLabel(strings)) }
-    }.joinToString(" · ")
+    }.joinToString(" · ").withTransferEvidence(transfer, confirmation, strings)
 
-internal fun DomainReachabilityResult.pageDetails(
+internal fun DomainReachabilityResult.attemptDetails(
     strings: StringResolver,
 ): List<DiagnosticsDpiSuiteProbeDetailUiModel> =
     listOf(
@@ -59,9 +59,18 @@ internal fun DomainReachabilityResult.pageDetails(
     ).mapNotNull { (lane, attempt) ->
         val tone =
             when (attempt.status) {
-                AttemptStatus.ISP_PAGE -> DiagnosticsTone.Negative
-                AttemptStatus.REDIR_SUSPICIOUS -> DiagnosticsTone.Warning
-                else -> return@mapNotNull null
+                AttemptStatus.ISP_PAGE -> {
+                    DiagnosticsTone.Negative
+                }
+
+                AttemptStatus.REDIR_SUSPICIOUS -> {
+                    DiagnosticsTone.Warning
+                }
+
+                else -> {
+                    if (attempt.transfer == null && attempt.confirmation == null) return@mapNotNull null
+                    if (attempt.status == AttemptStatus.OK) DiagnosticsTone.Neutral else DiagnosticsTone.Warning
+                }
             }
         DiagnosticsDpiSuiteProbeDetailUiModel(
             label = "$domain · ${strings.getString(lane)}",

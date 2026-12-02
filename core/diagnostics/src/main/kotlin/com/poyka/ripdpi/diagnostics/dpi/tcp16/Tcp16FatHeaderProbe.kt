@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.diagnostics.dpi.tcp16
 
 import com.poyka.ripdpi.data.diagnostics.network.DiagnosticsTlsClientState
-import com.poyka.ripdpi.diagnostics.dpi.reach.HttpSuccessStatusRange
-import com.poyka.ripdpi.diagnostics.dpi.reach.RandomHostHeaderGenerator
+import com.poyka.ripdpi.diagnostics.dpi.http.HttpSuccessStatusRange
+import com.poyka.ripdpi.diagnostics.dpi.http.RandomHostHeaderGenerator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -13,6 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import okhttp3.TlsVersion
 import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -27,6 +28,7 @@ class Tcp16FatHeaderProbe(
     tlsClientStateProvider: () -> DiagnosticsTlsClientState? = { null },
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val concurrency: Int = DefaultConcurrency,
+    private val confirmationRunner: Tcp16ConfirmationRunner? = null,
 ) : Tcp16Probe {
     private val tlsClientState = tlsClientStateProvider()
 
@@ -37,6 +39,7 @@ class Tcp16FatHeaderProbe(
             tlsClientStateProvider = { tlsClientState },
             dispatcher = dispatcher,
             concurrency = concurrency,
+            confirmationRunner = confirmationRunner,
         )
 
     suspend fun run(
@@ -50,7 +53,7 @@ class Tcp16FatHeaderProbe(
                 .map { target ->
                     async {
                         semaphore.withPermit {
-                            runTarget(target, responseTimeHints[target.id], randomHostname = randomHostname)
+                            measureTarget(target, responseTimeHints[target.id], randomHostname, confirmationRunner)
                         }
                     }
                 }.awaitAll()
@@ -67,6 +70,13 @@ class Tcp16FatHeaderProbe(
         target: Tcp16Target,
         responseTimeHintMs: Long?,
         randomHostname: Boolean = false,
+    ): Tcp16ProbeResult = measureTarget(target, responseTimeHintMs, randomHostname, null)
+
+    private suspend fun measureTarget(
+        target: Tcp16Target,
+        responseTimeHintMs: Long?,
+        randomHostname: Boolean,
+        confirmation: Tcp16ConfirmationRunner?,
     ): Tcp16ProbeResult =
         withContext(dispatcher) {
             val invalidReason = target.invalidReason()
@@ -82,24 +92,51 @@ class Tcp16FatHeaderProbe(
                     end = Tcp16TrainEnd(Tcp16Verdict.UNSUPPORTED, "TCP16 transport is unavailable for this endpoint"),
                 )
             }
-            val tracker = Tcp16ConnectionTracker()
-            try {
-                runRequestTrain(target, responseTimeHintMs, randomHostname, tracker)
-            } finally {
-                tracker.close()
-            }
+            val host = if (randomHostname) RandomHostHeaderGenerator.next() else target.sni ?: target.ip
+            val plan = TrainPlan(target.url(host), host, randomHostname)
+            val scope = confirmation?.scope()
+            val first = measureTrain(target, plan, responseTimeHintMs)
+            val result = first.result
+            val original = result.transfer
+            if (confirmation == null || original?.outcome != Tcp16TransferOutcome.STALLED) return@withContext result
+            val comparison =
+                confirmation.confirm(scope, host, original) {
+                    if (original.peerIp == null ||
+                        (target.transport == Tcp16Transport.HTTPS && first.version == null)
+                    ) {
+                        return@confirm null
+                    }
+                    val repeated = measureTrain(target, plan, responseTimeHintMs, first.version)
+                    repeated.comparableTo(first)
+                }
+            result.copy(confirmation = comparison)
         }
+
+    private suspend fun measureTrain(
+        target: Tcp16Target,
+        plan: TrainPlan,
+        responseTimeHintMs: Long?,
+        version: TlsVersion? = null,
+    ): TrainRun {
+        val tracker = Tcp16ConnectionTracker()
+        return try {
+            val result = runRequestTrain(target, plan, responseTimeHintMs, tracker, version)
+            TrainRun(result, tracker.tlsVersion)
+        } finally {
+            tracker.close()
+        }
+    }
 
     private suspend fun runRequestTrain(
         target: Tcp16Target,
+        plan: TrainPlan,
         responseTimeHintMs: Long?,
-        randomHostname: Boolean,
         tracker: Tcp16ConnectionTracker,
+        version: TlsVersion?,
     ): Tcp16ProbeResult {
         val samples = mutableListOf<Long>()
         val requestedHosts = mutableListOf<String>()
-        val requestedHost = if (randomHostname) RandomHostHeaderGenerator.next() else target.sni ?: target.ip
-        val url = target.url(requestedHost)
+        val url = plan.url
         val authority = target.httpAuthority ?: url.toUri().rawAuthority
         val tlsServerName = url.host.takeIf { url.isHttps && it.isTcp16ServerName() }
         var completedPaddingBytes = 0
@@ -108,16 +145,17 @@ class Tcp16FatHeaderProbe(
         var requestIndex = 0
         while (requestIndex < RequestCount && end.verdict == Tcp16Verdict.OK) {
             currentCoroutineContext().ensureActive()
-            requestedHosts += requestedHost
-            val padding = if (requestIndex == 0) null else paddingPool.slice(PaddingBytes).trim()
-            val request =
-                Tcp16FatHeaderRequest(
+            requestedHosts += plan.host
+            val template =
+                plan.requests.getOrNull(requestIndex) ?: Tcp16FatHeaderRequest(
                     requestIndex = requestIndex,
-                    padding = padding,
+                    padding = if (requestIndex == 0) null else paddingPool.slice(PaddingBytes).trim(),
                     timeoutMs = timeoutFor(responseTimeHintMs ?: samples.averageMillis()),
                     url = url,
                     httpAuthority = authority,
-                )
+                ).also(plan.requests::add)
+            val request = if (version == null) template else template.copy(requiredTlsVersion = version)
+            val padding = request.padding
             tracker.beginRequest()
             val response =
                 try {
@@ -126,6 +164,8 @@ class Tcp16FatHeaderProbe(
                     currentCoroutineContext().ensureActive()
                     end = tracker.failure(error, completedPaddingBytes, padding?.length ?: 0)
                     break
+                } finally {
+                    tracker.transfer.finish()
                 }
             currentCoroutineContext().ensureActive()
             httpStatus = response.statusCode
@@ -136,17 +176,26 @@ class Tcp16FatHeaderProbe(
             }
             requestIndex++
         }
-        return target.result(
-            alive = tracker.connectionCount > 0 || httpStatus != null,
-            end = end,
-            completedPaddingBytes = completedPaddingBytes,
-            meanResponseMs = samples.averageMillis(),
-            httpStatus = httpStatus,
-            connectionCount = tracker.connectionCount,
-            requestedHosts = requestedHosts.takeIf { randomHostname },
-            tlsServerName = tlsServerName,
-            httpAuthority = authority,
-        )
+        return target
+            .result(
+                alive = tracker.connectionCount > 0 || httpStatus != null,
+                end = end,
+                completedPaddingBytes = completedPaddingBytes,
+                meanResponseMs = samples.averageMillis(),
+                httpStatus = httpStatus,
+                connectionCount = tracker.connectionCount,
+                requestedHosts = requestedHosts.takeIf { plan.randomHost },
+                tlsServerName = tlsServerName,
+                httpAuthority = authority,
+            ).copy(
+                transfer =
+                    tracker.transfer.observation(
+                        end.stage ?: tracker.stage,
+                        end.verdict.outcome(),
+                        tracker.peerIp,
+                        tracker.http1,
+                    ),
+            )
     }
 
     private fun Tcp16FatHeaderResponse.trainEnd(

@@ -90,6 +90,7 @@ internal fun Tcp16FatHeaderProbeCard(
                 }
             }
         }
+        DpiProbeDetailRows(tool.transferDetails)
         RipDpiButton(
             text =
                 if (tool.state == DiagnosticsTcp16FatHeaderState.Running) {

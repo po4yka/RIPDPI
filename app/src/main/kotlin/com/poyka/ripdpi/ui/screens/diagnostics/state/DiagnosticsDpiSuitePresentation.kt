@@ -70,14 +70,14 @@ private fun DpiSuiteProbeResult.detailRows(
         is DpiSuiteProbeResult.DomainReachability -> {
             (
                 results.mapNotNull { it.tlsClientState }.toDiagnosticsTlsDetailRows(stringResolver) +
-                    results.flatMap { it.pageDetails(stringResolver) }
+                    results.flatMap { it.attemptDetails(stringResolver) }
             ).toPersistentList()
         }
 
         is DpiSuiteProbeResult.Tcp16 -> {
             (
                 results.mapNotNull { it.tlsClientState }.toDiagnosticsTlsDetailRows(stringResolver) +
-                    results.filter { it.verdict != Tcp16Verdict.OK }.map { it.toSuiteDetail(stringResolver) }
+                    results.toTcp16DetailRows(stringResolver)
             ).toPersistentList()
         }
 

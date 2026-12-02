@@ -19,7 +19,14 @@ internal fun diagnosticPeerLabel(
     port: Int,
 ): String = if (':' in host) "[$host]:$port" else "$host:$port"
 
-internal fun Tcp16ProbeResult.toSuiteDetail(strings: StringResolver): DiagnosticsDpiSuiteProbeDetailUiModel =
+internal fun List<Tcp16ProbeResult>.toTcp16DetailRows(
+    strings: StringResolver,
+): List<DiagnosticsDpiSuiteProbeDetailUiModel> =
+    filter {
+        it.verdict != Tcp16Verdict.OK || it.transfer != null || it.confirmation != null
+    }.map { it.toSuiteDetail(strings) }
+
+private fun Tcp16ProbeResult.toSuiteDetail(strings: StringResolver): DiagnosticsDpiSuiteProbeDetailUiModel =
     DiagnosticsDpiSuiteProbeDetailUiModel(
         label = diagnosticPeerLabel(ip, port),
         detail =
@@ -30,8 +37,13 @@ internal fun Tcp16ProbeResult.toSuiteDetail(strings: StringResolver): Diagnostic
                     add(strings.getString(R.string.diagnostics_dpi_suite_completed_padding, completedPaddingBytes))
                 }
                 meanResponseMs?.let { add(strings.getString(R.string.diagnostics_transfer_ms, it)) }
-            }.joinToString(" | "),
-        tone = if (verdict == Tcp16Verdict.UNSUPPORTED) DiagnosticsTone.Neutral else DiagnosticsTone.Warning,
+            }.joinToString(" | ").withTransferEvidence(transfer, confirmation, strings),
+        tone =
+            when (verdict) {
+                Tcp16Verdict.OK -> DiagnosticsTone.Positive
+                Tcp16Verdict.UNSUPPORTED -> DiagnosticsTone.Neutral
+                else -> DiagnosticsTone.Warning
+            },
     )
 
 @StringRes

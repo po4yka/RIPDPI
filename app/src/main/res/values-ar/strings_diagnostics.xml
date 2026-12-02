@@ -1608,12 +1608,12 @@
     <string name="diagnostics_probe_ok">ناجح</string>
     <string name="diagnostics_probe_tls_version_block">إصدار TLS محظور</string>
     <string name="diagnostics_probe_isp_page">صفحة حظر مزود الإنترنت</string>
-    <string name="diagnostics_probe_tcp16_band">تدخل TCP16</string>
+    <string name="diagnostics_probe_tcp16_band">توقف النقل ضمن نطاق TCP16</string>
     <string name="diagnostics_probe_unreachable">غير قابل للوصول</string>
     <string name="diagnostics_probe_fake_ip">IP مزيف</string>
     <string name="diagnostics_probe_redirect_ok">إعادة التوجيه ناجحة</string>
     <string name="diagnostics_probe_redirect_suspicious">إعادة توجيه مشبوهة</string>
-    <string name="diagnostics_probe_tcp16_band_timeout">انتهاء المهلة مع تدخل TCP16</string>
+    <string name="diagnostics_probe_tcp16_band_timeout">انتهت مهلة القراءة ضمن نطاق TCP16</string>
     <string name="diagnostics_probe_error">خطأ</string>
     <string name="diagnostics_compression_not_supported">غير مدعوم</string>
     <string name="diagnostics_compression_eof_before_min">انتهت الاستجابة قبل بلوغ الحجم الأدنى</string>
@@ -2308,4 +2308,21 @@
     <string name="node_check_public_key">المفتاح العام</string>
     <string name="node_check_no_vantage">أوقف VPN واستخدم شبكة جوال أو Wi-Fi أو شبكة سلكية.</string>
     <string name="node_check_export_failed">تعذرت كتابة ملف الإقرار</string>
+    <string name="diagnostics_tcp16_initial_attempt">المحاولة الأولى</string>
+    <string name="diagnostics_tcp16_repeat_attempt">المحاولة المتكررة</string>
+    <string name="diagnostics_tcp16_isolated_stall">توقف النقل مرة واحدة</string>
+    <string name="diagnostics_tcp16_reproduced_stall">تكرر توقف النقل</string>
+    <string name="diagnostics_tcp16_network_scope">تعذر التحقق من بقاء الشبكة نفسها</string>
+    <string name="diagnostics_tcp16_target_identity">تعذر التحقق من بقاء الوجهة نفسها</string>
+    <string name="diagnostics_tcp16_control_unavailable">التنزيل المرجعي غير متاح أو غير مكتمل</string>
+    <string name="diagnostics_tcp16_retry_not_comparable">تعذرت مقارنة المحاولتين</string>
+    <string name="diagnostics_tcp16_request_train">سلسلة طلبات HEAD</string>
+    <string name="diagnostics_tcp16_setup">الإعداد</string>
+    <string name="diagnostics_tcp16_write_request">إرسال الطلب</string>
+    <string name="diagnostics_tcp16_read_response">قراءة الاستجابة</string>
+    <string name="diagnostics_tcp16_basis_body">متن HTTP</string>
+    <string name="diagnostics_tcp16_basis_headers">كتل ترويسات HTTP/1</string>
+    <string name="diagnostics_tcp16_bytes">%1$d بايت</string>
+    <string name="diagnostics_tcp16_tx_rx">إرسال %1$s / %2$s · استقبال %3$s / %4$s</string>
+    <string name="diagnostics_tcp16_control">التحكم · %1$s · %2$d كيبيبايت</string>
 </resources>

@@ -97,14 +97,14 @@ private fun DpiProbeSuiteRows(tool: DiagnosticsDpiSuiteToolUiModel) {
             tool.rows.forEach { row ->
                 StatusIndicator(label = "${row.label}: ${row.status}", tone = statusTone(row.tone))
                 Text(text = row.detail, style = RipDpiThemeTokens.type.monoSmall, color = colors.mutedForeground)
-                DpiProbeSuiteDetailRows(row.detailRows)
+                DpiProbeDetailRows(row.detailRows)
             }
         }
     }
 }
 
 @Composable
-private fun DpiProbeSuiteDetailRows(detailRows: List<DiagnosticsDpiSuiteProbeDetailUiModel>) {
+internal fun DpiProbeDetailRows(detailRows: List<DiagnosticsDpiSuiteProbeDetailUiModel>) {
     val colors = RipDpiThemeTokens.colors
     val spacing = RipDpiThemeTokens.spacing
     if (detailRows.isNotEmpty()) {

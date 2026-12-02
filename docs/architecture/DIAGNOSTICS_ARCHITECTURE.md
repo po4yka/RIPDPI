@@ -426,6 +426,15 @@ exports preserve validated numeric evidence without response bodies. If network
 continuity is lost, `transferNetworkScope=unverified` accompanies the original
 measurements in history and exports.
 
+The Android TCP16 tools record body bytes for downloads and normalized HTTP/1
+header bytes for HEAD request trains. Each attempt reports send and receive time
+separately. An eligible threshold interruption triggers one fresh target retry.
+The independent HTTPS control requests 32 KiB from
+`https://speed.cloudflare.com/__down?bytes=32768`. It checks the response
+status, content encoding, byte count, end of stream and distinct peer address.
+The comparison requires a stable network scope. It describes whether the
+observed interruption recurred. It does not identify a filtering policy.
+
 ## Unified connection stage scale
 
 The Kotlin diagnostics layer projects existing probe evidence into DNS, TCP,

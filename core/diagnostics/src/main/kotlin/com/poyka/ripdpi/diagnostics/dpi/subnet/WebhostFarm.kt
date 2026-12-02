@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.dpi.subnet
 
 import com.poyka.ripdpi.data.network.NumericIp
-import com.poyka.ripdpi.diagnostics.dpi.reach.RandomHostHeaderGenerator
+import com.poyka.ripdpi.diagnostics.dpi.http.RandomHostHeaderGenerator
 import inet.ipaddr.IPAddress
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher

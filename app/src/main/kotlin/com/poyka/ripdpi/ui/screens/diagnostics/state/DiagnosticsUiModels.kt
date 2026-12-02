@@ -286,6 +286,7 @@ data class DiagnosticsTcp16FatHeaderToolUiModel(
     val rows: ImmutableList<DiagnosticsTcp16AsnUiModel> = persistentListOf(),
     val detectedResults: ImmutableList<DiagnosticsTcp16DetectedTargetUiModel> = persistentListOf(),
     val errorMessage: String? = null,
+    val transferDetails: ImmutableList<DiagnosticsDpiSuiteProbeDetailUiModel> = persistentListOf(),
 )
 
 @Immutable

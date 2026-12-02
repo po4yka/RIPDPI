@@ -48,6 +48,8 @@ data class Tcp16ProbeResult(
     val httpAuthority: String? = null,
     val bytesAtStall: Int? = null,
     val stallEndMode: Tcp16StallEndMode? = null,
+    val transfer: Tcp16TransferAttempt? = null,
+    val confirmation: Tcp16Confirmation? = null,
 ) {
     val canCompareSni: Boolean
         get() =
