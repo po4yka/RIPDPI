@@ -1,0 +1,11 @@
+{
+  "change": "exact-host-pack-import",
+  "evidence_summary": "The catalog, cache, localization and native parser tests passed. Both importers preserve exact scope and manual merge precedence.",
+  "execution_sha256": "2ab11661fba66d5920ac33c451978921ea1bed10ba320968d62ea250a908da0f",
+  "issue_sha256": "f584e8d0c202d56b35dd097c81fab152e58d0c40a367d3ac8e1eb16998dbb401",
+  "outcome": "done",
+  "prepared_at": "2026-12-02T06:53:19Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "DAT-1796190394782303"
+}

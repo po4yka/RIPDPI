@@ -2,7 +2,7 @@
 id: DAT-1796190394782303
 title: Preserve exact names in imported host packs
 kind: feature
-status: review
+status: done
 area: data
 priority: medium
 owner: Host catalog
@@ -12,6 +12,9 @@ spec_mode: required
 openspec_change: exact-host-pack-import
 created: 2026-12-02
 updated: 2026-12-02
+closed_at: "2026-12-02T06:53:19Z"
+closed_reason: All acceptance criteria and required evidence passed.
+evidence_summary: The catalog, cache, localization and native parser tests passed. Both importers preserve exact scope and manual merge precedence.
 ---
 
 ## Goal
