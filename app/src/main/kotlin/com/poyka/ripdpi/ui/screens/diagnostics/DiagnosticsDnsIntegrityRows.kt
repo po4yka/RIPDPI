@@ -8,9 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsIntegrityDomainUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsIntegrityDoqUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDohBootstrapUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDnsIntegrityDomainUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDnsIntegrityDoqUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDohBootstrapUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @Composable

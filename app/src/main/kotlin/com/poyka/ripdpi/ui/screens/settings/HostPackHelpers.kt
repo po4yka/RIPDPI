@@ -9,9 +9,9 @@ import com.poyka.ripdpi.data.HostPackTargetWhitelist
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.platform.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
-import com.poyka.ripdpi.ui.feature.settings.HostPackRefreshFailureCodeUiModel
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackRefreshFailureCodeUiModel
 import java.time.Instant
 import java.util.Locale
 

@@ -10,7 +10,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
 import com.poyka.ripdpi.ui.feature.connection.applyRelayDraftEdit
-import com.poyka.ripdpi.ui.feature.connection.messageResource
+import com.poyka.ripdpi.ui.feature.connection.runtime.messageResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow

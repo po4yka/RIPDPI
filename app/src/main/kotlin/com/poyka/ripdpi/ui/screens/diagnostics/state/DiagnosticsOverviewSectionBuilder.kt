@@ -6,16 +6,16 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAutomaticProbeCalloutUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsNetworkSnapshotUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRememberedNetworkUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.isStrategyProbe
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAutomaticProbeCalloutUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsRememberedNetworkUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.isStrategyProbe
 import kotlinx.collections.immutable.toImmutableList
 
 private const val MaxOverviewRememberedNetworks = 6

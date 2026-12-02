@@ -30,8 +30,8 @@ import com.poyka.ripdpi.subscription.SubscriptionDetailUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryItemUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryStatus
 import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
-import com.poyka.ripdpi.ui.feature.connection.XrayImportRestoreStatus
-import com.poyka.ripdpi.ui.feature.connection.XrayImportUiState
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportRestoreStatus
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportUiState
 import com.poyka.ripdpi.ui.feature.settings.RememberedNetworksUiState
 import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmScreen
 import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmUiState

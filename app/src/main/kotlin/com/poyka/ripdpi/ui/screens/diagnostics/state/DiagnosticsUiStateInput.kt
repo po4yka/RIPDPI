@@ -21,20 +21,20 @@ import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.ui.feature.diagnostics.ArchiveActionState
-import com.poyka.ripdpi.ui.feature.diagnostics.CompletedProbeUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DnsBaselineStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.DpiFailureClass
-import com.poyka.ripdpi.ui.feature.diagnostics.HiddenProbeConflictDialogState
-import com.poyka.ripdpi.ui.feature.diagnostics.QueuedManualScanRequest
-import com.poyka.ripdpi.ui.feature.diagnostics.SensitiveProfileConsentDialogState
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategyCandidateTimelineEntryUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.ArchiveActionState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DnsBaselineStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DpiFailureClass
+import com.poyka.ripdpi.ui.feature.diagnostics.model.HiddenProbeConflictDialogState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.QueuedManualScanRequest
+import com.poyka.ripdpi.ui.feature.diagnostics.model.SensitiveProfileConsentDialogState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyCandidateTimelineEntryUiModel
 
 internal data class DiagnosticsUiStateInput(
     val profiles: List<DiagnosticProfile>,

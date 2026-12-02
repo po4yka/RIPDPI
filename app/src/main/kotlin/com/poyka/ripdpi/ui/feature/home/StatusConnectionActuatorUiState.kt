@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.home.actuator.StrategyPassageScene
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

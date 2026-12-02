@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.history
 
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventFiltersUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventsUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionFiltersUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionsUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.feature.diagnostics.matchesQuery
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventFiltersUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventsUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionFiltersUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionsUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toEventUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiMapper

@@ -6,6 +6,7 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.EnvironmentContextModel
 import com.poyka.ripdpi.diagnostics.model.PermissionContextModel
 import com.poyka.ripdpi.diagnostics.model.ServiceContextModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsContextGroupUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.buildContextWarnings
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toLiveContextGroups
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toOverviewContextGroup

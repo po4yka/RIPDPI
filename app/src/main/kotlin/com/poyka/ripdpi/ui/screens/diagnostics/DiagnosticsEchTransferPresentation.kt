@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
 
 internal val DiagnosticsProbeResultUiModel.isEchTransferComparison: Boolean
     get() =

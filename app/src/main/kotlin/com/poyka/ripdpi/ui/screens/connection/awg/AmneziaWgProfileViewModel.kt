@@ -18,8 +18,8 @@ import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.read.ClipboardReader
 import com.poyka.ripdpi.service.relay.config.TunnelKeyPairGenerator
 import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
-import com.poyka.ripdpi.ui.feature.connection.awgProfileId
-import com.poyka.ripdpi.ui.feature.connection.runningSelections
+import com.poyka.ripdpi.ui.feature.connection.xray.awgProfileId
+import com.poyka.ripdpi.ui.feature.connection.xray.runningSelections
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf

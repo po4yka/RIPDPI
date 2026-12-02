@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsHealth
 import com.poyka.ripdpi.ui.screens.diagnostics.LiveHighlightsGrid
 import com.poyka.ripdpi.ui.screens.diagnostics.OverviewStatGrid
 import com.poyka.ripdpi.ui.screens.diagnostics.history.MetricList

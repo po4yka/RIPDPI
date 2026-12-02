@@ -31,7 +31,7 @@ import com.poyka.ripdpi.ui.feature.home.validationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
-import com.poyka.ripdpi.ui.feature.settings.dnsSummaryLabel
+import com.poyka.ripdpi.ui.feature.settings.dns.dnsSummaryLabel
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

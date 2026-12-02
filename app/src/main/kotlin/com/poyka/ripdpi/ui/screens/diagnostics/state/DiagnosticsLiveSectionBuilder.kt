@@ -5,10 +5,10 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsNetworkSnapshotUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.formatTimestamp
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsLiveUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsNetworkSnapshotUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.statusTone
 import com.poyka.ripdpi.ui.feature.diagnostics.toEventUiModel
 import kotlinx.collections.immutable.toImmutableList

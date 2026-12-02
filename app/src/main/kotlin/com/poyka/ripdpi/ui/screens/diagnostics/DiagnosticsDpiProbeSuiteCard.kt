@@ -19,10 +19,10 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteProbeDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteProbeDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 

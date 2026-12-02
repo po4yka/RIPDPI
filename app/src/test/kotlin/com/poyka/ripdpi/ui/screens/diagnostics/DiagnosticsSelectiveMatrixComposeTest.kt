@@ -41,11 +41,11 @@ import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixPairRow
 import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixPairVerdict
 import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixTargetLegOutcome
 import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixTargetStage
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeGroupUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
-import com.poyka.ripdpi.ui.feature.diagnostics.SelectiveMatrixTargetUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeGroupUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.SelectiveMatrixTargetUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.DiagnosticsDetailContent
 import com.poyka.ripdpi.ui.screens.diagnostics.history.SelectiveMatrixPairCandidateUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.SelectiveMatrixPairCard

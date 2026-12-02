@@ -23,12 +23,12 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionFiltersUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionsUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionFiltersUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionsUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiFactory

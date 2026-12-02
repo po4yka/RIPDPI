@@ -13,11 +13,11 @@ import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
-import com.poyka.ripdpi.ui.feature.xray.label
-import com.poyka.ripdpi.ui.feature.xray.statusTone
-import com.poyka.ripdpi.ui.feature.xray.subtitle
-import com.poyka.ripdpi.ui.feature.xray.title
-import com.poyka.ripdpi.ui.feature.xray.tone
+import com.poyka.ripdpi.ui.feature.connection.xray.label
+import com.poyka.ripdpi.ui.feature.connection.xray.statusTone
+import com.poyka.ripdpi.ui.feature.connection.xray.subtitle
+import com.poyka.ripdpi.ui.feature.connection.xray.title
+import com.poyka.ripdpi.ui.feature.connection.xray.tone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

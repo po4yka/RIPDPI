@@ -15,8 +15,8 @@ import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionV2ProbeType
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopAttempt
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.QuicVersionRowUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.TlsHopResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.QuicVersionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.TlsHopResultUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.QuicVersionResultsCard
 import com.poyka.ripdpi.ui.screens.diagnostics.TlsHopResultsCard
 import com.poyka.ripdpi.ui.screens.diagnostics.history.SelectiveMatrixPairCandidateUiModel

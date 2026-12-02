@@ -16,7 +16,7 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.feature.connection.localizedBundledName
 import com.poyka.ripdpi.ui.feature.connection.localizedDisplayName
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.screens.diagnostics.state.formatAutolearnAction
 import com.poyka.ripdpi.ui.screens.diagnostics.state.formatAutolearnGroup
 import com.poyka.ripdpi.ui.screens.diagnostics.state.formatAutolearnHost

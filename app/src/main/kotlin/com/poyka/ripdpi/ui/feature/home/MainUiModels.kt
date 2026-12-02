@@ -16,9 +16,12 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
-import com.poyka.ripdpi.ui.feature.settings.ControlPlaneHealthSummaryUiModel
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.home.actuator.StrategyPassageScene
+import com.poyka.ripdpi.ui.feature.home.applied.ReconnectSettingsIdentity
+import com.poyka.ripdpi.ui.feature.home.applied.StatusReconnectComparisonUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.ControlPlaneHealthSummaryUiModel
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.navigation.Route
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -164,7 +167,7 @@ internal data class MainUiInputs(
         emptyMap(),
     val reconnectState: RunningReconnectState = RunningReconnectState.Idle,
     val reconnectSettingsIdentity: ReconnectSettingsIdentity = ReconnectSettingsIdentity(),
-    val activeExit: com.poyka.ripdpi.ui.feature.connection.ActiveExit? = null,
+    val activeExit: com.poyka.ripdpi.ui.feature.connection.xray.ActiveExit? = null,
     val serverNames: Map<String, String> = emptyMap(),
 )
 

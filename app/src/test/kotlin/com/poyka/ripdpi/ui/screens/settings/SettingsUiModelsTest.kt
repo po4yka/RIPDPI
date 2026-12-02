@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.ui.feature.settings.AdaptiveFallbackUiState
-import com.poyka.ripdpi.ui.feature.settings.DnsUiState
+import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.feature.settings.toUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

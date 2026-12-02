@@ -4,11 +4,11 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.evidence.QuicInitialUnobservedDiagnosis
 import com.poyka.ripdpi.diagnostics.evidence.selective.MobileAllowlistDiagnosis
 import com.poyka.ripdpi.diagnostics.model.Diagnosis
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDiagnosisUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDiagnosisUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
-import com.poyka.ripdpi.ui.feature.diagnostics.tone
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
 

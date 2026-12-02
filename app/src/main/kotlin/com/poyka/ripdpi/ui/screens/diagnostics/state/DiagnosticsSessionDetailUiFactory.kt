@@ -3,15 +3,15 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCapabilityEvidenceUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeGroupUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.completionKindLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.displayLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.displayTriggerClassification
 import com.poyka.ripdpi.ui.feature.diagnostics.formatTimestamp
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCapabilityEvidenceUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeGroupUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.parsePathMode
 import com.poyka.ripdpi.ui.feature.diagnostics.pathModeDescription
 import com.poyka.ripdpi.ui.feature.diagnostics.shortFingerprintHash
@@ -20,6 +20,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.terminationReasonLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.toEventUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toProbeResultUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.displayLabel
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
 import kotlinx.collections.immutable.toImmutableList
 import javax.inject.Inject

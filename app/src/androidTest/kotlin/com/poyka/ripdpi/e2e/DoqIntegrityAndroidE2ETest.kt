@@ -43,8 +43,8 @@ import com.poyka.ripdpi.diagnostics.model.network.DnsResponseOutcome
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsIntegrityState
-import com.poyka.ripdpi.ui.feature.diagnostics.toUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDnsIntegrityState
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.toUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.DnsIntegrityToolCard
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiToolsController
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

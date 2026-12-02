@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProgressUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerRankedRow
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

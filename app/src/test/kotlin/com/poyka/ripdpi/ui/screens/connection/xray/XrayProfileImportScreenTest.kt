@@ -18,9 +18,9 @@ import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.subscription.format.XraySkipReason
 import com.poyka.ripdpi.data.subscription.format.XraySkippedNode
 import com.poyka.ripdpi.data.xray.XrayCapability
-import com.poyka.ripdpi.ui.feature.connection.XrayImportRestoreStatus
-import com.poyka.ripdpi.ui.feature.connection.XrayImportUiState
-import com.poyka.ripdpi.ui.feature.xray.label
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportRestoreStatus
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportUiState
+import com.poyka.ripdpi.ui.feature.connection.xray.label
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals

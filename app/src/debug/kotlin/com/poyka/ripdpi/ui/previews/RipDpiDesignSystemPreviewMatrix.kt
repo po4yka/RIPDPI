@@ -57,12 +57,12 @@ import com.poyka.ripdpi.ui.components.routes.RipDpiRouteStackDiagram
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteStackNodeUiState
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteStackUiState
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteTransportKind
-import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStageState
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStageUiState
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorUiState
+import com.poyka.ripdpi.ui.feature.home.actuator.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.theme.RipDpiContrastLevel
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke

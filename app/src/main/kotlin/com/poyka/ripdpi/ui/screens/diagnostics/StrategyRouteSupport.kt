@@ -7,10 +7,10 @@ import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import com.poyka.ripdpi.diagnostics.model.strategy.deriveBypassStrategySignature
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import java.util.Locale
 
 internal fun StringResolver.signatureRouteGroupField(signature: BypassStrategySignature): DiagnosticsFieldUiModel =

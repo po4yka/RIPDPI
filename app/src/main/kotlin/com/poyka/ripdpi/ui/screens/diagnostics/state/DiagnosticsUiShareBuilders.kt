@@ -15,12 +15,12 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeTargetSelection
 import com.poyka.ripdpi.diagnostics.model.SummaryMetric
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsSummaryTextRenderer
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsNetworkSnapshotUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.auditConfidenceLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.completionKindLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.completionPresentation
 import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.strategy.auditConfidenceLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.diagnostics.terminationReasonLabel
 import java.util.Locale

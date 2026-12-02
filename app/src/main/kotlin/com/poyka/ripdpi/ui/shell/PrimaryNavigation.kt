@@ -10,7 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.poyka.ripdpi.platform.permissions.PermissionKind
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityRoute
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionFailoverRoute

@@ -7,10 +7,10 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.domain.RememberedPolicyApplicationAudit
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFormatter
 import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.diagnostics.testDiagnosticsUiCoreSupport
 import org.junit.Assert.assertEquals

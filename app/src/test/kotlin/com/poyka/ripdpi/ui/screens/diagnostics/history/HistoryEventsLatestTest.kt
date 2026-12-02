@@ -16,10 +16,10 @@ import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventFiltersUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventsUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventFiltersUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventsUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiMotion

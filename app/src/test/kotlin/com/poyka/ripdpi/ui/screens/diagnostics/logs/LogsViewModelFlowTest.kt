@@ -14,7 +14,7 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
 import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.logs.LogAggregatorUseCase
 import com.poyka.ripdpi.ui.feature.logs.LogEntryMapper
 import com.poyka.ripdpi.ui.feature.logs.LogSeverity

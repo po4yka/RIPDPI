@@ -49,6 +49,9 @@ import com.poyka.ripdpi.data.strategy.primaryDesyncMethod
 import com.poyka.ripdpi.data.toRelaySettingsModel
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassBuildStatus
+import com.poyka.ripdpi.ui.feature.connection.runtime.ConnectionRuntimeOperation
+import com.poyka.ripdpi.ui.feature.connection.xray.ActiveExit
+import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProvider
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf

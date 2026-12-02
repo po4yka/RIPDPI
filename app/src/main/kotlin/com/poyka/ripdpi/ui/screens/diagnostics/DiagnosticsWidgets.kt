@@ -71,8 +71,8 @@ import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricSurface
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricToneStyle
 import com.poyka.ripdpi.ui.components.indicators.ripDpiMetricToneStyle
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSparklineUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSparklineUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

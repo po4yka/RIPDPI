@@ -10,10 +10,10 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsActionUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsLatestAuditUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsActionUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsLatestAuditUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

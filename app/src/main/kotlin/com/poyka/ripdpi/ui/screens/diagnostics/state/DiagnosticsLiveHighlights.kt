@@ -6,13 +6,13 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.domain.retryCount
 import com.poyka.ripdpi.diagnostics.domain.rttBand
 import com.poyka.ripdpi.diagnostics.domain.winningStrategyFamily
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategySignatureValueLabels
 import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
 import com.poyka.ripdpi.ui.feature.diagnostics.label
-import com.poyka.ripdpi.ui.feature.diagnostics.tone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.strategy.StrategySignatureValueLabels
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 
 internal fun DiagnosticsUiFactorySupport.buildLiveHighlights(
     telemetry: DiagnosticTelemetrySample?,

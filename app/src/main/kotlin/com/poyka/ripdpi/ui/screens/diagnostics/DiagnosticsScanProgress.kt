@@ -35,17 +35,17 @@ import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.components.indicators.ripDpiMetricToneStyle
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.feature.diagnostics.CompletedProbeUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProgressUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsResolverRecommendationUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeLiveProgressUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeProgressLaneUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
-import com.poyka.ripdpi.ui.feature.diagnostics.DnsBaselineStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.DpiFailureClass
-import com.poyka.ripdpi.ui.feature.diagnostics.PhaseState
-import com.poyka.ripdpi.ui.feature.diagnostics.ScanNetworkContextUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategyCandidateTimelineEntryUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeLiveProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeProgressLaneUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DnsBaselineStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DpiFailureClass
+import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.ScanNetworkContextUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyCandidateTimelineEntryUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.displayLabelRes
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -376,7 +376,7 @@ internal fun LiveProbeResultRow(
 
 @Composable
 internal fun DiagnosticsProfileCard(
-    profile: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel,
+    profile: com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel,
     selected: Boolean,
     onClick: () -> Unit,
 ) {

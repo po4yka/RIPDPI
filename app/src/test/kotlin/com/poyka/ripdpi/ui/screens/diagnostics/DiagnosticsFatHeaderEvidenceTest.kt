@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.toFatHeaderEvidence
+import com.poyka.ripdpi.ui.feature.diagnostics.network.toFatHeaderEvidence
 import com.poyka.ripdpi.ui.screens.diagnostics.history.DiagnosticsDetailContent
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyDiagnosticsDetail
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyProbeResult

@@ -8,7 +8,7 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionEvidenceKey
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
-import com.poyka.ripdpi.ui.feature.diagnostics.toQuicVersionRow
+import com.poyka.ripdpi.ui.feature.diagnostics.model.toQuicVersionRow
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

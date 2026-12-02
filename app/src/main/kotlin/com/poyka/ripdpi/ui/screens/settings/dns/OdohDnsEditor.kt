@@ -20,11 +20,11 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.feature.settings.LegacyOdohConfigSourceCustom
-import com.poyka.ripdpi.ui.feature.settings.OdohResolverFields
-import com.poyka.ripdpi.ui.feature.settings.hasFreshConfig
-import com.poyka.ripdpi.ui.feature.settings.hasSupportedConfigWire
-import com.poyka.ripdpi.ui.feature.settings.isValid
+import com.poyka.ripdpi.ui.feature.settings.dns.LegacyOdohConfigSourceCustom
+import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
+import com.poyka.ripdpi.ui.feature.settings.dns.hasFreshConfig
+import com.poyka.ripdpi.ui.feature.settings.dns.hasSupportedConfigWire
+import com.poyka.ripdpi.ui.feature.settings.dns.isValid
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

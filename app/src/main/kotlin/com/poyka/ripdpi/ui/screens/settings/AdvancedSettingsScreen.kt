@@ -7,9 +7,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 
 @Composable
 internal fun AdvancedSettingsScreen(

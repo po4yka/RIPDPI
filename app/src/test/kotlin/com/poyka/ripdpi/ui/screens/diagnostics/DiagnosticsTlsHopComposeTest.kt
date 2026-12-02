@@ -14,8 +14,8 @@ import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopEvidenceKey
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopLocalKey
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidenceKey
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixLocalKey
-import com.poyka.ripdpi.ui.feature.diagnostics.toTlsHopResult
-import com.poyka.ripdpi.ui.feature.diagnostics.toTlsMatrixResult
+import com.poyka.ripdpi.ui.feature.diagnostics.model.toTlsHopResult
+import com.poyka.ripdpi.ui.feature.diagnostics.model.toTlsMatrixResult
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

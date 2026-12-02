@@ -3,6 +3,8 @@ package com.poyka.ripdpi.ui.feature.settings
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
 import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
+import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun AppSettings.buildDnsUiState(

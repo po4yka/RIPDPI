@@ -11,8 +11,8 @@ import com.poyka.ripdpi.security.MasqueClientCredentialImporter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassAvailability
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyProfileCheck
-import com.poyka.ripdpi.ui.feature.connection.ConnectionExternalProviders
-import com.poyka.ripdpi.ui.feature.connection.XrayNativeProviderSelection
+import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProviders
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayNativeProviderSelection
 import kotlinx.coroutines.CoroutineScope
 import javax.inject.Inject
 

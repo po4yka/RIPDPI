@@ -7,6 +7,7 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 
 @Stable
 data class SettingsUiState(

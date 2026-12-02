@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.logs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.logs.LogEntry
 import com.poyka.ripdpi.ui.feature.logs.LogSeverity
 import com.poyka.ripdpi.ui.feature.logs.LogSubsystem

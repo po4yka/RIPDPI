@@ -7,7 +7,7 @@ import androidx.compose.ui.test.performClick
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
 import com.poyka.ripdpi.ui.journeys.exists
 import com.poyka.ripdpi.ui.journeys.reveal
 import com.poyka.ripdpi.ui.journeys.tagStartingWith

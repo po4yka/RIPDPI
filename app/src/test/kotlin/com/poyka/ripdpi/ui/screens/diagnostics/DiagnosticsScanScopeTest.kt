@@ -3,11 +3,11 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionLaneKind
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStage
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsConnectionLaneUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsConnectionMeasurementUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsConnectionStageUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsConnectionLaneUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsConnectionMeasurementUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsConnectionStageUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

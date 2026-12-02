@@ -23,15 +23,15 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCompatibleSniUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCompressionProbeState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCompressionProbeToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsAvailabilityState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsAvailabilityToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTcp16FatHeaderState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTcp16FatHeaderToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCompatibleSniUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCompressionProbeState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCompressionProbeToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDnsAvailabilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDnsAvailabilityToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTcp16FatHeaderState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTcp16FatHeaderToolUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 

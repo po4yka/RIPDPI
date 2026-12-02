@@ -21,10 +21,10 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals

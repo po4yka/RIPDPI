@@ -6,9 +6,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsShareUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Rule
 import org.junit.Test

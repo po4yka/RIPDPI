@@ -6,7 +6,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 

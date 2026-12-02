@@ -16,8 +16,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
-import com.poyka.ripdpi.ui.feature.connection.ConnectionRuntimeOperation
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.runtime.ConnectionRuntimeOperation
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone

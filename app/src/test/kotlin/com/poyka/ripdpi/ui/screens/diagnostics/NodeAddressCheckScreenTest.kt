@@ -19,9 +19,9 @@ import com.poyka.ripdpi.service.check.nodecheck.NodeIcmpHint
 import com.poyka.ripdpi.service.check.nodecheck.NodeNetworkType
 import com.poyka.ripdpi.service.check.nodecheck.NodeProbeOutcome
 import com.poyka.ripdpi.service.check.nodecheck.NodeProbeStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsShareUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckTarget
 import com.poyka.ripdpi.ui.screens.diagnostics.state.NodeAddressCheckUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

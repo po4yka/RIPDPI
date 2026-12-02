@@ -29,7 +29,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.network.DnsResponseOutcome
 import com.poyka.ripdpi.diagnostics.model.network.DnsResponseSemantics
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.dnsResponseGroup
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.dnsResponseGroup
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

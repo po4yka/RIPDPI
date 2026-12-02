@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.history
 
 import androidx.compose.runtime.saveable.mapSaver
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventFiltersUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventFiltersUiModel
 
 internal const val eventArrivalWatermarkIdLimit = 256
 

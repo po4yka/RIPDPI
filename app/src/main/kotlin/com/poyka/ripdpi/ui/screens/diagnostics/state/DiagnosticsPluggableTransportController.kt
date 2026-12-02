@@ -11,10 +11,10 @@ import com.poyka.ripdpi.diagnostics.dpi.reach.loadMeekFrontUrls
 import com.poyka.ripdpi.diagnostics.dpi.reach.loadObfs4BridgeEndpoints
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPluggableTransportState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPluggableTransportToolUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
-import com.poyka.ripdpi.ui.feature.diagnostics.toUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsPluggableTransportState
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsPluggableTransportToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.toUiModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

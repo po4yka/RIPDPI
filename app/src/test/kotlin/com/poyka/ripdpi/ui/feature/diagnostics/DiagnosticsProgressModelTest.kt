@@ -5,7 +5,14 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeLiveProgress
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeProgressLane
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
+import com.poyka.ripdpi.ui.feature.diagnostics.model.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeProgressLaneUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseStepUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.isFullAudit
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

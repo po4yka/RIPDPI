@@ -30,7 +30,7 @@ import com.poyka.ripdpi.ui.components.foundation.contrastRatio
 import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
-import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisProgressIndicator
+import com.poyka.ripdpi.ui.feature.diagnostics.home.AnalysisProgressIndicator
 import com.poyka.ripdpi.ui.feature.home.StatusMode
 import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.feature.home.StatusModeSummaryFacet

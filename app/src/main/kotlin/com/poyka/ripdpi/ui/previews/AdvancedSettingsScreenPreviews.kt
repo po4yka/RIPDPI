@@ -11,9 +11,9 @@ import com.poyka.ripdpi.ui.feature.settings.HostAutolearnUiState
 import com.poyka.ripdpi.ui.feature.settings.HttpParserUiState
 import com.poyka.ripdpi.ui.feature.settings.ProxyNetworkUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.TlsPreludeUiState
 import com.poyka.ripdpi.ui.feature.settings.WarpUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsActions
 import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsScreen
 import com.poyka.ripdpi.ui.screens.settings.TlsPreludeModeDisabled

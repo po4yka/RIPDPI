@@ -19,9 +19,9 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveExtraHead
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePath
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveServerPin
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayNumberField
-import com.poyka.ripdpi.ui.feature.connection.RelayPasswordField
-import com.poyka.ripdpi.ui.feature.connection.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayNumberField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
 
 @Composable
 internal fun NaiveProxyRelayFields(

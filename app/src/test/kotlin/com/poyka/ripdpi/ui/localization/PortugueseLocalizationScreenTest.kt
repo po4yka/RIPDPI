@@ -38,9 +38,9 @@ import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.settings.DesyncCoreUiState
-import com.poyka.ripdpi.ui.feature.settings.DnsUiState
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.screens.connection.RelayFinalmaskActions
 import com.poyka.ripdpi.ui.screens.connection.RelayFinalmaskFields
 import com.poyka.ripdpi.ui.screens.settings.FakeOrderingProfileCard

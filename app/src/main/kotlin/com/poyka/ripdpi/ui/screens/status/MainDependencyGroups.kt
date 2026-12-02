@@ -17,9 +17,9 @@ import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
-import com.poyka.ripdpi.ui.feature.connection.ConnectionExternalProviders
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
+import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProviders
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateCoordinator
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateStore
 import javax.inject.Inject
 
 class MainServiceDependencies

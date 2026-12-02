@@ -9,12 +9,12 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeReportUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.parsePathMode
 import com.poyka.ripdpi.ui.feature.diagnostics.toAutomaticProbeCalloutUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.toProbeResultUiModel

@@ -3,10 +3,10 @@ package com.poyka.ripdpi.ui.screens.status
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.homeCount
-import com.poyka.ripdpi.ui.feature.diagnostics.homeGeneratedAppliedLabelResources
-import com.poyka.ripdpi.ui.feature.diagnostics.homeGeneratedValue
-import com.poyka.ripdpi.ui.feature.diagnostics.homeGeneratedWarpLabelResources
+import com.poyka.ripdpi.ui.feature.diagnostics.home.homeCount
+import com.poyka.ripdpi.ui.feature.diagnostics.home.homeGeneratedAppliedLabelResources
+import com.poyka.ripdpi.ui.feature.diagnostics.home.homeGeneratedValue
+import com.poyka.ripdpi.ui.feature.diagnostics.home.homeGeneratedWarpLabelResources
 import com.poyka.ripdpi.ui.feature.diagnostics.label
 
 internal fun StringResolver.homeAppliedSetting(setting: DiagnosticsAppliedSetting): DiagnosticsAppliedSetting {

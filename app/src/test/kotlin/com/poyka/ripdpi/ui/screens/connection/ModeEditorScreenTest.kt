@@ -41,7 +41,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.RelayPresetUiState
 import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
-import com.poyka.ripdpi.ui.feature.connection.isModeEditorRelayKindSupported
+import com.poyka.ripdpi.ui.feature.connection.relay.isModeEditorRelayKindSupported
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

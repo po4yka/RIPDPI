@@ -11,11 +11,11 @@ import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchTrigger
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanTriggerType
-import com.poyka.ripdpi.ui.feature.diagnostics.ArchiveActionState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.model.ArchiveActionState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.diagnostics.toProfileOptionUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyScanSession

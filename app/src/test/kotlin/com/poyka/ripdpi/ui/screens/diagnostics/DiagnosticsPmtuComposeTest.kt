@@ -29,7 +29,7 @@ import com.poyka.ripdpi.diagnostics.model.probe.PmtuAddressFamily
 import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.PmtuProbeStatus
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.pmtuGroup
+import com.poyka.ripdpi.ui.feature.diagnostics.network.pmtuGroup
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

@@ -24,9 +24,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

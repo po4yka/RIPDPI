@@ -19,9 +19,9 @@ import com.poyka.ripdpi.data.HostPackCatalog
 import com.poyka.ripdpi.data.HostPackCatalogSnapshot
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

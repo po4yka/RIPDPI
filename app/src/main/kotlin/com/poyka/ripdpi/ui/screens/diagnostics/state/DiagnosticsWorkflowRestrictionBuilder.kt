@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsWorkflowRestrictionActionKindUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsWorkflowRestrictionReasonUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsWorkflowRestrictionUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.isFullAudit
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsWorkflowRestrictionActionKindUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsWorkflowRestrictionReasonUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsWorkflowRestrictionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.isFullAudit
 
 internal fun DiagnosticsUiFactorySupport.buildWorkflowLabel(selectedProfile: DiagnosticsProfileOptionUiModel?): String =
     if (selectedProfile?.isFullAudit == true) {

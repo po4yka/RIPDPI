@@ -17,9 +17,9 @@ import com.poyka.ripdpi.service.session.config.EnginePlatformCapabilities
 import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryInstallSaltStore
 import com.poyka.ripdpi.strategy.StrategyPackService
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
-import com.poyka.ripdpi.ui.feature.settings.LearnedHostsEraser
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateCoordinator
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateStore
+import com.poyka.ripdpi.ui.feature.settings.hosts.LearnedHostsEraser
 import javax.inject.Inject
 
 class SettingsUiDependencies

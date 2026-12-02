@@ -36,11 +36,11 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
-import com.poyka.ripdpi.ui.feature.connection.message
-import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisStageStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.isFullAudit
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
+import com.poyka.ripdpi.ui.feature.diagnostics.home.AnalysisStageStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsRunUiStatus
 import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.model.isFullAudit
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.ConnectionState

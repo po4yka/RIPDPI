@@ -2,9 +2,9 @@ package com.poyka.ripdpi.ui.feature.home
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsLatestAuditUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsLatestAuditUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 
 internal fun buildDiagnosticCard(

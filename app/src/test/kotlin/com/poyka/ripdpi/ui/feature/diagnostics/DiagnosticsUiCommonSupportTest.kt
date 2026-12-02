@@ -13,6 +13,9 @@ import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyAssessment
 import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyCandidateVerdict
 import com.poyka.ripdpi.diagnostics.strategy.CurrentStrategyEvidenceReason
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.strategy.uiEvidenceNote
+import com.poyka.ripdpi.ui.feature.diagnostics.strategy.uiVerificationLabel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.sampleApproachSummary
 import org.junit.Assert.assertEquals
 import org.junit.Test

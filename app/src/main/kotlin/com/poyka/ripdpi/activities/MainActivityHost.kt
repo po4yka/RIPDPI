@@ -20,7 +20,7 @@ import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose
 import com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService
 import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDocumentExportException
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDocumentExportStage
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsExportSupportCodes

@@ -9,9 +9,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsActionUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsActionUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.status.StatusScreen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

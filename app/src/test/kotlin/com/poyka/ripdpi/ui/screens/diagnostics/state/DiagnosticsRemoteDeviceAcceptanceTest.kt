@@ -4,7 +4,7 @@ import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceGate
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEffect
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEffect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope

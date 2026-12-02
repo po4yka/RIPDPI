@@ -4,7 +4,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState

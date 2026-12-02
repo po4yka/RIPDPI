@@ -74,9 +74,9 @@ import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
-import com.poyka.ripdpi.ui.feature.connection.ActiveExit
-import com.poyka.ripdpi.ui.feature.connection.NoExternalProviders
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationActionKindUiModel
+import com.poyka.ripdpi.ui.feature.connection.xray.ActiveExit
+import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsRemediationActionKindUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.ConnectionState
@@ -95,8 +95,8 @@ import com.poyka.ripdpi.ui.feature.home.runningRelayServerName
 import com.poyka.ripdpi.ui.feature.home.shouldPollConnectionMetrics
 import com.poyka.ripdpi.ui.feature.home.vpnForwardingWarning
 import com.poyka.ripdpi.ui.feature.home.vpnValidationWarning
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
 import com.poyka.ripdpi.ui.feature.settings.StrategyConfigApplyResult
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateStore
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.util.MainDispatcherRule
@@ -2716,7 +2716,7 @@ class MainViewModelTest {
                 MainControlPlaneDependencies(
                     hostPackCatalogUiStateStore = hostPackCatalogUiStateStore,
                     hostPackCatalogUiStateCoordinator =
-                        com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator(
+                        com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateCoordinator(
                             repository =
                                 object : com.poyka.ripdpi.hosts.HostPackCatalogRepository {
                                     override suspend fun loadSnapshot(): com.poyka.ripdpi.hosts

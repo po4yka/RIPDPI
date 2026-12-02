@@ -3,9 +3,9 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategySignatureValueLabels
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.strategy.StrategySignatureValueLabels
 import java.util.Locale
 
 internal class StrategySignaturePresenter(

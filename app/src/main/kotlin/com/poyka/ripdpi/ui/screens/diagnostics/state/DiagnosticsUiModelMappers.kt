@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.feature.diagnostics.DpiFailureClass
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DpiFailureClass
 
 @get:StringRes
 val DpiFailureClass.displayLabelRes: Int

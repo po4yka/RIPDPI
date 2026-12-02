@@ -6,9 +6,9 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.aggregateBucketForProbeResults
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsHealth
 import com.poyka.ripdpi.ui.feature.diagnostics.parsePathMode
 
 internal fun DiagnosticsUiFactorySupport.deriveHealth(

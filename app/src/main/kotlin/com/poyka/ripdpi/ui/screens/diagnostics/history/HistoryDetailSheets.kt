@@ -10,8 +10,8 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.feedback.RipDpiBottomSheet
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.DedicatedProbeEvidenceCards
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsSessionDiagnosesCard
 import com.poyka.ripdpi.ui.screens.diagnostics.ProbeResultRow

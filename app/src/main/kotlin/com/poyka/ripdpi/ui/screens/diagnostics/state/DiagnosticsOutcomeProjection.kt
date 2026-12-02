@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsAuditSource
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsAuditSource
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsScanUiModel
 
 internal enum class DiagnosticsOutcomeSource { Active, CompositeAudit, Session, Empty }
 

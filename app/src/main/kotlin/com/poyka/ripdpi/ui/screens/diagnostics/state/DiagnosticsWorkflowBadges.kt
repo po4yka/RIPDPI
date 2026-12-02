@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanWorkflowBadgeUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.isRawPathOnly
 import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsScanWorkflowBadgeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.isRawPathOnly
 
 internal fun workflowBadgeLabels(
     profile: DiagnosticsProfileOptionUiModel,

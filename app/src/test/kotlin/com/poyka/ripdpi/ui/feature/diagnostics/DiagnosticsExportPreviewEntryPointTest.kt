@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.feature.diagnostics
 
 import app.cash.turbine.test
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEffect
 import com.poyka.ripdpi.ui.screens.diagnostics.state.FakeDiagnosticsManager
 import com.poyka.ripdpi.ui.screens.diagnostics.state.createDiagnosticsViewModel
 import com.poyka.ripdpi.util.MainDispatcherRule

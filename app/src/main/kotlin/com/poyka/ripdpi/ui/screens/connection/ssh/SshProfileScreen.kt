@@ -24,7 +24,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.inputs.rememberSecretRevealGate
-import com.poyka.ripdpi.ui.feature.connection.RelaySecretField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelaySecretField
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.relayeditor.RelayAdvancedSection
 import com.poyka.ripdpi.ui.screens.connection.relayeditor.RelayEditorScaffold

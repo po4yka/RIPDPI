@@ -8,7 +8,7 @@ import com.poyka.ripdpi.platform.launcher.ExtraSelectGroupId
 import com.poyka.ripdpi.platform.launcher.ExtraSelectProfileId
 import com.poyka.ripdpi.platform.launcher.mainActivityIntent
 import com.poyka.ripdpi.platform.permissions.PermissionKind
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.navigation.Route
 import kotlinx.coroutines.test.runTest

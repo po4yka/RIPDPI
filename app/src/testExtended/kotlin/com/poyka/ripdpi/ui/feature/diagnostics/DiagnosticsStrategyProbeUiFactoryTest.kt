@@ -7,6 +7,8 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeRecommendation
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteQuickV1
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

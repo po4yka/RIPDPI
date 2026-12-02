@@ -16,7 +16,6 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
 import com.poyka.ripdpi.ui.feature.connection.ConnectionPreset
 import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
-import com.poyka.ripdpi.ui.feature.connection.ConnectionRuntimeOperation
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
 import com.poyka.ripdpi.ui.feature.connection.RelayPresetUiState
@@ -25,12 +24,13 @@ import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
 import com.poyka.ripdpi.ui.feature.connection.buildRelayChainHopStatus
 import com.poyka.ripdpi.ui.feature.connection.buildRelayProfileOptions
 import com.poyka.ripdpi.ui.feature.connection.buildVpnProfileOptions
+import com.poyka.ripdpi.ui.feature.connection.config.resolveRelayPresetSuggestion
+import com.poyka.ripdpi.ui.feature.connection.config.toUiState
 import com.poyka.ripdpi.ui.feature.connection.resolveRelayChainTrustWarning
-import com.poyka.ripdpi.ui.feature.connection.resolveRelayPresetSuggestion
+import com.poyka.ripdpi.ui.feature.connection.runtime.ConnectionRuntimeOperation
 import com.poyka.ripdpi.ui.feature.connection.sanitizeMasqueAuthModeForCurrentBuild
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
-import com.poyka.ripdpi.ui.feature.connection.toUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.recommendTransportRemediation
+import com.poyka.ripdpi.ui.feature.diagnostics.home.recommendTransportRemediation
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException

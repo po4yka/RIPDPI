@@ -20,15 +20,15 @@ import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryInstallSaltStore
 import com.poyka.ripdpi.strategy.StrategyPackService
-import com.poyka.ripdpi.ui.feature.connection.message
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogRefreshResult
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
-import com.poyka.ripdpi.ui.feature.settings.HostPackRefreshFailureCodeUiModel
-import com.poyka.ripdpi.ui.feature.settings.LearnedHostsEraseResult
-import com.poyka.ripdpi.ui.feature.settings.LearnedHostsEraser
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogRefreshResult
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateCoordinator
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiStateStore
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackRefreshFailureCodeUiModel
+import com.poyka.ripdpi.ui.feature.settings.hosts.LearnedHostsEraseResult
+import com.poyka.ripdpi.ui.feature.settings.hosts.LearnedHostsEraser
+import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 

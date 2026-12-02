@@ -11,8 +11,8 @@ import com.poyka.ripdpi.ui.feature.home.MainUiInputs
 import com.poyka.ripdpi.ui.feature.home.MainUiInputsBase
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
-import com.poyka.ripdpi.ui.feature.home.ReconnectSettingsIdentity
 import com.poyka.ripdpi.ui.feature.home.StatusApproachSummaryUiState
+import com.poyka.ripdpi.ui.feature.home.applied.ReconnectSettingsIdentity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

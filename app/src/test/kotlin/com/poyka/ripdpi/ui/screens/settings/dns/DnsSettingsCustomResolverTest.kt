@@ -9,9 +9,9 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
-import com.poyka.ripdpi.ui.feature.settings.DnsUiState
-import com.poyka.ripdpi.ui.feature.settings.OdohResolverFields
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
+import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

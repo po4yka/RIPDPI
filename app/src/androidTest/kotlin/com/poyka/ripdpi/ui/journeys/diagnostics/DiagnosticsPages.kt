@@ -3,8 +3,8 @@ package com.poyka.ripdpi.ui.journeys.diagnostics
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
 import com.poyka.ripdpi.ui.feature.logs.LogSeverity
 import com.poyka.ripdpi.ui.feature.logs.LogSubsystem
 import com.poyka.ripdpi.ui.journeys.JourneyPage

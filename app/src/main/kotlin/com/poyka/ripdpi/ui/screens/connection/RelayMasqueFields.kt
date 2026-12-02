@@ -12,9 +12,9 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayPasswordField
-import com.poyka.ripdpi.ui.feature.connection.RelayUrlField
-import com.poyka.ripdpi.ui.feature.connection.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayUrlField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
 
 @Composable
 internal fun MasqueRelayFields(

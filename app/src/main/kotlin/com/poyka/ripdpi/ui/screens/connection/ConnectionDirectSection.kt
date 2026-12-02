@@ -30,7 +30,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
 import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
-import com.poyka.ripdpi.ui.feature.settings.localizedDnsSummary
+import com.poyka.ripdpi.ui.feature.settings.dns.localizedDnsSummary
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

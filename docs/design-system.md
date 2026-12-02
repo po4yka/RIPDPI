@@ -140,7 +140,7 @@ Usage rules:
 |----------------|---------------------|-----------------------|--------------------|
 | Primary and secondary actions (Primary is neutral ink: `primaryAction` container with `primaryActionForeground` label, full white in dark theme; disabled uses `border` and `mutedForeground`) | `ui/components/buttons/RipDpiButton.kt` | Material 3 `Button` variants with `colors`, `type.button`, component metrics, `motion` | `RipDpiDesignSystemScreenshotCatalog` |
 | Icon-only actions | `ui/components/buttons/RipDpiIconButton.kt` | Material 3 `IconButton` variants with `colors`, icon sizes, component metrics, `motion` | `RipDpiDesignSystemScreenshotCatalog` |
-| Secure connection actuator | `ui/feature/home/RipDpiConnectionActuator.kt` | `state.actuator`, `state.actuatorStage`, `RipDpiIcons`, `motion` | `RipDpiDesignSystemScreenshotCatalog`, home screenshots |
+| Secure connection actuator | `ui/feature/home/actuator/RipDpiConnectionActuator.kt` | `state.actuator`, `state.actuatorStage`, `RipDpiIcons`, `motion` | `RipDpiDesignSystemScreenshotCatalog`, home screenshots |
 | Secure route profiles and capabilities | `ui/components/routes/RipDpiRouteComponents.kt` | `state.route`, route surface roles, `type.monoSmall`, `RipDpiIcons` | `RipDpiDesignSystemScreenshotCatalog` |
 | Filter and selection chips | `ui/components/inputs/RipDpiChip.kt` | Material 3 `Surface` with `colors`, `type.smallLabel`, `shapes`, component metrics, `motion` | `RipDpiDesignSystemScreenshotCatalog` |
 | Text and config fields | `ui/components/inputs/RipDpiTextField.kt` | Material 3 `OutlinedTextField` and `OutlinedSecureTextField` with `colors`, `type.monoValue`, `type.monoConfig`, component metrics | `RipDpiDesignSystemScreenshotCatalog` |

@@ -85,8 +85,8 @@ import com.poyka.ripdpi.testing.StubInstrumentedMemoryProfilingRegistrar
 import com.poyka.ripdpi.testing.StubInstrumentedRipDpiProxyFactory
 import com.poyka.ripdpi.testing.StubInstrumentedTun2SocksBridgeFactory
 import com.poyka.ripdpi.testing.StubInstrumentedVpnTunnelSessionProvider
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.bottomNav
 import com.poyka.ripdpi.ui.navigation.screen

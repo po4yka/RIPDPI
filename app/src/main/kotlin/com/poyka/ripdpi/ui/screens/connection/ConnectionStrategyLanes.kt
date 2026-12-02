@@ -60,7 +60,7 @@ import com.poyka.ripdpi.ui.feature.connection.StrategyLaneOutcome
 import com.poyka.ripdpi.ui.feature.connection.StrategyLaneStage
 import com.poyka.ripdpi.ui.feature.connection.StrategyLaneUiState
 import com.poyka.ripdpi.ui.feature.connection.StrategyLanesUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeValueLabels
+import com.poyka.ripdpi.ui.feature.diagnostics.strategy.StrategyProbeValueLabels
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

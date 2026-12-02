@@ -8,8 +8,8 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
-import com.poyka.ripdpi.ui.feature.connection.isConfigPending
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.isConfigPending
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

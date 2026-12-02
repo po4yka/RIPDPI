@@ -11,7 +11,8 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsLiveUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryConnectionDetailUiFactory
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyConnectionSession
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyTelemetry

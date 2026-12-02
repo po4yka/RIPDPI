@@ -18,9 +18,9 @@ import com.poyka.ripdpi.ui.components.indicators.StageProgressIndicator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSegmentedButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTab
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTabs
-import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisProgressIndicator
-import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisStageStatus
-import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisStageUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.AnalysisProgressIndicator
+import com.poyka.ripdpi.ui.feature.diagnostics.home.AnalysisStageStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.home.AnalysisStageUiState
 import com.poyka.ripdpi.ui.feature.logs.LogEntry
 import com.poyka.ripdpi.ui.feature.logs.LogSeverity
 import com.poyka.ripdpi.ui.feature.logs.LogSubsystem

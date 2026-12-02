@@ -14,7 +14,7 @@ import com.poyka.ripdpi.service.session.config.ProfileAddressResult
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
@@ -26,14 +26,14 @@ import com.poyka.ripdpi.ui.feature.logs.LogSeverity
 import com.poyka.ripdpi.ui.feature.logs.LogSubsystem
 import com.poyka.ripdpi.ui.feature.logs.LogsUiState
 import com.poyka.ripdpi.ui.feature.settings.DesyncCoreUiState
-import com.poyka.ripdpi.ui.feature.settings.DnsUiState
 import com.poyka.ripdpi.ui.feature.settings.HostAutolearnUiState
-import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.HttpParserUiState
 import com.poyka.ripdpi.ui.feature.settings.ProxyNetworkUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.TlsPreludeUiState
+import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.screens.connection.ConnectionScreen
 import com.poyka.ripdpi.ui.screens.connection.ModeEditorChainBlockEditor
 import com.poyka.ripdpi.ui.screens.connection.NoOpModeEditorActions

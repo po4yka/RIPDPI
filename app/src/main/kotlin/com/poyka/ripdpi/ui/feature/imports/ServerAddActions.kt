@@ -17,9 +17,9 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiContextMenu
 import com.poyka.ripdpi.ui.components.feedback.RipDpiContextMenuAction
-import com.poyka.ripdpi.ui.feature.connection.DedicatedRelayEditors
-import com.poyka.ripdpi.ui.feature.connection.addableRelayKinds
-import com.poyka.ripdpi.ui.feature.connection.modeEditorRelayKindLabel
+import com.poyka.ripdpi.ui.feature.connection.relay.DedicatedRelayEditors
+import com.poyka.ripdpi.ui.feature.connection.relay.addableRelayKinds
+import com.poyka.ripdpi.ui.feature.connection.relay.modeEditorRelayKindLabel
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

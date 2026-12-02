@@ -54,7 +54,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldMaxConnections
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyIp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.settings.localizedDnsSummary
+import com.poyka.ripdpi.ui.feature.settings.dns.localizedDnsSummary
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiContentGrouping

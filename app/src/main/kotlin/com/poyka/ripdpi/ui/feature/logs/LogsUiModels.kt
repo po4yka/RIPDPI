@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.feature.logs
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf

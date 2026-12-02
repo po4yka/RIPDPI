@@ -17,8 +17,8 @@ import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
 import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
-import com.poyka.ripdpi.ui.feature.connection.message
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.connection.runtime.message
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import com.poyka.ripdpi.ui.feature.home.MainActivityRuntimeUiState

@@ -8,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.poyka.ripdpi.ui.feature.connection.XrayImportRestoreStatus
-import com.poyka.ripdpi.ui.feature.connection.XrayImportUiState
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportRestoreStatus
+import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportUiState
 import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileEditorState
 import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileScreen
 import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileUiState

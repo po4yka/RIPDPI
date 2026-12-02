@@ -37,12 +37,12 @@ import androidx.test.uiautomator.UiDevice
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
-import com.poyka.ripdpi.ui.feature.home.ReconnectSettingsIdentity
-import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.feature.home.StatusAppliedConfigurationUiState
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorUiState
-import com.poyka.ripdpi.ui.feature.home.StatusReconnectComparisonUiState
+import com.poyka.ripdpi.ui.feature.home.actuator.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.applied.ReconnectSettingsIdentity
+import com.poyka.ripdpi.ui.feature.home.applied.StatusReconnectComparisonUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistorySection
 import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryUiState

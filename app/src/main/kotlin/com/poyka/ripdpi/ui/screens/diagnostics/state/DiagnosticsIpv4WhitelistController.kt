@@ -6,11 +6,11 @@ import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistedSubnetResult
 import com.poyka.ripdpi.diagnostics.dpi.subnet.toWhitelistedSubnetCsv
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsIpv4WhitelistState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsIpv4WhitelistToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
-import com.poyka.ripdpi.ui.feature.diagnostics.initialDiagnosticsIpv4WhitelistUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsIpv4WhitelistState
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsIpv4WhitelistToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.initialDiagnosticsIpv4WhitelistUiModel
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

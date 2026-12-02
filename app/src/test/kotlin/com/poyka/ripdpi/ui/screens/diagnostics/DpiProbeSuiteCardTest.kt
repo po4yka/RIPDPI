@@ -4,10 +4,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteProbeDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteProbeRowUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteProbeDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteProbeRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Rule

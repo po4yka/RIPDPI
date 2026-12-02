@@ -1,20 +1,20 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPerformanceUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiState
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsLiveUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsPerformanceUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsUiState
 
 /** Only the sections and dialogs rendered by Diagnostics; history stays with its owning state. */
 @Immutable

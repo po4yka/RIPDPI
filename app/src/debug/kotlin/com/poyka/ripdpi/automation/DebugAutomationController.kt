@@ -48,7 +48,7 @@ import com.poyka.ripdpi.security.PinVerifier
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceAutomationController
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import dagger.Binds
 import dagger.Module

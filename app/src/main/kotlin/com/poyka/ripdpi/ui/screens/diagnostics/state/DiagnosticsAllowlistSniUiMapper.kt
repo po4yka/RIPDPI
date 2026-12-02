@@ -4,17 +4,17 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.AllowlistSniResult
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.CompatibleSni
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniAsnUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniState
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCompatibleSniUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
-import com.poyka.ripdpi.ui.feature.diagnostics.diagnosticPeerLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.label
-import com.poyka.ripdpi.ui.feature.diagnostics.labelRes
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniAsnUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCompatibleSniUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.network.diagnosticPeerLabel
+import com.poyka.ripdpi.ui.feature.diagnostics.network.labelRes
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
-import com.poyka.ripdpi.ui.feature.diagnostics.tone
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import kotlinx.collections.immutable.toPersistentList
 
 internal fun List<AllowlistSniResult>.toAllowlistSniUiModel(

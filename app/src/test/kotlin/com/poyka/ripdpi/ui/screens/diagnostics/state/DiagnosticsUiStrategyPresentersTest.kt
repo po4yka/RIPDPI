@@ -7,10 +7,10 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
-import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeSuiteFullMatrixV1
-import com.poyka.ripdpi.ui.feature.diagnostics.toUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.toUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignaturePresenter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

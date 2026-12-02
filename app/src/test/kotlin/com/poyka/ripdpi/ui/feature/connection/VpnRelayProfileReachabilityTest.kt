@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performSemanticsAction
+import com.poyka.ripdpi.ui.feature.connection.relay.isModeEditorRelayKindSupported
 import com.poyka.ripdpi.ui.screens.connection.ConnectionProfileActions
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRelayProfileChoices
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

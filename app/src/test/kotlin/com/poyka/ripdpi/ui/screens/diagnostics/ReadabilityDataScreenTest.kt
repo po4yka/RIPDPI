@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsIpv4WhitelistToolUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.DiagnosticsIpv4WhitelistToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.blockcheck.BlockcheckScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.blockcheck.BlockcheckUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.history.FilterCard

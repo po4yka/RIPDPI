@@ -6,8 +6,8 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsDetailLoader
 import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEffect
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEffect
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext

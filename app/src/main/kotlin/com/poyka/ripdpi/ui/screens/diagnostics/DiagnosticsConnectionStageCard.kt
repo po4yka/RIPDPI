@@ -18,10 +18,11 @@ import com.poyka.ripdpi.diagnostics.model.probe.ConnectionLaneKind
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageState
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsConnectionLaneUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsConnectionMeasurementUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsConnectionStageUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.labelResource
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsConnectionLaneUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsConnectionMeasurementUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsConnectionStageUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.labelResource
+import com.poyka.ripdpi.ui.feature.diagnostics.network.labelResource
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

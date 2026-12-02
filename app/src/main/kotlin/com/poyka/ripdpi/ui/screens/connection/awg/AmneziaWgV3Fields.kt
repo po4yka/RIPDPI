@@ -10,8 +10,8 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
-import com.poyka.ripdpi.ui.feature.connection.RelaySecretField
-import com.poyka.ripdpi.ui.feature.connection.fieldErrorText
+import com.poyka.ripdpi.ui.feature.connection.relay.RelaySecretField
+import com.poyka.ripdpi.ui.feature.connection.relay.fieldErrorText
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 

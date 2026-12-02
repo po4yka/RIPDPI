@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.ui.feature.connection.runningSelections
+import com.poyka.ripdpi.ui.feature.connection.xray.runningSelections
 
 @Immutable
 data class StatusConnectedServer(

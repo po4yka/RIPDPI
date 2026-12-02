@@ -24,8 +24,8 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
 import com.poyka.ripdpi.ui.components.inputs.rememberSecretRevealGate
-import com.poyka.ripdpi.ui.feature.connection.RelaySecretField
-import com.poyka.ripdpi.ui.feature.connection.fieldErrorText
+import com.poyka.ripdpi.ui.feature.connection.relay.RelaySecretField
+import com.poyka.ripdpi.ui.feature.connection.relay.fieldErrorText
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.awg.AmneziaWgProfileUiState
 import com.poyka.ripdpi.ui.screens.connection.awg.AmneziaWgProfileViewModel

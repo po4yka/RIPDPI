@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixComparison
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSessionRowUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableList

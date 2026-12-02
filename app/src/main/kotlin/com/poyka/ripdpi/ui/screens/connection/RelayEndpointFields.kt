@@ -8,9 +8,9 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServer
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerName
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayHostField
-import com.poyka.ripdpi.ui.feature.connection.RelayPortField
-import com.poyka.ripdpi.ui.feature.connection.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayHostField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayPortField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
 
 @Composable
 internal fun RelayEndpointFields(

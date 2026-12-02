@@ -17,6 +17,9 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteQuickV1
 import com.poyka.ripdpi.ui.screens.diagnostics.toApproachDetailUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeReportUiModel
 import org.junit.After

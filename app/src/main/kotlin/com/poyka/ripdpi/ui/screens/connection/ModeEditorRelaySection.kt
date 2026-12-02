@@ -30,11 +30,11 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCredentials
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayProfileId
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayChipOption
-import com.poyka.ripdpi.ui.feature.connection.RelayPortField
 import com.poyka.ripdpi.ui.feature.connection.RelayPresetUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayValueField
-import com.poyka.ripdpi.ui.feature.connection.relayProtocolSections
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayChipOption
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayPortField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.relay.relayProtocolSections
 import com.poyka.ripdpi.ui.screens.connection.relayeditor.RelayAdvancedSection
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag

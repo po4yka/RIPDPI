@@ -11,8 +11,8 @@ import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
-import com.poyka.ripdpi.ui.feature.connection.ActiveExit
-import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.connection.xray.ActiveExit
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import com.poyka.ripdpi.ui.feature.home.HardKillSwitchUiState
@@ -39,7 +39,7 @@ import com.poyka.ripdpi.ui.feature.home.vpnDataPlaneActuatorDescription
 import com.poyka.ripdpi.ui.feature.home.vpnDataPlaneWarning
 import com.poyka.ripdpi.ui.feature.home.vpnForwardingWarning
 import com.poyka.ripdpi.ui.feature.home.vpnValidationWarning
-import com.poyka.ripdpi.ui.feature.settings.buildControlPlaneHealthSummary
+import com.poyka.ripdpi.ui.feature.settings.hosts.buildControlPlaneHealthSummary
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

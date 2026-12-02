@@ -33,7 +33,7 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
-import com.poyka.ripdpi.ui.feature.connection.relayKindHasEditor
+import com.poyka.ripdpi.ui.feature.connection.relay.relayKindHasEditor
 import com.poyka.ripdpi.ui.screens.connection.profiles.AwgProfileItem
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
 import com.poyka.ripdpi.ui.screens.connection.profiles.awgMeasurementText

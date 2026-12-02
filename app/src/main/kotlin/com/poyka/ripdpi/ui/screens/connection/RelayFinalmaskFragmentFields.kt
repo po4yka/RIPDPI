@@ -6,8 +6,8 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayNumberField
-import com.poyka.ripdpi.ui.feature.connection.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayNumberField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
 
 @Composable
 internal fun RelayFinalmaskFragmentFields(

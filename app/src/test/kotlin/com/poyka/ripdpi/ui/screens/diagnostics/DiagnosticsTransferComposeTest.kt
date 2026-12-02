@@ -29,9 +29,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTransferRunUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTransferSampleUiModel
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTransferUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTransferRunUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTransferSampleUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTransferUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

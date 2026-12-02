@@ -8,6 +8,8 @@ import com.poyka.ripdpi.diagnostics.dpi.reach.CompressionProbeVerdict
 import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityResult
 import com.poyka.ripdpi.diagnostics.dpi.reach.DomainVerdict
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteProbeDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.screens.diagnostics.state.withTransferEvidence
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 

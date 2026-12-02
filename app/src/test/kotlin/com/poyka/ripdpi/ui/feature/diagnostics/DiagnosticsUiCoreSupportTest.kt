@@ -14,6 +14,10 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
 import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.model.labelResource
+import com.poyka.ripdpi.ui.feature.diagnostics.network.labelResource
+import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

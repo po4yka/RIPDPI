@@ -20,8 +20,8 @@ import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import com.poyka.ripdpi.subscription.refresh.subscriptionHost
 import com.poyka.ripdpi.subscription.subscriptionDetailUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
-import com.poyka.ripdpi.ui.feature.connection.awgProfileId
-import com.poyka.ripdpi.ui.feature.connection.runningSelections
+import com.poyka.ripdpi.ui.feature.connection.xray.awgProfileId
+import com.poyka.ripdpi.ui.feature.connection.xray.runningSelections
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf

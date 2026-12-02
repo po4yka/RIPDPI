@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.history
 
-import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventFiltersUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventFiltersUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
