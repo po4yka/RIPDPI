@@ -1,6 +1,6 @@
 ## Context
 
-The node address check already accepts an IP address, port and server name. A separate action measures handshake latency and cost.
+The diagnostics tools share IP address, port and server name validation. A dedicated tool measures handshake latency and cost without creating a node attestation.
 
 ## Goals / Non-Goals
 

@@ -2158,4 +2158,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d بایت</string>
     <string name="diagnostics_tcp16_tx_rx">ارسال %1$s / %2$s · دریافت %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">کنترل · %1$s · %2$d کیبی‌بایت</string>
+    <string name="tls_fallback_title">مقایسهٔ تلاش پشتیبان TLS</string>
+    <string name="tls_fallback_measure">مقایسهٔ TLS با تلاش پشتیبان پس از %1$d میلی‌ثانیه</string>
+    <string name="tls_fallback_cancel">لغو مقایسهٔ TLS</string>
+    <string name="tls_fallback_baseline">یک تلاش</string>
+    <string name="tls_fallback_delayed">تلاش پشتیبان پس از %1$d میلی‌ثانیه</string>
+    <string name="tls_fallback_no_handshake">دست‌دهی موفقی انجام نشد</string>
+    <string name="tls_fallback_success_time">دست‌دهی در %1$d میلی‌ثانیه (تلاش %2$d)</string>
+    <string name="tls_fallback_connections">تعداد اتصال‌ها: %1$d</string>
+    <string name="tls_fallback_bytes">بایت‌های TLS: %1$d ارسال و %2$d دریافت شد</string>
+    <string name="tls_fallback_primary">تلاش اصلی: %1$s</string>
+    <string name="tls_fallback_backup">تلاش پشتیبان: %1$s</string>
+    <string name="tls_fallback_time_change">تغییر زمان با تلاش پشتیبان: %1$+d میلی‌ثانیه</string>
+    <string name="tls_fallback_byte_change">تغییر تعداد بایت‌های TLS با تلاش پشتیبان: %1$+d</string>
+    <string name="tls_fallback_error">مقایسهٔ TLS کامل نشد.</string>
 </resources>

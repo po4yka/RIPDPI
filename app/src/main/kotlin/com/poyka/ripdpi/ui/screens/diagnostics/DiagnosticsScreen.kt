@@ -448,6 +448,8 @@ private fun DiagnosticsToolsPagerPage(
     pcapRecording: Boolean,
     header: @Composable () -> Unit,
 ) {
+    var showTlsFallback by rememberSaveable { mutableStateOf(false) }
+    if (showTlsFallback) TlsFallbackSheet(onDismiss = { showTlsFallback = false })
     ToolsSection(
         approaches = uiState.approaches,
         share = uiState.share,
@@ -461,6 +463,7 @@ private fun DiagnosticsToolsPagerPage(
                 onOpenDetectionCheck = actions.onOpenDetectionCheck,
                 onOpenPcapCaptureList = actions.onOpenPcapCaptureList,
                 onOpenNodeAddressCheck = actions.onOpenNodeAddressCheck,
+                onOpenTlsFallback = { showTlsFallback = true },
                 onOpenPastReplays = actions.onOpenPastReplays,
             ),
         pcapRecording = pcapRecording,

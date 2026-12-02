@@ -68,35 +68,13 @@ fun NodeAddressCheckScreen(
                         .padding(horizontal = RipDpiThemeTokens.layout.horizontalPadding, vertical = spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(spacing.md),
             ) {
-                RipDpiTextField(
-                    value = state.address,
-                    onValueChange = onAddressChanged,
-                    modifier = Modifier.fillMaxWidth(),
-                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_address)),
-                    behavior =
-                        RipDpiTextFieldBehavior(
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        ),
-                )
-                RipDpiTextField(
-                    value = state.port,
-                    onValueChange = onPortChanged,
-                    modifier = Modifier.fillMaxWidth(),
-                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_port)),
-                    behavior =
-                        RipDpiTextFieldBehavior(
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        ),
-                )
-                RipDpiTextField(
-                    value = state.serverName,
-                    onValueChange = onServerNameChanged,
-                    modifier = Modifier.fillMaxWidth(),
-                    decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_server_name)),
-                    behavior =
-                        RipDpiTextFieldBehavior(
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        ),
+                NodeAddressTargetFields(
+                    state.address,
+                    state.port,
+                    state.serverName,
+                    onAddressChanged,
+                    onPortChanged,
+                    onServerNameChanged,
                 )
                 RipDpiButton(
                     text = stringResource(R.string.node_check_run),
@@ -169,4 +147,45 @@ private fun NodeCheckPublicKey(publicKey: String) {
             Text(text = publicKey, style = type.monoValue, color = colors.foreground)
         }
     }
+}
+
+@Composable
+internal fun NodeAddressTargetFields(
+    address: String,
+    port: String,
+    serverName: String,
+    onAddressChanged: (String) -> Unit,
+    onPortChanged: (String) -> Unit,
+    onServerNameChanged: (String) -> Unit,
+) {
+    RipDpiTextField(
+        value = address,
+        onValueChange = onAddressChanged,
+        modifier = Modifier.fillMaxWidth(),
+        decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_address)),
+        behavior =
+            RipDpiTextFieldBehavior(
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            ),
+    )
+    RipDpiTextField(
+        value = port,
+        onValueChange = onPortChanged,
+        modifier = Modifier.fillMaxWidth(),
+        decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_port)),
+        behavior =
+            RipDpiTextFieldBehavior(
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            ),
+    )
+    RipDpiTextField(
+        value = serverName,
+        onValueChange = onServerNameChanged,
+        modifier = Modifier.fillMaxWidth(),
+        decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.node_check_server_name)),
+        behavior =
+            RipDpiTextFieldBehavior(
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            ),
+    )
 }

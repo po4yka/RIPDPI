@@ -2158,4 +2158,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d B</string>
     <string name="diagnostics_tcp16_tx_rx">Gesendet %1$s / %2$s · Empfangen %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">Kontrolle · %1$s · %2$d KiB</string>
+    <string name="tls_fallback_title">TLS-Ersatzversuch vergleichen</string>
+    <string name="tls_fallback_measure">TLS mit Ersatzversuch nach %1$d ms vergleichen</string>
+    <string name="tls_fallback_cancel">TLS-Vergleich abbrechen</string>
+    <string name="tls_fallback_baseline">Einzelversuch</string>
+    <string name="tls_fallback_delayed">Ersatzversuch nach %1$d ms</string>
+    <string name="tls_fallback_no_handshake">Kein erfolgreicher Handshake</string>
+    <string name="tls_fallback_success_time">Handshake nach %1$d ms (Versuch %2$d)</string>
+    <string name="tls_fallback_connections">Verbindungen: %1$d</string>
+    <string name="tls_fallback_bytes">TLS-Bytes: %1$d gesendet, %2$d empfangen</string>
+    <string name="tls_fallback_primary">Erster Versuch: %1$s</string>
+    <string name="tls_fallback_backup">Ersatzversuch: %1$s</string>
+    <string name="tls_fallback_time_change">Zeitänderung mit Ersatzversuch: %1$+d ms</string>
+    <string name="tls_fallback_byte_change">Änderung der TLS-Bytes mit Ersatzversuch: %1$+d</string>
+    <string name="tls_fallback_error">TLS-Vergleich konnte nicht abgeschlossen werden.</string>
 </resources>

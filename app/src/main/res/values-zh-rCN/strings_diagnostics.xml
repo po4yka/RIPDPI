@@ -2116,4 +2116,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d 字节</string>
     <string name="diagnostics_tcp16_tx_rx">发送 %1$s / %2$s · 接收 %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">对照 · %1$s · %2$d KiB</string>
+    <string name="tls_fallback_title">TLS 备用连接比较</string>
+    <string name="tls_fallback_measure">比较延迟 %1$d 毫秒启动备用连接的 TLS 握手</string>
+    <string name="tls_fallback_cancel">取消 TLS 比较</string>
+    <string name="tls_fallback_baseline">单次尝试</string>
+    <string name="tls_fallback_delayed">%1$d 毫秒后启动备用连接</string>
+    <string name="tls_fallback_no_handshake">没有成功的握手</string>
+    <string name="tls_fallback_success_time">握手耗时 %1$d 毫秒 (第 %2$d 次尝试)</string>
+    <string name="tls_fallback_connections">连接数：%1$d</string>
+    <string name="tls_fallback_bytes">TLS 字节数：发送 %1$d，接收 %2$d</string>
+    <string name="tls_fallback_primary">主连接：%1$s</string>
+    <string name="tls_fallback_backup">备用连接：%1$s</string>
+    <string name="tls_fallback_time_change">使用备用连接的耗时变化：%1$+d 毫秒</string>
+    <string name="tls_fallback_byte_change">使用备用连接的 TLS 字节数变化：%1$+d</string>
+    <string name="tls_fallback_error">无法完成 TLS 比较。</string>
 </resources>

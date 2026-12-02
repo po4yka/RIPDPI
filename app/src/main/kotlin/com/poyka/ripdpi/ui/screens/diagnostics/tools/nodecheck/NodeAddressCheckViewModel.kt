@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 private const val MaxPort = 65_535
-private const val MaxPortDigits = 5
+internal const val MaxPortDigits = 5
 
 data class NodeAddressCheckTarget(
     val address: String,
@@ -33,13 +33,24 @@ data class NodeAddressCheckUiState(
     val running: Boolean = false,
     val result: NodeAddressCheckResult? = null,
 ) {
-    val target: NodeAddressCheckTarget?
-        get() {
-            val canonical = canonicalNodeAddress(address) ?: return null
-            val number = port.toIntOrNull()?.takeIf { it in 1..MaxPort } ?: return null
-            val name = canonicalNodeServerName(serverName) ?: return null
-            return NodeAddressCheckTarget(canonical, number, name)
-        }
+    val target: NodeAddressCheckTarget? get() = nodeCheckTarget(address, port, serverName)
+}
+
+internal fun nodeCheckTarget(
+    address: String,
+    port: String,
+    serverName: String,
+): NodeAddressCheckTarget? {
+    val canonical = canonicalNodeAddress(address)
+    val number = port.toIntOrNull()?.takeIf { it in 1..MaxPort }
+    val name = canonicalNodeServerName(serverName)
+    return if (canonical != null && number != null &&
+        name != null
+    ) {
+        NodeAddressCheckTarget(canonical, number, name)
+    } else {
+        null
+    }
 }
 
 @HiltViewModel

@@ -2184,4 +2184,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d B</string>
     <string name="diagnostics_tcp16_tx_rx">TX %1$s / %2$s · RX %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">Control · %1$s · %2$d KiB</string>
+    <string name="tls_fallback_title">TLS backup comparison</string>
+    <string name="tls_fallback_measure">Compare TLS with a backup after %1$d ms</string>
+    <string name="tls_fallback_cancel">Cancel TLS comparison</string>
+    <string name="tls_fallback_baseline">Single attempt</string>
+    <string name="tls_fallback_delayed">Backup after %1$d ms</string>
+    <string name="tls_fallback_no_handshake">No successful handshake</string>
+    <string name="tls_fallback_success_time">Handshake in %1$d ms (attempt %2$d)</string>
+    <string name="tls_fallback_connections">Connections: %1$d</string>
+    <string name="tls_fallback_bytes">TLS bytes: %1$d sent, %2$d received</string>
+    <string name="tls_fallback_primary">Primary: %1$s</string>
+    <string name="tls_fallback_backup">Backup: %1$s</string>
+    <string name="tls_fallback_time_change">Time change with backup: %1$+d ms</string>
+    <string name="tls_fallback_byte_change">TLS byte change with backup: %1$+d</string>
+    <string name="tls_fallback_error">Could not complete the TLS comparison.</string>
 </resources>

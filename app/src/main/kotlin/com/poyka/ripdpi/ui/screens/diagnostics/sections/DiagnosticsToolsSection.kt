@@ -115,6 +115,7 @@ internal data class DiagnosticsToolsNavActions(
     val onOpenDetectionCheck: () -> Unit = {},
     val onOpenPcapCaptureList: () -> Unit = {},
     val onOpenNodeAddressCheck: () -> Unit = {},
+    val onOpenTlsFallback: () -> Unit = {},
     val onOpenPastReplays: () -> Unit = {},
 )
 
@@ -192,6 +193,7 @@ internal fun ToolsSection(
         )
         detectionCheckItem(navActions.onOpenDetectionCheck)
         pastReplaysItem(navActions.onOpenPastReplays)
+        tlsFallbackItem(navActions.onOpenTlsFallback)
     }
 }
 

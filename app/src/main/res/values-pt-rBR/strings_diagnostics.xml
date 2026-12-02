@@ -2172,4 +2172,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d B</string>
     <string name="diagnostics_tcp16_tx_rx">Enviado %1$s / %2$s · Recebido %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">Controle · %1$s · %2$d KiB</string>
+    <string name="tls_fallback_title">Comparação da tentativa TLS de reserva</string>
+    <string name="tls_fallback_measure">Comparar TLS com tentativa de reserva após %1$d ms</string>
+    <string name="tls_fallback_cancel">Cancelar comparação TLS</string>
+    <string name="tls_fallback_baseline">Tentativa única</string>
+    <string name="tls_fallback_delayed">Tentativa de reserva após %1$d ms</string>
+    <string name="tls_fallback_no_handshake">Nenhuma negociação bem-sucedida</string>
+    <string name="tls_fallback_success_time">Negociação em %1$d ms (tentativa %2$d)</string>
+    <string name="tls_fallback_connections">Conexões: %1$d</string>
+    <string name="tls_fallback_bytes">Bytes TLS: %1$d enviados, %2$d recebidos</string>
+    <string name="tls_fallback_primary">Principal: %1$s</string>
+    <string name="tls_fallback_backup">Reserva: %1$s</string>
+    <string name="tls_fallback_time_change">Variação do tempo com reserva: %1$+d ms</string>
+    <string name="tls_fallback_byte_change">Variação em bytes TLS com reserva: %1$+d</string>
+    <string name="tls_fallback_error">Não foi possível concluir a comparação TLS.</string>
 </resources>

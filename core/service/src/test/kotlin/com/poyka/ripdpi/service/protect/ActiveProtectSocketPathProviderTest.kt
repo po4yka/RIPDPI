@@ -50,7 +50,7 @@ class ActiveProtectSocketPathProviderTest {
     @Test
     fun `inactive probe reservation rejects VPN setup before routes and rolls back`() {
         val provider = ActiveProtectSocketPathProvider()
-        val probe = provider.captureWarpProbe()
+        val probe = provider.captureDirectProbe()
         assertEquals(RelaySocketProtection.Inactive, probe.socketProtection)
         assertTrue(probe.controller.protect(17))
         var serverRunning = false
@@ -81,16 +81,16 @@ class ActiveProtectSocketPathProviderTest {
     fun `captured required probe rejects replacement and retained cleanup owners`() {
         val provider = ActiveProtectSocketPathProvider()
         provider.set("old") { true }
-        val old = provider.captureWarpProbe()
+        val old = provider.captureDirectProbe()
         assertEquals(RelaySocketProtection.VpnRequired, old.socketProtection)
         val owner = provider.set("new") { true }
         assertFalse(old.controller.protect(17))
-        val current = provider.captureWarpProbe()
+        val current = provider.captureDirectProbe()
         assertTrue(current.controller.protect(17))
         provider.closeProbeAdmission(owner)
         assertEquals("new", provider.current())
         assertFalse(current.controller.protect(17))
-        provider.captureWarpProbe().use { pending ->
+        provider.captureDirectProbe().use { pending ->
             assertEquals(RelaySocketProtection.VpnRequired, pending.socketProtection)
             assertFalse(pending.controller.protect(17))
         }

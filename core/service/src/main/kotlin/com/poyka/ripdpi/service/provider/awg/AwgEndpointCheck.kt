@@ -45,7 +45,7 @@ internal class NativeAwgEndpointCheck
         override suspend fun check(request: AwgActivationRequest): AwgEndpointCheckResult {
             val probe = request.toProbeRequest() ?: return AwgEndpointCheckResult.Unsupported
             return withContext(Dispatchers.IO) {
-                protection.captureWarpProbe().use { lease ->
+                protection.captureDirectProbe().use { lease ->
                     if (!lease.isCurrent()) return@withContext AwgEndpointCheckResult.EnvironmentChanged
                     val json =
                         RipDpiContractJson.encodeToString(

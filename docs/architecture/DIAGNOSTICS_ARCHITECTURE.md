@@ -627,6 +627,22 @@ In single-address mode the manual `tls-hop-comparison` profile probes one endpoi
 
 The row's `tlsHopEvidence` detail holds the verdict, the hop interval, the path length, the limits, and attempt counts. The interval is an observation, not an identified device. The `tlsHopLocal` detail holds the SNIs and per-attempt timings for local history; redacted export drops it. Cancellation keeps the attempts and claims no interval. A new local address during the run, or network-scope invalidation afterwards, withdraws the interval and adds the `network_changed` limit.
 
+### Delayed TLS fallback measurement
+
+Open the TLS comparison in Diagnostics → Tools. Enter an IP address, port and
+certificate name. Start the measurement to run two fresh rounds on the
+same mobile, Wi-Fi or Ethernet network. Each round has a three-second deadline.
+The first opens one connection. The second opens a backup after 250 ms if the
+primary handshake is still pending. The first verified handshake wins. The
+tool closes the remaining socket. A peer alert that ends the primary before
+the delay does not start a backup.
+
+The report counts TLS bytes read and written at the socket, including bytes on
+the losing connection. It excludes TCP/IP headers and retransmissions. The time
+difference compares the two observed rounds when both succeed. A fast second
+round can finish earlier even when it never starts a backup. The comparison
+does not send application data or change the runtime retry policy.
+
 ### Two TLS addresses and two names
 
 The same manual profile accepts an optional `secondIp`. In this mode both endpoints must be distinct IP literals. The runner opens four fresh connections on TCP port 443 on the selected direct network. On each address it tries the control name, then the test name, and verifies the TLS peer for that name. It does not send HTTP requests.

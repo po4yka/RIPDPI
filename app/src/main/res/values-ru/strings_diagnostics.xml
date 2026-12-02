@@ -2229,4 +2229,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d Б</string>
     <string name="diagnostics_tcp16_tx_rx">Отправлено %1$s / %2$s · Получено %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">Контроль · %1$s · %2$d КиБ</string>
+    <string name="tls_fallback_title">Сравнение запасной TLS-попытки</string>
+    <string name="tls_fallback_measure">Сравнить TLS с запасной попыткой через %1$d мс</string>
+    <string name="tls_fallback_cancel">Отменить сравнение TLS</string>
+    <string name="tls_fallback_baseline">Одна попытка</string>
+    <string name="tls_fallback_delayed">Запасная попытка через %1$d мс</string>
+    <string name="tls_fallback_no_handshake">Успешного рукопожатия нет</string>
+    <string name="tls_fallback_success_time">Рукопожатие за %1$d мс (попытка %2$d)</string>
+    <string name="tls_fallback_connections">Соединений: %1$d</string>
+    <string name="tls_fallback_bytes">Байты TLS: отправлено %1$d, получено %2$d</string>
+    <string name="tls_fallback_primary">Основная попытка: %1$s</string>
+    <string name="tls_fallback_backup">Запасная попытка: %1$s</string>
+    <string name="tls_fallback_time_change">Изменение времени с запасной попыткой: %1$+d мс</string>
+    <string name="tls_fallback_byte_change">Изменение объёма TLS с запасной попыткой, байт: %1$+d</string>
+    <string name="tls_fallback_error">Не удалось завершить сравнение TLS.</string>
 </resources>

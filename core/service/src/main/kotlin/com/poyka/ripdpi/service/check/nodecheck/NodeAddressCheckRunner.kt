@@ -123,13 +123,15 @@ class NodeAddressCheckRunner
 
         private fun networkType(): NodeNetworkType? {
             val manager = context.getSystemService(ConnectivityManager::class.java)
-            val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return null
-            return when {
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> null
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> NodeNetworkType.Cellular
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> NodeNetworkType.Wifi
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> NodeNetworkType.Wired
-                else -> null
-            }
+            return manager.getNetworkCapabilities(manager.activeNetwork)?.nodeNetworkType()
         }
+    }
+
+internal fun NetworkCapabilities.nodeNetworkType(): NodeNetworkType? =
+    when {
+        hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> null
+        hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> NodeNetworkType.Cellular
+        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> NodeNetworkType.Wifi
+        hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> NodeNetworkType.Wired
+        else -> null
     }

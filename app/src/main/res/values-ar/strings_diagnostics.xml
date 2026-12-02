@@ -2325,4 +2325,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d بايت</string>
     <string name="diagnostics_tcp16_tx_rx">إرسال %1$s / %2$s · استقبال %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">التحكم · %1$s · %2$d كيبيبايت</string>
+    <string name="tls_fallback_title">مقارنة محاولة TLS الاحتياطية</string>
+    <string name="tls_fallback_measure">مقارنة TLS بمحاولة احتياطية بعد %1$d مللي ثانية</string>
+    <string name="tls_fallback_cancel">إلغاء مقارنة TLS</string>
+    <string name="tls_fallback_baseline">محاولة واحدة</string>
+    <string name="tls_fallback_delayed">محاولة احتياطية بعد %1$d مللي ثانية</string>
+    <string name="tls_fallback_no_handshake">لم تنجح أي مصافحة</string>
+    <string name="tls_fallback_success_time">اكتملت المصافحة خلال %1$d مللي ثانية (المحاولة %2$d)</string>
+    <string name="tls_fallback_connections">عدد الاتصالات: %1$d</string>
+    <string name="tls_fallback_bytes">بايتات TLS: أُرسل %1$d واستُقبل %2$d</string>
+    <string name="tls_fallback_primary">المحاولة الأساسية: %1$s</string>
+    <string name="tls_fallback_backup">المحاولة الاحتياطية: %1$s</string>
+    <string name="tls_fallback_time_change">فرق الزمن مع المحاولة الاحتياطية: %1$+d مللي ثانية</string>
+    <string name="tls_fallback_byte_change">فرق عدد بايتات TLS مع المحاولة الاحتياطية: %1$+d</string>
+    <string name="tls_fallback_error">تعذّر إكمال مقارنة TLS.</string>
 </resources>

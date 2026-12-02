@@ -2174,4 +2174,18 @@
     <string name="diagnostics_tcp16_bytes">%1$d o</string>
     <string name="diagnostics_tcp16_tx_rx">Émis %1$s / %2$s · Reçu %3$s / %4$s</string>
     <string name="diagnostics_tcp16_control">Contrôle · %1$s · %2$d Kio</string>
+    <string name="tls_fallback_title">Comparaison avec un essai TLS de secours</string>
+    <string name="tls_fallback_measure">Comparer TLS avec un essai de secours après %1$d ms</string>
+    <string name="tls_fallback_cancel">Annuler la comparaison TLS</string>
+    <string name="tls_fallback_baseline">Un seul essai</string>
+    <string name="tls_fallback_delayed">Essai de secours après %1$d ms</string>
+    <string name="tls_fallback_no_handshake">Aucune négociation réussie</string>
+    <string name="tls_fallback_success_time">Négociation en %1$d ms (essai %2$d)</string>
+    <string name="tls_fallback_connections">Connexions : %1$d</string>
+    <string name="tls_fallback_bytes">Octets TLS : %1$d envoyés, %2$d reçus</string>
+    <string name="tls_fallback_primary">Essai principal : %1$s</string>
+    <string name="tls_fallback_backup">Essai de secours : %1$s</string>
+    <string name="tls_fallback_time_change">Écart de temps avec le secours : %1$+d ms</string>
+    <string name="tls_fallback_byte_change">Écart en octets TLS avec le secours : %1$+d</string>
+    <string name="tls_fallback_error">Impossible de terminer la comparaison TLS.</string>
 </resources>

@@ -60,7 +60,7 @@ class WarpProbePauseRaceTest {
             ReflectionHelpers.setField(lifecycle, "protectPathLease", owner)
             val mutex = ReflectionHelpers.getField<Mutex>(env.coordinator, "mutex")
             var current = true
-            protection.captureWarpProbe().use { captured ->
+            protection.captureDirectProbe().use { captured ->
                 mutex.lock()
                 val release = async { lifecycle.releaseRetainingShell(RuntimeStopGuard(isCurrent = { current })) }
                 runCurrent()
@@ -70,7 +70,7 @@ class WarpProbePauseRaceTest {
                 assertEquals(RuntimeStopOutcome.Superseded, release.await())
                 assertEquals("/tmp/current-vpn-protection.sock", protection.current())
                 assertTrue(captured.controller.protect(1))
-                protection.captureWarpProbe().use { assertTrue(it.controller.protect(2)) }
+                protection.captureDirectProbe().use { assertTrue(it.controller.protect(2)) }
             }
             protection.clear(owner)
         }

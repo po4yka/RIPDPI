@@ -65,7 +65,7 @@ class DefaultWarpEndpointProbe
             context: WarpEndpointScanContext,
         ): WarpEndpointCacheEntry? =
             withContext(Dispatchers.IO) {
-                protection.captureWarpProbe().use { lease ->
+                protection.captureDirectProbe().use { lease ->
                     if (!lease.isCurrent()) return@withContext null
                     if (context.requiredProtection == RelaySocketProtection.VpnRequired &&
                         lease.socketProtection != RelaySocketProtection.VpnRequired
@@ -92,7 +92,7 @@ class DefaultWarpEndpointProbe
         private suspend fun probeNative(
             candidate: WarpEndpointCacheEntry,
             timeoutMillis: Int,
-            lease: ActiveProtectSocketPathProvider.WarpProbeLease,
+            lease: ActiveProtectSocketPathProvider.DirectProbeLease,
             context: WarpEndpointScanContext,
         ): WarpEndpointCacheEntry? {
             val credentials = context.credentials

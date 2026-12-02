@@ -37,7 +37,7 @@ class ActiveProtectSocketPathProvider
         private val probeAdmission = Any()
         private var inactiveProbes = 0
 
-        internal class WarpProbeLease(
+        internal class DirectProbeLease(
             val socketProtection: RelaySocketProtection,
             val controller: WarpProbeSocketController,
             private val current: () -> Boolean,
@@ -49,7 +49,7 @@ class ActiveProtectSocketPathProvider
         }
 
         /** Admission is held for the whole blocking probe, including caller cancellation. */
-        internal fun captureWarpProbe(): WarpProbeLease =
+        internal fun captureDirectProbe(): DirectProbeLease =
             synchronized(probeAdmission) {
                 val captured = owner.get()
                 if (captured == null) inactiveProbes++
@@ -61,7 +61,7 @@ class ActiveProtectSocketPathProvider
                     WarpProbeSocketController { fd ->
                         current() && (captured == null || captured.protect(fd)) && current()
                     }
-                WarpProbeLease(
+                DirectProbeLease(
                     if (captured == null) RelaySocketProtection.Inactive else RelaySocketProtection.VpnRequired,
                     controller,
                     ::current,
@@ -83,7 +83,7 @@ class ActiveProtectSocketPathProvider
             protect: (Int) -> Boolean,
         ): Lease =
             synchronized(probeAdmission) {
-                check(inactiveProbes == 0) { "WARP endpoint check is still running; retry VPN startup" }
+                check(inactiveProbes == 0) { "A direct endpoint check is still running; retry VPN startup" }
                 Lease(socketPath, protect).also(owner::set)
             }
 
