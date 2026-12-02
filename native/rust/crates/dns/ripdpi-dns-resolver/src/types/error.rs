@@ -31,7 +31,7 @@ impl DoqErrorKind {
     }
 }
 
-#[derive(Debug, Error)]
+#[derive(Debug, Clone, Error)]
 pub enum EncryptedDnsError {
     #[error("{message}")]
     Doq { kind: DoqErrorKind, message: String },

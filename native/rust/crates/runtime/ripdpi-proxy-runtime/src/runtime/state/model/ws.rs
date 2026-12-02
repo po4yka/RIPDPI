@@ -3,10 +3,8 @@ use std::io;
 use std::net::SocketAddr;
 
 use ripdpi_proxy_runtime_adapter::model::config::{WsTunnelSettings, ws_tunnel_config_with};
-use ripdpi_proxy_runtime_adapter::model::proxy_config::ProxyRuntimeContext;
 use ripdpi_proxy_runtime_adapter::ws_bootstrap::{
     EncryptedDnsIpAnswers, MtprotoSeedClassification, TelegramDc, WsTransport, WsTunnelConfig, detect_telegram_dc,
-    encrypted_dns_ip_answers_for_host, resolve_host_via_encrypted_dns, resolve_host_via_encrypted_dns_with_cancel,
     should_tunnel_fallback_with, should_tunnel_first_with, telegram_dc_host,
 };
 
@@ -31,33 +29,6 @@ pub(in crate::runtime) fn runtime_ws_tunnel_config(
     resolved_addr: Option<SocketAddr>,
 ) -> RuntimeWsTunnelConfig {
     RuntimeWsTunnelConfig::from_adapter(ws_tunnel_config_with(settings, resolved_addr))
-}
-
-pub(in crate::runtime) fn runtime_resolve_host_via_encrypted_dns(
-    host: &str,
-    runtime_context: Option<&ProxyRuntimeContext>,
-    protect_path: Option<&str>,
-    ipv6_enabled: bool,
-) -> io::Result<SocketAddr> {
-    resolve_host_via_encrypted_dns(host, runtime_context, protect_path, ipv6_enabled)
-}
-
-pub(in crate::runtime) fn runtime_resolve_host_via_encrypted_dns_with_cancel(
-    host: &str,
-    runtime_context: Option<&ProxyRuntimeContext>,
-    protect_path: Option<&str>,
-    ipv6_enabled: bool,
-    should_cancel: &dyn Fn() -> bool,
-) -> io::Result<SocketAddr> {
-    resolve_host_via_encrypted_dns_with_cancel(host, runtime_context, protect_path, ipv6_enabled, should_cancel)
-}
-
-pub(in crate::runtime) fn runtime_encrypted_dns_ip_answers_for_host(
-    host: &str,
-    runtime_context: Option<&ProxyRuntimeContext>,
-    protect_path: Option<&str>,
-) -> io::Result<RuntimeEncryptedDnsIpAnswers> {
-    encrypted_dns_ip_answers_for_host(host, runtime_context, protect_path)
 }
 
 pub(in crate::runtime) fn runtime_detect_telegram_dc(target: SocketAddr) -> Option<u8> {
@@ -187,7 +158,7 @@ mod tests {
     use super::*;
     use local_network_fixture::{FixtureConfig, FixtureStack};
     use ripdpi_proxy_runtime_adapter::model::config::{RuntimeConfig, WsTunnelMode, ws_tunnel_settings};
-    use ripdpi_proxy_runtime_adapter::model::proxy_config::ProxyEncryptedDnsContext;
+    use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
     use std::net::{IpAddr, Ipv4Addr, SocketAddr};
     use std::time::Duration;
 
@@ -246,13 +217,16 @@ mod tests {
         let fixture = FixtureStack::start(dynamic_fixture_config()).expect("start fixture");
         let runtime_context = fixture_runtime_context(fixture.manifest().dns_http_port);
 
-        let host_addr =
-            runtime_resolve_host_via_encrypted_dns("kws2.web.telegram.org", Some(&runtime_context), None, true)
-                .expect("fallback host addr");
-        let answers = runtime_encrypted_dns_ip_answers_for_host("kws2.web.telegram.org", Some(&runtime_context), None)
-            .expect("fallback dns answers");
+        let host_addr = ripdpi_proxy_runtime_adapter::ws_bootstrap::resolve_host_via_encrypted_dns(
+            "kws2.web.telegram.org",
+            Some(&runtime_context),
+            None,
+            true,
+        )
+        .expect("fallback host addr");
         let state =
             crate::runtime::state::RuntimeState::test_with_context(RuntimeConfig::default(), Some(runtime_context));
+        let answers = state.encrypted_dns_ip_answers_for_host("kws2.web.telegram.org").expect("fallback dns answers");
         let tunnel_addr =
             state.resolve_ws_tunnel_addr(RuntimeTelegramDc::production(2), &|| false).expect("fallback bootstrap addr");
 

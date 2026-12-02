@@ -27,6 +27,7 @@ use fallback_order::FallbackEntry;
 const DOQ_DEMOTION_TTL: Duration = Duration::from_secs(3600);
 
 struct PoolInner {
+    pending: crate::DnsExchangeGroup<()>,
     resolvers: Vec<EncryptedDnsResolver>,
     /// Public endpoint labels (`EncryptedDnsResolver::endpoint_label`), possibly shared by several resolvers.
     labels: Vec<String>,

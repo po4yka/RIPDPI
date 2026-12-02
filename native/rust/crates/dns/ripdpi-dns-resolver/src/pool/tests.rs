@@ -38,6 +38,80 @@ fn cloudflare_doh_endpoint() -> EncryptedDnsEndpoint {
     }
 }
 
+/// # Cancel safety:
+/// cancel-safe: the test drops both waiters and the listener at scope exit.
+#[tokio::test]
+async fn cancelling_one_of_two_identical_queries_preserves_the_pending_endpoint_observation() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let endpoint = EncryptedDnsEndpoint {
+        host: "localhost".into(),
+        bootstrap_ips: vec![Ipv4Addr::LOCALHOST.into()],
+        doh_url: Some(format!("http://127.0.0.1:{port}/dns-query")),
+        ..google_doh_endpoint()
+    };
+    let pool = ResolverPool::builder().add_endpoint(endpoint, EncryptedDnsTransport::Direct).build().unwrap();
+    let key = &pool.inner.keys[0];
+    let first = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x04pool\x04test\x00\x00\x01\x00\x01";
+    let mut second = *first;
+    second[0] = 0xab;
+    let mut a = Box::pin(pool.exchange(first));
+    let mut b = Box::pin(pool.exchange(&second));
+    assert!(futures::poll!(&mut a).is_pending());
+    assert!(futures::poll!(&mut b).is_pending());
+    drop(a);
+    assert_eq!(pool.health_registry().observation_count_in_scope(pool.network_scope(), key), 0);
+    drop(b);
+    assert_eq!(pool.health_registry().observation_count_in_scope(pool.network_scope(), key), 1);
+}
+
+#[test]
+fn blocking_pool_call_and_overlapping_waiter_count_one_upstream_outcome() {
+    use std::io::Write;
+    use std::sync::mpsc;
+    use std::thread;
+
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let endpoint = EncryptedDnsEndpoint {
+        host: "localhost".into(),
+        bootstrap_ips: vec![Ipv4Addr::LOCALHOST.into()],
+        doh_url: Some(format!("http://127.0.0.1:{port}/dns-query")),
+        ..google_doh_endpoint()
+    };
+    let pool = ResolverPool::builder().add_endpoint(endpoint, EncryptedDnsTransport::Direct).build().unwrap();
+    let first = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x04pool\x04test\x00\x00\x01\x00\x01";
+    let mut second = *first;
+    second[0] = 0xab;
+    let timeout = Duration::from_secs(3);
+    thread::scope(|scope| {
+        let (arrived, accepted) = mpsc::sync_channel(1);
+        let (release, released) = mpsc::sync_channel(1);
+        scope.spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream.set_read_timeout(Some(timeout)).unwrap();
+            let (_, mut response) = crate::tests::read_http_request(&mut stream);
+            arrived.send(()).unwrap();
+            released.recv_timeout(timeout).unwrap();
+            response[2] |= 0x80;
+            write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/dns-message\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", response.len()).unwrap();
+            stream.write_all(&response).unwrap();
+        });
+        let blocking = scope.spawn(|| pool.exchange_blocking(first));
+        accepted.recv_timeout(timeout).unwrap();
+        let runtime = pool.inner.resolvers[0].blocking_runtime().unwrap().get();
+        let answer = runtime.block_on(async {
+            let mut waiter = Box::pin(pool.exchange(&second));
+            assert!(futures::poll!(&mut waiter).is_pending());
+            release.send(()).unwrap();
+            tokio::time::timeout(timeout, waiter).await.unwrap().unwrap()
+        });
+        assert_eq!(&answer.response_bytes[..2], &second[..2]);
+        assert_eq!(&blocking.join().unwrap().unwrap().response_bytes[..2], &first[..2]);
+    });
+    assert_eq!(pool.health_registry().observation_count_in_scope(pool.network_scope(), &pool.inner.keys[0]), 1);
+}
+
 #[test]
 fn builder_creates_pool_with_correct_length() {
     let pool = ResolverPool::builder()

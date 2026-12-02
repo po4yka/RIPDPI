@@ -1,4 +1,4 @@
-//! A burst of concurrent lookups on one resolver must not open one upstream connection per lookup.
+mod shared_exchange;
 
 use std::net::{IpAddr, Ipv4Addr, TcpStream};
 use std::sync::Arc;
@@ -13,16 +13,22 @@ use crate::{
     EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsProtocol, EncryptedDnsResolver, EncryptedDnsTransport,
 };
 
-const BURST: usize = 16;
+const BURST: u16 = 16;
+
+pub(super) fn with_edns_payload(query: &[u8], size: u16) -> Vec<u8> {
+    let mut message = hickory_proto::op::Message::from_vec(query).unwrap();
+    message.edns.get_or_insert_with(hickory_proto::op::Edns::new).set_max_payload(size);
+    message.to_vec().unwrap()
+}
 
 /// # Cancel safety
 ///
 /// cancel-safe: every lookup is a task in the set; dropping the set aborts them.
 async fn run_burst(resolver: &EncryptedDnsResolver, query: &[u8]) {
     let mut lookups = JoinSet::new();
-    for _ in 0..BURST {
+    for index in 0..BURST {
         let resolver = resolver.clone();
-        let query = query.to_vec();
+        let query = with_edns_payload(query, 1232 + index);
         lookups.spawn(async move { resolver.exchange(&query).await });
     }
     while let Some(result) = lookups.join_next().await {
@@ -133,7 +139,6 @@ async fn dot_burst_reuses_a_bounded_set_of_connections() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn doq_burst_against_a_blackholed_upstream_fails_after_one_connect_attempt() {
-    // A bound UDP socket that never answers: every QUIC handshake times out.
     let blackhole = std::net::UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     let timeout = Duration::from_millis(300);
     let resolver = EncryptedDnsResolver::with_timeout(
@@ -156,9 +161,9 @@ async fn doq_burst_against_a_blackholed_upstream_fails_after_one_connect_attempt
     let query = build_query("burst.test");
     let started = std::time::Instant::now();
     let mut lookups = JoinSet::new();
-    for _ in 0..8 {
+    for index in 0..8 {
         let resolver = resolver.clone();
-        let query = query.clone();
+        let query = with_edns_payload(&query, 1232 + index);
         lookups.spawn(async move { resolver.exchange(&query).await });
     }
     while let Some(result) = lookups.join_next().await {

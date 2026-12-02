@@ -682,7 +682,8 @@ async fn concurrent_doh_queries_over_a_unix_socks_route_share_one_connection() {
     let (proxy, _) = start_unix_socks_proxy(&socket, "fixture.test", fixture.port, 1, false);
     let resolver = h2_resolver(&fixture, &socket, DEFAULT_TIMEOUT);
 
-    let replies = futures::future::join_all((0..6).map(|_| resolver.exchange(&query))).await;
+    let queries: Vec<_> = (0..6).map(|index| super::burst::with_edns_payload(&query, 1232 + index)).collect();
+    let replies = futures::future::join_all(queries.iter().map(|request| resolver.exchange(request))).await;
 
     for reply in replies {
         assert_eq!(extract_ip_answers(&reply.expect("DoH response")).expect("answers"), vec!["198.18.0.79"]);

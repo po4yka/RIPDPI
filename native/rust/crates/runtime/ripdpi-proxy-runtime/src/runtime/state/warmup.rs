@@ -8,12 +8,8 @@ impl RuntimeState {
         self.warmup_probe_settings.response_buffer_size
     }
     pub(in crate::runtime) fn resolve_warmup_probe_host(&self, host: &str) -> io::Result<SocketAddr> {
-        runtime_resolve_host_via_encrypted_dns(
-            host,
-            self.runtime_context.as_ref(),
-            self.warmup_probe_settings.protect_path.as_deref(),
-            self.warmup_probe_settings.ipv6_enabled,
-        )
+        self.dns_lookup(host, self.warmup_probe_settings.protect_path.as_deref())?
+            .first_address(self.warmup_probe_settings.ipv6_enabled, &|| false)
     }
     /// True in VPN mode, where the system resolver is the underlying network's resolver.
     pub(in crate::runtime) fn warmup_runs_under_vpn(&self) -> bool {

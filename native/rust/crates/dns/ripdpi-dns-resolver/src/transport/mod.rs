@@ -9,7 +9,7 @@ pub(crate) use client::{
     build_client_config, build_doh_client, build_doh_fallback_client, build_manual_doh_tls_config,
     build_unix_doh_tls_config, doh_request_target, tls_version_refused,
 };
-pub(crate) use edns::{prepare_query, restore_response};
+pub(crate) use edns::{prepare_query, restore_response, unsigned_message};
 pub(crate) use framing::{
     STREAM_CLOSED_BEFORE_FRAME, dns_length_codec, read_length_prefixed_frame_async, write_length_prefixed_frame_async,
 };

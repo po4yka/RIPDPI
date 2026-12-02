@@ -11,13 +11,16 @@ impl ResolverPool {
     /// Callers bound the total time with `tokio::time::timeout`.
     ///
     /// # Cancel safety:
-    /// cancel-safe: the only `.await` is the per-resolver `exchange_with_metadata` call (itself cancel-safe).
-    /// If the future is dropped there, the guard records exactly one failure for that resolver (no DoQ
-    /// demotion, because the cause is unknown). Attempts that already finished keep their recorded outcome.
-    /// A completed attempt disarms the guard before it records, with no `.await` in between, so a drop never
-    /// adds a second record. Dropping `exchange` for any reason, including shutdown or a lost `select!` race,
-    /// therefore counts as a failure of the in-flight resolver.
+    /// cancel-safe: each caller owns its interest in the exchange. Dropping the last caller
+    /// drops the outstanding attempt, which records one failure through its guard.
     pub async fn exchange(&self, query: &[u8]) -> Result<EncryptedDnsExchangeSuccess, EncryptedDnsError> {
+        let pool = self.clone();
+        self.inner.pending.exchange((), query, move |wire| async move { pool.try_endpoints(&wire).await }).await
+    }
+
+    /// # Cancel safety:
+    /// cancel-safe: the attempt guard records one failure if the pending endpoint is cancelled.
+    async fn try_endpoints(&self, query: &[u8]) -> Result<EncryptedDnsExchangeSuccess, EncryptedDnsError> {
         let order = self.eligible_order()?;
 
         let mut last_error = EncryptedDnsError::InvalidEndpoint("no resolvers tried".to_string());
@@ -44,23 +47,12 @@ impl ResolverPool {
 
     /// Blocking variant of `exchange`.
     pub fn exchange_blocking(&self, query: &[u8]) -> Result<EncryptedDnsExchangeSuccess, EncryptedDnsError> {
-        let order = self.eligible_order()?;
-
-        let mut last_error = EncryptedDnsError::InvalidEndpoint("no resolvers tried".to_string());
-        for idx in order {
-            let started = Instant::now();
-            match self.inner.resolvers[idx].exchange_blocking_with_metadata(query) {
-                Ok(success) => {
-                    self.record_success(idx, &success);
-                    return Ok(success);
-                }
-                Err(err) => {
-                    self.record_failure(idx, &err, elapsed_ms(started));
-                    last_error = err;
-                }
-            }
-        }
-        Err(last_error)
+        let owner = self
+            .inner
+            .resolvers
+            .first()
+            .ok_or_else(|| EncryptedDnsError::InvalidEndpoint("resolver pool is empty".into()))?;
+        owner.blocking_runtime()?.get().block_on(self.exchange(query))
     }
 
     fn eligible_order(&self) -> Result<Vec<usize>, EncryptedDnsError> {

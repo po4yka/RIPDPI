@@ -3,7 +3,7 @@ use std::net::Ipv6Addr;
 use std::sync::mpsc;
 use std::time::Instant;
 
-fn resolver(port: u16, timeout: Duration) -> EncryptedDnsResolver {
+pub(super) fn resolver(port: u16, timeout: Duration) -> EncryptedDnsResolver {
     let mut endpoint = dot_fixture_endpoint(port);
     endpoint.protocol = EncryptedDnsProtocol::Doh;
     endpoint.host = "127.0.0.1".into();

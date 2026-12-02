@@ -4,6 +4,7 @@ use ripdpi_dns_resolver::EncryptedDnsResolver;
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
 
+use super::direct_dns::DirectExchanges;
 use super::worker::resolve_request;
 use super::{DnsRequest, DnsResponse};
 
@@ -21,6 +22,7 @@ pub(in crate::io_loop) fn spawn_dns_worker(
     tokio::spawn(async move {
         // Dropping the set on exit aborts lookups that are still in flight.
         let mut in_flight = JoinSet::new();
+        let direct_exchanges = DirectExchanges::default();
         loop {
             // biased; keeps the cancellation arm in pole position so the worker stops
             // promptly on shutdown instead of draining queued DNS requests first.
@@ -39,7 +41,7 @@ pub(in crate::io_loop) fn spawn_dns_worker(
                     let Some(request) = request else {
                         break;
                     };
-                    in_flight.spawn(resolve_and_send(request, resolver.clone(), timeout, resp_tx.clone()));
+                    in_flight.spawn(resolve_and_send(request, resolver.clone(), direct_exchanges.clone(), timeout, resp_tx.clone()));
                 }
             }
         }
@@ -49,15 +51,29 @@ pub(in crate::io_loop) fn spawn_dns_worker(
 
 /// # Cancel safety
 ///
-/// cancel-safe: the lookup owns its request I/O (see `resolve_request`), and an
+/// cancel-safe: the lookup releases its interest in the exchange on drop, and an
 /// aborted send drops only this lookup's response.
 async fn resolve_and_send(
-    request: DnsRequest,
+    mut request: DnsRequest,
     resolver: EncryptedDnsResolver,
+    direct_exchanges: DirectExchanges,
     timeout: Duration,
     resp_tx: tokio::sync::mpsc::Sender<DnsResponse>,
 ) {
-    let response = resolve_request(request, &resolver, timeout).await;
+    let reply = request.tcp_reply.take();
+    let lookup = resolve_request(request, &resolver, &direct_exchanges, timeout);
+    let response = if let Some(mut reply) = reply {
+        tokio::select! {
+            biased;
+            _ = reply.closed() => return,
+            mut result = lookup => {
+                result.tcp_reply = Some(reply);
+                result
+            }
+        }
+    } else {
+        lookup.await
+    };
     // A closed receiver means the tunnel loop is gone; the dispatcher stops on it too.
     let _ = resp_tx.send(response).await;
 }

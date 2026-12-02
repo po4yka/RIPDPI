@@ -7,6 +7,7 @@ mod https_service_binding;
 mod odoh;
 mod pool;
 mod resolver;
+mod shared_exchange;
 mod transport;
 mod types;
 
@@ -29,6 +30,7 @@ pub use odoh::{
 };
 pub use pool::{ResolverPool, ResolverPoolBuilder};
 pub use resolver::EncryptedDnsResolver;
+pub use shared_exchange::DnsExchangeGroup;
 pub use transport::{
     IpAnswerFamily, IpAnswerRecord, ensure_response_matches_query, extract_ip_answer_records, extract_ip_answers,
     extract_ip_answers_for_query, validate_dns_response_for_query,

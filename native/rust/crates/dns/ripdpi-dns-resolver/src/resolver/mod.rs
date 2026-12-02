@@ -243,15 +243,23 @@ impl EncryptedDnsResolver {
     /// timeout. The deadline lets every bootstrap IP be tried once but stops
     /// retries from stacking the stages further.
     ///
-    /// # Cancel safety
-    ///
-    /// Cancel-safe: every protocol exchange either owns its stream and drops it
-    /// on cancellation, or (DoT) uses a shared connection whose exchange keeps
-    /// the stream in step when dropped; the overall deadline relies on this.
+    /// # Cancel safety:
+    /// cancel-safe: each caller releases its own interest. The last caller cancels the
+    /// underlying exchange, including its transport-specific stream or pending DoT ID.
     pub async fn exchange_with_metadata(
         &self,
         query_bytes: &[u8],
     ) -> Result<EncryptedDnsExchangeSuccess, EncryptedDnsError> {
+        let resolver = self.clone();
+        self.inner
+            .exchanges
+            .exchange(None, query_bytes, move |query| async move { resolver.exchange_once(&query).await })
+            .await
+    }
+
+    /// # Cancel safety:
+    /// cancel-safe: dropping the future releases the protocol exchange and its deadline.
+    async fn exchange_once(&self, query_bytes: &[u8]) -> Result<EncryptedDnsExchangeSuccess, EncryptedDnsError> {
         let started = std::time::Instant::now();
         let deadline = self.exchange_deadline();
         let response_bytes =
@@ -276,6 +284,8 @@ impl EncryptedDnsResolver {
         })
     }
 
+    /// # Cancel safety:
+    /// cancel-safe: a cancelled caller releases its interest in the shared exchange.
     pub async fn exchange(&self, query_bytes: &[u8]) -> Result<Vec<u8>, EncryptedDnsError> {
         self.exchange_with_metadata(query_bytes).await.map(|success| success.response_bytes)
     }
@@ -284,7 +294,7 @@ impl EncryptedDnsResolver {
     /// budget across bootstrap IPs and reserves time for the query.
     ///
     /// # Cancel safety:
-    /// cancel-safe: dropping the exchange releases its dedicated stream.
+    /// cancel-safe: dropping the last caller releases the stream. Other callers retain their own deadline.
     pub async fn exchange_doq_until(
         &self,
         query_bytes: &[u8],
@@ -294,9 +304,20 @@ impl EncryptedDnsResolver {
             return Err(EncryptedDnsError::InvalidEndpoint("expected a DoQ endpoint".to_string()));
         }
         let deadline = deadline.into();
-        tokio::time::timeout_at(deadline, self.exchange_protocol(query_bytes, Some(deadline)))
+        let resolver = self.clone();
+        let exchange = self.inner.exchanges.exchange(Some(deadline), query_bytes, move |query| async move {
+            let started = std::time::Instant::now();
+            let response_bytes = resolver.exchange_protocol(&query, Some(deadline)).await?;
+            Ok(EncryptedDnsExchangeSuccess {
+                response_bytes,
+                endpoint_label: resolver.endpoint_label(),
+                latency_ms: started.elapsed().as_millis().try_into().unwrap_or(u64::MAX),
+            })
+        });
+        tokio::time::timeout_at(deadline, exchange)
             .await
             .map_err(|_| crate::DoqErrorKind::QueryTimeout.error("DoQ exchange timeout"))?
+            .map(|response| response.response_bytes)
     }
 
     pub fn exchange_blocking_with_metadata(
@@ -317,7 +338,7 @@ impl EncryptedDnsResolver {
     }
 
     /// # Cancel safety:
-    /// cancel-safe: the owned exchange future is dropped on cancellation, including its partial stream.
+    /// cancel-safe: cancellation detaches the caller. The last caller drops the pending exchange.
     async fn exchange_until_cancel(
         &self,
         query_bytes: &[u8],
@@ -335,7 +356,7 @@ impl EncryptedDnsResolver {
         }
     }
 
-    fn blocking_runtime(&self) -> Result<&state::BlockingRuntime, EncryptedDnsError> {
+    pub(crate) fn blocking_runtime(&self) -> Result<&state::BlockingRuntime, EncryptedDnsError> {
         if tokio::runtime::Handle::try_current().is_ok() {
             return Err(EncryptedDnsError::TaskJoin(
                 "blocking encrypted DNS exchange cannot run inside a Tokio runtime".to_string(),

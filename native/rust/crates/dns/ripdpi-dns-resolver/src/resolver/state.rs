@@ -28,6 +28,7 @@ pub(crate) type DnsCryptCacheEntry = (DnsCryptCachedCertificate, Option<(Instant
 
 #[derive(Debug)]
 pub(crate) struct ResolverInner {
+    pub(super) exchanges: crate::DnsExchangeGroup<Option<tokio::time::Instant>>,
     pub(crate) endpoint: EncryptedDnsEndpoint,
     pub(crate) transport: EncryptedDnsTransport,
     pub(crate) timeout: Duration,
@@ -134,6 +135,7 @@ pub(crate) fn build_inner(
         tls_verifiers.tls_verifier.is_some() && tls_verifiers.dot_pin_verifier.is_none();
 
     Ok(ResolverInner {
+        exchanges: crate::DnsExchangeGroup::default(),
         endpoint: normalized,
         transport,
         timeout,

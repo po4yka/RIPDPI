@@ -4,7 +4,11 @@ use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
 use hickory_proto::op::Message;
-use ripdpi_dns_resolver::{EncryptedDnsExchangeSuccess, ensure_response_matches_query};
+use ripdpi_dns_resolver::{
+    DnsExchangeGroup, EncryptedDnsError, EncryptedDnsExchangeSuccess, ensure_response_matches_query,
+};
+
+use super::DirectDnsRequest;
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -14,18 +18,28 @@ use crate::dns::{bind_direct_dns_socket, is_direct_dns_generation_current};
 /// would give each less than one RTT on a slow (2G, satellite) underlay.
 const MIN_CANDIDATE_SLOT: Duration = Duration::from_secs(1);
 
-/// # Cancel safety
-///
-/// Cancel-safe: cancellation drops the sole request-owned socket. DNS is
-/// read-only and no shared/cache state is committed before a complete,
-/// validated response is returned.
+pub(super) type DirectExchanges = DnsExchangeGroup<(DirectDnsRequest, u16)>;
+
+/// # Cancel safety:
+/// cancel-safe: a caller releases its interest on drop. The last caller drops the bound socket.
 pub(super) async fn exchange(
+    pending: &DirectExchanges,
     query: &[u8],
-    candidates: &[IpAddr],
-    generation: u64,
+    route: DirectDnsRequest,
     timeout: Duration,
-) -> io::Result<EncryptedDnsExchangeSuccess> {
-    exchange_on_port(query, candidates, generation, timeout, 53).await
+    port: u16,
+) -> Result<EncryptedDnsExchangeSuccess, String> {
+    pending
+        .exchange((route.clone(), port), query, move |wire| async move {
+            exchange_on_port(&wire, &route.candidates, route.generation, timeout, port)
+                .await
+                .map_err(|err| EncryptedDnsError::Request(err.to_string()))
+        })
+        .await
+        .map_err(|err| match err {
+            EncryptedDnsError::Request(message) => message,
+            other => other.to_string(),
+        })
 }
 
 /// # Cancel safety
@@ -328,16 +342,24 @@ mod tests {
                 udp.send_to(&formerr, peer).await.expect("FORMERR reply");
             });
             let started = Instant::now();
-            let success = exchange_on_port(
-                &wire_query(0x5151),
-                &[IpAddr::V4(Ipv4Addr::LOCALHOST)],
-                17,
-                Duration::from_secs(2),
-                port,
-            )
-            .await
-            .expect("FORMERR is a valid answer");
-            assert_eq!(success.response_bytes, expected);
+            let pending = super::DirectExchanges::default();
+            let route = super::DirectDnsRequest { generation: 17, candidates: Box::new([Ipv4Addr::LOCALHOST.into()]) };
+            let old_network = super::DirectDnsRequest { generation: 16, ..route.clone() };
+            let first = wire_query(0x5151);
+            let second = wire_query(0xabcd);
+            let timeout = Duration::from_secs(2);
+            let (first, second, stale) = tokio::join!(
+                biased;
+                super::exchange(&pending, &first, route.clone(), timeout, port),
+                super::exchange(&pending, &second, route, timeout, port),
+                super::exchange(&pending, &second, old_network, timeout, port),
+            );
+            assert_eq!(first.expect("FORMERR is a valid answer").response_bytes, expected);
+            assert_eq!(
+                second.expect("second client shares the response").response_bytes,
+                wire_reply_without_question(0xabcd, 1)
+            );
+            assert!(stale.is_err());
             assert!(started.elapsed() < Duration::from_millis(500));
             server.await.expect("UDP fixture task");
         });

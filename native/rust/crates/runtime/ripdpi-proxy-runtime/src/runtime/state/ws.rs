@@ -76,13 +76,9 @@ impl RuntimeState {
                 .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "WS carrier requires a tunnelable DC"))?;
             (host, 443)
         };
-        let resolved = runtime_resolve_host_via_encrypted_dns_with_cancel(
-            &host,
-            self.runtime_context.as_ref(),
-            self.ws_tunnel_settings.protect_path.as_deref(),
-            false,
-            should_cancel,
-        )?;
+        let resolved = self
+            .dns_lookup(&host, self.ws_tunnel_settings.protect_path.as_deref())?
+            .first_address(false, should_cancel)?;
         Ok(SocketAddr::new(resolved.ip(), port))
     }
 }

@@ -3,6 +3,7 @@ use std::borrow::Cow;
 use hickory_proto::op::{Edns, Message};
 use hickory_proto::rr::RecordType;
 use hickory_proto::rr::rdata::opt::{EdnsCode, EdnsOption};
+use hickory_proto::serialize::binary::{BinDecodable, BinDecoder};
 
 /// RFC 8467 4.1: pad queries to a multiple of this many octets.
 const PADDING_BLOCK: usize = 128;
@@ -23,20 +24,29 @@ fn is_keepalive_or_padding(code: EdnsCode) -> bool {
     matches!(u16::from(code), OPT_CODE_KEEPALIVE | OPT_CODE_PADDING)
 }
 
+pub(crate) fn unsigned_message(wire: &[u8]) -> Option<Message> {
+    let mut decoder = BinDecoder::new(wire);
+    let message = Message::read(&mut decoder).ok()?;
+    // A TSIG or SIG(0) signature covers the original bytes; without hickory's dnssec feature TSIG stays in additionals.
+    let additional_count = u16::from_be_bytes([wire[10], wire[11]]);
+    if !decoder.is_empty()
+        || message.additionals.len() + usize::from(message.edns.is_some()) != usize::from(additional_count)
+        || message.signature.is_some()
+        || message.additionals.iter().any(|record| matches!(record.record_type(), RecordType::SIG | RecordType::TSIG))
+    {
+        return None;
+    }
+    Some(message)
+}
+
 /// Strips client EDNS options 11 and 12 and, when `pad` is set, adds an RFC 8467 block-128 padding option.
 ///
 /// The query is returned unchanged when it does not parse, carries a signature, or needs no change.
 pub(crate) fn prepare_query(query: &[u8], pad: bool) -> (Cow<'_, [u8]>, EdnsChange) {
     let unchanged = || (Cow::Borrowed(query), EdnsChange::Unchanged);
-    let Ok(mut message) = Message::from_vec(query) else {
+    let Some(mut message) = unsigned_message(query) else {
         return unchanged();
     };
-    // A TSIG or SIG(0) signature covers the original bytes; without hickory's dnssec feature TSIG stays in additionals.
-    if message.signature.is_some()
-        || message.additionals.iter().any(|record| matches!(record.record_type(), RecordType::SIG | RecordType::TSIG))
-    {
-        return unchanged();
-    }
 
     let had_opt = message.edns.is_some();
     let mut edns = message.edns.take().unwrap_or_else(|| {
@@ -85,7 +95,7 @@ pub(crate) fn restore_response(response: Vec<u8>, change: EdnsChange) -> Vec<u8>
     if change == EdnsChange::Unchanged {
         return response;
     }
-    let Ok(mut message) = Message::from_vec(&response) else {
+    let Some(mut message) = unsigned_message(&response) else {
         return response;
     };
     // An extended RCODE (BADVERS, BADCOOKIE) lives in the OPT; removing it would turn the code into another one.
@@ -151,6 +161,15 @@ mod tests {
         assert_eq!(change, EdnsChange::Added);
         assert_eq!(expected.len(), 128);
         assert_eq!(out.as_ref(), expected.as_slice());
+    }
+
+    #[test]
+    fn signed_response_keeps_the_original_opt_and_signature_bytes() {
+        let mut response = with_opt(2, &opt_rr(false, &PADDING2));
+        response[2] |= 0x80;
+        response.extend([0, 0, 24, 0, 255, 0, 0, 0, 0, 0, 20]);
+        response.extend([0; 20]);
+        assert_eq!(restore_response(response.clone(), EdnsChange::Added), response);
     }
 
     #[test]

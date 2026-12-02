@@ -1,5 +1,4 @@
 use super::{RuntimeState, handshake::resolve_localhost};
-use ripdpi_proxy_runtime_adapter::ws_bootstrap::resolve_host_candidates_via_encrypted_dns_with_cancel;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -31,15 +30,9 @@ impl RuntimeState {
         if !config.resolve {
             return Vec::new();
         }
-        resolve_host_candidates_via_encrypted_dns_with_cancel(
-            host,
-            self.runtime_context.as_ref(),
-            self.handshake_protect_path().as_deref(),
-            config.ipv6,
-            deadline,
-            &|| self.shutdown_requested(),
-        )
-        .unwrap_or_default()
+        self.dns_lookup(host, self.handshake_protect_path().as_deref())
+            .and_then(|lookup| lookup.addresses(config.ipv6, deadline, &|| self.shutdown_requested()))
+            .unwrap_or_default()
     }
 
     pub(in crate::runtime) fn with_domain_candidates(&self, addresses: Vec<SocketAddr>, host: Option<String>) -> Self {

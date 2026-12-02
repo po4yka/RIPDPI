@@ -11,11 +11,14 @@ impl RuntimeState {
         &self,
         host: &str,
     ) -> io::Result<RuntimeEncryptedDnsIpAnswers> {
-        runtime_encrypted_dns_ip_answers_for_host(
-            host,
-            self.runtime_context.as_ref(),
-            self.response_failure_evidence_settings.protect_path.as_deref(),
-        )
+        self.evidence_dns_resolvers
+            .for_host(
+                host,
+                self.runtime_context.as_ref(),
+                self.response_failure_evidence_settings.protect_path.as_deref(),
+                self.current_network_snapshot(),
+            )?
+            .ipv4_answers(&|| self.shutdown_requested())
     }
     pub(in crate::runtime) fn shutdown_requested(&self) -> bool {
         self.control.as_ref().map_or_else(crate::process::shutdown_requested, |control| control.shutdown_requested())
@@ -32,12 +35,11 @@ impl RuntimeState {
     pub(in crate::runtime) fn block_signal_confirmation_allowed(&self) -> bool {
         self.current_network_snapshot().is_none_or(|snapshot| snapshot.validated && !snapshot.captive_portal)
     }
-    pub(in crate::runtime) fn resolve_encrypted_dns_host(
+    pub(super) fn dns_lookup<'a>(
         &self,
-        host: &str,
+        host: &'a str,
         protect_path: Option<&str>,
-        ipv6_enabled: bool,
-    ) -> io::Result<SocketAddr> {
-        runtime_resolve_host_via_encrypted_dns(host, self.runtime_context.as_ref(), protect_path, ipv6_enabled)
+    ) -> io::Result<ripdpi_proxy_runtime_adapter::ws_bootstrap::ProxyHostLookup<'a>> {
+        self.dns_resolvers.for_host(host, self.runtime_context.as_ref(), protect_path, self.current_network_snapshot())
     }
 }

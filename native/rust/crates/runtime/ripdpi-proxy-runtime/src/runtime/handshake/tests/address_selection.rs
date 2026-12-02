@@ -25,13 +25,17 @@ fn accept_by(listener: &TcpListener, deadline: Instant) -> TcpStream {
     }
 }
 
-fn address_dns(ipv6: bool, v4_answers: &'static [Ipv4Addr]) -> (ProxyRuntimeContext, thread::JoinHandle<()>) {
+fn address_dns(
+    expected_types: &'static [u16],
+    v4_answers: &'static [Ipv4Addr],
+    before_reply: impl Fn() + Send + 'static,
+) -> (ProxyRuntimeContext, thread::JoinHandle<()>) {
     let dns = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     let context = fixture_runtime_context(dns.local_addr().unwrap().port());
     let worker = thread::spawn(move || {
         let deadline = Instant::now() + Duration::from_secs(6);
         let mut types = Vec::new();
-        for _ in 0..if ipv6 { 2 } else { 1 } {
+        for _ in expected_types {
             let mut stream = accept_by(&dns, deadline);
             stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
             stream.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
@@ -63,11 +67,12 @@ fn address_dns(ipv6: bool, v4_answers: &'static [Ipv4Addr]) -> (ProxyRuntimeCont
                 answer.extend([0, 1, 0, 0, 0, 30, 0, address.len() as u8]);
                 answer.extend(address);
             }
+            before_reply();
             write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/dns-message\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", answer.len()).unwrap();
             stream.write_all(&answer).unwrap();
         }
         types.sort_unstable();
-        assert_eq!(types, if ipv6 { vec![1, 28] } else { vec![1] });
+        assert_eq!(types, expected_types);
     });
     (context, worker)
 }
@@ -84,7 +89,7 @@ fn proxy_exchange(
     http: bool,
     v4_answers: &'static [Ipv4Addr],
 ) -> (TcpStream, thread::JoinHandle<std::io::Result<()>>, thread::JoinHandle<()>) {
-    let (context, dns) = address_dns(config.network.ipv6, v4_answers);
+    let (context, dns) = address_dns(if config.network.ipv6 { &[1, 28] } else { &[1] }, v4_answers, || {});
     let state = runtime_state_with_context(config, Some(context));
     let (mut client, server) = connected_pair();
     client.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
@@ -249,4 +254,40 @@ fn direct_ipv6_wins_while_ipv4_waits_for_its_socks_greeting() {
     join(proxy).unwrap();
     join(dns);
     assert_eq!(origin.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
+}
+
+#[test]
+fn overlapping_tcp_and_udp_handshakes_receive_one_local_dns_answer() {
+    use std::sync::mpsc;
+    for same_runtime in [true, false] {
+        let (started, waiting) = mpsc::channel();
+        let (release, gate) = mpsc::channel();
+        let timeout = Duration::from_secs(4);
+        let expected_types: &[u16] = if same_runtime { &[1] } else { &[1, 1] };
+        let (context, dns) = address_dns(expected_types, &[Ipv4Addr::LOCALHOST], move || {
+            if started.send(()).is_ok() {
+                gate.recv_timeout(timeout).unwrap();
+            }
+        });
+        let mut config = test_config();
+        config.network.ipv6 = false;
+        let state = runtime_state_with_context(config.clone(), Some(context.clone()));
+        let udp_state = if same_runtime { state.clone() } else { runtime_state_with_context(config, Some(context)) };
+        thread::scope(|scope| {
+            let tcp = scope.spawn(|| state.resolve_tcp_addresses("dual.test", Instant::now() + timeout));
+            waiting.recv_timeout(timeout).expect("TCP lookup reached the local resolver");
+            drop(waiting);
+            let polls = std::cell::Cell::new(0);
+            let answer = udp_state.resolve_udp_name_with_cancel("dual.test", &|| {
+                polls.set(polls.get() + 1);
+                if polls.get() == 3 {
+                    let _ = release.send(());
+                }
+                false
+            });
+            assert_eq!(answer.map(|addr| addr.ip()), Some(Ipv4Addr::LOCALHOST.into()));
+            assert_eq!(tcp.join().unwrap(), vec![std::net::IpAddr::V4(Ipv4Addr::LOCALHOST)]);
+        });
+        dns.join().unwrap();
+    }
 }

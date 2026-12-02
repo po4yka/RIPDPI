@@ -99,6 +99,7 @@ impl ResolverPoolBuilder {
 
         Ok(ResolverPool {
             inner: Arc::new(PoolInner {
+                pending: crate::DnsExchangeGroup::default(),
                 resolvers,
                 labels,
                 keys,

@@ -87,10 +87,9 @@ use crate::runtime::state::model::udp::{
 };
 use crate::runtime::state::model::ws::{
     RuntimeEncryptedDnsIpAnswers, RuntimeTelegramDc, RuntimeWsTunnelConfig, WsSeedClassification,
-    runtime_classify_mtproto_seed, runtime_detect_telegram_dc, runtime_encrypted_dns_ip_answers_for_host,
-    runtime_relay_ws_tunnel, runtime_resolve_host_via_encrypted_dns,
-    runtime_resolve_host_via_encrypted_dns_with_cancel, runtime_should_ws_tunnel_fallback,
-    runtime_should_ws_tunnel_first, runtime_telegram_dc_host, runtime_ws_tunnel_config,
+    runtime_classify_mtproto_seed, runtime_detect_telegram_dc, runtime_relay_ws_tunnel,
+    runtime_should_ws_tunnel_fallback, runtime_should_ws_tunnel_first, runtime_telegram_dc_host,
+    runtime_ws_tunnel_config,
 };
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{NetworkReprobeTracker, NetworkSnapshot, ProxyRuntimeContext};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::{
@@ -105,12 +104,15 @@ use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationContro
 use ripdpi_proxy_runtime_adapter::raw_packet_requirements::{
     raw_packet_requirements, validate_ip_fragmentation_support,
 };
+use ripdpi_proxy_runtime_adapter::ws_bootstrap::ProxyDnsResolvers;
 use ripdpi_ws_transport_port::WsTransport;
 pub(super) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(super) const UDP_FLOW_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Clone)]
 pub(super) struct RuntimeState {
+    dns_resolvers: Arc<ProxyDnsResolvers>,
+    evidence_dns_resolvers: Arc<ProxyDnsResolvers>,
     domain_candidates: Option<std::sync::Arc<domain_candidates::DomainCandidates>>,
     listener_settings: ListenerSettings,
     listener_binding: Option<listener::ListenerBinding>,
@@ -375,6 +377,8 @@ impl RuntimeState {
             telemetry,
             reports_failures: true,
             app_scope: None,
+            dns_resolvers: Arc::default(),
+            evidence_dns_resolvers: Arc::default(),
             domain_candidates: None,
             runtime_context,
             lua_strategies,

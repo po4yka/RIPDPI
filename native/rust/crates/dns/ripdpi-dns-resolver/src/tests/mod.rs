@@ -1317,7 +1317,7 @@ fn serve_https_doh_raw(
     tls_stream.flush().expect("flush response");
 }
 
-fn read_http_request(stream: &mut impl Read) -> (String, Vec<u8>) {
+pub(crate) fn read_http_request(stream: &mut impl Read) -> (String, Vec<u8>) {
     let mut raw = Vec::new();
     let mut chunk = [0u8; 1];
     while !raw.windows(4).any(|window| window == b"\r\n\r\n") {

@@ -96,5 +96,18 @@ async fn slow_upstream_lookup_does_not_block_later_queries() {
         .expect("worker stays alive");
     assert_eq!(first.src.port(), 1002);
     assert!(first.upstream.is_ok(), "fast lookup must succeed: {:?}", first.upstream);
+    let mut tcp_clients = Vec::new();
+    for port in 2000..2032 {
+        let (reply, client) = tokio::sync::oneshot::channel();
+        let mut slow = request(port, "slow.test");
+        slow.tcp_reply = Some(reply);
+        req_tx.send(slow).await.unwrap();
+        tcp_clients.push(client);
+    }
+    drop(tcp_clients);
+    req_tx.send(request(3000, "fast.test")).await.unwrap();
+    let next = tokio::time::timeout(Duration::from_secs(2), resp_rx.recv()).await.unwrap().unwrap();
+    assert_eq!(next.src.port(), 3000, "disconnected TCP callers must release the lookup slots");
+    assert!(next.upstream.is_ok());
     cancel.cancel();
 }

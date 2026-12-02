@@ -71,8 +71,7 @@ flowchart TD
     M --> N["Return synthetic IP\nto app"]
 ```
 
-The LRU stores address mappings, not DNS responses. Each query goes to the
-selected resolver. Synthetic A records have TTL zero. CNAME and negative
+The LRU stores address mappings. Concurrent standard queries with identical wire contents apart from the transaction ID can share a pending upstream exchange. Each client receives its own transaction ID. Direct queries also require the same network generation and the same ordered resolver addresses. A later query starts a fresh exchange. Synthetic A records have TTL zero. CNAME and negative
 response metadata remain in the reply. AAAA records are removed when IPv6
 routing is disabled and remain real IPv6 addresses when it is enabled.
 

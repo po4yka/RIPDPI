@@ -23,47 +23,43 @@ pub fn runtime_encrypted_dns_context_for_host(
     host: &str,
     runtime_context: Option<&ProxyRuntimeContext>,
 ) -> ProxyEncryptedDnsContext {
-    runtime_encrypted_dns_context_for_host_with_default(host, runtime_context, default_encrypted_dns_context)
+    runtime_encrypted_dns_context_for_host_with_default(
+        host,
+        runtime_context,
+        active_network_scope().as_deref(),
+        default_encrypted_dns_context,
+    )
 }
 
 pub(crate) fn runtime_encrypted_dns_context_for_host_with_default(
     host: &str,
     runtime_context: Option<&ProxyRuntimeContext>,
+    network_scope: Option<&str>,
     default_context: impl FnOnce() -> ProxyEncryptedDnsContext,
 ) -> ProxyEncryptedDnsContext {
-    select_encrypted_dns_context(host, runtime_context, &RESOLVER_SELECTION_CACHE, default_context)
+    select_encrypted_dns_context_scoped(
+        host,
+        runtime_context,
+        &RESOLVER_SELECTION_CACHE,
+        network_scope,
+        default_context,
+    )
 }
 
 /// Record the resolver that produced a successful answer for `host` so future
 /// resolutions on the same network prefer it. No-op when no network scope is
 /// published (caching stays disabled until the runtime publishes one) or when
 /// the context is not a learnable DoH preference.
-pub(crate) fn record_successful_resolver(host: &str, context: &ProxyEncryptedDnsContext, resolved_ip: IpAddr) {
-    record_successful_resolver_in(
-        &RESOLVER_SELECTION_CACHE,
-        active_network_scope().as_deref(),
-        host,
-        context,
-        resolved_ip,
-    );
+pub(crate) fn record_successful_resolver(
+    host: &str,
+    context: &ProxyEncryptedDnsContext,
+    resolved_ip: IpAddr,
+    network_scope: Option<&str>,
+) {
+    record_successful_resolver_in(&RESOLVER_SELECTION_CACHE, network_scope, host, context, resolved_ip);
 }
 
 // ── selection / recording internals (cache + scope injected for tests) ─────────
-
-pub(crate) fn select_encrypted_dns_context(
-    host: &str,
-    runtime_context: Option<&ProxyRuntimeContext>,
-    cache: &ResolverMappingCache,
-    default_context: impl FnOnce() -> ProxyEncryptedDnsContext,
-) -> ProxyEncryptedDnsContext {
-    select_encrypted_dns_context_scoped(
-        host,
-        runtime_context,
-        cache,
-        active_network_scope().as_deref(),
-        default_context,
-    )
-}
 
 pub(crate) fn select_encrypted_dns_context_scoped(
     host: &str,

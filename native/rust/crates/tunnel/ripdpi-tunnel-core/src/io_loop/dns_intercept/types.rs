@@ -13,7 +13,7 @@ pub(in crate::io_loop) struct DnsRequest {
     pub(in crate::io_loop) tcp_reply: Option<tokio::sync::oneshot::Sender<Vec<u8>>>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(in crate::io_loop) struct DirectDnsRequest {
     pub(in crate::io_loop) generation: u64,
     pub(in crate::io_loop) candidates: Box<[std::net::IpAddr]>,

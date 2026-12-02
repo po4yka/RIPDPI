@@ -233,17 +233,10 @@ impl RuntimeState {
         }
 
         let protect_path = self.handshake_protect_path();
-        match should_cancel {
-            Some(cancelled) => runtime_resolve_host_via_encrypted_dns_with_cancel(
-                host,
-                self.runtime_context.as_ref(),
-                protect_path.as_deref(),
-                session_config.ipv6,
-                cancelled,
-            ),
-            None => self.resolve_encrypted_dns_host(host, protect_path.as_deref(), session_config.ipv6),
-        }
-        .ok()
+        self.dns_lookup(host, protect_path.as_deref())
+            .ok()?
+            .first_address(session_config.ipv6, should_cancel.unwrap_or(&|| false))
+            .ok()
     }
     pub(in crate::runtime) fn resolve_handshake_name(&self, host: &str, deadline: Instant) -> Option<SocketAddr> {
         self.resolve_proxy_name_with_cancellation(
