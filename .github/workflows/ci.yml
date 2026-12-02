@@ -2150,9 +2150,10 @@ jobs:
 
       - name: Install CLI packet capture tools
         run: |
-          # The runner image ships cmake; bounded timeouts turn the Azure mirror
-          # stalls (up to 10 minutes per package) into fast retries.
-          apt_options=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          # The HTTP endpoint can serve a stale index after the signed release updates.
+          sudo sed -i 's|http://ports\.ubuntu\.com/ubuntu-ports|https://ports.ubuntu.com/ubuntu-ports|g' \
+            /etc/apt/sources.list.d/ubuntu.sources
+          apt_options=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Languages=none)
           packages=(libclang-dev tcpdump tshark)
           command -v cmake >/dev/null || packages+=(cmake)
           sudo apt-get "${apt_options[@]}" update
