@@ -77,6 +77,6 @@ Owners:
 Focused tests:
 
 - `./gradlew :core:data:settings:testDebugUnitTest --tests 'com.poyka.ripdpi.data.support.*'`
-- `./gradlew :app:testGithubDebugUnitTest --tests com.poyka.ripdpi.activities.MainActivityShellControllerTest --tests com.poyka.ripdpi.ui.navigation.RipDpiNavHostLogicTest`
+- `./gradlew :app:testGithubDebugUnitTest --tests com.poyka.ripdpi.activities.MainActivityShellControllerTest --tests com.poyka.ripdpi.ui.shell.RipDpiNavHostLogicTest`
 
 The registry tests check that the app rejects changes to protected settings and applies a permitted package only after each operation passes validation.
