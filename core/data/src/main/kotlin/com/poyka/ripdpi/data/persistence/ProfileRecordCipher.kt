@@ -33,6 +33,8 @@ class KeystoreProfileRecordCipher internal constructor(
     @Inject
     constructor() : this({ loadKey(create = true) }, { loadKey(create = false) })
 
+    // Limit concurrent profile cipher operations that can trigger Android Keystore pruning.
+    @Synchronized
     override fun seal(
         namespace: String,
         id: String,
@@ -46,6 +48,7 @@ class KeystoreProfileRecordCipher internal constructor(
         return byteArrayOf(FormatVersion) + cipher.iv + encrypted
     }
 
+    @Synchronized
     override fun open(
         namespace: String,
         id: String,
