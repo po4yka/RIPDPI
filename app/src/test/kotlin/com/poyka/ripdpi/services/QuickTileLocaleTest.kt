@@ -59,13 +59,14 @@ class QuickTileLocaleTest {
                 app.createConfigurationContext(
                     Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) },
                 )
-            for (state in listOf(QuickTileVisualState.Active, QuickTileVisualState.Inactive)) {
-                val id =
-                    if (state == QuickTileVisualState.Active) {
-                        R.string.qs_tile_label_connected
-                    } else {
-                        R.string.qs_tile_label_disconnected
-                    }
+            val labels =
+                mapOf(
+                    QuickTileVisualState.Active to R.string.qs_tile_label_connected,
+                    QuickTileVisualState.Inactive to R.string.qs_tile_label_disconnected,
+                    QuickTileVisualState.Reconnecting to
+                        com.poyka.ripdpi.core.service.R.string.notification_status_reconnecting,
+                )
+            for ((state, id) in labels) {
                 service.renderTileState(state)
                 if (state == QuickTileVisualState.Active) {
                     org.junit.Assert.assertNotEquals(
@@ -75,7 +76,7 @@ class QuickTileLocaleTest {
                 }
                 assertEquals("tile label $tag/$state", expected.getString(id), service.qsTile.label.toString())
                 val subtitleId =
-                    if (state == QuickTileVisualState.Active) {
+                    if (state != QuickTileVisualState.Inactive) {
                         R.string.qs_tile_subtitle_tap_disconnect
                     } else {
                         R.string.qs_tile_subtitle_tap_connect

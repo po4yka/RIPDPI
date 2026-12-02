@@ -94,6 +94,10 @@ object NetworkHandoverStates {
     const val Revalidated = "revalidated"
     const val Failed = "failed"
 
+    private val inProgress = setOf(Observed, WaitingForNetwork, DeferredCaptivePortal, Restarting, RetryScheduled)
+
+    fun isInProgress(state: String?): Boolean = state in inProgress
+
     fun isRuntimeReady(state: String?): Boolean = state == RuntimeReady || state == Revalidated
 }
 

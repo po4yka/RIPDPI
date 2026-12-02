@@ -8,6 +8,7 @@ import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeServiceController
 import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.data.AppSettingsSerializer
+import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
@@ -53,10 +54,29 @@ class QuickTileControllerTest {
             serviceStateStore.setStatus(AppStatus.Running, Mode.VPN)
             listeningScope.advanceUntilIdle()
 
+            val running = serviceStateStore.telemetry.value
+            serviceStateStore.updateTelemetry(
+                running.copy(networkHandoverState = NetworkHandoverStates.WaitingForNetwork),
+            )
+            listeningScope.advanceUntilIdle()
+            assertEquals(QuickTileVisualState.Reconnecting, host.renderedStates.last())
+            serviceStateStore.updateTelemetry(running.copy(networkHandoverState = NetworkHandoverStates.RuntimeReady))
+            listeningScope.advanceUntilIdle()
+            assertEquals(QuickTileVisualState.Active, host.renderedStates.last())
+
+            serviceStateStore.setStatus(AppStatus.Reconnecting, Mode.VPN)
+            listeningScope.advanceUntilIdle()
             serviceStateStore.setStatus(AppStatus.Blocked, Mode.VPN)
             listeningScope.advanceUntilIdle()
             assertEquals(
-                listOf(QuickTileVisualState.Inactive, QuickTileVisualState.Active, QuickTileVisualState.Blocked),
+                listOf(
+                    QuickTileVisualState.Inactive,
+                    QuickTileVisualState.Active,
+                    QuickTileVisualState.Reconnecting,
+                    QuickTileVisualState.Active,
+                    QuickTileVisualState.Reconnecting,
+                    QuickTileVisualState.Blocked,
+                ),
                 host.renderedStates,
             )
         }

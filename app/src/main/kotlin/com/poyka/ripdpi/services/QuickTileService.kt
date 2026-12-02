@@ -109,8 +109,13 @@ class QuickTileService :
     ) {
         val tileState =
             when (state) {
-                QuickTileVisualState.Blocked, QuickTileVisualState.Active -> Tile.STATE_ACTIVE
+                QuickTileVisualState.Active,
+                QuickTileVisualState.Blocked,
+                QuickTileVisualState.Reconnecting,
+                -> Tile.STATE_ACTIVE
+
                 QuickTileVisualState.Inactive -> Tile.STATE_INACTIVE
+
                 QuickTileVisualState.Unavailable -> Tile.STATE_UNAVAILABLE
             }
         val localizedContext = ContextCompat.getContextForLanguage(this)
@@ -118,9 +123,23 @@ class QuickTileService :
             this.state = tileState
             label =
                 when (state) {
-                    QuickTileVisualState.Blocked -> localizedContext.getString(ServiceR.string.vpn_traffic_blocked)
-                    QuickTileVisualState.Active -> localizedContext.getString(R.string.qs_tile_label_connected)
-                    else -> localizedContext.getString(R.string.qs_tile_label_disconnected)
+                    QuickTileVisualState.Blocked -> {
+                        localizedContext.getString(ServiceR.string.vpn_traffic_blocked)
+                    }
+
+                    QuickTileVisualState.Reconnecting -> {
+                        localizedContext.getString(
+                            ServiceR.string.notification_status_reconnecting,
+                        )
+                    }
+
+                    QuickTileVisualState.Active -> {
+                        localizedContext.getString(R.string.qs_tile_label_connected)
+                    }
+
+                    else -> {
+                        localizedContext.getString(R.string.qs_tile_label_disconnected)
+                    }
                 }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 subtitle =
@@ -128,7 +147,10 @@ class QuickTileService :
                         localizedContext.getString(R.string.status_connection_actuator_action_android_managed)
                     } else {
                         when (state) {
-                            QuickTileVisualState.Blocked, QuickTileVisualState.Active -> {
+                            QuickTileVisualState.Active,
+                            QuickTileVisualState.Blocked,
+                            QuickTileVisualState.Reconnecting,
+                            -> {
                                 localizedContext.getString(
                                     R.string.qs_tile_subtitle_tap_disconnect,
                                 )

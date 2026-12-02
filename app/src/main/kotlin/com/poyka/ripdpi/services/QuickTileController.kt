@@ -3,6 +3,7 @@ package com.poyka.ripdpi.services
 import com.poyka.ripdpi.AppStartupReadiness
 import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
@@ -21,10 +22,13 @@ import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 enum class QuickTileVisualState {
     Active,
+    Reconnecting,
     Blocked,
     Inactive,
     Unavailable,
@@ -66,7 +70,12 @@ internal class QuickTileController(
 
         statusJob =
             scope.launch {
-                combine(serviceStateStore.status, hardKillSwitch.snapshot) { _, _ -> Unit }.collect {
+                val recoveringMode =
+                    serviceStateStore.telemetry
+                        .map { snapshot ->
+                            snapshot.mode.takeIf { NetworkHandoverStates.isInProgress(snapshot.networkHandoverState) }
+                        }.distinctUntilChanged()
+                combine(serviceStateStore.status, hardKillSwitch.snapshot, recoveringMode) { _, _, _ -> Unit }.collect {
                     updateStatus(host)
                 }
             }
@@ -107,7 +116,7 @@ internal class QuickTileController(
             return
         }
 
-        if (currentTileState != QuickTileVisualState.Blocked) render(host, QuickTileVisualState.Active)
+        if (currentTileState == QuickTileVisualState.Inactive) render(host, QuickTileVisualState.Active)
         render(host, QuickTileVisualState.Unavailable)
 
         when (serviceStateStore.status.value.first) {
@@ -189,11 +198,29 @@ internal class QuickTileController(
     }
 
     private fun updateStatus(host: QuickTileHost) {
+        val (status, mode) = serviceStateStore.status.value
+        val telemetry = serviceStateStore.telemetry.value
         val state =
-            when (serviceStateStore.status.value.first) {
-                AppStatus.Blocked -> QuickTileVisualState.Blocked
-                AppStatus.Halted -> QuickTileVisualState.Inactive
-                AppStatus.Reconnecting, AppStatus.Running -> QuickTileVisualState.Active
+            when (status) {
+                AppStatus.Blocked -> {
+                    QuickTileVisualState.Blocked
+                }
+
+                AppStatus.Halted -> {
+                    QuickTileVisualState.Inactive
+                }
+
+                AppStatus.Reconnecting -> {
+                    QuickTileVisualState.Reconnecting
+                }
+
+                AppStatus.Running -> {
+                    if (telemetry.mode == mode && NetworkHandoverStates.isInProgress(telemetry.networkHandoverState)) {
+                        QuickTileVisualState.Reconnecting
+                    } else {
+                        QuickTileVisualState.Active
+                    }
+                }
             }
         render(host, state)
     }

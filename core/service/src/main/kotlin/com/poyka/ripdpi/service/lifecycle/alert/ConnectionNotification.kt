@@ -63,7 +63,7 @@ internal fun connectionNotificationPhase(
 ): ConnectionNotificationPhase? {
     if (telemetry.status == AppStatus.Blocked) return ConnectionNotificationPhase.Blocked
     val startedAt = telemetry.serviceStartedAt ?: return null
-    return if (telemetry.networkHandoverState in HandoverInProgressStates) {
+    return if (NetworkHandoverStates.isInProgress(telemetry.networkHandoverState)) {
         ConnectionNotificationPhase.Reconnecting
     } else {
         ConnectionNotificationPhase.Connected(telemetry.hasActiveImpairment(), traffic, startedAt)
@@ -75,15 +75,6 @@ private fun ServiceTelemetrySnapshot.hasActiveImpairment(): Boolean =
     relayFailed ||
         tunnelTelemetryStatus.state == RuntimeTelemetryState.EngineError ||
         proxyTelemetryStatus.state == RuntimeTelemetryState.EngineError
-
-private val HandoverInProgressStates =
-    setOf(
-        NetworkHandoverStates.Observed,
-        NetworkHandoverStates.WaitingForNetwork,
-        NetworkHandoverStates.DeferredCaptivePortal,
-        NetworkHandoverStates.Restarting,
-        NetworkHandoverStates.RetryScheduled,
-    )
 
 // A failed telemetry poll reports idle zeros; cumulative totals only reach zero on a real restart.
 internal fun ConnectionNotificationPhase.keepingTrafficFrom(previous: ConnectionNotificationPhase) =
