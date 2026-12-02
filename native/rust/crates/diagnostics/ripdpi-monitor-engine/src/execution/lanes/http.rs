@@ -138,6 +138,13 @@ mod tests {
     }
 
     #[test]
+    fn ipv6_redirects_compare_the_probe_target_by_address() {
+        assert!(redirect_leaves_site("2001:db8::1", "http://[2001:db8::2]/"));
+        assert!(!redirect_leaves_site("2001:db8::1", "//[2001:0DB8:0:0:0:0:0:1]/"));
+        assert!(!redirect_leaves_site("[::ffff:192.0.2.1]", "http://[::ffff:c000:201]/"));
+    }
+
+    #[test]
     fn sibling_subdomain_redirects_stay_on_the_site() {
         assert!(!redirect_leaves_site("www.google.com", "https://consent.google.com/ml?continue=x"));
         assert!(!redirect_leaves_site("www.youtube.com", "https://m.youtube.com/"));

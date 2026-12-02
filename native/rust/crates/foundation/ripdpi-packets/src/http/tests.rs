@@ -93,6 +93,23 @@ fn redirect_requires_a_different_dns_site() {
 }
 
 #[test]
+fn redirect_compares_ipv6_literals_by_address() {
+    for (source, location, changes_host) in [
+        ("[2001:db8::1]:8080", "https://[2001:0DB8:0:0:0:0:0:1]:443/login", false),
+        ("[2001:0DB8:0:0:0:0:0:1]", "//[2001:db8::1]/login", false),
+        ("[2001:db8::1]", "http://[2001:db8::2]/login", true),
+        ("[::ffff:192.0.2.1]", "https://[::ffff:c000:201]/", false),
+        ("[::ffff:192.0.2.1]", "https://192.0.2.1/", true),
+        ("192.0.2.1", "https://[::ffff:192.0.2.1]/", true),
+        ("[2001:db8::1]", "/login", false),
+    ] {
+        let request = format!("GET / HTTP/1.1\r\nHost: {source}\r\n\r\n");
+        let response = format!("HTTP/1.1 302 Found\r\nLocation: {location}\r\n\r\n");
+        assert_eq!(is_http_redirect(request.as_bytes(), response.as_bytes()), changes_host, "{source} -> {location}");
+    }
+}
+
+#[test]
 fn parse_http_ipv6_host_bracket() {
     let request = b"GET / HTTP/1.1\r\nHost: [::1]:8080\r\n\r\n";
     let parsed = parse_http(request).expect("parse ipv6 host");

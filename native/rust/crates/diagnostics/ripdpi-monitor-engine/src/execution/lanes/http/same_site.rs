@@ -2,7 +2,11 @@
 /// requested host: a sibling such as `www.google.com` -> `consent.google.com` stays on the site, and
 /// so does a relative Location.
 pub(super) fn redirect_leaves_site(host: &str, location: &str) -> bool {
-    let site = registrable_domain(host);
+    let literal = host.strip_prefix('[').and_then(|inner| inner.strip_suffix(']')).unwrap_or(host);
+    let site = match literal.parse::<std::net::Ipv6Addr>() {
+        Ok(ip) => std::borrow::Cow::Owned(format!("[{ip}]")),
+        Err(_) => std::borrow::Cow::Borrowed(registrable_domain(host)),
+    };
     let request = format!("GET / HTTP/1.1\r\nHost: {site}\r\n\r\n");
     let response = format!("HTTP/1.1 302 Found\r\nLocation: {location}\r\n\r\n");
     ripdpi_packets::is_http_redirect(request.as_bytes(), response.as_bytes())

@@ -54,11 +54,15 @@ pub fn http_request_authority(buffer: &[u8]) -> Option<HttpHost<'_>> {
     parse_authority(&uri[..authority_end], default_port, false)
 }
 
-fn parse_authority(value: &[u8], default_port: u16, require_port: bool) -> Option<HttpHost<'_>> {
+pub(super) fn ipv6_address(host: &[u8]) -> Option<Ipv6Addr> {
+    std::str::from_utf8(host).ok()?.parse().ok()
+}
+
+pub(super) fn parse_authority(value: &[u8], default_port: u16, require_port: bool) -> Option<HttpHost<'_>> {
     let (host, port) = if value.first() == Some(&b'[') {
         let close = value.iter().position(|byte| *byte == b']')?;
         let host = &value[1..close];
-        std::str::from_utf8(host).ok()?.parse::<Ipv6Addr>().ok()?;
+        ipv6_address(host)?;
         (host, value.get(close + 1..)?)
     } else if let Some(colon) = value.iter().position(|byte| *byte == b':') {
         (&value[..colon], &value[colon..])

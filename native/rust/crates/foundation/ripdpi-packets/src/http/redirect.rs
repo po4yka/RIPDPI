@@ -1,4 +1,4 @@
-use super::authority::http_request_authority;
+use super::authority::{http_request_authority, ipv6_address, parse_authority};
 use super::parse::{get_http_code, header_block_end};
 use crate::util::strncase_find;
 
@@ -46,17 +46,15 @@ pub fn is_http_redirect(req: &[u8], resp: &[u8]) -> bool {
     let end = authority.iter().position(|b| matches!(*b, b'/' | b'?' | b'#')).unwrap_or(authority.len());
     let authority = &authority[..end];
     let authority = authority.rsplit(|&b| b == b'@').next().unwrap_or(authority);
-    let location_host = if authority.starts_with(b"[") {
-        let Some(end) = authority.iter().position(|&b| b == b']') else {
+    if authority.starts_with(b"[") || host.contains(&b':') {
+        let Some(target) = parse_authority(authority, 80, false) else {
             return false;
         };
-        &authority[1..end]
-    } else {
-        let port_start = authority.iter().rposition(|&b| b == b':');
-        match port_start {
-            Some(at) if authority[at + 1..].iter().all(u8::is_ascii_digit) => &authority[..at],
-            _ => authority,
-        }
+        return ipv6_address(host) != ipv6_address(target.host);
+    }
+    let location_host = match authority.iter().rposition(|&b| b == b':') {
+        Some(at) if authority[at + 1..].iter().all(u8::is_ascii_digit) => &authority[..at],
+        _ => authority,
     };
     if location_host.is_empty() {
         return false;
