@@ -444,7 +444,10 @@ internal class VpnServiceRuntimeCoordinator(
         resolution: ConnectionPolicyResolution,
         appliedAt: Long,
     ) {
-        val startResult = runtimeCompositionCoordinator.restartAfterHandover(session, resolution, appliedAt)
+        val startResult =
+            telemetryCoordinator.trackHandover(session) {
+                runtimeCompositionCoordinator.restartAfterHandover(session, resolution, appliedAt)
+            }
         publishReplacementEvidence(session, resolution, startResult)
         monitorPacketBackend(packetBackendRuntime, ::retainProviderFailClosedBarrierIfActiveLocked)
     }
@@ -639,15 +642,11 @@ internal class VpnServiceRuntimeCoordinator(
     }
 
     private fun currentTransportFailoverSession(requestId: Long): VpnRuntimeSession? {
-        var session: VpnRuntimeSession? = null
-        val currentSession = runtimeSession
-        if (status != ServiceStatus.Connected || stopping || currentSession == null) {
-            log.w { "Ignoring transport failover restart while VPN runtime is not connected" }
-            transportFailoverApplyTracker.recordRollbackSafeFailure(requestId)
-        } else {
-            session = currentSession
-        }
-        return session
+        val session = runtimeSession
+        if (status == ServiceStatus.Connected && !stopping && session != null) return session
+        log.w { "Ignoring transport failover restart while VPN runtime is not connected" }
+        transportFailoverApplyTracker.recordRollbackSafeFailure(requestId)
+        return null
     }
 
     private suspend fun updateFailedStatusAfterRetainingProviderBarrier(

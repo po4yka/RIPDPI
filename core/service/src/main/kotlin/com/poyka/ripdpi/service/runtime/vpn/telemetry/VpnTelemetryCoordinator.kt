@@ -17,6 +17,7 @@ import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
 import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost
+import com.poyka.ripdpi.service.runtime.session.VpnHandoverForwardingBaseline
 import com.poyka.ripdpi.service.runtime.session.VpnHandoverStatus
 import com.poyka.ripdpi.service.runtime.session.VpnRuntimeSession
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelRuntime
@@ -24,6 +25,7 @@ import com.poyka.ripdpi.service.runtime.vpn.xray.XrayProviderSessionController
 import com.poyka.ripdpi.service.session.LocalProxyEndpoint
 import com.poyka.ripdpi.service.telemetry.evidence.DataPlaneCorrelationState
 import com.poyka.ripdpi.service.telemetry.evidence.DataPlaneEvidenceCollector
+import com.poyka.ripdpi.service.telemetry.evidence.RuntimeForwardingEvidence
 import com.poyka.ripdpi.service.telemetry.evidence.captureFinalDataPlaneEvidence
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetrySamplingPolicy
 import com.poyka.ripdpi.service.telemetry.snapshot.VpnTelemetrySnapshot
@@ -181,6 +183,23 @@ internal class VpnTelemetryCoordinator(
         protectFailureWatcher.stop()
     }
 
+    suspend fun <T> trackHandover(
+        session: VpnRuntimeSession,
+        restart: suspend () -> T,
+    ): T {
+        val proxy = dependencies.proxyRuntimeSupervisor
+        val tunnel = dependencies.vpnTunnelRuntime
+        val priorProxy = proxy.runtime
+        val priorTunnel = tunnel.routeForwardingEvidenceSink?.generation
+        val result = restart()
+        val generation = tunnel.routeForwardingEvidenceSink?.generation
+        val reusedProxy = priorProxy === proxy.runtime
+        val outbound = if (reusedProxy) proxy.pollForwardingEvidence()?.upstreamApplicationBytes else 0L
+        val returned = if (priorTunnel == generation) tunnel.pollForwardingEvidence()?.tunWriteBytes else 0L
+        session.handoverBaseline = VpnHandoverForwardingBaseline(generation, outbound, returned)
+        return result
+    }
+
     suspend fun captureFinalTelemetry() =
         captureFinalDataPlaneEvidence(
             activeCollector = activeEvidenceCollector,
@@ -249,10 +268,16 @@ internal class VpnTelemetryCoordinator(
                 terminal = forwardingOutcome.terminalFailure,
                 revision = forwardingOutcome.revision,
             )
-            if (!finalCapture && handover?.value == NetworkHandoverStates.RuntimeReady &&
-                forwardingOutcome.wireValue == DataPlaneCorrelationState.CrossLayerReturnObserved.wireValue
-            ) {
-                revalidateHandover(handover, routeForwardingEvidenceSink.generation)
+            if (!finalCapture && handover?.value == NetworkHandoverStates.RuntimeReady) {
+                val outbound = (proxyPoll.forwardingEvidence as? RuntimeForwardingEvidence.Available)?.value
+                val returned = (tunnelPoll.forwardingEvidence as? RuntimeForwardingEvidence.Available)?.value
+                revalidateHandover(
+                    handover,
+                    routeForwardingEvidenceSink.generation,
+                    outbound?.upstreamApplicationBytes,
+                    returned?.tunWriteBytes,
+                    forwardingOutcome.wireValue == DataPlaneCorrelationState.CrossLayerReturnObserved.wireValue,
+                )
             }
         }
         return evidenceResult.snapshot
@@ -261,10 +286,18 @@ internal class VpnTelemetryCoordinator(
     private suspend fun revalidateHandover(
         handover: VpnHandoverStatus,
         generation: Long,
+        outbound: Long?,
+        returned: Long?,
+        currentRouteForwarded: Boolean,
     ) {
         dependencies.mutex.withLock {
             val session = state.runtimeSession() ?: return@withLock
-            if (state.status() == ServiceStatus.Connected && !state.stopping() &&
+            if (session.handoverStatus.get() !== handover) return@withLock
+            val fresh =
+                session.handoverBaseline
+                    ?.takeIf { it.tunnelGeneration == generation }
+                    ?.hasFreshForwarding(outbound, returned) ?: currentRouteForwarded
+            if (fresh && state.status() == ServiceStatus.Connected && !state.stopping() &&
                 dependencies.vpnTunnelRuntime.routeForwardingEvidenceSink?.generation == generation
             ) {
                 // A newer observation can supersede this sample without replacing the tunnel.

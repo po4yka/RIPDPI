@@ -129,6 +129,22 @@ internal class VpnHandoverStatus(
     val value: String?,
 )
 
+internal class VpnHandoverForwardingBaseline(
+    val tunnelGeneration: Long?,
+    private var outboundBytes: Long?,
+    private var returnBytes: Long?,
+) {
+    fun hasFreshForwarding(
+        outbound: Long?,
+        returned: Long?,
+    ): Boolean {
+        if (outboundBytes == null) outboundBytes = outbound
+        if (returnBytes == null) returnBytes = returned
+        return outbound != null && returned != null &&
+            outbound > checkNotNull(outboundBytes) && returned > checkNotNull(returnBytes)
+    }
+}
+
 class VpnRuntimeSession(
     runtimeId: String = UUID.randomUUID().toString(),
 ) : ServiceRuntimeSession(
@@ -137,6 +153,7 @@ class VpnRuntimeSession(
     ),
     HandoverAwareSession {
     override var pendingNetworkHandoverClass: String? = null
+    internal var handoverBaseline: VpnHandoverForwardingBaseline? = null
     internal val handoverStatus = AtomicReference(VpnHandoverStatus(null))
     override var networkHandoverState: String?
         get() = handoverStatus.get().value

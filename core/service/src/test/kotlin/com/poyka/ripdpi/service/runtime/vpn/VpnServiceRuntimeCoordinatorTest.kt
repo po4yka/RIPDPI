@@ -1857,6 +1857,10 @@ class VpnServiceRuntimeCoordinatorTest {
             env.startCaptured()
             runCurrent()
             val originalProxy = env.factory.lastRuntime
+            originalProxy.forwardingEvidence = ProxyForwardingEvidence(upstreamApplicationBytes = 100)
+            env.bridgeFactory.bridge.forwardingEvidence = TunForwardingEvidence(tunWriteBytes = 90)
+            advanceTimeBy(1_000L)
+            runCurrent()
             val metadataChange = initial.copy(dnsServers = listOf("192.0.2.53"))
             env.resolver.enqueue(
                 resolution.copy(
@@ -1873,6 +1877,18 @@ class VpnServiceRuntimeCoordinatorTest {
             assertEquals(1, env.bridgeFactory.bridge.startedConfigs.size)
             assertFalse(originalTun.closed)
             assertEquals(1, env.handoverEvents.published.size)
+
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.RuntimeReady, env.store.telemetry.value.networkHandoverState)
+            originalProxy.forwardingEvidence = ProxyForwardingEvidence(upstreamApplicationBytes = 110)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.RuntimeReady, env.store.telemetry.value.networkHandoverState)
+            env.bridgeFactory.bridge.forwardingEvidence = TunForwardingEvidence(tunWriteBytes = 98)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.Revalidated, env.store.telemetry.value.networkHandoverState)
 
             val newTun = TestVpnTunnelSession(tunFd = 8)
             env.tunnelProvider.session = newTun
@@ -1964,6 +1980,31 @@ class VpnServiceRuntimeCoordinatorTest {
             assertEquals(NetworkHandoverStates.RuntimeReady, env.store.telemetry.value.networkHandoverState)
 
             replacementBridge.forwardingEvidence = TunForwardingEvidence(tunWriteBytes = 64)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(NetworkHandoverStates.Revalidated, env.store.telemetry.value.networkHandoverState)
+        }
+
+    @Test
+    fun firstExchangeOnReplacementTunnelRevalidatesBeforeAnotherRequest() =
+        runTest {
+            val initial = sampleFingerprint()
+            val replacement = TestTun2SocksBridge()
+            val env =
+                newEnv(
+                    fingerprint = initial,
+                    additionalTunnelBridges = listOf(replacement),
+                    resolutions = listOf(plainDnsResolution(), plainDnsResolution()),
+                )
+            env.startCaptured()
+            runCurrent()
+            env.tunnelProvider.session = TestVpnTunnelSession(tunFd = 8)
+            env.handoverMonitor.emit(
+                NetworkHandoverEvent(initial, initial.copy(transport = "cellular"), "transport_switch", 2_000L),
+            )
+            runCurrent()
+            env.factory.lastRuntime.forwardingEvidence = ProxyForwardingEvidence(upstreamApplicationBytes = 7)
+            replacement.forwardingEvidence = TunForwardingEvidence(tunWriteBytes = 3)
             advanceTimeBy(1_000L)
             runCurrent()
             assertEquals(NetworkHandoverStates.Revalidated, env.store.telemetry.value.networkHandoverState)
