@@ -22,6 +22,8 @@ Paths in the headings are relative to `app/src/main/kotlin/com/poyka/ripdpi/`.
 
 `proxyimport.ImportHandlerActivity` and `subscription.SubscriptionStatusNotifier` open the main activity by its component name, not by its class. Both packages are below `activities`, and `activities` uses them, so a class reference would close a package cycle. The manifest names the same class, and `MainActivityShellControllerTest` checks that the name is the class of `MainActivity`.
 
+Trade-off: the compiler does not check the name. If `MainActivity` is renamed or moved, the build still passes and only that unit test fails. Run the test after any change to `MainActivity`.
+
 ### ui/theme/state/RipDpiComponentTones.kt
 
 The tone and variant enums of the shared components (`RipDpiCardVariant`, `RipDpiDialogTone`, `WarningBannerTone`, `RipDpiMeasurementTone`, `LogRowTone`, `RipDpiStaleTier`) are in the theme, because the theme maps each value to a role and a color. The components use them; the theme does not use the components.
