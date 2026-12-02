@@ -2,7 +2,7 @@
 id: UIX-1796228857614538
 title: Preview domain coverage before applying a host pack
 kind: feature
-status: doing
+status: review
 area: ui
 priority: medium
 owner: Android settings
