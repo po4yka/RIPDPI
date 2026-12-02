@@ -7,9 +7,9 @@ import androidx.compose.ui.test.performClick
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

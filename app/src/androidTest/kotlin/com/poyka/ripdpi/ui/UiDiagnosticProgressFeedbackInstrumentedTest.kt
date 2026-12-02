@@ -48,11 +48,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.PhaseState
+import com.poyka.ripdpi.ui.feature.diagnostics.PhaseStepUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.ScanProgressCard
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProgressUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseStepUiModel
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

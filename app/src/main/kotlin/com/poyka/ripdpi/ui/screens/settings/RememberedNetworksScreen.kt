@@ -38,9 +38,13 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
+import com.poyka.ripdpi.ui.feature.diagnostics.StrategySignatureValueLabels
+import com.poyka.ripdpi.ui.feature.settings.RememberedNetworkStatusTone
+import com.poyka.ripdpi.ui.feature.settings.RememberedNetworkUiModel
+import com.poyka.ripdpi.ui.feature.settings.RememberedNetworksUiState
+import com.poyka.ripdpi.ui.feature.settings.RememberedNetworksViewModel
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.diagnostics.StrategySignatureValueLabels
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

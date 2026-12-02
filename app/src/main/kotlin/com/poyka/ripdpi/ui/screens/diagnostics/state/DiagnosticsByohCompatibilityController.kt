@@ -11,6 +11,14 @@ import com.poyka.ripdpi.diagnostics.dpi.reach.ByohProgress
 import com.poyka.ripdpi.diagnostics.dpi.reach.ByohStats
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.userMessage
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsByohCompatibilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsByohCompatibilityToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsByohDomainUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.initialDiagnosticsByohUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException

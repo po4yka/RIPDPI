@@ -10,9 +10,8 @@ import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.BiometricCapabilityChecker
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
-import com.poyka.ripdpi.settings.state.toUiState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.toUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

@@ -46,6 +46,7 @@ import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.distinctFrom
 import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
+import com.poyka.ripdpi.ui.feature.connection.message
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes

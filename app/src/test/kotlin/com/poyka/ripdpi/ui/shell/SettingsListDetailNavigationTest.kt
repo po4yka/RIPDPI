@@ -30,6 +30,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.navigation.LocalShownBesideList
 import com.poyka.ripdpi.ui.components.navigation.RipDpiListDetailLayout
 import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.SettingsGraph
 import com.poyka.ripdpi.ui.navigation.screen
@@ -37,7 +38,6 @@ import com.poyka.ripdpi.ui.screens.settings.LocalSelectedSettingsDetail
 import com.poyka.ripdpi.ui.screens.settings.SettingsDetailPlaceholder
 import com.poyka.ripdpi.ui.screens.settings.SettingsScreen
 import com.poyka.ripdpi.ui.screens.settings.SettingsScreenActions
-import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

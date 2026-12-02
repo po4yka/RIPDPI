@@ -3,9 +3,10 @@ package com.poyka.ripdpi.ui.screens.status
 import androidx.compose.runtime.Composable
 import com.poyka.ripdpi.data.profile.xray.XrayConnectionStage
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
-import com.poyka.ripdpi.ui.screens.xray.bannerTone
-import com.poyka.ripdpi.ui.screens.xray.subtitle
-import com.poyka.ripdpi.ui.screens.xray.title
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.xray.bannerTone
+import com.poyka.ripdpi.ui.feature.xray.subtitle
+import com.poyka.ripdpi.ui.feature.xray.title
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 
 /**

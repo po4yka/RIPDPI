@@ -55,8 +55,8 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
 import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
 import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.coroutines.launch
 import kotlin.math.PI

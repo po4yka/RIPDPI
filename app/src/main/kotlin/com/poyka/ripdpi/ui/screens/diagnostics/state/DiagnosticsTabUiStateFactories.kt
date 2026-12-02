@@ -4,6 +4,18 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticNetworkSnapshot
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionsUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.ScanNetworkContextUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
 import javax.inject.Inject
 
 private const val ConnectionSampleArtifactKind = "connection_sample"

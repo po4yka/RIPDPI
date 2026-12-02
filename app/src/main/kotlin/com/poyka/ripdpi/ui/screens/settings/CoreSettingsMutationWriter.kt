@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.settings
 import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
 import com.poyka.ripdpi.data.strategy.normalizeAppRoutingPolicyMode
 import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal class CoreSettingsMutationWriter(
     update: (String, String, SettingsMutation) -> Unit,

@@ -3,9 +3,10 @@ package com.poyka.ripdpi.ui.screens.connection
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayHostField
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayUrlField
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.RelayHostField
+import com.poyka.ripdpi.ui.feature.connection.RelayUrlField
+import com.poyka.ripdpi.ui.feature.connection.RelayValueField
 
 @Composable
 internal fun SnowflakeRelayFields(

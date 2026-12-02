@@ -12,7 +12,7 @@ import com.poyka.ripdpi.data.strategy.FakeSeqModeDuplicate
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import kotlinx.collections.immutable.ImmutableList

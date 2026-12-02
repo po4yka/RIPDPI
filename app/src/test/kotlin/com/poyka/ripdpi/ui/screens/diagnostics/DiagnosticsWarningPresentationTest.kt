@@ -8,11 +8,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsLiveUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOverviewUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals

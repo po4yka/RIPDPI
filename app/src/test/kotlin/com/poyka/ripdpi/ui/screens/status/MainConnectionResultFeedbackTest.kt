@@ -15,6 +15,10 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.services.TestSynchronousServiceController
+import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
+import com.poyka.ripdpi.ui.feature.home.MainEffect
+import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

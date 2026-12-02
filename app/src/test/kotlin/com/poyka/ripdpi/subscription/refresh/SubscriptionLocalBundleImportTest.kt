@@ -8,9 +8,9 @@ import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.PendingSubscriptionImportRequest
 import com.poyka.ripdpi.subscription.subscriptionsDueForAutoUpdate
-import com.poyka.ripdpi.ui.screens.proxyimport.ImportedServer
-import com.poyka.ripdpi.ui.screens.proxyimport.ImportedServerSelectionResult
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmViewModel
+import com.poyka.ripdpi.ui.screens.connection.imports.ImportedServer
+import com.poyka.ripdpi.ui.screens.connection.imports.ImportedServerSelectionResult
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmViewModel
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

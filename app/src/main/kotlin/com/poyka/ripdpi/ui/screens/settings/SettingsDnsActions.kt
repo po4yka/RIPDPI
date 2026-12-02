@@ -14,8 +14,8 @@ import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
-import com.poyka.ripdpi.ui.screens.dns.OdohResolverFields
-import com.poyka.ripdpi.ui.screens.dns.isValid
+import com.poyka.ripdpi.ui.feature.settings.OdohResolverFields
+import com.poyka.ripdpi.ui.feature.settings.isValid
 
 private const val defaultDnsPort = 443
 

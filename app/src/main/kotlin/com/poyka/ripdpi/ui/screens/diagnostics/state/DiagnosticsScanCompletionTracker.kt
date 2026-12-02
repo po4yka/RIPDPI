@@ -4,6 +4,12 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEffect
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.scanCompletedTone
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
 
 /** Tracks an observed run until its persisted result settles after progress disappears. */
 internal class DiagnosticsScanCompletionTracker {

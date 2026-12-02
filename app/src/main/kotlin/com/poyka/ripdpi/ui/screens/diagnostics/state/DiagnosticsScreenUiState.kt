@@ -1,7 +1,20 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPerformanceUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
 
 /** Only the sections and dialogs rendered by Diagnostics; history stays with its owning state. */
 @Immutable

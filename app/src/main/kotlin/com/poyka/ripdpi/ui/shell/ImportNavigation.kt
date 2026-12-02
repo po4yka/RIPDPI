@@ -8,19 +8,19 @@ import androidx.navigation.toRoute
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.anytls.AnyTlsProfileRoute
-import com.poyka.ripdpi.ui.screens.awg.AmneziaWgProfileRoute
-import com.poyka.ripdpi.ui.screens.mieru.MieruProfileRoute
-import com.poyka.ripdpi.ui.screens.proxyimport.AwgPrivateKeyRoute
-import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmRoute
-import com.poyka.ripdpi.ui.screens.proxyimport.ProfileShareRoute
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionAddRoute
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmRoute
-import com.poyka.ripdpi.ui.screens.scanner.QrScannerRoute
-import com.poyka.ripdpi.ui.screens.ssh.SshProfileRoute
+import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileRoute
+import com.poyka.ripdpi.ui.screens.connection.awg.AmneziaWgProfileRoute
+import com.poyka.ripdpi.ui.screens.connection.imports.AwgPrivateKeyRoute
+import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmRoute
+import com.poyka.ripdpi.ui.screens.connection.imports.ProfileShareRoute
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionAddRoute
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmRoute
+import com.poyka.ripdpi.ui.screens.connection.mieru.MieruProfileRoute
+import com.poyka.ripdpi.ui.screens.connection.scanner.QrScannerRoute
+import com.poyka.ripdpi.ui.screens.connection.ssh.SshProfileRoute
+import com.poyka.ripdpi.ui.screens.connection.xray.XrayProfileImportRoute
+import com.poyka.ripdpi.ui.screens.settings.support.SupportSettingsRoute
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
-import com.poyka.ripdpi.ui.screens.support.SupportSettingsRoute
-import com.poyka.ripdpi.ui.screens.xray.XrayProfileImportRoute
 
 internal fun NavGraphBuilder.addImportRoutes(
     navController: NavHostController,

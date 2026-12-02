@@ -25,7 +25,7 @@ import com.poyka.ripdpi.data.HostPackTargetWhitelist
 import com.poyka.ripdpi.data.previewHostPackChanges
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButton
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.coroutines.Dispatchers

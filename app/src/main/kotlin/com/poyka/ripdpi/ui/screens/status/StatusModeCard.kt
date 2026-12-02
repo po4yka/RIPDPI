@@ -28,9 +28,12 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.contrastRatio
 import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
-import com.poyka.ripdpi.ui.components.indicators.AnalysisProgressIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisProgressIndicator
+import com.poyka.ripdpi.ui.feature.home.StatusMode
+import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
+import com.poyka.ripdpi.ui.feature.home.StatusModeSummaryFacet
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

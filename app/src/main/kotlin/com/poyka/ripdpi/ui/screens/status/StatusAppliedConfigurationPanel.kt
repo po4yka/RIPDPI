@@ -18,6 +18,8 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
+import com.poyka.ripdpi.ui.feature.home.ReconnectSettingsIdentity
+import com.poyka.ripdpi.ui.feature.home.StatusAppliedConfigurationUiState
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 

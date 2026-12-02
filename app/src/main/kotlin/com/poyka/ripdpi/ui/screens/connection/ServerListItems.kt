@@ -22,10 +22,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.AnnotatedString
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.RelayKindAnyTls
-import com.poyka.ripdpi.data.RelayKindMieru
-import com.poyka.ripdpi.data.RelayKindSsh
-import com.poyka.ripdpi.service.relay.kind.relayKindLabels
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
@@ -36,10 +32,11 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.profiles.AwgProfileItem
-import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
-import com.poyka.ripdpi.ui.screens.profiles.awgMeasurementText
+import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relayKindHasEditor
+import com.poyka.ripdpi.ui.screens.connection.profiles.AwgProfileItem
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
+import com.poyka.ripdpi.ui.screens.connection.profiles.awgMeasurementText
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -47,18 +44,6 @@ import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-
-internal val DedicatedRelayEditors: Map<String, Route> =
-    mapOf(
-        RelayKindAnyTls to Route.AnyTlsProfile,
-        RelayKindMieru to Route.MieruProfile,
-        RelayKindSsh to Route.SshProfile,
-    )
-
-internal fun relayKindHasEditor(kind: String): Boolean =
-    kind in DedicatedRelayEditors || isModeEditorRelayKindSupported(kind)
-
-internal fun addableRelayKinds(): List<Pair<String, String>> = relayKindLabels().filter { relayKindHasEditor(it.first) }
 
 @Composable
 internal fun RelayServerRow(

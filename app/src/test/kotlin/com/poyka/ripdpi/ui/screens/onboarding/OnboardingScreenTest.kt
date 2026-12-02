@@ -30,6 +30,16 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingCompletionPageIndex
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingInfoPageCount
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.onboardingPageIndex
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

@@ -6,9 +6,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.platform.AutomationPermissionPreset
+import com.poyka.ripdpi.ui.feature.home.StatusMode
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.status.StatusMode
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

@@ -43,9 +43,9 @@ import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
 import com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements
 import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator
 import com.poyka.ripdpi.services.TimedPauseController
-import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityMeasurementCoordinator
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityViewModel
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityMeasurementCoordinator
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityViewModel
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

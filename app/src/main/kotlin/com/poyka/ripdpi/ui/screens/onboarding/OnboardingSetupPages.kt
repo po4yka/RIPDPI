@@ -32,6 +32,11 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinnerSize
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

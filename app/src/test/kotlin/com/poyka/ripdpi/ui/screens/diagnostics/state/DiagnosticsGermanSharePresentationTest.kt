@@ -11,9 +11,10 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
-import com.poyka.ripdpi.ui.screens.history.historyContext
-import com.poyka.ripdpi.ui.screens.history.historyScanSession
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.screens.diagnostics.history.historyContext
+import com.poyka.ripdpi.ui.screens.diagnostics.history.historyScanSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

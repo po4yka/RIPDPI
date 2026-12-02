@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.ui.screens.anytls.AnyTlsEditorField
-import com.poyka.ripdpi.ui.screens.anytls.AnyTlsProfileEditorState
-import com.poyka.ripdpi.ui.screens.anytls.AnyTlsProfileScreen
-import com.poyka.ripdpi.ui.screens.anytls.AnyTlsProfileUiState
+import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsEditorField
+import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileEditorState
+import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileScreen
+import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsProfileUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

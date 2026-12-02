@@ -5,7 +5,14 @@ import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFormatter
+import com.poyka.ripdpi.ui.feature.diagnostics.FilterState
+import com.poyka.ripdpi.ui.feature.diagnostics.ScanLifecycleState
+import com.poyka.ripdpi.ui.feature.diagnostics.SelectionState
+import com.poyka.ripdpi.ui.feature.diagnostics.SessionDetailState
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

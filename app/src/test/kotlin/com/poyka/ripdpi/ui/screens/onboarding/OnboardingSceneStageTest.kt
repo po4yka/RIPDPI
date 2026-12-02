@@ -1,6 +1,10 @@
 package com.poyka.ripdpi.ui.screens.onboarding
 
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

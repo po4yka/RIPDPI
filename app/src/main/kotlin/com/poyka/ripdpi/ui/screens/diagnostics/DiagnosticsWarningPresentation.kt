@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.ProcessExitCorrelationKind
 import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.processExitCorrelationKind
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.foldIdentical
 
 /**

@@ -5,6 +5,9 @@ import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayRealityPublicKey
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayRealityShortId
 
 @Composable
 internal fun VlessRealityRelayFields(

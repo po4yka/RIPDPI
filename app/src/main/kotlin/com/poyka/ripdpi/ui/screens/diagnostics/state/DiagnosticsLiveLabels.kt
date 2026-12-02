@@ -4,7 +4,10 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.domain.winningStrategyFamily
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
 
 internal fun DiagnosticsUiFactorySupport.buildLiveHeadline(
     health: DiagnosticsHealth,

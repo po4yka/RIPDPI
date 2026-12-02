@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiIntroScaffoldMetrics
+import com.poyka.ripdpi.ui.feature.onboarding.InfoPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPage
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPlace
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 

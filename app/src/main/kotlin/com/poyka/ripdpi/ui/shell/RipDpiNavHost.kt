@@ -41,12 +41,12 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.feedback.RipDpiSnackbarHost
 import com.poyka.ripdpi.ui.components.navigation.RipDpiListDetailLayout
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
-import com.poyka.ripdpi.ui.screens.customization.AboutRoute
-import com.poyka.ripdpi.ui.screens.customization.OpenSourceLicensesRoute
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
 import com.poyka.ripdpi.ui.screens.settings.LocalSettingsListState
+import com.poyka.ripdpi.ui.screens.settings.customization.AboutRoute
+import com.poyka.ripdpi.ui.screens.settings.customization.OpenSourceLicensesRoute
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
 import com.poyka.ripdpi.ui.theme.RipDpiMotion

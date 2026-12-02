@@ -2,7 +2,9 @@ package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
 import com.poyka.ripdpi.data.HostPackPreset
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
 
 internal fun LazyListScope.advancedSettingsProtocolSections(
     uiState: SettingsUiState,

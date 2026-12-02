@@ -32,6 +32,14 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayChain
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayChainHopUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayChainMaxHopsUi
+import com.poyka.ripdpi.ui.feature.connection.RelayChainMinHopsUi
+import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relayChainHopProfileIds
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant

@@ -28,6 +28,10 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.inputs.LanguagePickerSheet
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingDnsSystemId
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

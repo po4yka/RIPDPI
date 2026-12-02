@@ -1,7 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

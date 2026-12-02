@@ -34,6 +34,7 @@ import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import com.poyka.ripdpi.service.session.LocalSocksRoute
 import com.poyka.ripdpi.service.session.localSocksUnixRoute
 import com.poyka.ripdpi.service.session.withLogin
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -293,7 +294,7 @@ class OnboardingModeValidationRunnerTest {
             assertEquals(1, serviceController.startedModes.size)
             val failure = result as OnboardingValidationResult.Failed
             assertEquals(
-                com.poyka.ripdpi.ui.screens.onboarding.OnboardingValidationRecoveryKind.REQUEST_VPN_PERMISSION,
+                com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind.REQUEST_VPN_PERMISSION,
                 failure.recoveryKind,
             )
             assertEquals(Mode.Proxy, failure.suggestedMode)
@@ -315,7 +316,7 @@ class OnboardingModeValidationRunnerTest {
 
             val failure = result as OnboardingValidationResult.Failed
             assertEquals(
-                com.poyka.ripdpi.ui.screens.onboarding.OnboardingValidationRecoveryKind.REQUEST_NOTIFICATIONS,
+                com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind.REQUEST_NOTIFICATIONS,
                 failure.recoveryKind,
             )
             assertEquals(null, failure.suggestedMode)
@@ -334,7 +335,7 @@ class OnboardingModeValidationRunnerTest {
 
             val failure = result as OnboardingValidationResult.Failed
             assertEquals(
-                com.poyka.ripdpi.ui.screens.onboarding.OnboardingValidationRecoveryKind.RETRY,
+                com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind.RETRY,
                 failure.recoveryKind,
             )
             assertEquals(Mode.Proxy, failure.suggestedMode)

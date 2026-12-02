@@ -28,6 +28,12 @@ import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
 import com.poyka.ripdpi.ui.components.signal.RipDpiSignalField
 import com.poyka.ripdpi.ui.components.signal.RipDpiSignalMode
 import com.poyka.ripdpi.ui.components.signal.RipDpiSignalRipple
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.onboardingPageIndex
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlin.math.abs
 import kotlin.math.floor

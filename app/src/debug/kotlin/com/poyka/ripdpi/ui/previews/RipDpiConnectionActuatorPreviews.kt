@@ -5,9 +5,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorUiState
+import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorUiState
 
 @Preview(name = "ConnectionActuator disconnected", widthDp = 360)
 @Composable

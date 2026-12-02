@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.ui.screens.status
 
+import com.poyka.ripdpi.ui.feature.home.MainEffect
+import com.poyka.ripdpi.ui.feature.home.MainUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow

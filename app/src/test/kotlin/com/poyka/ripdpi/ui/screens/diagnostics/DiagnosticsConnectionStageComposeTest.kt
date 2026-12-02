@@ -34,7 +34,7 @@ import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageLane
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageMeasurement
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageScale
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectionStageState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toConnectionStageUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toConnectionStageUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

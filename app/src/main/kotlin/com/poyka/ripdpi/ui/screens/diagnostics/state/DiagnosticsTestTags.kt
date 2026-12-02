@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 
 internal val RipDpiTestTags.diagnosticsSection: (DiagnosticsSection) -> String

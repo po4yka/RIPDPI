@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.screens.status
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
 
 /** What a stage warning means for the user. */
 internal fun StatusConnectionActuatorStage.degradedDetailRes(telemetry: ServiceTelemetrySnapshot): Int =

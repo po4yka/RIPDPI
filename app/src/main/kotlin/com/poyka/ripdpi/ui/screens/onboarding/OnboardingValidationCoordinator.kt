@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.ui.screens.onboarding
 
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import javax.inject.Inject
 
 class OnboardingValidationCoordinator

@@ -13,9 +13,15 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayNumberField
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayPasswordField
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveConcurrency
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveExtraHeaders
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePath
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveServerPin
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayNumberField
+import com.poyka.ripdpi.ui.feature.connection.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.RelayValueField
 
 @Composable
 internal fun NaiveProxyRelayFields(

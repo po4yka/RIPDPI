@@ -14,8 +14,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.toImmutableList

@@ -10,9 +10,9 @@ import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.ui.feature.logs.LogSeverity
+import com.poyka.ripdpi.ui.feature.logs.LogSubsystem
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.logs.LogSeverity
-import com.poyka.ripdpi.ui.screens.logs.LogSubsystem
 import com.poyka.ripdpi.ui.testing.ExportPreviewTestTags
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals

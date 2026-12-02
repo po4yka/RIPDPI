@@ -7,9 +7,9 @@ import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.evidence.isQuicInitialProbeType
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDiagnosisUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDiagnosisUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @StringRes

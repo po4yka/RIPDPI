@@ -32,6 +32,7 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassOutcomeBreakdown
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class FakeDiagnosticsManager(

@@ -26,8 +26,8 @@ import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsHopResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.TlsHopResultUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticControlStatusResource
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag

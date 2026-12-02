@@ -37,11 +37,11 @@ import com.poyka.ripdpi.proxyimport.ImportLaunchRoute
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.service.lifecycle.boot.ProcessDeathResumeCoordinator
 import com.poyka.ripdpi.startup.AppStartupReadinessState
+import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.share.DiagnosticShareLinkDeepLink
 import com.poyka.ripdpi.ui.screens.onboarding.LocalOnboardingBadgeAnchor
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingBadgeAnchor
-import com.poyka.ripdpi.ui.screens.status.MainEffect
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException

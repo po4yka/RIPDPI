@@ -32,16 +32,16 @@ import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAutomaticProbeCalloutUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsHealth
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOverviewUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRememberedNetworkUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAutomaticProbeCalloutUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRememberedNetworkUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsOutcome
 import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -122,7 +122,7 @@ internal fun DiagnosticsSectionSwitcher(
 internal fun OverviewSection(
     overview: DiagnosticsOverviewUiModel,
     scan: DiagnosticsScanUiModel,
-    live: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsLiveUiModel,
+    live: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel,
     isActiveScan: Boolean,
     onSelectSection: (DiagnosticsSection) -> Unit,
     onRunScan: () -> Unit,

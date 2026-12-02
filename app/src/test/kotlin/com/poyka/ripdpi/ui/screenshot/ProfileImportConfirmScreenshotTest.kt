@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmScreen
-import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmUiState
+import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmScreen
+import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

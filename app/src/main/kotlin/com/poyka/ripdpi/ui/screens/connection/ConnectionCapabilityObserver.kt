@@ -1,13 +1,14 @@
 package com.poyka.ripdpi.ui.screens.connection
 
-import com.poyka.ripdpi.config.relay.buildDirectPathCapabilityObservation
-import com.poyka.ripdpi.config.relay.buildRelayCapabilityObservation
 import com.poyka.ripdpi.data.DefaultRelayProfileId
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.buildDirectPathCapabilityObservation
+import com.poyka.ripdpi.ui.feature.connection.buildRelayCapabilityObservation
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton

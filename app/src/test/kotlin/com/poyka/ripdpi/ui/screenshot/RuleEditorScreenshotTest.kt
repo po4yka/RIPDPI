@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleNetwork
-import com.poyka.ripdpi.ui.screens.routes.OutboundTarget
-import com.poyka.ripdpi.ui.screens.routes.RuleEditorPersistenceActions
-import com.poyka.ripdpi.ui.screens.routes.RuleEditorScreen
-import com.poyka.ripdpi.ui.screens.routes.RuleEditorUiState
+import com.poyka.ripdpi.ui.screens.settings.routes.OutboundTarget
+import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorPersistenceActions
+import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorScreen
+import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorUiState
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import org.junit.Test

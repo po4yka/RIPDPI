@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.poyka.ripdpi.ui.components.feedback.LocalRipDpiHandOff
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.feature.onboarding.LocalOnboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlin.math.abs
 import kotlin.math.floor

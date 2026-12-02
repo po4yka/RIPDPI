@@ -6,6 +6,8 @@ import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.StrategyPackSnapshot
 import com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackHealthFailureCodeUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

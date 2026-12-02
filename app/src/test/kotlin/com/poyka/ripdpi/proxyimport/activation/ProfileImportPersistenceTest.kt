@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.proxyimport.share.RelayProfileShareMapper
-import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmViewModel
+import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmViewModel
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

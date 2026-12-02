@@ -27,8 +27,9 @@ import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
 import com.poyka.ripdpi.service.session.config.StrategyConfigRuntime
 import com.poyka.ripdpi.service.session.config.isNfqwsProfile
 import com.poyka.ripdpi.service.session.config.selectedStrategyCompatibilityMode
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.StrategyConfigApplyResult
 import com.poyka.ripdpi.ui.security.SecureWindowEffect
-import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

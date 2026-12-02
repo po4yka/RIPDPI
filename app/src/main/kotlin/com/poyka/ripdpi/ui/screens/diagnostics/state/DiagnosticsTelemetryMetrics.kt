@@ -8,8 +8,15 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.domain.retryCount
 import com.poyka.ripdpi.diagnostics.domain.rttBand
 import com.poyka.ripdpi.diagnostics.domain.winningStrategyFamily
-import com.poyka.ripdpi.ui.screens.status.labelRes
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
+import com.poyka.ripdpi.ui.feature.home.labelRes
 
 internal fun DiagnosticsUiFactorySupport.buildOverviewMetrics(
     health: DiagnosticsHealth,

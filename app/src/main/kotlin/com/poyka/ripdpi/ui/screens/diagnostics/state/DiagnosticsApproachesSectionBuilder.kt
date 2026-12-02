@@ -2,6 +2,11 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.screens.diagnostics.toApproachRowUiModel
 import kotlinx.collections.immutable.toImmutableList
 

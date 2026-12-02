@@ -4,6 +4,7 @@ import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEffect
 
 internal class DiagnosticsShareActions(
     private val mutations: DiagnosticsMutationRunner,

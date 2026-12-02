@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.strategy.normalizePayloadSizeRange
 import com.poyka.ripdpi.data.strategy.normalizeRoundRange
 import com.poyka.ripdpi.data.strategy.normalizeStreamBytesRange
 import com.poyka.ripdpi.data.strategy.setGroupActivationFilterCompat
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal class ActivationWindowSettingsMutationWriter(
     update: (String, String, SettingsMutation) -> Unit,

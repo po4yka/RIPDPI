@@ -17,7 +17,12 @@ import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.data.strategy.supportsAdaptiveMarker
 import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeAdaptive
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeCustom
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeFixed
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveSplitPresetCustom
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveSplitPresetManual
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 private const val MinTtl = 1
 private const val MaxTtl = 255

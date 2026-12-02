@@ -9,6 +9,14 @@ import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.mutation.applyRelayAfterImage
 import com.poyka.ripdpi.data.secret.loadReplaceableCredential
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.applyConfigDraft
+import com.poyka.ripdpi.ui.feature.connection.prepareRelayDraftForPersistence
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
+import com.poyka.ripdpi.ui.feature.connection.toRelayCredentialRecord
+import com.poyka.ripdpi.ui.feature.connection.toRelayProfileRecord
+import com.poyka.ripdpi.ui.feature.connection.withRelayArtifacts
+import com.poyka.ripdpi.ui.feature.connection.withSavedRelayIdentity
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject

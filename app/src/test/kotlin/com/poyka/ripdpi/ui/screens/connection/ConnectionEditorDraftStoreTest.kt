@@ -11,6 +11,8 @@ import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
 import com.poyka.ripdpi.serialization.RipDpiJson
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

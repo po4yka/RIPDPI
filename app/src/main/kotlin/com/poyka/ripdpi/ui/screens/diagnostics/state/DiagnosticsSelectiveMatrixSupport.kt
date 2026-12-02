@@ -6,6 +6,8 @@ import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.probe.normalizeSelectiveMatrixHost
 import com.poyka.ripdpi.diagnostics.model.probe.tls.withoutTlsMatrixScopeAuthority
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.isTlsMatrix
 
 internal const val SelectiveMatrixProfileId = "selective-availability-matrix"
 internal const val SelectiveMatrixInputLimit = 1_024

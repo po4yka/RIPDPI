@@ -10,6 +10,7 @@ import com.poyka.ripdpi.ui.components.feedback.showRipDpiSnackbar
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
 import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
 import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
+import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 
 @Composable

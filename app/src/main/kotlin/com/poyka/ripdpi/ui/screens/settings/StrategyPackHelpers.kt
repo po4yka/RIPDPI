@@ -5,6 +5,8 @@ import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.StrategyPackRefreshPolicyAutomatic
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackHealthFailureCodeUiModel
 
 internal fun strategyPackRefreshEnabled(strategyPackCatalog: StrategyPackCatalogUiState): Boolean =
     !strategyPackCatalog.isRefreshing

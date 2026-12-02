@@ -12,7 +12,10 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayPassword
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowsocksMethod
+import com.poyka.ripdpi.ui.feature.connection.RelayPasswordField
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable

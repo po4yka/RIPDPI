@@ -5,20 +5,11 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationPendingStatus
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectFailure
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
-
-internal fun RunningReconnectFailure.message(strings: StringResolver): String = strings.getString(messageResource())
-
-internal fun RunningReconnectFailure.messageResource(): Int =
-    when (this) {
-        RunningReconnectFailure.PermissionRequired -> R.string.runtime_config_permission
-        RunningReconnectFailure.Lockdown -> R.string.runtime_config_lockdown
-        RunningReconnectFailure.LockdownUnknown -> R.string.runtime_config_lockdown_unknown
-        RunningReconnectFailure.StopTimedOut -> R.string.runtime_config_stop_timeout
-        RunningReconnectFailure.Superseded -> R.string.runtime_config_superseded
-        else -> R.string.runtime_config_start_failed
-    }
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.home.MainUiInputs
+import com.poyka.ripdpi.ui.feature.home.StatusAppliedConfigurationUiState
+import com.poyka.ripdpi.ui.feature.home.buildReconnectComparison
 
 internal fun buildAppliedConfigurationUiState(
     inputs: MainUiInputs,

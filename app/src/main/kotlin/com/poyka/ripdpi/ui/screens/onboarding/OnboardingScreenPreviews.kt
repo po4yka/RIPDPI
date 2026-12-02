@@ -6,6 +6,15 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingCompletionPageIndex
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.onboardingPageIndex
+import com.poyka.ripdpi.ui.feature.onboarding.withValidationState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 private const val PreviewFailureReason = "The network did not answer."

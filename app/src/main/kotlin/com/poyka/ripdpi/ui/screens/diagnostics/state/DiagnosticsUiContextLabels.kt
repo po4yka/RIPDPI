@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.ServiceContextModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import java.util.Locale
 
 private const val ShortCodeMaxLength = 4

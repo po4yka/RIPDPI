@@ -14,8 +14,8 @@ import com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExport
 import com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService
 import com.poyka.ripdpi.ui.components.export.ExportPreviewPresentation
 import com.poyka.ripdpi.ui.components.export.ExportPreviewPurpose
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException

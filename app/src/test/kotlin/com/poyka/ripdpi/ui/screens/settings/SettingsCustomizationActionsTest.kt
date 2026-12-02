@@ -7,8 +7,8 @@ import com.poyka.ripdpi.activities.FakePinVerifier
 import com.poyka.ripdpi.platform.StartOnBootController
 import com.poyka.ripdpi.proto.VpnEngineFailureAction
 import com.poyka.ripdpi.security.PinLockoutManager
-import com.poyka.ripdpi.settings.state.toUiState
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.toUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow

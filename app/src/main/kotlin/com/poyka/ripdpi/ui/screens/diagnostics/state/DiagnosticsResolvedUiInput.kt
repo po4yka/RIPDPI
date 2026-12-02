@@ -6,6 +6,19 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
 import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsProfileProjection
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAutomaticProbeCalloutUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventsUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRememberedNetworkUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportUiModel
 
 internal data class ResolvedDiagnosticsUiInput(
     val activeProfile: DiagnosticProfile?,

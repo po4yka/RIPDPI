@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.strategy.NumericRangeModel
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.isAdaptiveOffsetExpression
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal fun manualSplitMarkerFallback(uiState: SettingsUiState): String =
     uiState.desync.splitMarker.takeUnless(::isAdaptiveOffsetExpression) ?: CanonicalDefaultSplitMarker

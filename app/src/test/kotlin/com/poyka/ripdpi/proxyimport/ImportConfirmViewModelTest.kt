@@ -24,9 +24,9 @@ import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
-import com.poyka.ripdpi.ui.screens.proxyimport.ImportedServerSelectionResult
-import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmViewModel
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmViewModel
+import com.poyka.ripdpi.ui.screens.connection.imports.ImportedServerSelectionResult
+import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmViewModel
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmViewModel
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

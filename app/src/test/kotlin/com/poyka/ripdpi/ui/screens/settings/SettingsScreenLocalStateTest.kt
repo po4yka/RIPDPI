@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -24,7 +24,7 @@ A profile without AmneziaWG 3.x keys keeps the WARP wire shape. The test pins th
 
 Only an AmneziaWG endpoint check sets the new field. When it is not set, the WARP config JSON stays unchanged.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/ServerNames.kt#ServerNames
+### app/src/main/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/ServerNames.kt#ServerNames
 
 Relay health events carry `opaqueRelayProfileToken(memberId)`. The saved selector members give the names. Names exist on this device only. They never enter the event store or an export.
 
@@ -34,7 +34,7 @@ An unreadable catalog leaves the events without names.
 
 The relay profile token is transient. It is the `sha256(profileId)` of the relay that the event concerns. Exports carry only the archive alias.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/awg/AmneziaWgProfileViewModel.kt#AmneziaWgProfileViewModel
+### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/awg/AmneziaWgProfileViewModel.kt#AmneziaWgProfileViewModel
 
 A config exception can contain secrets. The view model exposes only the failed status and never the exception text.
 
@@ -42,7 +42,7 @@ An edit made while a write runs is not in the stored row. The view model must no
 
 The default profile name comes from the cohort id. The cohort id is server-coordinated and not private to the user. The endpoint host is not used, so the host does not appear in a profile list label unless the user types it.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/awg/AmneziaWgProfileScreen.kt#AmneziaWgProfileScreen
+### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/awg/AmneziaWgProfileScreen.kt#AmneziaWgProfileScreen
 
 The generated public key is not a secret. The copy action uses the plain clipboard and not the sensitive clip.
 
@@ -70,7 +70,7 @@ The boringtun library reports whole milliseconds. The writer clamps the value to
 
 The interface lets `:app` generate WireGuard-family interface keys without a dependency on `:core:engine` types. `DefaultTunnelKeyPairGenerator` adapts the engine generator behind it.
 
-### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/proxyimport/SubscriptionImportConfirmViewModel.kt#SubscriptionImportConfirmViewModel
+### app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/imports/SubscriptionImportConfirmViewModel.kt#SubscriptionImportConfirmViewModel
 
 After a bundle file import, the view model finds the saved group with `localBundleTarget`, the same rule the import used to pick it, so it needs no group ID in `SubscriptionRefreshResult.Updated`. The result lists the group's members, which are saved as relay profiles under the member ID. Select and Connect call `ImportedServerSelection`, the selector that the server list uses, through `selectReturningStartNeeded`, which the single-link confirm screen also uses. AmneziaWG profiles from the bundle are not listed: the server list has no Select for them, and a profile without its key still opens the key screen when the result closes.
 

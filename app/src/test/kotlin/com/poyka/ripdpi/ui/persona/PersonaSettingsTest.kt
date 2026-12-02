@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.persona
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.settings.state.toUiState
-import com.poyka.ripdpi.ui.screens.onboarding.OnboardingPage
-import com.poyka.ripdpi.ui.screens.onboarding.OnboardingPages
-import com.poyka.ripdpi.ui.screens.onboarding.SetupPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPage
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
+import com.poyka.ripdpi.ui.feature.settings.toUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

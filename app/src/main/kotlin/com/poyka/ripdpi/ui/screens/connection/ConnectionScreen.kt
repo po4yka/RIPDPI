@@ -31,10 +31,19 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSegmentedButton
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPreset
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
+import com.poyka.ripdpi.ui.feature.connection.newRelayPresetId
+import com.poyka.ripdpi.ui.feature.connection.relayProfilePresetId
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
+import com.poyka.ripdpi.ui.feature.imports.ClipboardImportNavigation
+import com.poyka.ripdpi.ui.feature.imports.ClipboardImportViewModel
+import com.poyka.ripdpi.ui.feature.imports.ConnectionImportMenu
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
-import com.poyka.ripdpi.ui.screens.profiles.SavedAwgProfilesViewModel
-import com.poyka.ripdpi.ui.screens.proxyimport.ClipboardImportViewModel
+import com.poyka.ripdpi.ui.screens.connection.profiles.SavedAwgProfilesViewModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -505,20 +514,5 @@ private fun ConnectionScreenLoadingPreview() {
             onPasteServerLink = {},
             initialPath = ConnectionPath.Direct,
         )
-    }
-}
-
-@Composable
-internal fun ClipboardImportNavigation(
-    viewModel: ClipboardImportViewModel,
-    onImport: (ImportPayload) -> Unit,
-) {
-    val navigateTo =
-        viewModel.uiState
-            .collectAsStateWithLifecycle()
-            .value.navigateToConfirm ?: return
-    LaunchedEffect(navigateTo) {
-        viewModel.consumeNavigation()
-        onImport(navigateTo)
     }
 }

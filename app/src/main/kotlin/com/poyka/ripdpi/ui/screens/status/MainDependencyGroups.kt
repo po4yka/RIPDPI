@@ -8,8 +8,6 @@ import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.evidence.runtime.NetworkPathValidationSource
-import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator
-import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.TrafficStatsReader
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
@@ -19,7 +17,9 @@ import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
-import com.poyka.ripdpi.ui.screens.connection.ConnectionExternalProviders
+import com.poyka.ripdpi.ui.feature.connection.ConnectionExternalProviders
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
 import javax.inject.Inject
 
 class MainServiceDependencies

@@ -15,7 +15,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.inputs.checkIp
 import com.poyka.ripdpi.ui.components.inputs.validateIntRange
 import com.poyka.ripdpi.ui.components.inputs.validatePort
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import kotlinx.collections.immutable.ImmutableList
 

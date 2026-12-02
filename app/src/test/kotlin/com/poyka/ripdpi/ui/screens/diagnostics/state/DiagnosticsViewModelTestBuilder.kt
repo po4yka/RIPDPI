@@ -44,6 +44,7 @@ import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceGate
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

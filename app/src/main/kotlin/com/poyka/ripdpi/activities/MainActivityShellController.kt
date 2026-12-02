@@ -3,9 +3,9 @@ package com.poyka.ripdpi.activities
 import android.content.Intent
 import android.os.Bundle
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.status.MainEffect
-import com.poyka.ripdpi.ui.screens.status.message
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,12 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAllowlistSniState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsAvailabilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDomainReachabilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTcp16FatHeaderState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCompressionProbeState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsAvailabilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsIntegrityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDomainReachabilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTcp16FatHeaderState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 
 internal fun DiagnosticsDnsIntegrityState.tone(): DiagnosticsTone =
     when (this) {

@@ -31,7 +31,7 @@ import com.poyka.ripdpi.diagnostics.model.probe.IpProbeStage
 import com.poyka.ripdpi.diagnostics.model.probe.IpProbeStatus
 import com.poyka.ripdpi.diagnostics.model.probe.Nat64DiscoveryStatus
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.ipFamilyGroup
+import com.poyka.ripdpi.ui.feature.diagnostics.ipFamilyGroup
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

@@ -10,6 +10,13 @@ import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.FilterState
+import com.poyka.ripdpi.ui.feature.diagnostics.SelectionState
+import com.poyka.ripdpi.ui.feature.diagnostics.SessionDetailState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter

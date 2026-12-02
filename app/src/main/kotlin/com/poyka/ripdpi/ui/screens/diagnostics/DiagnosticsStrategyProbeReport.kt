@@ -39,14 +39,14 @@ import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateDetailUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeReportPresentationUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeReportUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeWinningCandidateUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeWinningPathUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
-import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportPresentationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeWinningCandidateUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeWinningPathUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeSuiteFullMatrixV1
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -550,9 +550,9 @@ private fun auditConfidenceTone(level: StrategyProbeAuditConfidenceLevel): Diagn
 @Composable
 private fun auditAssessmentMetrics(
     assessment: StrategyProbeAuditAssessment,
-): kotlinx.collections.immutable.ImmutableList<com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel> =
+): kotlinx.collections.immutable.ImmutableList<com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel> =
     kotlinx.collections.immutable.persistentListOf(
-        com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel(
+        com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel(
             label = stringResource(R.string.status_diagnostics_confidence_label),
             value =
                 stringResource(
@@ -562,7 +562,7 @@ private fun auditAssessmentMetrics(
                 ),
             tone = auditConfidenceTone(assessment.confidence.level),
         ),
-        com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel(
+        com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel(
             label = stringResource(R.string.diagnostics_audit_matrix_coverage_label),
             value = stringResource(R.string.percent_value, assessment.coverage.matrixCoveragePercent),
             tone =
@@ -572,7 +572,7 @@ private fun auditAssessmentMetrics(
                     DiagnosticsTone.Warning
                 },
         ),
-        com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel(
+        com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel(
             label = stringResource(R.string.diagnostics_audit_winner_coverage_label),
             value = stringResource(R.string.percent_value, assessment.coverage.winnerCoveragePercent),
             tone =

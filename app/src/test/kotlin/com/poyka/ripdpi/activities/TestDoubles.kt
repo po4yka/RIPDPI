@@ -48,8 +48,8 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

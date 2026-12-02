@@ -40,6 +40,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.feedback.LocalRipDpiHandOff
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.onboarding.InfoPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPage
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
+import com.poyka.ripdpi.ui.feature.onboarding.onboardingPages
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.BarrierScene
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.BenchScene
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.CheckpointScene

@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.BuildConfig
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPerformanceUiModel
 import javax.inject.Inject
 
 private const val NanosPerMillisecond = 1_000_000L

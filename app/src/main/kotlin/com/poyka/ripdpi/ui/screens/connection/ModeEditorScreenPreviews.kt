@@ -6,6 +6,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldDefaultTtl
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldDnsIp
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPreset
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentMapOf
 

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
-import com.poyka.ripdpi.ui.screens.proxyimport.ImportedServer
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmScreen
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmUiState
+import com.poyka.ripdpi.ui.screens.connection.imports.ImportedServer
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmScreen
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmUiState
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
 import org.junit.runner.RunWith

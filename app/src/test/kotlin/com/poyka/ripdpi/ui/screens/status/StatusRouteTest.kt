@@ -32,7 +32,7 @@ import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
-import com.poyka.ripdpi.ui.screens.connection.NoExternalProviders
+import com.poyka.ripdpi.ui.feature.connection.NoExternalProviders
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -228,16 +228,16 @@ private fun homeRouteDiagnosticsDependencies(
 private fun homeRouteControlPlaneDependencies(): MainControlPlaneDependencies =
     MainControlPlaneDependencies(
         hostPackCatalogUiStateStore =
-            com.poyka.ripdpi.hosts
+            com.poyka.ripdpi.ui.feature.settings
                 .HostPackCatalogUiStateStore(),
         hostPackCatalogUiStateCoordinator =
-            com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator(
+            com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator(
                 repository = EmptyHostPackCatalogRepository,
                 clock =
                     com.poyka.ripdpi.hosts
                         .HostPackCatalogClock { 0L },
                 stateStore =
-                    com.poyka.ripdpi.hosts
+                    com.poyka.ripdpi.ui.feature.settings
                         .HostPackCatalogUiStateStore(),
             ),
         strategyPackStateStore =

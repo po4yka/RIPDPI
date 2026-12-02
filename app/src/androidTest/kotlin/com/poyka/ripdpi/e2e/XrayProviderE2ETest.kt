@@ -70,10 +70,10 @@ import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoor
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProvider
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelSessionProviderModule
 import com.poyka.ripdpi.services.TimedPauseController
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityMeasurementCoordinator
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityViewModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsXrayProviderController
-import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityMeasurementCoordinator
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityViewModel
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
+import com.poyka.ripdpi.ui.screens.diagnostics.XrayProviderStatusCard
+import com.poyka.ripdpi.ui.screens.settings.XrayProviderSettingsStatusRow
 import com.poyka.ripdpi.ui.screens.status.StatusXrayProviderBanner
-import com.poyka.ripdpi.ui.screens.xray.XrayProviderSettingsStatusRow
-import com.poyka.ripdpi.ui.screens.xray.XrayProviderStatusCard
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import org.junit.Test
 import org.junit.runner.RunWith

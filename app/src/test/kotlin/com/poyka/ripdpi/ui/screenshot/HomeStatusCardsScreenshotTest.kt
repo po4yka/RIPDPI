@@ -13,11 +13,11 @@ import com.poyka.ripdpi.platform.permissions.PermissionRecovery
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
+import com.poyka.ripdpi.ui.feature.home.HardKillSwitchUiState
+import com.poyka.ripdpi.ui.feature.home.MainUiState
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
-import com.poyka.ripdpi.ui.screens.status.ConnectionState
-import com.poyka.ripdpi.ui.screens.status.HardKillSwitchUiState
-import com.poyka.ripdpi.ui.screens.status.MainUiState
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusPauseUiState
 import com.poyka.ripdpi.ui.screens.status.StatusScreen
 import com.poyka.ripdpi.ui.screens.status.resolveConnectionQuality

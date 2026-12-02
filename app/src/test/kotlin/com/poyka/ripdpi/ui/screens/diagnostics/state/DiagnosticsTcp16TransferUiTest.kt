@@ -16,6 +16,10 @@ import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16TransferAttempt
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16TransferDirection
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16TransferOutcome
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Verdict
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.toDpiSuiteProbeRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toTcp16UiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

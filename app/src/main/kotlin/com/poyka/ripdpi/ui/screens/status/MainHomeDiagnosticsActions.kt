@@ -27,7 +27,11 @@ import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
+import com.poyka.ripdpi.ui.feature.home.MainEffect
+import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException

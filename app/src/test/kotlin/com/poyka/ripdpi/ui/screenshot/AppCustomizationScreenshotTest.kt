@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screenshot
 
 import com.poyka.ripdpi.platform.launcher.LauncherIconManager
-import com.poyka.ripdpi.ui.screens.customization.AppCustomizationScreen
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.screens.settings.customization.AppCustomizationScreen
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

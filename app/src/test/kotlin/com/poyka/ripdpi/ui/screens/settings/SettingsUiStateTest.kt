@@ -61,8 +61,14 @@ import com.poyka.ripdpi.proto.ActivationFilter
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proto.NumericRange
 import com.poyka.ripdpi.proto.StrategyTcpStep
-import com.poyka.ripdpi.settings.state.toUiState
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeAdaptive
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeCustom
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeFixed
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveSplitPresetCustom
+import com.poyka.ripdpi.ui.feature.settings.AdaptiveSplitPresetManual
+import com.poyka.ripdpi.ui.feature.settings.DesyncCoreUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.toUiState
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

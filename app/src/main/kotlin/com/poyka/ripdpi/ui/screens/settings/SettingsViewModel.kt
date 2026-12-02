@@ -9,9 +9,11 @@ import com.poyka.ripdpi.security.PinVerifyResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.session.config.ProfileAddressLookup
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
-import com.poyka.ripdpi.ui.screens.status.message
-import com.poyka.ripdpi.ui.screens.status.messageResource
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.connection.messageResource
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.BufferOverflow

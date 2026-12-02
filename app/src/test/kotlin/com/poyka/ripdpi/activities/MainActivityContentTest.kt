@@ -28,15 +28,15 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
-import com.poyka.ripdpi.ui.screens.connection.ConnectionExternalProvider
-import com.poyka.ripdpi.ui.screens.connection.ConnectionExternalProviders
-import com.poyka.ripdpi.ui.screens.connection.NoExternalProviders
+import com.poyka.ripdpi.ui.feature.connection.ConnectionExternalProvider
+import com.poyka.ripdpi.ui.feature.connection.ConnectionExternalProviders
+import com.poyka.ripdpi.ui.feature.connection.NoExternalProviders
+import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.screens.status.MainAppLockLifecycleCoordinator
 import com.poyka.ripdpi.ui.screens.status.MainControlPlaneDependencies
 import com.poyka.ripdpi.ui.screens.status.MainCrashReportCoordinator
 import com.poyka.ripdpi.ui.screens.status.MainDiagnosticsDependencies
-import com.poyka.ripdpi.ui.screens.status.MainEffect
 import com.poyka.ripdpi.ui.screens.status.MainLifecycleDependencies
 import com.poyka.ripdpi.ui.screens.status.MainPermissionDependencies
 import com.poyka.ripdpi.ui.screens.status.MainServiceDependencies
@@ -625,8 +625,8 @@ private fun createViewModel(
         ),
     serviceController: FakeServiceController = FakeServiceController(),
     permissionStatusProvider: FakePermissionStatusProvider = FakePermissionStatusProvider(),
-    hostPackCatalogUiStateStore: com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore =
-        com.poyka.ripdpi.hosts
+    hostPackCatalogUiStateStore: com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore =
+        com.poyka.ripdpi.ui.feature.settings
             .HostPackCatalogUiStateStore(),
     strategyPackStateStore: com.poyka.ripdpi.data.runtime.evidence.InMemoryStrategyPackStateStore =
         com.poyka.ripdpi.data.runtime.evidence
@@ -678,7 +678,7 @@ private fun createViewModel(
             MainControlPlaneDependencies(
                 hostPackCatalogUiStateStore = hostPackCatalogUiStateStore,
                 hostPackCatalogUiStateCoordinator =
-                    com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator(
+                    com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator(
                         repository =
                             object : com.poyka.ripdpi.hosts.HostPackCatalogRepository {
                                 override suspend fun loadSnapshot(): com.poyka.ripdpi.hosts

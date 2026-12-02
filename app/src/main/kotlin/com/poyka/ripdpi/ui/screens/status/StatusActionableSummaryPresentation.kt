@@ -8,7 +8,6 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeDetectionVerdict
 import com.poyka.ripdpi.diagnostics.model.home.HomeBufferbloatGrade
 import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
 
 /** Match complete producer templates against their raw inputs; never replace text inside payloads. */
 internal class StatusActionableSummaryPresentation(

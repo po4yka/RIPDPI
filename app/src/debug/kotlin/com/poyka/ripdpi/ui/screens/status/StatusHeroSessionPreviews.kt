@@ -7,8 +7,13 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
-import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionStrategyPanel
+import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionStrategyPanel
+import com.poyka.ripdpi.ui.feature.home.StatusAppliedConfigurationUiState
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorUiState
+import com.poyka.ripdpi.ui.feature.home.StatusModeSummaryFacet
+import com.poyka.ripdpi.ui.feature.home.compileStrategyPassageScene
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.time.Duration.Companion.minutes
 

@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
+import com.poyka.ripdpi.ui.feature.diagnostics.label
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

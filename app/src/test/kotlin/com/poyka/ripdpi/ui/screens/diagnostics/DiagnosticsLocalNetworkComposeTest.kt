@@ -31,7 +31,7 @@ import com.poyka.ripdpi.diagnostics.model.network.LocalObservationState
 import com.poyka.ripdpi.diagnostics.model.network.LocalSimConstraints
 import com.poyka.ripdpi.diagnostics.model.network.LocalSimScope
 import com.poyka.ripdpi.diagnostics.model.network.LocalTransport
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toLocalNetworkGroups
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -104,7 +104,7 @@ class DiagnosticsLocalNetworkComposeTest {
                         ) {
                             groups.forEach {
                                 if (history) {
-                                    com.poyka.ripdpi.ui.screens.history.ContextGroupCard(
+                                    com.poyka.ripdpi.ui.screens.diagnostics.history.ContextGroupCard(
                                         it,
                                     )
                                 } else {

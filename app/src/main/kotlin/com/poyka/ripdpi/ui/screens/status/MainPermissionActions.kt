@@ -11,6 +11,9 @@ import com.poyka.ripdpi.platform.permissions.PermissionResult
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.platform.permissions.PermissionStatusProvider
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
+import com.poyka.ripdpi.ui.feature.home.MainEffect
+import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

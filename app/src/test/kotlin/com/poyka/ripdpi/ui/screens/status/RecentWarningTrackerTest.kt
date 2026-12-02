@@ -5,10 +5,11 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage.Dns
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage.Handshake
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage.Route
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage.Tunnel
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage.Dns
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage.Handshake
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage.Route
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage.Tunnel
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
 import java.util.Locale
 
 /** Known Telegram captions. Unknown evidence values keep their original text. */

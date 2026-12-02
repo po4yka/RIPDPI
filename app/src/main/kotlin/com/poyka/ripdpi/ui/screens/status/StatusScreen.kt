@@ -23,10 +23,15 @@ import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiAccordion
-import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiDashboardScaffold
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.home.MainUiState
+import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

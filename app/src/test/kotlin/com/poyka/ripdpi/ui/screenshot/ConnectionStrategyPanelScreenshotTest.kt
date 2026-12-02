@@ -22,11 +22,11 @@ import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
 import com.poyka.ripdpi.data.strategy.formatChainSummary
-import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
+import com.poyka.ripdpi.ui.feature.home.StatusModeSummaryFacet
+import com.poyka.ripdpi.ui.feature.home.compileStrategyPassageScene
 import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
-import com.poyka.ripdpi.ui.screens.status.StatusModeSummaryFacet
-import com.poyka.ripdpi.ui.screens.status.compileStrategyPassageScene
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.persistentListOf

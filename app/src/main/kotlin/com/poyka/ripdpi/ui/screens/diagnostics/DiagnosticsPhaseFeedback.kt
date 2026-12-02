@@ -30,8 +30,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.indicators.ripDpiMetricToneStyle
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseStepUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.PhaseState
+import com.poyka.ripdpi.ui.feature.diagnostics.PhaseStepUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.ImmutableList
 

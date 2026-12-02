@@ -14,6 +14,15 @@ import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteEvent
 import com.poyka.ripdpi.diagnostics.dpi.suite.DpiSuiteTargets
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16FatHeaderProbe
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteProbeRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.initialDiagnosticsDpiSuiteUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.toDpiSuiteProbeRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.withFailure
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.CoroutineScope

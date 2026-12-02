@@ -12,6 +12,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionRecovery
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
+import com.poyka.ripdpi.ui.feature.connection.message
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun buildPermissionSummary(

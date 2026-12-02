@@ -30,11 +30,11 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateDetailUiModel
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsVerificationSheetUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsVerificationSheetUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

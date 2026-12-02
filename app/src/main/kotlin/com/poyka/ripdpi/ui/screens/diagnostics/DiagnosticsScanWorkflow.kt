@@ -17,16 +17,16 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
-import com.poyka.ripdpi.ui.components.feedback.DiagnosticsRemediationLadderCard
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationActionKindUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanWorkflowBadgeUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanWorkflowPresentationUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
-import com.poyka.ripdpi.ui.screens.diagnostics.state.isRawPathOnly
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationActionKindUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationLadderCard
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanWorkflowBadgeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanWorkflowPresentationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.isRawPathOnly
 import com.poyka.ripdpi.ui.screens.diagnostics.state.workflowBadgeLabels
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -38,8 +38,8 @@ import kotlinx.collections.immutable.toImmutableList
 @Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 internal fun DiagnosticsScanWorkflowCard(
-    profile: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel,
-    scan: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel,
+    profile: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel,
+    scan: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel,
     strategyProbeSelected: Boolean,
     isFullAudit: Boolean,
     onRunRawScan: () -> Unit,
@@ -230,8 +230,8 @@ private data class WorkflowStatusUiModel(
 
 @Composable
 private fun workflowPresentationFallback(
-    scan: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel,
-    profile: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel,
+    scan: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel,
+    profile: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel,
     strategyProbeSelected: Boolean,
     isFullAudit: Boolean,
 ): DiagnosticsScanWorkflowPresentationUiModel {
@@ -445,7 +445,7 @@ private fun partialWorkflowStatus(
 
 @Composable
 private fun workflowBadges(
-    profile: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel,
+    profile: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel,
     strategyProbeSelected: Boolean,
     isFullAudit: Boolean,
 ): List<DiagnosticsScanWorkflowBadgeUiModel> =
@@ -456,7 +456,7 @@ private fun workflowBadges(
 @Composable
 private fun WorkflowActionRow(
     rawPathOnly: Boolean,
-    scan: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel,
+    scan: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel,
     spacing: androidx.compose.ui.unit.Dp,
     presentation: DiagnosticsScanWorkflowPresentationUiModel,
     onRunRawScan: () -> Unit,

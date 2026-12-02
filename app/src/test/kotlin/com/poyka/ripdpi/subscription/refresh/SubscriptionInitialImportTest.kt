@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.subscription.subscriptionsDueForAutoUpdate
-import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmViewModel
+import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmViewModel
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi

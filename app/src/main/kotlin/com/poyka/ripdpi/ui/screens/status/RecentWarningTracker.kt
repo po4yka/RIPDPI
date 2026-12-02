@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject

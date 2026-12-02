@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal typealias ToggleHandler = AdvancedSettingsMutationWriters.(Boolean) -> Unit
 internal typealias TextHandler = AdvancedSettingsMutationWriters.(String, SettingsUiState) -> Unit

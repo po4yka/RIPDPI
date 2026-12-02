@@ -56,7 +56,11 @@ import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTextAction
-import com.poyka.ripdpi.ui.screens.diagnostics.StrategyProbeValueLabels
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneOutcome
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneStage
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneUiState
+import com.poyka.ripdpi.ui.feature.connection.StrategyLanesUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeValueLabels
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

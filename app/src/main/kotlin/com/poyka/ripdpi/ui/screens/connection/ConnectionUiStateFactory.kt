@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.ui.screens.connection
 
-import com.poyka.ripdpi.config.relay.resolveRelayPresetSuggestion
-import com.poyka.ripdpi.config.relay.toUiState
 import com.poyka.ripdpi.data.DefaultRelayProfileId
 import com.poyka.ripdpi.data.RelayPresetDefinition
 import com.poyka.ripdpi.data.RelayProfileRecord
@@ -14,8 +12,25 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassBuildStatus
-import com.poyka.ripdpi.ui.screens.diagnostics.state.recommendTransportRemediation
-import com.poyka.ripdpi.ui.screens.onboarding.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPreset
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
+import com.poyka.ripdpi.ui.feature.connection.ConnectionRuntimeOperation
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
+import com.poyka.ripdpi.ui.feature.connection.RelayPresetUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
+import com.poyka.ripdpi.ui.feature.connection.buildRelayChainHopStatus
+import com.poyka.ripdpi.ui.feature.connection.buildRelayProfileOptions
+import com.poyka.ripdpi.ui.feature.connection.buildVpnProfileOptions
+import com.poyka.ripdpi.ui.feature.connection.resolveRelayChainTrustWarning
+import com.poyka.ripdpi.ui.feature.connection.resolveRelayPresetSuggestion
+import com.poyka.ripdpi.ui.feature.connection.sanitizeMasqueAuthModeForCurrentBuild
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
+import com.poyka.ripdpi.ui.feature.connection.toUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.recommendTransportRemediation
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException

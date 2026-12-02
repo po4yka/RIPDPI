@@ -2,6 +2,9 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticTelemetrySample
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.formatTimestamp
 
 private data class MeasurementMeaning(
     val explanation: Int? = null,

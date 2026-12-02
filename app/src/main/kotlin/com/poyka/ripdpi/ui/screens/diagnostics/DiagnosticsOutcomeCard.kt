@@ -25,9 +25,9 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.overlineText
 import com.poyka.ripdpi.ui.components.foundation.distinctFrom
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOutcomeSource
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOutcomeUiModel
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

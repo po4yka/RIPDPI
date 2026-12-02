@@ -32,10 +32,10 @@ import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.liveStaleBadgeTier
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsHealth
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsLiveUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsLiveUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList

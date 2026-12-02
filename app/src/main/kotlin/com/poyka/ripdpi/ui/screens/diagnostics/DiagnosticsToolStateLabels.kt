@@ -2,17 +2,17 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAllowlistSniState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsByohCompatibilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsAvailabilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDomainReachabilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiSuiteState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRknBlockDiagnosisState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTcp16FatHeaderState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAllowlistSniState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsByohCompatibilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCompressionProbeState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsAvailabilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDnsIntegrityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDomainReachabilityState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsIpv4WhitelistState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPluggableTransportState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRknBlockDiagnosisState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTcp16FatHeaderState
 
 @StringRes
 internal fun diagnosticToolStateLabelRes(state: DiagnosticsDnsIntegrityState): Int =

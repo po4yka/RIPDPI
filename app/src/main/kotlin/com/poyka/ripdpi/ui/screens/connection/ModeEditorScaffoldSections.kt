@@ -47,7 +47,14 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
 import com.poyka.ripdpi.ui.components.profiles.CommandLineProfileNotices
-import com.poyka.ripdpi.ui.screens.dns.localizedDnsSummary
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldBufferSize
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldDefaultTtl
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldMaxConnections
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyIp
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.settings.localizedDnsSummary
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiContentGrouping

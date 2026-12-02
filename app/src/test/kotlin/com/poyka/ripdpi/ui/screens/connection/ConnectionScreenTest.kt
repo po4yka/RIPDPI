@@ -32,6 +32,10 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -357,14 +361,14 @@ class ConnectionScreenTest {
             vpnProfiles = persistentListOf(RelayProfileUiState("relay", "trojan", "Trojan", "", "")),
             awgServers =
                 persistentListOf(
-                    com.poyka.ripdpi.ui.screens.profiles
+                    com.poyka.ripdpi.ui.screens.connection.profiles
                         .AwgProfileItem("awg-sub", "Home AWG", needsPrivateKey = true),
-                    com.poyka.ripdpi.ui.screens.profiles
+                    com.poyka.ripdpi.ui.screens.connection.profiles
                         .AwgProfileItem(
                             "awg-own",
                             "Own",
                             false,
-                            com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
+                            com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
                                 .Measured(42, 1),
                         ),
                 ),
@@ -390,7 +394,7 @@ class ConnectionScreenTest {
             initialPath = ConnectionPath.Relay,
             awgServers =
                 persistentListOf(
-                    com.poyka.ripdpi.ui.screens.profiles
+                    com.poyka.ripdpi.ui.screens.connection.profiles
                         .AwgProfileItem("awg-own", "Own", needsPrivateKey = false),
                 ),
         )
@@ -464,9 +468,9 @@ class ConnectionScreenRelayTest {
             profileActions = ConnectionProfileActions(shareAwg = { shared += it }),
             awgServers =
                 persistentListOf(
-                    com.poyka.ripdpi.ui.screens.profiles
+                    com.poyka.ripdpi.ui.screens.connection.profiles
                         .AwgProfileItem("awg-own", "Own", needsPrivateKey = false, shareable = true),
-                    com.poyka.ripdpi.ui.screens.profiles
+                    com.poyka.ripdpi.ui.screens.connection.profiles
                         .AwgProfileItem("awg-sub", "Home AWG", needsPrivateKey = false),
                 ),
         )
@@ -837,7 +841,7 @@ private fun ComposeContentTestRule.setConfigScreen(
     vpnProfiles: ImmutableList<RelayProfileUiState> = persistentListOf(),
     activeMode: Mode = Mode.VPN,
     runningMode: Mode? = null,
-    awgServers: ImmutableList<com.poyka.ripdpi.ui.screens.profiles.AwgProfileItem> = persistentListOf(),
+    awgServers: ImmutableList<com.poyka.ripdpi.ui.screens.connection.profiles.AwgProfileItem> = persistentListOf(),
 ) {
     setContent {
         RipDpiTheme {

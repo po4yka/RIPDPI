@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsRunUiStatus
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
 
 internal val StatusDiagnosticsUiState.compositeRunBusy: Boolean
     get() =

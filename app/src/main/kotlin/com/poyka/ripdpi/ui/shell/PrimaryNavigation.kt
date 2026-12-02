@@ -10,25 +10,25 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
 import com.poyka.ripdpi.ui.navigation.Route
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityRoute
+import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionFailoverRoute
+import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionStatusRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRouteCallbacks
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
+import com.poyka.ripdpi.ui.screens.diagnostics.history.HistoryRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.PcapCaptureViewModel
-import com.poyka.ripdpi.ui.screens.health.ConnectionHealthRoute
-import com.poyka.ripdpi.ui.screens.history.HistoryRoute
-import com.poyka.ripdpi.ui.screens.logs.LogsRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.tuner.StrategyTunerTopBarAction
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingRoute
-import com.poyka.ripdpi.ui.screens.permissions.BiometricPromptRoute
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityRoute
+import com.poyka.ripdpi.ui.screens.settings.permissions.BiometricPromptRoute
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
 import com.poyka.ripdpi.ui.screens.status.StatusRoute
-import com.poyka.ripdpi.ui.screens.subscription.SubscriptionFailoverRoute
-import com.poyka.ripdpi.ui.screens.subscription.SubscriptionStatusRoute
-import com.poyka.ripdpi.ui.screens.tuner.StrategyTunerRoute
-import com.poyka.ripdpi.ui.screens.tuner.StrategyTunerTopBarAction
+import com.poyka.ripdpi.ui.screens.status.health.ConnectionHealthRoute
 
 internal fun NavGraphBuilder.addPrimaryRoutes(
     navController: NavHostController,

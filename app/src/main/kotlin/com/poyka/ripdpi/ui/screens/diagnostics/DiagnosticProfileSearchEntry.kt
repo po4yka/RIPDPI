@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics
 
 import com.poyka.ripdpi.ui.components.inputs.matchesProfileQuery
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
 
 internal data class DiagnosticProfileSearchEntry(
     val profile: DiagnosticsProfileOptionUiModel,

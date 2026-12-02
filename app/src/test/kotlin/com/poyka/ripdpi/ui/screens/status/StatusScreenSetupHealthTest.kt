@@ -19,6 +19,11 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.home.HardKillSwitchUiState
+import com.poyka.ripdpi.ui.feature.home.MainUiState
+import com.poyka.ripdpi.ui.feature.home.StatusMode
+import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.toImmutableList

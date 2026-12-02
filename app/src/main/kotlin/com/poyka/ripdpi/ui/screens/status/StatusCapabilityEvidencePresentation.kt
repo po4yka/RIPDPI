@@ -4,10 +4,10 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsAppliedSetting
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCapabilityEvidenceUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsFieldUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCapabilityEvidenceUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
 

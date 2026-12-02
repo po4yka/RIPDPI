@@ -6,10 +6,10 @@ import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.anytls.AnyTlsEditorField
-import com.poyka.ripdpi.ui.screens.awg.AwgEditorField
-import com.poyka.ripdpi.ui.screens.mieru.MieruEditorField
-import com.poyka.ripdpi.ui.screens.ssh.SshEditorField
+import com.poyka.ripdpi.ui.screens.connection.anytls.AnyTlsEditorField
+import com.poyka.ripdpi.ui.screens.connection.awg.AwgEditorField
+import com.poyka.ripdpi.ui.screens.connection.mieru.MieruEditorField
+import com.poyka.ripdpi.ui.screens.connection.ssh.SshEditorField
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

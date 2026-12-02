@@ -4,9 +4,9 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeFamilyUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeFamilyUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeSuiteFullMatrixV1
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 

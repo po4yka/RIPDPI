@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.profile.xray.XrayProviderDiagnosticsFixtures
 import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.ui.screens.xray.XrayProviderToolUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.XrayProviderToolUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent

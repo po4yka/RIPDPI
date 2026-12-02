@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.evidence.context.local.LocalConstraintCode
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 
 internal fun DiagnosticsUiFactorySupport.localValue(value: Enum<*>): String =
     context.getString(localValueResource(value.name))

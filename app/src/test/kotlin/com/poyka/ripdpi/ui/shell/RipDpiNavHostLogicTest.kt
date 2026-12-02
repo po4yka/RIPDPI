@@ -2,13 +2,13 @@ package com.poyka.ripdpi.ui.shell
 
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.home.StatusMode
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.bottomNav
 import com.poyka.ripdpi.ui.navigation.distributionSettingsDetails
 import com.poyka.ripdpi.ui.navigation.isTopLevelRoute
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.connection.ConnectionPath
-import com.poyka.ripdpi.ui.screens.status.StatusMode
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

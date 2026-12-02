@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.warp.normalizeWarpAmneziaPreset
 import com.poyka.ripdpi.data.warp.normalizeWarpEndpointSelectionMode
 import com.poyka.ripdpi.data.warp.normalizeWarpRouteMode
 import com.poyka.ripdpi.data.warp.resolveWarpAmneziaProfile
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal const val MaxWarpEndpointPort = 65535
 

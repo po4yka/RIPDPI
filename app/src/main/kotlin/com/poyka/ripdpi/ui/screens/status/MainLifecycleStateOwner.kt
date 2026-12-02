@@ -3,6 +3,10 @@ package com.poyka.ripdpi.ui.screens.status
 import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReport
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.startup.AppStartupReadinessState
+import com.poyka.ripdpi.ui.feature.home.MainEffect
+import com.poyka.ripdpi.ui.feature.home.MainStartupState
+import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
+import com.poyka.ripdpi.ui.feature.home.resolveStartupDestination
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

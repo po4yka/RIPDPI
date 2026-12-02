@@ -56,7 +56,7 @@ import com.poyka.ripdpi.proxyimport.ImportHandlerActivity
 import com.poyka.ripdpi.proxyimport.ImportLaunchRoute
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.security.SecretRevealPinViewModel
-import com.poyka.ripdpi.ui.screens.awg.AwgEditorField
+import com.poyka.ripdpi.ui.screens.connection.awg.AwgEditorField
 import com.poyka.ripdpi.ui.testing.AwgTestTags
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import dagger.hilt.android.testing.HiltAndroidRule

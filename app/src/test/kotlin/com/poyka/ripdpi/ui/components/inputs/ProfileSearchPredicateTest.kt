@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.components.inputs
 
 import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
-import com.poyka.ripdpi.ui.screens.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
 import com.poyka.ripdpi.ui.screens.connection.filterRelayProfiles
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticProfileSearchEntry
 import com.poyka.ripdpi.ui.screens.diagnostics.filterDiagnosticProfiles
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

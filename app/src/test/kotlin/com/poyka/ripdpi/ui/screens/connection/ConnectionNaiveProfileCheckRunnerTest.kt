@@ -3,6 +3,8 @@ package com.poyka.ripdpi.ui.screens.connection
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.StandardTestDispatcher

@@ -36,6 +36,17 @@ import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeRuntimeTerminalStatus
 import com.poyka.ripdpi.diagnostics.strategy.StrategyCandidateApplier
+import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
+import com.poyka.ripdpi.ui.feature.connection.ConnectionStrategyLaneActions
+import com.poyka.ripdpi.ui.feature.connection.ConnectionStrategyLanesSource
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.MaxStrategyLanes
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneOutcome
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneStage
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneUiState
+import com.poyka.ripdpi.ui.feature.connection.StrategyLanesUiState
+import com.poyka.ripdpi.ui.feature.connection.StrategyTestProgress
+import com.poyka.ripdpi.ui.feature.connection.toStrategyLanes
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf

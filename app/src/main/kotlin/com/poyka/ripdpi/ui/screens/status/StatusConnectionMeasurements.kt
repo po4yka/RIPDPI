@@ -29,10 +29,12 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementLinkCard
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementMetric
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementStrip
-import com.poyka.ripdpi.ui.screens.health.LatencyDetailDialog
-import com.poyka.ripdpi.ui.screens.health.LatencyDetailSnapshot
-import com.poyka.ripdpi.ui.screens.health.measurementNow
-import com.poyka.ripdpi.ui.screens.health.selectedLatencyDetailSnapshot
+import com.poyka.ripdpi.ui.feature.home.StatusConnectedServer
+import com.poyka.ripdpi.ui.feature.home.formatStatusModeConnectionDuration
+import com.poyka.ripdpi.ui.screens.status.health.LatencyDetailDialog
+import com.poyka.ripdpi.ui.screens.status.health.LatencyDetailSnapshot
+import com.poyka.ripdpi.ui.screens.status.health.measurementNow
+import com.poyka.ripdpi.ui.screens.status.health.selectedLatencyDetailSnapshot
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.state.DefaultRipDpiNetworkQualityThresholds

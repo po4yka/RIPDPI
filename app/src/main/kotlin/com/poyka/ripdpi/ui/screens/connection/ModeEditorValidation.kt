@@ -3,6 +3,8 @@ package com.poyka.ripdpi.ui.screens.connection
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 
 @Composable
 internal fun validationMessage(errorKey: String?): String? =

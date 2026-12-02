@@ -17,8 +17,13 @@ import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityComparedStage
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityPathComparison
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityStageMeasurement
 import com.poyka.ripdpi.diagnostics.model.probe.ConnectivityStageOutcome
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationActionKindUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.connection.message
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationActionKindUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusConfidenceLevel
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsAuditSource
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

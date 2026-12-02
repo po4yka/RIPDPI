@@ -9,7 +9,7 @@ import com.poyka.ripdpi.security.PinLockoutManager
 import com.poyka.ripdpi.security.PinVerifier
 import com.poyka.ripdpi.security.PinVerifyResult
 import com.poyka.ripdpi.security.verifyBackupPin
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import java.security.SecureRandom
 
 private const val BackupPinLength = 4

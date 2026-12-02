@@ -6,7 +6,9 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.poyka.ripdpi.serialization.RipDpiJson
-import com.poyka.ripdpi.ui.screens.dns.isValid
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
+import com.poyka.ripdpi.ui.feature.settings.isValid
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

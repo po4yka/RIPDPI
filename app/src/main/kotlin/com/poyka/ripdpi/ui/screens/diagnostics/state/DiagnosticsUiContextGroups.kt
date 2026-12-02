@@ -6,7 +6,12 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.EnvironmentContextModel
 import com.poyka.ripdpi.diagnostics.model.PermissionContextModel
 import com.poyka.ripdpi.diagnostics.model.ServiceContextModel
-import com.poyka.ripdpi.ui.screens.status.labelRes
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsContextGroupUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.formatDurationMs
+import com.poyka.ripdpi.ui.feature.diagnostics.redactValue
+import com.poyka.ripdpi.ui.feature.home.labelRes
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun DiagnosticsUiFactorySupport.toOverviewContextGroup(

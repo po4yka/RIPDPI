@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticActiveConnectionPolicy
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

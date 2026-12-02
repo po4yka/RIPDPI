@@ -40,7 +40,6 @@ import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.indicators.LogRow
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConfigTextField
-import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
@@ -58,11 +57,12 @@ import com.poyka.ripdpi.ui.components.routes.RipDpiRouteStackDiagram
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteStackNodeUiState
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteStackUiState
 import com.poyka.ripdpi.ui.components.routes.RipDpiRouteTransportKind
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStageState
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStageUiState
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
-import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorUiState
+import com.poyka.ripdpi.ui.feature.home.RipDpiConnectionActuator
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStageState
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStageUiState
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorUiState
 import com.poyka.ripdpi.ui.theme.RipDpiContrastLevel
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke

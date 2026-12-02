@@ -7,8 +7,7 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
 import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.screens.status.assertArabic
 import com.poyka.ripdpi.ui.screens.status.homeOutcome
 import com.poyka.ripdpi.ui.screens.status.projectHome

@@ -1,10 +1,18 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import com.poyka.ripdpi.ui.screens.status.StatusConfidenceLevel
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsActionUiState
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsAuditSource
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsLatestAuditUiState
-import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsHealth
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusConfidenceLevel
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsActionUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsAuditSource
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsLatestAuditUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.completionLabel
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -11,10 +11,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionRowUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
@@ -67,12 +67,12 @@ class DiagnosticsRowActionTest {
                     SessionRow(session, onClick = { clicks++ }, modifier = Modifier.testTag("session-detail"))
                     ProbeResultRow(probe, onClick = null, modifier = Modifier.testTag("probe-info"))
                     ProbeResultRow(probe, onClick = { clicks++ }, modifier = Modifier.testTag("probe-detail"))
-                    com.poyka.ripdpi.ui.screens.history.EventRow(
+                    com.poyka.ripdpi.ui.screens.diagnostics.history.EventRow(
                         event,
                         onClick = null,
                         modifier = Modifier.testTag("history-info"),
                     )
-                    com.poyka.ripdpi.ui.screens.history.EventRow(
+                    com.poyka.ripdpi.ui.screens.diagnostics.history.EventRow(
                         event,
                         onClick = { clicks++ },
                         modifier = Modifier.testTag("history-detail"),

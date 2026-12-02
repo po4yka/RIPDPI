@@ -4,9 +4,11 @@ import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
-import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityFailure
-import com.poyka.ripdpi.ui.screens.profiles.SavedAwgProfilesViewModel
+import com.poyka.ripdpi.ui.screens.connection.awg.AwgPeerTestKey
+import com.poyka.ripdpi.ui.screens.connection.awg.AwgProfileViewModelFixture
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityFailure
+import com.poyka.ripdpi.ui.screens.connection.profiles.SavedAwgProfilesViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle

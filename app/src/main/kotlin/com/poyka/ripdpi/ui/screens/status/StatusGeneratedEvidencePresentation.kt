@@ -8,7 +8,9 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
 import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusAnalysisLabeledRow
+import com.poyka.ripdpi.ui.feature.diagnostics.homeGeneratedText
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
 
 private const val ScopeUnavailableHeadline = "Network scope unavailable"
 private const val ScopeUnavailableSummary =

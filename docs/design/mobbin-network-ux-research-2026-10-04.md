@@ -124,7 +124,7 @@ Mobbin links resolve to individual captured screens or flows. Repository links a
 [R3]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/DiagnosticsScanSection.kt
 [R4]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/DiagnosticsBottomSheets.kt
 [R5]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/DiagnosticsLiveSection.kt
-[R6]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/screens/health/ConnectionHealthScreen.kt
+[R6]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/health/ConnectionHealthScreen.kt
 [R7]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/DiagnosticsScreen.kt
 [R8]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/components/routes/RipDpiRouteComponents.kt
 [R9]: ../../app/src/main/kotlin/com/poyka/ripdpi/ui/components/feedback/RipDpiExportConsentDialog.kt

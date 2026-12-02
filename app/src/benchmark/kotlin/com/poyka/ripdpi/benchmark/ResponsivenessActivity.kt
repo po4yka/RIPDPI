@@ -26,10 +26,10 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.logs.LogsRoute
-import com.poyka.ripdpi.ui.screens.logs.LogsViewModel
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityActions
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityScreen
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityActions
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsRoute
+import com.poyka.ripdpi.ui.screens.diagnostics.logs.LogsViewModel
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import com.poyka.ripdpi.ui.screens.status.StatusPauseViewModel
 import com.poyka.ripdpi.ui.shell.RipDpiNavHost

@@ -19,7 +19,7 @@ import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.wireguard.toWgQuickConf
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.awg.runsAwgProfile
+import com.poyka.ripdpi.ui.screens.connection.awg.runsAwgProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel

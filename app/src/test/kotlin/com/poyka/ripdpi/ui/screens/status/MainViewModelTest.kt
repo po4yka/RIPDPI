@@ -61,7 +61,6 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
-import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
@@ -75,14 +74,31 @@ import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
+import com.poyka.ripdpi.ui.feature.connection.ActiveExit
+import com.poyka.ripdpi.ui.feature.connection.NoExternalProviders
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationActionKindUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
+import com.poyka.ripdpi.ui.feature.home.MainEffect
+import com.poyka.ripdpi.ui.feature.home.StatusApproachSummaryUiState
+import com.poyka.ripdpi.ui.feature.home.StatusConnectedServer
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStageState
+import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus
+import com.poyka.ripdpi.ui.feature.home.VpnDataPlaneStatus
+import com.poyka.ripdpi.ui.feature.home.buildHardKillSwitchUiState
+import com.poyka.ripdpi.ui.feature.home.calculateTransferredBytes
+import com.poyka.ripdpi.ui.feature.home.connectedServerOf
+import com.poyka.ripdpi.ui.feature.home.resolveStartupDestination
+import com.poyka.ripdpi.ui.feature.home.runningRelayServerName
+import com.poyka.ripdpi.ui.feature.home.shouldPollConnectionMetrics
+import com.poyka.ripdpi.ui.feature.home.vpnForwardingWarning
+import com.poyka.ripdpi.ui.feature.home.vpnValidationWarning
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
+import com.poyka.ripdpi.ui.feature.settings.StrategyConfigApplyResult
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.connection.ActiveExit
-import com.poyka.ripdpi.ui.screens.connection.NoExternalProviders
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationActionKindUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
-import com.poyka.ripdpi.ui.screens.settings.StrategyConfigApplyResult
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -2700,7 +2716,7 @@ class MainViewModelTest {
                 MainControlPlaneDependencies(
                     hostPackCatalogUiStateStore = hostPackCatalogUiStateStore,
                     hostPackCatalogUiStateCoordinator =
-                        com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator(
+                        com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator(
                             repository =
                                 object : com.poyka.ripdpi.hosts.HostPackCatalogRepository {
                                     override suspend fun loadSnapshot(): com.poyka.ripdpi.hosts

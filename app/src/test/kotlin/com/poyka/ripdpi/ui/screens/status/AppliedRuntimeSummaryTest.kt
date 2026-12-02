@@ -8,8 +8,11 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
-import com.poyka.ripdpi.ui.screens.settings.HostPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
+import com.poyka.ripdpi.ui.feature.home.MainUiInputs
+import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiState
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

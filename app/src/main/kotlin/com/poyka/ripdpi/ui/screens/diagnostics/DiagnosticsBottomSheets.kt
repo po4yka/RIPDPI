@@ -27,14 +27,14 @@ import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
 import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDiagnosisUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsEventUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
 import com.poyka.ripdpi.ui.navigation.Route
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachDetailUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDiagnosisUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateDetailUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -537,7 +537,7 @@ internal fun ProfileSelectionBottomSheet(
 @Composable
 internal fun DiagnosticsSessionDiagnosesCard(
     diagnoses: List<DiagnosticsDiagnosisUiModel>,
-    reportMetadata: List<com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsFieldUiModel>,
+    reportMetadata: List<com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel>,
 ) {
     val colors = RipDpiThemeTokens.colors
     RipDpiCard {
@@ -563,7 +563,7 @@ internal fun DiagnosticsSessionDiagnosesCard(
 
 @Composable
 private fun CapabilityEvidenceCard(
-    evidence: List<com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCapabilityEvidenceUiModel>,
+    evidence: List<com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsCapabilityEvidenceUiModel>,
 ) {
     val colors = RipDpiThemeTokens.colors
     RipDpiCard {

@@ -25,10 +25,13 @@ import com.poyka.ripdpi.service.session.isLocalSocksHostUnreachable
 import com.poyka.ripdpi.service.session.localSocksProxy
 import com.poyka.ripdpi.service.session.openTunnel
 import com.poyka.ripdpi.service.session.withLogin
-import com.poyka.ripdpi.ui.screens.dns.dnsSummaryLabel
-import com.poyka.ripdpi.ui.screens.status.displayMessage
-import com.poyka.ripdpi.ui.screens.status.suggestedModeFor
-import com.poyka.ripdpi.ui.screens.status.validationRecoveryKind
+import com.poyka.ripdpi.ui.feature.home.displayMessage
+import com.poyka.ripdpi.ui.feature.home.suggestedModeFor
+import com.poyka.ripdpi.ui.feature.home.validationRecoveryKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.settings.dnsSummaryLabel
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

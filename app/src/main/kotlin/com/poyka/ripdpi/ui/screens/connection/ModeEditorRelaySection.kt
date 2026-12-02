@@ -13,22 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.RelayKindAnyTls
-import com.poyka.ripdpi.data.RelayKindChainRelay
-import com.poyka.ripdpi.data.RelayKindCloudflareTunnel
 import com.poyka.ripdpi.data.RelayKindGoogleAppsScript
 import com.poyka.ripdpi.data.RelayKindHysteria2
 import com.poyka.ripdpi.data.RelayKindMasque
-import com.poyka.ripdpi.data.RelayKindNaiveProxy
-import com.poyka.ripdpi.data.RelayKindObfs4
-import com.poyka.ripdpi.data.RelayKindShadowTlsV3
-import com.poyka.ripdpi.data.RelayKindShadowsocks
-import com.poyka.ripdpi.data.RelayKindSnowflake
-import com.poyka.ripdpi.data.RelayKindTor
-import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayKindTuicV5
-import com.poyka.ripdpi.data.RelayKindVless
-import com.poyka.ripdpi.data.RelayKindVlessReality
-import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
@@ -37,9 +25,17 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayAdvancedSection
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayPortField
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCredentials
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayProfileId
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayChipOption
+import com.poyka.ripdpi.ui.feature.connection.RelayPortField
+import com.poyka.ripdpi.ui.feature.connection.RelayPresetUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayValueField
+import com.poyka.ripdpi.ui.feature.connection.relayProtocolSections
+import com.poyka.ripdpi.ui.screens.connection.relayeditor.RelayAdvancedSection
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -280,70 +276,8 @@ private fun RelayChipOption(
     }
 }
 
-private data class RelayChipSectionModel(
-    val key: String,
-    val titleRes: Int,
-    val chips: List<RelayChipOption>,
-)
-
-private data class RelayChipOption(
-    val kind: String,
-    val labelRes: Int? = null,
-    val label: String? = null,
-)
-
 private fun List<RelayPresetUiState>.toRelayPresetChips(): List<RelayChipOption> =
     map { preset -> RelayChipOption(kind = preset.id, label = preset.title) }
-
-private fun relayProtocolSections(): List<RelayChipSectionModel> =
-    listOf(
-        RelayChipSectionModel(
-            key = "tls-transports",
-            titleRes = R.string.config_relay_protocol_section_tls,
-            chips =
-                listOf(
-                    RelayChipOption(RelayKindVlessReality, labelRes = R.string.config_relay_kind_vless),
-                    RelayChipOption(RelayKindVless, label = "VLESS TLS"),
-                    RelayChipOption(RelayKindTrojan, label = "Trojan"),
-                    RelayChipOption(RelayKindGoogleAppsScript, label = "Apps Script"),
-                    RelayChipOption(RelayKindAnyTls, label = "AnyTLS"),
-                    RelayChipOption(RelayKindCloudflareTunnel, labelRes = R.string.config_relay_kind_cloudflare_tunnel),
-                    RelayChipOption(RelayKindNaiveProxy, labelRes = R.string.relay_kind_naiveproxy_label),
-                    RelayChipOption(RelayKindShadowTlsV3, labelRes = R.string.relay_kind_shadowtls_v3_label),
-                ),
-        ),
-        RelayChipSectionModel(
-            key = "proxy-transports",
-            titleRes = R.string.config_relay_protocol_section_proxy,
-            chips = listOf(RelayChipOption(RelayKindShadowsocks, label = "Shadowsocks")),
-        ),
-        RelayChipSectionModel(
-            key = "quic-transports",
-            titleRes = R.string.config_relay_protocol_section_quic,
-            chips =
-                listOf(
-                    RelayChipOption(RelayKindHysteria2, labelRes = R.string.config_relay_kind_hysteria2),
-                    RelayChipOption(RelayKindMasque, labelRes = R.string.config_relay_kind_masque),
-                    RelayChipOption(RelayKindTuicV5, labelRes = R.string.relay_kind_tuic_v5_label),
-                    RelayChipOption(RelayKindChainRelay, labelRes = R.string.config_relay_kind_chain),
-                ),
-        ),
-        RelayChipSectionModel(
-            key = "tor",
-            titleRes = R.string.config_relay_protocol_section_tor,
-            chips = listOf(RelayChipOption(RelayKindTor, labelRes = R.string.config_relay_protocol_section_tor)),
-        ),
-    )
-
-@Composable
-internal fun modeEditorRelayKindLabel(kind: String): String? {
-    val chip = relayProtocolSections().flatMap { it.chips }.firstOrNull { it.kind == kind } ?: return null
-    return chip.labelRes?.let { stringResource(it) } ?: chip.label
-}
-
-internal fun isModeEditorRelayKindSupported(kind: String): Boolean =
-    kind in setOf(RelayKindObfs4, RelayKindSnowflake, RelayKindWebTunnel) ||
-        relayProtocolSections().any { section -> section.chips.any { it.kind == kind } }
 
 @Composable
 private fun ModeEditorRelayUdpToggle(

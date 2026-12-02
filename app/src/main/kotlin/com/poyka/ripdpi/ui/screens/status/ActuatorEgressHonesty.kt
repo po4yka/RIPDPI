@@ -5,8 +5,9 @@ import com.poyka.ripdpi.data.RelayKindOff
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.ui.screens.connection.ActiveExit
-import com.poyka.ripdpi.ui.screens.connection.toConfigDraft
+import com.poyka.ripdpi.ui.feature.connection.ActiveExit
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
 
 /**
  * Honest egress disclosure for the connection actuator (audit P0-2): the "Secure"

@@ -15,10 +15,31 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeStrategyEffectivenessEntry
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.check.ownedstack.ownedStackBrowserLaunchUrl
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationLadderUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.buildHomeRemediationLadder
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toTransportRemediationEvidence
+import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisProgressUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisStageStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.AnalysisStageUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationLadderUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusAnalysisLabeledRow
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsActionUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsAnalysisSheetUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsAuditSource
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsLatestAuditUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsRunUiStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsStageUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsVerificationSheetUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.buildHomeRemediationLadder
+import com.poyka.ripdpi.ui.feature.diagnostics.homeConfidence
+import com.poyka.ripdpi.ui.feature.diagnostics.homeConfidenceLevel
+import com.poyka.ripdpi.ui.feature.diagnostics.homeGeneratedText
+import com.poyka.ripdpi.ui.feature.diagnostics.homeProgressText
+import com.poyka.ripdpi.ui.feature.diagnostics.homeRecommendationText
+import com.poyka.ripdpi.ui.feature.diagnostics.homeStageLabel
+import com.poyka.ripdpi.ui.feature.diagnostics.homeStageSummary
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.toStatusConnectivityComparison
+import com.poyka.ripdpi.ui.feature.diagnostics.toTransportRemediationEvidence
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun buildHomeDiagnosticsUiState(

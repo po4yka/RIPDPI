@@ -24,11 +24,11 @@ import com.poyka.ripdpi.diagnostics.dpi.reach.PluggableTransportResult
 import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeStatus
 import com.poyka.ripdpi.diagnostics.dpi.reach.PtProbeTrace
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportRowUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPluggableTransportToolUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
-import com.poyka.ripdpi.ui.screens.diagnostics.state.toUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPluggableTransportRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPluggableTransportState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPluggableTransportToolUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.toUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertTrue

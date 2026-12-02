@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
-import com.poyka.ripdpi.ui.screens.routes.InstalledAppCatalog
-import com.poyka.ripdpi.ui.screens.routes.InstalledAppItem
+import com.poyka.ripdpi.ui.screens.settings.routes.InstalledAppCatalog
+import com.poyka.ripdpi.ui.screens.settings.routes.InstalledAppItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf

@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.strategy.FakeSeqModeDuplicate
 import com.poyka.ripdpi.data.strategy.FakeSeqModeSequential
 import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

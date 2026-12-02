@@ -2,10 +2,10 @@ package com.poyka.ripdpi.benchmark
 
 import com.poyka.ripdpi.data.NativeRuntimeEvent
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
-import com.poyka.ripdpi.ui.screens.profiles.ProfileCatalogState
-import com.poyka.ripdpi.ui.screens.profiles.ProfileMeasurementUiState
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityItem
-import com.poyka.ripdpi.ui.screens.profiles.ProfileUtilityUiState
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileCatalogState
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityItem
+import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityUiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import java.util.concurrent.atomic.AtomicLong

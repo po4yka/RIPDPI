@@ -25,7 +25,13 @@ import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.screens.relayeditor.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessUuid
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
+import com.poyka.ripdpi.ui.feature.connection.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.selectedVlessFlow
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @OptIn(ExperimentalLayoutApi::class)

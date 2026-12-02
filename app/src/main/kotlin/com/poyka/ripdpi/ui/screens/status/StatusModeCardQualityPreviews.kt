@@ -5,6 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import com.poyka.ripdpi.ui.feature.home.StatusMode
+import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 @Preview(name = "Quality Home actions large font", widthDp = 320, heightDp = 640, fontScale = 2f, locale = "ru")

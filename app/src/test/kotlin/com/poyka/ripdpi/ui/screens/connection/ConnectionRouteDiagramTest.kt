@@ -1,6 +1,11 @@
 package com.poyka.ripdpi.ui.screens.connection
 
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.connection.ConnectionRuntimeOperation
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneOutcome
+import com.poyka.ripdpi.ui.feature.connection.StrategyLaneUiState
+import com.poyka.ripdpi.ui.feature.connection.StrategyLanesUiState
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

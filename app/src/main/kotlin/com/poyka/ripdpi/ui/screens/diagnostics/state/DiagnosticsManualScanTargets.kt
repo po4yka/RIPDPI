@@ -8,6 +8,7 @@ import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
 
 /** User-entered targets for a manual scan; [overrides] is null for profiles that take no input. */
 internal data class ManualScanTargets(

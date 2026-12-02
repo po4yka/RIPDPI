@@ -5,7 +5,8 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
-import com.poyka.ripdpi.ui.screens.status.buildHardKillSwitchUiState
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
+import com.poyka.ripdpi.ui.feature.home.buildHardKillSwitchUiState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

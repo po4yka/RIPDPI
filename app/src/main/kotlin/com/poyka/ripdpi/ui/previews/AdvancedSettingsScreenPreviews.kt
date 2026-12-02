@@ -5,19 +5,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.data.HostPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
+import com.poyka.ripdpi.ui.feature.settings.DesyncCoreUiState
+import com.poyka.ripdpi.ui.feature.settings.FakeTransportUiState
+import com.poyka.ripdpi.ui.feature.settings.HostAutolearnUiState
+import com.poyka.ripdpi.ui.feature.settings.HttpParserUiState
+import com.poyka.ripdpi.ui.feature.settings.ProxyNetworkUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.feature.settings.TlsPreludeUiState
+import com.poyka.ripdpi.ui.feature.settings.WarpUiState
 import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsActions
 import com.poyka.ripdpi.ui.screens.settings.AdvancedSettingsScreen
-import com.poyka.ripdpi.ui.screens.settings.DesyncCoreUiState
-import com.poyka.ripdpi.ui.screens.settings.FakeTransportUiState
-import com.poyka.ripdpi.ui.screens.settings.HostAutolearnUiState
-import com.poyka.ripdpi.ui.screens.settings.HttpParserUiState
-import com.poyka.ripdpi.ui.screens.settings.ProxyNetworkUiState
-import com.poyka.ripdpi.ui.screens.settings.StrategyPackCatalogUiState
 import com.poyka.ripdpi.ui.screens.settings.TlsPreludeModeDisabled
-import com.poyka.ripdpi.ui.screens.settings.TlsPreludeUiState
-import com.poyka.ripdpi.ui.screens.settings.WarpUiState
 import com.poyka.ripdpi.ui.screens.settings.previewHostPackCatalog
-import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 
 @Preview(showBackground = true)

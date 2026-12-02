@@ -5,6 +5,14 @@ import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ResolverRecommendation
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportPresentationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeWinningPathUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.buildStrategyProbeSummaryMetrics
 import com.poyka.ripdpi.ui.screens.diagnostics.buildStrategyProbeCandidateDetails
 import com.poyka.ripdpi.ui.screens.diagnostics.buildStrategyProbeReportPresentation
 import com.poyka.ripdpi.ui.screens.diagnostics.toStrategyProbeFamilies

@@ -4,8 +4,8 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
-import com.poyka.ripdpi.ui.screens.subscription.SubscriptionStatusScreen
-import com.poyka.ripdpi.ui.screens.subscription.SubscriptionStatusUiState
+import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionStatusScreen
+import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionStatusUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

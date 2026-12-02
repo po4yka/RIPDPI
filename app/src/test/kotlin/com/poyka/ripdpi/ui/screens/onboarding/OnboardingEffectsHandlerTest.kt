@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.screens.onboarding
 
 import android.content.Intent
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.poyka.ripdpi.ui.feature.onboarding.OnboardingEffect
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

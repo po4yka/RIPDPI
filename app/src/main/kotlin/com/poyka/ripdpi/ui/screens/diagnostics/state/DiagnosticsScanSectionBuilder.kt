@@ -22,8 +22,34 @@ import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonConfig
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
+import com.poyka.ripdpi.ui.feature.diagnostics.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.DnsBaselineStatus
+import com.poyka.ripdpi.ui.feature.diagnostics.DpiFailureClass
+import com.poyka.ripdpi.ui.feature.diagnostics.HiddenProbeConflictDialogState
+import com.poyka.ripdpi.ui.feature.diagnostics.QueuedManualScanRequest
+import com.poyka.ripdpi.ui.feature.diagnostics.ScanNetworkContextUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.SelectiveMatrixTargetUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.SensitiveProfileConsentDialogState
+import com.poyka.ripdpi.ui.feature.diagnostics.StrategyCandidateTimelineEntryUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.buildScanRemediationLadder
+import com.poyka.ripdpi.ui.feature.diagnostics.isFullAudit
+import com.poyka.ripdpi.ui.feature.diagnostics.isRawPathOnly
+import com.poyka.ripdpi.ui.feature.diagnostics.isStrategyProbe
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.parsePathMode
+import com.poyka.ripdpi.ui.feature.diagnostics.toProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.verifiedMatrixTimestamp
+import com.poyka.ripdpi.ui.feature.onboarding.isBusy
 import com.poyka.ripdpi.ui.screens.diagnostics.toScopeLabel
-import com.poyka.ripdpi.ui.screens.onboarding.isBusy
 import kotlinx.collections.immutable.toImmutableList
 import com.poyka.ripdpi.core.service.R as ServiceR
 

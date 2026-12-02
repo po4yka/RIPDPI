@@ -10,8 +10,8 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeProgress
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

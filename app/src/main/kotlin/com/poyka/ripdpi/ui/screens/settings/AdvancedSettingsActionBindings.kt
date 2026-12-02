@@ -13,7 +13,7 @@ internal fun rememberAdvancedSettingsActions(
     viewModel: SettingsViewModel,
     workerViewModel: WsTunnelWorkerSettingsViewModel,
     binder: AdvancedSettingsBinder,
-    uiState: com.poyka.ripdpi.ui.state.SettingsUiState,
+    uiState: com.poyka.ripdpi.ui.feature.settings.SettingsUiState,
 ): AdvancedSettingsActions =
     AdvancedSettingsActions(
         onBack = onBack,

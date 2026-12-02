@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal fun LazyListScope.advancedSettingsProtectionSections(
     uiState: SettingsUiState,

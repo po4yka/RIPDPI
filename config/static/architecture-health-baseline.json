@@ -2,17 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "id": "complexity-suppression:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-diagnostics-state-diagnosticsuicommonsupport.kt:suppression",
-      "rule": "complexity-suppression",
-      "priority": 3,
-      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/DiagnosticsUiCommonSupport.kt",
-      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/DiagnosticsUiCommonSupport.kt carries 1 complexity suppressions",
-      "metricName": "suppressionCount",
-      "baselineValue": 1,
-      "limit": 0,
-      "suggestion": "Use suppressions as a refactor marker and split the suppressed surface."
-    },
-    {
       "id": "complexity-suppression:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-status-mainstateresolvers.kt:suppression",
       "rule": "complexity-suppression",
       "priority": 3,
@@ -79,22 +68,22 @@
       "suggestion": "Use suppressions as a refactor marker and split the suppressed surface."
     },
     {
-      "id": "complexity-suppression:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-dns-dnssettingscards.kt:suppression",
+      "id": "complexity-suppression:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-settings-dns-dnssettingscards.kt:suppression",
       "rule": "complexity-suppression",
       "priority": 3,
-      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/dns/DnsSettingsCards.kt",
-      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/dns/DnsSettingsCards.kt carries 1 complexity suppressions",
+      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/dns/DnsSettingsCards.kt",
+      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/dns/DnsSettingsCards.kt carries 1 complexity suppressions",
       "metricName": "suppressionCount",
       "baselineValue": 1,
       "limit": 0,
       "suggestion": "Use suppressions as a refactor marker and split the suppressed surface."
     },
     {
-      "id": "complexity-suppression:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-dns-dnssettingscustomresolver.kt:suppression",
+      "id": "complexity-suppression:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-settings-dns-dnssettingscustomresolver.kt:suppression",
       "rule": "complexity-suppression",
       "priority": 3,
-      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/dns/DnsSettingsCustomResolver.kt",
-      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/dns/DnsSettingsCustomResolver.kt carries 3 complexity suppressions",
+      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/dns/DnsSettingsCustomResolver.kt",
+      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/dns/DnsSettingsCustomResolver.kt carries 3 complexity suppressions",
       "metricName": "suppressionCount",
       "baselineValue": 3,
       "limit": 0,
@@ -134,11 +123,11 @@
       "suggestion": "Move feature-specific models, binders, or lifecycle work behind feature modules."
     },
     {
-      "id": "kotlin-feature-spread:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-history-historyconnectiondetailuifactory.kt:adaptive-desync-diagnostics-dns-routing-telemetry-tunnel",
+      "id": "kotlin-feature-spread:app-src-main-kotlin-com-poyka-ripdpi-ui-screens-diagnostics-history-historyconnectiondetailuifactory.kt:adaptive-desync-diagnostics-dns-routing-telemetry-tunnel",
       "rule": "kotlin-feature-spread",
       "priority": 3,
-      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/history/HistoryConnectionDetailUiFactory.kt",
-      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/history/HistoryConnectionDetailUiFactory.kt references 7 feature families",
+      "path": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryConnectionDetailUiFactory.kt",
+      "message": "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryConnectionDetailUiFactory.kt references 7 feature families",
       "metricName": "featureFamilyCount",
       "baselineValue": 7,
       "limit": 5,

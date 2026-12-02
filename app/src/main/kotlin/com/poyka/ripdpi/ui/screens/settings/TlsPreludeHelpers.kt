@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.normalizeOffsetExpression
 import com.poyka.ripdpi.data.strategy.replaceTlsPreludeTcpChainSteps
-import com.poyka.ripdpi.ui.state.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 
 internal fun SettingsUiState.toTlsPreludeEditorStep(
     mode: String = tlsPrelude.tlsPreludeMode,

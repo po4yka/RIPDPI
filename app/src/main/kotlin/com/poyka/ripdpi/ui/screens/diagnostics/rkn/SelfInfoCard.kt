@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRknSelfInfoUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRknSelfInfoUiModel
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @Composable

@@ -5,8 +5,13 @@ import com.poyka.ripdpi.diagnostics.model.Diagnosis
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
-import com.poyka.ripdpi.ui.screens.history.historyDiagnosticsDetail
-import com.poyka.ripdpi.ui.screens.history.historyProbeResult
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.labelResource
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.screens.diagnostics.history.historyDiagnosticsDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.history.historyProbeResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

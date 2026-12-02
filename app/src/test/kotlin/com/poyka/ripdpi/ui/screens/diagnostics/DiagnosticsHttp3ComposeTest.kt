@@ -29,7 +29,7 @@ import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeStage
 import com.poyka.ripdpi.diagnostics.model.probe.Http3ProbeStatus
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.http3Group
+import com.poyka.ripdpi.ui.feature.diagnostics.http3Group
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

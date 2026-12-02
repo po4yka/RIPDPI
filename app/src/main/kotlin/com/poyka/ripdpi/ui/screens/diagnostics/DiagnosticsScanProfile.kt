@@ -19,7 +19,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @Composable
 internal fun CompactProfileRow(
-    profile: com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel?,
+    profile: com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel?,
     onChangeProfile: () -> Unit,
     enabled: Boolean = true,
 ) {
@@ -68,7 +68,7 @@ internal fun CompactProfileRow(
 
 @Composable
 internal fun ProfilePickerContent(
-    profiles: List<com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel>,
+    profiles: List<com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel>,
     selectedProfileId: String?,
     search: com.poyka.ripdpi.ui.components.inputs.ProfileSearchState,
     onSelectProfile: (String) -> Unit,

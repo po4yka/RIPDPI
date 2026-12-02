@@ -196,7 +196,7 @@ class SettingsHindiLocalizationTest {
 }
 
 private fun previewStrategyPackCatalogForLocaleTest() =
-    com.poyka.ripdpi.ui.screens.settings.StrategyPackCatalogUiState(
+    com.poyka.ripdpi.ui.feature.settings.StrategyPackCatalogUiState(
         runtimeState =
             com.poyka.ripdpi.data.runtime.evidence.StrategyPackRuntimeState(
                 snapshot =

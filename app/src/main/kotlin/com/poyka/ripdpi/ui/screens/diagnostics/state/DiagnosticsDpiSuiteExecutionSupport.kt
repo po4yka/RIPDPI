@@ -29,6 +29,11 @@ import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Target
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsDpiSuiteProbeRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.displayLabel
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext

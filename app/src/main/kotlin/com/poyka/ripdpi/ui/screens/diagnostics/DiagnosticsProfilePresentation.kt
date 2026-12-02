@@ -10,8 +10,8 @@ import com.poyka.ripdpi.diagnostics.evidence.transfer.Http3TransferComparisonPro
 import com.poyka.ripdpi.diagnostics.evidence.transfer.TransferVolumeComparisonProfileId
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.StrategyProbeSuiteFullMatrixV1
 
 @Composable
 @ReadOnlyComposable

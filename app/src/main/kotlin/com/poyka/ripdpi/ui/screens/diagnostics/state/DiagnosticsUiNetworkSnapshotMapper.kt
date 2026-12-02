@@ -7,7 +7,14 @@ import com.poyka.ripdpi.diagnostics.model.NetworkSnapshotModel
 import com.poyka.ripdpi.diagnostics.model.WifiNetworkDetails
 import com.poyka.ripdpi.diagnostics.model.hasObservedNetworkCapabilities
 import com.poyka.ripdpi.diagnostics.model.observedPrivateDnsMode
-import com.poyka.ripdpi.ui.screens.status.labelRes
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldGroupUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.formatTimestamp
+import com.poyka.ripdpi.ui.feature.diagnostics.redactCollection
+import com.poyka.ripdpi.ui.feature.diagnostics.redactValue
+import com.poyka.ripdpi.ui.feature.home.labelRes
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun DiagnosticsUiFactorySupport.toNetworkSnapshotUiModel(

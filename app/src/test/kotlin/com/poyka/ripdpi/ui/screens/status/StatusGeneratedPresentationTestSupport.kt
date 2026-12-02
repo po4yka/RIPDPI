@@ -7,7 +7,9 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.StatusDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import org.junit.Assert.assertTrue
 import java.util.Locale
 

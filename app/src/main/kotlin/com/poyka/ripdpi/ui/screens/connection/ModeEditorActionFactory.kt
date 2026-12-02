@@ -1,5 +1,10 @@
 package com.poyka.ripdpi.ui.screens.connection
 
+import com.poyka.ripdpi.ui.feature.connection.relayChainHopAdded
+import com.poyka.ripdpi.ui.feature.connection.relayChainHopMoved
+import com.poyka.ripdpi.ui.feature.connection.relayChainHopProfileIdChanged
+import com.poyka.ripdpi.ui.feature.connection.relayChainHopRemoved
+
 internal data class ModeEditorExternalActions(
     val onRelayMasqueImportCertificateChainClicked: () -> Unit,
     val onRelayMasqueImportPrivateKeyClicked: () -> Unit,

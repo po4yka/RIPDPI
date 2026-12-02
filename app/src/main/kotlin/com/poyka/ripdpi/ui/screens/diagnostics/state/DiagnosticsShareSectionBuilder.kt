@@ -9,10 +9,20 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
-import com.poyka.ripdpi.ui.screens.diagnostics.uiEvidenceNote
-import com.poyka.ripdpi.ui.screens.diagnostics.uiVerificationLabel
-import com.poyka.ripdpi.ui.screens.onboarding.isBusy
-import com.poyka.ripdpi.ui.screens.status.message
+import com.poyka.ripdpi.ui.feature.connection.localizedDisplayName
+import com.poyka.ripdpi.ui.feature.diagnostics.ArchiveActionState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsNetworkSnapshotUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.diagnostics.toDiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
+import com.poyka.ripdpi.ui.feature.diagnostics.uiEvidenceNote
+import com.poyka.ripdpi.ui.feature.diagnostics.uiVerificationLabel
+import com.poyka.ripdpi.ui.feature.onboarding.isBusy
 import kotlinx.collections.immutable.toImmutableList
 
 internal fun DiagnosticsUiFactorySupport.buildShareUiModel(

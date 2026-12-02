@@ -7,9 +7,6 @@ import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.data.warp.WarpPayloadGenCatalog
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
-import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator
-import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
-import com.poyka.ripdpi.hosts.LearnedHostsEraser
 import com.poyka.ripdpi.platform.LauncherIconController
 import com.poyka.ripdpi.platform.StartOnBootController
 import com.poyka.ripdpi.platform.StringResolver
@@ -20,6 +17,9 @@ import com.poyka.ripdpi.service.session.config.EnginePlatformCapabilities
 import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import com.poyka.ripdpi.service.telemetry.snapshot.TelemetryInstallSaltStore
 import com.poyka.ripdpi.strategy.StrategyPackService
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateCoordinator
+import com.poyka.ripdpi.ui.feature.settings.HostPackCatalogUiStateStore
+import com.poyka.ripdpi.ui.feature.settings.LearnedHostsEraser
 import javax.inject.Inject
 
 class SettingsUiDependencies

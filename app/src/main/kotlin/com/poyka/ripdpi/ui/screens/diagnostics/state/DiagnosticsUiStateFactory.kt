@@ -3,6 +3,17 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachDetail
+import com.poyka.ripdpi.ui.feature.diagnostics.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.initialDiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.toSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.tone
+import com.poyka.ripdpi.ui.feature.diagnostics.toneForProbeOutcome
 import com.poyka.ripdpi.ui.screens.diagnostics.toApproachDetailUiModel
 import javax.inject.Inject
 

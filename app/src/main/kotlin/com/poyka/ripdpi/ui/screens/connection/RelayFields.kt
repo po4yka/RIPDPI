@@ -22,6 +22,14 @@ import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
+import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.supportsFinalmask
 
 /**
  * Relay kind and finalmask configuration fields for the Mode Editor.

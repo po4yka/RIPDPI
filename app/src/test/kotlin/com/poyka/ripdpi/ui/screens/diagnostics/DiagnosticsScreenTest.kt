@@ -34,45 +34,45 @@ import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceDevice
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStatus
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceStep
-import com.poyka.ripdpi.ui.screens.diagnostics.state.CompletedProbeUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachesUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAutomaticProbeCalloutUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsFieldUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsPerformanceUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeGroupUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProgressUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationActionKindUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationActionUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationLadderUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRemediationStepUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsRememberedNetworkUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsResolverRecommendationUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScanUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionDetailUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSessionRowUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsShareUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateDetailUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeFamilyUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeLiveProgressUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeProgressLaneUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeRecommendationUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeReportUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeWinningCandidateUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeWinningPathUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsWorkflowRestrictionActionKindUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsWorkflowRestrictionReasonUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsWorkflowRestrictionUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.HiddenProbeConflictDialogState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.PhaseStepUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.CompletedProbeUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsAutomaticProbeCalloutUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsFieldUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsMetricUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsPerformanceUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeGroupUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProbeResultUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProfileOptionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationActionKindUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationActionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationLadderUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRemediationStepUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsRememberedNetworkUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsResolverRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsScanUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSection
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsSessionRowUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeCandidateUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeFamilyUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeLiveProgressUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeProgressLaneUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeRecommendationUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeReportUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeWinningCandidateUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsStrategyProbeWinningPathUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsTone
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsWorkflowRestrictionActionKindUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsWorkflowRestrictionReasonUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsWorkflowRestrictionUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.HiddenProbeConflictDialogState
+import com.poyka.ripdpi.ui.feature.diagnostics.PhaseState
+import com.poyka.ripdpi.ui.feature.diagnostics.PhaseStepUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.diagnosticsSection
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toScreenUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -600,7 +600,7 @@ class DiagnosticsScreenTest {
                         DiagnosticsUiState(
                             selectedSection = DiagnosticsSection.Dashboard,
                             overview =
-                                com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOverviewUiModel(
+                                com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel(
                                     recentAutomaticProbe =
                                         DiagnosticsAutomaticProbeCalloutUiModel(
                                             title = "Hidden automatic probing finished",
@@ -701,7 +701,7 @@ class DiagnosticsScreenTest {
                         DiagnosticsUiState(
                             selectedSection = DiagnosticsSection.Dashboard,
                             overview =
-                                com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsOverviewUiModel(
+                                com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsOverviewUiModel(
                                     rememberedNetworks =
                                         persistentListOf(
                                             DiagnosticsRememberedNetworkUiModel(

@@ -14,10 +14,10 @@ import androidx.compose.ui.test.onNodeWithText
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
+import com.poyka.ripdpi.ui.screens.diagnostics.history.historyTelemetry
 import com.poyka.ripdpi.ui.screens.diagnostics.state.buildCurrentServiceTelemetry
 import com.poyka.ripdpi.ui.screens.diagnostics.state.buildLiveUiModel
-import com.poyka.ripdpi.ui.screens.history.historyTelemetry
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

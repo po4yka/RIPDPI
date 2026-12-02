@@ -4,7 +4,8 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.strategy.strategyLaneFamilyLabel
 import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.screens.diagnostics.state.label
+import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.ui.feature.home.StatusModeSummaryFacet
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

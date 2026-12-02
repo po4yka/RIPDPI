@@ -7,10 +7,10 @@ import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
 import com.poyka.ripdpi.diagnostics.strategy.RankedStrategyProbeResult
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeFailureKind
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
-import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckRunState
-import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckScreen
-import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckSiteDiagnosis
-import com.poyka.ripdpi.ui.screens.blockcheck.BlockcheckUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.blockcheck.BlockcheckRunState
+import com.poyka.ripdpi.ui.screens.diagnostics.blockcheck.BlockcheckScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.blockcheck.BlockcheckSiteDiagnosis
+import com.poyka.ripdpi.ui.screens.diagnostics.blockcheck.BlockcheckUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Test

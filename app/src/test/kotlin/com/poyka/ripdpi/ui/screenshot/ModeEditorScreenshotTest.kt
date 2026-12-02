@@ -2,13 +2,13 @@ package com.poyka.ripdpi.ui.screenshot
 
 import androidx.compose.material3.SnackbarHostState
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.ui.screens.connection.ConnectionPreset
-import com.poyka.ripdpi.ui.screens.connection.ConnectionPresetKind
-import com.poyka.ripdpi.ui.screens.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPreset
+import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
+import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
+import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
 import com.poyka.ripdpi.ui.screens.connection.ModeEditorScreen
 import com.poyka.ripdpi.ui.screens.connection.NoOpModeEditorActions
-import com.poyka.ripdpi.ui.screens.connection.buildConfigPresets
-import com.poyka.ripdpi.ui.screens.connection.toConfigDraft
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
