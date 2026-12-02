@@ -2,7 +2,7 @@
 id: DGN-1796233485960454
 title: Measure the benefit of one delayed TLS fallback
 kind: feature
-status: doing
+status: review
 area: diagnostics
 priority: high
 owner: Android diagnostics
