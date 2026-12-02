@@ -1,9 +1,9 @@
 ---
 task_id: PRX-1796184734691427
 change: prx-1796184734691427-proxy-address-selection
-commit_sha: null
+commit_sha: 33a565685aef2067c23d2836f7e7ff8a1519ff65
 local: passed
-local_evidence: The three affected Rust crates passed 1059 host tests. Thirteen existing tests are excluded by their owning lanes. Formatting and all-target Clippy passed.
+local_evidence: The three affected Rust crates passed 1059 host tests. Thirteen existing tests are excluded by their owning lanes. Formatting, all-target Clippy and just ci-gates passed.
 remote_ci: not_applicable
 remote_ci_evidence: The requested gate is local native verification.
 device: not_applicable

@@ -1,0 +1,11 @@
+{
+  "change": "prx-1796184734691427-proxy-address-selection",
+  "evidence_summary": "Implementation 33a565685a passed 1059 host tests across the resolver, bootstrap and proxy runtime. Formatting, strict Clippy and offline CI source gates passed.",
+  "execution_sha256": "81568ee713e052c2aa4904d627299faae6165cf991eb9bd991d4c63a0b5d4db2",
+  "issue_sha256": "e18842a7eb182027401c5bb72e23b80f21b3e2b1c7ee902895ebe36fdccb79b4",
+  "outcome": "done",
+  "prepared_at": "2026-12-02T05:40:14Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "PRX-1796184734691427"
+}
