@@ -230,17 +230,10 @@ private fun normalizeLogSubsystem(
     subsystem: String?,
     source: String,
     fallback: LogSubsystem,
-): LogSubsystem =
-    when ((subsystem ?: source).lowercase(Locale.ROOT)) {
-        "service" -> LogSubsystem.Service
-        "proxy", "autolearn" -> LogSubsystem.Proxy
-        "tunnel", "worker" -> LogSubsystem.Tunnel
-        "relay" -> LogSubsystem.Relay
-        "warp" -> LogSubsystem.Warp
-        "amneziawg", "awg" -> LogSubsystem.AmneziaWg
-        "diagnostics", "dns", "domain", "tcp", "quic", "telegram", "throughput", "strategy" -> LogSubsystem.Diagnostics
-        else -> fallback
-    }
+): LogSubsystem {
+    val name = (subsystem ?: source).lowercase(Locale.ROOT)
+    return LogSubsystem.entries.firstOrNull { name in it.aliases } ?: fallback
+}
 
 private fun Mode.displayName(stringResolver: StringResolver): String =
     when (this) {

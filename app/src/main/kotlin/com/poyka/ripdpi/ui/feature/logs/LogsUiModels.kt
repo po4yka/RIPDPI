@@ -16,14 +16,16 @@ enum class LogType {
     WARN,
 }
 
-enum class LogSubsystem {
-    Service,
-    Proxy,
-    Tunnel,
-    Diagnostics,
-    Relay,
-    Warp,
-    AmneziaWg,
+enum class LogSubsystem(
+    internal val aliases: Set<String>,
+) {
+    Service(setOf("service")),
+    Proxy(setOf("proxy", "autolearn")),
+    Tunnel(setOf("tunnel", "worker")),
+    Diagnostics(DiagnosticsLogSourceNames),
+    Relay(setOf("relay")),
+    Warp(setOf("warp")),
+    AmneziaWg(setOf("amneziawg", "awg")),
 }
 
 enum class LogSeverity {
