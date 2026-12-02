@@ -90,6 +90,13 @@ Serialized files, resolved by the integrator on the combined tree: `config/stati
 - Open from `core/service`: the architecture-health feature-spread rule names only `.../ripdpi/services/`; extending it to `.../ripdpi/service/` reports 12 findings. `app/src/main/baseline-prof.txt` and the Play Store `source-capture.json` name old paths and need regeneration on a device. The moved `FlowOwnerResolution` JNI call was not run on a device or emulator.
 - Combined tree: Python gates, `just ci-gates`, workspace `cargo check` and clippy, fuzz check, an `aarch64-linux-android` check of the `android`, `platform`, and `tunnel` crates, 8539 workspace tests, and the `core/service`, `core/engine`, and `app` Gradle unit tests with `staticAnalysis` and lint passed. The Gradle run included `core/service`. Not verified: device or emulator runs.
 
+## Wave 1 Kotlin core modules (2026-12-02)
+
+- `core/data` (with `model`, `settings`, `runtime-state`, `catalog`), `core/engine`, `core/engine-api`, `core/pcap-export`, `core/diagnostics`, `core/diagnostics-data`, and `core/detection` are at zero findings and enforced. ADR 0022 holds the 273 comment lines that the `core/data` file splits removed. Room entities, DAOs, and migrations of `core/diagnostics-data` moved to `data.diagnostics.schema`; `DiagnosticsDatabase` keeps its name, every entity sets `tableName`, and the exported schema files did not change.
+- Merge on top of main: eight main commits had changed files that the lanes moved. The merge carried those edits to the new paths. The TLS matrix models from main now share `model.probe.tls` with the TLS hop comparison models. R8 on the branch and on main keeps the same 19,631 classes; the only change is that `DiagnosticsScanWorkflow.BackgroundAutoPersistRejectionReason` is now a top-level class.
+- Checks on the final tree: all 57 debug Kotlin compile tasks, the unit tests of every changed module and `:app` (one run had `PluggableTransportReachabilityProbeTest.frontBeyondTargetLimitDoesNotOpenNetworkConnection` fail under load; the test and the probe are unchanged from main apart from the package, and the test passed alone three times and in the previous full run), `staticAnalysis`, lint, `just ci-gates`, and the structure, ratchet, and diagnostics boundary gates. Not verified: device or emulator runs, and the `xrayLinked` variant.
+- Open: only `app` has structure findings (32 wide directories, 4 cycles).
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
