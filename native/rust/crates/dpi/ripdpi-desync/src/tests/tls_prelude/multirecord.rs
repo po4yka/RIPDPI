@@ -191,3 +191,62 @@ fn tlsminor_alone_changes_only_the_first_record_header() {
     expected[2] = 3;
     assert_eq!(result.bytes, expected);
 }
+
+fn sni_steps() -> [TcpChainStep; 3] {
+    [
+        TcpChainStep::new(TcpChainStepKind::TlsRec, OffsetExpr::marker(OffsetBase::HostMid, 0)),
+        TcpChainStep::new(TcpChainStepKind::TlsRec, OffsetExpr::host(0).with_repeat_skip(5, 2)),
+        tlsrandrec_step(0, 2, 1, 1024).with_offset(OffsetExpr::host(0)),
+    ]
+}
+
+fn planned_record_lengths(input: &[u8], step: TcpChainStep) -> Vec<usize> {
+    let mut group = DesyncGroup::new(0);
+    group.actions.tcp_chain = vec![step];
+    let result = apply_tamper(&group, input, 7).unwrap();
+    let (lengths, payload) = reassemble(&result.bytes, &input[..3]);
+    assert_eq!(payload, &input[5..]);
+    lengths
+}
+
+#[test]
+fn sni_record_scope_depends_on_repeat_count_or_remaining_payload() {
+    use std::cmp::Ordering::{Greater, Less};
+
+    for (host, last_repeat_vs_sni_end) in
+        [("a.test", Greater), ("a-longer-server-name-used-by-the-record-planner.example.test", Less)]
+    {
+        let input = ripdpi_packets::change_tls_sni_seeded_like_c(ECH, host.as_bytes(), ECH.len() + host.len(), 1);
+        assert!(ripdpi_packets::is_complete_tls_client_hello(&input.bytes));
+        assert_eq!(parse_tls(&input.bytes), Some(host.as_bytes()));
+        let original = &input.bytes[5..];
+        let start = original.windows(host.len()).position(|bytes| bytes == host.as_bytes()).unwrap();
+        let [midpoint, repeated, random_tail] = sni_steps();
+        let middle = start + host.len() / 2;
+        assert_eq!(planned_record_lengths(&input.bytes, midpoint), [middle, original.len() - middle], "{host}");
+
+        let lengths = planned_record_lengths(&input.bytes, repeated);
+        assert_eq!(lengths, [start, 2, 2, 2, 2, original.len() - start - 8], "{host}");
+        let last_cut = original.len() - lengths.last().unwrap();
+        assert_eq!(last_cut.cmp(&(start + host.len())), last_repeat_vs_sni_end, "{host}");
+
+        let lengths = planned_record_lengths(&input.bytes, random_tail);
+        assert_eq!(lengths[0], start, "{host}");
+        assert_eq!(lengths.len(), 3, "{host}");
+        assert!(lengths[1] > host.len(), "first tail fragment extends beyond {host}");
+    }
+}
+
+#[test]
+fn sni_record_scope_without_a_server_name_leaves_the_record_unchanged() {
+    let input = no_sni_client_hello();
+    assert!(ripdpi_packets::is_complete_tls_client_hello(&input));
+    assert_eq!(parse_tls(&input), None);
+    for step in sni_steps() {
+        let mut group = DesyncGroup::new(0);
+        group.actions.tcp_chain = vec![step];
+        let result = apply_tamper(&group, &input, 7).unwrap();
+        assert_eq!(result.bytes, input);
+        assert_eq!(result.tls_prelude.applied_count, 0);
+    }
+}
