@@ -101,8 +101,8 @@
     <string name="status_remediation_stale_title">Ce résultat est obsolète</string>
     <string name="status_connecting">Connexion en cours</string>
     <string name="status_network_condition_captive_title">Connexion requise</string>
-    <string name="status_network_condition_captive_body">Ce réseau exige une connexion avant que le trafic puisse passer. L\'assistance au portail captif est activée et se désactivera automatiquement.</string>
-    <string name="status_network_condition_captive_action">Ouvrir la page de connexion</string>
+    <string name="status_network_condition_captive_body">Sélectionnez ce réseau dans les paramètres Android et connectez-vous.</string>
+    <string name="status_network_condition_captive_action">Ouvrir les paramètres réseau</string>
     <string name="status_network_condition_whitelist_title">Le réseau filtre peut-être le trafic</string>
     <string name="status_network_condition_whitelist_body">Les sites étrangers échouent tandis que les sites locaux fonctionnent. Ce réseau n\'autorise peut-être que les destinations approuvées.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">Essayez votre serveur de relais de liste blanche enregistré.</string>

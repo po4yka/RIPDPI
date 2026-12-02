@@ -40,8 +40,8 @@
     <string name="status_attention">ध्यान दें</string>
     <string name="status_error_title">सुरक्षित लाइन पर ध्यान देने की ज़रूरत है</string>
     <string name="status_network_condition_captive_title">साइन-इन ज़रूरी है</string>
-    <string name="status_network_condition_captive_body">इस नेटवर्क पर ट्रैफ़िक गुज़रने से पहले आपको साइन-इन करना होगा। Captive-portal सहायता चालू है और अपने आप बंद हो जाएगी।</string>
-    <string name="status_network_condition_captive_action">साइन-इन पेज खोलें</string>
+    <string name="status_network_condition_captive_body">Android की सेटिंग में यह नेटवर्क चुनें और साइन इन करें।</string>
+    <string name="status_network_condition_captive_action">नेटवर्क सेटिंग खोलें</string>
     <string name="status_network_condition_whitelist_title">नेटवर्क ट्रैफ़िक फ़िल्टर कर रहा हो सकता है</string>
     <string name="status_network_condition_whitelist_body">विदेशी साइटें विफल हो रही हैं जबकि स्थानीय साइटें काम कर रही हैं। यह नेटवर्क केवल स्वीकृत गंतव्यों को ही अनुमति दे रहा हो सकता है।</string>
     <string name="status_network_condition_whitelist_relay_suggestion">अपना सहेजा गया whitelist रिले सर्वर आज़माएँ।</string>

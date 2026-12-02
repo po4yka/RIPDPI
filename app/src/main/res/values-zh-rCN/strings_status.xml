@@ -40,8 +40,8 @@
     <string name="status_attention">注意</string>
     <string name="status_error_title">安全线路需要关注</string>
     <string name="status_network_condition_captive_title">需要登录</string>
-    <string name="status_network_condition_captive_body">此网络需要先登录才能放行流量。强制门户辅助已开启，并将自动关闭。</string>
-    <string name="status_network_condition_captive_action">打开登录页面</string>
+    <string name="status_network_condition_captive_body">请在 Android 设置中选择此网络并登录。</string>
+    <string name="status_network_condition_captive_action">打开网络设置</string>
     <string name="status_network_condition_whitelist_title">网络可能正在过滤流量</string>
     <string name="status_network_condition_whitelist_body">境外站点失败而本地站点正常。此网络可能仅允许已批准的目标。</string>
     <string name="status_network_condition_whitelist_relay_suggestion">尝试你保存的白名单中继服务器。</string>

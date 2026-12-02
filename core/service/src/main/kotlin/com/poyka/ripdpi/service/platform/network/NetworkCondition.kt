@@ -42,6 +42,8 @@ sealed interface NetworkCondition {
     /** No usable network — the device has no working connectivity. */
     data object NoConnectivity : NetworkCondition
 
+    data object SignInRequired : NetworkCondition
+
     /**
      * The secure mode is blocked or reconnecting; the network condition is subordinate to that.
      */
@@ -111,13 +113,13 @@ fun isWhitelistSuspected(evidence: WhitelistSuspicionEvidence): Boolean =
  *  2. [NetworkCondition.BlockedReconnecting] — when the fail-closed lifecycle is blocked or
  *     reconnecting, that owns the user's attention; do not mask it with a softer network note.
  *  3. [NetworkCondition.CaptivePortalAssist] — an active, unexpired, user-initiated assist is
- *     the most specific actionable state; surface it above heuristic suspicion.
+ *     the most specific actionable state; a detected portal otherwise offers system sign-in.
  *  4. [NetworkCondition.WhitelistSuspected] — evidence-gated heuristic; only when the above
  *     do not apply.
  *  5. [NetworkCondition.Normal] — default.
  *
  * Note: captive-portal *capability* alone (without an active user-initiated assist) does NOT
- * silently change how traffic is carried; it only feeds the UI hint upstream of this decision.
+ * silently change how traffic is carried; it only feeds the sign-in notice.
  */
 @Suppress("ReturnCount")
 fun decideNetworkCondition(
@@ -127,6 +129,7 @@ fun decideNetworkCondition(
     whitelistEvidence: WhitelistSuspicionEvidence?,
     hasWhitelistRelayProfile: Boolean,
     nowMillis: Long,
+    captivePortalDetected: Boolean = false,
 ): NetworkCondition {
     if (!hasUsableNetwork) {
         return NetworkCondition.NoConnectivity
@@ -142,6 +145,8 @@ fun decideNetworkCondition(
             expiresAtMillis = captivePortalAssist.expiresAtMillis,
         )
     }
+
+    if (captivePortalDetected) return NetworkCondition.SignInRequired
 
     if (whitelistEvidence != null && isWhitelistSuspected(whitelistEvidence)) {
         return NetworkCondition.WhitelistSuspected(suggestRelayProfile = hasWhitelistRelayProfile)

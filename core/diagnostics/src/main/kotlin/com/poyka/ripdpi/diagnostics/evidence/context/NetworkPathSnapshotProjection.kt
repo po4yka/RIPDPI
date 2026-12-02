@@ -53,6 +53,7 @@ internal fun resolvePathValidationEvidence(
     return NetworkPathValidationEvidence(
         captureStatus = "captured",
         callingDefaultObserverRole = "calling_uid_default",
+        callingDefaultPhysicalCaptivePortal = activePath?.takeUnless { it.isVpn }?.captivePortal,
         underlayAssociation = authoritativeUnderlay?.association ?: NetworkPathAssociationUnknown,
         underlayGeneration = authoritativeUnderlay?.generation,
         underlayPresent = authoritativeUnderlay?.let { it.present ?: true },

@@ -101,8 +101,8 @@
     <string name="status_remediation_stale_title">Este resultado es obsoleto</string>
     <string name="status_connecting">Conectando</string>
     <string name="status_network_condition_captive_title">Inicio de sesión requerido</string>
-    <string name="status_network_condition_captive_body">Esta red requiere que inicies sesión antes de que pase el tráfico. La asistencia de portal cautivo está activada y se desactivará automáticamente.</string>
-    <string name="status_network_condition_captive_action">Abrir página de inicio de sesión</string>
+    <string name="status_network_condition_captive_body">Selecciona esta red en los ajustes de Android e inicia sesión.</string>
+    <string name="status_network_condition_captive_action">Abrir ajustes de red</string>
     <string name="status_network_condition_whitelist_title">La red puede estar filtrando el tráfico</string>
     <string name="status_network_condition_whitelist_body">Los sitios extranjeros fallan mientras que los locales funcionan. Esta red podría permitir solo destinos aprobados.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">Prueba tu servidor de relay de lista blanca guardado.</string>

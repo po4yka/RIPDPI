@@ -1,10 +1,14 @@
 package com.poyka.ripdpi.ui.screens.status
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.activities.MainViewModel
+import com.poyka.ripdpi.platform.launchSettingsIntents
 
 @Composable
 fun StatusRoute(
@@ -25,6 +29,7 @@ fun StatusRoute(
         androidx.hilt.lifecycle.viewmodel.compose
             .hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val pause = pauseViewModel.uiState.collectAsStateWithLifecycle().value
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
     val homeDiagnostics = viewModel.homeDiagnosticsUiState.collectAsStateWithLifecycle().value
@@ -64,6 +69,12 @@ fun StatusRoute(
         onRepairPermission = { kind -> viewModel.onRepairPermissionRequested(kind, resumeLocalNetworkAction = true) },
         onOpenVpnPermissionDialog = remember(viewModel) { viewModel::onOpenVpnPermissionRequested },
         onAddServer = onAddServer,
+        onCaptivePortalSignIn = {
+            launchSettingsIntents(
+                context,
+                listOf(Intent(Settings.ACTION_WIRELESS_SETTINGS), Intent(Settings.ACTION_SETTINGS)),
+            )
+        },
         onTogglePcapRecording = remember(viewModel) { viewModel::onToggleHomePcapRecording },
         onDismissBatteryBanner = remember(viewModel) { viewModel::onDismissBatteryBanner },
         onDismissBackgroundGuidance = remember(viewModel) { viewModel::onDismissBackgroundGuidance },

@@ -212,6 +212,16 @@ class NetworkPathValidationEvidenceTest {
     }
 
     @Test
+    fun `only physical calling default portal provides sign in evidence`() {
+        for (isVpn in listOf(false, true)) {
+            val path = NetworkPathCapabilities("wifi", isVpn, true, false, true)
+            val result = resolvePathValidationEvidence(true, path, NetworkPathObservation())
+            assertEquals(if (isVpn) null else true, result.callingDefaultPhysicalCaptivePortal)
+            assertNull(result.underlayPresent)
+        }
+    }
+
+    @Test
     fun `arbitrary non vpn path is never reported as authoritative underlay`() {
         val evidence =
             resolvePathValidationEvidence(

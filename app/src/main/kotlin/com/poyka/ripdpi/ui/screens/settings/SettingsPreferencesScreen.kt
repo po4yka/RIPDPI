@@ -1,8 +1,5 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -24,6 +21,7 @@ import com.poyka.ripdpi.permissions.BatteryOptimizationIntents
 import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.platform.StartOnBootController
+import com.poyka.ripdpi.platform.launchSettingsIntents
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.dns.DnsUiState
@@ -227,24 +225,6 @@ internal data class SettingsScreenActions(
     val onCommunityApiUrlChanged: (String) -> Unit = {},
     val onClearCommunityCache: () -> Unit = {},
 )
-
-private fun launchSettingsIntents(
-    context: Context,
-    intents: List<android.content.Intent>,
-) {
-    val opened =
-        intents.any { intent ->
-            try {
-                context.startActivity(intent)
-                true
-            } catch (_: ActivityNotFoundException) {
-                false
-            } catch (_: SecurityException) {
-                false
-            }
-        }
-    if (!opened) Toast.makeText(context, R.string.settings_system_screen_unavailable, Toast.LENGTH_LONG).show()
-}
 
 private fun previewActions(): SettingsScreenActions =
     SettingsScreenActions(

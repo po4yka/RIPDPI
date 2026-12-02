@@ -40,8 +40,8 @@
     <string name="status_attention">توجه</string>
     <string name="status_error_title">خط امن نیاز به توجه دارد</string>
     <string name="status_network_condition_captive_title">ورود لازم است</string>
-    <string name="status_network_condition_captive_body">این شبکه پیش از عبور ترافیک نیاز به ورود دارد. کمک پورتال اسیر روشن است و به‌طور خودکار خاموش می‌شود.</string>
-    <string name="status_network_condition_captive_action">باز کردن صفحه ورود</string>
+    <string name="status_network_condition_captive_body">این شبکه را در تنظیمات Android انتخاب کنید و وارد شوید.</string>
+    <string name="status_network_condition_captive_action">باز کردن تنظیمات شبکه</string>
     <string name="status_network_condition_whitelist_title">ممکن است شبکه ترافیک را فیلتر کند</string>
     <string name="status_network_condition_whitelist_body">سایت‌های خارجی ناموفق هستند در حالی که سایت‌های محلی کار می‌کنند. این شبکه ممکن است فقط مقصدهای تأییدشده را مجاز کند.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">سرور رلهٔ فهرست سفید ذخیره‌شده خود را امتحان کنید.</string>

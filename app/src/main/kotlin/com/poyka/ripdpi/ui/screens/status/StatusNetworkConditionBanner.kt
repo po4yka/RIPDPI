@@ -28,13 +28,21 @@ internal fun networkConditionAdvisory(
     onCaptivePortalSignIn: () -> Unit,
 ): StatusAdvisory? =
     when (condition) {
-        is NetworkCondition.CaptivePortalAssist -> {
+        NetworkCondition.SignInRequired,
+        is NetworkCondition.CaptivePortalAssist,
+        -> {
             StatusAdvisory(
                 title = stringResource(R.string.status_network_condition_captive_title),
                 message = stringResource(R.string.status_network_condition_captive_body),
-                // Signing in is a step the user can take, not a fault.
-                severity = StatusAdvisorySeverity.Info,
-                presentation = StatusAdvisoryPresentation.Banner,
+                severity =
+                    if (condition ==
+                        NetworkCondition.SignInRequired
+                    ) {
+                        StatusAdvisorySeverity.Warning
+                    } else {
+                        StatusAdvisorySeverity.Info
+                    },
+                presentation = StatusAdvisoryPresentation.Row,
                 tone = WarningBannerTone.Info,
                 actionLabel = stringResource(R.string.status_network_condition_captive_action),
                 onClick = onCaptivePortalSignIn,

@@ -40,8 +40,8 @@
     <string name="status_attention">Atenção</string>
     <string name="status_error_title">A linha segura precisa de atenção</string>
     <string name="status_network_condition_captive_title">Login necessário</string>
-    <string name="status_network_condition_captive_body">Esta rede exige login antes de o tráfego passar. O auxílio de portal cativo está ativado e será desativado automaticamente.</string>
-    <string name="status_network_condition_captive_action">Abrir página de login</string>
+    <string name="status_network_condition_captive_body">Selecione esta rede nas configurações do Android e faça login.</string>
+    <string name="status_network_condition_captive_action">Abrir configurações de rede</string>
     <string name="status_network_condition_whitelist_title">A rede pode estar filtrando tráfego</string>
     <string name="status_network_condition_whitelist_body">Sites estrangeiros falham enquanto os locais funcionam. Esta rede pode permitir apenas destinos aprovados.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">Experimente seu servidor de relay de whitelist salvo.</string>

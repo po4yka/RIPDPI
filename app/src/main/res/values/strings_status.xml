@@ -40,8 +40,8 @@
     <string name="status_attention">Attention</string>
     <string name="status_error_title">Secure line needs attention</string>
     <string name="status_network_condition_captive_title">Sign-in required</string>
-    <string name="status_network_condition_captive_body">This network needs you to sign in before traffic can pass. Captive-portal assist is on and will turn off automatically.</string>
-    <string name="status_network_condition_captive_action">Open sign-in page</string>
+    <string name="status_network_condition_captive_body">Select this network in Android settings and sign in.</string>
+    <string name="status_network_condition_captive_action">Open network settings</string>
     <string name="status_network_condition_whitelist_title">Network may be filtering traffic</string>
     <string name="status_network_condition_whitelist_body">Foreign sites are failing while local ones work. This network may only allow approved destinations.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">Try your saved whitelist relay server.</string>

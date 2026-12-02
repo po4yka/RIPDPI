@@ -76,17 +76,40 @@ class MainNetworkConditionResolverTest {
     }
 
     @Test
-    fun `captive portal underlay is no connectivity`() {
+    fun `captive physical underlay requires sign in until validation returns`() {
         val evidence =
             NetworkPathValidationEvidence(
                 captureStatus = "captured",
                 underlayPresent = true,
                 underlayInternet = true,
-                underlayValidated = true,
+                underlayValidated = false,
                 underlayCaptivePortal = true,
             )
 
-        assertEquals(NetworkCondition.NoConnectivity, resolveMainNetworkCondition(AppStatus.Running, evidence))
+        assertEquals(NetworkCondition.SignInRequired, resolveMainNetworkCondition(AppStatus.Running, evidence))
+        assertEquals(
+            NetworkCondition.BlockedReconnecting,
+            resolveMainNetworkCondition(AppStatus.Reconnecting, evidence),
+        )
+        assertEquals(NetworkCondition.BlockedReconnecting, resolveMainNetworkCondition(AppStatus.Blocked, evidence))
+        assertEquals(
+            NetworkCondition.Normal,
+            resolveMainNetworkCondition(
+                AppStatus.Running,
+                evidence.copy(underlayValidated = true, underlayCaptivePortal = false),
+            ),
+        )
+    }
+
+    @Test
+    fun `physical calling default portal is actionable without a vpn binder`() {
+        val evidence =
+            NetworkPathValidationEvidence(captureStatus = "captured", callingDefaultPhysicalCaptivePortal = true)
+        assertEquals(NetworkCondition.SignInRequired, resolveMainNetworkCondition(AppStatus.Halted, evidence))
+        assertEquals(
+            NetworkCondition.NoConnectivity,
+            resolveMainNetworkCondition(AppStatus.Running, evidence.copy(underlayPresent = false)),
+        )
     }
 
     @Test

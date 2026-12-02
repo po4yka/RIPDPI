@@ -40,8 +40,8 @@
     <string name="status_attention">Внимание</string>
     <string name="status_error_title">Защищённая линия требует внимания</string>
     <string name="status_network_condition_captive_title">Требуется вход</string>
-    <string name="status_network_condition_captive_body">Эта сеть требует входа, прежде чем трафик сможет проходить. Помощь с captive-порталом включена и отключится автоматически.</string>
-    <string name="status_network_condition_captive_action">Открыть страницу входа</string>
+    <string name="status_network_condition_captive_body">Выберите эту сеть в настройках Android и выполните вход.</string>
+    <string name="status_network_condition_captive_action">Открыть настройки сети</string>
     <string name="status_network_condition_whitelist_title">Сеть может фильтровать трафик</string>
     <string name="status_network_condition_whitelist_body">Зарубежные сайты не открываются, а локальные работают. Эта сеть может разрешать только одобренные адреса.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">Попробуйте сохранённый сервер relay для белого списка.</string>

@@ -1,5 +1,5 @@
 {
- "total": 45033,
+ "total": 45030,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -551,7 +551,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusGeneratedTextPresentation.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusModeCard.kt": 25,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusModeCardUiState.kt": 6,
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusNetworkConditionBanner.kt": 14,
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusNetworkConditionBanner.kt": 13,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusPauseControls.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusPauseViewModel.kt": 2,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/StatusScreen.kt": 19,
@@ -1499,7 +1499,7 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/telemetry/snapshot/RuntimeTelemetryStatuses.kt": 6,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/dns/SplitStrictDnsRuntimePolicy.kt": 8,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/dns/VpnDnsBuilder.kt": 21,
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/dns/VpnEncryptedDnsFailoverController.kt": 16,
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/dns/VpnEncryptedDnsFailoverController.kt": 14,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/killswitch/LiveVpnLockdownReader.kt": 1,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/route/VpnRouteLifecycleReceiptStore.kt": 2,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/tunnel/LifecycleVpnService.kt": 5,

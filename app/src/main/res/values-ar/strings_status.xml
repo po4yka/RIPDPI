@@ -40,8 +40,8 @@
     <string name="status_attention">تنبيه</string>
     <string name="status_error_title">الخط الآمن يحتاج إلى انتباه</string>
     <string name="status_network_condition_captive_title">يلزم تسجيل الدخول</string>
-    <string name="status_network_condition_captive_body">تتطلب هذه الشبكة تسجيل الدخول قبل السماح بمرور حركة البيانات. مساعد البوابة الأسيرة مفعّل وسيُغلق تلقائيًا.</string>
-    <string name="status_network_condition_captive_action">فتح صفحة تسجيل الدخول</string>
+    <string name="status_network_condition_captive_body">اختر هذه الشبكة في إعدادات Android وسجّل الدخول.</string>
+    <string name="status_network_condition_captive_action">فتح إعدادات الشبكة</string>
     <string name="status_network_condition_whitelist_title">قد تفلتر الشبكة حركة المرور</string>
     <string name="status_network_condition_whitelist_body">المواقع الخارجية تفشل بينما المحلية تعمل. قد تسمح هذه الشبكة بالوجهات المعتمدة فقط.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">جرّب خادم الترحيل المدرج في القائمة البيضاء المحفوظة.</string>

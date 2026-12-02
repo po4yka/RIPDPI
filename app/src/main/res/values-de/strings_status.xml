@@ -101,8 +101,8 @@
     <string name="status_remediation_stale_title">Dieses Ergebnis ist veraltet</string>
     <string name="status_connecting">Verbinden…</string>
     <string name="status_network_condition_captive_title">Anmeldung erforderlich</string>
-    <string name="status_network_condition_captive_body">Dieses Netzwerk verlangt eine Anmeldung, bevor Datenverkehr durchgelassen wird. Die Captive-Portal-Hilfe ist aktiv und schaltet sich automatisch ab.</string>
-    <string name="status_network_condition_captive_action">Anmeldeseite öffnen</string>
+    <string name="status_network_condition_captive_body">Wählen Sie dieses Netzwerk in den Android-Einstellungen aus und melden Sie sich an.</string>
+    <string name="status_network_condition_captive_action">Netzwerkeinstellungen öffnen</string>
     <string name="status_network_condition_whitelist_title">Netzwerk filtert möglicherweise den Datenverkehr</string>
     <string name="status_network_condition_whitelist_body">Ausländische Seiten schlagen fehl, während lokale funktionieren. Dieses Netzwerk lässt möglicherweise nur freigegebene Ziele zu.</string>
     <string name="status_network_condition_whitelist_relay_suggestion">Versuchen Sie Ihren gespeicherten Whitelist-Relay-Server.</string>

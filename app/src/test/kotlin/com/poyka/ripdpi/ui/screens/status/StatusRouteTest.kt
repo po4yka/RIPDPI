@@ -1,12 +1,15 @@
 package com.poyka.ripdpi.ui.screens.status
 
 import android.content.Intent
+import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
+import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.FakeAndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeAppliedRuntimeConfigurationSource
@@ -36,19 +39,23 @@ import com.poyka.ripdpi.activities.StubDiagnosticsScanController
 import com.poyka.ripdpi.activities.StubDiagnosticsTimelineSource
 import com.poyka.ripdpi.activities.TestEmptyProxyGroupRepository
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
 import com.poyka.ripdpi.permissions.PermissionCoordinator
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.service.platform.network.NetworkCondition
 import com.poyka.ripdpi.ui.screens.connection.NoExternalProviders
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.util.MainDispatcherRule
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -76,22 +83,7 @@ class StatusRouteTest {
                     ),
             )
 
-        composeRule.setContent {
-            RipDpiTheme {
-                StatusRoute(
-                    onOpenDiagnostics = {},
-                    onOpenHistory = {},
-                    onOpenConnectionHealth = {},
-                    onOpenAdvancedSettings = {},
-                    onOpenModeEditor = {},
-                    onOpenOwnedStackBrowser = {},
-                    onOpenLocalBypassConfig = {},
-                    onOpenVpnConfig = {},
-                    viewModel = viewModel,
-                    pauseViewModel = createPauseViewModel(),
-                )
-            }
-        }
+        showHome(viewModel)
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             viewModel.homeDiagnosticsUiState.value.pcapToggleVisible
@@ -109,6 +101,55 @@ class StatusRouteTest {
             .performClick()
         composeRule.runOnIdle {
             assertFalse(viewModel.homeDiagnosticsUiState.value.pcapRecordingRequested)
+        }
+    }
+
+    @Test
+    fun `network sign-in on Home opens Android network settings`() {
+        val evidence =
+            FakeNetworkPathValidationSource(
+                NetworkPathValidationEvidence(
+                    captureStatus = "captured",
+                    underlayPresent = true,
+                    underlayCaptivePortal = true,
+                ),
+            )
+        val settings =
+            AppSettings
+                .newBuilder()
+                .setOnboardingComplete(true)
+                .setRipdpiMode("proxy")
+                .build()
+        val viewModel = createViewModel(FakeAppSettingsRepository(settings), evidence)
+        showHome(viewModel)
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.networkCondition == NetworkCondition.SignInRequired
+        }
+        val application = RuntimeEnvironment.getApplication()
+        composeRule
+            .onNodeWithText(application.getString(R.string.status_network_condition_captive_action))
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        assertEquals(Settings.ACTION_WIRELESS_SETTINGS, shadowOf(application).nextStartedActivity?.action)
+    }
+
+    private fun showHome(viewModel: MainViewModel) {
+        composeRule.setContent {
+            RipDpiTheme {
+                StatusRoute(
+                    onOpenDiagnostics = {},
+                    onOpenHistory = {},
+                    onOpenConnectionHealth = {},
+                    onOpenAdvancedSettings = {},
+                    onOpenModeEditor = {},
+                    onOpenOwnedStackBrowser = {},
+                    onOpenLocalBypassConfig = {},
+                    onOpenVpnConfig = {},
+                    viewModel = viewModel,
+                    pauseViewModel = createPauseViewModel(),
+                )
+            }
         }
     }
 
@@ -134,7 +175,10 @@ class StatusRouteTest {
         return StatusPauseViewModel(controller, authority, state)
     }
 
-    private fun createViewModel(appSettingsRepository: AppSettingsRepository): MainViewModel {
+    private fun createViewModel(
+        appSettingsRepository: AppSettingsRepository,
+        networkPath: FakeNetworkPathValidationSource = FakeNetworkPathValidationSource(),
+    ): MainViewModel {
         val crashReportReader =
             com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportReader(
                 java.io.File(System.getProperty("java.io.tmpdir"), "ripdpi-test-crash-reports"),
@@ -143,7 +187,7 @@ class StatusRouteTest {
             appSettingsRepository = appSettingsRepository,
             mainServiceDependencies = homeRouteServiceDependencies(),
             mainPermissionDependencies = homeRoutePermissionDependencies(),
-            mainDiagnosticsDependencies = homeRouteDiagnosticsDependencies(),
+            mainDiagnosticsDependencies = homeRouteDiagnosticsDependencies(networkPath),
             mainControlPlaneDependencies = homeRouteControlPlaneDependencies(),
             mainLifecycleDependencies = homeRouteLifecycleDependencies(appSettingsRepository, crashReportReader),
             stringResolver = FakeStringResolver(),
@@ -176,7 +220,9 @@ private fun homeRoutePermissionDependencies(): MainPermissionDependencies =
         permissionCoordinator = PermissionCoordinator(),
     )
 
-private fun homeRouteDiagnosticsDependencies(): MainDiagnosticsDependencies =
+private fun homeRouteDiagnosticsDependencies(
+    networkPath: FakeNetworkPathValidationSource,
+): MainDiagnosticsDependencies =
     MainDiagnosticsDependencies(
         diagnosticsTimelineSource = StubDiagnosticsTimelineSource(),
         diagnosticsScanController = StubDiagnosticsScanController(),
@@ -186,7 +232,7 @@ private fun homeRouteDiagnosticsDependencies(): MainDiagnosticsDependencies =
                 compositeRunService = StubDiagnosticsHomeCompositeRunService(),
             ),
         latestDirectModeOutcomeStore = FakeLatestDirectModeOutcomeStore(),
-        networkPathValidationSource = FakeNetworkPathValidationSource(),
+        networkPathValidationSource = networkPath,
         networkHandoverMonitor = SilentNetworkHandoverMonitor(),
     )
 
