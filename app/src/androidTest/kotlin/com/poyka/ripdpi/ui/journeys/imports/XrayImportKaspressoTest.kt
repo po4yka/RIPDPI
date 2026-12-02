@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.journeys.imports
 
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
 import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataStore
 import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.settings.ConnectionPage
 import com.poyka.ripdpi.ui.journeys.settings.ModeEditorPage
 import com.poyka.ripdpi.ui.journeys.waitWithTree

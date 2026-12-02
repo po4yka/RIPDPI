@@ -5,8 +5,8 @@ import com.poyka.ripdpi.data.awg.AwgProfileForm
 import com.poyka.ripdpi.data.awg.requireRuntimeReady
 import com.poyka.ripdpi.data.subscription.uri.AmneziaWgUriCodec
 import com.poyka.ripdpi.data.wireguard.AmneziaWgProfile
-import com.poyka.ripdpi.proxyimport.ImportPayload
-import com.poyka.ripdpi.proxyimport.ImportPayloadClassifier
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
+import com.poyka.ripdpi.proxyimport.link.ImportPayloadClassifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows

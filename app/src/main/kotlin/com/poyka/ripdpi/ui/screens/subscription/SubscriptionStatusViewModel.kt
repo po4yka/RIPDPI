@@ -13,11 +13,11 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.subscription.ImportRejection
-import com.poyka.ripdpi.proxyimport.subscriptionHost
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
-import com.poyka.ripdpi.subscription.SubscriptionRefreshCoordinator
-import com.poyka.ripdpi.subscription.SubscriptionRefreshResult
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshCoordinator
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
+import com.poyka.ripdpi.subscription.refresh.subscriptionHost
 import com.poyka.ripdpi.subscription.subscriptionDetailUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
 import com.poyka.ripdpi.ui.screens.connection.awgProfileId

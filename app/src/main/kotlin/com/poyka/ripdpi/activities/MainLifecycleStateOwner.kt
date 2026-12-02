@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReport
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.startup.AppStartupReadinessState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

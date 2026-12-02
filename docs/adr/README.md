@@ -27,6 +27,7 @@ This directory indexes protocol and architecture decisions that should be treate
 | [ADR 0020: Carrier liveness code decisions](0020-carrier-liveness-code-decisions.md) | Accepted | 2026-11-30 | Decision records moved out of the carrier stall deadline, carrier rotation budget, and post-threshold stall evidence source comments. |
 | [ADR 0021: core/service code decisions](0021-core-service-code-decisions.md) | Accepted | 2026-12-01 | Decision records moved out of the `core/service` comments that the layer split left without a rename source: secret lifetime of the Xray start parameters, DNS family routing, fail-closed stops, and relay probe rules. |
 | [ADR 0022: core/data and core/engine code decisions](0022-core-data-engine-code-decisions.md) | Accepted | 2026-12-01 | Decision records moved out of the `core/engine` wrapper and JNI binding comments and the `core/data/runtime-state` keystore and proxy group store comments that the layer split left without a rename source. |
+| [ADR 0023: app code decisions](0023-app-code-decisions.md) | Accepted | 2026-12-02 | Decision records moved out of `app` comments that the package layering left without a rename source, and the reason two lower packages open the main activity by its component name. |
 
 ## Cross-Link Rules
 

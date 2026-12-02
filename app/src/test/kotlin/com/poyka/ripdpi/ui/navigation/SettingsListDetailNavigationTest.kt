@@ -26,7 +26,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.createGraph
 import com.poyka.ripdpi.BuildConfig
-import com.poyka.ripdpi.permissions.PermissionSummaryUiState
+import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.navigation.LocalShownBesideList
 import com.poyka.ripdpi.ui.components.navigation.RipDpiListDetailLayout
 import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar

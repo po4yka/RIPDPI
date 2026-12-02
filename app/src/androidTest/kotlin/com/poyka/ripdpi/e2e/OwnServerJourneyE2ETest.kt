@@ -16,8 +16,6 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.automation.AutomationDataPreset
-import com.poyka.ripdpi.automation.AutomationServicePreset
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
@@ -25,6 +23,8 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationServicePreset
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.ui.journeys.clickTag
 import com.poyka.ripdpi.ui.journeys.exists

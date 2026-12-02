@@ -5,10 +5,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import com.poyka.ripdpi.proxyimport.ImportPayload
-import com.poyka.ripdpi.proxyimport.ImportPayloadClassifier
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
-import com.poyka.ripdpi.proxyimport.readImportText
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
+import com.poyka.ripdpi.proxyimport.link.ImportPayloadClassifier
+import com.poyka.ripdpi.proxyimport.read.readImportText
 import com.poyka.ripdpi.ui.navigation.Route
 import kotlinx.coroutines.launch
 

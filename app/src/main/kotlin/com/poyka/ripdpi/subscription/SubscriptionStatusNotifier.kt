@@ -12,10 +12,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.MainActivity
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.SubscriptionClientSignal
 import com.poyka.ripdpi.data.actionableSubscriptionSignals
+import com.poyka.ripdpi.platform.launcher.mainActivityIntent
+import com.poyka.ripdpi.subscription.refresh.SubscriptionSignalPublisher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -107,7 +108,7 @@ internal class SubscriptionStatusNotifier
             PendingIntent.getActivity(
                 context,
                 NotificationId,
-                Intent(context, MainActivity::class.java).apply {
+                mainActivityIntent(context).apply {
                     action = Intent.ACTION_VIEW
                     data = Uri.parse(DeepLink)
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

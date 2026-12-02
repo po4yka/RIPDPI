@@ -17,11 +17,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
-import com.poyka.ripdpi.permissions.BatteryOptimizationIntents
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.platform.StartOnBootController
 import com.poyka.ripdpi.platform.launchSettingsIntents
+import com.poyka.ripdpi.platform.permissions.BatteryOptimizationIntents
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.dns.DnsUiState

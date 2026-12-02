@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.proxyimport
 
-import com.poyka.ripdpi.proxyimport.ClipboardReader
-import com.poyka.ripdpi.proxyimport.ImportPayload
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
+import com.poyka.ripdpi.proxyimport.read.ClipboardReader
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest

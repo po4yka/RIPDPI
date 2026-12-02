@@ -6,10 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
-import com.poyka.ripdpi.AppStartupInitializer
-import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactQueryStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsDurableStateStore
+import com.poyka.ripdpi.startup.AppStartupInitializer
+import com.poyka.ripdpi.startup.AppStartupReadinessState
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors

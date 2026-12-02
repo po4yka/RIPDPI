@@ -33,11 +33,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.permissions.BatteryOptimizationIntents
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.PermissionStatus
-import com.poyka.ripdpi.permissions.RuntimePermissionDecision
-import com.poyka.ripdpi.proxyimport.ImportPayload
+import com.poyka.ripdpi.platform.permissions.BatteryOptimizationIntents
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard

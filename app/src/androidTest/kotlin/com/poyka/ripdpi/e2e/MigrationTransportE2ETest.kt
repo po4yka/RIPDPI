@@ -29,9 +29,9 @@ import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.subscription.DeviceMigrationCoordinator
 import com.poyka.ripdpi.subscription.MigrationCheckResult
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
-import com.poyka.ripdpi.subscription.SubscriptionRefreshCoordinator
-import com.poyka.ripdpi.subscription.SubscriptionRefreshResult
 import com.poyka.ripdpi.subscription.SubscriptionStatusNotifier
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshCoordinator
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking

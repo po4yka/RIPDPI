@@ -116,7 +116,7 @@ Before committing generator or spec changes, run:
 
 ```bash
 build/guide-test-venv/bin/python -m unittest scripts.tests.test_generate_guide
-./gradlew :app:testGithubDebugUnitTest --tests com.poyka.ripdpi.automation.AutomationLaunchContractTest --tests com.poyka.ripdpi.automation.DebugAutomationControllerTest --console=plain
+./gradlew :app:testGithubDebugUnitTest --tests com.poyka.ripdpi.activities.AutomationLaunchContractTest --tests com.poyka.ripdpi.automation.DebugAutomationControllerTest --console=plain
 ```
 
 ## Debug Network Probe

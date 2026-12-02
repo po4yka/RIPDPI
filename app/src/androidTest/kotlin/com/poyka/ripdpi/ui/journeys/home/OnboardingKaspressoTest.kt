@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.journeys.home
 
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.dns.DnsProviderAdGuard
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.JourneyPage
 import com.poyka.ripdpi.ui.journeys.JourneyRule
 import com.poyka.ripdpi.ui.journeys.waitForSettings

@@ -46,11 +46,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.MainActivity
-import com.poyka.ripdpi.automation.AutomationLaunchContract
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.integration.injectBeforeActivityRule
+import com.poyka.ripdpi.platform.AutomationLaunchContract
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proxyimport.ImportHandlerActivity
 import com.poyka.ripdpi.proxyimport.ImportLaunchRoute

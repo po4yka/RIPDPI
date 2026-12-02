@@ -13,9 +13,9 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
 import com.poyka.ripdpi.diagnostics.model.ScanKind
-import com.poyka.ripdpi.permissions.PermissionItemUiState
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionSummaryUiState
+import com.poyka.ripdpi.platform.permissions.PermissionItemUiState
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsMetricUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel

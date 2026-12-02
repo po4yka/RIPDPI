@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayKindSsh
 import com.poyka.ripdpi.data.RelaySshAuthTypePassword
 import com.poyka.ripdpi.data.RelaySshAuthTypePrivateKey
-import com.poyka.ripdpi.proxyimport.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservationFailure
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObserver

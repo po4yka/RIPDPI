@@ -346,7 +346,7 @@ class HomeReconnectVpnConsentTest {
             androidx.test.core.app.ActivityScenario
                 .launch<com.poyka.ripdpi.activities.MainActivity>(
                     Intent(context, com.poyka.ripdpi.activities.MainActivity::class.java)
-                        .putExtra(com.poyka.ripdpi.automation.AutomationLaunchContract.Enabled, false),
+                        .putExtra(com.poyka.ripdpi.platform.AutomationLaunchContract.Enabled, false),
                 ).use { activity ->
                     lateinit var launcher: ActivityResultLauncher<Intent>
                     // ActivityScenario is already resumed; explicitly own and unregister this one result launcher.

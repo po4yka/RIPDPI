@@ -49,7 +49,7 @@ adb install -r app/build/outputs/apk/github/debug/app-github-universal-debug.apk
 
 ### Launch with Automation Extras
 
-Source of truth: `app/src/main/kotlin/com/poyka/ripdpi/automation/AutomationLaunchContract.kt`
+Source of truth: `app/src/main/kotlin/com/poyka/ripdpi/platform/AutomationLaunchContract.kt`
 
 ```bash
 adb shell am start -n com.poyka.ripdpi/.activities.MainActivity \

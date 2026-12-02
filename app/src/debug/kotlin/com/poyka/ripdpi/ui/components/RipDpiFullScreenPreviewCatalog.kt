@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import com.poyka.ripdpi.activities.ConnectionState
-import com.poyka.ripdpi.activities.LauncherIconManager
 import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.HostPackCatalogSnapshot
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
 import com.poyka.ripdpi.ui.screens.connection.ConnectionScreen
 import com.poyka.ripdpi.ui.screens.connection.ConnectionUiState

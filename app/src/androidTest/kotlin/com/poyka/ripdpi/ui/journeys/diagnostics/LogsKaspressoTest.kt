@@ -2,7 +2,6 @@ package com.poyka.ripdpi.ui.journeys.diagnostics
 
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertIsEnabled
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.logs.LogSeverity
 import com.poyka.ripdpi.ui.screens.logs.LogSubsystem

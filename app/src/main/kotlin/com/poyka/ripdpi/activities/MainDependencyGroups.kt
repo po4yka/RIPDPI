@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.activities
 
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.NetworkHandoverMonitor
@@ -12,12 +10,14 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.evidence.runtime.NetworkPathValidationSource
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateCoordinator
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
-import com.poyka.ripdpi.permissions.PermissionCoordinator
-import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.TrafficStatsReader
+import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
+import com.poyka.ripdpi.platform.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.ui.screens.connection.ConnectionExternalProviders
 import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsServices

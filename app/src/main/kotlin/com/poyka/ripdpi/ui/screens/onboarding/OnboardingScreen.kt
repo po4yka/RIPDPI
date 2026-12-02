@@ -63,9 +63,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.RuntimePermissionDecision
-import com.poyka.ripdpi.proxyimport.ImportPayload
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.components.LifecycleEventEffect
 import com.poyka.ripdpi.ui.components.RipDpiHapticFeedback
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton

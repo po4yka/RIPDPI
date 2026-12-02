@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.journeys.profiles
 
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.anytls.AnyTlsEditorField

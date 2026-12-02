@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.proxyimport
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.proxyimport.read.isWithinImportTextLimit
+import com.poyka.ripdpi.proxyimport.read.isWithinLocalBundleLimit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

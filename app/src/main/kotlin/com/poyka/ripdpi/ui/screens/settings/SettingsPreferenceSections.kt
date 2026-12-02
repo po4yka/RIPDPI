@@ -28,9 +28,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.LauncherIconManager
-import com.poyka.ripdpi.permissions.PermissionStatus
-import com.poyka.ripdpi.permissions.PermissionSummaryUiState
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard

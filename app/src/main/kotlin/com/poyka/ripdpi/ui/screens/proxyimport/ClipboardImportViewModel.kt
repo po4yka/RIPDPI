@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.proxyimport
 
 import androidx.lifecycle.ViewModel
-import com.poyka.ripdpi.proxyimport.ClipboardImportClassifier
-import com.poyka.ripdpi.proxyimport.ClipboardImportResult
-import com.poyka.ripdpi.proxyimport.ClipboardReader
-import com.poyka.ripdpi.proxyimport.ImportPayload
+import com.poyka.ripdpi.proxyimport.link.ClipboardImportClassifier
+import com.poyka.ripdpi.proxyimport.link.ClipboardImportResult
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
+import com.poyka.ripdpi.proxyimport.read.ClipboardReader
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

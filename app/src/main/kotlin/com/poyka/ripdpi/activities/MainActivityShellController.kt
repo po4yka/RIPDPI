@@ -144,29 +144,29 @@ internal class MainActivityShellController(
         when (effect) {
             is MainEffect.RequestPermission -> {
                 when (effect.kind) {
-                    com.poyka.ripdpi.permissions.PermissionKind.LocalNetwork -> {
+                    com.poyka.ripdpi.platform.permissions.PermissionKind.LocalNetwork -> {
                         _hostCommands.trySend(MainActivityHostCommand.RequestLocalNetworkPermission)
                     }
 
-                    com.poyka.ripdpi.permissions.PermissionKind.Notifications -> {
+                    com.poyka.ripdpi.platform.permissions.PermissionKind.Notifications -> {
                         _hostCommands.trySend(MainActivityHostCommand.RequestNotificationsPermission)
                     }
 
-                    com.poyka.ripdpi.permissions.PermissionKind.VpnConsent -> {
+                    com.poyka.ripdpi.platform.permissions.PermissionKind.VpnConsent -> {
                         effect.payload?.let { intent ->
                             _hostCommands.trySend(MainActivityHostCommand.RequestVpnConsent(intent))
                         }
                     }
 
-                    com.poyka.ripdpi.permissions.PermissionKind.AlwaysOnVpn,
-                    com.poyka.ripdpi.permissions.PermissionKind.VpnLockdown,
+                    com.poyka.ripdpi.platform.permissions.PermissionKind.AlwaysOnVpn,
+                    com.poyka.ripdpi.platform.permissions.PermissionKind.VpnLockdown,
                     -> {
                         effect.payload?.let { intent ->
                             _hostCommands.trySend(MainActivityHostCommand.OpenIntent(intent))
                         }
                     }
 
-                    com.poyka.ripdpi.permissions.PermissionKind.BatteryOptimization -> {
+                    com.poyka.ripdpi.platform.permissions.PermissionKind.BatteryOptimization -> {
                         effect.payload?.let { intent ->
                             _hostCommands.trySend(MainActivityHostCommand.RequestBatteryOptimization(intent))
                         }

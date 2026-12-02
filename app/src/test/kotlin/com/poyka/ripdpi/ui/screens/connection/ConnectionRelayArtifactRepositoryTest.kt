@@ -44,7 +44,7 @@ class ConnectionRelayArtifactRepositoryTest {
                         profiles,
                         credentials,
                         profileMutations =
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 profiles,
                                 credentials,
                                 FailingSettingsRepository(),
@@ -202,7 +202,7 @@ class ConnectionRelayArtifactRepositoryTest {
                         profiles,
                         credentials,
                         profileMutations =
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 profiles,
                                 credentials,
                                 FailingSettingsRepository(),
@@ -280,7 +280,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             FailingSettingsRepository(),
@@ -318,7 +318,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     FailingRelayCredentialRepository(),
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             FailingRelayCredentialRepository(),
                             FailingSettingsRepository(),
@@ -343,7 +343,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             FailingSettingsRepository(),
@@ -380,7 +380,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             FailingSettingsRepository(),
@@ -411,7 +411,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -443,7 +443,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -480,7 +480,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -514,7 +514,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             FailingSettingsRepository(),
@@ -577,7 +577,7 @@ class ConnectionRelayArtifactRepositoryTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -648,7 +648,7 @@ class ConnectionRelayArtifactPersistenceFailureTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -689,7 +689,7 @@ class ConnectionRelayArtifactPersistenceFailureTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -733,7 +733,7 @@ class ConnectionRelayArtifactPersistenceFailureTest {
                     profiles,
                     credentials,
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,

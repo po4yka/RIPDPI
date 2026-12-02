@@ -6,8 +6,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.poyka.ripdpi.activities.MainViewModel
-import com.poyka.ripdpi.proxyimport.ImportPayload
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.screens.anytls.AnyTlsProfileRoute
 import com.poyka.ripdpi.ui.screens.awg.AmneziaWgProfileRoute
 import com.poyka.ripdpi.ui.screens.mieru.MieruProfileRoute

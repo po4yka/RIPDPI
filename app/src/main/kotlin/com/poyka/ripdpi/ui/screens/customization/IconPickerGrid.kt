@@ -22,8 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.activities.LauncherIconManager
-import com.poyka.ripdpi.activities.LauncherIconOption
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
+import com.poyka.ripdpi.platform.launcher.LauncherIconOption
 import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.ripDpiSelectable
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

@@ -1,8 +1,5 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.AppStartupReadinessState
-import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.activities.FakeAndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeServiceController
@@ -18,6 +15,9 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.AppStartupReadinessState
+import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow

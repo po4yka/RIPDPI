@@ -3,11 +3,11 @@ package com.poyka.ripdpi.ui.screens.onboarding
 import android.content.Intent
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.PermissionStatus
-import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionStatusProvider
 import javax.inject.Inject
 
 internal sealed interface OnboardingPermissionPrompt {

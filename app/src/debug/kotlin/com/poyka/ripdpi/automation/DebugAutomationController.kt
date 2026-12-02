@@ -2,11 +2,11 @@ package com.poyka.ripdpi.automation
 
 import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.BuildConfig
+import com.poyka.ripdpi.activities.AutomationHostCommandInterceptor
 import com.poyka.ripdpi.activities.MainActivityHostCommand
 import com.poyka.ripdpi.activities.MainViewModel
+import com.poyka.ripdpi.activities.resolveAutomationLaunchConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
@@ -34,13 +34,21 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeRecommendation
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.AutomationController
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationLaunchConfig
+import com.poyka.ripdpi.platform.AutomationLaunchContract
+import com.poyka.ripdpi.platform.AutomationPermissionPreset
+import com.poyka.ripdpi.platform.AutomationServicePreset
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifier
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceAutomationController
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatrixV1
 import dagger.Binds
 import dagger.Module
@@ -86,6 +94,7 @@ class DebugAutomationController
         private val pinVerifier: PinVerifier,
         private val artifactWriteStore: DiagnosticsArtifactWriteStore,
     ) : AutomationController,
+        AutomationHostCommandInterceptor,
         ServiceAutomationController {
         private val state = AtomicReference(AutomationRuntimeState())
         private val launchMutex = Mutex()
@@ -849,6 +858,12 @@ abstract class DebugAutomationControllerModule {
     @Binds
     @Singleton
     abstract fun bindAutomationController(controller: DebugAutomationController): AutomationController
+
+    @Binds
+    @Singleton
+    abstract fun bindAutomationHostCommandInterceptor(
+        controller: DebugAutomationController,
+    ): AutomationHostCommandInterceptor
 
     @Binds
     @Singleton

@@ -22,21 +22,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.AppStartupReadinessState
-import com.poyka.ripdpi.automation.AutomationController
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParseResult
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParser
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionResult
+import com.poyka.ripdpi.platform.AutomationController
 import com.poyka.ripdpi.platform.ProvideDeviceHourCycle
+import com.poyka.ripdpi.platform.launcher.SelectorShortcutCapability
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionResult
 import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.proxyimport.ImportHandlerActivity
 import com.poyka.ripdpi.proxyimport.ImportLaunchRoute
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.service.lifecycle.boot.ProcessDeathResumeCoordinator
-import com.poyka.ripdpi.shortcuts.SelectorShortcutCapability
+import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.share.DiagnosticShareLinkDeepLink
 import com.poyka.ripdpi.ui.screens.onboarding.LocalOnboardingBadgeAnchor
@@ -365,10 +365,10 @@ private fun isInternalVpnControlIntent(intent: Intent?): Boolean =
     intent?.component?.className == internalVpnControlActivityClassName
 
 internal fun selectorGroupIdFrom(intent: Intent?): String? =
-    intent?.getStringExtra(com.poyka.ripdpi.shortcuts.ExtraSelectGroupId)
+    intent?.getStringExtra(com.poyka.ripdpi.platform.launcher.ExtraSelectGroupId)
 
 internal fun selectorProfileIdFrom(intent: Intent?): String? =
-    intent?.getStringExtra(com.poyka.ripdpi.shortcuts.ExtraSelectProfileId)
+    intent?.getStringExtra(com.poyka.ripdpi.platform.launcher.ExtraSelectProfileId)
 
 internal fun diagnosticShareFragment(intent: Intent?): String? = DiagnosticShareLinkDeepLink.fragmentFrom(intent)
 

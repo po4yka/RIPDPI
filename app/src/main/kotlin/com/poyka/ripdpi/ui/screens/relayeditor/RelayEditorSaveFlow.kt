@@ -3,7 +3,7 @@ package com.poyka.ripdpi.ui.screens.relayeditor
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
-import com.poyka.ripdpi.proxyimport.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.ui.screens.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRelayArtifactRepository
 import com.poyka.ripdpi.ui.screens.connection.RelayProfileNotFoundException

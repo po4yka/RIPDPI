@@ -38,10 +38,10 @@ import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.relay.health.OwnedQualityHttpsFixture
 import com.poyka.ripdpi.service.runtime.activation.CandidateHttpPayloadProbe
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
-import com.poyka.ripdpi.subscription.CurrentSelectorProbeScopeProvider
-import com.poyka.ripdpi.subscription.MemberLatencyProbe
-import com.poyka.ripdpi.subscription.SelectorUrltestCoordinator
-import com.poyka.ripdpi.subscription.SelectorUrltestProber
+import com.poyka.ripdpi.subscription.selector.MemberLatencyProbe
+import com.poyka.ripdpi.subscription.selector.SelectorUrltestCoordinator
+import com.poyka.ripdpi.subscription.selector.SelectorUrltestProber
+import com.poyka.ripdpi.subscription.selector.probe.CurrentSelectorProbeScopeProvider
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

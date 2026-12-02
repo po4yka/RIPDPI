@@ -134,7 +134,7 @@ class ConnectionViewModelSnapshotTest {
                             relayProfileStore = relayProfileStore,
                             relayCredentialStore = InMemoryRelayCredentialStore(),
                             profileMutations =
-                                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                     relayProfileStore,
                                     InMemoryRelayCredentialStore(),
                                     appSettingsRepository,

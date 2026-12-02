@@ -17,9 +17,9 @@ import com.poyka.ripdpi.diagnostics.model.strategy.deriveBypassStrategySignature
 import com.poyka.ripdpi.diagnostics.model.strategy.stableId
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
-import com.poyka.ripdpi.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.TrafficStatsReader
+import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

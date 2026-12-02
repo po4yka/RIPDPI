@@ -32,7 +32,7 @@ import com.poyka.ripdpi.data.subscription.format.XrayConfigImportResult
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.proxyimport.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
 import com.poyka.ripdpi.ui.screens.proxyimport.NativeRelayProfileActivator
 import com.poyka.ripdpi.util.MainDispatcherRule
@@ -81,7 +81,7 @@ class XrayImportNativeActivationTest {
                 NativeRelayProfileActivator(
                     groups,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profiles,
                             credentials,
                             settings,
@@ -124,7 +124,7 @@ class XrayImportNativeActivationTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -175,7 +175,7 @@ class XrayImportNativeActivationTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -223,7 +223,7 @@ class XrayImportNativeActivationTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -277,7 +277,7 @@ class XrayImportNativeActivationTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -323,7 +323,7 @@ class XrayImportNativeActivationTest {
             val settingsRepository = FakeAppSettingsRepository()
             val activator =
                 RelayProfileActivator(
-                    com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                    com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                         relayProfileStore,
                         relayCredentialStore,
                         settingsRepository,
@@ -373,7 +373,7 @@ class XrayImportNativeActivationTest {
             val settingsRepository = FakeAppSettingsRepository()
             val activator =
                 RelayProfileActivator(
-                    com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                    com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                         relayProfileStore,
                         relayCredentialStore,
                         settingsRepository,
@@ -417,7 +417,7 @@ class XrayImportNativeActivationTest {
             val relayCredentialStore = FakeRelayCredentialStore()
             val activator =
                 RelayProfileActivator(
-                    com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                    com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                         relayProfileStore,
                         relayCredentialStore,
                         FakeAppSettingsRepository(),
@@ -469,7 +469,7 @@ class XrayImportNativeActivationTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -686,7 +686,7 @@ class XrayProviderPersistenceTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -734,7 +734,7 @@ class XrayProviderPersistenceTest {
                 NativeRelayProfileActivator(
                     repository,
                     RelayProfileActivator(
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             relayProfileStore,
                             relayCredentialStore,
                             settingsRepository,
@@ -1164,7 +1164,7 @@ class NativeRelayActivationFenceTest {
         val settings = FakeAppSettingsRepository()
         val profiles = FakeRelayProfileStore()
         val mutations =
-            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                 profiles,
                 FakeRelayCredentialStore(),
                 settings,
@@ -1229,7 +1229,7 @@ class NativeRelayActivationFenceTest {
             val profiles = FakeRelayProfileStore()
             val credentials = FakeRelayCredentialStore()
             val mutations =
-                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                     profiles,
                     credentials,
                     settings,
@@ -1304,7 +1304,7 @@ class NativeRelayActivationFenceTest {
         runTest {
             val settings = FakeAppSettingsRepository()
             val mutations =
-                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                     FakeRelayProfileStore(),
                     FakeRelayCredentialStore(),
                     settings,
@@ -1346,7 +1346,7 @@ class NativeRelayActivationFenceTest {
             val settings = FakeAppSettingsRepository()
             val profiles = FakeRelayProfileStore()
             val mutations =
-                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                     profiles,
                     FakeRelayCredentialStore(),
                     settings,

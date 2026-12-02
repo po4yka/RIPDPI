@@ -9,7 +9,7 @@ import com.poyka.ripdpi.data.wireguard.AmneziaWgParameters
 import com.poyka.ripdpi.data.wireguard.WireGuardConfModel
 import com.poyka.ripdpi.data.wireguard.WireGuardConfParser
 import com.poyka.ripdpi.data.wireguard.WireGuardConfUnknownKeyException
-import com.poyka.ripdpi.proxyimport.isWithinImportTextLimit
+import com.poyka.ripdpi.proxyimport.read.isWithinImportTextLimit
 
 /**
  * Imports a WireGuard or AmneziaWG `.conf` through [WireGuardConfParser]. A plain

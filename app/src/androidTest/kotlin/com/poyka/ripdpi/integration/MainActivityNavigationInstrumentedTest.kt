@@ -42,12 +42,12 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachId
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
-import com.poyka.ripdpi.permissions.PermissionStatusProvider
-import com.poyka.ripdpi.permissions.PermissionStatusProviderModule
 import com.poyka.ripdpi.platform.AppPlatformBindingsModule
 import com.poyka.ripdpi.platform.LauncherIconController
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.permissions.PermissionStatusProvider
+import com.poyka.ripdpi.platform.permissions.PermissionStatusProviderModule
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter

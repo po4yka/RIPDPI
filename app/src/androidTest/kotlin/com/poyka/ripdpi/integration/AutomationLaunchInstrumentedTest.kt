@@ -29,7 +29,7 @@ class AutomationLaunchInstrumentedTest {
         createAutomationComposeRule(
             automationLaunchIntent(
                 startRoute = Route.AdvancedSettings.stableRoute,
-                dataPreset = com.poyka.ripdpi.automation.AutomationDataPreset.SettingsReady,
+                dataPreset = com.poyka.ripdpi.platform.AutomationDataPreset.SettingsReady,
             ),
         )
 

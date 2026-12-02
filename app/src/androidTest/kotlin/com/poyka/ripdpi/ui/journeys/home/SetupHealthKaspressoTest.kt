@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.journeys.home
 
-import com.poyka.ripdpi.automation.AutomationDataPreset
-import com.poyka.ripdpi.automation.AutomationPermissionPreset
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationPermissionPreset
 import com.poyka.ripdpi.ui.navigation.Route
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals

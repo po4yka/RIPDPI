@@ -266,7 +266,7 @@ class XrayProviderE2ETest {
     private var failureJob: Job? = null
     private var udpBridge: TestUdpBridge? = null
 
-    @Inject lateinit var selectorProbe: com.poyka.ripdpi.subscription.MemberLatencyProbe
+    @Inject lateinit var selectorProbe: com.poyka.ripdpi.subscription.selector.MemberLatencyProbe
 
     @Inject lateinit var routeCoordinator: com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 

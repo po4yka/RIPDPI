@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
-import com.poyka.ripdpi.proxyimport.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRelayArtifactRepository
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,7 +51,7 @@ class MieruProfileViewModelTest {
     ): MieruProfileViewModel =
         MieruProfileViewModel(
             RelayProfileActivator(
-                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                     profileStore,
                     credentialStore,
                     settings,
@@ -62,7 +62,7 @@ class MieruProfileViewModelTest {
                 profileStore,
                 credentialStore,
                 profileMutations =
-                    com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                    com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                         profileStore,
                         credentialStore,
                         settings,

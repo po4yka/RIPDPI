@@ -12,7 +12,7 @@ import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
 import com.poyka.ripdpi.data.relay.isShadowsocks2022Method
-import com.poyka.ripdpi.utility.validateIntRange
+import com.poyka.ripdpi.ui.components.inputs.validateIntRange
 
 // A settings-only draft has no credentials; a blank method keeps the kind-level answer for SS2022 profiles.
 internal fun ConnectionDraft.supportsUdpRelay(): Boolean =

@@ -3,10 +3,7 @@ package com.poyka.ripdpi.activities
 import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
@@ -48,16 +45,19 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
 import com.poyka.ripdpi.hosts.HostPackCatalogUiStateStore
-import com.poyka.ripdpi.permissions.PermissionCoordinator
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionRecovery
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionRecovery
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.AppStartupReadinessState
+import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.ActiveExit
 import com.poyka.ripdpi.ui.screens.connection.NoExternalProviders
@@ -112,7 +112,7 @@ class MainViewModelTest {
                 createViewModel(appSettingsRepository = repository, serviceStateStore = store, initialize = false)
             viewModel.startupState.first { it.isReady }
             viewModel.initialize()
-            val permissions = mutableListOf<com.poyka.ripdpi.permissions.PermissionSummaryUiState>()
+            val permissions = mutableListOf<com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState>()
             val collector = backgroundScope.launch { viewModel.permissionSummary.collect { permissions += it } }
             runCurrent()
             val before = permissions.size
@@ -159,7 +159,7 @@ class MainViewModelTest {
                 )
             viewModel.startupState.first { it.isReady }
             viewModel.initialize()
-            val permissions = mutableListOf<com.poyka.ripdpi.permissions.PermissionSummaryUiState>()
+            val permissions = mutableListOf<com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState>()
             val collector = backgroundScope.launch { viewModel.permissionSummary.collect { permissions += it } }
             runCurrent()
             viewModel.onRepairPermissionRequested(PermissionKind.Notifications)

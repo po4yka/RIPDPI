@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.RelayKindAnyTls
-import com.poyka.ripdpi.proxyimport.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRelayArtifactRepository
 import com.poyka.ripdpi.ui.screens.relayeditor.RelayEditorSaveFlow
 import com.poyka.ripdpi.ui.screens.relayeditor.activateAsNewServer

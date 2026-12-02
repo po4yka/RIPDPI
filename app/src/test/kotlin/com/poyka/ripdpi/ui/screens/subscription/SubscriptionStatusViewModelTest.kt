@@ -15,7 +15,7 @@ import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
-import com.poyka.ripdpi.subscription.SubscriptionRefreshResult
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
 import com.poyka.ripdpi.ui.screens.awg.AwgPeerTestKey
 import com.poyka.ripdpi.ui.screens.awg.InMemoryAwgCredentialStore

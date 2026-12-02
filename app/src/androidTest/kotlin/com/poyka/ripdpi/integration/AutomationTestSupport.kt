@@ -7,10 +7,10 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.poyka.ripdpi.activities.MainActivity
-import com.poyka.ripdpi.automation.AutomationDataPreset
-import com.poyka.ripdpi.automation.AutomationLaunchContract
-import com.poyka.ripdpi.automation.AutomationPermissionPreset
-import com.poyka.ripdpi.automation.AutomationServicePreset
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationLaunchContract
+import com.poyka.ripdpi.platform.AutomationPermissionPreset
+import com.poyka.ripdpi.platform.AutomationServicePreset
 import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as createAndroidComposeTestRule
 
 internal fun createAutomationComposeRule(

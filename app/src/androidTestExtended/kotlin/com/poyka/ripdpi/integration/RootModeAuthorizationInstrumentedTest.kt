@@ -12,8 +12,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.activities.MainActivity
-import com.poyka.ripdpi.automation.AutomationDataPreset
-import com.poyka.ripdpi.automation.AutomationServicePreset
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.status.AppStatus
@@ -21,6 +19,8 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.TcpChainStepModel
 import com.poyka.ripdpi.data.strategy.setStrategyChains
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationServicePreset
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.packetbackend.RootAccessResult

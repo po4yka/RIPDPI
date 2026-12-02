@@ -10,7 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.poyka.ripdpi.activities.MainViewModel
-import com.poyka.ripdpi.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRouteCallbacks
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection

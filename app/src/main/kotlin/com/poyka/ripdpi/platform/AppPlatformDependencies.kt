@@ -8,9 +8,8 @@ import android.view.View
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
-import com.poyka.ripdpi.activities.LauncherIconManager
-import com.poyka.ripdpi.automation.AutomationController
-import com.poyka.ripdpi.permissions.BatteryOptimizationIntents
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
+import com.poyka.ripdpi.platform.permissions.BatteryOptimizationIntents
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

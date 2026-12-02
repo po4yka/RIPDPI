@@ -54,12 +54,12 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStarte
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStatus
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcome
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatusProvider
-import com.poyka.ripdpi.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.platform.LauncherIconController
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatusProvider
+import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
@@ -314,7 +314,7 @@ internal class RecordingMainActivityHost : MainActivityHost {
         shouldShowRationale: Boolean,
     ) {
         viewModel?.onPermissionResult(
-            kind = com.poyka.ripdpi.permissions.PermissionKind.Notifications,
+            kind = com.poyka.ripdpi.platform.permissions.PermissionKind.Notifications,
             result =
                 RuntimePermissionDecision.classify(
                     granted = granted,
@@ -326,20 +326,20 @@ internal class RecordingMainActivityHost : MainActivityHost {
 
     fun dispatchVpnConsentResult(granted: Boolean) {
         viewModel?.onPermissionResult(
-            kind = com.poyka.ripdpi.permissions.PermissionKind.VpnConsent,
+            kind = com.poyka.ripdpi.platform.permissions.PermissionKind.VpnConsent,
             result =
                 if (granted) {
-                    com.poyka.ripdpi.permissions.PermissionResult.Granted
+                    com.poyka.ripdpi.platform.permissions.PermissionResult.Granted
                 } else {
-                    com.poyka.ripdpi.permissions.PermissionResult.Denied
+                    com.poyka.ripdpi.platform.permissions.PermissionResult.Denied
                 },
         )
     }
 
     fun dispatchBatteryOptimizationResult() {
         viewModel?.onPermissionResult(
-            kind = com.poyka.ripdpi.permissions.PermissionKind.BatteryOptimization,
-            result = com.poyka.ripdpi.permissions.PermissionResult.ReturnedFromSettings,
+            kind = com.poyka.ripdpi.platform.permissions.PermissionKind.BatteryOptimization,
+            result = com.poyka.ripdpi.platform.permissions.PermissionResult.ReturnedFromSettings,
         )
     }
 }

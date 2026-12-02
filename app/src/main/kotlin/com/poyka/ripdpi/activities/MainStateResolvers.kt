@@ -7,8 +7,8 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
-import com.poyka.ripdpi.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
 import com.poyka.ripdpi.ui.screens.connection.ActiveExit

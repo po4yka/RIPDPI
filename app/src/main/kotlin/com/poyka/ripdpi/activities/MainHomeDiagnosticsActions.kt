@@ -24,9 +24,9 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeVerificationOutcom
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
-import com.poyka.ripdpi.permissions.PermissionIssueUiState
-import com.poyka.ripdpi.permissions.PermissionKind
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
+import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.ui.screens.status.StatusPcapCaptureLeaseCoordinator
 import kotlinx.coroutines.CancellationException

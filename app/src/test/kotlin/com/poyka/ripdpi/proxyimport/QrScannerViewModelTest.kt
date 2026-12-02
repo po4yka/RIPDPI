@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.proxyimport
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.proxyimport.link.AmneziaVpnKeyFixtures
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.screens.scanner.QrScannerViewModel
 import com.poyka.ripdpi.ui.screens.scanner.ScannerCameraState
 import org.junit.Assert.assertEquals

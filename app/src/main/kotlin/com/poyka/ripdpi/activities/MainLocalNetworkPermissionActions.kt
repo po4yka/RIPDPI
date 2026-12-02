@@ -1,14 +1,14 @@
 package com.poyka.ripdpi.activities
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.permissions.PermissionAction
-import com.poyka.ripdpi.permissions.PermissionIssueUiState
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionRecovery
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.PermissionStatus
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.permissions.PermissionAction
+import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionRecovery
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class MainLocalNetworkPermissionActions(

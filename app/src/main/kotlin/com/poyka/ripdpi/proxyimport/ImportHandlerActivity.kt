@@ -10,9 +10,18 @@ import android.widget.Toast
 import androidx.core.content.IntentCompat
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.activities.MainActivity
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.subscription.profileTitleOf
+import com.poyka.ripdpi.platform.launcher.mainActivityIntent
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
+import com.poyka.ripdpi.proxyimport.link.ImportPayloadClassifier
+import com.poyka.ripdpi.proxyimport.link.ProxyUriShareDispatcher
+import com.poyka.ripdpi.proxyimport.link.RipDpiImportDeepLinkParser
+import com.poyka.ripdpi.proxyimport.link.RipDpiImportDeepLinkResult
+import com.poyka.ripdpi.proxyimport.link.SingBoxDeepLinkParser
+import com.poyka.ripdpi.proxyimport.link.SingBoxDeepLinkResult
+import com.poyka.ripdpi.proxyimport.read.MaxLocalBundleBytes
+import com.poyka.ripdpi.proxyimport.read.readImportText
+import com.poyka.ripdpi.subscription.refresh.profileTitleOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +42,7 @@ import kotlinx.coroutines.withContext
  *
  * The activity is a thin classifier: it parses the inbound URI via the shared
  * [ProxyUriShareDispatcher] / [SingBoxDeepLinkParser], builds a forwarding [Intent] into
- * [MainActivity] carrying a typed import payload, and finishes. A shared file is read on a
+ * `MainActivity` carrying a typed import payload, and finishes. A shared file is read on a
  * worker thread with a timeout, and only from another app's `content://` provider. Malformed
  * input surfaces a typed [Toast] and finishes without forwarding — never a crash.
  */
@@ -137,7 +146,7 @@ class ImportHandlerActivity : Activity() {
             return
         }
         forwardToMain(
-            Intent(this, MainActivity::class.java).apply {
+            mainActivityIntent(this).apply {
                 putExtra(EXTRA_IMPORT_ROUTE, ImportLaunchRoute.SUBSCRIPTION_CONFIRM)
                 putExtra(EXTRA_SUBSCRIPTION_IMPORT_TOKEN, importToken)
             },
@@ -257,7 +266,7 @@ class ImportHandlerActivity : Activity() {
     private fun forwardProfile(request: ProxyImportRequest.Profile) {
         val importToken = PendingProxyImportStore.process.stage(request.profile)
         forwardToMain(
-            Intent(this, MainActivity::class.java).apply {
+            mainActivityIntent(this).apply {
                 putExtra(EXTRA_IMPORT_ROUTE, ImportLaunchRoute.PROFILE_CONFIRM)
                 putExtra(EXTRA_PROFILE_IMPORT_TOKEN, importToken)
             },
@@ -271,7 +280,7 @@ class ImportHandlerActivity : Activity() {
             return
         }
         forwardToMain(
-            Intent(this, MainActivity::class.java).apply {
+            mainActivityIntent(this).apply {
                 putExtra(EXTRA_IMPORT_ROUTE, ImportLaunchRoute.AMNEZIAWG_EDITOR)
                 putExtra(EXTRA_AMNEZIAWG_IMPORT_TOKEN, importToken)
             },
@@ -290,7 +299,7 @@ class ImportHandlerActivity : Activity() {
     companion object {
         private const val JsonSuffix = ".json"
 
-        /** Which import-confirmation destination [MainActivity] should open. */
+        /** Which import-confirmation destination `MainActivity` should open. */
         const val EXTRA_IMPORT_ROUTE: String = "com.poyka.ripdpi.extra.IMPORT_ROUTE"
 
         /** Opaque process-local hand-off token for [ImportLaunchRoute.PROFILE_CONFIRM]. */

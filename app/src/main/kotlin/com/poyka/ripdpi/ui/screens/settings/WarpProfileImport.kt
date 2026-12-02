@@ -5,7 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import com.poyka.ripdpi.proxyimport.readImportText
+import com.poyka.ripdpi.proxyimport.read.readImportText
 
 @Composable
 internal fun rememberWarpProfileImport(viewModel: WarpEnrollmentViewModel): () -> Unit {

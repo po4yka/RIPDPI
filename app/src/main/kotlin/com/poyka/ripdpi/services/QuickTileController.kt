@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.services
 
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.AppStartupReadinessState
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.ServiceEvent
@@ -19,6 +17,8 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason.VpnConsentMissing
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStateStore
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.AppStartupReadinessState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine

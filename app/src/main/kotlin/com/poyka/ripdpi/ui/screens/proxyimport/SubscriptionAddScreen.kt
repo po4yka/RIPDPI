@@ -16,7 +16,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.proxyimport.PendingSubscriptionImportRequest
-import com.poyka.ripdpi.proxyimport.SubscriptionLinkClassifier
+import com.poyka.ripdpi.proxyimport.link.SubscriptionLinkClassifier
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader

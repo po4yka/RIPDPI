@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screens.scanner
 
 import androidx.lifecycle.ViewModel
-import com.poyka.ripdpi.proxyimport.AmneziaQrChunkAssembler
-import com.poyka.ripdpi.proxyimport.AmneziaVpnKeyDecoder
-import com.poyka.ripdpi.proxyimport.ImportPayload
-import com.poyka.ripdpi.proxyimport.ScannerScanResult
-import com.poyka.ripdpi.proxyimport.ScannerUriDispatcher
+import com.poyka.ripdpi.proxyimport.link.AmneziaQrChunkAssembler
+import com.poyka.ripdpi.proxyimport.link.AmneziaVpnKeyDecoder
+import com.poyka.ripdpi.proxyimport.link.ImportPayload
+import com.poyka.ripdpi.proxyimport.link.ScannerScanResult
+import com.poyka.ripdpi.proxyimport.link.ScannerUriDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

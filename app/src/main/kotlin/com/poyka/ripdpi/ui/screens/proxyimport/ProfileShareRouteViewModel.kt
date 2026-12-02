@@ -8,7 +8,7 @@ import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayCredentialRepository
 import com.poyka.ripdpi.data.RelayProfileStore
-import com.poyka.ripdpi.proxyimport.RelayProfileShareMapper
+import com.poyka.ripdpi.proxyimport.share.RelayProfileShareMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job

@@ -1140,7 +1140,7 @@ class ConnectionViewModelProviderModeTest {
                             relayProfileStore = relayProfileStore,
                             relayCredentialStore = relayCredentialStore,
                             profileMutations =
-                                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                     relayProfileStore,
                                     relayCredentialStore,
                                     appSettingsRepository,
@@ -2141,7 +2141,7 @@ private fun createConfigViewModel(
                         relayProfileStore = relayProfileStore,
                         relayCredentialStore = relayCredentialStore,
                         profileMutations =
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 appSettingsRepository,
@@ -2476,7 +2476,7 @@ class ConnectionViewModelRelayRecommendationTest {
                             relayChainExitUuid = "22222222-2222-2222-2222-222222222222",
                         ),
                     profileMutations =
-                        com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                             profileStore,
                             credentialStore,
                             FakeAppSettingsRepository(),

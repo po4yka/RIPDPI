@@ -13,6 +13,8 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.SubscriptionKind
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshCoordinator
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshRunResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.Flow

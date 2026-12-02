@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.journeys.settings
 
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
 import dagger.hilt.android.testing.HiltAndroidTest

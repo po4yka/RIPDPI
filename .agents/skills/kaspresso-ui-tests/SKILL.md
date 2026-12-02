@@ -21,7 +21,7 @@ Two kinds of UI instrumentation live side by side:
 1. Extend `app/src/androidTest/kotlin/com/poyka/ripdpi/integration/RipDpiKaspressoTest.kt` and annotate the class
    with `@HiltAndroidTest`. The base orders `HiltAndroidRule` before the compose rule and injects in `@Before`.
 2. Pass `automationLaunchIntent(...)` from `integration/AutomationTestSupport.kt` to open the screen under test with
-   seeded presets. Preset values are the `Automation*Preset` enums in `app/src/main/kotlin/com/poyka/ripdpi/automation/`;
+   seeded presets. Preset values are the `Automation*Preset` enums in `app/src/main/kotlin/com/poyka/ripdpi/platform/AutomationLaunchContract.kt`;
    `app/src/debug/kotlin/com/poyka/ripdpi/automation/DebugAutomationController.kt` shows what each preset seeds.
 3. Model each screen as a page object that extends `JourneyPage` from
    `app/src/androidTest/kotlin/com/poyka/ripdpi/ui/journeys/JourneyPage.kt`, in the area's `<Area>Pages.kt`.

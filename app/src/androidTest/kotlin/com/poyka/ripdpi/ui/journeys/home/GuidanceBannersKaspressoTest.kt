@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.journeys.home
 
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performClick
-import com.poyka.ripdpi.automation.AutomationDataPreset
-import com.poyka.ripdpi.automation.AutomationPermissionPreset
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationPermissionPreset
 import com.poyka.ripdpi.ui.journeys.waitForNoTag
 import com.poyka.ripdpi.ui.journeys.waitForSettings
 import com.poyka.ripdpi.ui.journeys.waitForTag

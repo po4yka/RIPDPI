@@ -14,8 +14,8 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
-import com.poyka.ripdpi.proxyimport.ClipboardReader
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
+import com.poyka.ripdpi.proxyimport.read.ClipboardReader
 import com.poyka.ripdpi.service.relay.config.TunnelKeyPairGenerator
 import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator
 import com.poyka.ripdpi.ui.screens.connection.awgProfileId

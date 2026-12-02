@@ -2,11 +2,11 @@ package com.poyka.ripdpi.ui.journeys.imports
 
 import androidx.compose.ui.test.assertIsNotEnabled
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.settings.ConnectionPage
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route

@@ -111,11 +111,11 @@ class ProfileUtilityViewModelTest {
             val f = fixture(probeUrl = null)
             try {
                 val group =
-                    com.poyka.ripdpi.subscription.selectorTestGroup(
+                    com.poyka.ripdpi.subscription.selector.selectorTestGroup(
                         listOf(
-                            com.poyka.ripdpi.subscription
+                            com.poyka.ripdpi.subscription.selector
                                 .selectorTestMember("one"),
-                            com.poyka.ripdpi.subscription
+                            com.poyka.ripdpi.subscription.selector
                                 .selectorTestMember("two"),
                         ),
                     )
@@ -322,11 +322,11 @@ class ProfileUtilityViewModelTest {
             val f = fixture()
             try {
                 val group =
-                    com.poyka.ripdpi.subscription.selectorTestGroup(
+                    com.poyka.ripdpi.subscription.selector.selectorTestGroup(
                         listOf(
-                            com.poyka.ripdpi.subscription
+                            com.poyka.ripdpi.subscription.selector
                                 .selectorTestMember("one"),
-                            com.poyka.ripdpi.subscription
+                            com.poyka.ripdpi.subscription.selector
                                 .selectorTestMember("two"),
                         ),
                     )

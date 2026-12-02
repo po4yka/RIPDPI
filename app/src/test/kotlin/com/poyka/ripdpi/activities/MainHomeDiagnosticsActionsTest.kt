@@ -23,11 +23,11 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
-import com.poyka.ripdpi.permissions.PermissionIssueUiState
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionRecovery
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionRecovery
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.screens.diagnostics.state.isFullAudit
 import com.poyka.ripdpi.ui.screens.diagnostics.state.label

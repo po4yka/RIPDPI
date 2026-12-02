@@ -9,9 +9,9 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
-import com.poyka.ripdpi.permissions.PermissionIssueUiState
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.permissions.PermissionSummaryUiState
+import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
+import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectRequest
 import com.poyka.ripdpi.service.runtime.coordinator.RunningReconnectState
@@ -149,8 +149,8 @@ internal data class ConnectionRuntimeState(
 )
 
 internal data class PermissionRuntimeState(
-    val snapshot: com.poyka.ripdpi.permissions.PermissionSnapshot =
-        com.poyka.ripdpi.permissions
+    val snapshot: com.poyka.ripdpi.platform.permissions.PermissionSnapshot =
+        com.poyka.ripdpi.platform.permissions
             .PermissionSnapshot(),
     val issue: PermissionIssueUiState? = null,
 )
@@ -196,15 +196,15 @@ internal fun shouldPollConnectionMetrics(connectionState: ConnectionState): Bool
 
 @Immutable
 data class MainStartupState(
-    val readiness: com.poyka.ripdpi.AppStartupReadinessState =
-        com.poyka.ripdpi.AppStartupReadinessState.Pending,
+    val readiness: com.poyka.ripdpi.startup.AppStartupReadinessState =
+        com.poyka.ripdpi.startup.AppStartupReadinessState.Pending,
     val theme: String = "system",
     val hapticFeedbackDisabled: Boolean = false,
     val dynamicColor: Boolean = false,
     val startDestination: Route = Route.Status,
 ) {
     val isReady: Boolean
-        get() = readiness == com.poyka.ripdpi.AppStartupReadinessState.Ready
+        get() = readiness == com.poyka.ripdpi.startup.AppStartupReadinessState.Ready
 }
 
 internal fun resolveStartupDestination(settings: AppSettings): Route =

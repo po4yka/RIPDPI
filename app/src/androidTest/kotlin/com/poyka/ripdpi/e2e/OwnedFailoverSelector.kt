@@ -76,11 +76,11 @@ internal class OwnedFailoverSelector(
             failover = SelectorFailover(policy.probes.first().url, policy.intervalSeconds, 0, policy),
         )
 
-    suspend fun verifyFreshPrimary(probe: com.poyka.ripdpi.subscription.MemberLatencyProbe) {
+    suspend fun verifyFreshPrimary(probe: com.poyka.ripdpi.subscription.selector.MemberLatencyProbe) {
         val result =
             probe.measure(
                 members.first { it.id == primaryId },
-                com.poyka.ripdpi.subscription.MemberProbeTarget
+                com.poyka.ripdpi.subscription.selector.MemberProbeTarget
                     .Payload(policy),
             )
         org.junit.Assert.assertNotNull(

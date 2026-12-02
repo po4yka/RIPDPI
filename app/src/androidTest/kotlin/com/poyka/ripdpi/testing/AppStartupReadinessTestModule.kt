@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.testing
 
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.AppStartupReadinessModule
-import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.RipDpiApp
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.AppStartupReadinessModule
+import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent

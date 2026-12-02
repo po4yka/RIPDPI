@@ -3,8 +3,8 @@ package com.poyka.ripdpi.activities
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.screens.diagnostics.state.summary
 import com.poyka.ripdpi.util.MainDispatcherRule

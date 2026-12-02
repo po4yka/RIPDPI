@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.journeys.settings
 
 import androidx.compose.ui.state.ToggleableState
 import androidx.test.platform.app.InstrumentationRegistry
-import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
+import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.ui.journeys.waitForSettings
 import com.poyka.ripdpi.ui.navigation.Route

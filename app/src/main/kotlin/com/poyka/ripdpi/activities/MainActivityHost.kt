@@ -12,7 +12,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.automation.AutomationController
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveReason
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveRequest
@@ -20,7 +19,7 @@ import com.poyka.ripdpi.diagnostics.export.prepared.CheckedDiagnosticsExportHand
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose
 import com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService
-import com.poyka.ripdpi.permissions.RuntimePermissionDecision
+import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDocumentExportException
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDocumentExportStage
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsExportSupportCodes
@@ -94,7 +93,7 @@ internal class DefaultMainActivityHost
     @Inject
     constructor(
         private val preparedExports: PreparedDiagnosticsExportService,
-        private val automationController: Optional<AutomationController>,
+        private val automationHostCommandInterceptor: Optional<AutomationHostCommandInterceptor>,
     ) : MainActivityHost {
         private lateinit var activity: AppCompatActivity
         private lateinit var viewModel: MainViewModel
@@ -123,14 +122,14 @@ internal class DefaultMainActivityHost
             vpnPermissionLauncher =
                 activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                     viewModel.onPermissionResult(
-                        kind = com.poyka.ripdpi.permissions.PermissionKind.VpnConsent,
+                        kind = com.poyka.ripdpi.platform.permissions.PermissionKind.VpnConsent,
                         result = mapVpnPermissionResult(activity),
                     )
                 }
             notificationPermissionLauncher =
                 activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
                     viewModel.onPermissionResult(
-                        kind = com.poyka.ripdpi.permissions.PermissionKind.Notifications,
+                        kind = com.poyka.ripdpi.platform.permissions.PermissionKind.Notifications,
                         result =
                             RuntimePermissionDecision.fromActivityResult(
                                 activity,
@@ -142,15 +141,15 @@ internal class DefaultMainActivityHost
             localNetworkPermissionLauncher =
                 activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
                     viewModel.onPermissionResult(
-                        kind = com.poyka.ripdpi.permissions.PermissionKind.LocalNetwork,
+                        kind = com.poyka.ripdpi.platform.permissions.PermissionKind.LocalNetwork,
                         result = RuntimePermissionDecision.fromActivityResult(activity, LocalNetworkPermission, grants),
                     )
                 }
             batteryOptimizationLauncher =
                 activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                     viewModel.onPermissionResult(
-                        kind = com.poyka.ripdpi.permissions.PermissionKind.BatteryOptimization,
-                        result = com.poyka.ripdpi.permissions.PermissionResult.ReturnedFromSettings,
+                        kind = com.poyka.ripdpi.platform.permissions.PermissionKind.BatteryOptimization,
+                        result = com.poyka.ripdpi.platform.permissions.PermissionResult.ReturnedFromSettings,
                     )
                 }
             diagnosticsArchiveLauncher =
@@ -256,8 +255,8 @@ internal class DefaultMainActivityHost
         }
 
         private fun automationIntercepts(command: MainActivityHostCommand): Boolean =
-            automationController
-                .map { controller -> controller.interceptHostCommand(command, viewModel) }
+            automationHostCommandInterceptor
+                .map { interceptor -> interceptor.interceptHostCommand(command, viewModel) }
                 .orElse(false)
 
         private fun launchPreparedExport(checked: CheckedDiagnosticsExportHandoff) {

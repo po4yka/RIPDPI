@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
 import com.poyka.ripdpi.data.dns.defaultEncryptedDnsPort
-import com.poyka.ripdpi.utility.checkNotLocalIp
+import com.poyka.ripdpi.ui.components.inputs.checkNotLocalIp
 
 private const val dnsPortMax = 65535
 private val DnsCryptPublicKeyPattern = Regex("^[0-9a-fA-F]{64}$")

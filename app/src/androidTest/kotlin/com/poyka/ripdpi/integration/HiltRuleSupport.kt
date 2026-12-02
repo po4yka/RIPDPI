@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.integration
 
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import dagger.hilt.android.testing.HiltAndroidRule
 import org.junit.rules.TestRule
 import org.junit.runners.model.Statement

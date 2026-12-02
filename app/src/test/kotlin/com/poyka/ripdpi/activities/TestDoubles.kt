@@ -37,12 +37,12 @@ import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanResolution
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.HiddenProbeConflictAction
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.platform.LauncherIconController
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.TrafficStatsReader
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatusProvider
 import com.poyka.ripdpi.security.PinVerifier
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchSnapshot

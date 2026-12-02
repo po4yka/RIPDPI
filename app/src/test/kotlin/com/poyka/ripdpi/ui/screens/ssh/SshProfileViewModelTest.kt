@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.RelaySshAuthTypePrivateKey
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
-import com.poyka.ripdpi.proxyimport.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservationFailure
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObserver
@@ -60,7 +60,7 @@ class SshProfileViewModelTest {
     ): SshProfileViewModel =
         SshProfileViewModel(
             RelayProfileActivator(
-                com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                     profileStore,
                     credentialStore,
                     settings,
@@ -71,7 +71,7 @@ class SshProfileViewModelTest {
                 profileStore,
                 credentialStore,
                 profileMutations =
-                    com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                    com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                         profileStore,
                         credentialStore,
                         settings,

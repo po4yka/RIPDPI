@@ -12,11 +12,11 @@ import com.poyka.ripdpi.data.warp.WarpAmneziaPresetOff
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
+import com.poyka.ripdpi.ui.components.inputs.checkIp
+import com.poyka.ripdpi.ui.components.inputs.validateIntRange
+import com.poyka.ripdpi.ui.components.inputs.validatePort
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
-import com.poyka.ripdpi.utility.checkIp
-import com.poyka.ripdpi.utility.validateIntRange
-import com.poyka.ripdpi.utility.validatePort
 import kotlinx.collections.immutable.ImmutableList
 
 private const val warpScannerParallelismMax = 64

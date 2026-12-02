@@ -116,7 +116,7 @@ private fun shareText(
 /** CPU-bound 512x512 QR rendering. Call through [rememberShareQrBitmap] or another background dispatcher. */
 internal fun renderShareQrBitmap(content: String): Bitmap? {
     val matrix =
-        com.poyka.ripdpi.proxyimport.QrCodeEncoder
+        com.poyka.ripdpi.proxyimport.share.QrCodeEncoder
             .encodeMatrixOrNull(content, QrBitmapSize) ?: return null
     val width = matrix.width
     val height = matrix.height

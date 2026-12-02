@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
 import com.poyka.ripdpi.data.dns.dnsProviderById
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.seed.PresetStatus
+import com.poyka.ripdpi.startup.PresetStatus
 import com.poyka.ripdpi.ui.screens.xray.XrayNativeProviderSelection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

@@ -33,8 +33,13 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
+import com.poyka.ripdpi.ui.components.inputs.MaxPortNumber
+import com.poyka.ripdpi.ui.components.inputs.MinPortNumber
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
+import com.poyka.ripdpi.ui.components.inputs.checkIp
+import com.poyka.ripdpi.ui.components.inputs.validateIntRange
+import com.poyka.ripdpi.ui.components.inputs.validatePort
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
 import com.poyka.ripdpi.ui.components.profiles.CommandLineProfileNotices
 import com.poyka.ripdpi.ui.state.SettingsUiState
@@ -42,11 +47,6 @@ import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.utility.MaxPortNumber
-import com.poyka.ripdpi.utility.MinPortNumber
-import com.poyka.ripdpi.utility.checkIp
-import com.poyka.ripdpi.utility.validateIntRange
-import com.poyka.ripdpi.utility.validatePort
 
 private const val diagnosticsSampleIntervalMin = 5
 private const val diagnosticsSampleIntervalMax = 300

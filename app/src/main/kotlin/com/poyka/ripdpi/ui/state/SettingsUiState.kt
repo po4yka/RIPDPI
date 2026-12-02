@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.state
 
 import androidx.biometric.BiometricManager
 import androidx.compose.runtime.Stable
-import com.poyka.ripdpi.activities.LauncherIconManager
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.screens.dns.DnsUiState
 import com.poyka.ripdpi.ui.screens.settings.AdaptiveFallbackUiState

@@ -21,7 +21,9 @@ import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
 import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
-import com.poyka.ripdpi.subscription.SubscriptionRefreshResult
+import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
+import com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator
+import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import com.poyka.ripdpi.ui.screens.proxyimport.ImportedServerSelectionResult
 import com.poyka.ripdpi.ui.screens.proxyimport.ProfileImportConfirmViewModel
 import com.poyka.ripdpi.ui.screens.proxyimport.SubscriptionImportConfirmViewModel
@@ -73,7 +75,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 profiles,
                                 FakeRelayCredentialStore(),
                                 FakeAppSettingsRepository(),
@@ -108,7 +110,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 profiles,
                                 FakeRelayCredentialStore(),
                                 FakeAppSettingsRepository(),
@@ -148,7 +150,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 profiles,
                                 FakeRelayCredentialStore(),
                                 FakeAppSettingsRepository(),
@@ -238,7 +240,7 @@ class ImportConfirmViewModelTest {
 
     private fun trojanActivator() =
         RelayProfileActivator(
-            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                 FakeRelayProfileStore(),
                 FakeRelayCredentialStore(),
                 FakeAppSettingsRepository(),
@@ -265,7 +267,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,
@@ -312,7 +314,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,
@@ -354,7 +356,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,
@@ -400,7 +402,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,
@@ -452,7 +454,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,
@@ -502,7 +504,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,
@@ -549,7 +551,7 @@ class ImportConfirmViewModelTest {
                 ProfileImportConfirmViewModel(
                     relayActivator =
                         RelayProfileActivator(
-                            com.poyka.ripdpi.proxyimport.TestDirectRelayProfileMutationCoordinator(
+                            com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
                                 relayProfileStore,
                                 relayCredentialStore,
                                 settingsRepository,

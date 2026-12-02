@@ -60,9 +60,9 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
-import com.poyka.ripdpi.utility.checkIp
-import com.poyka.ripdpi.utility.validateIntRange
-import com.poyka.ripdpi.utility.validatePort
+import com.poyka.ripdpi.ui.components.inputs.checkIp
+import com.poyka.ripdpi.ui.components.inputs.validateIntRange
+import com.poyka.ripdpi.ui.components.inputs.validatePort
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
 

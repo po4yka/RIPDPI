@@ -4,9 +4,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import app.cash.turbine.test
-import com.poyka.ripdpi.permissions.PermissionKind
-import com.poyka.ripdpi.shortcuts.ExtraSelectGroupId
-import com.poyka.ripdpi.shortcuts.ExtraSelectProfileId
+import com.poyka.ripdpi.platform.launcher.ExtraSelectGroupId
+import com.poyka.ripdpi.platform.launcher.ExtraSelectProfileId
+import com.poyka.ripdpi.platform.launcher.mainActivityIntent
+import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.ui.navigation.Route
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,6 +22,13 @@ import java.util.Base64
 
 @RunWith(RobolectricTestRunner::class)
 class MainActivityShellControllerTest {
+    @Test
+    fun `the main activity component name names the main activity class`() {
+        val intent = mainActivityIntent(RuntimeEnvironment.getApplication())
+
+        assertEquals(MainActivity::class.java.name, intent.component?.className)
+    }
+
     @Test
     fun `initial intent sets home and configured start requests`() {
         val controller =

@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.screens.settings
 
-import com.poyka.ripdpi.activities.LauncherIconManager
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
@@ -57,6 +56,7 @@ import com.poyka.ripdpi.data.warp.WarpAmneziaPresetBalanced
 import com.poyka.ripdpi.data.warp.WarpAmneziaPresetCustom
 import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
 import com.poyka.ripdpi.data.warp.WarpSetupStateNotConfigured
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.proto.ActivationFilter
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proto.NumericRange

@@ -24,9 +24,9 @@ import com.poyka.ripdpi.data.dns.LocalNetworkDnsRules
 import com.poyka.ripdpi.data.dns.LocalNetworkDnsState
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
 import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
-import com.poyka.ripdpi.permissions.BatteryOptimizationIntents
-import com.poyka.ripdpi.permissions.PermissionStatus
-import com.poyka.ripdpi.permissions.RuntimePermissionDecision
+import com.poyka.ripdpi.platform.permissions.BatteryOptimizationIntents
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import dagger.hilt.android.lifecycle.HiltViewModel

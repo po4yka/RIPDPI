@@ -1,9 +1,6 @@
 package com.poyka.ripdpi.automation
 
 import android.content.Intent
-import com.poyka.ripdpi.AppStartupReadiness
-import com.poyka.ripdpi.AppStartupReadinessState
-import com.poyka.ripdpi.ReadyAppStartupReadiness
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeServiceStateStore
 import com.poyka.ripdpi.data.diagnostics.schema.ExportRecordEntity
@@ -18,9 +15,17 @@ import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryResetStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.platform.AutomationLaunchContract
+import com.poyka.ripdpi.platform.AutomationPermissionPreset
+import com.poyka.ripdpi.platform.AutomationServicePreset
+import com.poyka.ripdpi.platform.AutomationThemePreset
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.security.PinVerifier
+import com.poyka.ripdpi.startup.AppStartupReadiness
+import com.poyka.ripdpi.startup.AppStartupReadinessState
+import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow

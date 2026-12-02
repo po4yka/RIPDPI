@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.activities.LauncherIconManager
+import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.ui.screens.customization.AppCustomizationScreen
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import org.junit.Test

@@ -9,9 +9,9 @@ import com.poyka.ripdpi.activities.FakePermissionStatusProvider
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.data.dns.DnsProviderGoogle
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.permissions.PermissionResult
-import com.poyka.ripdpi.permissions.PermissionSnapshot
-import com.poyka.ripdpi.permissions.PermissionStatus
+import com.poyka.ripdpi.platform.permissions.PermissionResult
+import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
+import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.ui.screens.connection.RecordingXrayNativeProviderSelection
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
