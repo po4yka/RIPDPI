@@ -5,7 +5,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 internal fun strategyAccessNotice(
     context: Context,

@@ -1,9 +1,10 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.previews
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorUiState

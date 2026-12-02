@@ -41,16 +41,15 @@ import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
 import com.poyka.ripdpi.ui.components.chrome.RipDpiScreenSectionHeader
 import com.poyka.ripdpi.ui.components.chrome.RipDpiTelemetryEntry
 import com.poyka.ripdpi.ui.components.chrome.RipDpiTelemetryRows
+import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricPill
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricTone
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
-import com.poyka.ripdpi.ui.components.ripDpiClickable
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsContextGroupUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsEventUiModel
@@ -65,6 +64,7 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import com.poyka.ripdpi.ui.theme.style.ripDpiScreenSurface
 import com.poyka.ripdpi.ui.theme.style.screens
 import kotlinx.collections.immutable.ImmutableList

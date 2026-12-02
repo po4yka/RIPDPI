@@ -32,17 +32,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.RipDpiHapticFeedback
-import com.poyka.ripdpi.ui.components.distinctFrom
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
+import com.poyka.ripdpi.ui.components.foundation.distinctFrom
+import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
-import com.poyka.ripdpi.ui.components.rememberRipDpiHapticPerformer
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiExtendedColors
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 enum class SettingsRowVariant {
     Default,

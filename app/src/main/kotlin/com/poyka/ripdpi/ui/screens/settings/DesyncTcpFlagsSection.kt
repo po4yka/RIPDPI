@@ -12,10 +12,10 @@ import com.poyka.ripdpi.data.strategy.SupportedTcpFlagNames
 import com.poyka.ripdpi.data.strategy.supportsFakeTcpFlags
 import com.poyka.ripdpi.data.strategy.supportsOriginalTcpFlags
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 @Composable
 internal fun TcpFlagProfileCard(

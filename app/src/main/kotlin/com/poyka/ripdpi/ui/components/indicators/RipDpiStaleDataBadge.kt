@@ -26,8 +26,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiStaleTier
 import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
 import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
 import com.poyka.ripdpi.ui.theme.style.staleBadge
@@ -37,23 +38,6 @@ private const val FreshCutoffSeconds = 5
 private const val RecentCutoffMinutes = 1
 private const val AgingCutoffMinutes = 5
 private const val StaleCutoffMinutes = 30
-
-enum class RipDpiStaleTier {
-    /** < 5s — data is updating now. Spec shows a pulse here. */
-    Fresh,
-
-    /** 5s – 1m — still accurate. */
-    Recent,
-
-    /** 1m – 5m — likely accurate, refresh for time-sensitive decisions. */
-    Aging,
-
-    /** 5m – 30m — refresh before acting. */
-    Stale,
-
-    /** > 30m — treat as historic. */
-    Expired,
-}
 
 fun staleTierFor(age: Duration): RipDpiStaleTier =
     when {

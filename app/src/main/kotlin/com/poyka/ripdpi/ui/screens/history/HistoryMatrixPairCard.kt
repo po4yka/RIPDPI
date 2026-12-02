@@ -19,10 +19,10 @@ import com.poyka.ripdpi.diagnostics.export.archive.encodePairExport
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.screens.diagnostics.MatrixHeading
 import com.poyka.ripdpi.ui.screens.diagnostics.MatrixText
 import com.poyka.ripdpi.ui.screens.diagnostics.stageLabel
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import java.text.DateFormat
 import java.util.Date
 

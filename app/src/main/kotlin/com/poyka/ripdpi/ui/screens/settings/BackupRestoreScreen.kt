@@ -54,7 +54,6 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiBottomSheet
 import com.poyka.ripdpi.ui.components.feedback.RipDpiSnackbarHost
 import com.poyka.ripdpi.ui.components.feedback.RipDpiSnackbarTone
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.feedback.showRipDpiSnackbar
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
@@ -67,6 +66,7 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -509,7 +509,7 @@ private fun BackupResetConfirmationDialog(
                         R.string.backup_reset_dialog_body,
                         com.poyka.ripdpi.backup.ResetConfirmationToken,
                     ),
-                tone = com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone.Destructive,
+                tone = com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone.Destructive,
             ),
         confirmAction =
             if (confirmEnabled) {
@@ -662,7 +662,7 @@ private fun BackupShareReminderDialog(
         visuals =
             com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals(
                 message = stringResource(R.string.backup_share_reminder_body),
-                tone = com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone.Info,
+                tone = com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone.Info,
             ),
         confirmAction =
             com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction(

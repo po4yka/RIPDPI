@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components.profiles
+package com.poyka.ripdpi.ui.components.inputs
 
 import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
 import com.poyka.ripdpi.ui.screens.connection.RelayProfileUiState

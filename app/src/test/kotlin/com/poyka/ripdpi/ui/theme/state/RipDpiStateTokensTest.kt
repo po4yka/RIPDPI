@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.theme.state
 
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.theme.LightRipDpiExtendedColors
 import com.poyka.ripdpi.ui.theme.ripDpiLightColorScheme
 import com.poyka.ripdpi.ui.theme.style.DefaultRipDpiStateRoleMappings

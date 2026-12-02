@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.poyka.ripdpi.ui.components.LifecycleEventEffect
-import com.poyka.ripdpi.ui.components.RipDpiHapticFeedback
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
-import com.poyka.ripdpi.ui.components.rememberRipDpiHapticPerformer
+import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
+import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
+import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 @Composable
 internal fun rememberAdvancedNoticeState() =

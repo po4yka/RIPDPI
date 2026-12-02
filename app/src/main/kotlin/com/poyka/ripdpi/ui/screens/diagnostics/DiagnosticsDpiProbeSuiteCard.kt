@@ -14,7 +14,6 @@ import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
@@ -25,6 +24,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiSuiteState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiSuiteToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 private const val ConcurrencyStep = 10
 

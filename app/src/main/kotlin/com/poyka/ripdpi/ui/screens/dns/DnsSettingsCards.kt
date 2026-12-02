@@ -32,7 +32,6 @@ import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.protocolDisplayName
 import com.poyka.ripdpi.ui.components.cards.RadioIndicator
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.chrome.overlineText
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -40,6 +39,7 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import com.poyka.ripdpi.ui.theme.style.ripDpiFeatureSurface
 
 @OptIn(ExperimentalLayoutApi::class)

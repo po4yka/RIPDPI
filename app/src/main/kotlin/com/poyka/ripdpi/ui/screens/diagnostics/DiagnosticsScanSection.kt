@@ -34,10 +34,8 @@ import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsHopComparisonProfileId
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
@@ -50,6 +48,8 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.StrategyProbeSuiteFullMatri
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 private const val MaxVisibleEvidence = 3
 private const val LiveProbePreviewCount = 8
@@ -137,7 +137,7 @@ internal fun ScanSection(
             else -> RipDpiTestTags.DiagnosticsScanStateIdle
         }
     val profileSearch =
-        com.poyka.ripdpi.ui.components.profiles
+        com.poyka.ripdpi.ui.components.inputs
             .rememberProfileSearchState()
     var showProfilePicker by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(effectiveBusy) {

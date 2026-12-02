@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.components.foundation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

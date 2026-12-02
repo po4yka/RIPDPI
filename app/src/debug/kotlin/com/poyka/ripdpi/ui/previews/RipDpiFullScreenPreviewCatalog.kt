@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.previews
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection
 
-import com.poyka.ripdpi.ui.components.profiles.matchesProfileQuery
+import com.poyka.ripdpi.ui.components.inputs.matchesProfileQuery
 
 internal fun filterRelayProfiles(
     profiles: List<RelayProfileUiState>,

@@ -25,9 +25,9 @@ import com.poyka.ripdpi.data.dns.BuiltInDnsProviders
 import com.poyka.ripdpi.data.dns.canonicalDefaultDnsProviderDefinition
 import com.poyka.ripdpi.data.dns.dnsProviderById
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.ui.components.LanguagePickerSheet
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
+import com.poyka.ripdpi.ui.components.inputs.LanguagePickerSheet
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

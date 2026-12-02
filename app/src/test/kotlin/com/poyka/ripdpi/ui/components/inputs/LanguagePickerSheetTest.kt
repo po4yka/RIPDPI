@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.components.inputs
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

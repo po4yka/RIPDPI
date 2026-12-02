@@ -30,24 +30,19 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.RipDpiControlDensity
-import com.poyka.ripdpi.ui.components.RipDpiHapticFeedback
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
-import com.poyka.ripdpi.ui.components.distinctFrom
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
+import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
+import com.poyka.ripdpi.ui.components.foundation.distinctFrom
 import com.poyka.ripdpi.ui.testing.ripDpiAutomationTreeRoot
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-
-enum class RipDpiDialogTone {
-    Default,
-    Destructive,
-    Info,
-}
+import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone
 
 data class RipDpiDialogAction(
     val label: String,

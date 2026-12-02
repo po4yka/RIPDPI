@@ -23,23 +23,17 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.RipDpiHapticFeedback
-import com.poyka.ripdpi.ui.components.rememberRipDpiHapticPerformer
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
+import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 private const val disabledAlpha = 0.38f
 
 /** A tonal card nested in a tonal card steps one container up so the inner group stays visible. */
 private val LocalInsideTonalCard = compositionLocalOf { false }
-
-enum class RipDpiCardVariant {
-    Outlined,
-    Tonal,
-    Elevated,
-    Selected,
-}
 
 // Card elevation would add a tonal tint to a surface-colored container and drop the shadow while pressed or
 // focused, so the role's shadow is drawn directly and stays the same in every state.

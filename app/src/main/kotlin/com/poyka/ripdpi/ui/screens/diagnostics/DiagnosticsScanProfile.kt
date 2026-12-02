@@ -70,7 +70,7 @@ internal fun CompactProfileRow(
 internal fun ProfilePickerContent(
     profiles: List<com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProfileOptionUiModel>,
     selectedProfileId: String?,
-    search: com.poyka.ripdpi.ui.components.profiles.ProfileSearchState,
+    search: com.poyka.ripdpi.ui.components.inputs.ProfileSearchState,
     onSelectProfile: (String) -> Unit,
 ) {
     val tag = com.poyka.ripdpi.ui.testing.RipDpiTestTags.DiagnosticProfileSearch
@@ -79,17 +79,17 @@ internal fun ProfilePickerContent(
             DiagnosticProfileSearchEntry(it, displayFamilyLabel(it.family), displayedDiagnosticProfileDescription(it))
         }
     val visible = filterDiagnosticProfiles(entries, search.query, search.filter)
-    com.poyka.ripdpi.ui.components.profiles.ProfileSearchControls(
+    com.poyka.ripdpi.ui.components.inputs.ProfileSearchControls(
         state = search,
         filters =
             entries.distinctBy { it.profile.family }.map {
-                com.poyka.ripdpi.ui.components.profiles
+                com.poyka.ripdpi.ui.components.inputs
                     .ProfileSearchFilter(it.profile.family.name, it.familyLabel)
             },
         tag = tag,
     )
     if (visible.isEmpty()) {
-        com.poyka.ripdpi.ui.components.profiles
+        com.poyka.ripdpi.ui.components.inputs
             .ProfileSearchEmpty(search, tag)
     } else {
         Column(

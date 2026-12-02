@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.components.indicators
 
+import com.poyka.ripdpi.ui.theme.state.RipDpiStaleTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

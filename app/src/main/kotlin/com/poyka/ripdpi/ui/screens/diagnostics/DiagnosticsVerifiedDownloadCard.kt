@@ -24,12 +24,12 @@ import com.poyka.ripdpi.diagnostics.model.probe.TargetClassCdn
 import com.poyka.ripdpi.diagnostics.model.probe.TargetClassDomesticHosting
 import com.poyka.ripdpi.diagnostics.model.probe.TargetClassForeignDatacenter
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 @Composable
 internal fun VerifiedDownloadInputCard(

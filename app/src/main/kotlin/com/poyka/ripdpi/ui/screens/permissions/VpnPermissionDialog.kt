@@ -8,12 +8,12 @@ import com.poyka.ripdpi.activities.MainUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
-import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
+import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 @Composable
 fun VpnPermissionDialog(

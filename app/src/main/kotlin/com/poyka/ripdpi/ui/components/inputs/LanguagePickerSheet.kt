@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.components.inputs
 
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
@@ -20,6 +20,7 @@ import androidx.core.os.LocaleListCompat
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.LocalesConfig
 import com.poyka.ripdpi.ui.components.feedback.RipDpiBottomSheet
+import com.poyka.ripdpi.ui.components.foundation.ripDpiSelectable
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import java.util.Locale
 

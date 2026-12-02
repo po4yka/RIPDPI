@@ -11,7 +11,7 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.components.bufferForUiLifecycle
+import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart

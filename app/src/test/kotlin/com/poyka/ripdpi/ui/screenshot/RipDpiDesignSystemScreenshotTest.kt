@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.ui.components.RipDpiDesignSystemScreenshotCatalog
+import com.poyka.ripdpi.ui.previews.RipDpiDesignSystemScreenshotCatalog
 import com.poyka.ripdpi.ui.theme.RipDpiContrastLevel
 import org.junit.Test
 import org.junit.runner.RunWith

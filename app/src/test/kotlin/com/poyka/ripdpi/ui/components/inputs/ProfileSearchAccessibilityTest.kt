@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components.profiles
+package com.poyka.ripdpi.ui.components.inputs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredSize

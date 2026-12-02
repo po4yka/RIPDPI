@@ -14,7 +14,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.poyka.ripdpi.activities.MainUiState
-import com.poyka.ripdpi.ui.components.EnableKeyboardInput
+import com.poyka.ripdpi.ui.components.foundation.EnableKeyboardInput
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals

@@ -9,8 +9,8 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 /**
  * How loudly an advisory has to be heard. Ordering is the declaration order, so

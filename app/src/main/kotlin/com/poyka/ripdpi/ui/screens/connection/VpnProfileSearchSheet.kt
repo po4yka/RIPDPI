@@ -19,10 +19,10 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiBottomSheet
 import com.poyka.ripdpi.ui.components.feedback.RipDpiSheetAction
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchControls
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchEmpty
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchFilter
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchState
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchControls
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchEmpty
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchFilter
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

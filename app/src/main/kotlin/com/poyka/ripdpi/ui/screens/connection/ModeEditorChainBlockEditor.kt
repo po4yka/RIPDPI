@@ -35,11 +35,11 @@ import com.poyka.ripdpi.data.strategy.isTlsPrelude
 import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
 import com.poyka.ripdpi.platform.supportedInDistribution
-import com.poyka.ripdpi.ui.components.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButtonStyle
+import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConfigTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration

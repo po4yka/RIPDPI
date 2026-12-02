@@ -22,18 +22,18 @@ import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButton
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchControls
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchEmpty
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchFilter
+import com.poyka.ripdpi.ui.components.inputs.ProfileSearchState
+import com.poyka.ripdpi.ui.components.inputs.rememberProfileSearchState
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchControls
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchEmpty
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchFilter
-import com.poyka.ripdpi.ui.components.profiles.ProfileSearchState
-import com.poyka.ripdpi.ui.components.profiles.rememberProfileSearchState
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import java.text.NumberFormat
 
 internal class ProfileUtilityActions(

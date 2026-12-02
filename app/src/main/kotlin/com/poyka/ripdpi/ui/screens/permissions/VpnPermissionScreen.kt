@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.poyka.ripdpi.ui.components.intro.rememberRipDpiIntroScaffoldMetrics
-import com.poyka.ripdpi.ui.components.ripDpiClickable
+import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiIntroScaffoldMetrics
+import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiIntroScaffold
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.style.ripDpiFeatureSurface

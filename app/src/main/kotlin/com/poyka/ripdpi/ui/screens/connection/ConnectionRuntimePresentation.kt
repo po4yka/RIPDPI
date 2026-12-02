@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.poyka.ripdpi.ui.components.LifecycleEventEffect
+import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
 
 internal data class ConnectionRuntimePresentation(
     val uiState: ConnectionUiState,

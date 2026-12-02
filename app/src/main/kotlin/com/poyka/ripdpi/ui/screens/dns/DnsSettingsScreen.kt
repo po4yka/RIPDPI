@@ -23,7 +23,6 @@ import com.poyka.ripdpi.data.dns.defaultEncryptedDnsPort
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.feedback.AdvancedSection
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.navigation.Route
@@ -33,6 +32,7 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 import kotlinx.collections.immutable.toImmutableList
 

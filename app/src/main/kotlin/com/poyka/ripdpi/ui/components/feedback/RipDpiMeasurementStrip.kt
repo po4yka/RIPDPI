@@ -30,30 +30,23 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
-import com.poyka.ripdpi.ui.components.localizedDigits
-import com.poyka.ripdpi.ui.components.ripDpiClickable
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
+import com.poyka.ripdpi.ui.components.foundation.localizedDigits
+import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIconSizes
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiMeasurementTone
 import com.poyka.ripdpi.ui.theme.style.measurementAccent
 import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
 import com.poyka.ripdpi.ui.theme.style.ripDpiStyleSurface
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-
-/**
- * [Nominal] is deliberately neutral rather than green: it reports that the
- * indicators are in range, which is the resting state, and a success colour
- * would give the resting state more weight than an actual problem. It also has
- * no stripe or icon, so only a real problem draws the eye.
- */
-enum class RipDpiMeasurementTone { Nominal, Warning, Critical }
 
 internal fun measurementToneIcon(tone: RipDpiMeasurementTone): ImageVector? =
     when (tone) {

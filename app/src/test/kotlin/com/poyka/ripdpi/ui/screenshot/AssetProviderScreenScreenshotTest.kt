@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.ui.screenshot
 
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.screens.settings.AssetProviderBanner
 import com.poyka.ripdpi.ui.screens.settings.AssetProviderOperation
 import com.poyka.ripdpi.ui.screens.settings.AssetProviderScreen
 import com.poyka.ripdpi.ui.screens.settings.AssetProviderScreenState
 import com.poyka.ripdpi.ui.screens.settings.GeoAssetStaleness
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

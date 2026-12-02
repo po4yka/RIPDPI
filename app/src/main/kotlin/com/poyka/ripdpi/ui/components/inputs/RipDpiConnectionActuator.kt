@@ -72,16 +72,15 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.components.RipDpiHapticFeedback
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.primaryActionWidth
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiConfirmDisconnectDialog
 import com.poyka.ripdpi.ui.components.feedback.ripDpiHandOffTarget
-import com.poyka.ripdpi.ui.components.rememberRipDpiHapticPerformer
-import com.poyka.ripdpi.ui.components.ripDpiClickable
+import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
+import com.poyka.ripdpi.ui.components.foundation.rememberRipDpiHapticPerformer
+import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.signal.RipDpiLinkMode
 import com.poyka.ripdpi.ui.components.signal.RipDpiLinkStage
 import com.poyka.ripdpi.ui.components.signal.RipDpiLinkTile
@@ -97,6 +96,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStateRole
 import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStateStyle
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import com.poyka.ripdpi.ui.theme.style.actuatorFault
 import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
 import com.poyka.ripdpi.ui.theme.style.ripDpiStyleAppearance

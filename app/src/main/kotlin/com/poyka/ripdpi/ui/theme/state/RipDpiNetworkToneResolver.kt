@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.theme.state
 
 import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
-import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone
 
 /**
  * Resolves the MeasurementStrip tone for a quality snapshot.

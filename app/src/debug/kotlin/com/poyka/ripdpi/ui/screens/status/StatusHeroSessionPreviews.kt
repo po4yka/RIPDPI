@@ -7,7 +7,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.StatusAppliedConfigurationUiState
 import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionStrategyPanel
 import kotlinx.collections.immutable.persistentListOf

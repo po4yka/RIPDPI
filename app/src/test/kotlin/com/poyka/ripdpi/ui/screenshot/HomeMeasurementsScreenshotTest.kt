@@ -11,7 +11,7 @@ import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
-import com.poyka.ripdpi.ui.components.statusPreviewActuatorState
+import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionMeasurements
 import com.poyka.ripdpi.ui.screens.status.StatusScreen

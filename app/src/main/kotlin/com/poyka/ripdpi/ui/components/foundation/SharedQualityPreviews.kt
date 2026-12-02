@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.components.foundation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

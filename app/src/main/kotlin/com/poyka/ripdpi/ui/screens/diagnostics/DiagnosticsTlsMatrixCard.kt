@@ -11,8 +11,8 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixCell
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixStatus
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsMatrixResultUiModel
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 @Composable
 internal fun TlsMatrixResultsCard(result: TlsMatrixResultUiModel) {

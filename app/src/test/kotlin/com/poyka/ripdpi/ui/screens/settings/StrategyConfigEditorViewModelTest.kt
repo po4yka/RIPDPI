@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings
 
 import androidx.lifecycle.SavedStateHandle
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi

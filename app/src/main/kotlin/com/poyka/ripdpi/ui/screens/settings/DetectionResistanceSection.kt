@@ -16,7 +16,6 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.strategy.EntropyModeDisabled
 import com.poyka.ripdpi.data.strategy.tlsFingerprintProfileSummary
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
@@ -24,6 +23,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import kotlinx.collections.immutable.ImmutableList
 
 private data class DetectionResistanceSummaryLines(

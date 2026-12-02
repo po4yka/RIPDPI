@@ -2,10 +2,10 @@ package com.poyka.ripdpi.ui.screenshot
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import com.poyka.ripdpi.ui.components.RipDpiHomeExpandedPreviewScene
-import com.poyka.ripdpi.ui.components.statusPreviewActuatorState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.TopLevelNavigationScaffold
+import com.poyka.ripdpi.ui.previews.RipDpiHomeExpandedPreviewScene
+import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme

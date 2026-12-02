@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import com.poyka.ripdpi.ui.components.RipDpiConfigPreviewScene
-import com.poyka.ripdpi.ui.components.RipDpiDiagnosticsScanPreviewScene
-import com.poyka.ripdpi.ui.components.RipDpiHomeDisconnectedPreviewScene
-import com.poyka.ripdpi.ui.components.RipDpiIntroLargeFontPreviewScene
-import com.poyka.ripdpi.ui.components.RipDpiSettingsMediumPreviewScene
+import com.poyka.ripdpi.ui.previews.RipDpiConfigPreviewScene
+import com.poyka.ripdpi.ui.previews.RipDpiDiagnosticsScanPreviewScene
+import com.poyka.ripdpi.ui.previews.RipDpiHomeDisconnectedPreviewScene
+import com.poyka.ripdpi.ui.previews.RipDpiIntroLargeFontPreviewScene
+import com.poyka.ripdpi.ui.previews.RipDpiSettingsMediumPreviewScene
 
 /**
  * Shared scene set for the per-locale screenshot tests.

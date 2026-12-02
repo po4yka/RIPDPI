@@ -16,10 +16,9 @@ import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixEvidence
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionResidualProbeType
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionV1ProbeType
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionV2ProbeType
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
@@ -28,6 +27,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.QuicVersionRowUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 @Composable
 internal fun QuicVersionInputCard(

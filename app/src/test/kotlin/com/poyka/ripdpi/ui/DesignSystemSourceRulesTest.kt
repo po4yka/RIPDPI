@@ -27,7 +27,7 @@ class DesignSystemSourceRulesTest {
     fun `ui sources route interaction semantics through shared primitives`() {
         assertNoOffendingFiles(
             files = uiSourceFiles(),
-            allowedPaths = setOf("app/src/main/kotlin/com/poyka/ripdpi/ui/components/RipDpiInteraction.kt"),
+            allowedPaths = setOf("app/src/main/kotlin/com/poyka/ripdpi/ui/components/foundation/RipDpiInteraction.kt"),
             message = "Direct clickable usage bypasses shared RIPDPI interaction semantics",
         ) { source ->
             rawClickableUsage.containsMatchIn(source.text)

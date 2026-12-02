@@ -11,7 +11,7 @@ import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.ui.components.bufferForUiLifecycle
+import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow

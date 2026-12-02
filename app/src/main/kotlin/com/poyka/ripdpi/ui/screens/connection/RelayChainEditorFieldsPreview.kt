@@ -6,7 +6,7 @@ import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindMasque
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.relay.RelayTrustDomainWarning
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import kotlinx.collections.immutable.persistentListOf
 
 /**

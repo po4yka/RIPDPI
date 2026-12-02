@@ -30,9 +30,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.ui.components.RipDpiComponentPreview
-import com.poyka.ripdpi.ui.components.ripDpiClickable
+import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
+import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.LogRowTone
 import com.poyka.ripdpi.ui.theme.style.logBadge
 import com.poyka.ripdpi.ui.theme.style.metadataChip
 import com.poyka.ripdpi.ui.theme.style.rememberRipDpiStyleResolver
@@ -41,13 +42,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 private const val CollapsedMessageMaxChars = 120
-
-enum class LogRowTone {
-    Dns,
-    Connection,
-    Warning,
-    Error,
-}
 
 @Composable
 fun LogRow(

@@ -21,3 +21,21 @@ Paths in the headings are relative to `app/src/main/kotlin/com/poyka/ripdpi/`.
 ### platform/launcher/MainActivityComponent.kt#mainActivityIntent
 
 `proxyimport.ImportHandlerActivity` and `subscription.SubscriptionStatusNotifier` open the main activity by its component name, not by its class. Both packages are below `activities`, and `activities` uses them, so a class reference would close a package cycle. The manifest names the same class, and `MainActivityShellControllerTest` checks that the name is the class of `MainActivity`.
+
+### ui/theme/state/RipDpiComponentTones.kt
+
+The tone and variant enums of the shared components (`RipDpiCardVariant`, `RipDpiDialogTone`, `WarningBannerTone`, `RipDpiMeasurementTone`, `LogRowTone`, `RipDpiStaleTier`) are in the theme, because the theme maps each value to a role and a color. The components use them; the theme does not use the components.
+
+`RipDpiMeasurementTone.Nominal` is neutral, not green. It reports that the indicators are in range, which is the resting state. A success color would give the resting state more weight than a real problem. `Nominal` also has no stripe or icon, so only a real problem draws the eye.
+
+`RipDpiStaleTier` sorts the age of displayed data:
+
+- `Fresh`: less than 5 s. The data is updating now; the spec shows a pulse.
+- `Recent`: 5 s to 1 min. The data is still accurate.
+- `Aging`: 1 min to 5 min. The data is probably accurate; refresh it before a time-sensitive decision.
+- `Stale`: 5 min to 30 min. Refresh the data before you act on it.
+- `Expired`: more than 30 min. Treat the data as historic.
+
+### ui/components/foundation/RipDpiContentViewport.kt#LocalRipDpiContentViewportHeight
+
+`LocalRipDpiContentViewportHeight` is the free height of a scrolling content scaffold. Content that is alone on the screen reads it to center itself. The scaffolds provide the value, and the screen chrome reads it, so the local is in `foundation`, below both.

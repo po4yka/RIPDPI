@@ -29,7 +29,6 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementLinkCard
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementMetric
 import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementStrip
-import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone
 import com.poyka.ripdpi.ui.screens.health.LatencyDetailDialog
 import com.poyka.ripdpi.ui.screens.health.LatencyDetailSnapshot
 import com.poyka.ripdpi.ui.screens.health.measurementNow
@@ -37,6 +36,7 @@ import com.poyka.ripdpi.ui.screens.health.selectedLatencyDetailSnapshot
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.state.DefaultRipDpiNetworkQualityThresholds
+import com.poyka.ripdpi.ui.theme.state.RipDpiMeasurementTone
 import com.poyka.ripdpi.ui.theme.state.resolveMeasurementTone
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.first

@@ -6,7 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import com.poyka.ripdpi.ui.components.EnableKeyboardInput
+import com.poyka.ripdpi.ui.components.foundation.EnableKeyboardInput
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStage
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStageState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStageUiState

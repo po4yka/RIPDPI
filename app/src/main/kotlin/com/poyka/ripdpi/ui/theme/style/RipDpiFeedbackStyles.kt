@@ -5,12 +5,12 @@ package com.poyka.ripdpi.ui.theme.style
 import androidx.compose.foundation.style.CommonStyle
 import androidx.compose.foundation.style.animate
 import androidx.compose.ui.graphics.Color
-import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone
-import com.poyka.ripdpi.ui.components.indicators.LogRowTone
-import com.poyka.ripdpi.ui.components.indicators.RipDpiStaleTier
 import com.poyka.ripdpi.ui.theme.LocalRipDpiExtendedColors
 import com.poyka.ripdpi.ui.theme.LocalRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
+import com.poyka.ripdpi.ui.theme.state.LogRowTone
+import com.poyka.ripdpi.ui.theme.state.RipDpiMeasurementTone
+import com.poyka.ripdpi.ui.theme.state.RipDpiStaleTier
 
 private val DegradationAccentStyles =
     RipDpiMeasurementTone.entries.associateWith { tone ->

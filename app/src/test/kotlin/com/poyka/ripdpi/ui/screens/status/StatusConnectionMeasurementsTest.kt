@@ -12,9 +12,9 @@ import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
-import com.poyka.ripdpi.ui.components.feedback.RipDpiMeasurementTone
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
+import com.poyka.ripdpi.ui.theme.state.RipDpiMeasurementTone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -7,8 +7,8 @@ import com.poyka.ripdpi.data.profile.xray.XrayConnectionStage
 import com.poyka.ripdpi.data.profile.xray.XrayProviderFailureClass
 import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 /**
  * Presentation mapping for the embedded Xray provider health axis.

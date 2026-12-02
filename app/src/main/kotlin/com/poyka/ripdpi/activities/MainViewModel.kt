@@ -17,7 +17,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
-import com.poyka.ripdpi.ui.components.bufferForUiLifecycle
+import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
 import com.poyka.ripdpi.ui.screens.settings.StrategyConfigApplyResult
 import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsStateOwner
 import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState

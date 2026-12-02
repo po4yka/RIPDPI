@@ -8,7 +8,6 @@ import com.poyka.ripdpi.ui.components.cards.PresetCard
 import com.poyka.ripdpi.ui.components.feedback.RipDpiAccordion
 import com.poyka.ripdpi.ui.components.indicators.AnalysisProgressIndicator
 import com.poyka.ripdpi.ui.components.indicators.LogRow
-import com.poyka.ripdpi.ui.components.indicators.LogRowTone
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricPill
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricTone
 import com.poyka.ripdpi.ui.components.indicators.RipDpiPageIndicators
@@ -16,7 +15,6 @@ import com.poyka.ripdpi.ui.components.indicators.RipDpiProgressBar
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinnerSize
 import com.poyka.ripdpi.ui.components.indicators.RipDpiStaleDataBadge
-import com.poyka.ripdpi.ui.components.indicators.RipDpiStaleTier
 import com.poyka.ripdpi.ui.components.indicators.StageProgressIndicator
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSegmentedButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTab
@@ -27,6 +25,8 @@ import com.poyka.ripdpi.ui.screens.logs.LogSubsystem
 import com.poyka.ripdpi.ui.screens.logs.LogsStreamCard
 import com.poyka.ripdpi.ui.screens.status.AnalysisStageStatus
 import com.poyka.ripdpi.ui.screens.status.AnalysisStageUiState
+import com.poyka.ripdpi.ui.theme.state.LogRowTone
+import com.poyka.ripdpi.ui.theme.state.RipDpiStaleTier
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
 import org.junit.runner.RunWith

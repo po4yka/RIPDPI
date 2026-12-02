@@ -23,7 +23,7 @@ import com.poyka.ripdpi.data.strategy.UdpChainStepKind
 import com.poyka.ripdpi.data.strategy.UdpChainStepModel
 import com.poyka.ripdpi.data.strategy.formatChainSummary
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConnectionActuator
-import com.poyka.ripdpi.ui.components.statusPreviewActuatorState
+import com.poyka.ripdpi.ui.previews.statusPreviewActuatorState
 import com.poyka.ripdpi.ui.screens.status.StatusConnectionActuatorStatus
 import com.poyka.ripdpi.ui.screens.status.StatusModeSummaryFacet
 import com.poyka.ripdpi.ui.screens.status.compileStrategyPassageScene

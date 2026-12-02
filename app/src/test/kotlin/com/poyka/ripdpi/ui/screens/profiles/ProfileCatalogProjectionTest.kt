@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.profiles
 
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
-import com.poyka.ripdpi.ui.components.profiles.matchesProfileQuery
+import com.poyka.ripdpi.ui.components.inputs.matchesProfileQuery
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals

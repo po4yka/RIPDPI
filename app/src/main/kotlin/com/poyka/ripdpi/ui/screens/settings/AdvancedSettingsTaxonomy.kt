@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import com.poyka.ripdpi.data.HostPackApplyModeMerge
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 internal const val TlsPreludeModeDisabled = "disabled"
 internal const val HostPackApplyDialogDefaultMode = HostPackApplyModeMerge

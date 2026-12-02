@@ -29,7 +29,7 @@ import com.poyka.ripdpi.ui.components.cards.EndpointSettingsRow
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
-import com.poyka.ripdpi.ui.components.ripDpiClickable
+import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
 import com.poyka.ripdpi.ui.screens.dns.localizedDnsSummary
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -96,7 +96,7 @@ private fun VpnProfileList(
 ) {
     var showSearch by rememberSaveable { mutableStateOf(false) }
     val search =
-        com.poyka.ripdpi.ui.components.profiles
+        com.poyka.ripdpi.ui.components.inputs
             .rememberProfileSearchState()
     if (uiState.vpnProfiles.isEmpty()) return
     if (showSearch) {

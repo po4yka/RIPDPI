@@ -1,13 +1,13 @@
 package com.poyka.ripdpi.ui.theme.style
 
 import androidx.compose.runtime.Immutable
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
-import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogTone
-import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStageRole
 import com.poyka.ripdpi.ui.theme.state.RipDpiActuatorStateRole
 import com.poyka.ripdpi.ui.theme.state.RipDpiBannerStateRole
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
+import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone
 import com.poyka.ripdpi.ui.theme.state.RipDpiRouteAvailabilityStateRole
+import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 @Immutable
 data class RipDpiCardSurfaceRoles(

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.components.foundation
 
 import android.view.ViewTreeObserver
 import androidx.compose.runtime.Composable

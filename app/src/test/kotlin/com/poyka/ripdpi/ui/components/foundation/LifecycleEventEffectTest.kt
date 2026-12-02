@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.components
+package com.poyka.ripdpi.ui.components.foundation
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -43,7 +43,7 @@ class LifecycleEventEffectTest {
 
     @Test
     fun `one shot collectors use the resumed lifecycle helper`() {
-        val helper = source("ui/components/LifecycleEventEffect.kt").readText()
+        val helper = source("ui/components/foundation/LifecycleEventEffect.kt").readText()
         val productionSources = source(".").walkTopDown().filter { it.extension == "kt" }.toList()
 
         assertTrue(helper.contains("repeatOnLifecycle(Lifecycle.State.RESUMED)"))
