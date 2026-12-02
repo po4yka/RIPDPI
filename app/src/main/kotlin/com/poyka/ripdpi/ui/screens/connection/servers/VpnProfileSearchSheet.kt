@@ -23,7 +23,7 @@ import com.poyka.ripdpi.ui.components.inputs.ProfileSearchControls
 import com.poyka.ripdpi.ui.components.inputs.ProfileSearchEmpty
 import com.poyka.ripdpi.ui.components.inputs.ProfileSearchFilter
 import com.poyka.ripdpi.ui.components.inputs.ProfileSearchState
-import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import com.poyka.ripdpi.ui.screens.connection.ConnectionProfileActions
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag

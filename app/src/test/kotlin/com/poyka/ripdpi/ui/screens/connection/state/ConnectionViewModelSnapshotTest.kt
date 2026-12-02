@@ -15,12 +15,12 @@ import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
 import com.poyka.ripdpi.ui.feature.connection.xray.TestApplicationScope
 import com.poyka.ripdpi.ui.screens.connection.FakeDiagnosticsHistorySource
 import com.poyka.ripdpi.ui.screens.connection.strategyLanesSource
 import com.poyka.ripdpi.ui.screens.connection.strategyTestSession
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow

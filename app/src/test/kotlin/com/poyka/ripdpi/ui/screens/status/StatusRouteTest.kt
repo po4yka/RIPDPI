@@ -32,6 +32,7 @@ import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.screens.status.diagnostics.StatusDiagnosticsServices
@@ -43,7 +44,6 @@ import com.poyka.ripdpi.ui.screens.status.lifecycle.RecentWarningTracker
 import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
-import com.poyka.ripdpi.util.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -151,7 +151,7 @@ class StatusRouteTest {
 
     private fun createPauseViewModel(): StatusPauseViewModel {
         val authority =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
         val state =
             com.poyka.ripdpi.data
@@ -160,7 +160,7 @@ class StatusRouteTest {
             com.poyka.ripdpi.services.TimedPauseController(
                 RuntimeEnvironment.getApplication(),
                 authority,
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .TestBackupMutationCoordinator(),
                 state,
                 com.poyka.ripdpi.service.vpn.killswitch

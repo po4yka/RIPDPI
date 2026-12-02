@@ -9,7 +9,7 @@ import com.poyka.ripdpi.assets.GeoAssetUpdateResult
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.assets.GeoAssetKind
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

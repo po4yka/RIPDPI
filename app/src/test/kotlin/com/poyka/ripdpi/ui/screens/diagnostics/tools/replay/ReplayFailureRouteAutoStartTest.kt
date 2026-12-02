@@ -11,10 +11,10 @@ import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayProbeRequest
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepEvent
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

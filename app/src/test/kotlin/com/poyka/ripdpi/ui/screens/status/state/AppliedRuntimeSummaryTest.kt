@@ -36,7 +36,7 @@ class AppliedRuntimeSummaryTest {
                 RuntimeConfigurationApplyReason.UserReconnect,
                 originalIntent =
                     com.poyka.ripdpi.data.runtime.state.RuntimeAppliedIntent.Activation(
-                        com.poyka.ripdpi.data
+                        com.poyka.ripdpi.testsupport
                             .testPauseAuthority()
                             .reserveStart(Mode.VPN),
                     ),

@@ -81,15 +81,13 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
     }
 
     override suspend fun commitMutationIntent(preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation) =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+        testMutationOutcome(preparation.origin)
 
     override suspend fun captureMutation(origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin) =
         com.poyka.ripdpi.data.profile
             .ProfileMutationPreparation(
                 origin,
-                com.poyka.ripdpi.data
-                    .testPauseAuthority()
+                testPauseAuthority()
                     .reference(),
             )
 
@@ -103,8 +101,7 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
         block: suspend (com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt) -> Unit,
     ): com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt {
         val receipt =
-            com.poyka.ripdpi.data
-                .testPauseAuthority()
+            testPauseAuthority()
                 .reserveStop()
         block(receipt)
         return receipt
@@ -119,16 +116,12 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profile: AwgProfileEntity,
         secrets: AwgSecrets,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun deleteAwg(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun upsertRelayEdit(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
@@ -138,9 +131,7 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
         settingsBaseImage: com.poyka.ripdpi.proto.AppSettings,
         settingsAfterImage: com.poyka.ripdpi.proto.AppSettings,
         expectedState: com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun upsertRelay(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
@@ -153,9 +144,7 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
         xraySelectionAfterImage: XrayProviderSelectionRecord?,
         expectedState: ExpectedRelayProfileState?,
         importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun upsertWarp(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
@@ -164,9 +153,7 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
         endpoints: List<WarpEndpointCacheEntry>,
         activate: Boolean,
         scannerMode: String,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun upsertWarpForRuntimeProvisioning(
         profile: com.poyka.ripdpi.data.profile.WarpProfile,
@@ -182,21 +169,15 @@ object NoOpProfileMutationCoordinator : ProfileMutationCoordinator {
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
         clearActive: Boolean,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun deactivateWarp(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         profileId: String,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 
     override suspend fun replacePrivateBackup(
         preparation: com.poyka.ripdpi.data.profile.ProfileMutationPreparation,
         data: BackupPrivateDataV1,
-    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome =
-        com.poyka.ripdpi.data
-            .testMutationOutcome(preparation.origin)
+    ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = testMutationOutcome(preparation.origin)
 }

@@ -14,8 +14,8 @@ import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
-import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals

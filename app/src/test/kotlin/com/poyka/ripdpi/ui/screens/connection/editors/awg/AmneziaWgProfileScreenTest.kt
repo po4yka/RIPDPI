@@ -110,7 +110,7 @@ class AmneziaWgProfileScreenTest {
             testAwgProfileRepository(
                 InMemoryAwgProfileDao(),
                 InMemoryAwgCredentialStore(),
-                com.poyka.ripdpi.data.awg.TestDirectAwgProfileMutationCoordinator(
+                com.poyka.ripdpi.testsupport.TestDirectAwgProfileMutationCoordinator(
                     InMemoryAwgProfileDao(),
                     InMemoryAwgCredentialStore(),
                 ),

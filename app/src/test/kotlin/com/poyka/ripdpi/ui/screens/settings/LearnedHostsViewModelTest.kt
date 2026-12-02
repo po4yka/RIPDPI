@@ -5,7 +5,7 @@ import com.poyka.ripdpi.service.session.config.LearnedHostCursor
 import com.poyka.ripdpi.service.session.config.LearnedHostEntry
 import com.poyka.ripdpi.service.session.config.LearnedHostList
 import com.poyka.ripdpi.service.session.config.LearnedHostsController
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

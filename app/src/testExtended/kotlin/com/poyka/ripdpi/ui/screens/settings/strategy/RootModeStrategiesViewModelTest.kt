@@ -6,7 +6,7 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.packetbackend.RootAccessResult
 import com.poyka.ripdpi.service.packetbackend.RootHelperManager
 import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch

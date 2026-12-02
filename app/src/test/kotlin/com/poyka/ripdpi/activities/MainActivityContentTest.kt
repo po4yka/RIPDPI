@@ -28,6 +28,7 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProvider
 import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProviders
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
@@ -47,7 +48,6 @@ import com.poyka.ripdpi.ui.screens.status.lifecycle.MainStartupSideEffectsCoordi
 import com.poyka.ripdpi.ui.screens.status.lifecycle.RecentWarningTracker
 import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -807,7 +807,7 @@ private fun rememberPauseViewModelForTest(onCreated: () -> Unit = {}): StatusPau
         remember {
             onCreated()
             val authority =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority()
             val state =
                 com.poyka.ripdpi.data
@@ -816,7 +816,7 @@ private fun rememberPauseViewModelForTest(onCreated: () -> Unit = {}): StatusPau
                 com.poyka.ripdpi.services.TimedPauseController(
                     RuntimeEnvironment.getApplication(),
                     authority,
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.testsupport
                         .TestBackupMutationCoordinator(),
                     state,
                     com.poyka.ripdpi.service.vpn.killswitch

@@ -2,8 +2,8 @@ package com.poyka.ripdpi.backup
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.TestScope
 import org.junit.After

@@ -7,8 +7,8 @@ import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmViewModel
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

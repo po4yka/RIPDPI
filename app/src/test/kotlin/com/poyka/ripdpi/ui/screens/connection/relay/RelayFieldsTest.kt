@@ -33,9 +33,9 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayChain
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePath
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayChainHopStatusUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayChainHopUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayChainHopStatusUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayChainHopUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf

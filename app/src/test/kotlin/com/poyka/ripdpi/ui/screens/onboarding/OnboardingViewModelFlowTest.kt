@@ -6,12 +6,12 @@ import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsProviderGoogle
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingCompletionPageIndex
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingDnsSystemId
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingEffect
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

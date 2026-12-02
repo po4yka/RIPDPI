@@ -43,7 +43,7 @@ internal class AwgProfileViewModelFixture : TestWatcher() {
         testAwgProfileRepository(
             dao,
             credentialStore,
-            com.poyka.ripdpi.data.awg
+            com.poyka.ripdpi.testsupport
                 .TestDirectAwgProfileMutationCoordinator(dao, credentialStore),
         )
     val permissionBridge = FakePermissionPlatformBridge(vpnPermissionIntent = null)

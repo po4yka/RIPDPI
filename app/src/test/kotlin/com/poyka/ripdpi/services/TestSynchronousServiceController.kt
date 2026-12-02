@@ -15,7 +15,7 @@ import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 
 abstract class TestSynchronousServiceController : ServiceController {
     val testAuthority =
-        com.poyka.ripdpi.data
+        com.poyka.ripdpi.testsupport
             .testPauseAuthority()
     val intentArbiter = ServiceIntentArbiter(testAuthority)
 

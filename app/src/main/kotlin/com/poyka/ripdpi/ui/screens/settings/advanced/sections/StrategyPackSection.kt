@@ -12,8 +12,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
-import com.poyka.ripdpi.platform.deviceIs24HourFormat
-import com.poyka.ripdpi.platform.formatLocalizedTimestamp
+import com.poyka.ripdpi.platform.locale.deviceIs24HourFormat
+import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard

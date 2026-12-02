@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.feature.logs
 
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

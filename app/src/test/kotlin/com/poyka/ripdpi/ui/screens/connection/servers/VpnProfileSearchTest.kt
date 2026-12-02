@@ -25,7 +25,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import com.poyka.ripdpi.ui.screens.connection.ConnectionProfileActions
 import com.poyka.ripdpi.ui.screens.connection.ConnectionRelayProfileChoices
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags

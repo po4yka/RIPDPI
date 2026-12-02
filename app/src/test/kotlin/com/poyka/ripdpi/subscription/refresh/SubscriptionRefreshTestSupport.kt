@@ -49,7 +49,7 @@ abstract class SubscriptionRefreshTestSupport {
             com.poyka.ripdpi.data.testing
                 .RoomProfileFixture(
                     org.robolectric.RuntimeEnvironment.getApplication(),
-                    com.poyka.ripdpi.data
+                    com.poyka.ripdpi.testsupport
                         .testPauseAuthority(),
                 ).also { databases += it }
         persistence.initialize()

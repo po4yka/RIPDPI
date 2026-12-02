@@ -22,9 +22,9 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionStrategyLanesSource
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.CustomPresetId
 import com.poyka.ripdpi.ui.feature.connection.StrategyLanesStopTimeoutMillis
-import com.poyka.ripdpi.ui.feature.connection.applyConfigDraft
-import com.poyka.ripdpi.ui.feature.connection.applyRelayDraftEdit
-import com.poyka.ripdpi.ui.feature.connection.applyRelayPresetDefinition
+import com.poyka.ripdpi.ui.feature.connection.relay.applyConfigDraft
+import com.poyka.ripdpi.ui.feature.connection.relay.applyRelayDraftEdit
+import com.poyka.ripdpi.ui.feature.connection.relay.applyRelayPresetDefinition
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
 import com.poyka.ripdpi.ui.feature.connection.updateDraftForSession

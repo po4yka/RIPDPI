@@ -14,12 +14,12 @@ import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.activities.RetainedLocaleTestSupport
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFormatter
 import com.poyka.ripdpi.ui.screens.diagnostics.state.session.DiagnosticsSessionDetailUiFactory
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
-import com.poyka.ripdpi.util.MainDispatcherRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

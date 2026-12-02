@@ -29,7 +29,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.supportsFinalmask
+import com.poyka.ripdpi.ui.feature.connection.relay.supportsFinalmask
 import com.poyka.ripdpi.ui.screens.connection.relay.chain.RelayChainFields
 import com.poyka.ripdpi.ui.screens.connection.relay.finalmask.RelayFinalmaskFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.AnyTlsRelayFields

@@ -32,7 +32,7 @@ class TestDirectRelayProfileMutationCoordinator(
     ): Boolean = error("Standalone preparation is outside this test boundary")
 
     val testAuthority =
-        com.poyka.ripdpi.data
+        com.poyka.ripdpi.testsupport
             .testPauseAuthority()
 
     override suspend fun activateStandaloneAwg(
@@ -110,7 +110,7 @@ class TestDirectRelayProfileMutationCoordinator(
         block: suspend (com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt) -> Unit,
     ): com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt {
         val receipt =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop()
         block(receipt)

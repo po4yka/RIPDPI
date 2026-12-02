@@ -33,9 +33,9 @@ import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -965,7 +965,7 @@ private class FakeProxyGroupRepository : ProxyGroupRepository {
 
     override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
         replaceAll(
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop(),
             groups,
@@ -1041,7 +1041,7 @@ private class FakeXrayProfileMutationCoordinator(
         settingsRepository.update { setRipdpiMode(modeAfterImage) }
         durableSelectionStore.update(selection)
 
-        return com.poyka.ripdpi.data
+        return com.poyka.ripdpi.testsupport
             .testMutationOutcome(preparation.origin)
     }
 
@@ -1054,7 +1054,7 @@ private class FakeXrayProfileMutationCoordinator(
         settingsRepository.update { setRipdpiMode(modeAfterImage) }
         durableSelectionStore.update(selection)
 
-        return com.poyka.ripdpi.data
+        return com.poyka.ripdpi.testsupport
             .testMutationOutcome(preparation.origin)
     }
 
@@ -1103,7 +1103,7 @@ private class FakeXrayProfileMutationCoordinator(
         }
         xraySelectionAfterImage?.let { durableSelectionStore.update(it) }
 
-        return com.poyka.ripdpi.data
+        return com.poyka.ripdpi.testsupport
             .testMutationOutcome(preparation.origin)
     }
 }

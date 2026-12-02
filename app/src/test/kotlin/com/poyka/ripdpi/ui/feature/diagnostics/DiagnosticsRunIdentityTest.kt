@@ -9,12 +9,12 @@ import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEffect
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import com.poyka.ripdpi.ui.screens.diagnostics.state.FakeDiagnosticsManager
 import com.poyka.ripdpi.ui.screens.diagnostics.state.createDiagnosticsViewModel
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async

@@ -6,8 +6,8 @@ import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyProfileCheck
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
-import com.poyka.ripdpi.ui.feature.connection.toRelayCredentialRecord
-import com.poyka.ripdpi.ui.feature.connection.toRelayProfileRecord
+import com.poyka.ripdpi.ui.feature.connection.relay.toRelayCredentialRecord
+import com.poyka.ripdpi.ui.feature.connection.relay.toRelayProfileRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow

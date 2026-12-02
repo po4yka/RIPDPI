@@ -9,8 +9,8 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
+import com.poyka.ripdpi.ui.feature.connection.relay.withSavedRelayIdentityFrom
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
-import com.poyka.ripdpi.ui.feature.connection.withSavedRelayIdentityFrom
 import com.poyka.ripdpi.ui.feature.home.hasUnsupportedVpnDoq
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

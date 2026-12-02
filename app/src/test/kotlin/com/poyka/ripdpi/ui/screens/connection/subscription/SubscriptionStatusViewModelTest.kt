@@ -8,7 +8,6 @@ import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
-import com.poyka.ripdpi.data.awg.TestDirectAwgProfileMutationCoordinator
 import com.poyka.ripdpi.data.awg.testAwgProfileRepository
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
@@ -16,11 +15,12 @@ import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
+import com.poyka.ripdpi.testsupport.TestDirectAwgProfileMutationCoordinator
 import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgPeerTestKey
 import com.poyka.ripdpi.ui.screens.connection.editors.awg.InMemoryAwgCredentialStore
 import com.poyka.ripdpi.ui.screens.connection.editors.awg.InMemoryAwgProfileDao
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

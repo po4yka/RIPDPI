@@ -4,8 +4,8 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.requireRuntimeReady
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
-import com.poyka.ripdpi.data.testMutationPreparationSource
 import com.poyka.ripdpi.subscription.selector.after
+import com.poyka.ripdpi.testsupport.testMutationPreparationSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest

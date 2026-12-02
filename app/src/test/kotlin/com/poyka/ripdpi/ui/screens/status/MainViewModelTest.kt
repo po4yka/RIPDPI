@@ -74,6 +74,7 @@ import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.ActiveExit
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsRemediationActionKindUiModel
@@ -112,7 +113,6 @@ import com.poyka.ripdpi.ui.screens.status.state.MainPrimaryConnectionAction
 import com.poyka.ripdpi.ui.screens.status.state.buildConnectionActuatorUiState
 import com.poyka.ripdpi.ui.screens.status.state.resolveEffectiveConnectionState
 import com.poyka.ripdpi.ui.screens.status.state.resolvePrimaryConnectionAction
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first

@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.ui.screens.connection.mode
 
-import com.poyka.ripdpi.ui.feature.connection.relayChainHopAdded
-import com.poyka.ripdpi.ui.feature.connection.relayChainHopMoved
-import com.poyka.ripdpi.ui.feature.connection.relayChainHopProfileIdChanged
-import com.poyka.ripdpi.ui.feature.connection.relayChainHopRemoved
+import com.poyka.ripdpi.ui.feature.connection.relay.relayChainHopAdded
+import com.poyka.ripdpi.ui.feature.connection.relay.relayChainHopMoved
+import com.poyka.ripdpi.ui.feature.connection.relay.relayChainHopProfileIdChanged
+import com.poyka.ripdpi.ui.feature.connection.relay.relayChainHopRemoved
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayAdditionalKindActions
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.withValidVlessChoices
 import com.poyka.ripdpi.ui.screens.connection.state.ConnectionViewModel

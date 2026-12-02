@@ -5,10 +5,10 @@ import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
-import com.poyka.ripdpi.platform.formatLocalizedTimestamp
+import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.diagnostics.toRememberedNetworkUiModel
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest

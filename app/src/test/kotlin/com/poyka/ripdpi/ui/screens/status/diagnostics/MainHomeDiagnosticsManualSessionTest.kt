@@ -12,13 +12,13 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.screens.status.MainMutationRunner
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

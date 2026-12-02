@@ -10,7 +10,7 @@ import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserBackend
 import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserPage
 import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserService
 import com.poyka.ripdpi.service.check.ownedstack.OwnedStackBrowserSupport
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

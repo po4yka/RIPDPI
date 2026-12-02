@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.settings.providers
 
 import com.poyka.ripdpi.service.provider.warp.enrollment.WarpProfileSetupService
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable

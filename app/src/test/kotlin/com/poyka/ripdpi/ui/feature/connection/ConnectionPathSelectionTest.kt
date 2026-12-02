@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.data.AppSettingsSerializer
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import com.poyka.ripdpi.ui.feature.connection.xray.ActiveExit
 import com.poyka.ripdpi.ui.feature.connection.xray.ConnectionExternalProvider
 import com.poyka.ripdpi.ui.screens.connection.ConnectionPath

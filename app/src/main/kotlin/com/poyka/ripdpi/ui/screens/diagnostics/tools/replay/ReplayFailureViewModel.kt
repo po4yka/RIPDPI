@@ -13,10 +13,10 @@ import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepEvent
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepKind
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.platform.TimestampTimeMillis
-import com.poyka.ripdpi.platform.TimestampTimeSeconds
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.TimestampTimeMillis
+import com.poyka.ripdpi.platform.locale.TimestampTimeSeconds
 import com.poyka.ripdpi.platform.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList

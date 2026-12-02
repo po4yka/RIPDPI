@@ -10,12 +10,12 @@ import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.data.profile.selector.DefaultSelectorSelectionStore
-import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
 import com.poyka.ripdpi.service.relay.health.StrictPayloadSocksFixture
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScope
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

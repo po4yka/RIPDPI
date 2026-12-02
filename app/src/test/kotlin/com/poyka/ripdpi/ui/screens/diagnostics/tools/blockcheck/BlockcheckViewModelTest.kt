@@ -12,7 +12,7 @@ import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeService
 import com.poyka.ripdpi.diagnostics.strategy.summarizeStrategyProbeResults
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation

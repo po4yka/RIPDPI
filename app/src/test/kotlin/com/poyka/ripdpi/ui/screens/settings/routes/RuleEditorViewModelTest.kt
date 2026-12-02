@@ -14,7 +14,7 @@ import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -324,7 +324,7 @@ class RuleEditorViewModelTest {
 
         override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
             replaceAll(
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority()
                     .reserveStop(),
                 groups,

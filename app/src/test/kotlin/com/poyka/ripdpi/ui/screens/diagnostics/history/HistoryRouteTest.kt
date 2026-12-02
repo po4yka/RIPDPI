@@ -4,9 +4,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.testDiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
-import com.poyka.ripdpi.util.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -303,7 +303,7 @@ class RelayActivationSelectorReloadTriggerTest {
             com.poyka.ripdpi.data.testing.RoomProfileFixture(
                 androidx.test.core.app.ApplicationProvider
                     .getApplicationContext(),
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority(),
             )
         try {

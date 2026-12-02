@@ -8,11 +8,11 @@ import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.subscription.format.XraySkipReason
 import com.poyka.ripdpi.data.xray.XrayProfile
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportViewModelFixtures.FlakyPersistence
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportViewModelFixtures.RecordingPersistence
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportViewModelFixtures.testDispatchers
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportViewModelFixtures.viewModel
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

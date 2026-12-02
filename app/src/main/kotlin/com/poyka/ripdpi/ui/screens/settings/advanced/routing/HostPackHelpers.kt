@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.data.HostPackTargetBlacklist
 import com.poyka.ripdpi.data.HostPackTargetWhitelist
 import com.poyka.ripdpi.data.status.ControlPlaneCacheDegradationCode
-import com.poyka.ripdpi.platform.formatLocalizedTimestamp
+import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState

@@ -18,6 +18,7 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyScanSession
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
@@ -25,7 +26,6 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.FakeDiagnosticsManager
 import com.poyka.ripdpi.ui.screens.diagnostics.state.createDiagnosticsViewModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

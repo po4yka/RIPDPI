@@ -7,9 +7,9 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerCredentialStore
 import com.poyka.ripdpi.data.relay.wstunnel.WsTunnelWorkerTransportProvisioner
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.screens.settings.main.SettingsEffect
 import com.poyka.ripdpi.ui.screens.settings.options.defaultValue
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

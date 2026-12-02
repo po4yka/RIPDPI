@@ -12,6 +12,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.permissions.PermissionResult
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingDnsSystemId
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingEffect
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
@@ -20,7 +21,6 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import com.poyka.ripdpi.ui.screens.connection.state.RecordingXrayNativeProviderSelection
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent

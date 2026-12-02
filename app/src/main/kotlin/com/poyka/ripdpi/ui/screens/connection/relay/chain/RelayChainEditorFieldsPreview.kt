@@ -9,9 +9,9 @@ import com.poyka.ripdpi.data.relay.RelayTrustDomainWarning
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayChainHopStatusUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayChainHopUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayChainHopStatusUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayChainHopUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import kotlinx.collections.immutable.persistentListOf
 
 /**

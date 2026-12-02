@@ -61,6 +61,7 @@ import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.diagnostics.label
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
@@ -79,7 +80,6 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.isFullAudit
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import com.poyka.ripdpi.ui.feature.onboarding.isBusy
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.buildScanCompletionEffect
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi

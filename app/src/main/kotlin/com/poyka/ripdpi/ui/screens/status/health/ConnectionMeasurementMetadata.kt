@@ -8,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.platform.dateTimeSecondsSkeleton
-import com.poyka.ripdpi.platform.localizedTimestamp
+import com.poyka.ripdpi.platform.locale.dateTimeSecondsSkeleton
+import com.poyka.ripdpi.platform.locale.localizedTimestamp
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetrySamplingPolicy

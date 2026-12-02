@@ -20,8 +20,8 @@ import com.poyka.ripdpi.data.HostPackCatalogSourceDownloaded
 import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.data.HostPackTargetBlacklist
 import com.poyka.ripdpi.data.HostPackTargetWhitelist
-import com.poyka.ripdpi.platform.deviceIs24HourFormat
-import com.poyka.ripdpi.platform.formatLocalizedTimestamp
+import com.poyka.ripdpi.platform.locale.deviceIs24HourFormat
+import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.PresetCard

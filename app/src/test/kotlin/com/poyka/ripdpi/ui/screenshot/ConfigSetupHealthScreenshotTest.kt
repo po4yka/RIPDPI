@@ -12,8 +12,8 @@ import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
-import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
 import com.poyka.ripdpi.ui.feature.connection.buildConfigPresets
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import com.poyka.ripdpi.ui.feature.home.HardKillSwitchUiState
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStatus

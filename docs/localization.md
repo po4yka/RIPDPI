@@ -62,7 +62,7 @@ Everything is done through a normal GitHub fork and pull request — no account 
    (e.g. `pt-BR`, `zh-CN`), which uses a hyphen and no `r` prefix — distinct
    from the resource directory qualifier in step 1. Update the expected tags
    and test description in
-   `app/src/test/kotlin/com/poyka/ripdpi/platform/LocalesConfigTest.kt`.
+   `app/src/test/kotlin/com/poyka/ripdpi/platform/locale/LocalesConfigTest.kt`.
    Keep `language_name_*` native display names identical across locales.
 
 5. **Run Android lint for both resource owners and the locale registry test.** `MissingTranslation` is configured as an error, understands every XML file in a locale directory, and ignores source entries marked `translatable="false"`:
@@ -70,7 +70,7 @@ Everything is done through a normal GitHub fork and pull request — no account 
    ```bash
    ./gradlew :app:lintGithubDebug :core:service:lintDebug
    ./gradlew :app:testGithubDebugUnitTest \
-     --tests com.poyka.ripdpi.platform.LocalesConfigTest
+     --tests com.poyka.ripdpi.platform.locale.LocalesConfigTest
    ```
 
 6. **Open a pull request** with all of the above in a single commit/PR:

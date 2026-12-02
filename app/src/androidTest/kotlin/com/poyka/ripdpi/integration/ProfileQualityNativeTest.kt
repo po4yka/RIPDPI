@@ -42,6 +42,7 @@ import com.poyka.ripdpi.subscription.selector.MemberLatencyProbe
 import com.poyka.ripdpi.subscription.selector.SelectorUrltestCoordinator
 import com.poyka.ripdpi.subscription.selector.SelectorUrltestProber
 import com.poyka.ripdpi.subscription.selector.probe.CurrentSelectorProbeScopeProvider
+import com.poyka.ripdpi.testsupport.awaitStableNetworkEpoch
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

@@ -9,7 +9,7 @@ import com.poyka.ripdpi.security.MasqueClientCredentialImporter
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEffect
-import com.poyka.ripdpi.ui.feature.connection.applyRelayDraftEdit
+import com.poyka.ripdpi.ui.feature.connection.relay.applyRelayDraftEdit
 import com.poyka.ripdpi.ui.feature.connection.runtime.messageResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

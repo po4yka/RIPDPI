@@ -21,7 +21,7 @@ Test deps bundle in `gradle/libs.versions.toml`: `junit`, `kotlinx-coroutines-te
 
 ## 2. MainDispatcherRule
 
-Located at `app/src/test/kotlin/com/poyka/ripdpi/util/MainDispatcherRule.kt`.
+Located at `app/src/test/kotlin/com/poyka/ripdpi/testsupport/MainDispatcherRule.kt`.
 Calls `Dispatchers.setMain(UnconfinedTestDispatcher())` in `starting()` and
 `Dispatchers.resetMain()` in `finished()`. Required in every ViewModel test:
 

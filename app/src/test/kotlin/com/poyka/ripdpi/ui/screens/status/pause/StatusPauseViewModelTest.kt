@@ -22,7 +22,7 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import com.poyka.ripdpi.services.TimedPauseController
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -148,7 +148,7 @@ class StatusPauseViewModelTest {
     @Test
     fun matchingCleanupOwnershipOverridesResumingAndDisablesResumePresentation() {
         val authority =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
         val pending = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
         check(authority.transition(pending, PausePhase.Paused, null))
@@ -163,7 +163,7 @@ class StatusPauseViewModelTest {
     @Test
     fun staleCleanupOwnershipCannotHideNewerPause() {
         val authority =
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
         val old = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
         authority.reserveStop()

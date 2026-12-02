@@ -12,9 +12,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.platform.TimestampYearDateTime
-import com.poyka.ripdpi.platform.deviceIs24HourFormat
-import com.poyka.ripdpi.platform.formatLocalizedTimestamp
+import com.poyka.ripdpi.platform.locale.TimestampYearDateTime
+import com.poyka.ripdpi.platform.locale.deviceIs24HourFormat
+import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField

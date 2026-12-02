@@ -60,7 +60,7 @@ import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
 import com.poyka.ripdpi.service.session.ProxySessionSecretResolver
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelection
 import com.poyka.ripdpi.service.session.config.RuntimeExperimentSelectionProvider
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

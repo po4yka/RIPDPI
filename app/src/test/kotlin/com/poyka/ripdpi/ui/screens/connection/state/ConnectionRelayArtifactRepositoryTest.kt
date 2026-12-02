@@ -27,12 +27,12 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayPassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayProfileId
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowsocksMethod
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessUuid
-import com.poyka.ripdpi.ui.feature.connection.applyConfigDraft
-import com.poyka.ripdpi.ui.feature.connection.applyRelayDraftEdit
+import com.poyka.ripdpi.ui.feature.connection.relay.applyConfigDraft
+import com.poyka.ripdpi.ui.feature.connection.relay.applyRelayDraftEdit
+import com.poyka.ripdpi.ui.feature.connection.relay.toRelayCredentialRecord
+import com.poyka.ripdpi.ui.feature.connection.relay.toRelayProfileRecord
+import com.poyka.ripdpi.ui.feature.connection.relay.withRelayArtifacts
 import com.poyka.ripdpi.ui.feature.connection.toConfigDraft
-import com.poyka.ripdpi.ui.feature.connection.toRelayCredentialRecord
-import com.poyka.ripdpi.ui.feature.connection.toRelayProfileRecord
-import com.poyka.ripdpi.ui.feature.connection.withRelayArtifacts
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -828,7 +828,7 @@ private class RecordingRelayMutationCoordinator(
         check(xraySelectionAfterImage == null)
         settings.replace(requireNotNull(settingsAfterImage))
 
-        return com.poyka.ripdpi.data
+        return com.poyka.ripdpi.testsupport
             .testMutationOutcome(preparation.origin)
     }
 }

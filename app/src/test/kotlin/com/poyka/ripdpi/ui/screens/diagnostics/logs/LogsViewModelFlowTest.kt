@@ -13,14 +13,14 @@ import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.logs.LogAggregatorUseCase
 import com.poyka.ripdpi.ui.feature.logs.LogEntryMapper
 import com.poyka.ripdpi.ui.feature.logs.LogSeverity
 import com.poyka.ripdpi.ui.feature.logs.LogSubsystem
 import com.poyka.ripdpi.ui.feature.logs.LogType
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest

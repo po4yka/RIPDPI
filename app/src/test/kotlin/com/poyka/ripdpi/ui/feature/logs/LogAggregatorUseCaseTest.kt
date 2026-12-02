@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.feature.logs
 
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

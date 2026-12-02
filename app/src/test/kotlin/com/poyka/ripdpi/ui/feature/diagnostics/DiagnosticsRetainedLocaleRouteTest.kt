@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.RetainedLocaleTestSupport
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsRoute
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historyDiagnosticsDetail
@@ -19,7 +20,6 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsViewModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.FakeDiagnosticsManager
 import com.poyka.ripdpi.ui.screens.diagnostics.state.createDiagnosticsViewModel
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
-import com.poyka.ripdpi.util.MainDispatcherRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

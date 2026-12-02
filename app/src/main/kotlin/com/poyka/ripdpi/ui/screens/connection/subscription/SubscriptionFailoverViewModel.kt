@@ -14,9 +14,9 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.SubscriptionClientSignal
 import com.poyka.ripdpi.data.actionableSubscriptionSignals
 import com.poyka.ripdpi.data.profile.serverNames
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.platform.TimestampTime
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.TimestampTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf

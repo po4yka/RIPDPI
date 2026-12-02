@@ -20,13 +20,13 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.platform.AndroidStringResolver
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionFailoverRoute
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionFailoverUiState
 import com.poyka.ripdpi.ui.screens.connection.subscription.SubscriptionFailoverViewModel
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
-import com.poyka.ripdpi.util.MainDispatcherRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

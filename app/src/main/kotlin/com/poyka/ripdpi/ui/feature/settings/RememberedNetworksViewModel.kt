@@ -7,7 +7,7 @@ import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusSuppressed
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
 import com.poyka.ripdpi.diagnostics.DiagnosticsRememberedPolicySource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsRememberedPolicy
-import com.poyka.ripdpi.platform.formatLocalizedTimestamp
+import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.feature.diagnostics.formatTimestamp
 import com.poyka.ripdpi.ui.feature.diagnostics.statusTone
 import com.poyka.ripdpi.ui.feature.diagnostics.summary

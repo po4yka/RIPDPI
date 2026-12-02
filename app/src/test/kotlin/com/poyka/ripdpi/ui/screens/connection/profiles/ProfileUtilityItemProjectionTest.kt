@@ -16,7 +16,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalogEntry
-import com.poyka.ripdpi.data.testPauseAuthority
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

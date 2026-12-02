@@ -44,7 +44,7 @@ class WidgetStartResolutionTest {
         handleWidgetStartResult(
             context,
             ServiceStartResult.Accepted(
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority()
                     .reserveStart(Mode.Proxy),
             ),

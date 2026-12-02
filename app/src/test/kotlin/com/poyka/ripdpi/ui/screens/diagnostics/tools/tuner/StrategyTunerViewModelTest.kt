@@ -4,7 +4,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow

@@ -43,6 +43,7 @@ import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
 import com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements
 import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator
 import com.poyka.ripdpi.services.TimedPauseController
+import com.poyka.ripdpi.testsupport.awaitStableNetworkEpoch
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileMeasurementUiState
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityMeasurementCoordinator
 import com.poyka.ripdpi.ui.screens.connection.profiles.ProfileUtilityViewModel

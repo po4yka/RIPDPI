@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.support.SupportSettingsApplyUseCase
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

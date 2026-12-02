@@ -15,7 +15,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
-import com.poyka.ripdpi.data.testPauseAuthority
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgPeerTestKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

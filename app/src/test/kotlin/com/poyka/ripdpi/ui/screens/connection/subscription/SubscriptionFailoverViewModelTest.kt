@@ -23,9 +23,9 @@ import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -355,7 +355,7 @@ private class FakeProxyGroupRepository : ProxyGroupRepository {
 
     override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
         replaceAll(
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop(),
             groups,

@@ -6,11 +6,11 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.service.relay.selector.SelectorReloadCoordinator
 import com.poyka.ripdpi.service.runtime.session.RuntimePolicyReloadIntent
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -6,7 +6,7 @@ import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
-import com.poyka.ripdpi.platform.LocaleTestActivity
+import com.poyka.ripdpi.platform.locale.LocaleTestActivity
 import org.junit.Assert.assertEquals
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment

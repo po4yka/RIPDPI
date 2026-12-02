@@ -52,7 +52,6 @@ import com.poyka.ripdpi.updates.DistributionChannel
 import com.poyka.ripdpi.updates.UpdateFailureReason
 import com.poyka.ripdpi.updates.UpdateUiState
 import com.poyka.ripdpi.updates.UpdateUiStatus
-import com.poyka.ripdpi.updates.UpdateViewModel
 
 @Composable
 fun AboutRoute(

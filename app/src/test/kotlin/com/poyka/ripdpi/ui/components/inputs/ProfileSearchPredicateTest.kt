@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.components.inputs
 
 import com.poyka.ripdpi.diagnostics.model.DiagnosticProfileFamily
-import com.poyka.ripdpi.ui.feature.connection.RelayProfileUiState
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayProfileUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProfileOptionUiModel
 import com.poyka.ripdpi.ui.screens.connection.servers.filterRelayProfiles
 import com.poyka.ripdpi.ui.screens.diagnostics.strategy.DiagnosticProfileSearchEntry

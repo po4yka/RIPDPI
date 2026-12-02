@@ -31,7 +31,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessUuid
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
-import com.poyka.ripdpi.ui.feature.connection.selectedVlessFlow
+import com.poyka.ripdpi.ui.feature.connection.relay.selectedVlessFlow
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayVlessActions
 import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens

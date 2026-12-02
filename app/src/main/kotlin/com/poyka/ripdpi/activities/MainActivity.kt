@@ -27,8 +27,8 @@ import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParseResult
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParser
 import com.poyka.ripdpi.platform.AutomationController
-import com.poyka.ripdpi.platform.ProvideDeviceHourCycle
 import com.poyka.ripdpi.platform.launcher.SelectorShortcutCapability
+import com.poyka.ripdpi.platform.locale.ProvideDeviceHourCycle
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionResult
 import com.poyka.ripdpi.platform.userMessageRes

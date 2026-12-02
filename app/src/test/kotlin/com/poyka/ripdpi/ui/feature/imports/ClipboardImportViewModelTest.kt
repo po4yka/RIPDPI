@@ -2,7 +2,7 @@ package com.poyka.ripdpi.ui.feature.imports
 
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.proxyimport.read.ClipboardReader
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

@@ -8,9 +8,9 @@ import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.displayMessage
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticRelayAttemptStage
-import com.poyka.ripdpi.platform.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.platform.TimestampTimeSeconds
+import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
+import com.poyka.ripdpi.platform.locale.TimestampTimeSeconds
 import java.util.Locale
 import javax.inject.Inject
 

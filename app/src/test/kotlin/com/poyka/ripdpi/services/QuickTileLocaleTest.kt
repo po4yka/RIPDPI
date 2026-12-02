@@ -7,8 +7,8 @@ import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.platform.LocaleTestActivity
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.platform.locale.LocaleTestActivity
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule

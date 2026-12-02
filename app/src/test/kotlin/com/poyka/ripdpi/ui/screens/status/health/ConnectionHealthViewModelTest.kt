@@ -11,7 +11,7 @@ import com.poyka.ripdpi.service.telemetry.snapshot.ConnectionHealthSnapshot
 import com.poyka.ripdpi.service.telemetry.snapshot.DnsCounterSnapshot
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetryInsights
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetryInsightsRepository
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

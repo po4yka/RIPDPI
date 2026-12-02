@@ -6,11 +6,11 @@ import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.FakeTrafficStatsReader
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.screens.status.MainMutationRunner
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest

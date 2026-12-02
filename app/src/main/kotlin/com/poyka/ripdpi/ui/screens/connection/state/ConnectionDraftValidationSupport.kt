@@ -94,10 +94,10 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldStrategyChain
 import com.poyka.ripdpi.ui.feature.connection.bufferSizeDiv
 import com.poyka.ripdpi.ui.feature.connection.defaultTtlMax
-import com.poyka.ripdpi.ui.feature.connection.relayLines
-import com.poyka.ripdpi.ui.feature.connection.selectedVlessFlow
-import com.poyka.ripdpi.ui.feature.connection.supportsUdpRelay
-import com.poyka.ripdpi.ui.feature.connection.validateRelayFinalmaskDraft
+import com.poyka.ripdpi.ui.feature.connection.relay.relayLines
+import com.poyka.ripdpi.ui.feature.connection.relay.selectedVlessFlow
+import com.poyka.ripdpi.ui.feature.connection.relay.supportsUdpRelay
+import com.poyka.ripdpi.ui.feature.connection.relay.validateRelayFinalmaskDraft
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
 

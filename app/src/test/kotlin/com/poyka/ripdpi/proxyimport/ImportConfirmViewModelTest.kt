@@ -24,10 +24,10 @@ import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.screens.connection.imports.ImportedServerSelectionResult
 import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmViewModel
 import com.poyka.ripdpi.ui.screens.connection.imports.SubscriptionImportConfirmViewModel
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1043,7 +1043,7 @@ internal class FakeProxyGroupRepository : ProxyGroupRepository {
 
     override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
         replaceAll(
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop(),
             groups,

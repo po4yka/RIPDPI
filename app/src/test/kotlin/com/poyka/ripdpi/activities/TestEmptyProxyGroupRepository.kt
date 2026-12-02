@@ -25,7 +25,7 @@ internal object TestEmptyProxyGroupRepository : ProxyGroupRepository {
 
     override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
         replaceAll(
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop(),
             groups,

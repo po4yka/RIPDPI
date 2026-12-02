@@ -14,15 +14,15 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.testPauseAuthority
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.testPauseAuthority
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
 import com.poyka.ripdpi.ui.screens.settings.options.defaultValue
-import com.poyka.ripdpi.util.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -291,7 +291,7 @@ class SettingsDnsActionsTest {
     fun `doq save lease rejects vpn dispatch until data store update completes`() =
         runTest {
             val authority =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority()
             val receipt = authority.reserveStart(Mode.VPN)
             val arbiter = ServiceIntentArbiter(authority)
@@ -342,7 +342,7 @@ class SettingsDnsActionsTest {
     fun `doq save refuses a pending vpn start before status leaves halted`() =
         runTest {
             val authority =
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority()
             val receipt = authority.reserveStart(Mode.VPN)
             val arbiter = ServiceIntentArbiter(authority)
@@ -467,7 +467,7 @@ class SettingsDnsActionsTest {
         serviceController: FakeServiceController = FakeServiceController(),
         serviceIntentArbiter: ServiceIntentArbiter =
             ServiceIntentArbiter(
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority(),
             ),
         scope: CoroutineScope = CoroutineScope(Dispatchers.Main),

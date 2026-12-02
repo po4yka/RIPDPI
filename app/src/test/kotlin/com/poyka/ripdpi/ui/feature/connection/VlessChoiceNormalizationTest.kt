@@ -6,6 +6,7 @@ import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
 import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
+import com.poyka.ripdpi.ui.feature.connection.relay.selectedVlessFlow
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.withValidVlessChoices
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -825,7 +825,7 @@ class AppStartupInitializerFailureTest {
         com.poyka.ripdpi.data.testing
             .RoomProfileFixture(
                 application,
-                com.poyka.ripdpi.data
+                com.poyka.ripdpi.testsupport
                     .testPauseAuthority(),
             ).use { storage ->
                 runTest {
@@ -1138,7 +1138,7 @@ private object EmptyProxyGroupRepository : ProxyGroupRepository {
 
     override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
         replaceAll(
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop(),
             groups,
@@ -1180,7 +1180,7 @@ private class RecordingProxyGroupRepository(
 
     override suspend fun compensateReplacement(groups: List<ProxyGroup>) {
         replaceAll(
-            com.poyka.ripdpi.data
+            com.poyka.ripdpi.testsupport
                 .testPauseAuthority()
                 .reserveStop(),
             groups,
