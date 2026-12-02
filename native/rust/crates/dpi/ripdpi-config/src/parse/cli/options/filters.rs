@@ -6,7 +6,6 @@ mod auto;
 
 use super::super::helpers::{next_value, parse_host_filter_spec};
 use super::super::state::CliState;
-use crate::parse::fake_profiles::file_or_inline_bytes;
 use crate::parse::offsets::{parse_payload_size_range_spec, parse_round_range_spec, parse_stream_byte_range_spec};
 use auto::{handle_auto, handle_auto_mode};
 
@@ -54,14 +53,14 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
         }
         "-H" | "--hosts" => {
             let value = next_value(args, idx, arg)?;
-            let data = file_or_inline_bytes(value)?;
+            let data = (state.read_bytes)(value)?;
             let text = String::from_utf8_lossy(&data);
             let parsed = parse_host_filter_spec(&text)?;
             state.group().matches.filters.extend_profile(parsed);
         }
         "-j" | "--ipset" => {
             let value = next_value(args, idx, arg)?;
-            let data = file_or_inline_bytes(value)?;
+            let data = (state.read_bytes)(value)?;
             let text = String::from_utf8_lossy(&data);
             state.group().matches.filters.add_ipset_entries(&text)?;
         }

@@ -3,6 +3,7 @@ package com.poyka.ripdpi.data.store.backup
 import android.util.Log
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.SecretString
 import com.poyka.ripdpi.data.backup.BackupImporter
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.backup.BackupRestoreDecoder
@@ -80,6 +81,7 @@ data class BackupPreview(
      * user understands why a SHARE backup cannot restore profiles.
      */
     val undecodableProfiles: List<String>,
+    val commandLineForReachability: SecretString? = null,
 ) {
     /** `true` when no profile could be decoded but the backup claims to carry some. */
     val hasUndecodableProfiles: Boolean get() = undecodableProfiles.isNotEmpty()
@@ -179,6 +181,16 @@ class BackupRestoreUseCase
                 }
             }
 
+        private fun previewCommandLine(settings: Map<String, String>): SecretString? =
+            try {
+                val restored = BackupSettingsConverter.fromMap(settings)
+                restored?.takeIf { it.enableCmdSettings }?.let { SecretString(it.cmdArgs) }
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: IllegalStateException) {
+                null
+            }
+
         private fun BackupV1.toPreviewResult(): BackupPreviewResult {
             val decoded = BackupRestoreDecoder.decodeProfiles(this)
             val restorable = decoded.filterIsInstance<ProfileDecodeResult.Decoded>()
@@ -204,6 +216,7 @@ class BackupRestoreUseCase
                     ruleCount = rules.size,
                     settingCount = settings.size,
                     undecodableProfiles = failed.map { it.displayName },
+                    commandLineForReachability = previewCommandLine(settings),
                 ),
             )
         }

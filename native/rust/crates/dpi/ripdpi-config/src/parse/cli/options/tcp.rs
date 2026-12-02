@@ -8,8 +8,7 @@ use crate::{
 use super::super::helpers::{next_value, parse_ttl_byte, parse_wsize, repeats_or_skips, seqovl_step_mut};
 use super::super::state::CliState;
 use crate::parse::fake_profiles::{
-    apply_fake_tls_mod_token, data_from_str, file_or_inline_bytes, parse_http_fake_profile, parse_tls_fake_profile,
-    parse_udp_fake_profile,
+    apply_fake_tls_mod_token, data_from_str, parse_http_fake_profile, parse_tls_fake_profile, parse_udp_fake_profile,
 };
 use crate::parse::offsets::{parse_auto_ttl_spec, parse_offset_expr};
 
@@ -136,7 +135,7 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
         "-l" | "--fake-data" => {
             let value = next_value(args, idx, arg)?;
             if state.group().actions.fake_data.is_none() {
-                state.group().actions.fake_data = Some(file_or_inline_bytes(value)?);
+                state.group().actions.fake_data = Some((state.read_bytes)(value)?);
             }
         }
         "--fake-http-profile" => {

@@ -4,6 +4,7 @@ pub mod ripdpi_config::cli
 pub fn ripdpi_config::cli::parse_cli(&[alloc::string::String], &ripdpi_config::startup_env::StartupEnv) -> core::result::Result<ripdpi_config::ParseResult, ripdpi_config::ConfigError>
 pub fn ripdpi_config::cli::parse_hosts_spec(&str) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, ripdpi_config::ConfigError>
 pub fn ripdpi_config::cli::parse_ipset_spec(&str) -> core::result::Result<alloc::vec::Vec<ipnet::ipnet::IpNet>, ripdpi_config::ConfigError>
+pub fn ripdpi_config::cli::shadowed_cli_groups(&[alloc::string::String]) -> alloc::vec::Vec<usize>
 pub mod ripdpi_config::fake_profiles
 pub fn ripdpi_config::fake_profiles::data_from_str(&str) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_config::ConfigError>
 pub fn ripdpi_config::fake_profiles::file_or_inline_bytes(&str) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_config::ConfigError>
@@ -687,4 +688,5 @@ pub fn ripdpi_config::parse_stream_byte_range_spec(&str) -> core::result::Result
 pub fn ripdpi_config::parse_tcp_flag_mask(&str) -> core::result::Result<u16, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_tls_fake_profile(&str) -> core::result::Result<ripdpi_packets::fake_profiles::TlsFakeProfile, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_udp_fake_profile(&str) -> core::result::Result<ripdpi_packets::fake_profiles::UdpFakeProfile, ripdpi_config::ConfigError>
+pub fn ripdpi_config::shadowed_cli_groups(&[alloc::string::String]) -> alloc::vec::Vec<usize>
 pub fn ripdpi_config::validate_tcp_flag_masks(ripdpi_config::TcpChainStepKind, core::option::Option<u16>, core::option::Option<u16>, core::option::Option<u16>, core::option::Option<u16>, &str) -> core::result::Result<(), ripdpi_config::ConfigError>

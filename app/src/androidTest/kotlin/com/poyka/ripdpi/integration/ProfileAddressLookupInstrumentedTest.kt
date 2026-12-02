@@ -2,6 +2,9 @@ package com.poyka.ripdpi.integration
 
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.runtime.probe.ProfileAddressNativeBindings
+import com.poyka.ripdpi.service.session.config.ProfileReachabilityWarning
+import com.poyka.ripdpi.service.session.config.profileReachabilityWarning
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -19,4 +22,18 @@ class ProfileAddressLookupInstrumentedTest {
         assertNull(invalid.groupIndex)
         assertEquals("invalidTarget", invalid.reason)
     }
+
+    @Test
+    fun explainsCommandLineReachabilityWithoutStartingEitherEngine() =
+        runBlocking {
+            assertEquals(
+                ProfileReachabilityWarning(2, listOf(3), initialSelectionOnly = false),
+                profileReachabilityWarning("nfqws2 --filter-tcp=443 --new --new --filter-udp=53"),
+            )
+            assertEquals(
+                ProfileReachabilityWarning(2, listOf(4), initialSelectionOnly = true),
+                profileReachabilityWarning("-H :^example.test -A none -A r -A none -V 443"),
+            )
+            assertNull(profileReachabilityWarning("-H :^example.test -A none -V 443 -A none"))
+        }
 }

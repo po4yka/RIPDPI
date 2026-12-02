@@ -82,6 +82,11 @@ class holds the raw `external fun`s; a sibling wrapper class
 | `RipDpiWarpKeyPairNativeBindings` (`.../core/RipDpiWarpKeyPair.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBindings_jniGenerateKeyPair` | `ripdpi-warp-android` · `src/keypair.rs` | `libripdpi-warp.so` |
 | `RipDpiAmneziaWgNativeBindings` (`.../core/RipDpiAmneziaWg.kt`) | `Java_com_poyka_ripdpi_core_RipDpiAmneziaWgNativeBindings_*` | `ripdpi-amneziawg-android` · `src/lib.rs` | `libripdpi-amneziawg.so` |
 
+`ProfileAddressNativeBindings.jniShadowedGroups(argsJson)` accepts tokenized CLI arguments.
+Its JSON array contains the one-based covering group followed by the user groups hidden during
+initial static selection. An empty array indicates no proven warning. The editor parser accepts
+inline data only and omits retry groups and the generated fallback from the result.
+
 `ProfileAddressNativeBindings.jniEvaluate(configJson, targetJson)` evaluates the static proxy
 groups on the IO dispatcher. It takes the editor's native proxy configuration and a target
 with an optional host and numeric IP, a port, and a protocol. The reply contains a reason

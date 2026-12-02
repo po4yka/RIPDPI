@@ -32,6 +32,8 @@
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_placeholder_proxy_port">1080</string>
     <string name="config_placeholder_default_ttl">8</string>
+    <string name="config_profiles_unreachable">Группа %1$d соответствует всему трафику. Недостижимые группы — %2$s.</string>
+    <string name="config_profiles_skipped_initially">При проверке в заданном порядке группа %1$d соответствует всему трафику. Пропущенные при первоначальном выборе группы — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_editor_title">Редактировать пресет</string>
     <string name="config_editor_body">Редактирование %1$s. Изменения сохраняются на этом устройстве, когда вы нажимаете «Сохранить».</string>

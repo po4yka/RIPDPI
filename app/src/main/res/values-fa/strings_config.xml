@@ -54,6 +54,8 @@
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_placeholder_proxy_port">1080</string>
     <string name="config_placeholder_default_ttl">8</string>
+    <string name="config_profiles_unreachable">گروه %1$d با همهٔ ترافیک مطابقت دارد. گروه‌های دسترسی‌ناپذیر — %2$s.</string>
+    <string name="config_profiles_skipped_initially">هنگام بررسی به ترتیب تعیین‌شده، گروه %1$d با همهٔ ترافیک مطابقت دارد. گروه‌های نادیده‌گرفته‌شده در انتخاب اولیه — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_editor_title">ویرایش پیش‌تنظیم</string>
     <string name="config_editor_body">در حال ویرایش %1$s. تغییرات با زدن «ذخیره» در این دستگاه ذخیره می‌شوند.</string>

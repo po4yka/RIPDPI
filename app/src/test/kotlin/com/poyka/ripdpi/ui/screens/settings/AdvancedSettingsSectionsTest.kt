@@ -15,10 +15,12 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.AppStatus
@@ -136,6 +138,26 @@ class AdvancedSettingsSectionsTest {
         composeRule.onNodeWithTag(RipDpiTestTags.advancedSection("overrides")).assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.advancedToggle(AdvancedToggleSetting.UseCommandLine)).assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.advancedInput(AdvancedTextSetting.CommandLineArgs)).assertExists()
+    }
+
+    @Test
+    fun `unreachable group warning follows the command draft and permits save`() {
+        val filtered = "nfqws2 --filter-tcp=443"
+        val shadowed = "$filtered --new --new --filter-udp=443"
+        var saved = ""
+        setOverridesSection(
+            uiState = SettingsUiState(enableCmdSettings = true, cmdArgs = filtered),
+            onTextConfirmed = { _, value -> saved = value },
+        )
+        val input = composeRule.onNodeWithTag(RipDpiTestTags.advancedInput(AdvancedTextSetting.CommandLineArgs))
+        input.performTextReplacement(shadowed)
+        composeRule.mainClock.advanceTimeBy(500)
+        val warning = "Group 2 matches all traffic. Unreachable groups — 3."
+        composeRule.waitUntil { composeRule.onAllNodesWithText(warning).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag(RipDpiTestTags.advancedSave(AdvancedTextSetting.CommandLineArgs)).performClick()
+        assertEquals(shadowed, saved)
+        input.performTextReplacement("$filtered --new --filter-udp=443 --new")
+        composeRule.onNodeWithText(warning).assertDoesNotExist()
     }
 
     @Test

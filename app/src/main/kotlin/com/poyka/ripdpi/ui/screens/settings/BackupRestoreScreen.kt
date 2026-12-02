@@ -57,6 +57,7 @@ import com.poyka.ripdpi.ui.components.feedback.WarningBannerTone
 import com.poyka.ripdpi.ui.components.feedback.showRipDpiSnackbar
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
+import com.poyka.ripdpi.ui.components.profiles.ProfileReachabilityNotice
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.testing.BackupTestTags
@@ -996,6 +997,7 @@ private fun BackupImportPreviewSheet(
                 enabled = !restoring && summary.settingCount > 0,
                 modifier = Modifier.ripDpiTestTag(BackupTestTags.BackupImportToggleSettings),
             )
+            if (selection.settings) summary.commandLineForReachability?.value?.let { ProfileReachabilityNotice(it) }
             RipDpiButton(
                 text = stringResource(R.string.backup_import_confirm_action),
                 onClick = onConfirm,

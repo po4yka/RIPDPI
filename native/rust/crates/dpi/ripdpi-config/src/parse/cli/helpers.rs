@@ -105,3 +105,11 @@ pub(super) fn parse_ttl_byte(arg: &str, value: &str) -> Result<u8, ConfigError> 
     }
     Ok(ttl as u8)
 }
+
+pub(super) fn unrestricted(group: &DesyncGroup) -> bool {
+    group.matches.filters.host_filters_empty()
+        && group.matches.proto == 0
+        && group.matches.port_filter.is_none()
+        && group.matches.detect == 0
+        && group.matches.filters.ip_filters_empty()
+}

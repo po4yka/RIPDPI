@@ -596,6 +596,8 @@ Source : %2$s</string>
     <string name="config_error_invalid_chain">Saisissez un DSL de stratégie de contournement valide.</string>
     <string name="config_error_out_of_range">La valeur est hors de la plage autorisée.</string>
     <string name="config_listen_address_summary">Où l\'écouteur du proxy local se lie</string>
+    <string name="config_profiles_unreachable">Le groupe %1$d correspond à tout le trafic. Groupes inaccessibles — %2$s.</string>
+    <string name="config_profiles_skipped_initially">Lorsque l’ordre configuré est suivi, le groupe %1$d correspond à tout le trafic. Groupes ignorés lors de la sélection initiale — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_port_helper">Utilisez un port de %1$d à %2$d.</string>

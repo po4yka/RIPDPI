@@ -16,6 +16,16 @@ pub fn proxy_profile_address_entry(mut env: EnvUnowned<'_>, config: JString<'_>,
     .resolve::<ThrowRuntimeExAndDefault>()
 }
 
+pub fn proxy_shadowed_groups_entry(mut env: EnvUnowned<'_>, args: JString<'_>) -> jstring {
+    env.with_env(|env| -> jni::errors::Result<jstring> {
+        let args = args.try_to_string(env)?;
+        let groups =
+            serde_json::from_str::<Vec<String>>(&args).map_or_default(|args| ripdpi_config::shadowed_cli_groups(&args));
+        Ok(env.new_string(serde_json::json!(groups).to_string())?.into_raw())
+    })
+    .resolve::<ThrowRuntimeExAndDefault>()
+}
+
 fn evaluate(config: &str, target: &str) -> String {
     let Ok(target) = serde_json::from_str(target) else {
         return r#"{"reason":"invalidTarget"}"#.into();

@@ -55,6 +55,8 @@
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_placeholder_proxy_port">1080</string>
     <string name="config_placeholder_default_ttl">8</string>
+    <string name="config_profiles_unreachable">Group %1$d matches all traffic. Unreachable groups — %2$s.</string>
+    <string name="config_profiles_skipped_initially">When the configured order is used, group %1$d matches all traffic. Groups skipped during initial selection — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_editor_title">Edit preset</string>
     <string name="config_editor_body">Editing %1$s. Changes are saved on this device when you tap Save.</string>

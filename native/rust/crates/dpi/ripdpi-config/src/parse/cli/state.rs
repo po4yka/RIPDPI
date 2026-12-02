@@ -6,6 +6,7 @@ use super::helpers::{add_group, validate_seqovl_terminal};
 
 pub(super) struct CliState {
     pub config: RuntimeConfig,
+    pub read_bytes: fn(&str) -> Result<Vec<u8>, ConfigError>,
     pub all_limited: bool,
     pub current_group_index: usize,
 }
@@ -14,18 +15,14 @@ impl CliState {
     pub(super) fn new(startup: &StartupEnv) -> Self {
         let mut config = RuntimeConfig::default();
         if let Some(port) = &startup.ss_local_port {
-            if let Ok(port) = port.parse::<u16>() {
-                config.network.listen.listen_port = port;
-            } else {
-                config.network.listen.listen_port = 0;
-            }
+            config.network.listen.listen_port = port.parse().unwrap_or_default();
             config.network.shadowsocks = true;
             if startup.protect_path_present {
                 config.process.protect_path = Some("protect_path".to_owned());
             }
         }
 
-        Self { config, all_limited: true, current_group_index: 0 }
+        Self { config, read_bytes: crate::file_or_inline_bytes, all_limited: true, current_group_index: 0 }
     }
 
     pub(super) fn group(&mut self) -> &mut DesyncGroup {

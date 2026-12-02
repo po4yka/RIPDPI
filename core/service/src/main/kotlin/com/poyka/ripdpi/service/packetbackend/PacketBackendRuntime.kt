@@ -93,3 +93,8 @@ internal fun PacketBackendRuntime.monitorSession(
         onUnavailable()
     }
 }
+
+private val nativeProxyPrograms = setOf("ripdpi", "ripdpi-cli", "ciadpi", "byedpi")
+
+internal fun isNativeProxyCommand(firstArgument: String): Boolean =
+    firstArgument.startsWith('-') || firstArgument.substringAfterLast('/').lowercase() in nativeProxyPrograms

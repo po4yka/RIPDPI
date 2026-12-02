@@ -596,6 +596,8 @@ Quelle: %2$s</string>
     <string name="config_error_invalid_chain">Geben Sie eine gültige Bypass-Strategie-DSL ein.</string>
     <string name="config_error_out_of_range">Wert liegt außerhalb des zulässigen Bereichs.</string>
     <string name="config_listen_address_summary">Wo der lokale Proxy-Listener bindet</string>
+    <string name="config_profiles_unreachable">Gruppe %1$d erfasst den gesamten Datenverkehr. Unerreichbare Gruppen — %2$s.</string>
+    <string name="config_profiles_skipped_initially">Bei Auswahl in der festgelegten Reihenfolge erfasst Gruppe %1$d den gesamten Datenverkehr. Bei der ersten Auswahl übersprungene Gruppen — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_port_helper">Verwenden Sie einen Port von %1$d bis %2$d.</string>

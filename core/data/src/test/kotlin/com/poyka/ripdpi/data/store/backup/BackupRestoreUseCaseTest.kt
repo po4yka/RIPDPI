@@ -130,6 +130,25 @@ class BackupRestoreUseCaseTest {
             ).gather(variant, "1.0.0", 0L)
 
     @Test
+    fun `preview supplies the enabled restored command and keeps it out of diagnostic text`() {
+        val cmd = "nfqws2 --new --name=late"
+        val enabled =
+            settings(1080)
+                .toBuilder()
+                .setEnableCmdSettings(true)
+                .setCmdArgs(cmd)
+                .build()
+
+        fun preview(settings: AppSettings) =
+            (fixture.backupRestoreUseCase().preview(document(settings = settings)) as BackupPreviewResult.Ready).preview
+
+        val active = preview(enabled)
+        assertEquals(cmd, active.commandLineForReachability?.value)
+        assertFalse(active.toString().contains(cmd))
+        assertEquals(null, preview(enabled.toBuilder().setEnableCmdSettings(false).build()).commandLineForReachability)
+    }
+
+    @Test
     fun `full restore preserves portable settings including routing and boot selection`() =
         runTest {
             val portable =

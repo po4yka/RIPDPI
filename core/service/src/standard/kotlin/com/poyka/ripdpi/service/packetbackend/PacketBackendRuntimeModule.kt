@@ -16,10 +16,8 @@ internal object PacketBackendRuntimeModule {
 }
 
 internal object StandardPacketBackendRuntime : PacketBackendRuntime by LocalPacketBackendRuntime {
-    private val compatiblePrograms = setOf("ripdpi", "ripdpi-cli", "ciadpi", "byedpi")
-
     override fun acceptsCommandLine(arguments: String): Boolean {
         val first = shellSplit(arguments).firstOrNull() ?: return true
-        return first.startsWith('-') || first.substringAfterLast('/').lowercase() in compatiblePrograms
+        return isNativeProxyCommand(first)
     }
 }

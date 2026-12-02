@@ -596,6 +596,8 @@ Origen: %2$s</string>
     <string name="config_error_invalid_chain">Introduce una cadena DSL de estrategia válida.</string>
     <string name="config_error_out_of_range">El valor está fuera del rango permitido.</string>
     <string name="config_listen_address_summary">Dónde se vincula el receptor proxy local</string>
+    <string name="config_profiles_unreachable">El grupo %1$d coincide con todo el tráfico. Grupos inaccesibles — %2$s.</string>
+    <string name="config_profiles_skipped_initially">Cuando se usa el orden configurado, el grupo %1$d coincide con todo el tráfico. Grupos omitidos en la selección inicial — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_port_helper">Usa un puerto de %1$d a %2$d.</string>

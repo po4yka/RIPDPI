@@ -773,6 +773,8 @@ fakeddisorder endhost</string>
     <string name="config_fake_offset_marker_helper">接受数值或语义偏移,如 0、host+1、endhost-2 或 endhost+1。此处不支持自适应 auto(…) 标记。</string>
     <string name="config_max_connections_helper">本地并发会话数的上限。</string>
     <string name="config_network_section">网络</string>
+    <string name="config_profiles_unreachable">第 %1$d 组匹配所有流量。无法选中的组：%2$s。</string>
+    <string name="config_profiles_skipped_initially">按配置的顺序检查时，第 %1$d 组匹配所有流量。初次选择时跳过的组：%2$s。</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_placeholder_fake_tls_size">0</string>
     <string name="config_placeholder_split_marker">host</string>

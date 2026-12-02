@@ -23,7 +23,7 @@ mod loom_tests;
 #[cfg(all(test, not(feature = "loom")))]
 mod tests;
 
-pub use config::profile_address::proxy_profile_address_entry;
+pub use config::profile_address::{proxy_profile_address_entry, proxy_shadowed_groups_entry};
 pub use entry::{
     proxy_create_entry, proxy_destroy_entry, proxy_geoip_metadata_entry, proxy_manage_learned_hosts_entry,
     proxy_poll_forwarding_evidence_entry, proxy_poll_telemetry_entry, proxy_start_entry, proxy_stop_entry,

@@ -54,6 +54,8 @@
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_placeholder_proxy_port">1080</string>
     <string name="config_placeholder_default_ttl">8</string>
+    <string name="config_profiles_unreachable">समूह %1$d सभी ट्रैफ़िक से मेल खाता है। पहुँच से बाहर समूह — %2$s।</string>
+    <string name="config_profiles_skipped_initially">निर्धारित क्रम में जाँच करने पर समूह %1$d सभी ट्रैफ़िक से मेल खाता है। शुरुआती चयन में छोड़े गए समूह — %2$s।</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_editor_title">प्रीसेट संपादित करें</string>
     <string name="config_editor_body">%1$s संपादित किया जा रहा है। सहेजें पर टैप करने पर परिवर्तन इस डिवाइस पर सहेजे जाते हैं।</string>

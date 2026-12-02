@@ -34,7 +34,7 @@ pub(super) fn handle_auto(
     state: &mut CliState,
 ) -> Result<(), ConfigError> {
     let value = next_value(args, idx, arg)?;
-    if current_group_is_unlimited(state) {
+    if state.config.groups.get(state.current_group_index).is_some_and(crate::parse::cli::helpers::unrestricted) {
         state.all_limited = false;
     }
     state.add_current_group()?;
@@ -52,17 +52,6 @@ pub(super) fn handle_auto(
         state.config.adaptive.auto_level |= AUTO_RECONN;
     }
     Ok(())
-}
-
-fn current_group_is_unlimited(state: &CliState) -> bool {
-    let Some(current) = state.config.groups.get(state.current_group_index) else {
-        return false;
-    };
-    current.matches.filters.host_filters_empty()
-        && current.matches.proto == 0
-        && current.matches.port_filter.is_none()
-        && current.matches.detect == 0
-        && current.matches.filters.ip_filters_empty()
 }
 
 fn set_previous_priority(state: &mut CliState, token: &str) -> Result<(), ConfigError> {

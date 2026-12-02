@@ -44,6 +44,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.navigation.SettingsCategoryHeader
+import com.poyka.ripdpi.ui.components.profiles.ProfileReachabilityNotice
 import com.poyka.ripdpi.ui.screens.dns.localizedDnsSummary
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -451,5 +452,6 @@ private fun ModeEditorOverrideFields(
                     testTag = RipDpiTestTags.ModeEditorCommandLineArgs,
                 ),
         )
+        if (draft.useCommandLineSettings) ProfileReachabilityNotice(draft.commandLineArgs)
     }
 }

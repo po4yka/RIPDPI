@@ -923,3 +923,24 @@ fn parse_cli_preserves_tls_offset_repeats_and_skip() {
 }
 
 mod quic_sni_budget;
+
+#[test]
+fn warns_only_for_explicit_groups_hidden_in_initial_static_order() {
+    for (command, expected) in [
+        ("-H :^a.test -A none -A none -H :^b.test", vec![2, 3]),
+        ("-H :^a.test -A none -H :^b.test -A none", vec![]),
+        ("-A none", vec![1, 2]),
+        ("-A r -A none", vec![1, 3]),
+        ("-A r", vec![]),
+        ("-V 443 -A none", vec![]),
+        ("-j :2001:db8::/32 -A none", vec![]),
+        ("-K h -A none", vec![]),
+        ("-L s -A none", vec![]),
+        ("-A none --unknown", vec![]),
+        ("--comment -A", vec![]),
+        ("-A none --fake-data Cargo.toml", vec![]),
+    ] {
+        let args = command.split_ascii_whitespace().map(str::to_owned).collect::<Vec<_>>();
+        assert_eq!(shadowed_cli_groups(&args), expected, "{command}");
+    }
+}

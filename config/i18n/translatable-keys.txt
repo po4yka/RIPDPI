@@ -675,6 +675,8 @@ app:config_presets_loading_body
 app:config_presets_loading_title
 app:config_presets_section
 app:config_profile_change
+app:config_profiles_skipped_initially
+app:config_profiles_unreachable
 app:config_proxy_helper
 app:config_reconnect_in_progress
 app:config_relay_apps_script_auth_key

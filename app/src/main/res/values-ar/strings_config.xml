@@ -54,6 +54,8 @@
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_placeholder_proxy_port">1080</string>
     <string name="config_placeholder_default_ttl">8</string>
+    <string name="config_profiles_unreachable">تطابق المجموعة %1$d كل حركة المرور. المجموعات التي يتعذر الوصول إليها — %2$s.</string>
+    <string name="config_profiles_skipped_initially">عند اتباع الترتيب المحدد، تطابق المجموعة %1$d كل حركة المرور. المجموعات التي يجري تخطيها في الاختيار الأولي — %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_editor_title">تعديل الإعداد المسبق</string>
     <string name="config_editor_body">تعديل %1$s. تُحفَظ التغييرات على هذا الجهاز عند النقر على «حفظ».</string>

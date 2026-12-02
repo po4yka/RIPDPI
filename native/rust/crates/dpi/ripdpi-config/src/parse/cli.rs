@@ -2,6 +2,8 @@ use crate::{ConfigError, ParseResult, StartupEnv};
 
 mod helpers;
 mod options;
+mod parser;
+mod shadow;
 mod state;
 #[cfg(test)]
 mod tests;
@@ -9,7 +11,8 @@ mod tests;
 pub use helpers::{parse_hosts_spec, parse_ipset_spec};
 
 use helpers::split_plugin_options;
-use options::{OptionOutcome, handle_option};
+use parser::parse_options;
+pub use shadow::shadowed_cli_groups;
 use state::CliState;
 
 pub fn parse_cli(args: &[String], startup: &StartupEnv) -> Result<ParseResult, ConfigError> {
@@ -17,17 +20,8 @@ pub fn parse_cli(args: &[String], startup: &StartupEnv) -> Result<ParseResult, C
     let effective_args =
         if let Some(options) = &startup.ss_plugin_options { split_plugin_options(options) } else { args.to_vec() };
 
-    let mut idx = 0usize;
-    while idx < effective_args.len() {
-        let arg = &effective_args[idx];
-        match handle_option(arg, &effective_args, &mut idx, &mut state)? {
-            OptionOutcome::Handled => {}
-            OptionOutcome::Help => return Ok(ParseResult::Help),
-            OptionOutcome::Version => return Ok(ParseResult::Version),
-            OptionOutcome::Unknown => return Err(ConfigError::invalid(arg, Option::<String>::None)),
-        }
-        idx += 1;
+    if let Some(early) = parse_options(&effective_args, &mut state)? {
+        return Ok(early);
     }
-
     Ok(ParseResult::Run(Box::new(state.finish()?)))
 }

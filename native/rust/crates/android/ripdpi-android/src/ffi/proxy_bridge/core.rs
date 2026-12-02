@@ -34,7 +34,7 @@ use jni::sys::{jint, jlong, jstring};
 use ripdpi_android_proxy_adapter::{
     proxy_create_entry, proxy_destroy_entry, proxy_manage_learned_hosts_entry, proxy_poll_forwarding_evidence_entry,
     proxy_poll_telemetry_entry, proxy_profile_address_entry, proxy_register_readiness_listener_entry,
-    proxy_start_entry, proxy_stop_entry, proxy_unregister_readiness_listener_entry,
+    proxy_shadowed_groups_entry, proxy_start_entry, proxy_stop_entry, proxy_unregister_readiness_listener_entry,
     proxy_update_network_snapshot_entry,
 };
 
@@ -123,5 +123,13 @@ export_jni!(
     (config_json: JString, target_json: JString),
     jstring,
     proxy_profile_address_entry,
+    core::ptr::null_mut(),
+);
+
+export_jni!(
+    Java_com_poyka_ripdpi_core_runtime_probe_ProfileAddressNativeBindings_jniShadowedGroups,
+    (args: JString),
+    jstring,
+    proxy_shadowed_groups_entry,
     core::ptr::null_mut(),
 );

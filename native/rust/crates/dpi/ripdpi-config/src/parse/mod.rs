@@ -4,7 +4,7 @@ pub mod offsets;
 pub mod startup_env;
 pub mod tcp_flags;
 
-pub use self::cli::{parse_cli, parse_hosts_spec, parse_ipset_spec};
+pub use self::cli::{parse_cli, parse_hosts_spec, parse_ipset_spec, shadowed_cli_groups};
 pub use self::fake_profiles::{
     data_from_str, file_or_inline_bytes, normalize_fake_host_template, normalize_quic_fake_host,
     parse_http_fake_profile, parse_quic_fake_profile, parse_tls_fake_profile, parse_udp_fake_profile,
