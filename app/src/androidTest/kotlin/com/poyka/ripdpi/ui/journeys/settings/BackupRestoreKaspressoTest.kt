@@ -11,6 +11,8 @@ import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
+import com.poyka.ripdpi.ui.journeys.settings.routing.BackupRestorePage
+import com.poyka.ripdpi.ui.journeys.settings.routing.SettingsRoutingEntryPage
 import com.poyka.ripdpi.ui.navigation.Route
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first

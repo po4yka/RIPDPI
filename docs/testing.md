@@ -542,7 +542,7 @@ Useful runner filters:
 
 - `-Pandroid.testInstrumentationRunnerArguments.package=com.poyka.ripdpi.integration`
 - `-Pandroid.testInstrumentationRunnerArguments.package=com.poyka.ripdpi.e2e`
-- `-Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.e2e.NativeTelemetryGoldenSmokeTest`
+- `-Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.e2e.golden.NativeTelemetryGoldenSmokeTest`
 
 For local debug builds you can narrow native compilation to one ABI:
 

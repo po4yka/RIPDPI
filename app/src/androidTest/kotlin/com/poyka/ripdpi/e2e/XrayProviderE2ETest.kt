@@ -58,6 +58,16 @@ import com.poyka.ripdpi.data.xray.XrayImportParser
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor
 import com.poyka.ripdpi.data.xray.XrayProviderBuildInfo
+import com.poyka.ripdpi.e2e.network.TestUdpBridge
+import com.poyka.ripdpi.e2e.network.assertUsbDatagramBridgeFlowIsolation
+import com.poyka.ripdpi.e2e.xray.ObservedNativeTunnelBridgeFactory
+import com.poyka.ripdpi.e2e.xray.ObservedVpnTunnelSessionProvider
+import com.poyka.ripdpi.e2e.xray.OwnedFailoverSelector
+import com.poyka.ripdpi.e2e.xray.boundedRecoveryText
+import com.poyka.ripdpi.e2e.xray.logRecoveryObservation
+import com.poyka.ripdpi.e2e.xray.observeXrayRecoveryCounters
+import com.poyka.ripdpi.e2e.xray.ownedHysteriaMembers
+import com.poyka.ripdpi.e2e.xray.ownedXrayMembers
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

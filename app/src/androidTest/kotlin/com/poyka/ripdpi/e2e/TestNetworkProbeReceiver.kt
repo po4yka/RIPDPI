@@ -11,6 +11,10 @@ import android.os.Process
 import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.OsConstants
+import com.poyka.ripdpi.e2e.network.TestSocketBinder
+import com.poyka.ripdpi.e2e.network.defaultNetworkStateCode
+import com.poyka.ripdpi.e2e.network.logDnsProbeSocket
+import com.poyka.ripdpi.e2e.network.putDefaultNetworkState
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream

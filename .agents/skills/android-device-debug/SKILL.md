@@ -149,7 +149,7 @@ For physical devices set `RIPDPI_FIXTURE_ANDROID_HOST=127.0.0.1` before starting
 
 # Single test class
 ./gradlew :app:connectedGithubDebugAndroidTest -Pripdpi.localNativeAbis=arm64-v8a \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.e2e.NativeTelemetryGoldenSmokeTest
+  -Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.e2e.golden.NativeTelemetryGoldenSmokeTest
 
 # Kaspresso UI journeys for one area
 ./gradlew :app:connectedGithubDebugAndroidTest -Pripdpi.localNativeAbis=arm64-v8a \

@@ -19,6 +19,11 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.setStrategyChains
 import com.poyka.ripdpi.debug.PacketSmokeMapDnsAddress
 import com.poyka.ripdpi.debug.PacketSmokeMapDnsPort
+import com.poyka.ripdpi.e2e.acceptance.writeLocalAcceptanceReceipts
+import com.poyka.ripdpi.e2e.network.PhysicalSoBindQualification
+import com.poyka.ripdpi.e2e.network.TestSocketBinder
+import com.poyka.ripdpi.e2e.network.observePhysicalSoBindDenial
+import com.poyka.ripdpi.e2e.network.physicalSoBindQualificationJson
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult

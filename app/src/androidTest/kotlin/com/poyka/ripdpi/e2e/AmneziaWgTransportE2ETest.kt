@@ -13,6 +13,7 @@ import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
+import com.poyka.ripdpi.e2e.network.TestUdpBridge
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.service.runtime.activation.StandaloneAmneziaWgActivator

@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.Process
 import android.os.SystemClock
+import com.poyka.ripdpi.e2e.network.transportTransaction
 
 internal const val TestNetworkProbeServiceClassName = "com.poyka.ripdpi.e2e.TestNetworkProbeService"
 internal const val TestNetworkProbeServiceDescriptor = "com.poyka.ripdpi.e2e.TestNetworkProbeService"
