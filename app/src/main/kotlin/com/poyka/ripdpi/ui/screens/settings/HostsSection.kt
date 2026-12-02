@@ -99,32 +99,20 @@ internal fun LazyListScope.hostsSection(
                     )
                     when (uiState.hostsMode) {
                         "blacklist" -> {
-                            AdvancedTextSetting(
+                            HostListEditor(
                                 title = stringResource(R.string.ripdpi_hosts_blacklist_setting),
                                 value = uiState.hostsBlacklist,
-                                description = stringResource(R.string.ripdpi_hosts_rule_syntax),
                                 enabled = visualEditorEnabled,
-                                multiline = true,
-                                disabledMessage =
-                                    stringResource(
-                                        R.string.advanced_settings_visual_controls_disabled,
-                                    ),
                                 setting = AdvancedTextSetting.HostsBlacklist,
                                 onConfirm = onTextConfirmed,
                             )
                         }
 
                         "whitelist" -> {
-                            AdvancedTextSetting(
+                            HostListEditor(
                                 title = stringResource(R.string.ripdpi_hosts_whitelist_setting),
                                 value = uiState.hostsWhitelist,
-                                description = stringResource(R.string.ripdpi_hosts_rule_syntax),
                                 enabled = visualEditorEnabled,
-                                multiline = true,
-                                disabledMessage =
-                                    stringResource(
-                                        R.string.advanced_settings_visual_controls_disabled,
-                                    ),
                                 setting = AdvancedTextSetting.HostsWhitelist,
                                 onConfirm = onTextConfirmed,
                             )
@@ -134,6 +122,26 @@ internal fun LazyListScope.hostsSection(
             }
         }
     }
+}
+
+@Composable
+private fun HostListEditor(
+    title: String,
+    value: String,
+    enabled: Boolean,
+    setting: AdvancedTextSetting,
+    onConfirm: (AdvancedTextSetting, String) -> Unit,
+) {
+    AdvancedTextSetting(
+        title = title,
+        value = value,
+        description = stringResource(R.string.ripdpi_hosts_rule_syntax),
+        enabled = enabled,
+        multiline = true,
+        disabledMessage = stringResource(R.string.advanced_settings_visual_controls_disabled),
+        setting = setting,
+        onConfirm = onConfirm,
+    )
 }
 
 private data class HostPackCatalogStatusContent(
