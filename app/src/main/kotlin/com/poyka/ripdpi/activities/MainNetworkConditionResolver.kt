@@ -13,6 +13,7 @@ internal fun resolveMainNetworkCondition(
         when {
             evidence?.captureStatus != "captured" -> true
             evidence.underlayPresent == false -> false
+            evidence.underlayPresent == null && evidence.callingDefaultPresent == false -> false
             evidence.underlayInternet == false -> false
             evidence.underlayValidated == false -> false
             evidence.underlayCaptivePortal == true -> false

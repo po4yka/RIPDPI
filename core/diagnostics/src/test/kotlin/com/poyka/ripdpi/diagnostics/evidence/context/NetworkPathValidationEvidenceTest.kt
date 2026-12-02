@@ -193,6 +193,25 @@ class NetworkPathValidationEvidenceTest {
     }
 
     @Test
+    fun `lost physical underlay remains absent even with an installed vpn`() {
+        val evidence =
+            resolvePathValidationEvidence(
+                permissionAvailable = true,
+                activePath = vpn(validated = false),
+                underlay =
+                    NetworkPathObservation(
+                        association = NetworkPathAssociationServiceBinder,
+                        generation = 3L,
+                        present = false,
+                    ),
+            )
+
+        assertEquals(false, evidence.underlayPresent)
+        assertNull(evidence.underlayTransport)
+        assertEquals(true, evidence.vpnPresent)
+    }
+
+    @Test
     fun `arbitrary non vpn path is never reported as authoritative underlay`() {
         val evidence =
             resolvePathValidationEvidence(

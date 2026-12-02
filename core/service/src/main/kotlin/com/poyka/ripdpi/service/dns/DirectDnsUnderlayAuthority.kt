@@ -90,6 +90,7 @@ internal class DirectDnsUnderlayAuthority
         // strict Private DNS. Path telemetry (bandwidth, metered, MTU) must not rebuild the tunnel.
         private var leaseGeneration = 0L
         private var network: Network? = null
+        private var lostPhysicalNetwork = false
         private var capabilities: DirectDnsCapabilitySnapshot? = null
         private var dnsServers: Set<InetAddress>? = null
         private var link: DirectDnsLinkSnapshot? = null
@@ -113,6 +114,7 @@ internal class DirectDnsUnderlayAuthority
             candidate: Network,
         ) {
             if (activeEpoch != epoch || network == candidate) return
+            lostPhysicalNetwork = false
             network = candidate
             capabilities = null
             dnsServers = null
@@ -159,7 +161,7 @@ internal class DirectDnsUnderlayAuthority
             candidate: Network,
         ) {
             if (activeEpoch != epoch || network != candidate) return
-            clearSnapshot()
+            clearSnapshot(lost = capabilities?.notVpn == true)
             publishEligibility(epoch)
         }
 
@@ -194,6 +196,13 @@ internal class DirectDnsUnderlayAuthority
 
         @Synchronized
         override fun capture(): NetworkPathObservation {
+            if (lostPhysicalNetwork) {
+                return NetworkPathObservation(
+                    association = NetworkPathAssociationServiceBinder,
+                    generation = generation,
+                    present = false,
+                )
+            }
             val currentNetwork = network.takeIf { activeEpoch != null }
             val capabilitySnapshot = capabilities
             val linkSnapshot = link
@@ -244,14 +253,15 @@ internal class DirectDnsUnderlayAuthority
             return current?.generation?.takeIf { exactMatch }
         }
 
-        private fun clearSnapshot() {
+        private fun clearSnapshot(lost: Boolean = false) {
             val alreadyClear = listOf(network, capabilities, dnsServers, link).all { it == null }
-            if (alreadyClear) return
+            if (alreadyClear && lostPhysicalNetwork == lost) return
+            lostPhysicalNetwork = lost
             network = null
             capabilities = null
             dnsServers = null
             link = null
-            advanceGeneration()
+            advanceGeneration(leaseChanged = !alreadyClear)
         }
 
         private fun advanceGeneration(leaseChanged: Boolean = true) {

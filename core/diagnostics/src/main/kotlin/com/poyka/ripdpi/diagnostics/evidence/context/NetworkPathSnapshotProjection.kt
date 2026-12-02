@@ -49,16 +49,17 @@ internal fun resolvePathValidationEvidence(
 
     val vpn = activePath?.takeIf { it.isVpn }
     val authoritativeUnderlay = underlay.takeIf { it.association == NetworkPathAssociationServiceBinder }
+    val availableUnderlay = authoritativeUnderlay?.takeUnless { it.present == false }
     return NetworkPathValidationEvidence(
         captureStatus = "captured",
         callingDefaultObserverRole = "calling_uid_default",
         underlayAssociation = authoritativeUnderlay?.association ?: NetworkPathAssociationUnknown,
         underlayGeneration = authoritativeUnderlay?.generation,
-        underlayPresent = authoritativeUnderlay?.let { true },
-        underlayTransport = authoritativeUnderlay?.transport,
-        underlayInternet = authoritativeUnderlay?.hasInternet,
-        underlayValidated = authoritativeUnderlay?.validated,
-        underlayCaptivePortal = authoritativeUnderlay?.captivePortal,
+        underlayPresent = authoritativeUnderlay?.let { it.present ?: true },
+        underlayTransport = availableUnderlay?.transport,
+        underlayInternet = availableUnderlay?.hasInternet,
+        underlayValidated = availableUnderlay?.validated,
+        underlayCaptivePortal = availableUnderlay?.captivePortal,
         vpnAssociation = vpn?.let { NetworkPathAssociationActiveDefault } ?: NetworkPathAssociationUnknown,
         vpnPresent = vpn != null,
         vpnInternet = vpn?.hasInternet,
@@ -218,20 +219,15 @@ internal fun captureCurrentPathValidationEvidence(
     permissionAvailable: Boolean,
     underlay: NetworkPathObservation,
     vpnRouteEvidence: VpnRouteEvidenceSnapshot? = null,
-): NetworkPathValidationEvidence =
-    resolvePathValidationEvidence(
+): NetworkPathValidationEvidence {
+    val network = if (permissionAvailable) connectivityManager.activeNetwork else null
+    return resolvePathValidationEvidence(
         permissionAvailable = permissionAvailable,
-        activePath =
-            if (permissionAvailable) {
-                connectivityManager.activeNetwork
-                    ?.let(connectivityManager::getNetworkCapabilities)
-                    ?.toNetworkPathCapabilities()
-            } else {
-                null
-            },
+        activePath = network?.let(connectivityManager::getNetworkCapabilities)?.toNetworkPathCapabilities(),
         underlay = underlay,
         vpnRouteEvidence = vpnRouteEvidence,
-    )
+    ).copy(callingDefaultPresent = (network != null).takeIf { permissionAvailable })
+}
 
 internal fun sanitizeAuthoritativeUnderlayObservation(observation: NetworkPathObservation): NetworkPathObservation =
     observation.takeIf { it.association == NetworkPathAssociationServiceBinder } ?: NetworkPathObservation()

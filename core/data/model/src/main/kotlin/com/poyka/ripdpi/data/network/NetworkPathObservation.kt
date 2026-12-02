@@ -39,6 +39,7 @@ data class NetworkPathObservation(
     val mtuBand: String = "unknown",
     val upstreamBandwidthBand: String = "unknown",
     val downstreamBandwidthBand: String = "unknown",
+    val present: Boolean? = null,
 )
 
 /** Authoritative view of the physical network selected by RIPDPI's VPN binder. */

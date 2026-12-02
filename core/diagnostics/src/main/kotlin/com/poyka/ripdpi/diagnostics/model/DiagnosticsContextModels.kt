@@ -80,6 +80,7 @@ data class NetworkPathValidationEvidence(
     val vpnCaptivePortal: Boolean? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val vpnRouteEvidence: VpnRouteEvidenceSnapshot? = null,
+    @kotlinx.serialization.Transient val callingDefaultPresent: Boolean? = null,
 )
 
 @Serializable

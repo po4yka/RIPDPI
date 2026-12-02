@@ -21,6 +21,20 @@ class MainNetworkConditionResolverTest {
     }
 
     @Test
+    fun `confirmed loss of the calling default reports offline while unknown capabilities stay neutral`() {
+        val unknown = NetworkPathValidationEvidence(captureStatus = "captured")
+        assertEquals(NetworkCondition.Normal, resolveMainNetworkCondition(AppStatus.Halted, unknown))
+        assertEquals(
+            NetworkCondition.Normal,
+            resolveMainNetworkCondition(AppStatus.Halted, unknown.copy(callingDefaultPresent = true)),
+        )
+        assertEquals(
+            NetworkCondition.NoConnectivity,
+            resolveMainNetworkCondition(AppStatus.Halted, unknown.copy(callingDefaultPresent = false)),
+        )
+    }
+
+    @Test
     fun `validated underlay with unvalidated vpn is not no connectivity`() {
         val evidence =
             NetworkPathValidationEvidence(

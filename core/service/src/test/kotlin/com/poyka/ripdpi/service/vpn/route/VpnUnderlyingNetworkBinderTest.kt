@@ -115,8 +115,11 @@ class VpnUnderlyingNetworkBinderTest {
         assertTrue(requireNotNull(authority.capture().generation) > requireNotNull(first.generation))
 
         authority.onLost(epoch, network)
+        assertEquals(false, authority.capture().present)
+        assertNull(authority.snapshot(epoch))
+
+        authority.endCallbackEpoch(epoch)
         assertEquals(NetworkPathAssociationUnknown, authority.capture().association)
-        assertNull(authority.capture().generation)
     }
 
     @Test

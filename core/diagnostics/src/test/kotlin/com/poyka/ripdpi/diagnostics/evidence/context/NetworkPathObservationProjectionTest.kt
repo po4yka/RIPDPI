@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.diagnostics.evidence.context
 
+import android.net.ConnectivityManager
 import android.net.IpPrefix
 import android.net.LinkProperties
 import android.net.NetworkCapabilities
@@ -17,12 +18,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.net.InetAddress
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class NetworkPathObservationProjectionTest {
+    @Test
+    fun `empty calling default is known only with permission`() {
+        val manager = RuntimeEnvironment.getApplication().getSystemService(ConnectivityManager::class.java)
+        shadowOf(manager).clearAllNetworks()
+        val underlay = NetworkPathObservation()
+        assertEquals(false, captureCurrentPathValidationEvidence(manager, true, underlay).callingDefaultPresent)
+        assertNull(captureCurrentPathValidationEvidence(manager, false, underlay).callingDefaultPresent)
+    }
+
     @Test
     fun `pre Q projection does not access newer link properties`() {
         val observation =
