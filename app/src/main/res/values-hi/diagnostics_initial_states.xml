@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">TCP16 द्वारा चिह्नित ASN के लिए SNI संगतता जाँच चलाएँ।</string>
     <string name="diagnostics_byoh_idle_summary">उन्नत — आपके नियंत्रण वाला HTTPS सर्वर आवश्यक है।</string>
     <string name="diagnostics_byoh_requirements_summary">अपने नियंत्रण वाला होस्ट लक्ष्य IP पर HTTPS उत्तर देने और कम से कम 128 KiB प्रदान करने के लिए कॉन्फ़िगर करें।</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">व्यापक रूटिंग प्रतिबंधों के लिए अनुमत और सामान्य URL समूहों की तुलना करें।</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">प्रदाता सबनेट प्राप्त करें और अनुमति-सूची व्यवहार के लिए कैश किए गए /24 दायरों का नमूना जाँचें।</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">प्रदाताओं के सबनेट कैश करें और चुने गए IP पतों पर TCP और HTTPS की पहुँच जाँचें।</string>
     <string name="diagnostics_dpi_suite_idle_summary">चुनी गई DPI जाँचों को एक समेकित सूट के रूप में चलाएँ।</string>
 </resources>

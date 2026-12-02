@@ -59,11 +59,22 @@ Limits are 10 targets, 3 repeats, 64 KiB body and 16 KiB headers per attempt,
 uses 6 targets with 2 repeats. Users can add up to 4 public hostnames for a
 single manual scan. User targets do not establish control independence.
 
+The IPv4 subnet tool measures TCP and HTTPS for each sampled address. In its
+CSV, `sampled_count` is the number tested and `alive_count` is the number with
+an observed TCP connection. `https_response_count` includes all HTTP statuses
+received over verified TLS. Its subset `https_success_count` counts HTTP 2xx.
+`tls_failure_count` counts observed TLS failures after TCP connection. The
+legacy `whitelisted` field is empty in new exports. A subnet row supplies no
+network-wide policy verdict.
+
 Generic `selective_availability` results preserve each attempt. A
 `selective_availability_summary` result distinguishes available, selective,
 unavailable, mixed and inconclusive observations. Selectivity requires repeated
 complete successes in at least two independent declared groups and repeated
-transport failures in at least two independent comparison groups. It describes
+transport failures in at least two independent comparison groups. Two targets
+with the same infrastructure group or the same known destination ASN count as
+shared infrastructure. Empty controls and a single failed provider leave the
+contrast inconclusive. The summary describes
 the measured path; it does not identify the provider's intent or establish
 remote endpoint health. Catalog source and verification dates are maintenance
 evidence, not a current health guarantee.

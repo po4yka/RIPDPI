@@ -46,11 +46,6 @@ internal fun initialDiagnosticsByohUiModel(strings: StringResolver) =
         requirementsSummary = strings.getString(R.string.diagnostics_byoh_requirements_summary),
     )
 
-internal fun initialDiagnosticsCidrWhitelistUiModel(strings: StringResolver) =
-    DiagnosticsCidrWhitelistToolUiModel(
-        summary = strings.getString(R.string.diagnostics_cidr_whitelist_idle_summary),
-    )
-
 internal fun initialDiagnosticsIpv4WhitelistUiModel(strings: StringResolver) =
     DiagnosticsIpv4WhitelistToolUiModel(
         summary = strings.getString(R.string.diagnostics_ipv4_whitelist_idle_summary),

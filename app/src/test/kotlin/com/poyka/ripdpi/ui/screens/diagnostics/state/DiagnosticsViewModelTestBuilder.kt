@@ -29,7 +29,6 @@ import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityChecker
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsEndpoint
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsHandshake
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsHandshakeResult
-import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetector
 import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityScanner
 import com.poyka.ripdpi.diagnostics.dpi.reach.HttpCompressionProber
 import com.poyka.ripdpi.diagnostics.dpi.reach.TlsKeylogRunFinalizer
@@ -180,7 +179,6 @@ private fun defaultDiagnosticsProbeDependencies(appContext: Context): Diagnostic
         rknLayeredProbePipeline = RknLayeredProbePipeline(),
         selfInfoFetcher = SelfInfoFetcher(),
         httpCompressionProber = HttpCompressionProber(),
-        cidrWhitelistDetector = CidrWhitelistDetector(emptyList(), emptyList()),
         ipv4WhitelistedSubnetDiscoverer = emptyIpv4WhitelistedSubnetDiscoverer(),
         tcp16FatHeaderProbe = Tcp16FatHeaderProbe(),
         assetLoader = DpiAssetLoader(appContext),

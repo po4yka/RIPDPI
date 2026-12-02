@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">Проверьте совместимость SNI для ASN, отмеченных TCP16.</string>
     <string name="diagnostics_byoh_idle_summary">Расширенный режим — требуется управляемый вами HTTPS-сервер.</string>
     <string name="diagnostics_byoh_requirements_summary">Настройте управляемый вами узел для ответа по HTTPS на IP-адресе назначения и передачи не менее 128 КиБ.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">Сравните разрешённые и обычные группы URL для выявления грубых ограничений маршрутизации.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">Получите подсети провайдеров и проверьте сохранённые диапазоны /24 на поведение белого списка.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">Сохраните подсети провайдеров и проверьте выборку IP-адресов по TCP и HTTPS.</string>
     <string name="diagnostics_dpi_suite_idle_summary">Запустите выбранные DPI-проверки как единый набор.</string>
 </resources>

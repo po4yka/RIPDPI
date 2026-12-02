@@ -36,8 +36,6 @@ private const val ByohSyntheticDomainsPath = "dpich/byoh_synthetic_domains.txt"
 private const val DohProviderFiltersPath = "dpich/doh_provider_filters.yaml"
 private const val Obfs4BridgesPath = "dpich/obfs4_bridges.txt"
 private const val MeekFrontsPath = "dpich/meek_fronts.txt"
-private const val CidrWhitelistedUrlsPath = "dpich/cidr_whitelisted_urls.txt"
-private const val CidrRegularUrlsPath = "dpich/cidr_regular_urls.txt"
 private const val Ipv4WhitelistAsnsPath = "dpich/ipv4_whitelist_asns.json"
 private const val DohBootstrapSubnetMetadataPath = "dpich/doh_bootstrap_subnet_metadata.json"
 private const val RknWhitelistControlPath = "rkn/rkn_whitelist_control.txt"
@@ -75,8 +73,6 @@ class DpiAssetLoader(
     private var cachedDohProviderFilters: String? = null
     private var cachedObfs4Bridges: List<String>? = null
     private var cachedMeekFronts: List<String>? = null
-    private var cachedCidrWhitelistedUrls: List<String>? = null
-    private var cachedCidrRegularUrls: List<String>? = null
     private var cachedIpv4WhitelistAsns: List<WhitelistAsn>? = null
     private var cachedDohBootstrapSubnetMetadata: List<SubnetMetadata>? = null
     private var cachedRknWhitelistControl: List<RknTarget>? = null
@@ -123,16 +119,6 @@ class DpiAssetLoader(
         cachedMeekFronts ?: loadText(MeekFrontsPath)
             .parseLineList()
             .also { cachedMeekFronts = it }
-
-    fun loadCidrWhitelistedUrls(): List<String> =
-        cachedCidrWhitelistedUrls ?: loadText(CidrWhitelistedUrlsPath)
-            .parseLineList()
-            .also { cachedCidrWhitelistedUrls = it }
-
-    fun loadCidrRegularUrls(): List<String> =
-        cachedCidrRegularUrls ?: loadText(CidrRegularUrlsPath)
-            .parseLineList()
-            .also { cachedCidrRegularUrls = it }
 
     fun loadIpv4WhitelistAsns(): List<WhitelistAsn> =
         cachedIpv4WhitelistAsns ?: loadText(Ipv4WhitelistAsnsPath)

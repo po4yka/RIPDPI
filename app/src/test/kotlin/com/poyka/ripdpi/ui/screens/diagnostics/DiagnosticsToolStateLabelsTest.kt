@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.screens.diagnostics
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAllowlistSniState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsByohCompatibilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCidrWhitelistState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsAvailabilityState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityState
@@ -34,7 +33,6 @@ class DiagnosticsToolStateLabelsTest {
         assertLabels(DiagnosticsAllowlistSniState.entries, ::diagnosticToolStateLabelRes)
         assertLabels(DiagnosticsByohCompatibilityState.entries, ::diagnosticToolStateLabelRes)
         assertLabels(DiagnosticsIpv4WhitelistState.entries, ::diagnosticToolStateLabelRes)
-        assertLabels(DiagnosticsCidrWhitelistState.entries, ::diagnosticToolStateLabelRes)
         assertLabels(DiagnosticsRknBlockDiagnosisState.entries, ::diagnosticToolStateLabelRes)
         assertLabels(DiagnosticsDpiSuiteState.entries, ::diagnosticToolStateLabelRes)
         assertLabels(DiagnosticsPluggableTransportState.entries, ::diagnosticToolStateLabelRes)

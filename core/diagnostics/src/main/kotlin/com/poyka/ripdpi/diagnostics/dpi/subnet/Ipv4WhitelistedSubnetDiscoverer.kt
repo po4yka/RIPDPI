@@ -12,18 +12,13 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.File
-import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.concurrent.TimeUnit
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -43,7 +38,6 @@ data class CachedWhitelistSubnet(
 data class WhitelistedSubnetConfig(
     val timeoutMs: Long = 5_000,
     val subnetSampleSize: Int = 25,
-    val subnetAliveMin: Int = 3,
     val only24Prefix: Boolean = true,
 )
 
@@ -65,73 +59,14 @@ data class WhitelistedSubnetResult(
     val cidr: String,
     val asn: Int,
     val aliveSampled: Int,
+    val tcpReachableCount: Int,
     val httpsResponseCount: Int,
+    val httpsSuccessCount: Int,
     val tlsFailureCount: Int,
-    private val subnetAliveMin: Int,
-) {
-    val aliveCount: Int get() = httpsResponseCount + tlsFailureCount
-    val whitelisted: Boolean get() = aliveCount >= subnetAliveMin
-}
+)
 
 fun interface RipeStatPrefixSource {
     suspend fun announcedPrefixes(asn: Int): List<String>
-}
-
-interface SubnetAliveProbe {
-    suspend fun probe(
-        ip: String,
-        timeoutMs: Long,
-    ): SubnetAliveProbeResult
-}
-
-class OkHttpSubnetAliveProbe(
-    private val httpClient: OkHttpClient = OkHttpClient(),
-) : SubnetAliveProbe {
-    override suspend fun probe(
-        ip: String,
-        timeoutMs: Long,
-    ): SubnetAliveProbeResult =
-        withContext(Dispatchers.IO) {
-            val request =
-                Request
-                    .Builder()
-                    .url("https://$ip/")
-                    .head()
-                    .build()
-            val client =
-                httpClient
-                    .newBuilder()
-                    .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-                    .readTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-                    .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-                    .build()
-            try {
-                client.newCall(request).execute().use {
-                    SubnetAliveProbeResult.Alive
-                }
-            } catch (error: IOException) {
-                classifyProbeFailure(error)
-            }
-        }
-}
-
-private fun classifyProbeFailure(error: IOException): SubnetAliveProbeResult {
-    val timedOut = generateSequence<Throwable>(error) { it.cause }.any { it is java.io.InterruptedIOException }
-    return when {
-        timedOut -> SubnetAliveProbeResult.Unreachable
-
-        error is javax.net.ssl.SSLProtocolException ||
-            error is javax.net.ssl.SSLPeerUnverifiedException ||
-            error is javax.net.ssl.SSLHandshakeException -> SubnetAliveProbeResult.TlsPostHandshakeFailure
-
-        else -> SubnetAliveProbeResult.Unreachable
-    }
-}
-
-enum class SubnetAliveProbeResult {
-    Alive,
-    TlsPostHandshakeFailure,
-    Unreachable,
 }
 
 class Ipv4WhitelistedSubnetDiscoverer(
@@ -165,7 +100,6 @@ class Ipv4WhitelistedSubnetDiscoverer(
     fun checkCachedSubnets(config: WhitelistedSubnetConfig = WhitelistedSubnetConfig()): Flow<SubnetCheckProgress> =
         flow {
             require(config.subnetSampleSize > 0) { "subnetSampleSize must be positive" }
-            require(config.subnetAliveMin > 0) { "subnetAliveMin must be positive" }
             val cached = cache.load()
             cached.forEachIndexed { index, subnet ->
                 val sampledIps = sampleIps(subnet.cidr, config.subnetSampleSize)
@@ -184,12 +118,10 @@ class Ipv4WhitelistedSubnetDiscoverer(
                                 cidr = subnet.cidr,
                                 asn = subnet.asn,
                                 aliveSampled = outcomes.size,
-                                httpsResponseCount = outcomes.count { it == SubnetAliveProbeResult.Alive },
-                                tlsFailureCount =
-                                    outcomes.count {
-                                        it == SubnetAliveProbeResult.TlsPostHandshakeFailure
-                                    },
-                                subnetAliveMin = config.subnetAliveMin,
+                                tcpReachableCount = outcomes.count { it != SubnetAliveProbeResult.Unreachable },
+                                httpsResponseCount = outcomes.count { it.receivedHttpsResponse },
+                                httpsSuccessCount = outcomes.count { it == SubnetAliveProbeResult.HttpsSuccess },
+                                tlsFailureCount = outcomes.count { it == SubnetAliveProbeResult.TlsFailure },
                             ),
                         checkedCount = index + 1,
                         totalCount = cached.size,
@@ -261,11 +193,15 @@ class SubnetsCache(
 
 fun List<WhitelistedSubnetResult>.toWhitelistedSubnetCsv(): String =
     buildString {
-        appendLine("provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count")
+        appendLine(
+            "provider,cidr,alive_count,whitelisted,asn,sampled_count," +
+                "https_response_count,tls_failure_count,https_success_count",
+        )
         this@toWhitelistedSubnetCsv.forEach { result ->
             appendLine(
-                "${result.provider.csvCell()},${result.cidr.csvCell()},${result.aliveCount},${result.whitelisted}," +
-                    "${result.asn},${result.aliveSampled},${result.httpsResponseCount},${result.tlsFailureCount}",
+                "${result.provider.csvCell()},${result.cidr.csvCell()},${result.tcpReachableCount},," +
+                    "${result.asn},${result.aliveSampled}," +
+                    "${result.httpsResponseCount},${result.tlsFailureCount},${result.httpsSuccessCount}",
             )
         }
     }

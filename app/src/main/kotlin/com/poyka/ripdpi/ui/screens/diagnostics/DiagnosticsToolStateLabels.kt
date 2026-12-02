@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAllowlistSniState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsByohCompatibilityState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCidrWhitelistState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsAvailabilityState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityState
@@ -85,15 +84,6 @@ internal fun diagnosticToolStateLabelRes(state: DiagnosticsIpv4WhitelistState): 
         DiagnosticsIpv4WhitelistState.Running -> R.string.diagnostics_tool_state_running
         DiagnosticsIpv4WhitelistState.Complete -> R.string.diagnostics_tool_state_complete
         DiagnosticsIpv4WhitelistState.Failed -> R.string.diagnostics_tool_state_failed
-    }
-
-@StringRes
-internal fun diagnosticToolStateLabelRes(state: DiagnosticsCidrWhitelistState): Int =
-    when (state) {
-        DiagnosticsCidrWhitelistState.Idle -> R.string.diagnostics_tool_state_idle
-        DiagnosticsCidrWhitelistState.Running -> R.string.diagnostics_tool_state_running
-        DiagnosticsCidrWhitelistState.Complete -> R.string.diagnostics_tool_state_complete
-        DiagnosticsCidrWhitelistState.Failed -> R.string.diagnostics_tool_state_failed
     }
 
 @StringRes

@@ -30,7 +30,6 @@ internal fun Ipv4WhitelistSubnetDiscoveryCard(
     onSaveCsv: () -> Unit,
 ) {
     val colors = RipDpiThemeTokens.colors
-    val spacing = RipDpiThemeTokens.spacing
     val isRunning = tool.state == DiagnosticsIpv4WhitelistState.Running
     var resultsExpanded by remember(tool.rows) { mutableStateOf(false) }
 
@@ -89,12 +88,21 @@ private fun Ipv4WhitelistResultsColumn(tool: DiagnosticsIpv4WhitelistToolUiModel
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         tool.rows.forEach { row ->
-            StatusIndicator(
-                label = "${row.provider}: ${row.cidr}",
-                tone = statusTone(row.tone),
+            Text(
+                text = "${row.provider} · AS${row.asn} · ${row.cidr}",
+                style = RipDpiThemeTokens.type.bodyEmphasis,
+                color = colors.foreground,
             )
             Text(
-                text = stringResource(R.string.diagnostics_ipv4_whitelist_alive_format, row.alive, row.verdict),
+                text =
+                    stringResource(
+                        R.string.diagnostics_subnet_sample_evidence,
+                        row.aliveSampled,
+                        row.tcpReachableCount,
+                        row.httpsResponseCount,
+                        row.httpsSuccessCount,
+                        row.tlsFailureCount,
+                    ),
                 style = RipDpiThemeTokens.type.monoSmall,
                 color = colors.mutedForeground,
             )

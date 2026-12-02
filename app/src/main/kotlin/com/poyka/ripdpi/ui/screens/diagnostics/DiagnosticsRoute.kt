@@ -27,7 +27,6 @@ import com.poyka.ripdpi.ui.components.rememberRipDpiHapticPerformer
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsAllowlistSniToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsByohCompatibilityToolUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCidrWhitelistToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsAvailabilityToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityToolUiModel
@@ -89,7 +88,6 @@ fun DiagnosticsRoute(
         snackbarHostState = snackbarHostState,
         actions = rememberDiagnosticsScreenActions(viewModel, callbacks, pcapCaptureViewModel, homeDiagnostics),
         dpiTools = toolsState.dpiTools,
-        cidrWhitelistTool = toolsState.cidrWhitelist,
         ipv4WhitelistTool = toolsState.ipv4Whitelist,
         pluggableTransportTool = toolsState.pluggableTransport,
         xrayProvider = toolsState.xrayProvider,
@@ -185,14 +183,12 @@ private fun DiagnosticsViewModel.toolsRouteStateFlow(): Flow<DiagnosticsToolsRou
         combine(
             pcapRecording,
             dpiToolsRouteFlow(),
-            cidrWhitelistTool,
             ipv4WhitelistTool,
             pluggableTransportTool,
-        ) { pcapRecording, dpiTools, cidrWhitelist, ipv4Whitelist, pluggableTransport ->
+        ) { pcapRecording, dpiTools, ipv4Whitelist, pluggableTransport ->
             DiagnosticsToolsRouteState(
                 pcapRecording = pcapRecording,
                 dpiTools = dpiTools,
-                cidrWhitelist = cidrWhitelist,
                 ipv4Whitelist = ipv4Whitelist,
                 pluggableTransport = pluggableTransport,
             )
@@ -408,7 +404,7 @@ private fun rememberDiagnosticsScreenActions(
         onRunDnsAvailabilitySurvey = remember(tools) { tools::runDnsAvailabilitySurvey },
         onRunDomainReachabilityScan = remember(tools) { tools::runDomainReachabilityScan },
         onRunCompressionProbe = remember(tools) { tools::runCompressionProbe },
-        onRunCidrWhitelistDetection = remember(viewModel) { viewModel.cidrWhitelistController::run },
+        onOpenSelectiveMatrix = remember(selection) { selection::openSelectiveMatrix },
         onCacheIpv4WhitelistSubnets = remember(viewModel) { viewModel.ipv4WhitelistController::cacheSubnets },
         onCheckIpv4WhitelistSubnets = remember(viewModel) { viewModel.ipv4WhitelistController::checkSubnets },
         onSaveIpv4WhitelistCsv = remember(viewModel) { viewModel.ipv4WhitelistController::saveCsv },
@@ -445,7 +441,6 @@ private fun rememberPcapToggleAction(
 private data class DiagnosticsToolsRouteState(
     val pcapRecording: Boolean = false,
     val dpiTools: DiagnosticsDpiToolsUiModel = DiagnosticsDpiToolsUiModel(),
-    val cidrWhitelist: DiagnosticsCidrWhitelistToolUiModel = DiagnosticsCidrWhitelistToolUiModel(),
     val ipv4Whitelist: DiagnosticsIpv4WhitelistToolUiModel = DiagnosticsIpv4WhitelistToolUiModel(),
     val pluggableTransport: DiagnosticsPluggableTransportToolUiModel = DiagnosticsPluggableTransportToolUiModel(),
     val xrayProvider: XrayProviderToolUiModel = XrayProviderToolUiModel(),

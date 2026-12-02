@@ -2,7 +2,7 @@ use crate::connectivity::run_selective_matrix_attempt;
 use crate::engine::runtime::{
     CollectedStageOutcome, CollectedStep, ExecutionPlan, ExecutionStageId, ExecutionStageRunner, RunnerArtifacts,
 };
-use crate::types::{ProbeDetail, ProbeResult, SelectiveMatrixConfig};
+use crate::types::{ProbeDetail, ProbeResult, SelectiveMatrixConfig, SelectiveMatrixTarget};
 use crate::util::{active_scan_io_deadline, with_scan_io_deadline};
 use rustls::client::danger::ServerCertVerifier;
 use std::collections::BTreeSet;
@@ -81,12 +81,36 @@ fn detail<'a>(result: &'a ProbeResult, key: &str) -> &'a str {
 fn observed(result: &ProbeResult) -> bool {
     !matches!(result.outcome.as_str(), "matrix_target_invalid" | "matrix_target_cancelled")
 }
+fn independent(left: &SelectiveMatrixTarget, right: &SelectiveMatrixTarget) -> bool {
+    let left_group = left.infrastructure_group.trim();
+    let right_group = right.infrastructure_group.trim();
+    !left_group.is_empty()
+        && !right_group.is_empty()
+        && !left_group.eq_ignore_ascii_case(right_group)
+        && (left.destination_asn.is_none() || left.destination_asn != right.destination_asn)
+}
+
+fn has_independent_pair(targets: &[&SelectiveMatrixTarget]) -> bool {
+    targets.iter().enumerate().any(|(i, left)| targets[i + 1..].iter().any(|right| independent(left, right)))
+}
+
+fn group_count(targets: &[&SelectiveMatrixTarget]) -> usize {
+    targets
+        .iter()
+        .map(|target| target.infrastructure_group.trim().to_ascii_lowercase())
+        .filter(|group| !group.is_empty())
+        .collect::<BTreeSet<_>>()
+        .len()
+}
+
 fn summarize(config: &SelectiveMatrixConfig, results: &mut [ProbeResult]) -> ProbeResult {
     let expected = config.targets.len() * config.repetitions;
     let completed = results.iter().filter(|result| observed(result)).count();
     let complete = config.validate().is_ok() && completed == expected;
-    let mut healthy = BTreeSet::new();
-    let mut failed = BTreeSet::new();
+    let mut declared = Vec::new();
+    let mut comparison = Vec::new();
+    let mut healthy = Vec::new();
+    let mut failed = Vec::new();
     let mut all_healthy = true;
     let mut all_failed = true;
     let mut unstable_targets = 0;
@@ -108,11 +132,20 @@ fn summarize(config: &SelectiveMatrixConfig, results: &mut [ProbeResult]) -> Pro
         }
         all_healthy &= available;
         all_failed &= transport_failed;
-        if target.cohort == "declared_available" && available {
-            healthy.insert(&target.infrastructure_group);
-        }
-        if matches!(target.cohort.as_str(), "domestic" | "global") && transport_failed {
-            failed.insert(&target.infrastructure_group);
+        match target.cohort.as_str() {
+            "declared_available" => {
+                declared.push(target);
+                if available {
+                    healthy.push(target);
+                }
+            }
+            "domestic" | "global" => {
+                comparison.push(target);
+                if transport_failed {
+                    failed.push(target);
+                }
+            }
+            _ => {}
         }
     }
     let ambiguous = results.iter().any(|r| {
@@ -121,14 +154,22 @@ fn summarize(config: &SelectiveMatrixConfig, results: &mut [ProbeResult]) -> Pro
             "matrix_target_http_error" | "matrix_target_body_incomplete" | "matrix_target_tls_error"
         )
     });
-    let outcome = if !complete || config.repetitions < 2 || ambiguous {
+    let controls_sufficient = has_independent_pair(&declared) && has_independent_pair(&comparison);
+    let outcome = if !complete || config.repetitions < 2 || ambiguous || !controls_sufficient {
         "matrix_inconclusive"
     } else if all_healthy {
         "matrix_available"
     } else if all_failed {
         "matrix_unavailable"
-    } else if healthy.len() >= 2 && failed.len() >= 2 && healthy.is_disjoint(&failed) {
-        "matrix_selective"
+    } else if !healthy.is_empty() && !failed.is_empty() {
+        if has_independent_pair(&healthy)
+            && has_independent_pair(&failed)
+            && healthy.iter().all(|success| failed.iter().all(|failure| independent(success, failure)))
+        {
+            "matrix_selective"
+        } else {
+            "matrix_inconclusive"
+        }
     } else {
         "matrix_mixed"
     };
@@ -143,8 +184,8 @@ fn summarize(config: &SelectiveMatrixConfig, results: &mut [ProbeResult]) -> Pro
             ProbeDetail { key: "coverageComplete".into(), value: complete.to_string() },
             ProbeDetail { key: "repetitionsPerTarget".into(), value: config.repetitions.to_string() },
             ProbeDetail { key: "unstableTargets".into(), value: unstable_targets.to_string() },
-            ProbeDetail { key: "availableDeclaredGroups".into(), value: healthy.len().to_string() },
-            ProbeDetail { key: "failedComparisonGroups".into(), value: failed.len().to_string() },
+            ProbeDetail { key: "availableDeclaredGroups".into(), value: group_count(&healthy).to_string() },
+            ProbeDetail { key: "failedComparisonGroups".into(), value: group_count(&failed).to_string() },
             ProbeDetail { key: "cause".into(), value: "not_established".into() },
             ProbeDetail { key: "remoteHealth".into(), value: "unknown".into() },
         ],
@@ -164,7 +205,7 @@ mod tests {
                 cohort: if i < 2 { "declared_available" } else { "global" }.into(),
                 infrastructure_group: i.to_string(),
                 target_class: Some("cdn".into()),
-                destination_asn: Some(13335),
+                destination_asn: Some(13335 + i),
                 source_url: String::new(),
                 source_date: String::new(),
                 last_verified_at: None,
@@ -207,6 +248,41 @@ mod tests {
         assert_eq!(summarize(&config, &mut rows).outcome, "matrix_selective");
     }
     #[test]
+    fn one_comparison_provider_or_missing_control_cannot_establish_network_selectivity() {
+        let (mut config, mut rows) = fixture();
+        config.targets[3].destination_asn = config.targets[2].destination_asn;
+        assert_eq!(summarize(&config, &mut rows).outcome, "matrix_inconclusive");
+
+        let (mut config, mut rows) = fixture();
+        config.targets[3].infrastructure_group = config.targets[2].infrastructure_group.clone();
+        assert_eq!(summarize(&config, &mut rows).outcome, "matrix_inconclusive");
+
+        let (mut config, mut rows) = fixture();
+        config.targets.truncate(2);
+        assert_eq!(summarize(&config, &mut rows[..4]).outcome, "matrix_inconclusive");
+
+        let (config, mut rows) = fixture();
+        for row in &mut rows[6..] {
+            row.outcome = "matrix_target_available".into();
+        }
+        assert_eq!(summarize(&config, &mut rows).outcome, "matrix_inconclusive");
+    }
+
+    #[test]
+    fn unknown_asns_require_distinct_nonempty_infrastructure_names() {
+        let (mut config, mut rows) = fixture();
+        for target in &mut config.targets {
+            target.destination_asn = None;
+            target.target_class = None;
+        }
+        assert_eq!(summarize(&config, &mut rows).outcome, "matrix_selective");
+        config.targets[2].infrastructure_group = "CDN".into();
+        for alias in [" cdn ", "   "] {
+            config.targets[3].infrastructure_group = alias.into();
+            assert_eq!(summarize(&config, &mut rows).outcome, "matrix_inconclusive");
+        }
+    }
+    #[test]
     fn missing_attempts_server_errors_and_shared_infrastructure_do_not() {
         let (mut config, mut rows) = fixture();
         assert_eq!(summarize(&config, &mut rows[..7]).outcome, "matrix_inconclusive");
@@ -214,7 +290,7 @@ mod tests {
         assert_eq!(summarize(&config, &mut rows).outcome, "matrix_inconclusive");
         rows[7].outcome = "matrix_target_transport_failed".into();
         config.targets[3].infrastructure_group = "0".into();
-        assert_eq!(summarize(&config, &mut rows).outcome, "matrix_mixed");
+        assert_eq!(summarize(&config, &mut rows).outcome, "matrix_inconclusive");
     }
     #[test]
     fn repeated_tls_blackholes_are_transport_failures_not_cancellation() {

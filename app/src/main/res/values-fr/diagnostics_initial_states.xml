@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">Exécutez les tests de compatibilité SNI pour les ASN signalés par TCP16.</string>
     <string name="diagnostics_byoh_idle_summary">Avancé — nécessite un serveur HTTPS contrôlé par l’utilisateur.</string>
     <string name="diagnostics_byoh_requirements_summary">Configurez un hôte que vous contrôlez pour répondre en HTTPS sur l’adresse IP de destination et servir au moins 128 Kio.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">Comparez les groupes d’URL autorisés et normaux pour détecter les restrictions générales de routage.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">Récupérez les sous-réseaux des fournisseurs et testez les plages /24 en cache pour détecter le comportement de liste blanche.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">Enregistrez les sous-réseaux des fournisseurs, puis testez un échantillon d’adresses IP avec TCP et HTTPS.</string>
     <string name="diagnostics_dpi_suite_idle_summary">Exécutez les tests DPI sélectionnés dans une seule suite.</string>
 </resources>

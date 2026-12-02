@@ -24,33 +24,33 @@ class DiagnosticsIpv4WhitelistUiMapperTest {
                         provider = "Yandex",
                         cidr = "203.0.113.0/24",
                         asn = 13238,
+                        tcpReachableCount = 4,
                         httpsResponseCount = 3,
+                        httpsSuccessCount = 2,
                         tlsFailureCount = 1,
                         aliveSampled = 25,
-                        subnetAliveMin = 3,
                     ),
                     WhitelistedSubnetResult(
                         provider = "VK",
                         cidr = "192.0.2.0/24",
                         asn = 28709,
-                        httpsResponseCount = 1,
-                        tlsFailureCount = 0,
+                        tcpReachableCount = 3,
+                        httpsResponseCount = 0,
+                        httpsSuccessCount = 0,
+                        tlsFailureCount = 3,
                         aliveSampled = 25,
-                        subnetAliveMin = 3,
                     ),
                 )
 
             val model = results.toIpv4WhitelistUiModel(stringResolver)
 
             assertEquals(DiagnosticsIpv4WhitelistState.Complete, model.state)
-            assertEquals("whitelisted", model.rows.first().verdict)
-            assertEquals(DiagnosticsTone.Positive, model.rows.first().tone)
-            assertEquals("regular", model.rows.last().verdict)
-            assertEquals(DiagnosticsTone.Neutral, model.rows.last().tone)
+            assertEquals(results, model.rows)
             assertEquals(
-                "provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count\n" +
-                    "Yandex,203.0.113.0/24,4,true,13238,25,3,1\n" +
-                    "VK,192.0.2.0/24,1,false,28709,25,1,0\n",
+                "provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count," +
+                    "https_success_count\n" +
+                    "Yandex,203.0.113.0/24,4,,13238,25,3,1,2\n" +
+                    "VK,192.0.2.0/24,3,,28709,25,0,3,0\n",
                 model.csv,
             )
         }

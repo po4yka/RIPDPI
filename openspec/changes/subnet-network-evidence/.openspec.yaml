@@ -1,0 +1,4 @@
+schema: ripdpi-change
+created: 2026-12-02
+goal: DGN-1796216862766947 Separate subnet transport and HTTPS evidence from
+  network selectivity

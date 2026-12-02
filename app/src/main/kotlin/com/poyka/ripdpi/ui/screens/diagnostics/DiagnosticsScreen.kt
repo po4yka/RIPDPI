@@ -46,7 +46,6 @@ import com.poyka.ripdpi.ui.components.scaffold.RipDpiScreenScaffold
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCidrWhitelistToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDpiToolsUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsManualProbeInputActions
@@ -55,6 +54,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsProbeResultUiMod
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScreenUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsSection
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsStrategyProbeCandidateDetailUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.canOpenSelectiveMatrix
 import com.poyka.ripdpi.ui.screens.status.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.xray.XrayProviderToolUiModel
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -124,7 +124,7 @@ data class DiagnosticsScreenActions(
     val onRunDnsAvailabilitySurvey: () -> Unit = {},
     val onRunDomainReachabilityScan: () -> Unit = {},
     val onRunCompressionProbe: () -> Unit = {},
-    val onRunCidrWhitelistDetection: () -> Unit = {},
+    val onOpenSelectiveMatrix: () -> Unit = {},
     val onCacheIpv4WhitelistSubnets: () -> Unit = {},
     val onCheckIpv4WhitelistSubnets: () -> Unit = {},
     val onSaveIpv4WhitelistCsv: () -> Unit = {},
@@ -155,7 +155,6 @@ fun DiagnosticsScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     actions: DiagnosticsScreenActions = DiagnosticsScreenActions(),
     dpiTools: DiagnosticsDpiToolsUiModel = DiagnosticsDpiToolsUiModel(),
-    cidrWhitelistTool: DiagnosticsCidrWhitelistToolUiModel = DiagnosticsCidrWhitelistToolUiModel(),
     ipv4WhitelistTool: DiagnosticsIpv4WhitelistToolUiModel = DiagnosticsIpv4WhitelistToolUiModel(),
     pluggableTransportTool: DiagnosticsPluggableTransportToolUiModel = DiagnosticsPluggableTransportToolUiModel(),
     xrayProvider: XrayProviderToolUiModel = XrayProviderToolUiModel(),
@@ -183,7 +182,7 @@ fun DiagnosticsScreen(
             tools =
                 DiagnosticsToolsUiModel(
                     dpiTools = dpiTools,
-                    cidrWhitelistTool = cidrWhitelistTool,
+                    canOpenMatrix = uiState.scan.canOpenSelectiveMatrix,
                     ipv4WhitelistTool = ipv4WhitelistTool,
                     pluggableTransportTool = pluggableTransportTool,
                     xrayProvider = xrayProvider,
@@ -473,7 +472,7 @@ private fun DiagnosticsScreenActions.toDiagnosticsDpiToolActions(): DiagnosticsD
         onRunDnsAvailabilitySurvey = onRunDnsAvailabilitySurvey,
         onRunDomainReachabilityScan = onRunDomainReachabilityScan,
         onRunCompressionProbe = onRunCompressionProbe,
-        onRunCidrWhitelistDetection = onRunCidrWhitelistDetection,
+        onOpenSelectiveMatrix = onOpenSelectiveMatrix,
         onCacheIpv4WhitelistSubnets = onCacheIpv4WhitelistSubnets,
         onCheckIpv4WhitelistSubnets = onCheckIpv4WhitelistSubnets,
         onSaveIpv4WhitelistCsv = onSaveIpv4WhitelistCsv,

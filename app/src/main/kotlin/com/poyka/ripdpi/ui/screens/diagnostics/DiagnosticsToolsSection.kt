@@ -34,7 +34,6 @@ import com.poyka.ripdpi.ui.screens.diagnostics.rkn.RknBlockDiagnosisScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachRowUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachesUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCidrWhitelistToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDnsIntegrityToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsDomainReachabilityState
@@ -59,7 +58,7 @@ internal data class DiagnosticsDpiToolActions(
     val onRunDnsAvailabilitySurvey: () -> Unit = {},
     val onRunDomainReachabilityScan: () -> Unit = {},
     val onRunCompressionProbe: () -> Unit = {},
-    val onRunCidrWhitelistDetection: () -> Unit = {},
+    val onOpenSelectiveMatrix: () -> Unit = {},
     val onCacheIpv4WhitelistSubnets: () -> Unit = {},
     val onCheckIpv4WhitelistSubnets: () -> Unit = {},
     val onSaveIpv4WhitelistCsv: () -> Unit = {},
@@ -102,7 +101,7 @@ internal data class DiagnosticsToolsNavActions(
  */
 internal data class DiagnosticsToolsUiModel(
     val dpiTools: DiagnosticsDpiToolsUiModel = DiagnosticsDpiToolsUiModel(),
-    val cidrWhitelistTool: DiagnosticsCidrWhitelistToolUiModel = DiagnosticsCidrWhitelistToolUiModel(),
+    val canOpenMatrix: Boolean = false,
     val ipv4WhitelistTool: DiagnosticsIpv4WhitelistToolUiModel = DiagnosticsIpv4WhitelistToolUiModel(),
     val pluggableTransportTool: DiagnosticsPluggableTransportToolUiModel = DiagnosticsPluggableTransportToolUiModel(),
     val xrayProvider: XrayProviderToolUiModel = XrayProviderToolUiModel(),
@@ -162,7 +161,7 @@ internal fun ToolsSection(
         )
         dpiToolItems(
             dpiTools = tools.dpiTools,
-            cidrWhitelistTool = tools.cidrWhitelistTool,
+            canOpenMatrix = tools.canOpenMatrix,
             ipv4WhitelistTool = tools.ipv4WhitelistTool,
             pluggableTransportTool = tools.pluggableTransportTool,
             actions = dpiToolActions,
@@ -302,7 +301,7 @@ private fun LazyListScope.shareItems(
 
 private fun LazyListScope.dpiToolItems(
     dpiTools: DiagnosticsDpiToolsUiModel,
-    cidrWhitelistTool: DiagnosticsCidrWhitelistToolUiModel,
+    canOpenMatrix: Boolean,
     ipv4WhitelistTool: DiagnosticsIpv4WhitelistToolUiModel,
     pluggableTransportTool: DiagnosticsPluggableTransportToolUiModel,
     actions: DiagnosticsDpiToolActions,
@@ -343,7 +342,7 @@ private fun LazyListScope.dpiToolItems(
         )
     }
     whitelistToolItems(
-        cidrWhitelistTool = cidrWhitelistTool,
+        canOpenMatrix = canOpenMatrix,
         ipv4WhitelistTool = ipv4WhitelistTool,
         actions = actions,
     )
@@ -355,14 +354,19 @@ private fun LazyListScope.dpiToolItems(
 }
 
 private fun LazyListScope.whitelistToolItems(
-    cidrWhitelistTool: DiagnosticsCidrWhitelistToolUiModel,
+    canOpenMatrix: Boolean,
     ipv4WhitelistTool: DiagnosticsIpv4WhitelistToolUiModel,
     actions: DiagnosticsDpiToolActions,
 ) {
     item {
-        CidrWhitelistDetectionCard(
-            tool = cidrWhitelistTool,
-            onRun = actions.onRunCidrWhitelistDetection,
+        ShareActionCard(
+            title = stringResource(R.string.diagnostics_matrix_title),
+            body = stringResource(R.string.diagnostics_matrix_manual),
+            buttonLabel = stringResource(R.string.detection_status_review),
+            onClick = actions.onOpenSelectiveMatrix,
+            iconTint = RipDpiThemeTokens.colors.foreground,
+            variant = RipDpiButtonVariant.Outline,
+            enabled = canOpenMatrix,
         )
     }
     item {

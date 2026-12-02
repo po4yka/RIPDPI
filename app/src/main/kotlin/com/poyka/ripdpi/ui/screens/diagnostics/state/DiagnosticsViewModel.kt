@@ -71,12 +71,6 @@ class DiagnosticsViewModel
                 assetLoader = probeDependencies.assetLoader,
                 stringResolver = stringResolver,
             )
-        internal val cidrWhitelistController =
-            DiagnosticsCidrWhitelistController(
-                scope = viewModelScope,
-                detector = probeDependencies.cidrWhitelistDetector,
-                stringResolver = stringResolver,
-            )
         internal val ipv4WhitelistController =
             DiagnosticsIpv4WhitelistController(
                 scope = viewModelScope,
@@ -146,8 +140,6 @@ class DiagnosticsViewModel
             dpiToolsController.rknBlockDiagnosisTool
         val compressionProbeTool: StateFlow<DiagnosticsCompressionProbeToolUiModel> =
             dpiToolsController.compressionProbeTool
-        val cidrWhitelistTool: StateFlow<DiagnosticsCidrWhitelistToolUiModel> =
-            cidrWhitelistController.tool
         val ipv4WhitelistTool: StateFlow<DiagnosticsIpv4WhitelistToolUiModel> =
             ipv4WhitelistController.tool
         val tcp16FatHeaderTool: StateFlow<DiagnosticsTcp16FatHeaderToolUiModel> =

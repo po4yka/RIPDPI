@@ -42,8 +42,8 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                 )
             val results = discoverer.checkCachedSubnets(WhitelistedSubnetConfig(subnetSampleSize = 3)).toList()
             assertEquals(listOf(3, 2, 1), results.map { it.result.aliveSampled })
-            assertEquals(2, results[1].result.aliveCount)
-            assertEquals(1, results[2].result.aliveCount)
+            assertEquals(2, results[1].result.tcpReachableCount)
+            assertEquals(1, results[2].result.tcpReachableCount)
         }
 
     private val temp = TemporaryFolder()
@@ -125,7 +125,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
     }
 
     @Test
-    fun aliveProbeHonorsItsTimeout() {
+    fun timeoutAfterTcpConnectCountsAsTlsFailure() {
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
             val release = CountDownLatch(1)
             val acceptor =
@@ -140,7 +140,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     }
 
                 val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
-                assertEquals(SubnetAliveProbeResult.Unreachable, result)
+                assertEquals(SubnetAliveProbeResult.TlsFailure, result)
                 assertTrue("probe took $elapsedMs ms", elapsedMs < 3_000)
             } finally {
                 release.countDown()
@@ -188,7 +188,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
         }
 
     @Test
-    fun checkCachedSubnetsAppliesAliveThreshold() =
+    fun checkCachedSubnetsCountsObservedLayers() =
         runTest {
             temp.create()
             val cache = SubnetsCache(temp.newFile("cache.json"))
@@ -199,9 +199,15 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     ripeStat = RecordingRipeStatSource(),
                     cache = cache,
                     aliveProbe =
-                        FakeSubnetAliveProbe(
-                            aliveIps = setOf("203.0.113.1", "203.0.113.2"),
-                        ),
+                        SubnetAliveProbe { ip, _ ->
+                            when (ip) {
+                                "203.0.113.1", "203.0.113.2" -> SubnetAliveProbeResult.HttpsSuccess
+                                "203.0.113.3" -> SubnetAliveProbeResult.HttpsOtherResponse
+                                "203.0.113.4" -> SubnetAliveProbeResult.TlsFailure
+                                "203.0.113.5" -> SubnetAliveProbeResult.TcpConnected
+                                else -> SubnetAliveProbeResult.Unreachable
+                            }
+                        },
                     random = Random(1),
                 )
 
@@ -210,18 +216,19 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     .checkCachedSubnets(
                         WhitelistedSubnetConfig(
                             subnetSampleSize = 6,
-                            subnetAliveMin = 3,
                         ),
                     ).toList()
 
             assertEquals(1, progress.size)
-            assertEquals(false, progress.single().result.whitelisted)
-            assertEquals(2, progress.single().result.aliveCount)
+            assertEquals(2, progress.single().result.httpsSuccessCount)
+            assertEquals(3, progress.single().result.httpsResponseCount)
+            assertEquals(1, progress.single().result.tlsFailureCount)
+            assertEquals(5, progress.single().result.tcpReachableCount)
             assertEquals(6, progress.single().result.aliveSampled)
         }
 
     @Test
-    fun csvCountsTlsOnlyReachabilityAndActualSampleAtThreshold() =
+    fun csvCountsTlsFailuresWithoutInferringAWhitelist() =
         runTest {
             temp.create()
             val cache = SubnetsCache(temp.newFile("cache.json"))
@@ -234,7 +241,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     aliveProbe =
                         FakeSubnetAliveProbe(
                             aliveIps = emptySet(),
-                            tlsPostHandshakeFailures = setOf("192.0.2.1", "192.0.2.2", "192.0.2.3"),
+                            tlsFailures = setOf("192.0.2.1", "192.0.2.2", "192.0.2.3"),
                         ),
                     random = Random(2),
                 )
@@ -244,17 +251,18 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     .checkCachedSubnets(
                         WhitelistedSubnetConfig(
                             subnetSampleSize = 25,
-                            subnetAliveMin = 3,
                         ),
                     ).toList()
                     .single()
                     .result
 
-            assertEquals(true, result.whitelisted)
-            assertEquals(3, result.aliveCount)
+            assertEquals(0, result.httpsResponseCount)
+            assertEquals(0, result.httpsSuccessCount)
+            assertEquals(3, result.tcpReachableCount)
             assertEquals(
-                "provider,cidr,alive_count,whitelisted,asn,sampled_count,https_response_count,tls_failure_count\n" +
-                    "VK,192.0.2.0/29,3,true,28709,6,0,3\n",
+                "provider,cidr,alive_count,whitelisted,asn,sampled_count," +
+                    "https_response_count,tls_failure_count,https_success_count\n" +
+                    "VK,192.0.2.0/29,3,,28709,6,0,3,0\n",
                 listOf(result).toWhitelistedSubnetCsv(),
             )
         }
@@ -285,7 +293,6 @@ class Ipv4WhitelistedSubnetDiscovererTest {
                     .checkCachedSubnets(
                         WhitelistedSubnetConfig(
                             subnetSampleSize = 6,
-                            subnetAliveMin = 1,
                         ),
                     ).collect { progress ->
                         observed += progress
@@ -297,7 +304,7 @@ class Ipv4WhitelistedSubnetDiscovererTest {
 
             assertEquals(1, observed.size)
             assertEquals("203.0.113.0/29", observed.single().result.cidr)
-            assertTrue(observed.single().result.whitelisted)
+            assertEquals(1, observed.single().result.httpsResponseCount)
         }
 
     @Test
@@ -353,15 +360,15 @@ class Ipv4WhitelistedSubnetDiscovererTest {
 
     private class FakeSubnetAliveProbe(
         private val aliveIps: Set<String>,
-        private val tlsPostHandshakeFailures: Set<String> = emptySet(),
+        private val tlsFailures: Set<String> = emptySet(),
     ) : SubnetAliveProbe {
         override suspend fun probe(
             ip: String,
             timeoutMs: Long,
         ): SubnetAliveProbeResult =
             when (ip) {
-                in aliveIps -> SubnetAliveProbeResult.Alive
-                in tlsPostHandshakeFailures -> SubnetAliveProbeResult.TlsPostHandshakeFailure
+                in aliveIps -> SubnetAliveProbeResult.HttpsSuccess
+                in tlsFailures -> SubnetAliveProbeResult.TlsFailure
                 else -> SubnetAliveProbeResult.Unreachable
             }
     }

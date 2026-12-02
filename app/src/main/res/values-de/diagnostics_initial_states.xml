@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">Führt SNI-Kompatibilitätsprüfungen für von TCP16 markierte ASNs aus.</string>
     <string name="diagnostics_byoh_idle_summary">Erweitert – erfordert einen selbst verwalteten HTTPS-Server.</string>
     <string name="diagnostics_byoh_requirements_summary">Konfigurieren Sie einen selbst verwalteten Host, der an der Ziel-IP per HTTPS antwortet und mindestens 128 KiB bereitstellt.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">Vergleicht freigegebene und reguläre URL-Gruppen auf grobe Routing-Einschränkungen.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">Lädt Provider-Subnetze und prüft gespeicherte /24-Bereiche auf Whitelist-Verhalten.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">Anbieter-Subnetze zwischenspeichern und eine Stichprobe von IP-Adressen über TCP und HTTPS prüfen.</string>
     <string name="diagnostics_dpi_suite_idle_summary">Führt die ausgewählten DPI-Prüfungen als gemeinsame Suite aus.</string>
 </resources>

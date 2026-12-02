@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">Execute verificações de compatibilidade SNI para ASNs sinalizados por TCP16.</string>
     <string name="diagnostics_byoh_idle_summary">Avançado - requer um servidor HTTPS controlado pelo usuário.</string>
     <string name="diagnostics_byoh_requirements_summary">Configure um host sob seu controle para responder HTTPS no IP de destino e servir ao menos 128 KiB.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">Compare grupos de URLs da lista de permissões e regulares para restrições de roteamento grosseiras.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">Busque sub-redes do provedor e amostre faixas /24 em cache quanto ao comportamento de lista de permissões.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">Armazene as sub-redes dos provedores e teste uma amostra de endereços IP por TCP e HTTPS.</string>
     <string name="diagnostics_dpi_suite_idle_summary">Execute as sondas DPI selecionadas como uma suíte agregada.</string>
 </resources>

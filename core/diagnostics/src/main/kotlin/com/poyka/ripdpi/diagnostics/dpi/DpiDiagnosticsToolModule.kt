@@ -12,10 +12,8 @@ import com.poyka.ripdpi.diagnostics.dpi.dns.DoqQuicClient
 import com.poyka.ripdpi.diagnostics.dpi.dns.loadDohProviderFilters
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsHandshake
 import com.poyka.ripdpi.diagnostics.dpi.ech.NativeEchTlsHandshake
-import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetector
 import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityScanner
 import com.poyka.ripdpi.diagnostics.dpi.reach.HttpCompressionProber
-import com.poyka.ripdpi.diagnostics.dpi.reach.OkHttpCidrWhitelistUrlProbe
 import com.poyka.ripdpi.diagnostics.dpi.reach.OkHttpDomainReachabilityAttemptRunner
 import com.poyka.ripdpi.diagnostics.dpi.reach.TlsKeylogRunFinalizer
 import com.poyka.ripdpi.diagnostics.dpi.rkn.HttpClientRknTlsProbe
@@ -112,17 +110,6 @@ object DpiDiagnosticsToolModule {
 @Module
 @InstallIn(ViewModelComponent::class)
 object DpichDiagnosticsToolModule {
-    @Provides
-    fun provideCidrWhitelistDetector(
-        assetLoader: DpiAssetLoader,
-        tlsClientFactory: DiagnosticsHttpClientFactory,
-    ): CidrWhitelistDetector =
-        CidrWhitelistDetector(
-            whitelistedUrls = assetLoader.loadCidrWhitelistedUrls(),
-            regularUrls = assetLoader.loadCidrRegularUrls(),
-            urlProbe = OkHttpCidrWhitelistUrlProbe(clientBuilder = tlsClientFactory::createClient),
-        )
-
     @Provides
     fun provideIpv4WhitelistedSubnetDiscoverer(
         @ApplicationContext context: Context,

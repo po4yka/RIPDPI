@@ -24,7 +24,6 @@ class DiagnosticsInitialUiModelsTest {
                 dpiTools.byohCompatibility.summary,
                 dpiTools.byohCompatibility.requirementsSummary,
                 dpiTools.dpiSuite.summary,
-                DiagnosticsCidrWhitelistToolUiModel().summary,
                 DiagnosticsIpv4WhitelistToolUiModel().summary,
                 DiagnosticsOverviewUiModel().headline,
                 DiagnosticsOverviewUiModel().body,
@@ -57,7 +56,6 @@ class DiagnosticsInitialUiModelsTest {
                 initialDiagnosticsAllowlistSniUiModel(strings).summary,
                 initialDiagnosticsByohUiModel(strings).summary,
                 initialDiagnosticsByohUiModel(strings).requirementsSummary,
-                initialDiagnosticsCidrWhitelistUiModel(strings).summary,
                 initialDiagnosticsIpv4WhitelistUiModel(strings).summary,
                 initialDiagnosticsDpiSuiteUiModel(strings).summary,
             )
@@ -74,7 +72,6 @@ class DiagnosticsInitialUiModelsTest {
                 R.string.diagnostics_allowlist_sni_idle_summary,
                 R.string.diagnostics_byoh_idle_summary,
                 R.string.diagnostics_byoh_requirements_summary,
-                R.string.diagnostics_cidr_whitelist_idle_summary,
                 R.string.diagnostics_ipv4_whitelist_idle_summary,
                 R.string.diagnostics_dpi_suite_idle_summary,
             ).map(Int::toString)

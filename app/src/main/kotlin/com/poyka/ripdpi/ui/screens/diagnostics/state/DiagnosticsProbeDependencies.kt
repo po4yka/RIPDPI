@@ -4,7 +4,6 @@ import com.poyka.ripdpi.diagnostics.dpi.DpiAssetLoader
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsAvailabilitySurvey
 import com.poyka.ripdpi.diagnostics.dpi.dns.DnsIntegrityChecker
 import com.poyka.ripdpi.diagnostics.dpi.ech.EchTlsHandshake
-import com.poyka.ripdpi.diagnostics.dpi.reach.CidrWhitelistDetector
 import com.poyka.ripdpi.diagnostics.dpi.reach.DomainReachabilityScanner
 import com.poyka.ripdpi.diagnostics.dpi.reach.HttpCompressionProber
 import com.poyka.ripdpi.diagnostics.dpi.reach.TlsKeylogRunFinalizer
@@ -26,7 +25,6 @@ internal class DiagnosticsProbeDependencies
         val domainReachabilityScanner: DomainReachabilityScanner,
         val tcp16FatHeaderProbe: Tcp16FatHeaderProbe,
         val httpCompressionProber: HttpCompressionProber,
-        val cidrWhitelistDetector: CidrWhitelistDetector,
         val ipv4WhitelistedSubnetDiscoverer: Ipv4WhitelistedSubnetDiscoverer,
         val rknLayeredProbePipeline: RknLayeredProbePipeline,
         val selfInfoFetcher: SelfInfoFetcher,

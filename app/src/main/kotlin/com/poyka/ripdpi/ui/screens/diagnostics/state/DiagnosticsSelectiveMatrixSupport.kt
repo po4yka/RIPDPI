@@ -11,6 +11,9 @@ internal const val SelectiveMatrixProfileId = "selective-availability-matrix"
 internal const val SelectiveMatrixInputLimit = 1_024
 private const val MaximumUserHosts = 4
 
+internal val DiagnosticsScanUiModel.canOpenSelectiveMatrix: Boolean
+    get() = activeProgress == null && profiles.any { it.id == SelectiveMatrixProfileId }
+
 /** Syntax validation only. The scan admission layer also rejects non-public DNS answers. */
 internal fun parseSelectiveMatrixHosts(input: String): List<String>? {
     val hosts = input.split(Regex("[\\s,]+")).filter(String::isNotBlank)

@@ -157,48 +157,10 @@ internal fun List<WhitelistedSubnetResult>.toIpv4WhitelistUiModel(
     state: DiagnosticsIpv4WhitelistState = DiagnosticsIpv4WhitelistState.Complete,
     summary: String =
         stringResolver.getQuantityString(R.plurals.diagnostics_ipv4_whitelist_checked_complete, size, size),
-): DiagnosticsIpv4WhitelistToolUiModel {
-    val whitelisted = count(WhitelistedSubnetResult::whitelisted)
-    return DiagnosticsIpv4WhitelistToolUiModel(
+): DiagnosticsIpv4WhitelistToolUiModel =
+    DiagnosticsIpv4WhitelistToolUiModel(
         state = state,
         summary = summary,
-        metrics =
-            listOf(
-                DiagnosticsMetricUiModel(
-                    stringResolver.getString(R.string.diagnostics_ipv4_whitelist_metric_checked),
-                    size.toString(),
-                    DiagnosticsTone.Info,
-                ),
-                DiagnosticsMetricUiModel(
-                    stringResolver.getString(R.string.diagnostics_ipv4_whitelist_metric_whitelisted),
-                    whitelisted.toString(),
-                    countTone(whitelisted),
-                ),
-            ).toPersistentList(),
-        rows = map { it.toUiModel(stringResolver) }.toPersistentList(),
+        rows = toPersistentList(),
         csv = toWhitelistedSubnetCsv(),
     )
-}
-
-private fun WhitelistedSubnetResult.toUiModel(stringResolver: StringResolver): DiagnosticsIpv4WhitelistSubnetUiModel =
-    DiagnosticsIpv4WhitelistSubnetUiModel(
-        provider = provider,
-        cidr = cidr,
-        alive = "$aliveCount/$aliveSampled",
-        verdict =
-            stringResolver.getString(
-                if (whitelisted) {
-                    R.string.diagnostics_ipv4_whitelist_verdict_whitelisted
-                } else {
-                    R.string.diagnostics_ipv4_whitelist_verdict_regular
-                },
-            ),
-        tone = if (whitelisted) DiagnosticsTone.Positive else DiagnosticsTone.Neutral,
-    )
-
-private fun countTone(count: Int): DiagnosticsTone =
-    if (count > 0) {
-        DiagnosticsTone.Positive
-    } else {
-        DiagnosticsTone.Neutral
-    }

@@ -116,7 +116,20 @@ internal class DiagnosticsSelectionActions(
         selection.update(update)
     }
 
+    fun openSelectiveMatrix() {
+        if (mutations.currentUiState().scan.canOpenSelectiveMatrix) {
+            selectProfile(SelectiveMatrixProfileId, openScan = true)
+        }
+    }
+
     fun selectProfile(profileId: String) {
+        selectProfile(profileId, openScan = false)
+    }
+
+    private fun selectProfile(
+        profileId: String,
+        openScan: Boolean,
+    ) {
         if ((
                 mutations.diagnosticsTimelineSource.activeScanProgress.value != null ||
                     mutations.diagnosticsScanController.hasActiveHomeRun()
@@ -133,6 +146,7 @@ internal class DiagnosticsSelectionActions(
             try {
                 diagnosticsScanController.setActiveProfile(profileId)
                 selection.update { it.copy(selectedProfileId = profileId) }
+                if (openScan) selectSection(DiagnosticsSection.Scan)
             } catch (rejected: DiagnosticsScanStartRejectedException) {
                 if (rejected.reason != DiagnosticsScanStartRejectionReason.ScanAlreadyActive) throw rejected
             }

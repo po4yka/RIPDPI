@@ -6,11 +6,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistedSubnetResult
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionCodecUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsCompressionProbeToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistSubnetUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsIpv4WhitelistToolUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsTone
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -58,7 +58,7 @@ class DiagnosticsToolChineseCaptionsTest {
     }
 
     @Test
-    fun `expanded subnet caption is Chinese and keeps sample ratio and verdict`() {
+    fun `expanded subnet caption shows transport and HTTPS observations in Chinese`() {
         composeRule.setContent {
             RipDpiTheme {
                 Ipv4WhitelistSubnetDiscoveryCard(
@@ -67,12 +67,15 @@ class DiagnosticsToolChineseCaptionsTest {
                             state = DiagnosticsIpv4WhitelistState.Complete,
                             rows =
                                 persistentListOf(
-                                    DiagnosticsIpv4WhitelistSubnetUiModel(
-                                        "Example",
-                                        "192.0.2.0/24",
-                                        "4/25",
-                                        "常规",
-                                        DiagnosticsTone.Neutral,
+                                    WhitelistedSubnetResult(
+                                        provider = "Example",
+                                        cidr = "192.0.2.0/24",
+                                        asn = 64500,
+                                        aliveSampled = 25,
+                                        tcpReachableCount = 3,
+                                        httpsResponseCount = 0,
+                                        httpsSuccessCount = 0,
+                                        tlsFailureCount = 3,
                                     ),
                                 ),
                         ),
@@ -87,7 +90,7 @@ class DiagnosticsToolChineseCaptionsTest {
                 .getApplication()
                 .getString(R.string.diagnostics_ipv4_whitelist_show_results)
         composeRule.onNodeWithText(showResults).performClick()
-        composeRule.onNodeWithText("可达 4/25 · 常规").assertIsDisplayed()
-        composeRule.onNodeWithText("alive 4/25 · 常规").assertDoesNotExist()
+        composeRule.onNodeWithText("Example · AS64500 · 192.0.2.0/24").assertIsDisplayed()
+        composeRule.onNodeWithText("已测试 IP 25 · TCP 连接成功 3\nHTTPS 响应 0 · HTTP 2xx 0 · TLS 失败 3").assertIsDisplayed()
     }
 }

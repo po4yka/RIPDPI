@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">Run SNI compatibility checks for TCP16-flagged ASNs.</string>
     <string name="diagnostics_byoh_idle_summary">Advanced - requires a user-controlled HTTPS server.</string>
     <string name="diagnostics_byoh_requirements_summary">Configure a host you control to answer HTTPS on the destination IP and serve at least 128 KiB.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">Compare whitelisted and regular URL groups for coarse routing restrictions.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">Fetch provider subnets and sample cached /24 ranges for whitelist behavior.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">Cache provider subnets, then sample IP addresses for TCP and HTTPS reachability.</string>
     <string name="diagnostics_dpi_suite_idle_summary">Run selected DPI probes as one aggregate suite.</string>
 </resources>

@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state
 
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import com.poyka.ripdpi.diagnostics.dpi.subnet.WhitelistedSubnetResult
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -12,21 +12,12 @@ enum class DiagnosticsIpv4WhitelistState {
     Failed,
 }
 
-@Immutable
-data class DiagnosticsIpv4WhitelistSubnetUiModel(
-    val provider: String,
-    val cidr: String,
-    val alive: String,
-    val verdict: String,
-    val tone: DiagnosticsTone,
-)
-
 @Stable
 data class DiagnosticsIpv4WhitelistToolUiModel(
     val state: DiagnosticsIpv4WhitelistState = DiagnosticsIpv4WhitelistState.Idle,
     val summary: String = "",
     val metrics: ImmutableList<DiagnosticsMetricUiModel> = persistentListOf(),
-    val rows: ImmutableList<DiagnosticsIpv4WhitelistSubnetUiModel> = persistentListOf(),
+    val rows: ImmutableList<WhitelistedSubnetResult> = persistentListOf(),
     val csv: String = "",
     val errorMessage: String? = null,
 )

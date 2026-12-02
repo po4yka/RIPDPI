@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">سازگاری SNI را برای ASNهای علامت‌گذاری‌شده با TCP16 بررسی کنید.</string>
     <string name="diagnostics_byoh_idle_summary">پیشرفته — به یک سرور HTTPS تحت کنترل کاربر نیاز دارد.</string>
     <string name="diagnostics_byoh_requirements_summary">میزبانی را که کنترل می‌کنید برای پاسخ HTTPS روی IP مقصد و ارائه دست‌کم ۱۲۸ کیبی‌بایت تنظیم کنید.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">گروه‌های URL مجاز و عادی را برای محدودیت‌های کلی مسیریابی مقایسه کنید.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">زیرشبکه‌های ارائه‌دهنده را دریافت و محدوده‌های /24 ذخیره‌شده را برای رفتار فهرست سفید آزمایش کنید.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">زیرشبکه‌های ارائه‌دهندگان را ذخیره کنید و دسترسی به نمونه‌ای از نشانی‌های IP را با TCP و HTTPS بسنجید.</string>
     <string name="diagnostics_dpi_suite_idle_summary">آزمون‌های DPI انتخاب‌شده را به‌صورت یک مجموعه اجرا کنید.</string>
 </resources>

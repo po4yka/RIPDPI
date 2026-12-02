@@ -11,7 +11,6 @@
     <string name="diagnostics_allowlist_sni_idle_summary">شغّل اختبارات توافق SNI لأرقام ASN التي علّمها TCP16.</string>
     <string name="diagnostics_byoh_idle_summary">متقدم — يتطلب خادم HTTPS يتحكم به المستخدم.</string>
     <string name="diagnostics_byoh_requirements_summary">اضبط مضيفًا تتحكم به للرد عبر HTTPS على عنوان IP الوجهة وتقديم 128 كيلوبايت ثنائي على الأقل.</string>
-    <string name="diagnostics_cidr_whitelist_idle_summary">قارن مجموعات عناوين URL المسموح بها والعادية لاكتشاف قيود التوجيه العامة.</string>
-    <string name="diagnostics_ipv4_whitelist_idle_summary">اجلب شبكات المزوّد الفرعية واختبر نطاقات /24 المخزنة مؤقتًا لاكتشاف سلوك القائمة البيضاء.</string>
+    <string name="diagnostics_ipv4_whitelist_idle_summary">احفظ الشبكات الفرعية لمزودي الخدمة، ثم اختبر عينة من عناوين IP عبر TCP وHTTPS.</string>
     <string name="diagnostics_dpi_suite_idle_summary">شغّل اختبارات DPI المحددة كمجموعة واحدة.</string>
 </resources>
