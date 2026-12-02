@@ -43,6 +43,10 @@ Runtime refresh behavior:
 
 ## Matching and merging
 
+Refreshing the catalog leaves the profile unchanged. Open a pack to preview its effect on the selected list. The dialog shows added and removed rules. A separate entry shows when a rule starts or stops matching subdomains. For example, replacing `^example.test` with `example.test` extends that rule to subdomains even though the list still has one entry. More specific exceptions still apply.
+
+Switch between Merge and Replace or change the target list to update the preview. Apply saves the selected list and activates its mode. Cancel keeps both lists and the active mode.
+
 Merging a pack keeps existing manual rules and appends rules for missing names. For example, if the list already contains `^example.com`, merging a pack that contains `domain:example.com` preserves the exact rule.
 
 Older downloaded catalogs store full names as plain entries. Refresh the catalog to recover the original scopes. In a previously applied list, add `^` to the affected names, or use Replace to overwrite that list with the corrected pack.

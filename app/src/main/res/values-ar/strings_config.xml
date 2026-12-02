@@ -869,6 +869,16 @@ fakeddisorder endhost</string>
     <string name="host_pack_badge_offline_snapshot">لقطة غير متصلة</string>
     <string name="host_pack_semantics_note">تنطبق قاعدة \u2066full:\u2069 على اسم النطاق المحدد فقط. وتشمل الأسماء بلا بادئة وقواعد \u2066domain:\u2069 النطاقات الفرعية أيضًا.</string>
     <string name="ripdpi_hosts_rule_syntax">يشمل النطاق نطاقاته الفرعية. استخدم \u2066^\u2069 للاسم المطابق تمامًا، و\u2066!\u2069 لاستثناء النطاق ونطاقاته الفرعية، و\u2066!^\u2069 لاستثناء ذلك الاسم فقط. أدخل الشبكات بصيغة CIDR ‏(\u2066192.0.2.0/24\u2069). استخدم \u2066!\u2069 لاستثناء شبكة. عند إدخال قواعد للنطاق والشبكة معًا، يجب أن يتحقق الشرطان.</string>
+    <string name="host_pack_preview_mode">القائمة النشطة: من %1$s إلى %2$s</string>
+    <string name="host_pack_preview_unchanged">لن تتغير قواعد هذه القائمة</string>
+    <string name="host_pack_preview_added">القواعد المضافة (%1$d)</string>
+    <string name="host_pack_preview_removed">القواعد المحذوفة (%1$d)</string>
+    <string name="host_pack_preview_subdomains">تشمل النطاقات الفرعية أيضًا (%1$d)</string>
+    <string name="host_pack_preview_exact">تطابق الأسماء الدقيقة فقط (%1$d)</string>
+    <string name="host_pack_preview_changed">القواعد المعدّلة (%1$d)</string>
+    <string name="host_pack_preview_previous">القواعد السابقة: %1$s</string>
+    <string name="host_pack_preview_next">القواعد التالية: %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">تطبيق حزمة %1$s</string>
     <string name="host_pack_apply_dialog_message">اختر وجهة هذه القائمة المنسّقة. يتغير حقل النص المحدد فقط.</string>
     <string name="host_pack_target_title">القائمة المستهدفة</string>

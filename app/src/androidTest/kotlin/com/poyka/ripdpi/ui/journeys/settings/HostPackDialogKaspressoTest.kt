@@ -1,8 +1,15 @@
 package com.poyka.ripdpi.ui.journeys.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.platform.app.InstrumentationRegistry
+import com.poyka.ripdpi.R
 import com.poyka.ripdpi.automation.AutomationDataPreset
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.hosts.HostPackCatalogRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.ui.journeys.JourneyPage
@@ -36,6 +43,9 @@ class HostPackDialogKaspressoTest :
     @Inject
     lateinit var appSettingsRepository: AppSettingsRepository
 
+    @Inject
+    lateinit var catalog: HostPackCatalogRepository
+
     private fun openYoutubeDialog() {
         with(AdvancedSettingsPage(composeRule)) { click(hostPackPreset("youtube")) }
         with(HostPackDialogPage(composeRule)) {
@@ -54,6 +64,25 @@ class HostPackDialogKaspressoTest :
             }
             step("Open the YouTube pack dialog and confirm") {
                 openYoutubeDialog()
+                val hosts =
+                    runBlocking {
+                        catalog
+                            .loadSnapshot()
+                            .snapshot.packs
+                            .single { it.id == "youtube" }
+                            .hosts
+                    }
+                val context = InstrumentationRegistry.getInstrumentation().targetContext
+                val added = context.getString(R.string.host_pack_preview_added, hosts.size)
+                with(HostPackDialogPage(composeRule)) { waitFor(confirm) }
+                composeRule.onNodeWithText(added).performScrollTo().assertIsDisplayed()
+                val next = context.getString(R.string.host_pack_preview_next, added)
+                composeRule.onNodeWithContentDescription(next).performScrollTo().performClick()
+                composeRule
+                    .onNodeWithText(
+                        hosts.drop(5).take(5).joinToString("\n"),
+                    ).performScrollTo()
+                    .assertIsDisplayed()
                 with(HostPackDialogPage(composeRule)) {
                     click(confirm)
                     waitGone(screenTag)

@@ -9,6 +9,59 @@ import org.junit.Test
 
 class HostPackCatalogTest {
     @Test
+    fun `replace separates names from changes to subdomain coverage even at equal counts`() {
+        val changes =
+            previewHostPackChanges(
+                "^Login.Test. media.test ^gone.test",
+                listOf("login.test", "^media.test", "^new.test"),
+                HostPackApplyModeReplace,
+            )
+        assertEquals(listOf("^new.test"), changes.added)
+        assertEquals(listOf("^gone.test"), changes.removed)
+        assertEquals(listOf("login.test"), changes.includeSubdomains)
+        assertEquals(listOf("media.test"), changes.exactOnly)
+        assertEquals(emptyList<String>(), changes.changed)
+    }
+
+    @Test
+    fun `merge preserves exclusions and exact rules and reports only newly inserted names`() {
+        val changes =
+            previewHostPackChanges(
+                "!private.test ^Keep.test ^!X.test. 192.0.2.0/24",
+                listOf("private.test", "keep.test", "x.test", "^New.test.", "new.test"),
+                HostPackApplyModeMerge,
+            )
+        assertEquals(
+            HostPackRuleChanges(listOf("new.test"), emptyList(), emptyList(), emptyList(), emptyList()),
+            changes,
+        )
+    }
+
+    @Test
+    fun `replacement reveals lifted exceptions and removed manual filters`() {
+        val changes =
+            previewHostPackChanges(
+                "owner.test ^!api.owner.test. !private.test 192.0.2.0/24 geosite:media",
+                listOf("owner.test", "^api.owner.test", "private.test"),
+                HostPackApplyModeReplace,
+            )
+        assertEquals(listOf("!^api.owner.test → ^api.owner.test", "!private.test → private.test"), changes.changed)
+        assertEquals(listOf("192.0.2.0/24", "geosite:media"), changes.removed)
+        assertEquals(emptyList<String>(), changes.added)
+    }
+
+    @Test
+    fun `comparison ignores order case trailing dots and ineffective duplicate rules`() {
+        val changes =
+            previewHostPackChanges(
+                "^First.Test FIRST.TEST. second.test",
+                listOf("SECOND.test.", "^first.test"),
+                HostPackApplyModeReplace,
+            )
+        assertEquals(HostPackRuleChanges(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()), changes)
+    }
+
+    @Test
     fun `catalog json parses host packs and sources`() {
         val catalog =
             hostPackCatalogFromJson(

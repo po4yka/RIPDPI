@@ -869,6 +869,16 @@ Fonte: %2$s</string>
     <string name="host_pack_badge_offline_snapshot">Snapshot offline</string>
     <string name="host_pack_semantics_note">Uma regra full: inclui apenas o domínio indicado. Nomes sem prefixo e regras domain: também incluem seus subdomínios.</string>
     <string name="ripdpi_hosts_rule_syntax">Um domínio inclui seus subdomínios. Use ^ para o nome exato, ! para excluir o domínio e seus subdomínios e !^ para excluir apenas esse nome. Informe as redes em formato CIDR (192.0.2.0/24). Use ! para excluir uma rede. Se houver regras de domínio e de rede, as duas condições devem ser atendidas.</string>
+    <string name="host_pack_preview_mode">Lista ativa: %1$s → %2$s</string>
+    <string name="host_pack_preview_unchanged">Nenhuma alteração nas regras desta lista</string>
+    <string name="host_pack_preview_added">Regras adicionadas (%1$d)</string>
+    <string name="host_pack_preview_removed">Regras removidas (%1$d)</string>
+    <string name="host_pack_preview_subdomains">Agora também incluem subdomínios (%1$d)</string>
+    <string name="host_pack_preview_exact">Agora correspondem apenas a nomes exatos (%1$d)</string>
+    <string name="host_pack_preview_changed">Regras alteradas (%1$d)</string>
+    <string name="host_pack_preview_previous">Regras anteriores: %1$s</string>
+    <string name="host_pack_preview_next">Próximas regras: %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">Aplicar pacote %1$s</string>
     <string name="host_pack_apply_dialog_message">Escolha para onde esta lista de hosts curada deve ir. Apenas o campo de texto selecionado muda.</string>
     <string name="host_pack_target_title">Lista de destino</string>

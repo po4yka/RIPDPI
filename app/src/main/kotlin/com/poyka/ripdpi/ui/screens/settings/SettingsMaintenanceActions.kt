@@ -71,18 +71,16 @@ internal class SettingsMaintenanceActions(
         targetMode: String,
         applyMode: String,
     ) {
-        val currentState = currentUiState()
-        val result =
-            applyCuratedHostPack(
-                currentBlacklist = currentState.hostsBlacklist,
-                currentWhitelist = currentState.hostsWhitelist,
-                presetHosts = preset.hosts,
-                targetMode = targetMode,
-                applyMode = applyMode,
-            )
-
         mutations.launch {
             updateDirect {
+                val result =
+                    applyCuratedHostPack(
+                        currentBlacklist = hostsBlacklist,
+                        currentWhitelist = hostsWhitelist,
+                        presetHosts = preset.hosts,
+                        targetMode = targetMode,
+                        applyMode = applyMode,
+                    )
                 setHostsMode(result.hostsMode)
                 setHostsBlacklist(result.hostsBlacklist)
                 setHostsWhitelist(result.hostsWhitelist)

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +15,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextReplacement
+import com.poyka.ripdpi.data.HostPackCatalog
+import com.poyka.ripdpi.data.HostPackCatalogSnapshot
+import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.service.session.config.ProfileAddressResult
 import com.poyka.ripdpi.ui.state.SettingsUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -343,6 +347,48 @@ class AdvancedSettingsScreenCharacterizationTest {
         composeRule.onNodeWithText("No matching group\nGroup 2 excluded\nExcluded subnet\n!192.0.2.0/24").assertExists()
     }
 
+    @Test
+    fun `host pack preview follows list and action and cancel preserves the exact rule`() {
+        fun awaitText(text: String) {
+            composeRule.waitUntil { composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        }
+
+        val preset = HostPackPreset("fixture", "Fixture", "", 1, listOf("example.test"))
+        val state =
+            SettingsUiState(hostsMode = "blacklist", hostsBlacklist = "^example.test", hostsWhitelist = "other.test")
+        var applied: Pair<String, String>? = null
+        setScreen(
+            uiState = state,
+            hostPackCatalog =
+                HostPackCatalogUiState(
+                    snapshot = HostPackCatalogSnapshot(catalog = HostPackCatalog(packs = listOf(preset))),
+                ),
+            onApplyHostPackPreset = { _, target, action -> applied = target to action },
+        )
+        scrollToKey("advanced_hosts")
+        val trigger = composeRule.onNodeWithTag(RipDpiTestTags.hostPackPreset(preset.id))
+        trigger.performScrollTo().performClick()
+        awaitText("No rule changes in this list")
+        composeRule.onNodeWithTag(RipDpiTestTags.HostPackApplyModeDropdown).performScrollTo().performClick()
+        composeRule.onNodeWithTag(RipDpiTestTags.hostPackApplyModeOption("replace")).performClick()
+        awaitText("Now also match subdomains (1)")
+        composeRule.onNodeWithText("Now also match subdomains (1)").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("example.test").assertExists()
+        composeRule.onNodeWithTag(RipDpiTestTags.HostPackTargetDropdown).performScrollTo().performClick()
+        composeRule.onNodeWithTag(RipDpiTestTags.hostPackTargetOption("whitelist")).performClick()
+        awaitText("Removed rules (1)")
+        composeRule.onNodeWithText("other.test").assertExists()
+        composeRule.onNodeWithText("Active list: Blacklist → Whitelist").assertExists()
+        composeRule.onNodeWithText("Now also match subdomains (1)").assertDoesNotExist()
+        composeRule.onNodeWithTag(RipDpiTestTags.HostPackApplyDismiss).performScrollTo().performClick()
+        composeRule.onNodeWithTag(RipDpiTestTags.HostPackApplyDialog).assertDoesNotExist()
+        assertEquals(null, applied)
+        trigger.performScrollTo().performClick()
+        awaitText("No rule changes in this list")
+        composeRule.onNodeWithTag(RipDpiTestTags.HostPackApplyConfirm).performScrollTo().performClick()
+        assertEquals("blacklist" to "merge", applied)
+    }
+
     // -- Helper --
 
     private fun scrollToKey(key: String) {
@@ -363,6 +409,7 @@ class AdvancedSettingsScreenCharacterizationTest {
         onTextConfirmed: (AdvancedTextSetting, String) -> Unit = { _, _ -> },
         onOptionSelected: (AdvancedOptionSetting, String) -> Unit = { _, _ -> },
         onOpenStrategyConfig: () -> Unit = {},
+        onApplyHostPackPreset: (HostPackPreset, String, String) -> Unit = { _, _, _ -> },
     ) {
         composeRule.setContent {
             RipDpiTheme {
@@ -382,7 +429,7 @@ class AdvancedSettingsScreenCharacterizationTest {
                             onToggleChanged = onToggleChanged,
                             onTextConfirmed = onTextConfirmed,
                             onOptionSelected = onOptionSelected,
-                            onApplyHostPackPreset = { _, _, _ -> },
+                            onApplyHostPackPreset = onApplyHostPackPreset,
                             onRefreshHostPackCatalog = {},
                             onRefreshStrategyPackCatalog = {},
                             onForgetLearnedHosts = {},

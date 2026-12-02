@@ -887,6 +887,16 @@ Source: %2$s</string>
     <string name="host_pack_badge_offline_snapshot">Offline snapshot</string>
     <string name="host_pack_semantics_note">A full: rule matches only the named domain. Plain names and domain: rules also match subdomains.</string>
     <string name="ripdpi_hosts_rule_syntax">A domain includes its subdomains. Use ^ for an exact name, ! to exclude a domain and its subdomains, and !^ to exclude only that name. Enter networks as CIDR (192.0.2.0/24). Use ! to exclude a network. When you enter both domain and network rules, both must match.</string>
+    <string name="host_pack_preview_mode">Active list: %1$s → %2$s</string>
+    <string name="host_pack_preview_unchanged">No rule changes in this list</string>
+    <string name="host_pack_preview_added">Added rules (%1$d)</string>
+    <string name="host_pack_preview_removed">Removed rules (%1$d)</string>
+    <string name="host_pack_preview_subdomains">Now also match subdomains (%1$d)</string>
+    <string name="host_pack_preview_exact">Now match exact names only (%1$d)</string>
+    <string name="host_pack_preview_changed">Changed rules (%1$d)</string>
+    <string name="host_pack_preview_previous">Previous rules: %1$s</string>
+    <string name="host_pack_preview_next">Next rules: %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">Apply %1$s pack</string>
     <string name="host_pack_apply_dialog_message">Choose where this curated host list should go. Only the selected text field changes.</string>
     <string name="host_pack_target_title">Target list</string>

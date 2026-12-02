@@ -663,6 +663,16 @@ fakeddisorder endhost</string>
     <string name="host_pack_badge_offline_snapshot">Офлайн-снимок</string>
     <string name="host_pack_semantics_note">Правило full: действует только для указанного домена. Имена без префикса и правила domain: охватывают и поддомены.</string>
     <string name="ripdpi_hosts_rule_syntax">Домен включает поддомены. Префикс ^ задаёт точное имя, ! исключает домен с поддоменами, а !^ исключает только это имя. Сети задаются в формате CIDR (192.0.2.0/24). Префикс ! исключает сеть. Если заданы правила и для домена, и для сети, должны выполняться оба условия.</string>
+    <string name="host_pack_preview_mode">Активный список: %1$s → %2$s</string>
+    <string name="host_pack_preview_unchanged">Правила в этом списке не изменятся</string>
+    <string name="host_pack_preview_added">Добавленные правила (%1$d)</string>
+    <string name="host_pack_preview_removed">Удалённые правила (%1$d)</string>
+    <string name="host_pack_preview_subdomains">Теперь включают и поддомены (%1$d)</string>
+    <string name="host_pack_preview_exact">Теперь только точные имена (%1$d)</string>
+    <string name="host_pack_preview_changed">Изменённые правила (%1$d)</string>
+    <string name="host_pack_preview_previous">Предыдущие правила: %1$s</string>
+    <string name="host_pack_preview_next">Следующие правила: %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">Применить набор %1$s</string>
     <string name="host_pack_apply_dialog_message">Выберите, куда должен попасть этот список хостов. Изменяется только выбранное текстовое поле.</string>
     <string name="host_pack_target_title">Целевой список</string>

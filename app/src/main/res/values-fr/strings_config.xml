@@ -83,6 +83,16 @@
     <string name="host_autolearn_ready_title">Prêt pour le prochain démarrage</string>
     <string name="host_autolearn_reset_hint_waiting">Rien n\'est encore stocké. RIPDPI écrit le fichier d\'hôtes appris après avoir réussi à apprendre un hôte.</string>
     <string name="host_autolearn_store_present_summary">Les routes d\'hôtes stockées sont disponibles sur cet appareil.</string>
+    <string name="host_pack_preview_mode">Liste active : %1$s → %2$s</string>
+    <string name="host_pack_preview_unchanged">Aucune modification des règles de cette liste</string>
+    <string name="host_pack_preview_added">Règles ajoutées (%1$d)</string>
+    <string name="host_pack_preview_removed">Règles supprimées (%1$d)</string>
+    <string name="host_pack_preview_subdomains">Incluent désormais les sous-domaines (%1$d)</string>
+    <string name="host_pack_preview_exact">Correspondent désormais uniquement au nom exact (%1$d)</string>
+    <string name="host_pack_preview_changed">Règles modifiées (%1$d)</string>
+    <string name="host_pack_preview_previous">Règles précédentes : %1$s</string>
+    <string name="host_pack_preview_next">Règles suivantes : %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">Appliquer le pack %1$s</string>
     <string name="host_pack_bundled_status_body">RIPDPI utilise l\'instantané du pack d\'hôtes sélectionné fourni avec l\'application. L\'actualisation télécharge le dernier geosite.dat, vérifie sa somme SHA-256, et ne remplace qu\'ensuite le cache local.</string>
     <string name="host_pack_download_failed_status_body">RIPDPI n\'a pas pu récupérer les derniers fichiers source du pack d\'hôtes. L\'instantané actuel du pack d\'hôtes reste actif.</string>

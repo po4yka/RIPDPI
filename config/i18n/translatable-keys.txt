@@ -3236,6 +3236,16 @@ app:host_pack_last_refresh_attempt_never
 app:host_pack_preset_body
 app:host_pack_presets_body
 app:host_pack_presets_title
+app:host_pack_preview_added
+app:host_pack_preview_changed
+app:host_pack_preview_exact
+app:host_pack_preview_mode
+app:host_pack_preview_next
+app:host_pack_preview_previous
+app:host_pack_preview_range
+app:host_pack_preview_removed
+app:host_pack_preview_subdomains
+app:host_pack_preview_unchanged
 app:host_pack_refresh_action
 app:host_pack_refresh_in_progress
 app:host_pack_refresh_source_hint

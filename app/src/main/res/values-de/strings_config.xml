@@ -83,6 +83,16 @@
     <string name="host_autolearn_ready_title">Bereit für nächsten Start</string>
     <string name="host_autolearn_reset_hint_waiting">Noch nichts gespeichert. RIPDPI schreibt die Datei der gelernten Hosts, nachdem ein Host erfolgreich gelernt wurde.</string>
     <string name="host_autolearn_store_present_summary">Gespeicherte Host-Routen sind auf diesem Gerät verfügbar.</string>
+    <string name="host_pack_preview_mode">Aktive Liste: %1$s → %2$s</string>
+    <string name="host_pack_preview_unchanged">Keine Regeländerungen in dieser Liste</string>
+    <string name="host_pack_preview_added">Hinzugefügte Regeln (%1$d)</string>
+    <string name="host_pack_preview_removed">Entfernte Regeln (%1$d)</string>
+    <string name="host_pack_preview_subdomains">Erfassen jetzt auch Subdomains (%1$d)</string>
+    <string name="host_pack_preview_exact">Erfassen jetzt nur exakte Namen (%1$d)</string>
+    <string name="host_pack_preview_changed">Geänderte Regeln (%1$d)</string>
+    <string name="host_pack_preview_previous">Vorherige Regeln: %1$s</string>
+    <string name="host_pack_preview_next">Nächste Regeln: %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">Paket %1$s anwenden</string>
     <string name="host_pack_bundled_status_body">RIPDPI verwendet den mit der App gelieferten kuratierten Host-Pack-Snapshot. Die Aktualisierung lädt die neueste geosite.dat herunter, überprüft deren SHA-256-Prüfsumme und ersetzt erst dann den Cache auf dem Gerät.</string>
     <string name="host_pack_download_failed_status_body">RIPDPI konnte die neuesten Host-Pack-Quelldateien nicht abrufen. Der aktuelle Host-Pack-Snapshot bleibt aktiv.</string>

@@ -30,6 +30,7 @@ internal fun AdvancedSettingsScreen(
 
     pendingHostPack?.let { preset ->
         HostPackApplyDialog(
+            uiState = uiState,
             preset = preset,
             targetMode = selectedHostPackTargetMode,
             applyMode = selectedHostPackApplyMode,

@@ -885,6 +885,16 @@ fakeddisorder endhost</string>
     <string name="fake_order_card_runtime_default">ترتیب پیش‌فرض</string>
     <string name="fake_order_card_seqmode_title">حالت توالی جعلی</string>
     <string name="host_pack_action_title">حالت اعمال</string>
+    <string name="host_pack_preview_mode">فهرست فعال: از %1$s به %2$s</string>
+    <string name="host_pack_preview_unchanged">قواعد این فهرست تغییری نمی‌کنند</string>
+    <string name="host_pack_preview_added">قواعد افزوده‌شده (%1$d)</string>
+    <string name="host_pack_preview_removed">قواعد حذف‌شده (%1$d)</string>
+    <string name="host_pack_preview_subdomains">اکنون زیردامنه‌ها را نیز شامل می‌شوند (%1$d)</string>
+    <string name="host_pack_preview_exact">اکنون فقط با نام دقیق منطبق می‌شوند (%1$d)</string>
+    <string name="host_pack_preview_changed">قواعد تغییرکرده (%1$d)</string>
+    <string name="host_pack_preview_previous">قواعد قبلی: %1$s</string>
+    <string name="host_pack_preview_next">قواعد بعدی: %1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">اعمال بسته %1$s</string>
     <string name="host_pack_apply_replace">جایگزینی</string>
     <string name="host_pack_badge_bundled">همراه</string>

@@ -126,6 +126,16 @@
     <string name="host_autolearn_reset_hint_ready">如果希望下次 RIPDPI 启动时从零开始重新学习每个主机,请使用此项。</string>
     <string name="host_autolearn_runtime_summary">当前会话：已学习 %1$d · 已惩罚 %2$d · 已阻止 %3$d</string>
     <string name="host_autolearn_store_title">存储的路由可用</string>
+    <string name="host_pack_preview_mode">启用的列表：%1$s → %2$s</string>
+    <string name="host_pack_preview_unchanged">此列表的规则无变化</string>
+    <string name="host_pack_preview_added">新增规则（%1$d）</string>
+    <string name="host_pack_preview_removed">移除规则（%1$d）</string>
+    <string name="host_pack_preview_subdomains">现在也匹配子域名（%1$d）</string>
+    <string name="host_pack_preview_exact">现在仅匹配完整域名（%1$d）</string>
+    <string name="host_pack_preview_changed">已更改的规则（%1$d）</string>
+    <string name="host_pack_preview_previous">上一页规则：%1$s</string>
+    <string name="host_pack_preview_next">下一页规则：%1$s</string>
+    <string name="host_pack_preview_range">%1$d–%2$d / %3$d</string>
     <string name="host_pack_apply_dialog_title">应用 %1$s 主机包</string>
     <string name="host_pack_badge_downloaded">已下载</string>
     <string name="host_pack_degraded_status_body_incompatible">RIPDPI 无法在本设备上使用缓存的控制面快照,因此回退到了应用附带的内置快照。</string>

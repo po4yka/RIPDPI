@@ -141,18 +141,22 @@ fun normalizeHostSpecToken(token: String): String? {
 private fun normalizePackDomain(name: String): String? =
     normalizeHostSpecToken(name.trimEnd('.'))?.takeUnless { '/' in it }
 
+internal fun canonicalHostListRule(token: String): String? {
+    val name = token.trimStart('!', '^')
+    val prefix =
+        when (val flags = token.substring(0, token.length - name.length)) {
+            "", "^", "!", "!^" -> flags
+            "^!" -> "!^"
+            else -> return null
+        }
+    return normalizePackDomain(name)?.let { prefix + it }
+}
+
+internal fun hostListTokens(text: String): Sequence<String> =
+    text.splitToSequence(Regex("\\s+")).filter(String::isNotEmpty)
+
 fun extractNormalizedHostTokens(spec: String): List<String> =
-    spec
-        .splitToSequence(Regex("\\s+"))
-        .mapNotNull { token ->
-            val name =
-                when {
-                    token.startsWith("!^") || token.startsWith("^!") -> token.drop(2)
-                    token.startsWith('!') || token.startsWith('^') -> token.drop(1)
-                    else -> token
-                }
-            normalizePackDomain(name)
-        }.toList()
+    hostListTokens(spec).mapNotNull(::canonicalHostListRule).map { it.trimStart('!', '^') }.toList()
 
 private fun collectPackHosts(tokens: Sequence<String>): List<String> {
     val rules = linkedMapOf<String, String>()
@@ -195,6 +199,19 @@ fun mergeHostPackHosts(
     return existingText + separator + formattedMissing
 }
 
+internal fun updatedHostPackText(
+    currentTargetText: String,
+    presetHosts: List<String>,
+    applyMode: String,
+): String =
+    if (applyMode ==
+        HostPackApplyModeMerge
+    ) {
+        mergeHostPackHosts(currentTargetText, presetHosts)
+    } else {
+        formatHostPackHosts(presetHosts)
+    }
+
 fun applyCuratedHostPack(
     currentBlacklist: String,
     currentWhitelist: String,
@@ -212,11 +229,7 @@ fun applyCuratedHostPack(
             HostPackTargetWhitelist -> currentWhitelist
             else -> currentBlacklist
         }
-    val updatedTargetText =
-        when (applyMode) {
-            HostPackApplyModeMerge -> mergeHostPackHosts(currentTargetText, presetHosts)
-            else -> formatHostPackHosts(presetHosts)
-        }
+    val updatedTargetText = updatedHostPackText(currentTargetText, presetHosts, applyMode)
 
     return when (normalizedTargetMode) {
         HostPackTargetWhitelist -> {

@@ -374,6 +374,7 @@ internal fun HostPackPresetCard(
 
 @Composable
 internal fun HostPackApplyDialog(
+    uiState: SettingsUiState,
     preset: HostPackPreset,
     targetMode: String,
     applyMode: String,
@@ -382,6 +383,7 @@ internal fun HostPackApplyDialog(
     onDismiss: () -> Unit,
     onApply: () -> Unit,
 ) {
+    val changes = rememberHostPackRuleChanges(uiState, preset, targetMode, applyMode)
     RipDpiDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.host_pack_apply_dialog_title, preset.title),
@@ -393,11 +395,13 @@ internal fun HostPackApplyDialog(
                 testTag = RipDpiTestTags.HostPackApplyDismiss,
             ),
         confirmAction =
-            RipDpiDialogAction(
-                label = stringResource(R.string.host_pack_apply_confirm),
-                onClick = onApply,
-                testTag = RipDpiTestTags.HostPackApplyConfirm,
-            ),
+            changes?.let {
+                RipDpiDialogAction(
+                    label = stringResource(R.string.host_pack_apply_confirm),
+                    onClick = onApply,
+                    testTag = RipDpiTestTags.HostPackApplyConfirm,
+                )
+            },
         visuals =
             RipDpiDialogVisuals(
                 message = stringResource(R.string.host_pack_apply_dialog_message),
@@ -410,6 +414,7 @@ internal fun HostPackApplyDialog(
             onTargetModeChanged = onTargetModeChanged,
             onApplyModeChanged = onApplyModeChanged,
         )
+        HostPackCoveragePreview(uiState.hostsMode, targetMode, changes)
     }
 }
 
