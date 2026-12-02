@@ -1,0 +1,11 @@
+{
+  "change": "local-network-dns",
+  "evidence_summary": "Six service tests and fourteen DNS screen tests passed. The API 37 arm64 emulator passed a native SOCKS exchange for printer. Rust routing and cancellation tests, Clippy, and just ci-gates passed.",
+  "execution_sha256": "c9d04010cfd0ba5878c2c9fdd4c6235084455322ed65e87dcd33f96f67c6c7f6",
+  "issue_sha256": "f67438f660e53ba7ba4e71c82ab45d08b5b824fd11cdc9bcc7bf7d2a7fe21385",
+  "outcome": "done",
+  "prepared_at": "2026-12-02T10:17:33Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "DNS-1796201205147475"
+}

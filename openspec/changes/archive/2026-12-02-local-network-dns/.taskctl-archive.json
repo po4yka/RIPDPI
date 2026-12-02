@@ -1,0 +1,8 @@
+{
+  "archived_at": "2026-12-02T10:17:08Z",
+  "change": "local-network-dns",
+  "commit_sha": "adbfc1f8bc47b61ed593b7fc72378eed00665904",
+  "outcome": "review",
+  "schema": 1,
+  "task_id": "DNS-1796201205147475"
+}

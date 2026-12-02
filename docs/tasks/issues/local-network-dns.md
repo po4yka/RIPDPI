@@ -2,7 +2,7 @@
 id: DNS-1796201205147475
 title: Resolve local DNS names on a selected network
 kind: feature
-status: review
+status: done
 area: dns
 priority: high
 owner: Network runtime
@@ -12,6 +12,9 @@ spec_mode: required
 openspec_change: local-network-dns
 created: 2026-12-02
 updated: 2026-12-02
+closed_at: "2026-12-02T10:17:33Z"
+closed_reason: All acceptance criteria and required evidence passed.
+evidence_summary: Six service tests and fourteen DNS screen tests passed. The API 37 arm64 emulator passed a native SOCKS exchange for printer. Rust routing and cancellation tests, Clippy, and just ci-gates passed.
 ---
 
 ## Goal
