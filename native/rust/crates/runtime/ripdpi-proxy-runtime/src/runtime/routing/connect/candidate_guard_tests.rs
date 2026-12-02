@@ -3,14 +3,29 @@ use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::destination_routing::DestinationEgress;
 use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, RuntimeConfig, UpstreamSocksConfig};
 use ripdpi_session_limit::DEFAULT_EXIT_IP_SESSION_CAP;
+use socket2::{Domain, Socket, Type};
 use std::io::{self, Read, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::{Duration, Instant};
 
 fn listener() -> TcpListener {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind candidate");
     listener.set_nonblocking(true).expect("nonblocking listener");
     listener
+}
+
+fn dual_stack_loopback() -> (TcpListener, Socket) {
+    for _ in 0..16 {
+        let ipv6 = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).expect("bind IPv6 origin");
+        let port = ipv6.local_addr().expect("IPv6 origin address").port();
+        let ipv4 = Socket::new(Domain::IPV4, Type::STREAM, None).expect("create IPv4 socket");
+        match ipv4.bind(&SocketAddr::from((Ipv4Addr::LOCALHOST, port)).into()) {
+            Ok(()) => return (ipv6, ipv4),
+            Err(error) if error.kind() == io::ErrorKind::AddrInUse => continue,
+            Err(error) => panic!("bind IPv4 origin: {error}"),
+        }
+    }
+    panic!("could not reserve the same loopback port for IPv4 and IPv6");
 }
 
 fn accept_service(listener: &TcpListener) -> TcpStream {
@@ -188,13 +203,12 @@ fn a_direct_ipv6_address_wins_while_the_ipv4_socks_route_is_waiting() {
         DestinationIpMatcher, DestinationIpMatcherKind, DestinationRoutingAction, DestinationRoutingNetwork,
         DestinationRoutingRule,
     };
-    use std::net::Ipv6Addr;
-
     let upstream = listener();
-    let origin = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).expect("bind IPv6 origin");
+    let (origin, ipv4) = dual_stack_loopback();
     let second = origin.local_addr().unwrap();
     let first = SocketAddr::from((Ipv4Addr::LOCALHOST, second.port()));
-    let forbidden_direct = TcpListener::bind(first).expect("reserve IPv4 origin");
+    ipv4.listen(1).expect("listen on IPv4 origin");
+    let forbidden_direct = TcpListener::from(ipv4);
     forbidden_direct.set_nonblocking(true).unwrap();
     let mut config = RuntimeConfig::default();
     config.network.ipv6 = true;
@@ -233,14 +247,11 @@ fn a_direct_ipv6_address_wins_while_the_ipv4_socks_route_is_waiting() {
 #[test]
 fn ipv6_uses_its_own_fallback_route_after_both_first_attempts_fail() {
     use ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT;
-    use std::net::Ipv6Addr;
 
-    let origin = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).unwrap();
+    let (origin, _refused) = dual_stack_loopback();
     origin.set_nonblocking(true).unwrap();
     let second = origin.local_addr().unwrap();
     let first = SocketAddr::from((Ipv4Addr::LOCALHOST, second.port()));
-    let refused = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::STREAM, None).unwrap();
-    refused.bind(&first.into()).unwrap();
     let upstream = listener();
     let mut ipv4 = DesyncGroup::new(0);
     ipv4.matches.filters.ipset.push("127.0.0.1/32".parse().unwrap());
