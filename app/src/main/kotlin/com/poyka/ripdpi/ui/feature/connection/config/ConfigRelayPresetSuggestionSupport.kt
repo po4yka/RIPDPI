@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.feature.connection.config
 import com.poyka.ripdpi.data.RelayPresetSuggestion
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityRecord
-import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.RelayPresetSuggestionUiState
 import com.poyka.ripdpi.data.status.FailureClass as RuntimeFailureClass
@@ -36,57 +35,7 @@ internal fun resolveRelayPresetSuggestion(
     }
 }
 
-internal fun TransportRemediationKind.toRelayPresetReason(): String =
-    when (this) {
-        TransportRemediationKind.OWNED_STACK_ACTION -> {
-            "Direct-mode diagnostics report owned-stack only is viable on this network. " +
-                "The suggested preset is a remediation hint pending an owned-stack switch."
-        }
-
-        TransportRemediationKind.BROWSER_FALLBACK -> {
-            "Direct-mode diagnostics flagged transparent-TLS interference on this network. " +
-                "Use the suggested preset to favour a browser-camouflage relay path."
-        }
-
-        TransportRemediationKind.QUIC_FALLBACK -> {
-            "Direct-mode diagnostics report TCP-only direct paths on this network. " +
-                "Use the suggested preset to favour a QUIC-capable relay path."
-        }
-
-        TransportRemediationKind.DOMESTIC_DIRECT_RELAY_FOREIGN -> {
-            "Direct-mode diagnostics report foreign-destination IP blocking on this network. " +
-                "Use the suggested preset to route foreign-destination traffic via a domestic-egress relay."
-        }
-
-        TransportRemediationKind.NO_RELIABLE_RELAY_HINT -> {
-            "Direct-mode diagnostics report no reliable transparent direct path yet. " +
-                "Use the suggested preset until further evidence narrows the relay choice."
-        }
-    }
-
-private fun relayPresetEvidenceReason(serviceTelemetry: ServiceTelemetrySnapshot): String? =
-    when {
-        serviceTelemetry.status != AppStatus.Running -> {
-            null
-        }
-
-        serviceTelemetry.hasWhitelistPressureEvidence() -> {
-            "Recent runtime diagnostics show whitelist-style routing pressure on this cellular network. " +
-                "Use the Russian mobile relay preset to keep domestic traffic direct while shifting " +
-                "foreign relay paths."
-        }
-
-        serviceTelemetry.hasRelayOrWarpDegradation() -> {
-            "Recent relay or WARP control-plane telemetry is degraded on this cellular network. " +
-                "Use the Russian mobile relay preset before foreign relay reachability collapses."
-        }
-
-        else -> {
-            null
-        }
-    }
-
-private fun ServiceTelemetrySnapshot.hasWhitelistPressureEvidence(): Boolean =
+internal fun ServiceTelemetrySnapshot.hasWhitelistPressureEvidence(): Boolean =
     recentPressureTexts().any { text ->
         text.contains("whitelist_sni") ||
             text.contains("transport_vpn") ||
@@ -95,7 +44,7 @@ private fun ServiceTelemetrySnapshot.hasWhitelistPressureEvidence(): Boolean =
     } ||
         runtimeFieldTelemetry.failureClass == RuntimeFailureClass.FingerprintPolicy
 
-private fun ServiceTelemetrySnapshot.hasRelayOrWarpDegradation(): Boolean =
+internal fun ServiceTelemetrySnapshot.hasRelayOrWarpDegradation(): Boolean =
     relayTelemetry.isDegradedControlPlane() ||
         warpTelemetry.isDegradedControlPlane() ||
         runtimeFieldTelemetry.failureClass in

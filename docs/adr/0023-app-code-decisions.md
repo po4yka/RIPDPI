@@ -45,3 +45,9 @@ The tone and variant enums of the shared components (`RipDpiCardVariant`, `RipDp
 ### ui/navigation/NavigationGraphs.kt#ConnectionGraph
 
 `ConnectionGraph` and `SettingsGraph` are the type-safe keys of the nested Connection and Settings graphs, so `NavHostController.getBackStackEntry` can match a graph. They are not in `Route`, because a graph is a wrapper and never a leaf of the back stack. They stay in `ui.navigation` with `Route`: the navigation library stores their serial names, which are their fully qualified names, in the saved back stack. The navigation host that builds the graphs is in `ui.shell`.
+
+### ui/feature/home/actuator/RipDpiConnectionActuatorText.kt
+
+- `ActuatorHeadline`: the state is the main status text of the header. It uses the foreground ink. Only the degraded and fault states use a semantic color, and each state has its own symbol, so color never carries the state alone. The metadata stays neutral.
+- `ActuatorStateText`: the state text cross-fades when it changes, as the symbol beside it does. One node owns the text and the live region. The two copies that fade have no semantics, so a change is announced once. With animations off, it is plain text.
+- `ActuatorRouteLabels`: the trailing label shows one line, because a saved profile name can be long and the header height must stay stable.

@@ -8,7 +8,6 @@ import com.poyka.ripdpi.data.strategy.normalizeAppRoutingPolicyMode
 import com.poyka.ripdpi.data.strategy.normalizeDhtMitigationMode
 import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnMaxHosts
 import com.poyka.ripdpi.data.strategy.normalizeHostAutolearnPenaltyTtlHours
-import com.poyka.ripdpi.data.warp.toWarpSettingsModel
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import kotlinx.collections.immutable.toImmutableList
@@ -39,54 +38,6 @@ internal fun AppSettings.buildAutolearnUiState(
         hostAutolearnLastGroup = proxyTelemetry.lastAutolearnGroup,
         hostAutolearnLastAction = proxyTelemetry.lastAutolearnAction,
     )
-
-internal fun AppSettings.buildWarpUiState(
-    suggestedAmneziaPresetId: String = "",
-    suggestedAmneziaPresetLabel: String = "",
-): WarpUiState {
-    val warp = toWarpSettingsModel()
-    return WarpUiState(
-        enabled = warp.enabled,
-        routeMode = warp.routeMode,
-        routeHosts = warp.routeHosts,
-        builtInRulesEnabled = warp.builtInRulesEnabled,
-        profileId = warp.profile.profileId,
-        accountKind = warp.profile.accountKind,
-        zeroTrustOrg = warp.profile.zeroTrustOrg,
-        setupState = warp.profile.setupState,
-        lastScannerMode = warp.profile.lastScannerMode,
-        endpointSelectionMode = warp.endpointSelectionMode,
-        manualEndpointHost = warp.manualEndpoint.host,
-        manualEndpointIpv4 = warp.manualEndpoint.ipv4,
-        manualEndpointIpv6 = warp.manualEndpoint.ipv6,
-        manualEndpointPort = warp.manualEndpoint.port,
-        scannerAvailable = false,
-        scannerEnabled = warp.scannerEnabled,
-        scannerParallelism = warp.scannerParallelism,
-        scannerMaxRttMs = warp.scannerMaxRttMs,
-        amneziaPreset = warp.amneziaPreset,
-        amneziaEnabled = warp.amnezia.enabled,
-        amneziaJc = warp.amnezia.jc,
-        amneziaJmin = warp.amnezia.jmin,
-        amneziaJmax = warp.amnezia.jmax,
-        amneziaWireProfile = warp.amnezia.wireProfile,
-        amneziaI1 = warp.amnezia.i1,
-        amneziaI2 = warp.amnezia.i2,
-        amneziaI3 = warp.amnezia.i3,
-        amneziaI4 = warp.amnezia.i4,
-        amneziaI5 = warp.amnezia.i5,
-        amneziaH1 = warp.amnezia.h1,
-        amneziaH2 = warp.amnezia.h2,
-        amneziaH3 = warp.amnezia.h3,
-        amneziaH4 = warp.amnezia.h4,
-        amneziaS1 = warp.amnezia.s1,
-        amneziaS2 = warp.amnezia.s2,
-        amneziaS3 = warp.amnezia.s3,
-        amneziaS4 = warp.amnezia.s4,
-        amneziaSuggestedPresetId = suggestedAmneziaPresetId,
-        amneziaSuggestedPresetLabel = suggestedAmneziaPresetLabel,
-    )
-}
 
 internal fun AppSettings.buildRoutingProtectionUiState(
     snapshot: RoutingProtectionCatalogSnapshot,
@@ -200,29 +151,3 @@ private fun AppSettings.shouldSuggestDhtMitigation(
     !fullTunnelMode &&
         normalizeDhtMitigationMode(dhtMitigationMode) == DhtMitigationModeOff &&
         (presets.any { it.enabled } || antiCorrelationEnabled || serviceTelemetry.hasRecentRoutingPressure())
-
-private fun dhtMitigationSuggestionBody(serviceTelemetry: ServiceTelemetrySnapshot): String {
-    val dhtCorrelationReason = serviceTelemetry.runtimeFieldTelemetry.dhtTriggerCorrelationReason
-    return when {
-        dhtCorrelationReason != null -> {
-            "$dhtCorrelationReason Enable DHT trigger mitigation so known trigger CIDRs do not keep " +
-                "destabilizing relay or WARP paths."
-        }
-
-        serviceTelemetry.hasRecentRoutingPressure() -> {
-            "Recent runtime failures suggest control-plane instability while split routing is active. " +
-                "Known DHT trigger CIDRs can destabilize WARP, relay, or control-plane paths on mobile networks."
-        }
-
-        else -> {
-            "Split-routing protection is active, but DHT mitigation is still off. Known trigger CIDRs can " +
-                "destabilize WARP, relay, or control-plane paths on mobile networks."
-        }
-    }
-}
-
-private fun ServiceTelemetrySnapshot.hasRecentRoutingPressure(): Boolean =
-    runtimeFieldTelemetry.dhtTriggerCorrelationActive ||
-        listOf(proxyTelemetry, relayTelemetry, warpTelemetry).any { telemetry ->
-            telemetry.lastFailureClass?.isNotBlank() == true || telemetry.lastError?.isNotBlank() == true
-        }
