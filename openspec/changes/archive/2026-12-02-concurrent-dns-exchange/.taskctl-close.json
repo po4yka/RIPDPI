@@ -1,0 +1,11 @@
+{
+  "change": "concurrent-dns-exchange",
+  "evidence_summary": "Four native crates passed 1637 tests. Loopback fixtures verified upstream counts, response IDs, independent cancellation, fresh retries, signed responses and route isolation.",
+  "execution_sha256": "aaa00510e824ef7c1c8bb029bb3869ddd42bfac94a5d7ddd32a12588e407c4ee",
+  "issue_sha256": "fd045f64d5ebef9b3a6de2e29d98065409a01f257f61aeca6b901edfade91406",
+  "outcome": "done",
+  "prepared_at": "2026-12-02T07:42:41Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "DNS-1796194740828336"
+}

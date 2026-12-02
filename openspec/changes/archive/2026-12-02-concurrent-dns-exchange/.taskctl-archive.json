@@ -1,0 +1,8 @@
+{
+  "archived_at": "2026-12-02T07:42:39Z",
+  "change": "concurrent-dns-exchange",
+  "commit_sha": "4f529cf47bd03e73c231cdfbb664c45756073508",
+  "outcome": "review",
+  "schema": 1,
+  "task_id": "DNS-1796194740828336"
+}
