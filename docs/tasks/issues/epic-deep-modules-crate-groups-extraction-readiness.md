@@ -97,6 +97,14 @@ Serialized files, resolved by the integrator on the combined tree: `config/stati
 - Checks on the final tree: all 57 debug Kotlin compile tasks, the unit tests of every changed module and `:app` (one run had `PluggableTransportReachabilityProbeTest.frontBeyondTargetLimitDoesNotOpenNetworkConnection` fail under load; the test and the probe are unchanged from main apart from the package, and the test passed alone three times and in the previous full run), `staticAnalysis`, lint, `just ci-gates`, and the structure, ratchet, and diagnostics boundary gates. Not verified: device or emulator runs, and the `xrayLinked` variant.
 - Open: only `app` has structure findings (32 wide directories, 4 cycles).
 
+## Wave 1 app module (2026-12-03)
+
+- `app` is at zero findings and enforced (17 lane commits plus one commit that places the files main added during the lane). The lane rebased onto main twice; main's CIDR whitelist files, which the lane had moved, are deleted as on main. ADR 0023 records the app decisions.
+- The screenshot test classes moved into feature packages, and their Roborazzi goldens moved with them: 363 renames with identical bytes, 447 PNG files before and after, no record or bless task. The owner approved this on 2026-12-02.
+- Checks at the lane tip: nine debug Kotlin compile tasks, `verifyRoborazziGithubDebug` with no new or changed image, `:app:lintGithubDebug`, the structure, architecture-health, file LoC, and comment ratchet gates, `just ci-gates`, and R8 seeds equal to main (19,690 classes after package normalization). `:app:testGithubDebugUnitTest` has 3 failures and `staticAnalysis` 2 failed tasks; the lane ran each on main `a17a5d6418` and they fail there too (`UiModelStabilityContractTest`, `TerminologyCanonTest`, `AdvancedSettingsSectionsTest`, `verifyAppEngineBoundary`, `:core:service:detekt`). Not verified: device or emulator runs.
+- Follow-up CIC-1796280420046833: the moved `app` and `core/service` files are outside the feature-spread rule until it lands.
+- With this merge every Kotlin module and every Rust group is enforced, except `ripdpi-proxy-runtime/src/runtime/state` (wave 2).
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
