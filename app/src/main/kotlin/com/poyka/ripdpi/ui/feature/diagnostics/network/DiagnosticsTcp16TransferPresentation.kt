@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.diagnostics.state
+package com.poyka.ripdpi.ui.feature.diagnostics.network
 
 import androidx.annotation.StringRes
 import com.poyka.ripdpi.R

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.settings
+package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled

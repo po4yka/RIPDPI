@@ -32,7 +32,6 @@ import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.components.inputs.validateIntRange
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
-import com.poyka.ripdpi.ui.screens.settings.LearnedHostsRoute
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsSection
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedTextSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedTextSetting

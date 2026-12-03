@@ -22,9 +22,9 @@ import com.poyka.ripdpi.service.session.config.ProfileAddressResult
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
-import com.poyka.ripdpi.ui.screens.settings.ProfileAddressInput
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedNotice
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsActions
+import com.poyka.ripdpi.ui.screens.settings.main.ProfileAddressInput
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedTextSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedToggleSetting

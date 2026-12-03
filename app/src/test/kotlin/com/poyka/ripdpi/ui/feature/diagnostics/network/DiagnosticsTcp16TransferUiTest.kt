@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.diagnostics.state
+package com.poyka.ripdpi.ui.feature.diagnostics.network
 
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.diagnostics.dpi.reach.AttemptResult

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.settings
+package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

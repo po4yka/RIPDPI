@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.settings
+package com.poyka.ripdpi.ui.screens.settings.advanced.sections
 
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -31,15 +31,9 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.screens.settings.main.ProfileAddressInput
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.persistentListOf
-
-internal data class ProfileAddressInput(
-    val host: String = "",
-    val ip: String = "",
-    val port: String = "443",
-    val protocol: String = "tls",
-)
 
 private val protocolOptions =
     persistentListOf(

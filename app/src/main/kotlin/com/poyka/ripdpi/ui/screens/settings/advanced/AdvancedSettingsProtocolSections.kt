@@ -5,10 +5,10 @@ import com.poyka.ripdpi.data.HostPackPreset
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
-import com.poyka.ripdpi.ui.screens.settings.ProfileAddressLookupButton
 import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostsSection
 import com.poyka.ripdpi.ui.screens.settings.advanced.routing.warpSection
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsActions
+import com.poyka.ripdpi.ui.screens.settings.advanced.sections.ProfileAddressLookupButton
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.detectionResistanceSection
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.httpParserSection
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.httpsSection

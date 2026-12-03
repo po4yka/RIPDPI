@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.settings
+package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,8 +13,6 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.service.session.config.LearnedHostEntry
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
-import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostAutolearnBlockProviderLabel
-import com.poyka.ripdpi.ui.screens.settings.advanced.routing.hostAutolearnBlockSignalLabel
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import java.text.DateFormat
 import java.util.Date

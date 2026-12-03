@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.integration
+package com.poyka.ripdpi.integration.network
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.core.LearnedHostNativeBindings

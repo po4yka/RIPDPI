@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.settings
+package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

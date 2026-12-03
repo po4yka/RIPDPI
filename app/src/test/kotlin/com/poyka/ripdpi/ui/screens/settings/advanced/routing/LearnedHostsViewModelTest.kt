@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.settings
+package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
 import com.poyka.ripdpi.service.session.config.LearnedHostActionResult
 import com.poyka.ripdpi.service.session.config.LearnedHostCursor

@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.diagnostics.state
+package com.poyka.ripdpi.ui.screens.diagnostics.state.session
 
 import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticProfile
@@ -9,8 +9,8 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
-import com.poyka.ripdpi.ui.screens.diagnostics.state.session.SelectiveMatrixProfileId
-import com.poyka.ripdpi.ui.screens.diagnostics.state.session.canOpenSelectiveMatrix
+import com.poyka.ripdpi.ui.screens.diagnostics.state.FakeDiagnosticsManager
+import com.poyka.ripdpi.ui.screens.diagnostics.state.createDiagnosticsViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle

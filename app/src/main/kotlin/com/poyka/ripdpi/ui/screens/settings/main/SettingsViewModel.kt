@@ -14,7 +14,6 @@ import com.poyka.ripdpi.ui.feature.connection.runtime.messageResource
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.HostPackCatalogUiState
 import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
-import com.poyka.ripdpi.ui.screens.settings.ProfileAddressInput
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.BufferOverflow

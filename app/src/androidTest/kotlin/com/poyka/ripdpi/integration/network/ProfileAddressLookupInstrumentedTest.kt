@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.integration
+package com.poyka.ripdpi.integration.network
 
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.runtime.probe.ProfileAddressNativeBindings
