@@ -1,10 +1,12 @@
-package com.poyka.ripdpi.ui.screens.diagnostics.state
-
+package com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackNetworkUnavailable
 import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackReport
 import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackRunner
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.MaxPortDigits
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.NodeAddressCheckTarget
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.nodeCheckTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

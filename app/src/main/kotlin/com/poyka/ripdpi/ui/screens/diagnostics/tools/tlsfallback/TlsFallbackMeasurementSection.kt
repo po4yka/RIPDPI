@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.ui.screens.diagnostics
+package com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,8 +15,6 @@ import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackDelayMs
 import com.poyka.ripdpi.service.check.tlsfallback.TlsRoundResult
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackUiState
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @Composable

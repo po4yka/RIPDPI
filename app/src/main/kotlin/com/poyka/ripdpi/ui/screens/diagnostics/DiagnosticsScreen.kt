@@ -68,6 +68,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.sections.ToolsSection
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsScreenUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsManualProbeInputActions
 import com.poyka.ripdpi.ui.screens.diagnostics.state.session.canOpenSelectiveMatrix
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback.TlsFallbackSheet
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons

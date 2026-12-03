@@ -63,6 +63,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.nodeAddressCheckI
 import com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap.pcapCaptureListItem
 import com.poyka.ripdpi.ui.screens.diagnostics.tools.replay.pastReplaysItem
 import com.poyka.ripdpi.ui.screens.diagnostics.tools.rkn.RknBlockDiagnosisScreen
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback.tlsFallbackItem
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.MetricsRow
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.diagnosticToolStateLabelRes
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.label

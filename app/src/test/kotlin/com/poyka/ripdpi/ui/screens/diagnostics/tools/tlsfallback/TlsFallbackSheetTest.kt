@@ -1,5 +1,4 @@
-package com.poyka.ripdpi.ui.screens.diagnostics
-
+package com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
@@ -15,11 +14,12 @@ import com.poyka.ripdpi.service.check.tlsfallback.TlsAttemptOutcome
 import com.poyka.ripdpi.service.check.tlsfallback.TlsAttemptResult
 import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackReport
 import com.poyka.ripdpi.service.check.tlsfallback.TlsRoundResult
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachMode
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsApproachesUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsShareUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackUiState
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachesUiModel
+import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsShareUiModel
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsShareActions
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsToolsNavActions
+import com.poyka.ripdpi.ui.screens.diagnostics.sections.ToolsSection
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

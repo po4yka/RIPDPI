@@ -1,7 +1,7 @@
-package com.poyka.ripdpi.ui.screens.diagnostics.state
+package com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback
 
 import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackReport
-import com.poyka.ripdpi.util.MainDispatcherRule
+import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation

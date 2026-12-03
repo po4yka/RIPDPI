@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.integration
+package com.poyka.ripdpi.integration.network
 
 import com.poyka.ripdpi.service.check.tlsfallback.TlsAttemptOutcome
 import com.poyka.ripdpi.service.check.tlsfallback.TlsFallbackRunner

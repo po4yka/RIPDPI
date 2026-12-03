@@ -1,5 +1,4 @@
-package com.poyka.ripdpi.ui.screens.diagnostics
-
+package com.poyka.ripdpi.ui.screens.diagnostics.tools.tlsfallback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
@@ -13,12 +12,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
-import com.poyka.ripdpi.ui.components.cards.RipDpiCardVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiBottomSheet
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackUiState
-import com.poyka.ripdpi.ui.screens.diagnostics.state.TlsFallbackViewModel
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck.NodeAddressTargetFields
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
+import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 
 internal fun LazyListScope.tlsFallbackItem(onOpen: () -> Unit) {
     item(key = "tls_fallback") {
