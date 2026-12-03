@@ -1,7 +1,7 @@
 ---
 task_id: DGN-1796233485960454
 change: tls-fallback-measurement
-commit_sha: b198a3235b431bd173cd67bbc39c6e399a65d69c
+commit_sha: 865f7f619aaf9f84ce457f76d9dce3d1c5a88c61
 local: blocked
 local_evidence: Focused tests, Android lint, screen goldens and offline CI gates passed. Two existing checks block staticAnalysis.
 remote_ci: required
@@ -44,5 +44,6 @@ also differed by one byte. The fast pair had no backup connection.
 - Fourteen app tests passed across the sheet, form and node address screen. They cover manual activation, cancellation, immediate restarts, edited inputs, both attempts, the unused backup and signed differences.
 - Both existing node address screen screenshot tests passed with their original fixtures.
 - The Android tests verified handshakes against a private test trust root and measured the actual TLS records for an immediate fatal alert through the production runner.
+- A visual check on the API 37 emulator showed both rounds, the cancelled primary, its byte count and the signed differences in the comparison sheet. The check used the delayed-primary result from the loopback table.
 - Android lint reported zero errors for the app and both service editions. Play debug Kotlin compilation and the offline CI gates passed.
 - Repository-wide static analysis still reports existing service resource imports in the app boundary check and Detekt findings in seven unchanged service files.
