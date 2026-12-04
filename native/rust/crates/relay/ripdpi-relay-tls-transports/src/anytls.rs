@@ -161,7 +161,7 @@ impl AnyTlsChainHop {
 ///
 /// # Cancel safety
 /// cancel-safe: the client's owned worker returns an unused session to the pool.
-pub async fn connect_anytls_tcp(
+pub(crate) async fn connect_anytls_tcp(
     hop: &AnyTlsChainHop,
     target: &str,
 ) -> io::Result<impl AsyncRead + AsyncWrite + Unpin + Send + use<>> {
@@ -175,7 +175,7 @@ pub async fn connect_anytls_tcp(
 ///
 /// # Cancel safety
 /// cancel-safe: cancellation signals the owned handshake; hop shutdown retains its join.
-pub async fn connect_anytls_tcp_over<S>(
+pub(crate) async fn connect_anytls_tcp_over<S>(
     hop: &AnyTlsChainHop,
     transport: S,
     target: &str,
@@ -188,7 +188,7 @@ where
     stream.into_io().map_err(to_io_error)
 }
 
-pub fn anytls_proxy_target(config: &AnyTlsClientConfig) -> String {
+pub(crate) fn anytls_proxy_target(config: &AnyTlsClientConfig) -> String {
     format!("{}:{}", config.server_host, config.server_port)
 }
 

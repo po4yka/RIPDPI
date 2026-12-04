@@ -6,6 +6,17 @@ use tokio::io::{AsyncRead, AsyncWrite};
 
 pub type ShadowTlsClientConfig = ripdpi_shadowtls::Config;
 
+pub fn is_shadowtls_version_mismatch(error: &io::Error) -> bool {
+    let mut current = error.get_ref().map(|inner| inner as &(dyn std::error::Error + 'static));
+    while let Some(inner) = current {
+        if let Some(handshake) = inner.downcast_ref::<ripdpi_shadowtls::ShadowTlsHandshakeError>() {
+            return handshake.kind() == ripdpi_shadowtls::ShadowTlsFailureKind::VersionMismatch;
+        }
+        current = inner.source();
+    }
+    false
+}
+
 #[derive(Debug, Clone)]
 pub struct ShadowTlsInnerConfig {
     pub kind: String,
@@ -36,7 +47,7 @@ pub struct ShadowTlsSession {
     pub inner: ShadowTlsInnerConfig,
 }
 
-pub async fn connect_shadowtls_tcp(
+pub(crate) async fn connect_shadowtls_tcp(
     factory: &ShadowTlsSessionFactory,
     target: &str,
 ) -> io::Result<Box<dyn ripdpi_vless::AsyncIo>> {
@@ -60,7 +71,7 @@ fn wrap_shadowtls_connect_error(error: io::Error) -> io::Error {
     io::Error::new(error.kind(), format!("shadowtls connect: {error}"))
 }
 
-pub async fn connect_shadowtls_tcp_over<S>(
+pub(crate) async fn connect_shadowtls_tcp_over<S>(
     factory: &ShadowTlsSessionFactory,
     transport: S,
     target: &str,
@@ -73,7 +84,7 @@ where
     connect_inner_vless(shadowtls_transport, &factory.inner, target).await
 }
 
-pub fn shadowtls_proxy_target(factory: &ShadowTlsSessionFactory) -> String {
+pub(crate) fn shadowtls_proxy_target(factory: &ShadowTlsSessionFactory) -> String {
     format!("{}:{}", factory.outer_server, factory.outer_server_port)
 }
 

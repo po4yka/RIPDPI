@@ -1,7 +1,7 @@
 use std::io;
 
 use ripdpi_failure_classifier::FailureClass;
-use ripdpi_relay_tls_transports::{ShadowTlsFailureKind, ShadowTlsHandshakeError};
+use ripdpi_relay_tls_transports::is_shadowtls_version_mismatch;
 
 /// Map a `ripdpi-shadowtls` handshake error into a relay error carrying the
 /// `FailureClass::ShadowTlsVersionMismatch` token. A ShadowTLS v2 server rejects
@@ -13,19 +13,7 @@ use ripdpi_relay_tls_transports::{ShadowTlsFailureKind, ShadowTlsHandshakeError}
 /// `docs/architecture/shadowtls-version-policy.md`. Non-version errors pass
 /// through unchanged. Mirrors `classify_tuic_handshake_error`.
 pub(crate) fn classify_shadowtls_handshake_error(error: io::Error) -> io::Error {
-    // Walk the error's source chain: a chain-relay failure arrives wrapped in
-    // a hop-tagged payload whose source carries the typed handshake error.
-    let mut current = error.get_ref().map(|inner| inner as &(dyn std::error::Error + 'static));
-    let is_version_mismatch = loop {
-        match current {
-            None => break false,
-            Some(inner) => match inner.downcast_ref::<ShadowTlsHandshakeError>() {
-                Some(handshake) => break handshake.kind() == ShadowTlsFailureKind::VersionMismatch,
-                None => current = inner.source(),
-            },
-        }
-    };
-    if !is_version_mismatch {
+    if !is_shadowtls_version_mismatch(&error) {
         return error;
     }
     // The discriminator downstream consumes used to be the leading token
@@ -41,6 +29,8 @@ pub(crate) fn classify_shadowtls_handshake_error(error: io::Error) -> io::Error 
 
 #[cfg(test)]
 mod tests {
+    use ripdpi_shadowtls::ShadowTlsHandshakeError;
+
     use super::*;
 
     #[test]
@@ -84,6 +74,8 @@ mod tests {
 
 #[cfg(test)]
 mod hop_tagged_classification_tests {
+    use ripdpi_shadowtls::ShadowTlsHandshakeError;
+
     use super::*;
 
     /// A chain-relay failure arrives wrapped in the chain layer's

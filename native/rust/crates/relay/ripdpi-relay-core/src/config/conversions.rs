@@ -182,18 +182,18 @@ fn normalize_vless_flow(flow: String) -> String {
     flow.trim().to_string()
 }
 
-impl From<&ResolvedRelayRuntimeConfig> for FlatResolvedRelayRuntimeConfig {
-    fn from(config: &ResolvedRelayRuntimeConfig) -> Self {
-        let mut flat = Self {
+impl ResolvedRelayRuntimeConfig {
+    pub(crate) fn to_flat(&self) -> FlatResolvedRelayRuntimeConfig {
+        let mut flat = FlatResolvedRelayRuntimeConfig {
             schema_version: SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION,
-            enabled: config.common.enabled,
-            kind: config.kind_id().to_string(),
-            profile_id: config.common.profile_id.clone(),
-            outbound_bind_ip: config.common.outbound_bind_ip.clone(),
-            socket_protection: config.common.socket_protection,
-            server: config.common.server.clone(),
-            server_port: config.common.server_port,
-            server_name: config.common.server_name.clone(),
+            enabled: self.common.enabled,
+            kind: self.kind_id().to_string(),
+            profile_id: self.common.profile_id.clone(),
+            outbound_bind_ip: self.common.outbound_bind_ip.clone(),
+            socket_protection: self.common.socket_protection,
+            server: self.common.server.clone(),
+            server_port: self.common.server_port,
+            server_name: self.common.server_name.clone(),
             reality_public_key: String::new(),
             reality_short_id: String::new(),
             vless_flow: String::new(),
@@ -243,14 +243,14 @@ impl From<&ResolvedRelayRuntimeConfig> for FlatResolvedRelayRuntimeConfig {
             tor_cache_dir: String::new(),
             tor_bridge_lines: Vec::new(),
             tor_transports: Vec::new(),
-            local_socks_host: config.common.local_socks_host.clone(),
-            local_socks_port: config.common.local_socks_port,
-            local_socks_username: config.common.local_socks_auth.as_ref().map(|auth| auth.username.clone()),
-            local_socks_password: config.common.local_socks_auth.as_ref().map(|auth| auth.password.clone()),
-            udp_enabled: config.common.udp_enabled,
-            tcp_fallback_enabled: config.common.tcp_fallback_enabled,
-            quic_bind_low_port: config.common.quic_bind_low_port,
-            quic_migrate_after_handshake: config.common.quic_migrate_after_handshake,
+            local_socks_host: self.common.local_socks_host.clone(),
+            local_socks_port: self.common.local_socks_port,
+            local_socks_username: self.common.local_socks_auth.as_ref().map(|auth| auth.username.clone()),
+            local_socks_password: self.common.local_socks_auth.as_ref().map(|auth| auth.password.clone()),
+            udp_enabled: self.common.udp_enabled,
+            tcp_fallback_enabled: self.common.tcp_fallback_enabled,
+            quic_bind_low_port: self.common.quic_bind_low_port,
+            quic_migrate_after_handshake: self.common.quic_migrate_after_handshake,
             vless_uuid: None,
             chain_entry_uuid: None,
             chain_exit_uuid: None,
@@ -276,7 +276,7 @@ impl From<&ResolvedRelayRuntimeConfig> for FlatResolvedRelayRuntimeConfig {
             snell_user_key: None,
             naive_username: None,
             naive_password: None,
-            tls_fingerprint_profile: config.common.tls_fingerprint_profile.clone(),
+            tls_fingerprint_profile: self.common.tls_fingerprint_profile.clone(),
             masque_auth_mode: None,
             masque_auth_token: None,
             masque_client_certificate_chain_pem: None,
@@ -287,7 +287,7 @@ impl From<&ResolvedRelayRuntimeConfig> for FlatResolvedRelayRuntimeConfig {
             masque_root_certificate_pem: None,
             cloudflare_tunnel_token: None,
             cloudflare_tunnel_credentials_json: None,
-            finalmask: config.common.finalmask.clone(),
+            finalmask: self.common.finalmask.clone(),
             mieru_username: None,
             mieru_password: None,
             mieru_protocol: String::new(),
@@ -305,7 +305,7 @@ impl From<&ResolvedRelayRuntimeConfig> for FlatResolvedRelayRuntimeConfig {
             ssh_host_key_fingerprint: None,
             ssh_strict_host_key: false,
         };
-        match &config.backend {
+        match &self.backend {
             RelayBackendConfig::Hysteria2(config) => {
                 flat.hysteria_password = config.password.clone();
                 flat.hysteria_salamander_key = config.salamander_key.clone();

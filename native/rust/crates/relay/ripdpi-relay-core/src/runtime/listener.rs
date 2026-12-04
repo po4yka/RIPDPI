@@ -6,7 +6,6 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::timeout;
 
 use super::RelayRuntime;
-use super::session::spawn_socks_session;
 use crate::backend::RelayBackend;
 
 struct SocksSessionAdmission {
@@ -36,53 +35,55 @@ fn accept_backoff(consecutive_errors: u32) -> Duration {
     BASE.saturating_mul(1_u32 << shift).min(MAX)
 }
 
-/// # Cancel safety
-///
-/// Cancel-safe. `TcpListener::accept` is cancel-safe when the polling timeout
-/// drops it, accepted streams are either moved into a runtime-tracked session
-/// or dropped synchronously, and admission permits release in `Drop`. The
-/// accept-failure backoff sleeps in poll-interval chunks and re-checks the
-/// stop flag between chunks, so shutdown latency stays within one poll window
-/// even at the longest backoff step.
-pub(super) async fn run_accept_loop(
-    runtime: Arc<RelayRuntime>,
-    backend: Arc<RelayBackend>,
-    listener: TcpListener,
-    max_concurrent_sessions: usize,
-    accept_poll_interval: Duration,
-) {
-    let admission = SocksSessionAdmission::new(max_concurrent_sessions);
-    let mut consecutive_accept_errors: u32 = 0;
-    while !runtime.state.stop_requested() {
-        match timeout(accept_poll_interval, listener.accept()).await {
-            Ok(Ok((stream, _))) => {
-                consecutive_accept_errors = 0;
-                match admission.try_acquire() {
-                    Some(permit) => {
-                        spawn_socks_session(Arc::clone(&runtime), Arc::clone(&backend), stream, permit);
-                    }
-                    None => {
-                        drop(stream);
-                        runtime.state.record_listener_error(format!(
-                            "relay SOCKS admission saturated at {max_concurrent_sessions} sessions"
-                        ));
+impl RelayRuntime {
+    /// # Cancel safety
+    ///
+    /// Cancel-safe. `TcpListener::accept` is cancel-safe when the polling timeout
+    /// drops it, accepted streams are either moved into a runtime-tracked session
+    /// or dropped synchronously, and admission permits release in `Drop`. The
+    /// accept-failure backoff sleeps in poll-interval chunks and re-checks the
+    /// stop flag between chunks, so shutdown latency stays within one poll window
+    /// even at the longest backoff step.
+    pub(super) async fn run_accept_loop(
+        self: &Arc<Self>,
+        backend: Arc<RelayBackend>,
+        listener: TcpListener,
+        max_concurrent_sessions: usize,
+        accept_poll_interval: Duration,
+    ) {
+        let admission = SocksSessionAdmission::new(max_concurrent_sessions);
+        let mut consecutive_accept_errors: u32 = 0;
+        while !self.state.stop_requested() {
+            match timeout(accept_poll_interval, listener.accept()).await {
+                Ok(Ok((stream, _))) => {
+                    consecutive_accept_errors = 0;
+                    match admission.try_acquire() {
+                        Some(permit) => {
+                            self.spawn_socks_session(Arc::clone(&backend), stream, permit);
+                        }
+                        None => {
+                            drop(stream);
+                            self.state.record_listener_error(format!(
+                                "relay SOCKS admission saturated at {max_concurrent_sessions} sessions"
+                            ));
+                        }
                     }
                 }
-            }
-            Ok(Err(error)) => {
-                consecutive_accept_errors = consecutive_accept_errors.saturating_add(1);
-                runtime.state.record_listener_error(error.to_string());
-                // The wait is chunked at the poll interval so a stop request
-                // is honored within one poll window even during the longest
-                // backoff step.
-                let mut remaining = accept_backoff(consecutive_accept_errors);
-                while remaining > Duration::ZERO && !runtime.state.stop_requested() {
-                    let step = remaining.min(accept_poll_interval);
-                    tokio::time::sleep(step).await;
-                    remaining = remaining.saturating_sub(step);
+                Ok(Err(error)) => {
+                    consecutive_accept_errors = consecutive_accept_errors.saturating_add(1);
+                    self.state.record_listener_error(error.to_string());
+                    // The wait is chunked at the poll interval so a stop request
+                    // is honored within one poll window even during the longest
+                    // backoff step.
+                    let mut remaining = accept_backoff(consecutive_accept_errors);
+                    while remaining > Duration::ZERO && !self.state.stop_requested() {
+                        let step = remaining.min(accept_poll_interval);
+                        tokio::time::sleep(step).await;
+                        remaining = remaining.saturating_sub(step);
+                    }
                 }
+                Err(_) => {}
             }
-            Err(_) => {}
         }
     }
 }

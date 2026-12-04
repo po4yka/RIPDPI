@@ -41,6 +41,14 @@ impl RelayProgress {
                 && self.blocked_client_writes.load(Ordering::Relaxed) == 0)
     }
 
+    fn count(&self, bytes: u64) {
+        self.bytes.fetch_add(bytes, Ordering::Relaxed);
+    }
+
+    fn set_download_in_flight(&self, in_flight: bool) {
+        self.download_in_flight.store(in_flight, Ordering::Relaxed);
+    }
+
     fn blocked_writes(&self, end: RelayEnd) -> &AtomicUsize {
         match end {
             RelayEnd::Client => &self.blocked_client_writes,
@@ -107,16 +115,16 @@ impl<S> CountingIo<S> {
         if bytes.is_empty() {
             return;
         }
-        progress.bytes.fetch_add(bytes.len() as u64, Ordering::Relaxed);
+        progress.count(bytes.len() as u64);
         if *end == RelayEnd::Upstream {
             self.download.observe(bytes);
-            progress.download_in_flight.store(self.download.expects_more(), Ordering::Relaxed);
+            progress.set_download_in_flight(self.download.expects_more());
         }
     }
 
     fn note_written(&self, bytes: u64) {
         if let Some((progress, _)) = &self.progress {
-            progress.bytes.fetch_add(bytes, Ordering::Relaxed);
+            progress.count(bytes);
         }
     }
 

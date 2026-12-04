@@ -16,11 +16,10 @@ use crate::backend::RelayBackend;
 use crate::backend_build::{build_backend, build_backend_with_socket_protector};
 use crate::config::ResolvedRelayRuntimeConfig;
 use crate::runtime::events::{emit_runtime_ready, emit_runtime_stopped};
-use crate::runtime::listener::run_accept_loop;
 use crate::runtime::state::{RuntimeState, SessionDrainOutcome};
 use crate::runtime_validation::{MAX_CONCURRENT_SOCKS_SESSIONS, validate_runtime_config};
 use crate::socks::SocksTelemetry;
-use crate::telemetry::{RelayTelemetry, TcpConnectObservation};
+use crate::telemetry::TcpConnectObservation;
 
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(100);
 
@@ -55,10 +54,6 @@ impl RelayRuntime {
 
     pub fn stop(&self) {
         self.state.request_stop();
-    }
-
-    pub fn telemetry(&self) -> RelayTelemetry {
-        telemetry::build_telemetry(self)
     }
 
     pub(super) fn profile_catalog_validated(&self) -> bool {
@@ -138,14 +133,7 @@ impl RelayRuntime {
         // the Kotlin wrapper need not poll. No-op when no observer is set.
         self.state.notify_ready();
 
-        run_accept_loop(
-            Arc::clone(&self),
-            Arc::clone(&backend),
-            listener,
-            MAX_CONCURRENT_SOCKS_SESSIONS,
-            ACCEPT_POLL_INTERVAL,
-        )
-        .await;
+        self.run_accept_loop(Arc::clone(&backend), listener, MAX_CONCURRENT_SOCKS_SESSIONS, ACCEPT_POLL_INTERVAL).await;
 
         // The accept loop exited because `stop()` set `stop_requested` and
         // cancelled the shutdown token. Drain in-flight sessions within a

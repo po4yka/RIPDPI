@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use ripdpi_relay_mux::{RelayCapabilities, RelaySession, RelaySessionFactory};
+use ripdpi_relay_tls_transports::TlsChainHop;
 use tokio::io::{AsyncRead, AsyncWrite};
 
 use crate::telemetry::{ChainHopRole, ChainHopTelemetryState};
@@ -23,10 +24,7 @@ impl<T> ChainAsyncIo for T where T: AsyncRead + AsyncWrite + Unpin + Send {}
 pub(crate) enum ChainHopConnector {
     VlessReality(ripdpi_vless::config::VlessRealityConfig),
     Masque(ripdpi_masque::config::MasqueConfig),
-    Trojan(ripdpi_relay_tls_transports::TrojanClientConfig),
-    AnyTls(ripdpi_relay_tls_transports::AnyTlsChainHop),
-    Shadowsocks(ripdpi_relay_tls_transports::ShadowsocksSessionFactory),
-    ShadowTls(ripdpi_relay_tls_transports::ShadowTlsSessionFactory),
+    Tls(TlsChainHop),
     Hysteria2(crate::protocols::Hysteria2SessionFactory),
     Tuic(crate::protocols::TuicSessionFactory),
 }
@@ -37,10 +35,10 @@ impl ChainHopConnector {
         match self {
             Self::VlessReality(_) => "vless_reality",
             Self::Masque(_) => "masque",
-            Self::Trojan(_) => "trojan",
-            Self::AnyTls(_) => "anytls",
-            Self::Shadowsocks(_) => "shadowsocks",
-            Self::ShadowTls(_) => "shadowtls_v3",
+            Self::Tls(TlsChainHop::Trojan(_)) => "trojan",
+            Self::Tls(TlsChainHop::AnyTls(_)) => "anytls",
+            Self::Tls(TlsChainHop::Shadowsocks(_)) => "shadowsocks",
+            Self::Tls(TlsChainHop::ShadowTls(_)) => "shadowtls_v3",
             Self::Hysteria2(_) => "hysteria2",
             Self::Tuic(_) => "tuic_v5",
         }
@@ -56,10 +54,7 @@ impl ChainHopConnector {
         let authority = match self {
             Self::VlessReality(config) => Ok(format!("{}:{}", config.server, config.port)),
             Self::Masque(config) => masque_proxy_target(config),
-            Self::Trojan(config) => Ok(ripdpi_relay_tls_transports::trojan_proxy_target(config)),
-            Self::AnyTls(hop) => Ok(ripdpi_relay_tls_transports::anytls_proxy_target(hop.config())),
-            Self::Shadowsocks(factory) => Ok(ripdpi_relay_tls_transports::shadowsocks_proxy_target(factory)),
-            Self::ShadowTls(factory) => Ok(ripdpi_relay_tls_transports::shadowtls_proxy_target(factory)),
+            Self::Tls(hop) => Ok(hop.proxy_target()),
             Self::Hysteria2(_) | Self::Tuic(_) => Err(io::Error::new(
                 io::ErrorKind::Unsupported,
                 "QUIC chain hops (Hysteria2/TUIC) can only be the entry hop; nothing may chain through them",
@@ -104,22 +99,7 @@ impl ChainHopConnector {
                 let stream = ripdpi_masque::MasqueClient::connect(config, target).await?;
                 Ok(Box::new(stream))
             }
-            Self::Trojan(config) => {
-                let stream = ripdpi_relay_tls_transports::connect_trojan_tcp(config, target).await?;
-                Ok(Box::new(stream))
-            }
-            Self::AnyTls(hop) => {
-                let stream = ripdpi_relay_tls_transports::connect_anytls_tcp(hop, target).await?;
-                Ok(Box::new(stream))
-            }
-            Self::Shadowsocks(factory) => {
-                let stream = ripdpi_relay_tls_transports::connect_shadowsocks_tcp(factory, target).await?;
-                Ok(Box::new(stream))
-            }
-            Self::ShadowTls(factory) => {
-                let stream = ripdpi_relay_tls_transports::connect_shadowtls_tcp(factory, target).await?;
-                Ok(Box::new(stream))
-            }
+            Self::Tls(hop) => Ok(Box::new(hop.connect(target).await?)),
             Self::Hysteria2(factory) => {
                 reject_bind_for_kind(outbound_bind_ip, "Hysteria2")?;
                 let session = factory.create_session().await?;
@@ -154,24 +134,7 @@ impl ChainHopConnector {
                 let stream = ripdpi_masque::MasqueClient::connect_over(config, transport, target).await?;
                 Ok(Box::new(stream))
             }
-            Self::Trojan(config) => {
-                let stream = ripdpi_relay_tls_transports::connect_trojan_tcp_over(config, transport, target).await?;
-                Ok(Box::new(stream))
-            }
-            Self::AnyTls(hop) => {
-                let stream = ripdpi_relay_tls_transports::connect_anytls_tcp_over(hop, transport, target).await?;
-                Ok(Box::new(stream))
-            }
-            Self::Shadowsocks(factory) => {
-                let stream =
-                    ripdpi_relay_tls_transports::connect_shadowsocks_tcp_over(factory, transport, target).await?;
-                Ok(Box::new(stream))
-            }
-            Self::ShadowTls(factory) => {
-                let stream =
-                    ripdpi_relay_tls_transports::connect_shadowtls_tcp_over(factory, transport, target).await?;
-                Ok(Box::new(stream))
-            }
+            Self::Tls(hop) => Ok(Box::new(hop.connect_over(transport, target).await?)),
             Self::Hysteria2(_) | Self::Tuic(_) => Err(io::Error::new(
                 io::ErrorKind::Unsupported,
                 "QUIC chain hops (Hysteria2/TUIC) cannot tunnel over a prior hop",
@@ -426,13 +389,13 @@ impl RelaySessionFactory for ChainRelaySessionFactory {
     /// cancel-safe: each hop retains unfinished joins and repeated shutdown resumes cleanup.
     async fn shutdown(&self) -> Result<(), Self::Error> {
         for hop in &self.hops {
-            if let ChainHopConnector::AnyTls(hop) = hop {
+            if let ChainHopConnector::Tls(hop) = hop {
                 hop.cancel();
             }
         }
         let mut first_error = None;
         for hop in &self.hops {
-            if let ChainHopConnector::AnyTls(hop) = hop
+            if let ChainHopConnector::Tls(hop) = hop
                 && let Err(error) = hop.shutdown().await
             {
                 first_error.get_or_insert(error);
@@ -538,7 +501,7 @@ mod tests {
 
         let fixture =
             AnyTlsLoopback::start("fixture-password", AnyTlsLoopbackConfig::default()).await.expect("fixture");
-        let connector = ChainHopConnector::AnyTls(anytls_hop(&fixture));
+        let connector = ChainHopConnector::Tls(TlsChainHop::AnyTls(anytls_hop(&fixture)));
         let limiter = ripdpi_vless::VlessRealityCarrierLimiter::default();
         let target = format!("127.0.0.1:{}", fixture.target_port());
 
@@ -576,7 +539,8 @@ mod tests {
         // The hop's configured address: a listener that must never see a connection.
         let hop_address = tokio::net::TcpListener::bind(("127.0.0.1", 0)).await.expect("hop listener");
         let hop_port = hop_address.local_addr().expect("hop address").port();
-        let connector = ChainHopConnector::AnyTls(anytls_hop_with(&fixture, "wrong-password", hop_port));
+        let connector =
+            ChainHopConnector::Tls(TlsChainHop::AnyTls(anytls_hop_with(&fixture, "wrong-password", hop_port)));
         let tcp = tokio::net::TcpStream::connect(("127.0.0.1", fixture.port())).await.expect("transport");
 
         let opened = connector.connect_over(Box::new(tcp), "127.0.0.1:9").await;
@@ -602,7 +566,7 @@ mod tests {
         )
         .await
         .expect("fixture");
-        let connector = ChainHopConnector::AnyTls(anytls_hop(&fixture));
+        let connector = ChainHopConnector::Tls(TlsChainHop::AnyTls(anytls_hop(&fixture)));
         let target = format!("127.0.0.1:{}", fixture.target_port());
         let transport = || async {
             let tcp = tokio::net::TcpStream::connect(("127.0.0.1", fixture.port())).await.expect("transport");

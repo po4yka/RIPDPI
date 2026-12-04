@@ -314,7 +314,7 @@ impl ShadowsocksUdpSession {
 
 /// # Cancel safety:
 /// cancel-safe: cancellation drops owned transport and stream state.
-pub async fn connect_shadowsocks_tcp(
+pub(crate) async fn connect_shadowsocks_tcp(
     factory: &ShadowsocksSessionFactory,
     target: &str,
 ) -> io::Result<ShadowsocksStream> {
@@ -323,7 +323,7 @@ pub async fn connect_shadowsocks_tcp(
 
 /// # Cancel safety:
 /// cancel-safe: cancellation drops owned transport and stream state.
-pub async fn connect_shadowsocks_tcp_over<S>(
+pub(crate) async fn connect_shadowsocks_tcp_over<S>(
     factory: &ShadowsocksSessionFactory,
     transport: S,
     target: &str,
@@ -334,7 +334,7 @@ where
     connect_tcp_over_transport(Arc::clone(&factory.config), transport, target).await
 }
 
-pub fn shadowsocks_proxy_target(factory: &ShadowsocksSessionFactory) -> String {
+pub(crate) fn shadowsocks_proxy_target(factory: &ShadowsocksSessionFactory) -> String {
     factory.config.server.addr().to_string()
 }
 

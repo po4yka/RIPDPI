@@ -1,5 +1,6 @@
 use super::*;
 use local_network_fixture::{AnyTlsLoopback, AnyTlsLoopbackConfig};
+use ripdpi_relay_tls_transports::TlsChainHop;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -45,8 +46,16 @@ async fn check_shutdown(resume_cancelled_cleanup: bool) {
     let (entry_port, entry_accepted, entry_closed) = observe_carrier(entry.port()).await;
     let (exit_port, exit_accepted, exit_closed) = observe_carrier(exit.port()).await;
     let factory = factory(vec![
-        ChainHopConnector::AnyTls(super::tests::anytls_hop_with(&entry, "fixture-password", entry_port)),
-        ChainHopConnector::AnyTls(super::tests::anytls_hop_with(&exit, "fixture-password", exit_port)),
+        ChainHopConnector::Tls(TlsChainHop::AnyTls(super::tests::anytls_hop_with(
+            &entry,
+            "fixture-password",
+            entry_port,
+        ))),
+        ChainHopConnector::Tls(TlsChainHop::AnyTls(super::tests::anytls_hop_with(
+            &exit,
+            "fixture-password",
+            exit_port,
+        ))),
     ]);
 
     // Exercise ownership at the factory boundary; the fixture echoes payload and does not forward a full chain.
@@ -114,7 +123,8 @@ async fn chain_shutdown_closes_anytls_carriers_on_multi_thread_runtime() {
 async fn supplied_anytls_stream_drop_does_not_pool_the_previous_hop_transport() {
     let peer = AnyTlsLoopback::start("fixture-password", AnyTlsLoopbackConfig::default()).await.expect("peer");
     let (port, accepted, closed) = observe_carrier(peer.port()).await;
-    let connector = ChainHopConnector::AnyTls(super::tests::anytls_hop_with(&peer, "fixture-password", port));
+    let connector =
+        ChainHopConnector::Tls(TlsChainHop::AnyTls(super::tests::anytls_hop_with(&peer, "fixture-password", port)));
     let factory = factory(vec![connector.clone(), connector.clone()]);
     let transport = TcpStream::connect(("127.0.0.1", port)).await.expect("supplied transport");
     let mut stream = connector
@@ -148,7 +158,8 @@ async fn supplied_anytls_rejection_does_not_pool_the_previous_hop_transport() {
     .await
     .expect("rejecting peer");
     let (port, accepted, closed) = observe_carrier(peer.port()).await;
-    let connector = ChainHopConnector::AnyTls(super::tests::anytls_hop_with(&peer, "fixture-password", port));
+    let connector =
+        ChainHopConnector::Tls(TlsChainHop::AnyTls(super::tests::anytls_hop_with(&peer, "fixture-password", port)));
     let factory = factory(vec![connector.clone(), connector.clone()]);
     let transport = TcpStream::connect(("127.0.0.1", port)).await.expect("supplied transport");
     let rejected = connector.connect_over(Box::new(transport), "127.0.0.1:9").await;
@@ -174,7 +185,8 @@ async fn chain_shutdown_cancels_direct_and_supplied_anytls_handshakes() {
         .await
         .expect("delayed peer");
         let (port, accepted, closed) = observe_carrier(peer.port()).await;
-        let connector = ChainHopConnector::AnyTls(super::tests::anytls_hop_with(&peer, "fixture-password", port));
+        let connector =
+            ChainHopConnector::Tls(TlsChainHop::AnyTls(super::tests::anytls_hop_with(&peer, "fixture-password", port)));
         let factory = factory(vec![connector.clone(), connector.clone()]);
         let open = tokio::spawn(async move {
             if supplied {

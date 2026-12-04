@@ -7,61 +7,63 @@ use crate::runtime_validation::{
 };
 use crate::telemetry::{ChainHopTelemetrySnapshot, RelayTelemetry, now_ms};
 
-pub(super) fn build_telemetry(runtime: &RelayRuntime) -> RelayTelemetry {
-    let backend = runtime.state.backend();
-    let mut capabilities =
-        backend.map_or_else(|| planned_backend_capabilities(&runtime.config), |backend| backend.capabilities());
-    capabilities.udp &= runtime.config.common.udp_enabled;
-    let (quic_migration_status, quic_migration_reason) =
-        backend.map_or((None, None), |backend| backend.quic_migration_snapshot());
-    let is_running = runtime.state.is_running();
-    let state = if is_running { "running" } else { "idle" };
-    let health = match runtime.state.session_error_streak() {
-        _ if !is_running => "idle",
-        streak if streak >= FAILED_SESSION_ERROR_STREAK => "failed",
-        streak if streak > 0 => "degraded",
-        _ => "running",
-    };
-    let chain_hops = backend.and_then(|backend| backend.chain_hop_snapshot());
+impl RelayRuntime {
+    pub fn telemetry(&self) -> RelayTelemetry {
+        let backend = self.state.backend();
+        let mut capabilities =
+            backend.map_or_else(|| planned_backend_capabilities(&self.config), |backend| backend.capabilities());
+        capabilities.udp &= self.config.common.udp_enabled;
+        let (quic_migration_status, quic_migration_reason) =
+            backend.map_or((None, None), |backend| backend.quic_migration_snapshot());
+        let is_running = self.state.is_running();
+        let state = if is_running { "running" } else { "idle" };
+        let health = match self.state.session_error_streak() {
+            _ if !is_running => "idle",
+            streak if streak >= FAILED_SESSION_ERROR_STREAK => "failed",
+            streak if streak > 0 => "degraded",
+            _ => "running",
+        };
+        let chain_hops = backend.and_then(|backend| backend.chain_hop_snapshot());
 
-    RelayTelemetry {
-        source: "relay",
-        state: state.to_string(),
-        health: describe_runtime_health(health, backend.map(Arc::as_ref)),
-        active_sessions: runtime.state.active_sessions(),
-        total_sessions: runtime.state.total_sessions(),
-        listener_address: runtime.state.listener_address(),
-        upstream_address: Some(describe_upstream(&runtime.config)),
-        last_target: runtime.state.last_target(),
-        last_error: runtime.state.last_error(),
-        profile_id: Some(runtime.config.common.profile_id.clone()),
-        protocol_kind: Some(runtime.config.kind_id().to_string()),
-        tcp_capable: Some(capabilities.tcp),
-        udp_capable: Some(capabilities.udp),
-        xudp_telemetry: runtime.state.xudp_telemetry(),
-        fallback_mode: planned_backend_fallback_mode(&runtime.config),
-        last_handshake_error: runtime.state.last_handshake_error(),
-        chain_entry_state: chain_hops
-            .as_ref()
-            .map_or_else(|| idle_chain_state(&runtime.config), ChainHopTelemetrySnapshot::entry_state),
-        chain_entry_latency_ms: chain_hops.as_ref().and_then(ChainHopTelemetrySnapshot::entry_latency_ms),
-        chain_exit_state: chain_hops
-            .as_ref()
-            .map_or_else(|| idle_chain_state(&runtime.config), ChainHopTelemetrySnapshot::exit_state),
-        chain_exit_latency_ms: chain_hops.as_ref().and_then(ChainHopTelemetrySnapshot::exit_latency_ms),
-        chain_intermediate_hops: chain_hops.as_ref().map_or_default(ChainHopTelemetrySnapshot::intermediate_hops),
-        strategy_pack_id: None,
-        strategy_pack_version: None,
-        tls_profile_id: Some(runtime.config.common.tls_fingerprint_profile.clone()),
-        tls_profile_catalog_version: Some(ripdpi_xhttp::tls_profile_catalog_version().to_string()),
-        morph_policy_id: None,
-        quic_migration_status,
-        quic_migration_reason,
-        pt_runtime_kind: None,
-        pt_runtime_state: None,
-        confirm_good_dpi_eligible: runtime.confirm_good_dpi_eligible(),
-        confirm_good_dpi_evidence: runtime.state.confirm_good_dpi_evidence(),
-        captured_at: now_ms(),
+        RelayTelemetry {
+            source: "relay",
+            state: state.to_string(),
+            health: describe_runtime_health(health, backend.map(Arc::as_ref)),
+            active_sessions: self.state.active_sessions(),
+            total_sessions: self.state.total_sessions(),
+            listener_address: self.state.listener_address(),
+            upstream_address: Some(describe_upstream(&self.config)),
+            last_target: self.state.last_target(),
+            last_error: self.state.last_error(),
+            profile_id: Some(self.config.common.profile_id.clone()),
+            protocol_kind: Some(self.config.kind_id().to_string()),
+            tcp_capable: Some(capabilities.tcp),
+            udp_capable: Some(capabilities.udp),
+            xudp_telemetry: self.state.xudp_telemetry(),
+            fallback_mode: planned_backend_fallback_mode(&self.config),
+            last_handshake_error: self.state.last_handshake_error(),
+            chain_entry_state: chain_hops
+                .as_ref()
+                .map_or_else(|| idle_chain_state(&self.config), ChainHopTelemetrySnapshot::entry_state),
+            chain_entry_latency_ms: chain_hops.as_ref().and_then(ChainHopTelemetrySnapshot::entry_latency_ms),
+            chain_exit_state: chain_hops
+                .as_ref()
+                .map_or_else(|| idle_chain_state(&self.config), ChainHopTelemetrySnapshot::exit_state),
+            chain_exit_latency_ms: chain_hops.as_ref().and_then(ChainHopTelemetrySnapshot::exit_latency_ms),
+            chain_intermediate_hops: chain_hops.as_ref().map_or_default(ChainHopTelemetrySnapshot::intermediate_hops),
+            strategy_pack_id: None,
+            strategy_pack_version: None,
+            tls_profile_id: Some(self.config.common.tls_fingerprint_profile.clone()),
+            tls_profile_catalog_version: Some(ripdpi_xhttp::tls_profile_catalog_version().to_string()),
+            morph_policy_id: None,
+            quic_migration_status,
+            quic_migration_reason,
+            pt_runtime_kind: None,
+            pt_runtime_state: None,
+            confirm_good_dpi_eligible: self.confirm_good_dpi_eligible(),
+            confirm_good_dpi_evidence: self.state.confirm_good_dpi_evidence(),
+            captured_at: now_ms(),
+        }
     }
 }
 

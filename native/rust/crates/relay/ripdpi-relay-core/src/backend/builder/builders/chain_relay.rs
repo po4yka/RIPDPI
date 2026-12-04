@@ -1,4 +1,4 @@
-use ripdpi_relay_tls_transports::SocketProtectionPolicy;
+use ripdpi_relay_tls_transports::{SocketProtectionPolicy, TlsChainHop};
 use std::io;
 use std::net::IpAddr;
 
@@ -117,16 +117,15 @@ fn chain_hop_connector(
             resolved_hop_vless_reality_config(hop, &label, hop_socket_protection).map(ChainHopConnector::VlessReality)
         }
         "masque" => resolved_hop_masque_config(hop, &label, hop_socket_protection).map(ChainHopConnector::Masque),
-        "trojan" => {
-            resolved_hop_trojan_config(hop, &label, hop_bind_ip, hop_socket_protection).map(ChainHopConnector::Trojan)
-        }
+        "trojan" => resolved_hop_trojan_config(hop, &label, hop_bind_ip, hop_socket_protection)
+            .map(|config| ChainHopConnector::Tls(TlsChainHop::Trojan(config))),
         "anytls" => resolved_hop_anytls_config(hop, &label, hop_bind_ip, hop_socket_protection)
             .and_then(ripdpi_relay_tls_transports::AnyTlsChainHop::new)
-            .map(ChainHopConnector::AnyTls),
+            .map(|hop| ChainHopConnector::Tls(TlsChainHop::AnyTls(hop))),
         "shadowsocks" => resolved_hop_shadowsocks_factory(hop, &label, hop_bind_ip, hop_socket_protection)
-            .map(ChainHopConnector::Shadowsocks),
+            .map(|factory| ChainHopConnector::Tls(TlsChainHop::Shadowsocks(factory))),
         "shadowtls_v3" => resolved_hop_shadowtls_factory(hop, &label, hop_bind_ip, hop_socket_protection)
-            .map(ChainHopConnector::ShadowTls),
+            .map(|factory| ChainHopConnector::Tls(TlsChainHop::ShadowTls(factory))),
         "hysteria2" => {
             reject_quic_non_entry(position, &label, "Hysteria2")?;
             resolved_hop_hysteria2_factory(hop, &label, hop_socket_protection, quic_migration)

@@ -31,7 +31,7 @@ impl Serialize for ResolvedRelayRuntimeConfig {
     where
         S: Serializer,
     {
-        FlatResolvedRelayRuntimeConfig::from(self).serialize(serializer)
+        self.to_flat().serialize(serializer)
     }
 }
 

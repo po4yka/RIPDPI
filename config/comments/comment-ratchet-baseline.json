@@ -1,5 +1,5 @@
 {
- "total": 44759,
+ "total": 44754,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2650,7 +2650,7 @@
   "native/rust/crates/relay/ripdpi-relay-core/src/protocols/chain.rs": 78,
   "native/rust/crates/relay/ripdpi-relay-core/src/protocols/chain/lifecycle_tests.rs": 2,
   "native/rust/crates/relay/ripdpi-relay-core/src/protocols/hysteria2.rs": 5,
-  "native/rust/crates/relay/ripdpi-relay-core/src/protocols/shadowtls.rs": 22,
+  "native/rust/crates/relay/ripdpi-relay-core/src/protocols/shadowtls.rs": 20,
   "native/rust/crates/relay/ripdpi-relay-core/src/protocols/tuic.rs": 22,
   "native/rust/crates/relay/ripdpi-relay-core/src/protocols/vless.rs": 11,
   "native/rust/crates/relay/ripdpi-relay-core/src/protocols/xhttp.rs": 1,
@@ -2693,7 +2693,7 @@
   "native/rust/crates/relay/ripdpi-relay-mux/src/wire_mux/sing_mux.rs": 191,
   "native/rust/crates/relay/ripdpi-relay-mux/src/wire_mux/yamux.rs": 123,
   "native/rust/crates/relay/ripdpi-relay-tls-transports/src/anytls.rs": 18,
-  "native/rust/crates/relay/ripdpi-relay-tls-transports/src/lib.rs": 5,
+  "native/rust/crates/relay/ripdpi-relay-tls-transports/src/lib.rs": 2,
   "native/rust/crates/relay/ripdpi-relay-tls-transports/src/mieru.rs": 27,
   "native/rust/crates/relay/ripdpi-relay-tls-transports/src/protect.rs": 16,
   "native/rust/crates/relay/ripdpi-relay-tls-transports/src/session_registry.rs": 15,
