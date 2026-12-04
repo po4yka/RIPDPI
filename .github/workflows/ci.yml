@@ -622,7 +622,8 @@ jobs:
     if: >-
       !cancelled() &&
       needs.ci-preflight.result == 'success' &&
-      (github.event_name != 'schedule' || github.event.schedule == '41 2 * * *') &&
+      (github.event_name != 'schedule' || github.event.schedule == '41 2 * * *' ||
+      github.event.schedule == '11 4 * * 4') &&
       (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_android_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -2493,9 +2494,10 @@ jobs:
 
   android-macrobenchmark:
     # Run StartupBenchmark on the same managed device for calibration and comparison.
-    needs: [pluggable-transport-assets, xray-native]
+    needs: [rust-native-x86_64, pluggable-transport-assets, xray-native]
     if: >-
       !cancelled() &&
+      needs.rust-native-x86_64.result == 'success' &&
       needs.pluggable-transport-assets.result == 'success' &&
       needs.xray-native.result == 'success' &&
       ((github.event_name == 'schedule' && github.event.schedule == '11 4 * * 4') ||
@@ -2542,11 +2544,24 @@ jobs:
 
       - uses: ./.github/actions/setup-android-rust
         with:
-          rust-components: ""
-          rust-targets: x86_64-linux-android
-          rust-cache-shared-key: rust-android
-          rust-cache-save: "false"
+          setup-rust: "false"
           gradle-cache-read-only: "true"
+
+      - name: Download x86_64 native shard
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-shard-x86_64
+          path: ${{ runner.temp }}/native-shard-x86_64
+
+      - name: Stage prebuilt x86_64 native artifacts
+        run: |
+          set -euo pipefail
+          shard="$RUNNER_TEMP/native-shard-x86_64"
+          prebuilt="$RUNNER_TEMP/prebuilt-benchmark"
+          mkdir -p "$prebuilt/jniLibs" "$prebuilt/assetsBin"
+          cp -r "$shard/jniLibs-x86_64" "$prebuilt/jniLibs/x86_64"
+          cp -r "$shard/assetsBin-x86_64" "$prebuilt/assetsBin/x86_64"
+          cp -r "$shard/notices" "$prebuilt/notices"
 
       - uses: ./.github/actions/fetch-naive-upstream
         with:
@@ -2588,10 +2603,16 @@ jobs:
             "system-images/android-34/aosp_atd/x86_64"
 
       - name: Run macrobenchmarks on managed device
+        timeout-minutes: 45
         run: |
           ./gradlew :baselineprofile:pixel6Api34AtdBenchmarkAndroidTest \
             -Pripdpi.startupBenchmark=true \
             -Pripdpi.nativeAbisOverride=x86_64 \
+            -Pripdpi.prebuiltJniLibsDir="$RUNNER_TEMP/prebuilt-benchmark/jniLibs" \
+            -Pripdpi.prebuiltRustNoticesDir="$RUNNER_TEMP/prebuilt-benchmark/notices" \
+            -Pripdpi.prebuiltRootHelperDir="$RUNNER_TEMP/prebuilt-benchmark/assetsBin" \
+            -Pripdpi.prebuiltNaiveProxyDir="$RUNNER_TEMP/prebuilt-benchmark/assetsBin" \
+            -Pripdpi.prebuiltCloudflareOriginDir="$RUNNER_TEMP/prebuilt-benchmark/assetsBin" \
             -Pripdpi.prebuiltPluggableTransportAssetsDir="$RUNNER_TEMP/prebuilt-pluggable-transport-assets" \
             -Pripdpi.prebuiltPluggableTransportAssetsManifestSha256="${{ needs.pluggable-transport-assets.outputs.manifest_sha256 }}" \
             -Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.baselineprofile.StartupBenchmark \

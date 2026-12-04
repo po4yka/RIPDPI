@@ -30,7 +30,8 @@ def job_source(name: str) -> str:
 class NativeDependencyGraphTest(unittest.TestCase):
     def test_artifact_consumers_require_successful_producers(self) -> None:
         for name in ("xray-linked-unit-tests", "build-android-debug", "release-verification",
-                     "android-instrumentation-apks", "android-instrumented-tests"):
+                     "android-instrumentation-apks", "android-instrumented-tests",
+                     "android-macrobenchmark"):
             source = job_source(name)
             dependencies = re.search(r"needs: \[([^\]]+)\]", source)[1].split(", ")
             condition = source.split("    runs-on:", 1)[0]
@@ -588,10 +589,18 @@ class NativeDependencyGraphTest(unittest.TestCase):
                 self.assertIn("Extract verified pluggable transport assets", source)
                 self.assertIn("pluggable-transport-assets.tar.gz", source)
 
+    def test_startup_benchmark_reuses_the_x86_64_native_shard(self) -> None:
+        producer = job_source("rust-native-x86_64")
+        benchmark = job_source("android-macrobenchmark")
+        self.assertIn("github.event.schedule == '11 4 * * 4'", producer)
+        self.assertIn('setup-rust: "false"', benchmark)
+        self.assertIn("name: native-shard-x86_64", benchmark)
+        self.assertIn('-Pripdpi.prebuiltJniLibsDir="$RUNNER_TEMP/prebuilt-benchmark/jniLibs"', benchmark)
+
     def test_every_android_asset_consumer_uses_the_pt_producer(self) -> None:
         workflow_consumers = {
             "phase0-baseline": "needs: [change-routing, pluggable-transport-assets, xray-native]",
-            "android-macrobenchmark": "needs: [pluggable-transport-assets, xray-native]",
+            "android-macrobenchmark": "needs: [rust-native-x86_64, pluggable-transport-assets, xray-native]",
             "android-network-e2e": "needs: [change-routing, pluggable-transport-assets, xray-native]",
             "android-journeys": "needs: [change-routing, pluggable-transport-assets, xray-native]",
             "android-relay-emulator-smoke": "needs: [change-routing, pluggable-transport-assets, xray-native]",
