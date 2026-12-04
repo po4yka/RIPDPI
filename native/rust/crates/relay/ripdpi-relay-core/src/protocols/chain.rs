@@ -9,8 +9,7 @@ use tokio::io::{AsyncRead, AsyncWrite};
 
 use crate::telemetry::{ChainHopRole, ChainHopTelemetryState};
 
-pub(crate) trait ChainAsyncIo: AsyncRead + AsyncWrite + Unpin + Send {}
-impl<T> ChainAsyncIo for T where T: AsyncRead + AsyncWrite + Unpin + Send {}
+use ripdpi_vless::AsyncIo as ChainAsyncIo;
 
 /// One hop in an ordered N-hop chain.
 ///
@@ -99,7 +98,7 @@ impl ChainHopConnector {
                 let stream = ripdpi_masque::MasqueClient::connect(config, target).await?;
                 Ok(Box::new(stream))
             }
-            Self::Tls(hop) => Ok(Box::new(hop.connect(target).await?)),
+            Self::Tls(hop) => hop.connect(target).await,
             Self::Hysteria2(factory) => {
                 reject_bind_for_kind(outbound_bind_ip, "Hysteria2")?;
                 let session = factory.create_session().await?;
@@ -134,7 +133,7 @@ impl ChainHopConnector {
                 let stream = ripdpi_masque::MasqueClient::connect_over(config, transport, target).await?;
                 Ok(Box::new(stream))
             }
-            Self::Tls(hop) => Ok(Box::new(hop.connect_over(transport, target).await?)),
+            Self::Tls(hop) => hop.connect_over(transport, target).await,
             Self::Hysteria2(_) | Self::Tuic(_) => Err(io::Error::new(
                 io::ErrorKind::Unsupported,
                 "QUIC chain hops (Hysteria2/TUIC) cannot tunnel over a prior hop",
