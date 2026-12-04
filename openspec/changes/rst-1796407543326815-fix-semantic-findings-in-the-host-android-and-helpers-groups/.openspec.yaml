@@ -1,0 +1,4 @@
+schema: ripdpi-change
+created: 2026-12-04
+goal: RST-1796407543326815 Fix semantic findings in the host, android, and
+  helpers groups

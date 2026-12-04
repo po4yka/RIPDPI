@@ -1,0 +1,4 @@
+schema: ripdpi-change
+created: 2026-12-04
+goal: RST-1796407475082009 Narrow foundation and dns shared APIs for the
+  semantic gate

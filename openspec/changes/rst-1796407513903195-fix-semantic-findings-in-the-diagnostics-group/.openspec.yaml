@@ -1,0 +1,3 @@
+schema: ripdpi-change
+created: 2026-12-04
+goal: RST-1796407513903195 Fix semantic findings in the diagnostics group

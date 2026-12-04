@@ -1,0 +1,4 @@
+schema: ripdpi-change
+created: 2026-12-04
+goal: RST-1796407446172123 Fix semantic findings in dpi configuration and desync
+  runtime

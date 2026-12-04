@@ -1,0 +1,3 @@
+schema: ripdpi-change
+created: 2026-12-04
+goal: RST-1796407413965236 Fix semantic findings in the tunnel and platform groups
