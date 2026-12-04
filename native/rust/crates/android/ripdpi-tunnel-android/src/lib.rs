@@ -1,11 +1,6 @@
-// Under `--features loom`, in-crate `mod tests` modules are gated out so the
-// loom integration tests in `tests/` get a clean runner. Test-only helpers
-// then become dead in that one configuration; quiet the lint instead of
-// annotating each item.
-#![cfg_attr(all(test, feature = "loom"), allow(dead_code, unused_imports))]
 // Crate-local unsafe-hardening floor. `ripdpi-tunnel-android` is a JNI cdylib
-// whose unsafe surface is the FFI boundary: raw-fd adoption (TUN dup, pcap
-// detachFd), JNI object construction (`*::from_raw`), `JavaVM::from_raw`, and
+// whose unsafe surface is the FFI boundary: the TUN identity ioctl, JNI object
+// construction (`*::from_raw`), `JavaVM::from_raw`, and
 // the manual `Send`/`Sync` impls on the flow-attribution notifier. Per the
 // rust-unsafe skill lint floor, every `unsafe { }` block must carry an inline
 // SAFETY comment and each unsafe op must be individually justified, so the FFI
@@ -16,13 +11,10 @@
 #![warn(clippy::multiple_unsafe_ops_per_block)]
 
 mod bind_to_device_probe;
-mod config;
 mod direct_dns_binding;
 mod entry;
 mod flow_attribution;
-mod pcap;
 mod session;
-mod telemetry;
 mod tun_kernel_identity;
 
 pub use entry::{
@@ -44,14 +36,10 @@ pub use entry::{
     jni_read_tun_kernel_identity,
 };
 
-use jni::sys::{jint, jlong};
+use jni::sys::jint;
 use ripdpi_ffi_support::ffi_boundary;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn JNI_OnLoad(_vm: *mut jni::sys::JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
     ffi_boundary(jni::sys::JNI_ERR, || android_support::on_load("ripdpi-tunnel-native"))
-}
-
-pub(crate) fn to_handle(value: jlong) -> Option<u64> {
-    u64::try_from(value).ok().filter(|handle| *handle != 0)
 }

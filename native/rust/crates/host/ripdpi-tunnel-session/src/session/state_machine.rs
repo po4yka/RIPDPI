@@ -9,11 +9,11 @@ use tokio_util::sync::CancellationToken;
 
 use crate::config::{config_from_payload, mapdns_resolver_protocol, sample_payload};
 use crate::telemetry::{NativeRuntimeSnapshot, TunnelTelemetryState};
-use crate::to_handle;
 
 use super::{
-    SESSIONS, TunnelSession, TunnelSessionState, ensure_tunnel_destroyable, ensure_tunnel_start_allowed,
-    lookup_tunnel_session, remove_tunnel_session, stats_snapshots_for_state, take_running_tunnel,
+    SESSIONS, TunnelSession, TunnelSessionId, TunnelSessionState, ensure_tunnel_destroyable,
+    ensure_tunnel_start_allowed, lookup_tunnel_session, remove_tunnel_session, stats_snapshots_for_state,
+    take_running_tunnel,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -35,16 +35,16 @@ enum TunnelModelState {
 
 #[derive(Default)]
 struct TunnelSessionHarness {
-    active_handle: Option<jni::sys::jlong>,
-    stale_handle: Option<jni::sys::jlong>,
+    active_handle: Option<TunnelSessionId>,
+    stale_handle: Option<TunnelSessionId>,
 }
 
 impl TunnelSessionHarness {
-    fn tracked_handle(&self) -> jni::sys::jlong {
-        self.active_handle.or(self.stale_handle).unwrap_or(0)
+    fn tracked_handle(&self) -> TunnelSessionId {
+        self.active_handle.or(self.stale_handle).unwrap_or(TunnelSessionId::from_i64(0))
     }
 
-    fn ensure_created(&mut self) -> jni::sys::jlong {
+    fn ensure_created(&mut self) -> TunnelSessionId {
         if let Some(handle) = self.active_handle {
             return handle;
         }
@@ -55,7 +55,8 @@ impl TunnelSessionHarness {
             last_error: Arc::new(Mutex::new(None)),
             telemetry: Arc::new(TunnelTelemetryState::new(None)),
             state: Mutex::new(TunnelSessionState::Ready),
-        }) as jni::sys::jlong;
+        });
+        let handle = TunnelSessionId::from_i64(handle as i64);
         self.active_handle = Some(handle);
         self.stale_handle = Some(handle);
         handle
@@ -153,8 +154,8 @@ impl Drop for TunnelSessionHarness {
     }
 }
 
-fn tunnel_absent_error(handle: jni::sys::jlong) -> &'static str {
-    if to_handle(handle).is_some() { "Unknown tunnel handle" } else { "Invalid tunnel handle" }
+fn tunnel_absent_error(handle: TunnelSessionId) -> &'static str {
+    if handle.registry_key().is_some() { "Unknown tunnel handle" } else { "Invalid tunnel handle" }
 }
 
 fn tunnel_state_command_strategy() -> impl Strategy<Value = Vec<TunnelStateCommand>> {
@@ -272,7 +273,7 @@ proptest! {
 
             match model {
                 TunnelModelState::Absent => {
-                    if to_handle(harness.tracked_handle()).is_some() {
+                    if harness.tracked_handle().registry_key().is_some() {
                         let Err(err) = lookup_tunnel_session(harness.tracked_handle()) else {
                             panic!("absent tunnel must be removed");
                         };

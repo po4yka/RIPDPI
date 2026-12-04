@@ -1,6 +1,5 @@
 use std::os::fd::{BorrowedFd, FromRawFd, OwnedFd};
 
-use jni::sys::jint;
 use nix::fcntl::{FcntlArg, fcntl};
 
 /// Duplicate the TUN file descriptor received from Kotlin via a `.fd()` peek,
@@ -23,7 +22,7 @@ use nix::fcntl::{FcntlArg, fcntl};
 /// open after `run_tunnel` returns, preventing the kernel from releasing the
 /// TUN device.  `F_DUPFD_CLOEXEC` is atomic — it duplicates and sets the flag
 /// in a single syscall, eliminating the TOCTOU window.
-pub(crate) fn adopt_tun_fd(tun_fd: jint) -> Result<OwnedFd, String> {
+pub(crate) fn adopt_tun_fd(tun_fd: i32) -> Result<OwnedFd, String> {
     // SAFETY: `tun_fd` is a valid open file descriptor whose kernel lifetime
     // is guaranteed by Kotlin's `ParcelFileDescriptor` for the duration of
     // this call.  `BorrowedFd::borrow_raw` does not take ownership; we borrow

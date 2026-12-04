@@ -498,7 +498,7 @@ tuple and carries scope independently of the real destination IP.
   `ParcelFileDescriptor`; its raw `int` is passed as `tunFd` to
   `Tun2SocksNativeBindings.jniStart(handle, tunFd)`. Rust duplicates and adopts
   the duplicate TUN fd on `start` — fd handling lives in
-  `ripdpi-tunnel-android/src/session/lifecycle/fd.rs`. Kotlin must keep the
+  `ripdpi-tunnel-session/src/session/lifecycle/fd.rs`. Kotlin must keep the
   `ParcelFileDescriptor` open for the lifetime of the native session and close
   it only after `destroy`. The TUN device is the data-plane ingress/egress and
   is **never** read/written from Kotlin.

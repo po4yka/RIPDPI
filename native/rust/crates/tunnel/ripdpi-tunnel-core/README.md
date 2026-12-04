@@ -5,12 +5,12 @@
 ## Dependencies
 
 - **Upstream:** `ripdpi-tunnel-config`, `ripdpi-tunnel-intercept`, `ripdpi-flow-app-attribution`, `ripdpi-tun-driver`, `ripdpi-dns-resolver`, `ripdpi-runtime-platform`, `ripdpi-privileged-ops`, `ripdpi-socks5-core`, `ripdpi-packets`, `ripdpi-geo`.
-- **Downstream:** `ripdpi-tunnel-android`.
+- **Downstream:** `ripdpi-tunnel-session` and `ripdpi-tunnel-android`.
 
 ## Boundaries
 
 - Tunnel runtime orchestration belongs here.
-- Android JNI and service lifecycle stay in `ripdpi-tunnel-android` and Kotlin service code.
+- The tunnel session lifecycle stays in `ripdpi-tunnel-session`; Android JNI stays in `ripdpi-tunnel-android` and the Kotlin service code.
 
 ## Checks
 

@@ -1169,7 +1169,7 @@ Audit log (2026-05-17): every Drop impl in `native/rust/crates/*` has been revie
 |---|---|---|
 | `TemporaryProxyRuntime` | `control.request_shutdown()` → wake via `TcpStream::connect(addr)` → `take()` + `handle.join()` | `ripdpi-monitor-proxy-runtime/src/lib.rs` |
 | `EchoLoopback` | `take()` shutdown sender → fire-and-forget (test fixture) | `ripdpi-protocol-loopback/src/lib.rs` |
-| `TunnelSessionHarness` | `cleanup()` chains `active_handle.take()` → cancel → join → remove from registry | `ripdpi-tunnel-android/src/session/state_machine.rs` |
+| `TunnelSessionHarness` | `cleanup()` chains `active_handle.take()` → cancel → join → remove from registry | `ripdpi-tunnel-session/src/session/state_machine.rs` |
 | `UdpDnsServer` / `Socks5RelayServer` | `stop.store(true)` → wake socket → `take()` + `join()` thread | `ripdpi-monitor-engine/src/test_fixtures.rs` |
 | `FixtureStack` | `stop.store(true)` → wake all TCP/UDP listeners → drain & join every handle in a single loop | `local-network-fixture/src/stack.rs` |
 | `MasqueUdpFlow` | `driver_task.abort()` → `reader_task.abort()` (no explicit join — tokio cancels at next yield) | `ripdpi-masque/src/udp.rs` |

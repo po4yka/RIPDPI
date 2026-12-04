@@ -40,7 +40,7 @@ pub struct TcpConnectObservation {
 ///
 /// MUST be synchronous (no `.await`, no I/O) -- the io_loop hot path
 /// invokes this on every packet. The PCAP capture-set implementation
-/// in `ripdpi-tunnel-android` uses a lock-free `ArrayQueue::push` that
+/// in `ripdpi-tunnel-session` uses a lock-free `ArrayQueue::push` that
 /// returns immediately when the queue is full.
 ///
 /// Cancel-safety: synchronous, no `.await` between invocations and
@@ -114,7 +114,7 @@ pub struct Stats {
     /// Optional synchronous packet observer. Invoked on every packet
     /// at the TUN drain (inbound) and TUN flush (outbound) boundaries
     /// of `io_loop_task`. Wired from the JNI layer in
-    /// `ripdpi-tunnel-android` to feed `PcapCaptureSet`.
+    /// `ripdpi-tunnel-session` to feed `PcapCaptureSet`.
     ///
     /// The per-packet hot path (`notify_inbound_packet` /
     /// `notify_outbound_packet`) gates this `Mutex` behind

@@ -13,7 +13,7 @@ Cancel-safety is the property that dropping a future between any two `.await` po
 
 Known concentrations (verify current state before auditing):
 - `ripdpi-tunnel-core/src/io_loop.rs` — single-task io_loop with a 6-phase `tokio::select!`. The select arms must all be cancel-safe individually because losing arms are dropped.
-- `ripdpi-tunnel-android/src/session/lifecycle.rs` — JNI-to-async bridge; the `block_on(run_tunnel(...))` future is the cancel-boundary for the entire session.
+- `ripdpi-tunnel-session/src/session/lifecycle.rs` — tunnel session lifecycle behind the JNI entries; the `block_on(run_tunnel(...))` future is the cancel-boundary for the entire session.
 - `ripdpi-android-proxy-adapter/src/lifecycle/start.rs` — proxy adapter lifecycle, similar pattern.
 - `ripdpi-ws-tunnel/` — synchronous std-thread relay (not tokio); cancel-safety does not apply to the relay loop itself, but it does apply to the tokio-side connect / handshake path.
 - `ripdpi-monitor-engine/src/engine/` and `ripdpi-diagnostics-runner/src/` — scan execution and probe cancellation paths.

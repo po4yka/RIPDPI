@@ -1,19 +1,11 @@
-use android_support::{throw_illegal_argument_env, throw_runtime_exception_env};
-use jni::Env;
-use jni::sys::{jlong, jstring};
 use ripdpi_tunnel_core::TunForwardingEvidenceSnapshot;
 use serde::Serialize;
 
 use super::registry::{TunnelSessionState, lookup_tunnel_session};
+use super::{SessionError, TunnelSessionId};
 
-pub(crate) fn forwarding_evidence_session(env: &mut Env<'_>, handle: jlong) -> jstring {
-    let session = match lookup_tunnel_session(handle) {
-        Ok(session) => session,
-        Err(message) => {
-            throw_illegal_argument_env(env, message);
-            return std::ptr::null_mut();
-        }
-    };
+pub fn session_forwarding_evidence_json(handle: TunnelSessionId) -> Result<String, SessionError> {
+    let session = lookup_tunnel_session(handle).map_err(SessionError::invalid_argument)?;
 
     let snapshot = {
         let state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -21,19 +13,7 @@ pub(crate) fn forwarding_evidence_session(env: &mut Env<'_>, handle: jlong) -> j
     };
 
     let wire = TunForwardingEvidenceWire::from(snapshot);
-    match serde_json::to_string(&wire) {
-        Ok(value) => match env.new_string(value) {
-            Ok(value) => value.into_raw(),
-            Err(err) => {
-                throw_runtime_exception_env(env, err.to_string());
-                std::ptr::null_mut()
-            }
-        },
-        Err(err) => {
-            throw_runtime_exception_env(env, err.to_string());
-            std::ptr::null_mut()
-        }
-    }
+    serde_json::to_string(&wire).map_err(|err| SessionError::Runtime(err.to_string()))
 }
 
 fn forwarding_evidence_for_state(state: &TunnelSessionState) -> TunForwardingEvidenceSnapshot {

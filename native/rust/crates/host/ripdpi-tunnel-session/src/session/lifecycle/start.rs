@@ -3,13 +3,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{RecvTimeoutError, sync_channel};
 use std::time::Duration;
 
-use android_support::{throw_illegal_argument_env, throw_illegal_state_env, throw_io_exception_env};
-use jni::Env;
-use jni::sys::{jint, jlong};
 use ripdpi_tunnel_core::Stats;
 use tokio_util::sync::CancellationToken;
 
 use super::super::registry::{TunnelSession, TunnelSessionState, lookup_tunnel_session};
+use super::super::{SessionError, TunnelSessionId};
 use super::fd::adopt_tun_fd;
 use super::readiness::{defer_failed_tunnel_start_cleanup, wait_for_native_readiness};
 use super::telemetry::{mark_session_started, wire_session_telemetry};
@@ -20,25 +18,10 @@ const NATIVE_READY_TIMEOUT: Duration = Duration::from_secs(5);
 const NATIVE_START_CANCELLED: &str = "native tunnel startup was cancelled";
 const NATIVE_START_STATE_CHANGED: &str = "native tunnel startup state changed before readiness";
 
-pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong, tun_fd: jint) {
-    let session = match lookup_tunnel_session(handle) {
-        Ok(session) => session,
-        Err(message) => {
-            throw_illegal_argument_env(env, message);
-            return;
-        }
-    };
-    if let Err(message) = validate_tun_fd(tun_fd) {
-        throw_illegal_argument_env(env, message);
-        return;
-    }
-    let owned_fd = match adopt_tun_fd(tun_fd) {
-        Ok(fd) => fd,
-        Err(message) => {
-            throw_io_exception_env(env, message);
-            return;
-        }
-    };
+pub fn start_session(handle: TunnelSessionId, tun_fd: i32) -> Result<(), SessionError> {
+    let session = lookup_tunnel_session(handle).map_err(SessionError::invalid_argument)?;
+    validate_tun_fd(tun_fd).map_err(SessionError::invalid_argument)?;
+    let owned_fd = adopt_tun_fd(tun_fd).map_err(SessionError::io)?;
 
     let cancel = Arc::new(CancellationToken::new());
     let stats = Arc::new(Stats::new());
@@ -48,8 +31,7 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong, tun_fd: jint) {
         let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Err(message) = ensure_tunnel_start_allowed(&state) {
             drop(owned_fd);
-            throw_illegal_state_env(env, message);
-            return;
+            return Err(SessionError::illegal_state(message));
         }
         *state = TunnelSessionState::Starting { cancel: cancel.clone() };
     }
@@ -78,8 +60,7 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong, tun_fd: jint) {
         Ok(worker) => worker,
         Err(err) => {
             rollback_failed_tunnel_start(&session, format!("failed to spawn tunnel worker thread: {err}"));
-            throw_io_exception_env(env, format!("Failed to spawn tunnel worker thread: {err}"));
-            return;
+            return Err(SessionError::io(format!("Failed to spawn tunnel worker thread: {err}")));
         }
     };
 
@@ -90,8 +71,7 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong, tun_fd: jint) {
             RecvTimeoutError::Disconnected => "native tunnel worker exited before readiness".to_string(),
         });
         defer_failed_tunnel_start_cleanup(&session, cancel, worker, message.clone());
-        throw_io_exception_env(env, message);
-        return;
+        return Err(SessionError::Io(message));
     }
 
     if worker.is_finished() {
@@ -105,13 +85,10 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong, tun_fd: jint) {
                 }
             });
         rollback_failed_tunnel_start(&session, message.clone());
-        throw_io_exception_env(env, message);
-        return;
+        return Err(SessionError::Io(message));
     }
 
-    if let Err(message) = promote_ready_tunnel_start(&session, cancel, stats, worker, &worker_exited) {
-        throw_io_exception_env(env, message);
-    }
+    promote_ready_tunnel_start(&session, cancel, stats, worker, &worker_exited).map_err(SessionError::Io)
 }
 
 fn promote_ready_tunnel_start(

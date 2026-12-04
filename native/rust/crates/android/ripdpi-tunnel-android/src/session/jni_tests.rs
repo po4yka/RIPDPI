@@ -9,11 +9,11 @@ use serde_json::Value;
 static TEST_JVM: OnceLock<JavaVM> = OnceLock::new();
 static JNI_TEST_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 
-struct TunnelHandle {
+struct TunnelSessionId {
     raw: jlong,
 }
 
-impl TunnelHandle {
+impl TunnelSessionId {
     fn new() -> Self {
         let raw = with_env(|env| {
             let handle = jni_create(env, &sample_payload_json());
@@ -33,7 +33,7 @@ impl TunnelHandle {
     }
 }
 
-impl Drop for TunnelHandle {
+impl Drop for TunnelSessionId {
     fn drop(&mut self) {
         if self.raw == 0 {
             return;
@@ -226,7 +226,7 @@ fn sample_payload_with_duplicate_field(field: &str, value: &str) -> String {
 #[test]
 fn exported_jni_create_and_destroy_round_trip_without_exception() {
     let _serial = JNI_TEST_MUTEX.lock().expect("lock tunnel JNI tests");
-    let mut handle = TunnelHandle::new();
+    let mut handle = TunnelSessionId::new();
 
     let stale_handle = handle.raw();
     with_env(|env| {
@@ -277,7 +277,7 @@ fn exported_jni_requires_current_tunnel_schema_version() {
         assert_no_exception(env);
     });
 
-    let mut handle = TunnelHandle::new();
+    let mut handle = TunnelSessionId::new();
     with_env(|env| {
         jni_destroy(env, handle.raw());
         assert_no_exception(env);
@@ -314,7 +314,7 @@ fn exported_jni_rejects_duplicate_schema_and_behavior_fields() {
 #[test]
 fn exported_jni_reports_ready_stats_and_telemetry() {
     let _serial = JNI_TEST_MUTEX.lock().expect("lock tunnel JNI tests");
-    let handle = TunnelHandle::new();
+    let handle = TunnelSessionId::new();
 
     with_env(|env| {
         let raw_stats = jni_get_stats(env, handle.raw());
@@ -352,7 +352,7 @@ fn exported_jni_reports_ready_stats_and_telemetry() {
 #[test]
 fn exported_jni_start_rejects_invalid_tun_fd() {
     let _serial = JNI_TEST_MUTEX.lock().expect("lock tunnel JNI tests");
-    let handle = TunnelHandle::new();
+    let handle = TunnelSessionId::new();
 
     with_env(|env| {
         jni_start(env, handle.raw(), -1);
@@ -431,7 +431,7 @@ fn production_probe_panic_returns_bridge_failure_without_exception() {
 #[test]
 fn exported_jni_rejects_stale_handles_as_unknown() {
     let _serial = JNI_TEST_MUTEX.lock().expect("lock tunnel JNI tests");
-    let mut handle = TunnelHandle::new();
+    let mut handle = TunnelSessionId::new();
 
     let stale_handle = handle.raw();
     with_env(|env| {

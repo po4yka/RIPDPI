@@ -39,7 +39,7 @@ fn tun_kernel_identity_entry_with(
     }
 }
 
-#[cfg(all(test, not(feature = "loom")))]
+#[cfg(test)]
 pub(crate) fn tun_kernel_identity_panic_entry_for_test(mut env: EnvUnowned<'_>) -> jobject {
     tun_kernel_identity_entry_with(&mut env, || panic!("injected TUN identity read panic"))
 }

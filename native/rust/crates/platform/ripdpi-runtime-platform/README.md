@@ -46,7 +46,7 @@ helper and a local path at call time.
   `ripdpi-root-helper-protocol`; plus `libc`, `nix`,
   `serde`, `serde_json`, `tracing`.
 - **Downstream (10 direct consumers):** `ripdpi-proxy-runtime-adapter`,
-  `ripdpi-proxy-runtime-desync-adapter`, `ripdpi-tunnel-android`,
+  `ripdpi-proxy-runtime-desync-adapter`, `ripdpi-tunnel-session`,
   `ripdpi-tunnel-intercept`, `ripdpi-monitor-engine`,
   `ripdpi-diagnostics-candidates`, `ripdpi-ws-bootstrap`, the Android
   platform/fetch adapters, and `ripdpi-tunnel-core`.

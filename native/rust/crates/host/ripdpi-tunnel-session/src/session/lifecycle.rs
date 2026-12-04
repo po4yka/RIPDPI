@@ -1,7 +1,3 @@
-use android_support::{throw_illegal_argument_env, throw_illegal_state_env};
-use jni::Env;
-use jni::sys::jlong;
-
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -10,6 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::pcap;
 use super::registry::{TunnelSession, TunnelSessionState, lookup_tunnel_session, remove_tunnel_session};
+use super::{SessionError, TunnelSessionId};
 
 mod create;
 mod fd;
@@ -20,27 +17,21 @@ mod telemetry;
 mod validation;
 mod worker;
 
-pub(crate) use create::create_session;
+pub use create::create_session;
 pub(crate) use readiness::rollback_failed_tunnel_start;
-pub(crate) use start::start_session;
+pub use start::start_session;
 pub(crate) use state::{ensure_tunnel_destroyable, ensure_tunnel_start_allowed, take_running_tunnel};
 #[cfg(test)]
 pub(crate) use telemetry::upstream_label;
 pub(crate) use validation::validate_tun_fd;
 
-pub(crate) fn stop_session(env: &mut Env<'_>, handle: jlong) {
-    let session = match lookup_tunnel_session(handle) {
-        Ok(session) => session,
-        Err(message) => {
-            throw_illegal_argument_env(env, message);
-            return;
-        }
-    };
+pub fn stop_session(handle: TunnelSessionId) -> Result<(), SessionError> {
+    let session = lookup_tunnel_session(handle).map_err(SessionError::invalid_argument)?;
 
     let running = {
         let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let running = match &mut *state {
-            TunnelSessionState::Ready => return,
+            TunnelSessionState::Ready => return Ok(()),
             TunnelSessionState::CleanupPending { cancel, worker } => worker
                 .take_if(|worker| worker.is_finished())
                 .map(|worker| (Arc::clone(cancel), worker))
@@ -53,17 +44,16 @@ pub(crate) fn stop_session(env: &mut Env<'_>, handle: jlong) {
                 *state = TunnelSessionState::CleanupPending { cancel: Arc::clone(&running.0), worker: None };
                 running
             }
-            Err(message) => {
-                throw_illegal_state_env(env, message);
-                return;
-            }
+            Err(message) => return Err(SessionError::illegal_state(message)),
         }
     };
 
-    pcap::pcap_retire_entry(handle);
+    pcap::pcap_retire(handle);
     session.telemetry.mark_stop_requested();
-    if !stop_running_tunnel(&session, running, STOP_JOIN_TIMEOUT) {
-        throw_illegal_state_env(env, "Tunnel worker cleanup is pending");
+    if stop_running_tunnel(&session, running, STOP_JOIN_TIMEOUT) {
+        Ok(())
+    } else {
+        Err(SessionError::illegal_state("Tunnel worker cleanup is pending"))
     }
 }
 
@@ -148,23 +138,15 @@ fn finish_stopped_worker(
     }
 }
 
-pub(crate) fn destroy_session(env: &mut Env<'_>, handle: jlong) {
-    let session = match lookup_tunnel_session(handle) {
-        Ok(session) => session,
-        Err(message) => {
-            throw_illegal_argument_env(env, message);
-            return;
-        }
-    };
+pub fn destroy_session(handle: TunnelSessionId) -> Result<(), SessionError> {
+    let session = lookup_tunnel_session(handle).map_err(SessionError::invalid_argument)?;
     let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    if let Err(message) = ensure_tunnel_destroyable(&state) {
-        throw_illegal_state_env(env, message);
-        return;
-    }
+    ensure_tunnel_destroyable(&state).map_err(SessionError::illegal_state)?;
     *state = TunnelSessionState::Destroyed;
     drop(state);
-    pcap::pcap_retire_entry(handle);
+    pcap::pcap_retire(handle);
     let _ = remove_tunnel_session(handle);
+    Ok(())
 }
 
 #[cfg(test)]

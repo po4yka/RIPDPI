@@ -36,7 +36,7 @@ fn bind_to_device_probe_entry_with(env: &mut EnvUnowned<'_>, probe: impl FnOnce(
     }
 }
 
-#[cfg(all(test, not(feature = "loom")))]
+#[cfg(test)]
 pub(crate) fn bind_to_device_probe_panic_entry_for_test(mut env: EnvUnowned<'_>) -> jint {
     bind_to_device_probe_entry_with(&mut env, || panic!("injected bind-to-device probe panic"))
 }

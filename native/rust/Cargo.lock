@@ -6952,32 +6952,17 @@ name = "ripdpi-tunnel-android"
 version = "0.1.0"
 dependencies = [
  "android-support",
- "arc-swap",
- "crossbeam-queue",
  "golden-test-support",
  "jni",
- "libc",
  "log",
- "loom",
  "nix 0.32.0",
- "once_cell",
- "proptest",
  "ripdpi-ffi-support",
  "ripdpi-flow-app-attribution",
- "ripdpi-native-log",
- "ripdpi-pcap",
- "ripdpi-quality",
- "ripdpi-runtime-platform",
- "ripdpi-telemetry",
- "ripdpi-tunnel-config",
  "ripdpi-tunnel-core",
- "serde",
+ "ripdpi-tunnel-session",
  "serde_json",
  "tempfile",
- "tokio",
- "tokio-util",
  "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]
@@ -7045,6 +7030,36 @@ dependencies = [
  "ripdpi-strategy-trait",
  "ripdpi-strategy-udp",
  "tracing",
+]
+
+[[package]]
+name = "ripdpi-tunnel-session"
+version = "0.1.0"
+dependencies = [
+ "arc-swap",
+ "crossbeam-queue",
+ "golden-test-support",
+ "libc",
+ "log",
+ "loom",
+ "nix 0.32.0",
+ "once_cell",
+ "proptest",
+ "ripdpi-ffi-support",
+ "ripdpi-native-log",
+ "ripdpi-pcap",
+ "ripdpi-quality",
+ "ripdpi-runtime-platform",
+ "ripdpi-telemetry",
+ "ripdpi-tunnel-config",
+ "ripdpi-tunnel-core",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

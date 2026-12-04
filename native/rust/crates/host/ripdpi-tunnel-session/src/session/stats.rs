@@ -1,43 +1,25 @@
-use android_support::throw_illegal_argument_env;
-use jni::Env;
-use jni::objects::JLongArray;
-use jni::sys::{jlong, jlongArray};
 use ripdpi_tunnel_core::DnsStatsSnapshot;
 
 use super::registry::{TunnelSessionState, lookup_tunnel_session};
+use super::{SessionError, TunnelSessionId};
 
-/// Saturate a `u64` to `i64::MAX` so JNI `jlong` values never wrap negative.
+/// Saturate a `u64` to `i64::MAX` so Java `long` values never wrap negative.
 pub(super) fn saturate_u64_to_i64(v: u64) -> i64 {
     if v > i64::MAX as u64 { i64::MAX } else { v as i64 }
 }
 
-pub(crate) fn stats_session(env: &mut Env<'_>, handle: jlong) -> jlongArray {
-    let session = match lookup_tunnel_session(handle) {
-        Ok(session) => session,
-        Err(message) => {
-            throw_illegal_argument_env(env, message);
-            return std::ptr::null_mut();
-        }
-    };
-
+pub fn session_stats(handle: TunnelSessionId) -> Result<[i64; 4], SessionError> {
+    let session = lookup_tunnel_session(handle).map_err(SessionError::invalid_argument)?;
     let snapshot = {
         let state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         stats_snapshots_for_state(&state).0
     };
-
-    match env.new_long_array(4) {
-        Ok(arr) => {
-            let arr: JLongArray<'_> = arr;
-            let values: [i64; 4] = [
-                saturate_u64_to_i64(snapshot.0),
-                saturate_u64_to_i64(snapshot.1),
-                saturate_u64_to_i64(snapshot.2),
-                saturate_u64_to_i64(snapshot.3),
-            ];
-            if arr.set_region(env, 0, &values).is_ok() { arr.into_raw() } else { std::ptr::null_mut() }
-        }
-        Err(_) => std::ptr::null_mut(),
-    }
+    Ok([
+        saturate_u64_to_i64(snapshot.0),
+        saturate_u64_to_i64(snapshot.1),
+        saturate_u64_to_i64(snapshot.2),
+        saturate_u64_to_i64(snapshot.3),
+    ])
 }
 
 pub(crate) fn stats_snapshots_for_state(state: &TunnelSessionState) -> ((u64, u64, u64, u64), DnsStatsSnapshot) {

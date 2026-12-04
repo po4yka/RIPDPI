@@ -8,9 +8,9 @@ export RIPDPI_BLESS_GOLDENS=1
 export RIPDPI_GOLDEN_ARTIFACT_DIR="${RIPDPI_GOLDEN_ARTIFACT_DIR:-$repo_root/native/rust/target/golden-diffs}"
 
 echo "==> bless Rust telemetry/logging goldens"
-cargo test --manifest-path "$workspace_manifest" -p android-support
+cargo test --manifest-path "$workspace_manifest" -p ripdpi-native-log
 cargo test --manifest-path "$workspace_manifest" -p ripdpi-android
-cargo test --manifest-path "$workspace_manifest" -p ripdpi-tunnel-android
+cargo test --manifest-path "$workspace_manifest" -p ripdpi-tunnel-session
 cargo test --manifest-path "$workspace_manifest" -p ripdpi-monitor-engine
 
 echo "==> bless JVM telemetry/logging goldens"

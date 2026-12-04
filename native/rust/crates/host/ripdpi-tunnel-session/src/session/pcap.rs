@@ -1,16 +1,16 @@
-//! JNI-callable capture-set management for the PCAP bridge.
+//! Capture-set management for the PCAP bridge.
 //!
 //! Each tunnel session can have ONE active capture-set at a time
 //! (extensibility for multiple-per-session is intentionally deferred).
 //! The per-session registry is keyed by tunnel
-//! handle (the same opaque `jlong` that `jniCreate` returns) so the
-//! stop / list / redact entries can locate the capture without
+//! handle (the same opaque handle that `create_session` returns) so the
+//! stop / list / redact calls can locate the capture without
 //! re-plumbing it through Kotlin.
 //!
-//! The four entry functions in this module take Rust types (PathBuf,
+//! The functions in this module take Rust types (PathBuf,
 //! i64, etc.) so they are unit-testable without spinning up a JVM.
-//! The thin JNI wrappers in `crate::entry` convert JNI-layer types
-//! (JString / jlong / jint) and dispatch into here.
+//! The JNI wrappers in `ripdpi-tunnel-android` convert JNI-layer types
+//! and dispatch into here.
 
 use std::collections::HashMap;
 use std::fs::File;
@@ -25,6 +25,8 @@ use ripdpi_pcap::rewrite_endpoints;
 use ripdpi_tunnel_core::PacketObserver;
 use ripdpi_tunnel_core::Stats;
 
+use super::TunnelSessionId;
+use super::registry::{TunnelSessionState, lookup_tunnel_session};
 use crate::pcap::{
     PcapCaptureMetadata, PcapCaptureSet, PcapWriterFailure, WriterStopResult, cleanup_captures, list_captures,
 };
@@ -44,7 +46,8 @@ impl ActiveCapture {
     }
 }
 
-static REGISTRY: LazyLock<Mutex<HashMap<i64, ActiveCapture>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+static REGISTRY: LazyLock<Mutex<HashMap<TunnelSessionId, ActiveCapture>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 static NEXT_SET_ID: LazyLock<AtomicU64> = LazyLock::new(|| {
     let seed = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -58,34 +61,47 @@ static NEXT_SET_ID: LazyLock<AtomicU64> = LazyLock::new(|| {
 /// Returns a positive capture-set ID on success, 0 on failure
 /// (directory missing, writer-thread spawn failed, registry mutex
 /// poisoned, or a capture is already active for this session).
-pub(crate) fn pcap_start_entry(
-    session_handle: i64,
+pub fn pcap_start(session_handle: TunnelSessionId, capture_dir: PathBuf, max_file_bytes: i64, max_files: i32) -> i64 {
+    let Ok(session) = lookup_tunnel_session(session_handle) else { return 0 };
+    let state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let TunnelSessionState::Running { stats, .. } = &*state else { return 0 };
+    start_capture(
+        session_handle,
+        stats.clone(),
+        capture_dir,
+        u64::try_from(max_file_bytes).unwrap_or(0),
+        u32::try_from(max_files).unwrap_or(0),
+    )
+}
+
+fn start_capture(
+    session_handle: TunnelSessionId,
     stats: Arc<Stats>,
     capture_dir: PathBuf,
     max_file_bytes: u64,
     max_files: u32,
 ) -> i64 {
     let Ok(mut reg) = REGISTRY.lock() else {
-        log::error!("pcap_start_entry: registry mutex poisoned");
+        log::error!("start_capture: registry mutex poisoned");
         return 0;
     };
     let capture_dir = match capture_dir.canonicalize() {
         Ok(capture_dir) => capture_dir,
         Err(error) => {
-            log::warn!("pcap_start_entry: could not resolve capture directory: {error}");
+            log::warn!("start_capture: could not resolve capture directory: {error}");
             return 0;
         }
     };
     reap_retired(&mut reg);
     if reg.contains_key(&session_handle) || reg.values().any(|active| active.set.dir() == capture_dir) {
-        log::warn!("pcap_start_entry: capture session or directory already has a writer");
+        log::warn!("start_capture: capture session or directory already has a writer");
         return 0;
     }
     let set_id = NEXT_SET_ID.fetch_add(1, Ordering::Relaxed);
     let set = match PcapCaptureSet::start(set_id, capture_dir, max_file_bytes, max_files) {
         Ok(s) => s,
         Err(err) => {
-            log::warn!("pcap_start_entry: PcapCaptureSet::start failed: {err}");
+            log::warn!("start_capture: PcapCaptureSet::start failed: {err}");
             return 0;
         }
     };
@@ -102,7 +118,7 @@ enum CaptureStop {
     Finished(WriterStopResult),
 }
 
-fn stop_capture(session_handle: i64, finished_only: bool) -> CaptureStop {
+fn stop_capture(session_handle: TunnelSessionId, finished_only: bool) -> CaptureStop {
     let mut reg = REGISTRY.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let Some(active) = reg.get_mut(&session_handle) else {
         return CaptureStop::Absent;
@@ -147,7 +163,7 @@ struct PcapStopResponse {
 /// completion response. `wasActive` distinguishes an idle session from a
 /// completed capture with no packets. `failure` is a stable, non-sensitive
 /// writer code for UI and support diagnostics.
-pub(crate) fn pcap_stop_entry(session_handle: i64, finished_only: bool) -> Option<String> {
+pub fn pcap_stop(session_handle: TunnelSessionId, finished_only: bool) -> Option<String> {
     let response = match stop_capture(session_handle, finished_only) {
         CaptureStop::Finished(result) => PcapStopResponse {
             was_active: true,
@@ -165,12 +181,10 @@ pub(crate) fn pcap_stop_entry(session_handle: i64, finished_only: bool) -> Optio
         },
         CaptureStop::Absent => PcapStopResponse::default(),
     };
-    serde_json::to_string(&response)
-        .map_err(|err| log::error!("pcap_stop_entry: serialize completion response: {err}"))
-        .ok()
+    serde_json::to_string(&response).map_err(|err| log::error!("pcap_stop: serialize completion response: {err}")).ok()
 }
 
-pub(crate) fn pcap_retire_entry(session_handle: i64) {
+pub(crate) fn pcap_retire(session_handle: TunnelSessionId) {
     let mut registry = REGISTRY.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if let Some(active) = registry.get_mut(&session_handle) {
         active.request_stop();
@@ -183,17 +197,17 @@ pub(crate) fn pcap_retire_entry(session_handle: i64) {
 
 /// Inner entry: list captures on disk for the given directory. Used by
 /// the capture-list UI to enumerate previously-captured files.
-pub(crate) fn pcap_list_captures_entry(capture_dir: PathBuf, cleanup_only: bool) -> Option<String> {
+pub fn pcap_list_captures(capture_dir: PathBuf, cleanup_only: bool) -> Option<String> {
     let result = if cleanup_only {
         cleanup_capture_store(&capture_dir).map(|()| Vec::new())
     } else {
         list_captures(&capture_dir)
     };
-    let files = result.map_err(|err| log::warn!("pcap_list_captures_entry: capture store: {err}")).ok()?;
-    serde_json::to_string(&files).map_err(|err| log::error!("pcap_list_captures_entry: serialize files: {err}")).ok()
+    let files = result.map_err(|err| log::warn!("pcap_list_captures: capture store: {err}")).ok()?;
+    serde_json::to_string(&files).map_err(|err| log::error!("pcap_list_captures: serialize files: {err}")).ok()
 }
 
-fn reap_retired(registry: &mut HashMap<i64, ActiveCapture>) {
+fn reap_retired(registry: &mut HashMap<TunnelSessionId, ActiveCapture>) {
     registry.retain(|_, active| !active.retired || !active.set.writer_finished());
 }
 
@@ -213,7 +227,7 @@ fn cleanup_capture_store(capture_dir: &std::path::Path) -> std::io::Result<()> {
 /// Adopt the destination fd transferred by `ParcelFileDescriptor.detachFd()`.
 /// This must be called before any fallible JNI or filesystem work so every
 /// exit path closes the transferred descriptor.
-pub(crate) fn adopt_pcap_dest_fd(dest_fd: i32) -> Option<OwnedFd> {
+pub fn adopt_pcap_dest_fd(dest_fd: i32) -> Option<OwnedFd> {
     if dest_fd < 0 {
         return None;
     }
@@ -227,11 +241,11 @@ pub(crate) fn adopt_pcap_dest_fd(dest_fd: i32) -> Option<OwnedFd> {
 /// and packet payloads, then write the rewritten pcap stream to `dest_fd`.
 /// Returns bytes written, -1 for an incomplete source, or 0 for another failure.
 ///
-pub(crate) fn pcap_redact_entry(source_path: PathBuf, dest_owned: OwnedFd) -> i64 {
+pub fn pcap_redact(source_path: PathBuf, dest_owned: OwnedFd) -> i64 {
     let source = match File::open(&source_path) {
         Ok(f) => BufReader::new(f),
         Err(err) => {
-            log::warn!("pcap_redact_entry: open source: {err}");
+            log::warn!("pcap_redact: open source: {err}");
             return 0;
         }
     };
@@ -241,7 +255,7 @@ pub(crate) fn pcap_redact_entry(source_path: PathBuf, dest_owned: OwnedFd) -> i6
         Ok(written) => i64::try_from(written).unwrap_or(0),
         Err(err) if err.kind() == ErrorKind::UnexpectedEof => -1,
         Err(err) => {
-            log::warn!("pcap_redact_entry: rewrite_endpoints: {err}");
+            log::warn!("pcap_redact: rewrite_endpoints: {err}");
             0
         }
     }
@@ -251,7 +265,7 @@ pub(crate) fn pcap_redact_entry(source_path: PathBuf, dest_owned: OwnedFd) -> i6
 /// given session, suitable for installing via
 /// `Stats::set_packet_observer`. `None` if no capture is bound.
 #[cfg(test)]
-pub(crate) fn observer_for_session(session_handle: i64) -> Option<Arc<dyn PacketObserver>> {
+pub(crate) fn observer_for_session(session_handle: TunnelSessionId) -> Option<Arc<dyn PacketObserver>> {
     let reg = REGISTRY.lock().ok()?;
     let active = reg.get(&session_handle)?;
     (!active.retired && active.stats.is_some()).then(|| active.set.observer_handle() as Arc<dyn PacketObserver>)
@@ -270,8 +284,8 @@ mod tests {
     /// REGISTRY map.
     static TEST_SESSION_HANDLE: AtomicI64 = AtomicI64::new(1_000_000);
 
-    fn next_test_handle() -> i64 {
-        TEST_SESSION_HANDLE.fetch_add(1, TestOrdering::Relaxed)
+    fn next_test_handle() -> TunnelSessionId {
+        TunnelSessionId::from_i64(TEST_SESSION_HANDLE.fetch_add(1, TestOrdering::Relaxed))
     }
 
     fn test_stats() -> Arc<Stats> {
@@ -297,9 +311,9 @@ mod tests {
         let _serial = serial_pcap_test();
         let dir = TempDir::new().unwrap();
         let handle = next_test_handle();
-        let set_id = pcap_start_entry(handle, test_stats(), dir.path().to_path_buf(), 1024 * 1024, 3);
+        let set_id = start_capture(handle, test_stats(), dir.path().to_path_buf(), 1024 * 1024, 3);
         assert!(set_id > 0, "expected positive set id, got {set_id}");
-        let json = pcap_stop_entry(handle, false).unwrap();
+        let json = pcap_stop(handle, false).unwrap();
         // Must be parseable typed completion JSON.
         let parsed: serde_json::Value = serde_json::from_str(&json).expect("metadata must be valid json");
         assert!(parsed.is_object(), "stop should return a JSON object, got {parsed}");
@@ -315,9 +329,9 @@ mod tests {
         let dir = TempDir::new().unwrap();
         let handle = next_test_handle();
         let stats = test_stats();
-        assert!(pcap_start_entry(handle, stats.clone(), dir.path().to_path_buf(), 68, 1) > 0);
+        assert!(start_capture(handle, stats.clone(), dir.path().to_path_buf(), 68, 1) > 0);
         let read = || {
-            let json = pcap_stop_entry(handle, true).unwrap();
+            let json = pcap_stop(handle, true).unwrap();
             serde_json::from_str::<serde_json::Value>(&json).unwrap()
         };
         assert_eq!(read()["pending"], true);
@@ -345,7 +359,7 @@ mod tests {
     #[test]
     fn pcap_stop_entry_unknown_session_reports_inactive_capture() {
         let handle = next_test_handle();
-        let parsed: serde_json::Value = serde_json::from_str(&pcap_stop_entry(handle, false).unwrap()).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&pcap_stop(handle, false).unwrap()).unwrap();
         assert_eq!(parsed["wasActive"], false);
         assert_eq!(parsed["totalDrops"], 0);
         assert_eq!(parsed["failure"], serde_json::Value::Null);
@@ -357,10 +371,10 @@ mod tests {
         let dir = TempDir::new().unwrap();
         let missing = dir.path().join("does-not-exist");
         let handle = next_test_handle();
-        let set_id = pcap_start_entry(handle, test_stats(), missing, 1024, 1);
+        let set_id = start_capture(handle, test_stats(), missing, 1024, 1);
         assert_eq!(set_id, 0, "expected 0 (failure) for missing dir, got {set_id}");
         // Nothing should be left in the registry.
-        let parsed: serde_json::Value = serde_json::from_str(&pcap_stop_entry(handle, false).unwrap()).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&pcap_stop(handle, false).unwrap()).unwrap();
         assert_eq!(parsed["wasActive"], false);
     }
 
@@ -373,7 +387,7 @@ mod tests {
         }
         let handle = next_test_handle();
 
-        assert!(pcap_start_entry(handle, test_stats(), dir.path().to_path_buf(), 1024, 1) > 0);
+        assert!(start_capture(handle, test_stats(), dir.path().to_path_buf(), 1024, 1) > 0);
         assert!(
             list_captures(dir.path()).unwrap().len() <= 2,
             "start must prune completed captures before creating a new set",
@@ -382,7 +396,7 @@ mod tests {
         for set_id in 20..=24u64 {
             std::fs::write(dir.path().join(format!("{set_id:016x}-1-00.pcap")), b"old").unwrap();
         }
-        let _ = pcap_stop_entry(handle, false).unwrap();
+        let _ = pcap_stop(handle, false).unwrap();
 
         assert!(
             list_captures(dir.path()).unwrap().len() <= 3,
@@ -395,23 +409,23 @@ mod tests {
         let _serial = serial_pcap_test();
         let dir = TempDir::new().unwrap();
         let handle = next_test_handle();
-        let first = pcap_start_entry(handle, test_stats(), dir.path().to_path_buf(), 1024, 1);
+        let first = start_capture(handle, test_stats(), dir.path().to_path_buf(), 1024, 1);
         assert!(first > 0);
-        let second = pcap_start_entry(handle, test_stats(), dir.path().to_path_buf(), 1024, 1);
+        let second = start_capture(handle, test_stats(), dir.path().to_path_buf(), 1024, 1);
         assert_eq!(second, 0, "second start for same session must return 0");
         let other_handle = next_test_handle();
-        assert_eq!(pcap_start_entry(other_handle, test_stats(), dir.path().to_path_buf(), 1024, 1), 0);
+        assert_eq!(start_capture(other_handle, test_stats(), dir.path().to_path_buf(), 1024, 1), 0);
         let other_dir = TempDir::new().unwrap();
-        let next = pcap_start_entry(other_handle, test_stats(), other_dir.path().to_path_buf(), 1024, 1);
+        let next = start_capture(other_handle, test_stats(), other_dir.path().to_path_buf(), 1024, 1);
         assert_eq!(next, first + 1, "rejected double-start must not allocate or spawn a capture");
-        let _ = pcap_stop_entry(handle, false).unwrap();
-        let _ = pcap_stop_entry(other_handle, false).unwrap();
+        let _ = pcap_stop(handle, false).unwrap();
+        let _ = pcap_stop(other_handle, false).unwrap();
     }
 
     #[test]
     fn pcap_list_captures_entry_empty_dir_returns_empty_array() {
         let dir = TempDir::new().unwrap();
-        let json = pcap_list_captures_entry(dir.path().to_path_buf(), false).unwrap();
+        let json = pcap_list_captures(dir.path().to_path_buf(), false).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&json).expect("must parse");
         assert!(parsed.is_array());
         assert_eq!(parsed.as_array().unwrap().len(), 0);
@@ -421,11 +435,11 @@ mod tests {
     fn pcap_list_reports_an_inaccessible_store_separately_from_a_missing_store() {
         let dir = TempDir::new().unwrap();
         let missing = dir.path().join("absent");
-        assert_eq!(pcap_list_captures_entry(missing, false).as_deref(), Some("[]"));
+        assert_eq!(pcap_list_captures(missing, false).as_deref(), Some("[]"));
 
         let not_a_dir = dir.path().join("regular_file");
         std::fs::write(&not_a_dir, b"not a directory").unwrap();
-        assert_eq!(pcap_list_captures_entry(not_a_dir, false), None);
+        assert_eq!(pcap_list_captures(not_a_dir, false), None);
     }
 
     #[test]
@@ -433,7 +447,7 @@ mod tests {
         let dir = TempDir::new().unwrap();
         std::fs::write(dir.path().join("foo.txt"), b"hi").unwrap();
         std::fs::write(dir.path().join("real.pcap"), b"\xa1\xb2\xc3\xd4").unwrap();
-        let json = pcap_list_captures_entry(dir.path().to_path_buf(), false).unwrap();
+        let json = pcap_list_captures(dir.path().to_path_buf(), false).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&json).expect("must parse");
         let arr = parsed.as_array().expect("must be array");
         assert_eq!(arr.len(), 1, "should only list .pcap files");
@@ -448,7 +462,7 @@ mod tests {
         // responsibility for closing.
         let dest_fd = file.into_raw_fd();
         let dest_owned = adopt_pcap_dest_fd(dest_fd).expect("adopt destination fd");
-        let bytes = pcap_redact_entry(dir.path().join("does-not-exist.pcap"), dest_owned);
+        let bytes = pcap_redact(dir.path().join("does-not-exist.pcap"), dest_owned);
         assert_eq!(bytes, 0);
         // SAFETY: `dest_fd` is used only as an integer probe after ownership
         // was consumed; F_GETFD does not dereference memory or take ownership.
@@ -467,7 +481,7 @@ mod tests {
         let src = dir.path().join("incomplete.pcap");
         std::fs::write(&src, b"\xd4\xc3\xb2\xa1").unwrap();
         let dest = File::create(dir.path().join("draft.pcap")).unwrap();
-        assert_eq!(pcap_redact_entry(src, dest.into()), -1);
+        assert_eq!(pcap_redact(src, dest.into()), -1);
     }
 
     #[test]
@@ -487,7 +501,7 @@ mod tests {
         let dest_file = OpenOptions::new().write(true).create(true).truncate(true).open(&dest_path).expect("dest");
         let dest_fd = dest_file.into_raw_fd();
         let dest_owned = adopt_pcap_dest_fd(dest_fd).expect("adopt destination fd");
-        let bytes = pcap_redact_entry(src_path, dest_owned);
+        let bytes = pcap_redact(src_path, dest_owned);
         // 24-byte pcap global header must be present.
         assert!(bytes >= 24, "expected >=24 bytes (pcap global header), got {bytes}");
     }
@@ -503,14 +517,14 @@ mod tests {
         let _serial = serial_pcap_test();
         let dir = TempDir::new().unwrap();
         let handle = next_test_handle();
-        let set_id = pcap_start_entry(handle, test_stats(), dir.path().to_path_buf(), 1024, 1);
+        let set_id = start_capture(handle, test_stats(), dir.path().to_path_buf(), 1024, 1);
         assert!(set_id > 0);
         let observer = observer_for_session(handle);
         assert!(observer.is_some(), "expected observer Arc once capture is active");
         // Drop the observer Arc explicitly so the stop path can
         // try_unwrap the set without contention.
         drop(observer);
-        let _ = pcap_stop_entry(handle, false).unwrap();
+        let _ = pcap_stop(handle, false).unwrap();
     }
 
     #[test]
@@ -518,7 +532,7 @@ mod tests {
         let _serial = serial_pcap_test();
         let dir = TempDir::new().unwrap();
         let handle = next_test_handle();
-        let set_id = pcap_start_entry(handle, test_stats(), dir.path().to_path_buf(), 1024 * 1024, 3);
+        let set_id = start_capture(handle, test_stats(), dir.path().to_path_buf(), 1024 * 1024, 3);
         assert!(set_id > 0);
         // Build a tiny IPv4 packet (header only).
         let mut pkt = vec![0u8; 28];
@@ -533,7 +547,7 @@ mod tests {
         // Give the writer thread time to drain.
         std::thread::sleep(std::time::Duration::from_millis(150));
         drop(observer);
-        let json = pcap_stop_entry(handle, false).unwrap();
+        let json = pcap_stop(handle, false).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&json).expect("metadata json");
         let arr = parsed["files"].as_array().expect("files array");
         let total_packets: u64 =
@@ -548,12 +562,12 @@ mod tests {
         let handle = next_test_handle();
         let stats = test_stats();
         let live_before = crate::pcap::LIVE_WRITER_THREADS.load(TestOrdering::Relaxed);
-        let set_id = pcap_start_entry(handle, stats.clone(), dir.path().to_path_buf(), 1024, 1);
+        let set_id = start_capture(handle, stats.clone(), dir.path().to_path_buf(), 1024, 1);
         assert!(set_id > 0);
         wait_for_live_writer_count(live_before + 1);
         assert!(stats.packet_observer_present.load(TestOrdering::Relaxed));
 
-        pcap_retire_entry(handle);
+        pcap_retire(handle);
 
         wait_for_live_writer_count(live_before);
         assert!(!stats.packet_observer_present.load(TestOrdering::Relaxed));

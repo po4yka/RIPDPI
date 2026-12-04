@@ -13,16 +13,16 @@ the TUN-to-SOCKS bridge behind `jniCreate` / `jniStart(handle, tunFd)` /
 
 ## Rust crates it calls
 
-`ripdpi-tunnel-core` (the TUN-to-SOCKS runtime), `ripdpi-tunnel-config`,
-`ripdpi-runtime-platform` (raw-packet / TUN-egress platform primitives),
-`ripdpi-flow-app-attribution`, `ripdpi-pcap`, `ripdpi-quality`,
-`ripdpi-telemetry`, and `android-support`.
+`ripdpi-tunnel-session` (session lifecycle, config, telemetry, and PCAP
+capture sets), `ripdpi-tunnel-core` (direct-DNS binder),
+`ripdpi-flow-app-attribution`, `ripdpi-ffi-support`, and `android-support`.
 
 ## JNI handle / error / panic / lifecycle expectations
 
-- `JNI_OnLoad` (`src/lib.rs`) calls `ignore_sigpipe`,
-  `init_android_logging("ripdpi-tunnel-native")`, `install_panic_hook`;
+- `JNI_OnLoad` (`src/lib.rs`) calls `android_support::on_load("ripdpi-tunnel-native")`;
   `catch_unwind` → `JNI_ERR` on panic.
+- `src/session/entries.rs` maps each `SessionError` variant to its Java
+  exception class.
 - `jniStart(handle, tunFd)` duplicates the Android-owned TUN fd, spawns the
   tunnel worker, and waits for its bounded readiness barrier before returning;
   packet I/O remains on the worker thread. `jniStop` cancels via

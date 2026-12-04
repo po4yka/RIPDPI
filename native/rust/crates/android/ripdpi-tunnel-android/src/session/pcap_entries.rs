@@ -5,8 +5,9 @@ use jni::objects::JString;
 use jni::sys::{jint, jlong};
 use jni::{EnvUnowned, Outcome};
 
-use super::pcap;
-use super::registry::{TunnelSessionState, lookup_tunnel_session};
+use ripdpi_tunnel_session::{
+    TunnelSessionId, adopt_pcap_dest_fd, pcap_list_captures, pcap_redact, pcap_start, pcap_stop,
+};
 
 pub(crate) fn tunnel_pcap_start_entry(
     mut env: EnvUnowned<'_>,
@@ -20,17 +21,7 @@ pub(crate) fn tunnel_pcap_start_entry(
         .with_env(move |env| -> jni::errors::Result<jlong> {
             let dir =
                 capture_dir.try_to_string(env).map(PathBuf::from).map_err(|_| jni::errors::Error::JavaException)?;
-            let Ok(session) = lookup_tunnel_session(handle) else { return Ok(0) };
-            let state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            let TunnelSessionState::Running { stats, .. } = &*state else { return Ok(0) };
-            let set_id = pcap::pcap_start_entry(
-                handle,
-                stats.clone(),
-                dir,
-                u64::try_from(max_file_bytes).unwrap_or(0),
-                u32::try_from(max_files).unwrap_or(0),
-            );
-            Ok(set_id)
+            Ok(pcap_start(TunnelSessionId::from_i64(handle), dir, max_file_bytes, max_files))
         })
         .into_outcome()
     {
@@ -52,7 +43,7 @@ pub(crate) fn tunnel_pcap_stop_entry(mut env: EnvUnowned<'_>, handle: jlong, fin
     android_support::init_android_logging("ripdpi-tunnel-native");
     match env
         .with_env(move |env| -> jni::errors::Result<jni::sys::jstring> {
-            match pcap::pcap_stop_entry(handle, finished_only) {
+            match pcap_stop(TunnelSessionId::from_i64(handle), finished_only) {
                 Some(json) => Ok(env.new_string(json)?.into_raw()),
                 None => Ok(std::ptr::null_mut()),
             }
@@ -83,7 +74,7 @@ pub(crate) fn tunnel_pcap_list_captures_entry(
         .with_env(move |env| -> jni::errors::Result<jni::sys::jstring> {
             let dir =
                 capture_dir.try_to_string(env).map(PathBuf::from).map_err(|_| jni::errors::Error::JavaException)?;
-            match pcap::pcap_list_captures_entry(dir, cleanup_only) {
+            match pcap_list_captures(dir, cleanup_only) {
                 Some(json) => Ok(env.new_string(json)?.into_raw()),
                 None => Ok(std::ptr::null_mut()),
             }
@@ -105,7 +96,7 @@ pub(crate) fn tunnel_pcap_list_captures_entry(
 }
 
 pub(crate) fn tunnel_pcap_redact_entry(mut env: EnvUnowned<'_>, source_path: JString, dest_fd: jint) -> jlong {
-    let Some(dest_fd) = pcap::adopt_pcap_dest_fd(dest_fd) else {
+    let Some(dest_fd) = adopt_pcap_dest_fd(dest_fd) else {
         return 0;
     };
     android_support::init_android_logging("ripdpi-tunnel-native");
@@ -113,7 +104,7 @@ pub(crate) fn tunnel_pcap_redact_entry(mut env: EnvUnowned<'_>, source_path: JSt
         .with_env(move |env| -> jni::errors::Result<jlong> {
             let path =
                 source_path.try_to_string(env).map(PathBuf::from).map_err(|_| jni::errors::Error::JavaException)?;
-            Ok(pcap::pcap_redact_entry(path, dest_fd))
+            Ok(pcap_redact(path, dest_fd))
         })
         .into_outcome()
     {

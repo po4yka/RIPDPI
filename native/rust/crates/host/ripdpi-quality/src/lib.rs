@@ -7,7 +7,7 @@
 //! side of the connection-quality telemetry contract.
 //!
 //! The crate is `#![forbid(unsafe_code)]` and intentionally adapter-agnostic:
-//! the four runtimes (`ripdpi-tunnel-android`, `ripdpi-proxy-telemetry`,
+//! the four runtimes (`ripdpi-tunnel-session`, `ripdpi-proxy-telemetry`,
 //! `ripdpi-relay-android`, `ripdpi-warp-android`) each own their own
 //! `QualityWindow` and wire it via the observer pattern documented at
 //! `ripdpi-tunnel-core::Stats::set_dns_latency_observer`.

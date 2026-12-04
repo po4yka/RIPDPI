@@ -98,7 +98,7 @@ class CrossLanguageRuntimeContractsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "sourcePaths are missing expected hints"):
                 contracts.validate_policy(broken)
 
-        for gate_id in ("rust-tunnel-android-config-schema", "rust-tunnel-android-jni-schema"):
+        for gate_id in ("rust-tunnel-session-config-schema", "rust-tunnel-android-jni-schema"):
             broken = copy.deepcopy(self.policy)
             surface = next(surface for surface in broken["surfaces"] if surface["id"] == "native-config-json")
             surface["gateTests"] = [gate for gate in surface["gateTests"] if gate["id"] != gate_id]
