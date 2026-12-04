@@ -61,12 +61,12 @@ internal fun connectionNotificationPhase(
     telemetry: ServiceTelemetrySnapshot,
     traffic: TunnelStats,
 ): ConnectionNotificationPhase? {
-    if (telemetry.status == AppStatus.Blocked) return ConnectionNotificationPhase.Blocked
-    val startedAt = telemetry.serviceStartedAt ?: return null
-    return if (NetworkHandoverStates.isInProgress(telemetry.networkHandoverState)) {
-        ConnectionNotificationPhase.Reconnecting
-    } else {
-        ConnectionNotificationPhase.Connected(telemetry.hasActiveImpairment(), traffic, startedAt)
+    val startedAt = telemetry.serviceStartedAt
+    return when {
+        telemetry.status == AppStatus.Blocked -> ConnectionNotificationPhase.Blocked
+        startedAt == null -> null
+        NetworkHandoverStates.isInProgress(telemetry.networkHandoverState) -> ConnectionNotificationPhase.Reconnecting
+        else -> ConnectionNotificationPhase.Connected(telemetry.hasActiveImpairment(), traffic, startedAt)
     }
 }
 

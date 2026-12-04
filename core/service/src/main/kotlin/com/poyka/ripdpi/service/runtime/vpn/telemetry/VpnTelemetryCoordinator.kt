@@ -320,9 +320,8 @@ internal class VpnTelemetryCoordinator(
                         currentRouteForwarded
                     }
                 }
-            if (fresh && state.status() == ServiceStatus.Connected && !state.stopping() &&
-                dependencies.vpnTunnelRuntime.routeForwardingEvidenceSink?.generation == generation
-            ) {
+            if (!fresh || state.status() != ServiceStatus.Connected || state.stopping()) return@withLock
+            if (dependencies.vpnTunnelRuntime.routeForwardingEvidenceSink?.generation == generation) {
                 // A newer observation can supersede this sample without replacing the tunnel.
                 session.handoverStatus.compareAndSet(handover, VpnHandoverStatus(NetworkHandoverStates.Revalidated))
             }

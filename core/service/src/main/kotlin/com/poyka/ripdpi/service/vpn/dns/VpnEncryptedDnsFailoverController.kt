@@ -257,25 +257,28 @@ internal class VpnEncryptedDnsFailoverController(
         }
         if ((!failureObserved && !retryExhausted) || state.exhausted) return false
 
-        if (currentFailoverScope() != networkScopeKey) {
+        return if (currentFailoverScope() != networkScopeKey) {
             resetCounters(
                 state,
                 telemetry.dnsQueriesTotal,
                 telemetry.dnsFailuresTotal,
                 telemetry.dnsResolverFailuresTotal,
             )
-            return false
-        }
-        recordBlockedPath(state, currentPath.pathKey(), networkScopeKey, telemetry.lastDnsError.orEmpty())
-        val nextPath = selectNextPath(state, encryptedDns, currentPath.pathKey())
-        return if (nextPath == null) {
-            log.w { "all candidates exhausted after ${state.attemptedPathKeys.size} attempts" }
-            state.exhausted = true
-            state.exhaustedAt = clock.nowMillis()
             false
         } else {
-            activatePath(state, nextPath, telemetry.lastDnsError.orEmpty(), networkScopeKey)
-            true
+            val currentPathKey = currentPath.pathKey()
+            val lastError = telemetry.lastDnsError.orEmpty()
+            recordBlockedPath(state, currentPathKey, networkScopeKey, lastError)
+            val nextPath = selectNextPath(state, encryptedDns, currentPathKey)
+            if (nextPath == null) {
+                log.w { "all candidates exhausted after ${state.attemptedPathKeys.size} attempts" }
+                state.exhausted = true
+                state.exhaustedAt = clock.nowMillis()
+                false
+            } else {
+                activatePath(state, nextPath, lastError, networkScopeKey)
+                true
+            }
         }
     }
 

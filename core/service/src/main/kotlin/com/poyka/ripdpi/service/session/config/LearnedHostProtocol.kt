@@ -117,8 +117,8 @@ internal fun recheckLearnedHost(
     epochs: DiagnosticsNetworkEpochProvider,
     request: (LearnedHostRequest) -> LearnedHostResponse?,
 ): LearnedHostActionResult {
-    val epoch = epochs.capture() ?: return LearnedHostActionResult.Unavailable
-    if (currentScope() != host.scope) return LearnedHostActionResult.Unavailable
+    val epoch = epochs.capture()
+    if (epoch == null || currentScope() != host.scope) return LearnedHostActionResult.Unavailable
     val response = request(LearnedHostRequest.recheck(host))
     val confirmation = response?.confirmation
     return when {

@@ -1014,7 +1014,9 @@ class ServiceRuntimeHandoverTest {
                     .currentFingerprintHash,
             )
         }
+}
 
+class ServiceRuntimeHandoverRetryTest {
     @Test
     fun `late engine failure preserves a barrier retained after handover exhaustion`() =
         runTest {

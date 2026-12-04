@@ -370,7 +370,9 @@ class VpnEncryptedDnsFailoverControllerTest {
             assertEquals(0L, env.state.pathStartQueries)
             assertEquals(0L, env.state.pathStartFailures)
         }
+}
 
+class VpnEncryptedDnsFailoverPathTest {
     @Test
     fun `controller persists preferred path after successful failover`() =
         runTest {

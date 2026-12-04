@@ -213,11 +213,10 @@ internal class NetworkHandoverProcessor<TSession>(
     private suspend fun handle(command: HandoverAttemptCommand): HandoverAttemptResult {
         val context =
             synchronized(monitoringLock) {
-                val current = currentAttemptContext(command) ?: return HandoverAttemptResult.Done
-                if (shouldSkip(current)) return HandoverAttemptResult.Done
-                current.session.lastSuccessfulHandoverFingerprintHash = null
-                current
-            }
+                currentAttemptContext(command)?.takeUnless(::shouldSkip)?.also {
+                    it.session.lastSuccessfulHandoverFingerprintHash = null
+                }
+            } ?: return HandoverAttemptResult.Done
         return performCurrentRestart(context)
     }
 
