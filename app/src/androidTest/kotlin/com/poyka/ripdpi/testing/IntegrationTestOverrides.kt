@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.CopyOnWriteArrayList
 
 class FakeAndroidAppSettingsRepository(
@@ -72,7 +73,8 @@ class RecordingServiceStateStore(
     private val statusState = MutableStateFlow(initialStatus)
     private val eventFlow = MutableSharedFlow<ServiceEvent>(extraBufferCapacity = 8)
     private val historyEventStream = Channel<ServiceHistoryEvent>(capacity = Channel.UNLIMITED)
-    private val telemetryState = MutableStateFlow(ServiceTelemetrySnapshot())
+    private val telemetryState =
+        MutableStateFlow(ServiceTelemetrySnapshot(status = initialStatus.first, mode = initialStatus.second))
 
     val eventHistory = CopyOnWriteArrayList<ServiceEvent>()
 
@@ -91,6 +93,7 @@ class RecordingServiceStateStore(
     ) {
         val previousStatus = statusState.value
         val nextStatus = status to mode
+        telemetryState.update { it.copy(status = status, mode = mode) }
         statusState.value = nextStatus
         if (previousStatus != nextStatus) {
             publishHistory(ServiceHistoryEvent.StatusChanged(status, mode))

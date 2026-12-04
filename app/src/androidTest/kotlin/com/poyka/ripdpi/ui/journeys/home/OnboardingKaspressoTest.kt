@@ -30,6 +30,7 @@ private class OnboardingPage(
     val skipTest = RipDpiTestTags.OnboardingSkipTest
     val dnsDefault = RipDpiTestTags.OnboardingDnsOptionPrefix + DnsProviderAdGuard
     val batterySettings = RipDpiTestTags.OnboardingBatterySettings
+    val ownServerPaste = RipDpiTestTags.ConnectionRelayAddServerPaste
     val completionDone = RipDpiTestTags.OnboardingCompletionDone
 }
 
@@ -65,6 +66,10 @@ class OnboardingKaspressoTest :
             }
             step("Background page continues without opening a system setting") {
                 waitFor(batterySettings)
+                click(next)
+            }
+            step("Own-server page continues without importing a profile") {
+                awaitDisplayed(ownServerPaste)
                 click(next)
             }
             step("Connection test page offers the validation action, skip the test") {

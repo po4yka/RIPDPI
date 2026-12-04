@@ -103,7 +103,6 @@ SEMANTIC_KEYS = (
     'diagnostics_rkn_group_control',
     'diagnostics_rkn_complete',
     'diagnostics_rkn_running',
-    'diagnostics_cidr_whitelist_summary_detected',
     'fake_order_card_seqmode_body',
     'quic_initial_mode_body',
     'status_remediation_no_hint_step_review_evidence',
@@ -127,7 +126,7 @@ REDACTION_KEYS = (
 )
 CONTROL_KEYS = (
     "diagnostics_rkn_group_control", "diagnostics_rkn_complete",
-    "diagnostics_rkn_running", "diagnostics_cidr_whitelist_summary_detected",
+    "diagnostics_rkn_running",
 )
 FORMAT_ARGUMENT = re.compile(r"(?<!%)%(?!%)(?:\d+\$)?[-#+0,(]*\d*(?:\.\d+)?[a-zA-Z]")
 
@@ -139,9 +138,9 @@ class GermanLocalizationRegressionsTest(unittest.TestCase):
         cls.en = resources("app", "values")
 
     def test_audited_prose_has_no_english_fallback(self):
-        self.assertEqual((83, 20, 1), (len(ENGLISH_PROSE), len(SEMANTIC_KEYS), len(LATENT_KEYS)))
+        self.assertEqual((83, 19, 1), (len(ENGLISH_PROSE), len(SEMANTIC_KEYS), len(LATENT_KEYS)))
         audited = ENGLISH_PROSE + SEMANTIC_KEYS + LATENT_KEYS
-        self.assertEqual(104, len(set(audited)))
+        self.assertEqual(103, len(set(audited)))
         self.assertTrue(set(audited) <= self.de.keys())
         keys = ENGLISH_PROSE + LATENT_KEYS[:3]
         for key in keys:

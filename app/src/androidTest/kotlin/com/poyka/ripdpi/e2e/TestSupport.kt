@@ -49,6 +49,7 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import java.io.BufferedReader
 import java.io.Closeable
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.net.DatagramPacket
@@ -2132,25 +2133,27 @@ fun socksTcpRoundTrip(
     host: String,
     port: Int,
     payload: ByteArray,
-): ByteArray {
-    val socket = socksConnect(proxyPort, host, port)
-    socket.getOutputStream().write(payload)
-    socket.getOutputStream().flush()
-    return socket.inputStream.readNBytes(payload.size).also { socket.close() }
-}
+): ByteArray =
+    socksConnect(proxyPort, host, port).use { socket ->
+        socket.getOutputStream().write(payload)
+        socket.getOutputStream().flush()
+        DataInputStream(socket.inputStream).readExact(payload.size)
+    }
 
 fun directTcpRoundTrip(
     host: String,
     port: Int,
     payload: ByteArray,
-): ByteArray {
-    val socket = Socket()
-    socket.connect(InetSocketAddress(host, port), 5_000)
-    socket.soTimeout = 5_000
-    socket.getOutputStream().write(payload)
-    socket.getOutputStream().flush()
-    return socket.inputStream.readNBytes(payload.size).also { socket.close() }
-}
+): ByteArray =
+    Socket().use { socket ->
+        socket.connect(InetSocketAddress(host, port), 5_000)
+        socket.soTimeout = 5_000
+        socket.getOutputStream().write(payload)
+        socket.getOutputStream().flush()
+        DataInputStream(socket.inputStream).readExact(payload.size)
+    }
+
+internal fun DataInputStream.readExact(size: Int): ByteArray = ByteArray(size).also(::readFully)
 
 fun socksTlsHandshake(
     proxyPort: Int,
@@ -2281,10 +2284,10 @@ private fun socksConnect(
     socket.connect(InetSocketAddress("127.0.0.1", proxyPort), 5_000)
     socket.soTimeout = 5_000
     val output = socket.getOutputStream()
-    val input = socket.getInputStream()
+    val input = DataInputStream(socket.getInputStream())
 
     output.write(byteArrayOf(0x05, 0x01, 0x00))
-    check(input.readNBytes(2).contentEquals(byteArrayOf(0x05, 0x00))) { "SOCKS auth failed" }
+    check(input.readExact(2).contentEquals(byteArrayOf(0x05, 0x00))) { "SOCKS auth failed" }
 
     val request =
         buildList {
@@ -2306,20 +2309,20 @@ private fun socksConnect(
         }.map(Int::toByte).toByteArray()
     output.write(request)
 
-    val reply = input.readNBytes(4)
-    check(reply.size == 4 && reply[1] == 0.toByte()) { "SOCKS connect failed: ${reply.toList()}" }
+    val reply = input.readExact(4)
+    check(reply[1] == 0.toByte()) { "SOCKS connect failed: ${reply.toList()}" }
     when (reply[3].toInt() and 0xff) {
         0x01 -> {
-            input.readNBytes(6)
+            input.readExact(6)
         }
 
         0x03 -> {
-            val length = input.read()
-            input.readNBytes(length + 2)
+            val length = input.readUnsignedByte()
+            input.readExact(length + 2)
         }
 
         0x04 -> {
-            input.readNBytes(18)
+            input.readExact(18)
         }
     }
     return socket

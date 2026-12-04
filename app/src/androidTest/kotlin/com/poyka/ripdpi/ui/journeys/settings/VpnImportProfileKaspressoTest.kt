@@ -60,7 +60,7 @@ class VpnImportProfileKaspressoTest :
                 with(ProfileImportConfirmPage(composeRule)) {
                     node(screenTag).assertIsDisplayed()
                     confirmAdd()
-                    waitGone(screenTag, 15_000)
+                    finishWithoutSelecting(15_000)
                 }
                 with(ConnectionPage(composeRule)) {
                     if (!exists(screenTag)) {

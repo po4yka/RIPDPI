@@ -1,6 +1,9 @@
 package com.poyka.ripdpi.ui.journeys.diagnostics
 
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -79,10 +82,10 @@ class DiagnosticsToolsKaspressoTest :
             }
             step("The archive actions are enabled") {
                 with(DiagnosticsPage(composeRule)) {
-                    require(shareArchive)
-                    node(shareArchive).assertIsEnabled()
-                    require(saveArchive)
-                    node(saveArchive).assertIsEnabled()
+                    for (tag in listOf(shareArchive, saveArchive)) {
+                        awaitDisplayed(tag)
+                        rule.onNode(hasAnyAncestor(hasTestTag(tag)) and hasClickAction()).assertIsEnabled()
+                    }
                 }
             }
         }

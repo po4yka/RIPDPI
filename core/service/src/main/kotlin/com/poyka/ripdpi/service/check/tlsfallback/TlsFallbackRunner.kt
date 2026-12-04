@@ -3,6 +3,7 @@ package com.poyka.ripdpi.service.check.tlsfallback
 import android.content.Context
 import android.net.ConnectivityManager
 import com.poyka.ripdpi.core.RelaySocketProtection
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.service.check.nodecheck.canonicalNodeAddress
 import com.poyka.ripdpi.service.check.nodecheck.canonicalNodeServerName
 import com.poyka.ripdpi.service.check.nodecheck.nodeNetworkType
@@ -11,7 +12,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.net.InetAddress
 import javax.inject.Inject
 
 class TlsFallbackNetworkUnavailable : IOException()
@@ -28,7 +28,8 @@ class TlsFallbackRunner
             serverName: String,
         ): TlsFallbackReport =
             withContext(Dispatchers.IO) {
-                val ip = InetAddress.getByName(requireNotNull(canonicalNodeAddress(address)))
+                val canonicalAddress = requireNotNull(canonicalNodeAddress(address))
+                val ip = requireNotNull(NumericIp.parseAddress(canonicalAddress)).toInetAddress()
                 val name = requireNotNull(canonicalNodeServerName(serverName))
                 require(port in 1..MaxPort)
                 val manager = context.getSystemService(ConnectivityManager::class.java)

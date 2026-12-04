@@ -19,11 +19,13 @@ import com.poyka.ripdpi.e2e.FixtureEventDto
 import com.poyka.ripdpi.e2e.FixtureManifestDto
 import com.poyka.ripdpi.e2e.LocalFixtureClient
 import com.poyka.ripdpi.e2e.TestNetworkProbeReceiver
+import com.poyka.ripdpi.e2e.readExact
 import com.poyka.ripdpi.e2e.socksTcpRoundTrip
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import java.io.DataInputStream
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -191,7 +193,7 @@ internal class HomeReconnectNetworkAcceptanceSupport(
             socket.getOutputStream().flush()
             assertTrue(
                 "Replacement listener must serve real native SOCKS",
-                socket.getInputStream().readNBytes(2).contentEquals(byteArrayOf(5, 0)),
+                DataInputStream(socket.inputStream).readExact(2).contentEquals(byteArrayOf(5, 0)),
             )
         }
     }

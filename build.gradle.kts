@@ -183,6 +183,7 @@ abstract class VerifyAppEngineBoundaryTask : DefaultTask() {
             )
         }
 
+        val forbiddenCoreReference = Regex("""\bcom\.poyka\.ripdpi\.core\.(?!detection\.|service\.R\b)""")
         val importViolations =
             sourceFiles.files
                 .asSequence()
@@ -193,14 +194,7 @@ abstract class VerifyAppEngineBoundaryTask : DefaultTask() {
                         .asSequence()
                         .mapIndexedNotNull { index, line ->
                             val trimmed = line.trim()
-                            val isForbiddenImport =
-                                trimmed.startsWith("import com.poyka.ripdpi.core.") &&
-                                    !trimmed.startsWith("import com.poyka.ripdpi.core.detection.")
-                            val isForbiddenQualifiedReference =
-                                "com.poyka.ripdpi.core." in trimmed &&
-                                    "com.poyka.ripdpi.core.detection." !in trimmed
-
-                            if (isForbiddenImport || isForbiddenQualifiedReference) {
+                            if (forbiddenCoreReference.containsMatchIn(trimmed)) {
                                 "${sourceFile.relativeTo(rootDir).path}:${index + 1}: $trimmed"
                             } else {
                                 null

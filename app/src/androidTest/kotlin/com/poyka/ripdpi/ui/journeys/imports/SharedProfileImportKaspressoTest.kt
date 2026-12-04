@@ -59,7 +59,7 @@ class SharedProfileImportKaspressoTest :
                         composeRule.reveal(hasText("$SharedProfileHost:443", substring = true))
                     }
                     confirmAdd()
-                    waitGone(screenTag, ImportJourneyLaunchMillis)
+                    finishWithoutSelecting(ImportJourneyLaunchMillis)
                 }
             }
             step("The relay profile is saved and the current relay selection is preserved") {

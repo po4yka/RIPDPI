@@ -1,8 +1,10 @@
 package com.poyka.ripdpi.ui.journeys.settings
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.status.Mode
@@ -184,6 +186,13 @@ internal class ProfileImportConfirmPage(
     }
 
     fun confirmAdd() {
-        rule.onNode(hasText("Add")).performClick()
+        click(RipDpiTestTags.ImportAdd)
+    }
+
+    fun finishWithoutSelecting(timeoutMillis: Long) {
+        waitFor(RipDpiTestTags.ImportSelect, timeoutMillis)
+        val back = rule.activity.getString(R.string.navigation_back)
+        rule.onNode(hasContentDescription(back)).performClick()
+        waitGone(screenTag, timeoutMillis)
     }
 }

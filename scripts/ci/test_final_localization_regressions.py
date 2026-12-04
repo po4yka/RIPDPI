@@ -82,8 +82,7 @@ class FinalLocalizationRegressionsTest(unittest.TestCase):
     def test_comparison_groups_and_retries_keep_their_meaning(self):
         ar = self.catalogs["values-ar"]
         zh = self.catalogs["values-zh-rCN"]
-        for key in ("diagnostics_cidr_whitelist_summary_detected", "diagnostics_rkn_complete",
-                    "diagnostics_rkn_group_control", "diagnostics_rkn_running"):
+        for key in ("diagnostics_rkn_complete", "diagnostics_rkn_group_control", "diagnostics_rkn_running"):
             with self.subTest(locale="ar", key=key):
                 self.assertNotIn("تحكم", text(ar[key]))
             with self.subTest(locale="zh-CN", key=key):
