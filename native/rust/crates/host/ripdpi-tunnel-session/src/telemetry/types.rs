@@ -18,6 +18,12 @@ pub(crate) struct TunnelStatsSnapshot {
     pub(crate) rx_bytes: u64,
 }
 
+impl From<(u64, u64, u64, u64)> for TunnelStatsSnapshot {
+    fn from((tx_packets, tx_bytes, rx_packets, rx_bytes): (u64, u64, u64, u64)) -> Self {
+        Self { tx_packets, tx_bytes, rx_packets, rx_bytes }
+    }
+}
+
 /// Runtime-telemetry payload schema version emitted on every snapshot.
 pub(crate) const SNAPSHOT_SCHEMA_VERSION: u32 = 3;
 

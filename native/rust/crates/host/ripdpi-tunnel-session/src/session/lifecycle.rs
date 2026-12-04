@@ -21,8 +21,6 @@ pub use create::create_session;
 pub(crate) use readiness::rollback_failed_tunnel_start;
 pub use start::start_session;
 pub(crate) use state::{ensure_tunnel_destroyable, ensure_tunnel_start_allowed, take_running_tunnel};
-#[cfg(test)]
-pub(crate) use telemetry::upstream_label;
 pub(crate) use validation::validate_tun_fd;
 
 pub fn stop_session(handle: TunnelSessionId) -> Result<(), SessionError> {

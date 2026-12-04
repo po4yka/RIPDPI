@@ -1,5 +1,5 @@
 mod event;
-mod latency;
+mod lifecycle;
 mod logging;
 mod snapshot;
 mod state;

@@ -1,6 +1,7 @@
 use tracing::Level;
 
 use super::state::TunnelTelemetryState;
+use crate::config::TunnelLogContext;
 
 struct LogContextProjection<'a> {
     runtime_id: &'a str,
@@ -11,8 +12,7 @@ struct LogContextProjection<'a> {
 }
 
 impl<'a> LogContextProjection<'a> {
-    fn from_state(state: &'a TunnelTelemetryState) -> Self {
-        let log_context = state.log_context.as_ref();
+    fn from_context(log_context: Option<&'a TunnelLogContext>) -> Self {
         Self {
             runtime_id: log_context.and_then(|context| context.runtime_id.as_deref()).unwrap_or(""),
             mode: log_context.and_then(|context| context.mode.as_deref()).unwrap_or(""),
@@ -25,23 +25,9 @@ impl<'a> LogContextProjection<'a> {
     }
 }
 
-impl TunnelTelemetryState {
-    pub(crate) fn log_line(&self, source: &str, level: &str, message: &str) {
-        emit_tunnel_log(self, source, None, level, message);
-    }
-
-    pub(crate) fn push_event(&self, source: &str, level: &str, message: String) {
-        self.log_line(source, level, &message);
-    }
-
-    pub(crate) fn push_event_kind(&self, source: &str, level: &str, kind: &str, message: String) {
-        emit_tunnel_log(self, source, Some(kind), level, &message);
-    }
-}
-
 macro_rules! emit_tunnel_event {
     ($level:expr_2021, $state:expr_2021, $source:expr_2021, $kind:expr_2021, $message:expr_2021) => {{
-        let context = LogContextProjection::from_state($state);
+        let context = LogContextProjection::from_context($state.log_context.as_ref());
         tracing::event!(
             $level,
             ring = "tunnel",
@@ -60,13 +46,27 @@ macro_rules! emit_tunnel_event {
     }};
 }
 
-fn emit_tunnel_log(state: &TunnelTelemetryState, source: &str, kind: Option<&str>, level: &str, message: &str) {
-    match normalized_level(level) {
-        Level::TRACE => emit_tunnel_event!(Level::TRACE, state, source, kind, message),
-        Level::DEBUG => emit_tunnel_event!(Level::DEBUG, state, source, kind, message),
-        Level::WARN => emit_tunnel_event!(Level::WARN, state, source, kind, message),
-        Level::ERROR => emit_tunnel_event!(Level::ERROR, state, source, kind, message),
-        _ => emit_tunnel_event!(Level::INFO, state, source, kind, message),
+impl TunnelTelemetryState {
+    pub(crate) fn log_line(&self, source: &str, level: &str, message: &str) {
+        self.emit_log(source, None, level, message);
+    }
+
+    pub(crate) fn push_event(&self, source: &str, level: &str, message: String) {
+        self.log_line(source, level, &message);
+    }
+
+    pub(crate) fn push_event_kind(&self, source: &str, level: &str, kind: &str, message: String) {
+        self.emit_log(source, Some(kind), level, &message);
+    }
+
+    fn emit_log(&self, source: &str, kind: Option<&str>, level: &str, message: &str) {
+        match normalized_level(level) {
+            Level::TRACE => emit_tunnel_event!(Level::TRACE, self, source, kind, message),
+            Level::DEBUG => emit_tunnel_event!(Level::DEBUG, self, source, kind, message),
+            Level::WARN => emit_tunnel_event!(Level::WARN, self, source, kind, message),
+            Level::ERROR => emit_tunnel_event!(Level::ERROR, self, source, kind, message),
+            _ => emit_tunnel_event!(Level::INFO, self, source, kind, message),
+        }
     }
 }
 

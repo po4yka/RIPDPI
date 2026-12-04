@@ -1,9 +1,9 @@
 use std::sync::atomic::Ordering;
 
 use ripdpi_native_log::drain_tunnel_events;
+use ripdpi_telemetry::LatencyDistributions;
 use ripdpi_tunnel_core::DnsStatsSnapshot;
 
-use super::latency::{snapshot_latency, snapshot_tunnel_stats};
 use super::state::TunnelTelemetryState;
 use super::types::{NativeRuntimeEvent, NativeRuntimeSnapshot, SNAPSHOT_SCHEMA_VERSION};
 
@@ -16,6 +16,7 @@ impl TunnelTelemetryState {
         resolver_protocol: Option<String>,
     ) -> NativeRuntimeSnapshot {
         let running = self.running.load(Ordering::Relaxed);
+        let dns_resolution = self.dns_histogram.snapshot();
         NativeRuntimeSnapshot {
             source: "tunnel".to_string(),
             schema_version: SNAPSHOT_SCHEMA_VERSION,
@@ -73,9 +74,9 @@ impl TunnelTelemetryState {
             last_split_dns_coverage_reason: dns_stats.last_split_dns_coverage_reason,
             last_dns_host: dns_stats.last_dns_host,
             last_dns_error: dns_stats.last_dns_error,
-            tunnel_stats: snapshot_tunnel_stats(traffic_stats),
+            tunnel_stats: traffic_stats.into(),
             native_events: drain_tunnel_events().into_iter().map(NativeRuntimeEvent::from).collect(),
-            latency_distributions: snapshot_latency(self),
+            latency_distributions: LatencyDistributions { dns_resolution, ..Default::default() }.into_option(),
             connection_quality: self.quality_window.snapshot(),
             captured_at: super::time::now_ms(),
         }

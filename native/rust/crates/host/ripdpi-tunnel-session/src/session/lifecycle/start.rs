@@ -10,7 +10,7 @@ use super::super::registry::{TunnelSession, TunnelSessionState, lookup_tunnel_se
 use super::super::{SessionError, TunnelSessionId};
 use super::fd::adopt_tun_fd;
 use super::readiness::{defer_failed_tunnel_start_cleanup, wait_for_native_readiness};
-use super::telemetry::{mark_session_started, wire_session_telemetry};
+use super::telemetry::wire_session_telemetry;
 use super::worker::{WorkerLaunch, launch_tunnel_worker};
 use super::{ensure_tunnel_start_allowed, rollback_failed_tunnel_start, validate_tun_fd};
 
@@ -108,7 +108,7 @@ fn promote_ready_tunnel_start(
                     // The Starting cancel Arc is the startup generation token:
                     // each start creates a fresh Arc, so pointer equality proves
                     // this readiness belongs to the state we are promoting.
-                    mark_session_started(&session.telemetry, &session.config);
+                    session.telemetry.mark_started(&session.config);
                     // A worker that failed right after readiness may have marked telemetry
                     // stopped before the store above. It sets `exited` (SeqCst) before that
                     // stop, so either this load sees it or its stop lands after our start.

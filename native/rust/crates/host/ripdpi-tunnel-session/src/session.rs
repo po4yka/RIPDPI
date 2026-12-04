@@ -150,7 +150,7 @@ mod tests {
             telemetry: Arc::new(TunnelTelemetryState::new(None)),
             state: Mutex::new(TunnelSessionState::Starting { cancel: Arc::new(CancellationToken::new()) }),
         };
-        session.telemetry.mark_started("127.0.0.1:1080".to_string());
+        session.telemetry.mark_started(&session.config);
 
         rollback_failed_tunnel_start(&session, "spawn failed".to_string());
 

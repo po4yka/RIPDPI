@@ -82,7 +82,7 @@ fn tunnel_telemetry_snapshot_reports_stats_and_drains_events() {
     with_tunnel_event_capture(|buffers| {
         let state = TunnelTelemetryState::new(None);
 
-        state.mark_started("127.0.0.1:1080".to_string());
+        state.mark_upstream_started("127.0.0.1:1080".to_string());
         state.record_error("boom".to_string());
         state.mark_stop_requested();
 
@@ -118,7 +118,7 @@ fn tunnel_telemetry_and_stats_match_goldens() {
         assert_tunnel_stats_golden("tunnel_ready_stats", (0, 0, 0, 0));
 
         let state = TunnelTelemetryState::new(None);
-        state.mark_started("127.0.0.1:1080".to_string());
+        state.mark_upstream_started("127.0.0.1:1080".to_string());
         state.record_error("boom".to_string());
         state.mark_stop_requested();
 
@@ -149,13 +149,13 @@ fn tunnel_error_overwrite_keeps_latest_value() {
 #[test]
 fn tunnel_upstream_address_updated_on_restart() {
     let state = TunnelTelemetryState::new(None);
-    state.mark_started("10.0.0.1:1080".to_string());
+    state.mark_upstream_started("10.0.0.1:1080".to_string());
 
     let snap = state.snapshot((0, 0, 0, 0), DnsStatsSnapshot::default(), None, None);
     assert_eq!(snap.upstream_address.as_deref(), Some("10.0.0.1:1080"));
 
     state.mark_stopped();
-    state.mark_started("10.0.0.2:1080".to_string());
+    state.mark_upstream_started("10.0.0.2:1080".to_string());
 
     let snap2 = state.snapshot((0, 0, 0, 0), DnsStatsSnapshot::default(), None, None);
     assert_eq!(snap2.upstream_address.as_deref(), Some("10.0.0.2:1080"));
@@ -212,7 +212,7 @@ fn tunnel_snapshot_reads_do_not_block_under_concurrent_writes() {
     use std::sync::Barrier;
 
     let state = Arc::new(TunnelTelemetryState::new(None));
-    state.mark_started("127.0.0.1:1080".to_string());
+    state.mark_upstream_started("127.0.0.1:1080".to_string());
     let barrier = Arc::new(Barrier::new(2));
     let iterations = 500;
 
