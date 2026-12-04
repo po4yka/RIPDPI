@@ -28,13 +28,13 @@ pub(crate) fn stats_snapshots_for_state(state: &TunnelSessionState) -> ((u64, u6
         | TunnelSessionState::Starting { .. }
         | TunnelSessionState::CleanupPending { .. }
         | TunnelSessionState::Destroyed => ((0, 0, 0, 0), DnsStatsSnapshot::default()),
-        TunnelSessionState::Running { stats, .. } => (stats.snapshot(), stats.dns_snapshot()),
+        TunnelSessionState::Running { stats, .. } => (stats.tun.totals(), stats.dns_snapshot()),
     }
 }
 
 pub(crate) fn icmp_ingress_packets_for_state(state: &TunnelSessionState) -> u64 {
     match state {
-        TunnelSessionState::Running { stats, .. } => stats.icmp_ingress_packets(),
+        TunnelSessionState::Running { stats, .. } => stats.tun.icmp_ingress_packets(),
         _ => 0,
     }
 }

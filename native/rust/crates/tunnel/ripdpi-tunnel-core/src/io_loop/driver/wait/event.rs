@@ -35,7 +35,7 @@ pub(in crate::io_loop) fn handle_wait_event(state: &mut LoopState, event: WaitEv
             WaitOutcome::Continue
         }
         WaitEvent::Dns(None) => {
-            state.stats.record_dns_failure(None, "dns worker exited unexpectedly", None);
+            state.stats.dns.record_failure(None, "dns worker exited unexpectedly", None);
             state.dns_req_tx = None;
             state.dns_resp_rx = None;
             WaitOutcome::Continue

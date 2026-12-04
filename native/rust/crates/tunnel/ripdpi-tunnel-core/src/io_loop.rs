@@ -60,7 +60,7 @@ const PENDING_LISTEN_TIMEOUT: Duration = Duration::from_secs(30);
 const PENDING_LISTEN_GC_INTERVAL: u32 = 100;
 
 /// How often (in loop iterations) to emit the TCP-retransmit-derived loss
-/// percentage via `Stats::emit_loss_pct`. Kept at 100 to match the GC
+/// percentage via `TelemetryCallbacks::emit_loss_pct`. Kept at 100 to match the GC
 /// interval — JNI overhead stays off the per-packet path.
 const LOSS_EMIT_INTERVAL: u32 = 100;
 
@@ -69,28 +69,26 @@ const LOSS_EMIT_INTERVAL: u32 = 100;
 fn send_dns_servfail(
     device: &mut TunDevice,
     stats: &Arc<Stats>,
-    cache: &DnsCache,
     src: SocketAddr,
     dst: SocketAddr,
     query: &[u8],
     host: Option<&str>,
     reason: &str,
 ) {
-    stats.record_dns_failure(host, reason, None);
-    enqueue_dns_servfail(device, stats, cache, src, dst, query, reason);
+    stats.dns.record_failure(host, reason, None);
+    enqueue_dns_servfail(device, stats, src, dst, query, reason);
 }
 
 /// SERVFAIL without a resolver-failure record, for answers that never reached a resolver.
 fn enqueue_dns_servfail(
     device: &mut TunDevice,
     stats: &Arc<Stats>,
-    cache: &DnsCache,
     src: SocketAddr,
     dst: SocketAddr,
     query: &[u8],
     reason: &str,
 ) {
-    match cache.servfail_response(query) {
+    match crate::dns::servfail_response(query) {
         Ok(servfail) => {
             let raw = build_udp_response(dst, src, &servfail);
             enqueue_tun_packet(device, stats, raw);

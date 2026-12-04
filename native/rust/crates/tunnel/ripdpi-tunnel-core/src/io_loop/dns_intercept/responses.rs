@@ -30,14 +30,14 @@ pub(in crate::io_loop) fn handle_dns_result(
             Err(err) => {
                 let message = err.to_string();
                 record_failure(stats, direct, response.host.as_deref(), &message, Some(&upstream.endpoint_label));
-                servfail_payload(dns_cache, &response.query, "rewrite error")
+                servfail_payload(&response.query, "rewrite error")
             }
         },
         Err(err) => {
             let formatted_error = format_upstream_error(stats, direct, response.resolver_error_kind, err);
             let endpoint = response.resolver_endpoint_label.as_deref();
             record_failure(stats, direct, response.host.as_deref(), &formatted_error, endpoint);
-            servfail_payload(dns_cache, &response.query, "upstream failure")
+            servfail_payload(&response.query, "upstream failure")
         }
     };
     if let Some(payload) = payload {

@@ -38,6 +38,10 @@ impl PendingListener {
         self.attribution.0.as_ref().expect("pending listener owns its attribution")
     }
 
+    pub(crate) fn swap_handle(&mut self, other: &mut Self) {
+        std::mem::swap(&mut self.handle, &mut other.handle);
+    }
+
     pub(crate) fn take_attribution(&mut self) -> FlowRegistrationId {
         // Infallible: admission removes the unique listener and calls this exactly once before dropping it.
         self.attribution.0.take().expect("attribution transfers once at admission")

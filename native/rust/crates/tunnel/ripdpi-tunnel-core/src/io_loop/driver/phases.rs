@@ -1,3 +1,4 @@
+use crate::stats::TunFault;
 use std::io;
 
 use crate::device::PacketFd;
@@ -40,13 +41,13 @@ pub(in crate::io_loop) fn drain_tun(
                 Err(error) => return Err(error),
             };
 
-            state.stats.record_tun_read_success(n);
+            state.stats.tun.record_read(n);
             let packet = &tun_read_buf[..n];
             // Feed the inbound (TUN -> userspace) packet to the optional
             // synchronous observer (e.g. PCAP capture-set) before routing. No
             // `.await`, no allocation when no observer is installed --
             // cancel-safety of `drain_tun` is preserved.
-            state.stats.on_inbound_packet(packet);
+            state.stats.packets.on_inbound(packet);
             // Observe TCP retransmits for loss-percentage tracking.
             // O(1) amortised; no logging on the hot path.
             state.retransmit_tracker.observe(packet);
@@ -59,7 +60,7 @@ pub(in crate::io_loop) fn drain_tun(
     state.tun_read_buf = tun_read_buf;
     result.inspect_err(|error| {
         warn!("TUN read error: {error}");
-        state.stats.record_tun_read_error();
+        state.stats.tun.record_fault(TunFault::ReadError);
     })
 }
 
@@ -89,7 +90,7 @@ pub(in crate::io_loop) fn poll_smoltcp(state: &mut LoopState) {
 }
 
 /// Emit the current retransmit-derived loss percentage via
-/// `Stats::emit_loss_pct` every `LOSS_EMIT_INTERVAL` loop iterations.
+/// `TelemetryCallbacks::emit_loss_pct` every `LOSS_EMIT_INTERVAL` loop iterations.
 /// Synchronous, O(1). No `.await`, no per-packet logging.
 ///
 /// Cancel-safety: synchronous; cannot introduce cancel-safety issues.
@@ -99,7 +100,7 @@ pub(in crate::io_loop) fn emit_loss_sample(state: &mut LoopState) {
     }
     state.last_loss_emit_iteration = state.loop_iteration;
     let loss_pct = state.retransmit_tracker.current_loss_pct();
-    state.stats.emit_loss_pct(loss_pct);
+    state.stats.callbacks.emit_loss_pct(loss_pct);
 }
 
 pub(in crate::io_loop) fn admit_tcp_sessions(state: &mut LoopState) {
@@ -229,8 +230,8 @@ mod tests {
         route_tun_packet(&packet, &mut state);
 
         assert_eq!(seen_packets.lock().expect("seen packets")[0], packet);
-        assert_eq!(state.stats.dht_trigger_observations.load(Ordering::Relaxed), 0);
-        assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_interceptor_drops, 1);
+        assert_eq!(state.stats.dht.dht_trigger_observations.load(Ordering::Relaxed), 0);
+        assert_eq!(state.stats.tun.forwarding_evidence().tun_interceptor_drops, 1);
         assert!(state.udp_associations.is_empty());
     }
 
@@ -254,7 +255,7 @@ mod tests {
 
         route_tun_packet(&packet, &mut state);
 
-        assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_parse_failures, 1);
+        assert_eq!(state.stats.tun.forwarding_evidence().tun_parse_failures, 1);
         assert_eq!(seen_packets.lock().expect("seen packets")[0], packet);
         assert_eq!(state.device.rx_queue.front().expect("legacy smoltcp path"), &packet);
     }
@@ -274,8 +275,8 @@ mod tests {
 
             route_tun_packet(&packet, &mut state);
 
-            assert_eq!(state.stats.icmp_ingress_packets(), 1);
-            assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_policy_drops, 1);
+            assert_eq!(state.stats.tun.icmp_ingress_packets(), 1);
+            assert_eq!(state.stats.tun.forwarding_evidence().tun_policy_drops, 1);
             assert!(seen_packets.lock().expect("seen packets").is_empty());
             assert!(state.device.rx_queue.is_empty());
         }
@@ -293,7 +294,7 @@ mod tests {
 
             // RFC 8200 uses the offset-zero header; this orphan may still belong to UDP.
             route_tun_packet(&ipv6_icmp_fragment(false), &mut state);
-            assert_eq!(state.stats.icmp_ingress_packets(), 0);
+            assert_eq!(state.stats.tun.icmp_ingress_packets(), 0);
             assert!(seen_packets.lock().expect("seen packets").is_empty());
             assert!(state.device.rx_queue.is_empty());
             assert!(state.device.tx_queue.is_empty());
@@ -302,8 +303,8 @@ mod tests {
 
             if enforcing && !allow_icmp {
                 route_tun_packet(&ipv6_icmp_fragment(true), &mut state);
-                assert_eq!(state.stats.icmp_ingress_packets(), 1);
-                assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_policy_drops, 1);
+                assert_eq!(state.stats.tun.icmp_ingress_packets(), 1);
+                assert_eq!(state.stats.tun.forwarding_evidence().tun_policy_drops, 1);
                 assert!(seen_packets.lock().expect("seen packets").is_empty());
                 assert!(state.device.rx_queue.is_empty());
             }
@@ -350,7 +351,7 @@ mod tests {
         route_tun_packet(&tcp_packet, &mut state);
         route_tun_packet(&udp_packet, &mut state);
 
-        assert_eq!(state.stats.icmp_ingress_packets(), 0);
+        assert_eq!(state.stats.tun.icmp_ingress_packets(), 0);
         assert!(seen_packets.lock().expect("seen packets").is_empty());
         assert!(state.device.rx_queue.is_empty());
         assert_eq!(state.pending_uid_packets.len(), 2);
@@ -370,7 +371,7 @@ mod tests {
         .expect("drain packet budget without failure");
 
         assert_eq!(reads, IO_PHASE_WORK_BUDGET);
-        assert_eq!(state.stats.tx_packets.load(Ordering::Relaxed), IO_PHASE_WORK_BUDGET as u64);
+        assert_eq!(state.stats.tun.tx_packets.load(Ordering::Relaxed), IO_PHASE_WORK_BUDGET as u64);
     }
 
     #[tokio::test]
@@ -414,7 +415,7 @@ mod tests {
         retry_pending_uid_packets(&mut state);
         assert!(state.udp_associations.is_empty(), "denied UID must remain dropped");
         assert!(state.pending_uid_packets.is_empty(), "denied UDP datagram must be released");
-        assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_policy_drops, 1);
+        assert_eq!(state.stats.tun.forwarding_evidence().tun_policy_drops, 1);
         assert_eq!(
             ripdpi_flow_app_attribution::lookup_flow_uid(request.protocol, request.local, request.remote,),
             ripdpi_flow_app_attribution::FlowUidLookup::Missing,
@@ -776,7 +777,7 @@ mod tests {
 
         assert!(state.pending_uid_packets.is_empty(), "blocked STUN must not enter UID admission");
         assert!(state.udp_associations.is_empty(), "blocked STUN must not create a SOCKS association");
-        assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_policy_drops, 1);
+        assert_eq!(state.stats.tun.forwarding_evidence().tun_policy_drops, 1);
         state.shutdown().await;
     }
 
@@ -837,13 +838,13 @@ mod tests {
         };
 
         queue_stale_a(&mut state, "replaced.test", true);
-        assert_eq!(state.stats.direct_dns_outcomes(), (0, 1));
+        assert_eq!(state.stats.dns.direct_dns_outcomes(), (0, 1));
         assert_eq!(state.device.tx_queue.len(), 1, "stale response after A -> B must become SERVFAIL");
         assert_eq!(state.active_direct_dns_generation, Some(12));
 
         assert!(unregister_direct_dns_socket_binder_if(registration_b));
         queue_stale_a(&mut state, "lost.test", false);
-        assert_eq!(state.stats.direct_dns_outcomes(), (0, 2));
+        assert_eq!(state.stats.dns.direct_dns_outcomes(), (0, 2));
         assert_eq!(state.device.tx_queue.len(), 2, "stale response after underlay loss must become SERVFAIL");
         assert_eq!(
             state.active_direct_dns_generation, None,
@@ -1015,7 +1016,7 @@ mod tests {
         }
 
         assert_eq!(state.pending_uid_packets.len(), PENDING_UID_CAPACITY);
-        assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+        assert_eq!(state.stats.tun.forwarding_evidence().tun_queue_drops, 1);
     }
 
     fn mapdns_loop_state(tun_egress_interceptor: Box<dyn TunEgressPacketHandler>) -> LoopState {

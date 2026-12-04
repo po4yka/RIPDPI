@@ -10,7 +10,7 @@
 //! the four runtimes (`ripdpi-tunnel-session`, `ripdpi-proxy-telemetry`,
 //! `ripdpi-relay-android`, `ripdpi-warp-android`) each own their own
 //! `QualityWindow` and wire it via the observer pattern documented at
-//! `ripdpi-tunnel-core::Stats::set_dns_latency_observer`.
+//! `ripdpi-tunnel-core::TelemetryCallbacks::set_dns_latency_observer`.
 //!
 //! Jitter is computed per RFC 3550 (`J = J + (|D(i-1,i)| - J) / 16`), the same
 //! formula used by Wireshark's RTP statistics tooling.

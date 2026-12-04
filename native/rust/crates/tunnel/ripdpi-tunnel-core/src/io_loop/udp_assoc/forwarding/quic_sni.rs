@@ -15,6 +15,6 @@ pub(in crate::io_loop) fn record_quic_sni_if_present(
         && let Ok(host) = std::str::from_utf8(hello.host())
         && !host.is_empty()
     {
-        stats.record_last_host(Some(host));
+        stats.dns.record_last_host(Some(host));
     }
 }

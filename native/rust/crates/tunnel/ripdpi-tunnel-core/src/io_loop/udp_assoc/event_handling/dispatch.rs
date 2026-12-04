@@ -3,7 +3,6 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 use crate::dns::DnsCache;
 use crate::{Stats, TunDevice};
@@ -41,7 +40,7 @@ pub(in crate::io_loop) fn handle_udp_event(
                     record_udp_activity(associations, eviction_heap, key);
                 }
                 if enqueue_tun_packet(device, stats, raw) {
-                    stats.socks_payload_returns.fetch_add(1, Ordering::Relaxed);
+                    stats.tun.record_socks_payload_return();
                 }
             }
         }

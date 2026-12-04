@@ -41,7 +41,7 @@ impl ActiveCapture {
     fn request_stop(&mut self) {
         self.set.request_stop();
         if let Some(stats) = self.stats.take() {
-            stats.clear_packet_observer();
+            stats.packets.clear();
         }
     }
 }
@@ -107,7 +107,7 @@ fn start_capture(
     };
     let observer = set.observer_handle();
     reg.insert(session_handle, ActiveCapture { set, stats: Some(stats.clone()), retired: false });
-    stats.set_packet_observer(observer);
+    stats.packets.set(observer);
     set_id as i64
 }
 
@@ -263,7 +263,7 @@ pub fn pcap_redact(source_path: PathBuf, dest_owned: OwnedFd) -> i64 {
 
 /// Return a `PacketObserver` view of the active capture-set for the
 /// given session, suitable for installing via
-/// `Stats::set_packet_observer`. `None` if no capture is bound.
+/// `PacketTap::set`. `None` if no capture is bound.
 #[cfg(test)]
 pub(crate) fn observer_for_session(session_handle: TunnelSessionId) -> Option<Arc<dyn PacketObserver>> {
     let reg = REGISTRY.lock().ok()?;
@@ -352,7 +352,7 @@ mod tests {
         assert_eq!(terminal["files"][0]["byteSize"], 68);
         assert_eq!(terminal["files"][0]["packetCount"], 1);
         assert_eq!(terminal["failure"], serde_json::Value::Null);
-        assert!(!stats.packet_observer_present.load(TestOrdering::Relaxed));
+        assert!(!stats.packets.packet_observer_present.load(TestOrdering::Relaxed));
         assert_eq!(read()["wasActive"], false);
     }
 
@@ -565,12 +565,12 @@ mod tests {
         let set_id = start_capture(handle, stats.clone(), dir.path().to_path_buf(), 1024, 1);
         assert!(set_id > 0);
         wait_for_live_writer_count(live_before + 1);
-        assert!(stats.packet_observer_present.load(TestOrdering::Relaxed));
+        assert!(stats.packets.packet_observer_present.load(TestOrdering::Relaxed));
 
         pcap_retire(handle);
 
         wait_for_live_writer_count(live_before);
-        assert!(!stats.packet_observer_present.load(TestOrdering::Relaxed));
+        assert!(!stats.packets.packet_observer_present.load(TestOrdering::Relaxed));
         assert!(observer_for_session(handle).is_none());
     }
 }

@@ -466,7 +466,7 @@ fn e2e_so_bindtodevice_tun_uid_guard() {
     let _attribution_worker = AttributionWorker::start();
     let stats = Arc::new(Stats::new());
     let packet_observer = Arc::new(PhasePacketObserver::default());
-    stats.set_packet_observer(Arc::clone(&packet_observer) as Arc<dyn PacketObserver>);
+    stats.packets.set(Arc::clone(&packet_observer) as Arc<dyn PacketObserver>);
     let cancel = CancellationToken::new();
     let thread_cancel = cancel.clone();
     let thread_stats = Arc::clone(&stats);
@@ -503,7 +503,7 @@ fn e2e_so_bindtodevice_tun_uid_guard() {
         evidence.push(PhaseEvidence { spec: phase, packets, socks_events, peer_events });
     }
 
-    stats.clear_packet_observer();
+    stats.packets.clear();
     tunnel.stop();
     ripdpi_flow_app_attribution::clear();
     topology.cleanup();

@@ -70,10 +70,10 @@ impl TunnelSessionHarness {
 
         let cancel = Arc::new(CancellationToken::new());
         let stats = Arc::new(Stats::new());
-        stats.tx_packets.fetch_add(7, Ordering::Relaxed);
-        stats.tx_bytes.fetch_add(70, Ordering::Relaxed);
-        stats.rx_packets.fetch_add(8, Ordering::Relaxed);
-        stats.rx_bytes.fetch_add(80, Ordering::Relaxed);
+        stats.tun.tx_packets.fetch_add(7, Ordering::Relaxed);
+        stats.tun.tx_bytes.fetch_add(70, Ordering::Relaxed);
+        stats.tun.rx_packets.fetch_add(8, Ordering::Relaxed);
+        stats.tun.rx_bytes.fetch_add(80, Ordering::Relaxed);
 
         session.telemetry.mark_started(super::lifecycle::upstream_label(&session.config));
 

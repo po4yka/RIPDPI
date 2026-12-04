@@ -1,3 +1,4 @@
+use crate::stats::DirectDnsOutcome;
 use std::sync::Arc;
 
 use crate::dns::DnsCache;
@@ -20,7 +21,7 @@ pub(in crate::io_loop) fn drain_dns_responses(
                 Ok(response) => Some(response),
                 Err(tokio::sync::mpsc::error::TryRecvError::Empty) => None,
                 Err(tokio::sync::mpsc::error::TryRecvError::Disconnected) => {
-                    stats.record_dns_failure(None, "dns worker exited unexpectedly", None);
+                    stats.dns.record_failure(None, "dns worker exited unexpectedly", None);
                     *dns_req_tx = None;
                     *dns_resp_rx = None;
                     None
@@ -44,11 +45,11 @@ pub(in crate::io_loop) fn handle_dns_response(
 ) {
     sync_direct_dns_mapping_generation(Some(cache), active_direct_generation);
     if response.direct_generation.is_some_and(|generation| !crate::dns::is_direct_dns_generation_current(generation)) {
-        stats.record_direct_dns_stale_response();
-        handle_dns_failure(device, stats, cache, response, "direct DNS generation stale");
+        stats.dns.record_direct_outcome(DirectDnsOutcome::Stale);
+        handle_dns_failure(device, stats, response, "direct DNS generation stale");
     } else {
         if response.direct_generation.is_some() && response.upstream.is_ok() {
-            stats.record_direct_dns_success();
+            stats.dns.record_direct_outcome(DirectDnsOutcome::Answered);
         }
         if let Some(generation) = response.direct_generation
             && active_direct_generation.replace(generation) != Some(generation)

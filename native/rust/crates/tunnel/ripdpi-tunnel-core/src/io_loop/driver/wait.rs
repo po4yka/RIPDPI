@@ -52,7 +52,7 @@ pub(in crate::io_loop) async fn wait_for_next_event(
 
     drain_udp_events(state);
     // Drained UDP replies sit in the TX queue after this iteration's flush and wake nothing.
-    let work_pending = work_pending || !state.device.tx_queue.is_empty() || state.sessions.bridge_work_pending();
+    let work_pending = work_pending || state.device.has_pending_tx() || state.sessions.bridge_work_pending();
 
     let dns_enabled = state.dns_resp_rx.is_some();
     // biased; checks the cancellation arm first on every poll so shutdown is prompt

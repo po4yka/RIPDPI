@@ -1,3 +1,4 @@
+use crate::stats::TunFault;
 use std::future::Future;
 use std::io;
 use std::sync::Arc;
@@ -31,11 +32,11 @@ pub(super) async fn write_tun_packet(
         }
         match tun.try_send(packet) {
             Ok(written) if written == packet.len() => {
-                stats.record_tun_write_success(packet.len());
+                stats.tun.record_write(packet.len());
                 return Ok(true);
             }
             Ok(_) => {
-                stats.record_tun_write_error();
+                stats.tun.record_fault(TunFault::WriteError);
                 return Err(io::Error::new(io::ErrorKind::WriteZero, "incomplete TUN packet write"));
             }
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
@@ -46,12 +47,12 @@ pub(super) async fn write_tun_packet(
             Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) if is_packet_drop(&error) => {
                 warn!("TUN dropped a packet: {error}");
-                stats.record_tun_write_error();
+                stats.tun.record_fault(TunFault::WriteError);
                 return Ok(true);
             }
             Err(error) => {
                 warn!("TUN write error: {error}");
-                stats.record_tun_write_error();
+                stats.tun.record_fault(TunFault::WriteError);
                 return Err(error);
             }
         }
@@ -99,7 +100,7 @@ mod tests {
         let result = write_tun_packet(&tun, &stats, &packet, &CancellationToken::new()).await;
 
         assert_eq!(result.expect_err("a partial packet must fail").kind(), io::ErrorKind::WriteZero);
-        let evidence = stats.tun_forwarding_evidence_snapshot();
+        let evidence = stats.tun.forwarding_evidence();
         assert_eq!(evidence.tun_write_packets, 0);
         assert_eq!(evidence.tun_write_bytes, 0);
         assert_eq!(evidence.tun_write_errors, 1);

@@ -18,7 +18,7 @@ pub fn session_forwarding_evidence_json(handle: TunnelSessionId) -> Result<Strin
 
 fn forwarding_evidence_for_state(state: &TunnelSessionState) -> TunForwardingEvidenceSnapshot {
     match state {
-        TunnelSessionState::Running { stats, .. } => stats.tun_forwarding_evidence_snapshot(),
+        TunnelSessionState::Running { stats, .. } => stats.tun.forwarding_evidence(),
         _ => TunForwardingEvidenceSnapshot::default(),
     }
 }

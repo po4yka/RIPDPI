@@ -376,7 +376,7 @@ fn stale_direct_responses_are_suppressed_after_generation_replacement() {
 
     assert_eq!(device.tx_queue.len(), 2, "both stale results must become SERVFAIL responses");
     assert_eq!(active_generation, Some(12), "cache generation must advance to the current B binding");
-    assert_eq!(stats.direct_dns_outcomes(), (0, 2));
+    assert_eq!(stats.dns.direct_dns_outcomes(), (0, 2));
     assert_eq!(stats.dns_snapshot().dns_failures_total, 0, "stale direct answers are not resolver failures");
     for offset in 0..8 {
         assert!(
@@ -404,7 +404,7 @@ fn stale_direct_responses_are_suppressed_after_generation_replacement() {
     drain_dns_responses(&mut device, &stats, &mut cache, &mut dns_resp_rx, &mut dns_req_tx, &mut active_generation);
     assert_eq!(device.tx_queue.len(), 3);
     assert_eq!(active_generation, Some(12));
-    assert_eq!(stats.direct_dns_outcomes(), (1, 2));
+    assert_eq!(stats.dns.direct_dns_outcomes(), (1, 2));
     assert!(!unregister_direct_dns_socket_binder_if(registration_a), "stale unregister cannot clear B");
     assert!(unregister_direct_dns_socket_binder_if(registration_b));
 }

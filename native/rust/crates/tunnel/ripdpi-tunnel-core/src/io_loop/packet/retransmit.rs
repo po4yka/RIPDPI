@@ -7,7 +7,7 @@
 //! are preferred over false positives.
 //!
 //! Every `LOSS_EMIT_INTERVAL` loop iterations the caller reads
-//! `current_loss_pct()` and emits it via `Stats::emit_loss_pct`.
+//! `current_loss_pct()` and emits it via `TelemetryCallbacks::emit_loss_pct`.
 //!
 //! Hard invariants:
 //! - No `tracing::event!` / `log::*` on the per-packet path (O(1) cost).

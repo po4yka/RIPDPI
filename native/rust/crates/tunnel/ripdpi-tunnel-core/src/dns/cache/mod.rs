@@ -58,17 +58,6 @@ pub enum DnsCacheError {
     DnsEncode(String),
 }
 
-impl DnsCache {
-    pub fn rewrite_response(&mut self, query: &[u8], upstream: &[u8]) -> Result<DnsRewriteResult, DnsCacheError> {
-        packet::rewrite_response(self, query, upstream)
-    }
-
-    pub fn servfail_response(&self, query: &[u8]) -> Result<Vec<u8>, DnsCacheError> {
-        let _ = self;
-        servfail_response(query)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -227,10 +216,9 @@ mod tests {
 
     #[test]
     fn servfail_response_sets_error_and_keeps_question() {
-        let cache = DnsCache::new(NET, MASK, 8).expect("valid cache");
         let query = build_query("fixture.test");
 
-        let response = cache.servfail_response(&query).expect("servfail builds");
+        let response = servfail_response(&query).expect("servfail builds");
         let message = Message::from_vec(&response).expect("response parses");
         assert_eq!(message.metadata.response_code, ResponseCode::ServFail);
         assert_eq!(message.queries.len(), 1);

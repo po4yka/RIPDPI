@@ -14,7 +14,9 @@ type DnsWorkerChannels =
 
 pub(in crate::io_loop) fn configure_resolver_fallback(config: &Config, stats: &Arc<Stats>) {
     if let Some(mapdns) = config.mapdns.as_ref() {
-        stats.configure_resolver_fallback(mapdns.resolver_fallback_active, mapdns.resolver_fallback_reason.as_deref());
+        stats
+            .dns
+            .configure_resolver_fallback(mapdns.resolver_fallback_active, mapdns.resolver_fallback_reason.as_deref());
     }
 }
 

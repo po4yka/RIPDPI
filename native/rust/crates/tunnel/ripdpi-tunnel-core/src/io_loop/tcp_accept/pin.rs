@@ -10,7 +10,7 @@ pub(super) fn pinned_synthetic_ip(dns_cache: &Option<DnsCache>, tcp: &TcpSocket)
     tcp_target_endpoint(tcp).and_then(|sa| match sa.ip() {
         IpAddr::V4(v4) => {
             let ip = u32::from(v4);
-            dns_cache.as_ref()?.contains_mapped_ip(ip).then_some(ip)
+            dns_cache.as_ref()?.network().contains(ip).then_some(ip)
         }
         IpAddr::V6(_) => None,
     })

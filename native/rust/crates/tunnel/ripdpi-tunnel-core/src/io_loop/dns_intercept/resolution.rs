@@ -21,7 +21,7 @@ pub(in crate::io_loop) fn resolve_mapped_destination(
         return Some(ResolvedMappedTarget { addr: dst, host: None });
     };
     let ip = u32::from(v4);
-    if !cache.contains_mapped_ip(ip) {
+    if !cache.network().contains(ip) {
         return Some(ResolvedMappedTarget { addr: dst, host: None });
     }
     if let Some(active_generation) = active_direct_generation {
@@ -31,7 +31,7 @@ pub(in crate::io_loop) fn resolve_mapped_destination(
         warn!("mapdns reverse lookup miss for synthetic target; dropping connection");
         return None;
     };
-    stats.record_last_host(Some(&entry.host));
+    stats.dns.record_last_host(Some(&entry.host));
     Some(ResolvedMappedTarget {
         addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::from(entry.real_ip)), dst.port()),
         host: Some(entry.host),

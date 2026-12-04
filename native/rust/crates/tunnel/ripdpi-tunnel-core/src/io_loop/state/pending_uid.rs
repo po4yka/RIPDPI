@@ -24,7 +24,7 @@ pub(in crate::io_loop) fn pin_packet_mapping(cache: &mut Option<DnsCache>, remot
     let IpAddr::V4(ip) = remote.ip() else { return None };
     let cache = cache.as_mut()?;
     let ip = u32::from(ip);
-    (cache.contains_mapped_ip(ip) && cache.pin(ip)).then_some(ip)
+    (cache.network().contains(ip) && cache.pin(ip)).then_some(ip)
 }
 
 pub(in crate::io_loop) fn unpin_packet_mapping(cache: &mut Option<DnsCache>, ip: Option<u32>) {

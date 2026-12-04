@@ -187,7 +187,7 @@ impl TcpSession {
             match super::socks5::connect(proxy, &self.target).await {
                 Ok(()) => {
                     if let Some(stats) = self.stats.as_deref() {
-                        stats.emit_tcp_connect_observation(TcpConnectObservation {
+                        stats.callbacks.emit_tcp_connect(TcpConnectObservation {
                             rtt_ms: started.elapsed().as_millis() as u64,
                             succeeded: true,
                         });
@@ -195,7 +195,7 @@ impl TcpSession {
                 }
                 Err(err) => {
                     if let Some(stats) = self.stats.as_deref() {
-                        stats.emit_tcp_connect_observation(TcpConnectObservation {
+                        stats.callbacks.emit_tcp_connect(TcpConnectObservation {
                             rtt_ms: started.elapsed().as_millis() as u64,
                             succeeded: false,
                         });
@@ -258,6 +258,10 @@ impl RelayLiveness {
         self.uplink_writes_in_flight.load(Ordering::Relaxed) > 0
             || (self.download_in_flight.load(Ordering::Relaxed)
                 && self.downlink_writes_in_flight.load(Ordering::Relaxed) == 0)
+    }
+
+    fn note_download(&self, expects_more: bool) {
+        self.download_in_flight.store(expects_more, Ordering::Relaxed);
     }
 
     fn writes_in_flight(&self, direction: CopyDirection) -> &AtomicUsize {
@@ -437,7 +441,7 @@ where
         activity.send_modify(|sequence| *sequence = sequence.wrapping_add(1));
         if direction == CopyDirection::Downlink {
             download.observe(&buffer[..read]);
-            liveness.download_in_flight.store(download.expects_more(), Ordering::Relaxed);
+            liveness.note_download(download.expects_more());
         }
         let mut written = 0;
         let writes = liveness.writes_in_flight(direction);
@@ -453,7 +457,7 @@ where
             activity.send_modify(|sequence| *sequence = sequence.wrapping_add(1));
         }
         if let Some(stats) = return_stats {
-            stats.socks_payload_returns.fetch_add(1, Ordering::Relaxed);
+            stats.tun.record_socks_payload_return();
         }
         copied = copied.saturating_add(read as u64);
     }
@@ -1001,7 +1005,7 @@ mod tests {
         timeout(Duration::from_secs(2), app.read_to_end(&mut response)).await.expect("response end").unwrap();
 
         assert_eq!(response, b"full response");
-        assert!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns > 0);
+        assert!(stats.tun.forwarding_evidence().socks_payload_returns > 0);
         relay.await.unwrap().expect("session ends cleanly");
         let (username, request) = server.await.unwrap();
         assert_eq!(username, format!("vpn08:{scope}"));

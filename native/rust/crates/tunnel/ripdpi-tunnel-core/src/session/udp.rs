@@ -70,6 +70,12 @@ impl UdpMemoryBudget {
         }
     }
 
+    /// # Cancel safety:
+    /// cancel-safe: waiting for a permit consumes no datagram.
+    async fn acquire_receive_buffer(&self) -> io::Result<PooledUdpBuffer> {
+        self.receive_pool.acquire().await
+    }
+
     pub(crate) fn try_reserve_queued_bytes(&self, bytes: usize) -> Option<OwnedSemaphorePermit> {
         let permits = u32::try_from(bytes).ok()?;
         Arc::clone(&self.queued_bytes).try_acquire_many_owned(permits).ok()
@@ -95,6 +101,10 @@ impl UdpReceiveBufferPool {
 }
 
 impl PooledUdpBuffer {
+    fn datagram_limit(&self) -> usize {
+        self.pool.buffer_len
+    }
+
     fn as_mut_slice(&mut self) -> &mut [u8] {
         self.buffer.as_mut().expect("pooled UDP buffer is present").as_mut_slice()
     }
@@ -220,17 +230,6 @@ impl UdpSession {
             UdpMemoryBudget::new(MAX_UDP_DATAGRAM_LEN, 1, DEFAULT_QUEUED_UDP_BYTES),
         )
         .await
-    }
-
-    /// # Cancel safety:
-    /// cancel-safe: setup owns both sockets and drops them on cancellation.
-    pub(crate) async fn connect_with_memory_budget(
-        proxy_addr: &ProxyUpstream,
-        auth: Auth,
-        protect_path: Option<&str>,
-        memory_budget: UdpMemoryBudget,
-    ) -> io::Result<Self> {
-        setup::connect(proxy_addr, auth, protect_path, memory_budget).await
     }
 
     /// Override the receive timeout (default 10 s).

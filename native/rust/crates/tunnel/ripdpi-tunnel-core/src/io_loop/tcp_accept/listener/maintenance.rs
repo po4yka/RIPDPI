@@ -62,6 +62,6 @@ pub(crate) fn reconcile_pending_listeners(
         };
         // Swap handles only: attribution generations and timestamps stay with
         // their original exact tuple, including another not-yet-admitted flow.
-        std::mem::swap(&mut prior.handle, &mut actual.handle);
+        prior.swap_handle(actual);
     }
 }

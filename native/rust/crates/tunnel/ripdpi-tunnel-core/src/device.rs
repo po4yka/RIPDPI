@@ -1,5 +1,6 @@
 mod packet_fd;
 
+use crate::stats::TunFault;
 use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
 use smoltcp::time::Instant;
 use std::collections::VecDeque;
@@ -45,7 +46,7 @@ impl TunTxQueue {
         if self.packets.len() >= self.max_packets || exceeds_bytes {
             self.dropped_packets = self.dropped_packets.saturating_add(1);
             if let Some(stats) = &self.drop_stats {
-                stats.record_tun_queue_drop();
+                stats.tun.record_fault(TunFault::QueueDrop);
             }
             return false;
         }
@@ -113,6 +114,18 @@ impl TunDevice {
 
     pub fn set_tun_queue_drop_stats(&mut self, stats: Arc<Stats>) {
         self.tx_queue.set_drop_stats(stats);
+    }
+
+    pub(crate) fn queue_tx(&mut self, packet: Vec<u8>) -> bool {
+        self.tx_queue.push_back(packet)
+    }
+
+    pub(crate) fn next_tx(&mut self) -> Option<Vec<u8>> {
+        self.tx_queue.pop_front()
+    }
+
+    pub(crate) fn has_pending_tx(&self) -> bool {
+        !self.tx_queue.is_empty()
     }
 
     /// Push a packet onto the RX queue. Returns `false` and increments

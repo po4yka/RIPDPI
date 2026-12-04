@@ -33,7 +33,7 @@ fn tun_tx_queue_tail_drops_at_packet_budget() {
 
     assert_eq!(device.tx_queue.len(), 4096, "TUN TX packet backlog must be bounded");
     assert_eq!(device.tx_queue.dropped_packets(), 1);
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 1);
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn tun_tx_queue_tail_drops_at_byte_budget() {
     assert_eq!(device.tx_queue.queued_bytes(), 7 * 1024 * 1024);
     enqueue_tun_packet(&mut device, &stats, vec![0; 1024 * 1024]);
     assert_eq!(device.tx_queue.len(), 8, "draining must release byte budget for a later packet");
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 1);
 }
 
 #[test]
@@ -74,7 +74,7 @@ fn smoltcp_tx_token_queue_rejection_records_evidence_drop() {
     });
 
     assert_eq!(device.tx_queue.dropped_packets(), 1);
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 1);
 }
 
 #[test]

@@ -27,9 +27,9 @@ pub(super) fn record_success(
 
 pub(super) fn record_failure(stats: &Stats, direct: bool, host: Option<&str>, error: &str, endpoint: Option<&str>) {
     if direct {
-        stats.record_split_dns_decision(SplitDnsDecisionKind::DirectFailClosed, Some("direct_transport_failed"));
+        stats.dns.record_split_decision(SplitDnsDecisionKind::DirectFailClosed, Some("direct_transport_failed"));
     } else {
-        stats.record_dns_failure(host, error, endpoint);
+        stats.dns.record_failure(host, error, endpoint);
     }
 }
 
@@ -41,7 +41,7 @@ pub(super) fn format_upstream_error(
 ) -> String {
     let Some(kind) = kind else { return error };
     if !direct {
-        stats.record_dns_resolver_failure();
+        stats.dns.record_resolver_failure();
     }
     format!("{kind:?}: {error}")
 }

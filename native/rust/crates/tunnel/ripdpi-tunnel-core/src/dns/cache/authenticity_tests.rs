@@ -31,8 +31,9 @@ fn record(data: RData) -> Record {
 }
 
 fn rewrite(query: &Message, upstream: &Message, ipv6_enabled: bool) -> Message {
-    let mut cache = DnsCache::new(0xc612_0000, 0xfffe_0000, 8).expect("cache");
-    cache.set_ipv6_enabled(ipv6_enabled);
+    let mut cache = DnsCache::open(None, Some((0xc612_0000, 0xfffe_0000, 8)), None, ipv6_enabled)
+        .expect("cache")
+        .expect("cache layout");
     let result = cache
         .rewrite_response(&query.to_vec().expect("query"), &upstream.to_vec().expect("upstream"))
         .expect("rewrite");
@@ -183,8 +184,9 @@ fn wire_exchange(qtype: u16, answers: &[(u16, Vec<u8>)], additionals: &[(u16, Ve
 }
 
 fn rewrite_wire(ipv6_enabled: bool, query: &[u8], upstream: &[u8]) -> (Vec<u8>, Message) {
-    let mut cache = DnsCache::new(0xc612_0000, 0xfffe_0000, 8).expect("cache");
-    cache.set_ipv6_enabled(ipv6_enabled);
+    let mut cache = DnsCache::open(None, Some((0xc612_0000, 0xfffe_0000, 8)), None, ipv6_enabled)
+        .expect("cache")
+        .expect("cache layout");
     let result = cache.rewrite_response(query, upstream).expect("rewrite");
     let message = Message::from_vec(&result.response).expect("rewritten response decodes");
     assert!(!message.metadata.authentic_data, "AD must be cleared after a change");

@@ -123,6 +123,6 @@ mod tests {
     #[test]
     fn stats_accessible_from_lib() {
         let s = crate::Stats::new();
-        assert_eq!(s.snapshot(), (0, 0, 0, 0));
+        assert_eq!(s.tun.totals(), (0, 0, 0, 0));
     }
 }

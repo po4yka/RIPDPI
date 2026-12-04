@@ -432,10 +432,10 @@ fn tcp_round_trip_waits_for_runtime_ready_before_first_packet() {
             ),
             "TUN must not produce a packet before runtime-ready release: {pre_release_recv:?}"
         );
-        assert_eq!(stats.tx_packets.load(Ordering::Relaxed), 0, "queued SYN must not reach the packet loop");
-        assert_eq!(stats.tx_bytes.load(Ordering::Relaxed), 0, "queued SYN bytes must not be counted");
-        assert_eq!(stats.rx_packets.load(Ordering::Relaxed), 0, "smoltcp must not write a packet before release");
-        assert_eq!(stats.rx_bytes.load(Ordering::Relaxed), 0, "smoltcp bytes must remain zero before release");
+        assert_eq!(stats.tun.tx_packets.load(Ordering::Relaxed), 0, "queued SYN must not reach the packet loop");
+        assert_eq!(stats.tun.tx_bytes.load(Ordering::Relaxed), 0, "queued SYN bytes must not be counted");
+        assert_eq!(stats.tun.rx_packets.load(Ordering::Relaxed), 0, "smoltcp must not write a packet before release");
+        assert_eq!(stats.tun.rx_bytes.load(Ordering::Relaxed), 0, "smoltcp bytes must remain zero before release");
 
         let pre_release_events = fixture.events().snapshot();
         assert!(
@@ -515,10 +515,13 @@ fn tcp_round_trip_waits_for_runtime_ready_before_first_packet() {
             payload.len(),
             "TCP fixture must observe the full echo payload byte count: {fixture_events:?}"
         );
-        assert!(stats.tx_packets.load(Ordering::Relaxed) >= 3, "SYN, ACK, and PSH must be counted as TUN reads");
-        assert!(stats.tx_bytes.load(Ordering::Relaxed) >= (syn.len() + ack.len() + psh.len()) as u64);
-        assert!(stats.rx_packets.load(Ordering::Relaxed) >= 2, "SYN-ACK and echoed data must be counted as TUN writes");
-        assert!(stats.rx_bytes.load(Ordering::Relaxed) >= (syn_ack.len() + payload.len()) as u64);
+        assert!(stats.tun.tx_packets.load(Ordering::Relaxed) >= 3, "SYN, ACK, and PSH must be counted as TUN reads");
+        assert!(stats.tun.tx_bytes.load(Ordering::Relaxed) >= (syn.len() + ack.len() + psh.len()) as u64);
+        assert!(
+            stats.tun.rx_packets.load(Ordering::Relaxed) >= 2,
+            "SYN-ACK and echoed data must be counted as TUN writes"
+        );
+        assert!(stats.tun.rx_bytes.load(Ordering::Relaxed) >= (syn_ack.len() + payload.len()) as u64);
     }));
 
     let shutdown = worker.shutdown();
@@ -666,10 +669,10 @@ fn stats_count_packets_and_bytes() {
     // Wait for smoltcp to process and respond
     std::thread::sleep(Duration::from_millis(500));
 
-    let tx_pkts = stats.tx_packets.load(Ordering::Relaxed);
-    let tx_bytes = stats.tx_bytes.load(Ordering::Relaxed);
-    let rx_pkts = stats.rx_packets.load(Ordering::Relaxed);
-    let rx_bytes = stats.rx_bytes.load(Ordering::Relaxed);
+    let tx_pkts = stats.tun.tx_packets.load(Ordering::Relaxed);
+    let tx_bytes = stats.tun.tx_bytes.load(Ordering::Relaxed);
+    let rx_pkts = stats.tun.rx_packets.load(Ordering::Relaxed);
+    let rx_bytes = stats.tun.rx_bytes.load(Ordering::Relaxed);
 
     // The SYN injection should register as at least 1 tx packet.
     assert!(tx_pkts >= 1, "tx_packets should be >= 1, got {tx_pkts}");
@@ -723,7 +726,7 @@ fn packet_observer_sees_both_tun_directions_while_running() {
 
     // Install after the loop started, as the Diagnostics capture button does.
     let observer = Arc::new(RecordingPacketObserver::default());
-    stats.set_packet_observer(Arc::clone(&observer) as Arc<dyn PacketObserver>);
+    stats.packets.set(Arc::clone(&observer) as Arc<dyn PacketObserver>);
 
     let dst_ip = manifest.fixture_ipv4.parse::<std::net::Ipv4Addr>().expect("fixture ipv4").octets();
     let syn = build_tcp_syn(CLIENT_IP, dst_ip, CLIENT_PORT, manifest.tcp_echo_port);
@@ -731,7 +734,7 @@ fn packet_observer_sees_both_tun_directions_while_running() {
     let syn_ack =
         recv_tcp_with_flags(&harness, TCP_SYN | TCP_ACK, Duration::from_secs(3)).expect("expected SYN-ACK from tunnel");
 
-    stats.clear_packet_observer();
+    stats.packets.clear();
     cancel.cancel();
     tunnel_thread.join().expect("tunnel thread panicked").expect("tunnel error");
 

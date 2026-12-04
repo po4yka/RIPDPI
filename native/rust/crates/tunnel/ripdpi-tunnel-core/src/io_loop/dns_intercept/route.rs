@@ -34,7 +34,7 @@ pub(in crate::io_loop) fn route_dns_packet(
             debug!(reason, "split DNS request kept on encrypted proxy plane");
         }
         if decision.plane == DnsPolicyPlane::Block {
-            stats.record_split_dns_decision(SplitDnsDecisionKind::Block, decision.reason);
+            stats.dns.record_split_decision(SplitDnsDecisionKind::Block, decision.reason);
             if let (Some(_), Some(parsed)) = (mapdns_runtime, parsed) {
                 match parsed.refused_response() {
                     Ok(refused) => {
@@ -42,9 +42,9 @@ pub(in crate::io_loop) fn route_dns_packet(
                         super::super::bridge::enqueue_tun_packet(device, stats, raw);
                     }
                     Err(error) => {
-                        stats.record_dns_response_failure("failed to encode split DNS REFUSED response");
-                        if let Some(cache) = dns_cache {
-                            match cache.servfail_response(payload) {
+                        stats.dns.record_response_failure("failed to encode split DNS REFUSED response");
+                        if dns_cache.is_some() {
+                            match crate::dns::servfail_response(payload) {
                                 Ok(servfail) => {
                                     let raw = super::super::packet::build_udp_response(dst, src, &servfail);
                                     super::super::bridge::enqueue_tun_packet(device, stats, raw);
@@ -69,14 +69,15 @@ pub(in crate::io_loop) fn route_dns_packet(
         };
         if decision.plane == DnsPolicyPlane::Direct && direct.is_none() {
             stats
-                .record_split_dns_decision(SplitDnsDecisionKind::DirectFailClosed, Some("direct_underlay_unavailable"));
-            if let (Some(_), Some(cache)) = (mapdns_runtime, dns_cache) {
-                enqueue_dns_servfail(device, stats, cache, src, dst, payload, "direct DNS underlay unavailable");
+                .dns
+                .record_split_decision(SplitDnsDecisionKind::DirectFailClosed, Some("direct_underlay_unavailable"));
+            if let (Some(_), Some(_)) = (mapdns_runtime, dns_cache) {
+                enqueue_dns_servfail(device, stats, src, dst, payload, "direct DNS underlay unavailable");
             }
             return;
         }
         if decision.plane != DnsPolicyPlane::Direct {
-            stats.record_split_dns_decision(SplitDnsDecisionKind::ProxyEncrypted, decision.reason);
+            stats.dns.record_split_decision(SplitDnsDecisionKind::ProxyEncrypted, decision.reason);
         }
     }
     match (&mapdns_runtime, dns_cache, dns_req_tx.as_ref()) {
@@ -85,11 +86,10 @@ pub(in crate::io_loop) fn route_dns_packet(
             match request_tx.try_send(request) {
                 Ok(()) => {}
                 Err(tokio::sync::mpsc::error::TrySendError::Full(request)) => {
-                    if let (Some(_), Some(cache)) = (mapdns_runtime, dns_cache) {
+                    if let (Some(_), Some(_)) = (mapdns_runtime, dns_cache) {
                         send_dns_servfail(
                             device,
                             stats,
-                            cache,
                             request.src,
                             request.dst,
                             &request.query,
@@ -99,11 +99,10 @@ pub(in crate::io_loop) fn route_dns_packet(
                     }
                 }
                 Err(tokio::sync::mpsc::error::TrySendError::Closed(request)) => {
-                    if let (Some(_), Some(cache)) = (mapdns_runtime, dns_cache) {
+                    if let (Some(_), Some(_)) = (mapdns_runtime, dns_cache) {
                         send_dns_servfail(
                             device,
                             stats,
-                            cache,
                             request.src,
                             request.dst,
                             &request.query,
@@ -116,11 +115,10 @@ pub(in crate::io_loop) fn route_dns_packet(
                 }
             }
         }
-        (Some(_), Some(cache), None) => {
+        (Some(_), Some(_), None) => {
             send_dns_servfail(
                 device,
                 stats,
-                cache,
                 src,
                 dst,
                 payload,

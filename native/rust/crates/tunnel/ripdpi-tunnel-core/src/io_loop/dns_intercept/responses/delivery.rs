@@ -1,7 +1,6 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use crate::dns::DnsCache;
 use crate::{Stats, TunDevice};
 
 use super::super::super::bridge::enqueue_tun_packet;
@@ -13,11 +12,10 @@ use super::udp_fit::fit_udp_reply;
 pub(in crate::io_loop) fn handle_dns_failure(
     device: &mut TunDevice,
     stats: &Arc<Stats>,
-    dns_cache: &DnsCache,
     mut response: DnsResponse,
     reason: &str,
 ) {
-    if let Some(payload) = servfail_payload(dns_cache, &response.query, reason) {
+    if let Some(payload) = servfail_payload(&response.query, reason) {
         deliver_dns_payload(
             device,
             stats,

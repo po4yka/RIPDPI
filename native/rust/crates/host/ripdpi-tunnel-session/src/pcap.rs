@@ -263,7 +263,7 @@ impl PcapCaptureSet {
 
     /// Build an independent `PacketObserver` that points back to this
     /// set's submission queue + drops counter. The returned `Arc` is
-    /// installed via [`ripdpi_tunnel_core::Stats::set_packet_observer`]
+    /// installed via [`ripdpi_tunnel_core::stats::PacketTap::set`]
     /// so the io_loop hot path enqueues each packet directly into the
     /// writer-thread queue. The handle is decoupled from the set
     /// lifetime. Once [`Self::stop`] publishes retirement, stale observer

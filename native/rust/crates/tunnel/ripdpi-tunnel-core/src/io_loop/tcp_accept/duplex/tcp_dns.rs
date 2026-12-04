@@ -154,7 +154,7 @@ async fn resolve_tcp_query(
     if let Some(policy) = split_dns_policy {
         let decision = policy.evaluate(host.as_deref().unwrap_or(""));
         if decision.plane == DnsPolicyPlane::Block {
-            stats.record_split_dns_decision(SplitDnsDecisionKind::Block, decision.reason);
+            stats.dns.record_split_decision(SplitDnsDecisionKind::Block, decision.reason);
             return parsed
                 .and_then(|value| value.refused_response().ok())
                 .or_else(|| servfail_response(&query).ok())
@@ -170,17 +170,18 @@ async fn resolve_tcp_query(
         };
         if decision.plane == DnsPolicyPlane::Direct && direct.is_none() {
             stats
-                .record_split_dns_decision(SplitDnsDecisionKind::DirectFailClosed, Some("direct_underlay_unavailable"));
+                .dns
+                .record_split_decision(SplitDnsDecisionKind::DirectFailClosed, Some("direct_underlay_unavailable"));
             return servfail_response(&query)
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()));
         }
         if decision.plane != DnsPolicyPlane::Direct {
-            stats.record_split_dns_decision(SplitDnsDecisionKind::ProxyEncrypted, decision.reason);
+            stats.dns.record_split_decision(SplitDnsDecisionKind::ProxyEncrypted, decision.reason);
         }
     }
 
     let Some(request_tx) = dns_req_tx else {
-        stats.record_dns_failure(host.as_deref(), "encrypted DNS resolver is not configured", None);
+        stats.dns.record_failure(host.as_deref(), "encrypted DNS resolver is not configured", None);
         return servfail_response(&query)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()));
     };
@@ -190,12 +191,12 @@ async fn resolve_tcp_query(
     match request_tx.try_send(request) {
         Ok(()) => {}
         Err(tokio::sync::mpsc::error::TrySendError::Full(request)) => {
-            stats.record_dns_failure(request.host.as_deref(), "dns worker queue full", None);
+            stats.dns.record_failure(request.host.as_deref(), "dns worker queue full", None);
             return servfail_response(&request.query)
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()));
         }
         Err(tokio::sync::mpsc::error::TrySendError::Closed(request)) => {
-            stats.record_dns_failure(request.host.as_deref(), "dns worker unavailable", None);
+            stats.dns.record_failure(request.host.as_deref(), "dns worker unavailable", None);
             return servfail_response(&request.query)
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()));
         }

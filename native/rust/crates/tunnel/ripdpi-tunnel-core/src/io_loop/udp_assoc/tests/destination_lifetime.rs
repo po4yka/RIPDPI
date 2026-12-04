@@ -116,7 +116,7 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         |_| true,
     );
     assert!(device.tx_queue.is_empty(), "an old queued reply must not use a reassigned synthetic mapping");
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns, 0);
+    assert_eq!(stats.tun.forwarding_evidence().socks_payload_returns, 0);
     let active_reply = || UdpEvent::Packet {
         src,
         association_id: 1,
@@ -133,7 +133,7 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         active_reply(),
         |_| true,
     );
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns, 1);
+    assert_eq!(stats.tun.forwarding_evidence().socks_payload_returns, 1);
     while device.tx_queue.push_back(vec![1]) {}
     handle_udp_event(
         &mut device,
@@ -145,7 +145,7 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         active_reply(),
         |_| true,
     );
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().socks_payload_returns, 1, "a dropped reply does not count");
+    assert_eq!(stats.tun.forwarding_evidence().socks_payload_returns, 1, "a dropped reply does not count");
     shutdown_udp_associations(&mut associations, &mut cache).await;
 }
 

@@ -54,7 +54,7 @@ fn local_udp_setup_failure_returns_truthful_icmp_for_both_families() {
         server.join().unwrap();
         let received = harness.recv_packet(Duration::from_millis(500));
 
-        assert!(measured.tx_packets.load(Ordering::Relaxed) >= 1);
+        assert!(measured.tun.tx_packets.load(Ordering::Relaxed) >= 1);
         let end = Instant::now();
         cancel.cancel();
         assert!(worker.join().unwrap().is_ok());

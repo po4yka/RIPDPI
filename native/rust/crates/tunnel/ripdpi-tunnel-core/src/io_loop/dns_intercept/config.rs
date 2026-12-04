@@ -55,27 +55,21 @@ pub(in crate::io_loop) fn parse_dns_cache(
     dns_cache: Option<DnsCache>,
 ) -> io::Result<Option<DnsCache>> {
     let runtime = parse_mapdns_runtime(config)?;
-    let mut dns_cache = if let Some(dns_cache) = dns_cache {
-        dns_cache
-    } else {
-        let Some(runtime) = runtime else {
-            return Ok(None);
-        };
-        let cache_size = config.mapdns.as_ref().map_or_default(|value| value.cache_size as usize);
-        if cache_size == 0 {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "mapdns.cache_size must be greater than zero"));
+    let layout = match (&dns_cache, runtime) {
+        (None, Some(runtime)) => {
+            let cache_size = config.mapdns.as_ref().map_or_default(|value| value.cache_size as usize);
+            if cache_size == 0 {
+                return Err(io::Error::new(io::ErrorKind::InvalidInput, "mapdns.cache_size must be greater than zero"));
+            }
+            Some((runtime.synthetic_net, runtime.synthetic_mask, cache_size))
         }
-        DnsCache::new(runtime.synthetic_net, runtime.synthetic_mask, cache_size).map_err(|err| {
-            io::Error::new(io::ErrorKind::InvalidInput, format!("invalid mapdns cache configuration: {err}"))
-        })?
+        _ => None,
     };
-    if let Some(runtime) = runtime
-        && let IpAddr::V4(ip) = runtime.intercept_addr.ip()
-    {
-        dns_cache.reserve_ip(u32::from(ip)).map_err(|err| {
-            io::Error::new(io::ErrorKind::InvalidInput, format!("invalid mapdns cache configuration: {err}"))
-        })?;
-    }
-    dns_cache.set_ipv6_enabled(config.tunnel.ipv6.is_some());
-    Ok(Some(dns_cache))
+    let reserved_ip = runtime.and_then(|runtime| match runtime.intercept_addr.ip() {
+        IpAddr::V4(ip) => Some(u32::from(ip)),
+        IpAddr::V6(_) => None,
+    });
+    DnsCache::open(dns_cache, layout, reserved_ip, config.tunnel.ipv6.is_some()).map_err(|err| {
+        io::Error::new(io::ErrorKind::InvalidInput, format!("invalid mapdns cache configuration: {err}"))
+    })
 }

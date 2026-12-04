@@ -1,4 +1,5 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
+use crate::stats::TunFault;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::net::SocketAddr;
@@ -48,7 +49,7 @@ pub(super) fn deliver_udp_datagram(
         OutboundDatagram::try_new_for_destination(Arc::clone(&destination), payload, memory_budget)
     else {
         debug!("UDP aggregate queue byte budget exhausted; dropping datagram");
-        stats.record_tun_queue_drop();
+        stats.tun.record_fault(TunFault::QueueDrop);
         return None;
     };
     datagram.error_context = original.and_then(|packet| {
@@ -63,7 +64,7 @@ pub(super) fn deliver_udp_datagram(
         Ok(()) => Some((admitted_id, destination)),
         Err(TrySendError::Full(_)) => {
             debug!("UDP association queue full; dropping datagram");
-            stats.record_tun_queue_drop();
+            stats.tun.record_fault(TunFault::QueueDrop);
             None
         }
         Err(TrySendError::Closed(mut datagram)) => {
@@ -108,7 +109,7 @@ pub(super) fn deliver_udp_datagram(
                 return Some((admitted_id, destination));
             }
             super::super::release_unowned_udp_attribution(associations, src, admitted_id);
-            stats.record_tun_queue_drop();
+            stats.tun.record_fault(TunFault::QueueDrop);
             None
         }
     }

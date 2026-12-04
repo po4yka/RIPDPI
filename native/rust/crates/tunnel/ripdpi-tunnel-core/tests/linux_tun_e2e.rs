@@ -201,13 +201,13 @@ fn e2e_real_tun_tcp_echo() {
         assert_eq!(echoed, payload, "TCP payload must round-trip through the TUN and SOCKS5 relay");
 
         let deadline = Instant::now() + Duration::from_secs(2);
-        while (stats.tx_packets.load(Ordering::Relaxed) == 0 || stats.rx_packets.load(Ordering::Relaxed) == 0)
+        while (stats.tun.tx_packets.load(Ordering::Relaxed) == 0 || stats.tun.rx_packets.load(Ordering::Relaxed) == 0)
             && Instant::now() < deadline
         {
             std::thread::sleep(Duration::from_millis(10));
         }
-        assert!(stats.tx_packets.load(Ordering::Relaxed) > 0, "TUN must consume at least one outbound packet");
-        assert!(stats.rx_packets.load(Ordering::Relaxed) > 0, "TUN must emit at least one inbound packet");
+        assert!(stats.tun.tx_packets.load(Ordering::Relaxed) > 0, "TUN must consume at least one outbound packet");
+        assert!(stats.tun.rx_packets.load(Ordering::Relaxed) > 0, "TUN must emit at least one inbound packet");
 
         let events = fixture.events().snapshot();
         assert!(

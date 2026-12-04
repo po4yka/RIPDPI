@@ -135,12 +135,12 @@ async fn grace_fixture(case: Case) {
     if armed {
         assert!(state.pending_uid_packets.is_empty());
         assert!(state.udp_associations.is_empty());
-        assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+        assert_eq!(state.stats.tun.forwarding_evidence().tun_queue_drops, 1);
         assert!(tokio::time::timeout(Duration::from_millis(30), listener.accept()).await.is_err());
         state.shutdown().await;
         return;
     }
-    assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 0);
+    assert_eq!(state.stats.tun.forwarding_evidence().tun_queue_drops, 0);
     if let Some(ip) = pinned_ip {
         assert_eq!(state.pending_uid_packets.len(), PENDING_UID_CAPACITY);
         assert_eq!(state.dns_cache.as_ref().unwrap().lease_count(ip), PENDING_UID_CAPACITY);

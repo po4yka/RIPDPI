@@ -369,7 +369,7 @@ async fn handle_udp_event_queues_matching_association_packet() {
     );
 
     assert_eq!(device.tx_queue.front().expect("queued udp packet"), &vec![1, 2, 3, 4]);
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 0);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 0);
     if let Some(association) = associations.remove(src) {
         association.cancel.cancel();
         worker.abort();
@@ -565,7 +565,7 @@ async fn udp_forwarding_budget_rejection_records_queue_drop_evidence() {
         ripdpi_flow_app_attribution::note_flow(crate::uid_policy::PROTO_UDP, src, dst).registration_id,
     );
 
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 1);
     associations.remove(src).expect("association").worker.abort();
 }
 
@@ -626,7 +626,7 @@ async fn udp_forwarding_full_association_channel_records_queue_drop_evidence() {
         ripdpi_flow_app_attribution::note_flow(crate::uid_policy::PROTO_UDP, src, dst).registration_id,
     );
 
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 1);
     associations.remove(src).expect("association").worker.abort();
 }
 

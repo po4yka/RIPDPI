@@ -14,7 +14,7 @@ async fn bad_udp_checksum_is_dropped_before_hooks_and_association_admission() {
     assert!(seen_packets.lock().expect("seen packets").is_empty());
     assert!(state.udp_associations.is_empty());
     assert!(state.device.rx_queue.is_empty());
-    assert_eq!(state.stats.tun_forwarding_evidence_snapshot().tun_parse_failures, 1);
+    assert_eq!(state.stats.tun.forwarding_evidence().tun_parse_failures, 1);
 }
 
 /// # Cancel safety:
@@ -27,7 +27,7 @@ async fn invalid_ipv4_header_checksum_is_rejected_before_routing() {
     packet[10] ^= 0x80;
     route_tun_packet(&packet, &mut state);
     let admitted = state.udp_associations.len();
-    let failures = state.stats.tun_forwarding_evidence_snapshot().tun_parse_failures;
+    let failures = state.stats.tun.forwarding_evidence().tun_parse_failures;
     state.cancel.cancel();
     state.shutdown().await;
     assert_eq!(admitted, 0, "a correct UDP checksum must not bypass IPv4 header validation");

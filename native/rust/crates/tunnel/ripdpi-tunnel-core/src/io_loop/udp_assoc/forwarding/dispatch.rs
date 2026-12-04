@@ -1,4 +1,5 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
+use crate::stats::TunFault;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::net::SocketAddr;
@@ -83,7 +84,7 @@ pub(in crate::io_loop) fn forward_udp_payload(
     ) else {
         release_replaced_pin(dns_cache, held_pin);
         super::super::release_unowned_udp_attribution(associations, src, admitted_id);
-        stats.record_tun_queue_drop();
+        stats.tun.record_fault(TunFault::QueueDrop);
         return None;
     };
 

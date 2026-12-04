@@ -32,7 +32,7 @@ pub(in crate::io_loop) async fn flush_device_tx_queue(
         if cancel.is_cancelled() {
             return Ok(TunFlushOutcome::Cancelled);
         }
-        let Some(pkt) = device.tx_queue.pop_front() else {
+        let Some(pkt) = device.next_tx() else {
             return Ok(TunFlushOutcome::Drained);
         };
         synack_interceptor.handle_packet(&pkt);
@@ -41,11 +41,11 @@ pub(in crate::io_loop) async fn flush_device_tx_queue(
         // emit before `try_send` because the observer captures intent-to-write.
         // A WouldBlock readiness wait retries the SAME packet without invoking
         // the observer again.
-        stats.on_outbound_packet(&pkt);
+        stats.packets.on_outbound(&pkt);
         if !write_tun_packet(tun, stats, &pkt, cancel).await? {
             return Ok(TunFlushOutcome::Cancelled);
         }
         flushed += 1;
     }
-    if device.tx_queue.is_empty() { Ok(TunFlushOutcome::Drained) } else { Ok(TunFlushOutcome::Pending) }
+    if device.has_pending_tx() { Ok(TunFlushOutcome::Pending) } else { Ok(TunFlushOutcome::Drained) }
 }

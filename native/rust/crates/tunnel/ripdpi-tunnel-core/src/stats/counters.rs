@@ -1,12 +1,14 @@
 use std::sync::atomic::Ordering;
 
-use super::Stats;
+use super::TunCounters;
 
-pub(crate) fn snapshot(stats: &Stats) -> (u64, u64, u64, u64) {
-    (
-        stats.tx_packets.load(Ordering::Relaxed),
-        stats.tx_bytes.load(Ordering::Relaxed),
-        stats.rx_packets.load(Ordering::Relaxed),
-        stats.rx_bytes.load(Ordering::Relaxed),
-    )
+impl TunCounters {
+    pub fn totals(&self) -> (u64, u64, u64, u64) {
+        (
+            self.tx_packets.load(Ordering::Relaxed),
+            self.tx_bytes.load(Ordering::Relaxed),
+            self.rx_packets.load(Ordering::Relaxed),
+            self.rx_bytes.load(Ordering::Relaxed),
+        )
+    }
 }

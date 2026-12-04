@@ -21,6 +21,22 @@ pub(crate) enum SplitDnsDecisionKind {
     Block,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TunFault {
+    ReadError,
+    WriteError,
+    ParseFailure,
+    PolicyDrop,
+    InterceptorDrop,
+    QueueDrop,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DirectDnsOutcome {
+    Answered,
+    Stale,
+}
+
 /// Observation emitted on every SOCKS5-connect attempt.
 ///
 /// `rtt_ms` is wall-clock time from the start of `socks5::connect` to either
@@ -60,7 +76,17 @@ pub trait PacketObserver: Send + Sync {
 ///
 /// Atomic counters use `Relaxed` ordering because the values are read only for
 /// reporting; string fields are protected by `Mutex` for best-effort snapshots.
+#[derive(Default)]
 pub struct Stats {
+    pub tun: TunCounters,
+    pub dns: DnsStats,
+    pub dht: DhtTriggers,
+    pub packets: PacketTap,
+    pub callbacks: TelemetryCallbacks,
+}
+
+#[derive(Default)]
+pub struct TunCounters {
     pub(crate) socks_payload_returns: AtomicU64,
     pub tx_packets: AtomicU64,
     pub tx_bytes: AtomicU64,
@@ -77,6 +103,9 @@ pub struct Stats {
     /// ICMPv4/ICMPv6 packets classified at the TUN ingress boundary before
     /// UID-policy admission or drop.
     pub icmp_ingress_packets: AtomicU64,
+}
+
+pub struct DnsStats {
     pub dns_queries_total: AtomicU64,
     pub dns_cache_hits: AtomicU64,
     pub dns_cache_misses: AtomicU64,
@@ -98,26 +127,24 @@ pub struct Stats {
     pub resolver_latency_window: Mutex<VecDeque<u64>>,
     pub resolver_fallback_active: AtomicU64,
     pub resolver_fallback_reason: Mutex<Option<String>>,
+}
+
+#[derive(Default)]
+pub struct DhtTriggers {
     pub dht_trigger_observations: AtomicU64,
     pub last_dht_trigger_endpoint: Mutex<Option<String>>,
     pub last_dht_trigger_at_ms: AtomicU64,
-    /// Optional callback invoked with the latency (ms) on each successful DNS
-    /// resolution. Kept in an `Arc<dyn Fn>` so callers can cheaply clone a
-    /// handle and share it with external histogram state without requiring
-    /// ripdpi-tunnel-core to depend on any telemetry crate.
-    pub dns_latency_observer: Mutex<Option<Arc<dyn Fn(u64) + Send + Sync>>>,
-    /// Optional callback invoked on every SOCKS5-connect attempt (both
-    /// success and failure). Kept in an `Arc<dyn Fn>` for the same reason
-    /// as `dns_latency_observer`: ripdpi-tunnel-core stays observer-pattern-
-    /// agnostic and does not depend on any telemetry/quality crate.
-    pub quality_observer: Mutex<Option<Arc<dyn Fn(TcpConnectObservation) + Send + Sync>>>,
+}
+
+#[derive(Default)]
+pub struct PacketTap {
     /// Optional synchronous packet observer. Invoked on every packet
     /// at the TUN drain (inbound) and TUN flush (outbound) boundaries
     /// of `io_loop_task`. Wired from the JNI layer in
     /// `ripdpi-tunnel-session` to feed `PcapCaptureSet`.
     ///
-    /// The per-packet hot path (`notify_inbound_packet` /
-    /// `notify_outbound_packet`) gates this `Mutex` behind
+    /// The per-packet hot path (`on_inbound` /
+    /// `on_outbound`) gates this `Mutex` behind
     /// [`Self::packet_observer_present`] so the common (no PCAP capture
     /// active) case takes NO lock per packet -- only a `Relaxed` atomic
     /// load. The lock is acquired only when an observer is actually
@@ -132,13 +159,27 @@ pub struct Stats {
     ///
     /// `Relaxed` ordering is sufficient: the flag is a hint, never a
     /// gate for data published through other memory. When it transitions
-    /// `false -> true` the `set_packet_observer` writer also publishes the
+    /// `false -> true` the `PacketTap::set` writer also publishes the
     /// `Arc` under the `Mutex`, whose `lock()` provides the acquire/release
     /// happens-before edge for the observer pointer itself. A momentarily
     /// stale `false` read simply drops one packet from the capture (which
     /// `PcapCaptureSet` already tolerates via its lossy `ArrayQueue`); a
     /// stale `true` read just takes the lock and re-checks the `Option`.
     pub packet_observer_present: AtomicBool,
+}
+
+#[derive(Default)]
+pub struct TelemetryCallbacks {
+    /// Optional callback invoked with the latency (ms) on each successful DNS
+    /// resolution. Kept in an `Arc<dyn Fn>` so callers can cheaply clone a
+    /// handle and share it with external histogram state without requiring
+    /// ripdpi-tunnel-core to depend on any telemetry crate.
+    pub dns_latency_observer: Mutex<Option<Arc<dyn Fn(u64) + Send + Sync>>>,
+    /// Optional callback invoked on every SOCKS5-connect attempt (both
+    /// success and failure). Kept in an `Arc<dyn Fn>` for the same reason
+    /// as `dns_latency_observer`: ripdpi-tunnel-core stays observer-pattern-
+    /// agnostic and does not depend on any telemetry/quality crate.
+    pub quality_observer: Mutex<Option<Arc<dyn Fn(TcpConnectObservation) + Send + Sync>>>,
     /// Optional callback invoked every `LOSS_EMIT_INTERVAL` loop iterations
     /// with the current TCP-retransmit-derived loss percentage (0.0..=100.0).
     /// Kept in an `Arc<dyn Fn>` for the same reason as other observers:
@@ -146,29 +187,9 @@ pub struct Stats {
     pub loss_observer: Mutex<Option<Arc<dyn Fn(f32) + Send + Sync>>>,
 }
 
-impl Default for Stats {
+impl Default for DnsStats {
     fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl Stats {
-    pub fn new() -> Self {
         Self {
-            socks_payload_returns: AtomicU64::new(0),
-            tx_packets: AtomicU64::new(0),
-            tx_bytes: AtomicU64::new(0),
-            rx_packets: AtomicU64::new(0),
-            rx_bytes: AtomicU64::new(0),
-            tun_read_errors: AtomicU64::new(0),
-            tun_write_errors: AtomicU64::new(0),
-            tun_parse_failures: AtomicU64::new(0),
-            tun_policy_drops: AtomicU64::new(0),
-            tun_interceptor_drops: AtomicU64::new(0),
-            tun_queue_drops: AtomicU64::new(0),
-            first_tun_write_at_epoch_ms: AtomicU64::new(0),
-            last_tun_write_at_epoch_ms: AtomicU64::new(0),
-            icmp_ingress_packets: AtomicU64::new(0),
             dns_queries_total: AtomicU64::new(0),
             dns_cache_hits: AtomicU64::new(0),
             dns_cache_misses: AtomicU64::new(0),
@@ -188,113 +209,44 @@ impl Stats {
             resolver_latency_window: Mutex::new(VecDeque::with_capacity(dns::RESOLVER_LATENCY_WINDOW_CAPACITY)),
             resolver_fallback_active: AtomicU64::new(0),
             resolver_fallback_reason: Mutex::new(None),
-            dht_trigger_observations: AtomicU64::new(0),
-            last_dht_trigger_endpoint: Mutex::new(None),
-            last_dht_trigger_at_ms: AtomicU64::new(0),
-            dns_latency_observer: Mutex::new(None),
-            quality_observer: Mutex::new(None),
-            packet_observer: Mutex::new(None),
-            packet_observer_present: AtomicBool::new(false),
-            loss_observer: Mutex::new(None),
+        }
+    }
+}
+
+impl Stats {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn record_dns_success(
+        &self,
+        host: &str,
+        cache_hits: u64,
+        cache_misses: u64,
+        resolver_endpoint: Option<&str>,
+        resolver_latency_ms: Option<u64>,
+    ) {
+        self.dns.record_success(host, cache_hits, cache_misses, resolver_endpoint, resolver_latency_ms);
+        if let Some(latency_ms) = resolver_latency_ms {
+            self.callbacks.notify_dns_latency(latency_ms);
         }
     }
 
-    /// Installs a callback that is invoked with the resolver latency (ms) on
-    /// every successful DNS resolution. Call before the tunnel starts running.
-    pub fn set_dns_latency_observer(&self, observer: Arc<dyn Fn(u64) + Send + Sync>) {
-        observer::set_dns_latency_observer(self, observer);
-    }
-
-    /// Installs a callback that is invoked on every SOCKS5-connect attempt
-    /// (both success and failure). Call before the tunnel starts running.
-    /// The observer receives the round-trip time of the connect plus a
-    /// success flag — see `TcpConnectObservation`.
-    pub fn set_quality_observer(&self, observer: Arc<dyn Fn(TcpConnectObservation) + Send + Sync>) {
-        observer::set_quality_observer(self, observer);
-    }
-
-    /// Installs a synchronous packet observer that is invoked on every
-    /// packet at the TUN drain (inbound) and TUN flush (outbound)
-    /// boundaries of `io_loop_task`. Replaces any previously-installed
-    /// observer atomically (with respect to subsequent calls).
-    ///
-    /// The observer MUST be synchronous and bounded -- the io_loop hot
-    /// path invokes it once per packet on the calling tokio worker. See
-    /// [`PacketObserver`] for the contract.
-    pub fn set_packet_observer(&self, observer: Arc<dyn PacketObserver>) {
-        observer::set_packet_observer(self, observer);
-    }
-
-    /// Removes the packet observer before its backing capture resources are retired.
-    pub fn clear_packet_observer(&self) {
-        observer::clear_packet_observer(self);
-    }
-
-    /// Installs a callback that is invoked every `LOSS_EMIT_INTERVAL` loop
-    /// iterations with the current TCP-retransmit-derived loss percentage
-    /// (0.0..=100.0). Call before the tunnel starts running.
-    pub fn set_loss_observer(&self, observer: Arc<dyn Fn(f32) + Send + Sync>) {
-        observer::set_loss_observer(self, observer);
-    }
-
-    /// Emit a TCP-retransmit loss percentage observation. Kept `pub(crate)`
-    /// so only `io_loop` internals can fabricate observations.
-    pub(crate) fn emit_loss_pct(&self, loss_pct: f32) {
-        observer::notify_loss(self, loss_pct);
-    }
-
-    /// Hot-path helper: invoke the installed packet observer's
-    /// `on_inbound` callback, if any. Called from `phases::drain_tun`
-    /// once per packet read from the TUN fd. When no observer is
-    /// installed this is a single mutex lock + Option check (no
-    /// allocation, no callback).
-    pub(crate) fn on_inbound_packet(&self, packet: &[u8]) {
-        observer::notify_inbound_packet(self, packet);
-    }
-
-    /// Hot-path helper: invoke the installed packet observer's
-    /// `on_outbound` callback, if any. Called from
-    /// `bridge::flush_device_tx_queue` once per packet written to the
-    /// TUN fd. Same no-observer cost as `on_inbound_packet`.
-    pub(crate) fn on_outbound_packet(&self, packet: &[u8]) {
-        observer::notify_outbound_packet(self, packet);
-    }
-
-    /// Emit a SOCKS5-connect observation. Intended for call sites inside
-    /// `ripdpi-tunnel-core` (notably `TcpSession::run_with_proxy`) — kept
-    /// `pub(crate)` so external callers cannot fabricate observations.
-    pub(crate) fn emit_tcp_connect_observation(&self, obs: TcpConnectObservation) {
-        observer::notify_quality(self, obs);
-    }
-
-    pub fn snapshot(&self) -> (u64, u64, u64, u64) {
-        counters::snapshot(self)
-    }
-
-    pub fn icmp_ingress_packets(&self) -> u64 {
-        self.icmp_ingress_packets.load(std::sync::atomic::Ordering::Relaxed)
-    }
-
     pub fn dns_snapshot(&self) -> DnsStatsSnapshot {
-        snapshot::dns_snapshot(self)
+        let mut snapshot = self.dns.snapshot();
+        self.dht.fill_snapshot(&mut snapshot);
+        snapshot
     }
+}
 
-    pub fn tun_forwarding_evidence_snapshot(&self) -> TunForwardingEvidenceSnapshot {
-        snapshot::tun_forwarding_evidence_snapshot(self)
-    }
-
-    pub(crate) fn record_tun_read_success(&self, bytes: usize) {
+impl TunCounters {
+    pub(crate) fn record_read(&self, bytes: usize) {
         // Ordering: packet/byte totals are independent telemetry counters.
         self.tx_packets.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         self.tx_bytes.fetch_add(bytes as u64, std::sync::atomic::Ordering::Relaxed);
     }
 
-    pub(crate) fn record_tun_read_error(&self) {
-        // Ordering: independent telemetry counter, no synchronization needed.
-        self.tun_read_errors.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    }
-
-    pub(crate) fn record_tun_write_success(&self, bytes: usize) {
+    pub(crate) fn record_write(&self, bytes: usize) {
         // Ordering: write packet count is the publish point for the timestamp
         // fields. Snapshot readers load it with Acquire, which preserves the
         // `count > 0 => first/last timestamp present` invariant without adding
@@ -311,51 +263,36 @@ impl Stats {
         self.rx_packets.fetch_add(1, std::sync::atomic::Ordering::Release);
     }
 
-    pub(crate) fn record_tun_write_error(&self) {
+    pub(crate) fn record_fault(&self, fault: TunFault) {
+        let counter = match fault {
+            TunFault::ReadError => &self.tun_read_errors,
+            TunFault::WriteError => &self.tun_write_errors,
+            TunFault::ParseFailure => &self.tun_parse_failures,
+            TunFault::PolicyDrop => &self.tun_policy_drops,
+            TunFault::InterceptorDrop => &self.tun_interceptor_drops,
+            TunFault::QueueDrop => &self.tun_queue_drops,
+        };
         // Ordering: independent telemetry counter, no synchronization needed.
-        self.tun_write_errors.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
-    pub(crate) fn record_tun_parse_failure(&self) {
+    pub(crate) fn record_icmp_ingress(&self) {
         // Ordering: independent telemetry counter, no synchronization needed.
-        self.tun_parse_failures.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.icmp_ingress_packets.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
-    pub(crate) fn record_tun_policy_drop(&self) {
+    pub(crate) fn record_socks_payload_return(&self) {
         // Ordering: independent telemetry counter, no synchronization needed.
-        self.tun_policy_drops.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.socks_payload_returns.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
-    pub(crate) fn record_tun_interceptor_drop(&self) {
-        // Ordering: independent telemetry counter, no synchronization needed.
-        self.tun_interceptor_drops.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    pub fn icmp_ingress_packets(&self) -> u64 {
+        self.icmp_ingress_packets.load(std::sync::atomic::Ordering::Relaxed)
     }
+}
 
-    pub(crate) fn record_tun_queue_drop(&self) {
-        // Ordering: independent telemetry counter, no synchronization needed.
-        self.tun_queue_drops.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    }
-
-    pub fn record_dht_trigger_destination(&self, endpoint: std::net::SocketAddr) {
-        dht::record_trigger_destination(self, endpoint);
-    }
-
-    pub fn record_dns_success(
-        &self,
-        host: &str,
-        cache_hits: u64,
-        cache_misses: u64,
-        resolver_endpoint: Option<&str>,
-        resolver_latency_ms: Option<u64>,
-    ) {
-        dns::record_success(self, host, cache_hits, cache_misses, resolver_endpoint, resolver_latency_ms);
-    }
-
-    pub fn record_dns_failure(&self, host: Option<&str>, error: &str, resolver_endpoint: Option<&str>) {
-        dns::record_failure(self, host, error, resolver_endpoint);
-    }
-
-    pub(crate) fn record_split_dns_decision(&self, kind: SplitDnsDecisionKind, reason: Option<&str>) {
+impl DnsStats {
+    pub(crate) fn record_split_decision(&self, kind: SplitDnsDecisionKind, reason: Option<&str>) {
         let counter = match kind {
             SplitDnsDecisionKind::ProxyEncrypted => &self.split_dns_proxy_decisions,
             SplitDnsDecisionKind::DirectFailClosed => &self.split_dns_direct_fallback_decisions,
@@ -370,23 +307,23 @@ impl Stats {
         }
     }
 
-    pub(crate) fn record_dns_resolver_failure(&self) {
+    pub(crate) fn record_resolver_failure(&self) {
         self.dns_resolver_failures_total.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
-    pub(crate) fn record_dns_response_failure(&self, error: &str) {
+    pub(crate) fn record_response_failure(&self, error: &str) {
         self.dns_failures_total.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         if let Ok(mut target) = self.last_dns_error.lock() {
             *target = Some(error.to_string());
         }
     }
 
-    pub(crate) fn record_direct_dns_success(&self) {
-        self.direct_dns_successes.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    }
-
-    pub(crate) fn record_direct_dns_stale_response(&self) {
-        self.direct_dns_stale_responses.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    pub(crate) fn record_direct_outcome(&self, outcome: DirectDnsOutcome) {
+        let counter = match outcome {
+            DirectDnsOutcome::Answered => &self.direct_dns_successes,
+            DirectDnsOutcome::Stale => &self.direct_dns_stale_responses,
+        };
+        counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
     #[cfg(test)]
@@ -395,14 +332,6 @@ impl Stats {
             self.direct_dns_successes.load(std::sync::atomic::Ordering::Relaxed),
             self.direct_dns_stale_responses.load(std::sync::atomic::Ordering::Relaxed),
         )
-    }
-
-    pub fn record_last_host(&self, host: Option<&str>) {
-        dns::record_last_host(self, host);
-    }
-
-    pub fn configure_resolver_fallback(&self, active: bool, reason: Option<&str>) {
-        dns::configure_resolver_fallback(self, active, reason);
     }
 }
 
@@ -418,14 +347,14 @@ mod tests {
     fn u08_stats_counters_increment() {
         let stats = Stats::new();
 
-        stats.tx_packets.fetch_add(1, Ordering::Relaxed);
-        stats.tx_bytes.fetch_add(100, Ordering::Relaxed);
-        stats.tx_packets.fetch_add(1, Ordering::Relaxed);
-        stats.tx_bytes.fetch_add(200, Ordering::Relaxed);
-        stats.rx_packets.fetch_add(1, Ordering::Relaxed);
-        stats.rx_bytes.fetch_add(150, Ordering::Relaxed);
+        stats.tun.tx_packets.fetch_add(1, Ordering::Relaxed);
+        stats.tun.tx_bytes.fetch_add(100, Ordering::Relaxed);
+        stats.tun.tx_packets.fetch_add(1, Ordering::Relaxed);
+        stats.tun.tx_bytes.fetch_add(200, Ordering::Relaxed);
+        stats.tun.rx_packets.fetch_add(1, Ordering::Relaxed);
+        stats.tun.rx_bytes.fetch_add(150, Ordering::Relaxed);
 
-        let (tx_pkts, tx_bytes, rx_pkts, rx_bytes) = stats.snapshot();
+        let (tx_pkts, tx_bytes, rx_pkts, rx_bytes) = stats.tun.totals();
         assert_eq!(tx_pkts, 2);
         assert_eq!(tx_bytes, 300);
         assert_eq!(rx_pkts, 1);
@@ -435,26 +364,26 @@ mod tests {
     #[test]
     fn stats_start_at_zero() {
         let stats = Stats::new();
-        assert_eq!(stats.snapshot(), (0, 0, 0, 0));
+        assert_eq!(stats.tun.totals(), (0, 0, 0, 0));
         assert_eq!(stats.dns_snapshot(), DnsStatsSnapshot::default());
-        assert_eq!(stats.tun_forwarding_evidence_snapshot(), super::TunForwardingEvidenceSnapshot::default());
+        assert_eq!(stats.tun.forwarding_evidence(), super::TunForwardingEvidenceSnapshot::default());
     }
 
     #[test]
     fn tun_forwarding_evidence_records_counts_drops_and_tun_write_times() {
         let stats = Stats::new();
 
-        stats.record_tun_read_success(64);
-        stats.record_tun_read_error();
-        stats.record_tun_parse_failure();
-        stats.record_tun_policy_drop();
-        stats.record_tun_interceptor_drop();
-        stats.record_tun_queue_drop();
-        stats.record_tun_write_error();
-        stats.record_tun_write_success(48);
-        stats.record_tun_write_success(52);
+        stats.tun.record_read(64);
+        stats.tun.record_fault(super::TunFault::ReadError);
+        stats.tun.record_fault(super::TunFault::ParseFailure);
+        stats.tun.record_fault(super::TunFault::PolicyDrop);
+        stats.tun.record_fault(super::TunFault::InterceptorDrop);
+        stats.tun.record_fault(super::TunFault::QueueDrop);
+        stats.tun.record_fault(super::TunFault::WriteError);
+        stats.tun.record_write(48);
+        stats.tun.record_write(52);
 
-        let snapshot = stats.tun_forwarding_evidence_snapshot();
+        let snapshot = stats.tun.forwarding_evidence();
         assert_eq!(snapshot.tun_read_packets, 1);
         assert_eq!(snapshot.tun_read_bytes, 64);
         assert_eq!(snapshot.tun_write_packets, 2);
@@ -475,12 +404,12 @@ mod tests {
         let writer_stats = Arc::clone(&stats);
         let writer = std::thread::spawn(move || {
             for _ in 0..10_000 {
-                writer_stats.record_tun_write_success(1);
+                writer_stats.tun.record_write(1);
             }
         });
 
         while !writer.is_finished() {
-            let snapshot = stats.tun_forwarding_evidence_snapshot();
+            let snapshot = stats.tun.forwarding_evidence();
             if snapshot.tun_write_packets > 0 {
                 let first =
                     snapshot.first_tun_write_at_epoch_ms.expect("write count publishes first TUN-write timestamp");
@@ -491,7 +420,7 @@ mod tests {
         }
         writer.join().expect("writer thread");
 
-        let snapshot = stats.tun_forwarding_evidence_snapshot();
+        let snapshot = stats.tun.forwarding_evidence();
         assert_eq!(snapshot.tun_write_packets, 10_000);
         let first = snapshot.first_tun_write_at_epoch_ms.expect("first TUN-write timestamp");
         let last = snapshot.last_tun_write_at_epoch_ms.expect("last TUN-write timestamp");
@@ -502,9 +431,9 @@ mod tests {
     fn dns_stats_record_success_and_failure() {
         let stats = Stats::new();
         stats.record_dns_success("fixture.test", 1, 2, Some("https://dns.example/dns-query"), Some(42));
-        stats.record_last_host(Some("fixture.test"));
-        stats.record_dns_failure(Some("fixture.test"), "boom", Some("https://dns.example/dns-query"));
-        stats.configure_resolver_fallback(true, Some("temporary override"));
+        stats.dns.record_last_host(Some("fixture.test"));
+        stats.dns.record_failure(Some("fixture.test"), "boom", Some("https://dns.example/dns-query"));
+        stats.dns.configure_resolver_fallback(true, Some("temporary override"));
 
         let snapshot = stats.dns_snapshot();
         assert_eq!(snapshot.dns_queries_total, 2);
@@ -524,9 +453,9 @@ mod tests {
     #[test]
     fn split_dns_decisions_have_redacted_bounded_counters() {
         let stats = Stats::new();
-        stats.record_split_dns_decision(super::SplitDnsDecisionKind::ProxyEncrypted, None);
-        stats.record_split_dns_decision(super::SplitDnsDecisionKind::DirectFailClosed, Some("direct_plane_unbound"));
-        stats.record_split_dns_decision(super::SplitDnsDecisionKind::Block, None);
+        stats.dns.record_split_decision(super::SplitDnsDecisionKind::ProxyEncrypted, None);
+        stats.dns.record_split_decision(super::SplitDnsDecisionKind::DirectFailClosed, Some("direct_plane_unbound"));
+        stats.dns.record_split_decision(super::SplitDnsDecisionKind::Block, None);
 
         let snapshot = stats.dns_snapshot();
         assert_eq!(snapshot.split_dns_proxy_decisions, 1);
@@ -540,8 +469,8 @@ mod tests {
     fn dht_trigger_stats_record_matching_cidr_destinations() {
         let stats = Stats::new();
 
-        stats.record_dht_trigger_destination(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(134, 195, 198, 23)), 6881));
-        stats.record_dht_trigger_destination(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(62, 210, 12, 77)), 49000));
+        stats.dht.record_destination(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(134, 195, 198, 23)), 6881));
+        stats.dht.record_destination(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(62, 210, 12, 77)), 49000));
 
         let snapshot = stats.dns_snapshot();
         assert_eq!(snapshot.dht_trigger_observations, 2);
@@ -553,8 +482,8 @@ mod tests {
     fn dht_trigger_stats_ignore_non_matching_destinations() {
         let stats = Stats::new();
 
-        stats.record_dht_trigger_destination(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)), 6881));
-        stats.record_dht_trigger_destination(SocketAddr::new(IpAddr::V6(std::net::Ipv6Addr::LOCALHOST), 6881));
+        stats.dht.record_destination(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)), 6881));
+        stats.dht.record_destination(SocketAddr::new(IpAddr::V6(std::net::Ipv6Addr::LOCALHOST), 6881));
 
         let snapshot = stats.dns_snapshot();
         assert_eq!(snapshot.dht_trigger_observations, 0);
@@ -586,8 +515,8 @@ mod tests {
     #[test]
     fn no_packet_observer_is_noop() {
         let stats = Stats::default();
-        stats.on_inbound_packet(b"hello");
-        stats.on_outbound_packet(b"world");
+        stats.packets.on_inbound(b"hello");
+        stats.packets.on_outbound(b"world");
         // No panic, no observer set — fine.
     }
 
@@ -595,10 +524,10 @@ mod tests {
     fn set_packet_observer_then_inbound_is_called() {
         let stats = Stats::default();
         let captured: Arc<Mutex<Vec<Vec<u8>>>> = Arc::new(Mutex::new(Vec::new()));
-        stats.set_packet_observer(Arc::new(RecordingObserver(Arc::clone(&captured))));
+        stats.packets.set(Arc::new(RecordingObserver(Arc::clone(&captured))));
 
-        stats.on_inbound_packet(b"hello");
-        stats.on_inbound_packet(b"world");
+        stats.packets.on_inbound(b"hello");
+        stats.packets.on_inbound(b"world");
 
         let recorded = captured.lock().expect("recorder lock");
         assert_eq!(recorded.len(), 2);
@@ -612,10 +541,10 @@ mod tests {
         let count_a = Arc::new(AtomicUsize::new(0));
         let count_b = Arc::new(AtomicUsize::new(0));
 
-        stats.set_packet_observer(Arc::new(CountingObserver(Arc::clone(&count_a))));
-        stats.on_inbound_packet(b"a");
-        stats.set_packet_observer(Arc::new(CountingObserver(Arc::clone(&count_b))));
-        stats.on_inbound_packet(b"b");
+        stats.packets.set(Arc::new(CountingObserver(Arc::clone(&count_a))));
+        stats.packets.on_inbound(b"a");
+        stats.packets.set(Arc::new(CountingObserver(Arc::clone(&count_b))));
+        stats.packets.on_inbound(b"b");
 
         assert_eq!(count_a.load(Ordering::Relaxed), 1);
         assert_eq!(count_b.load(Ordering::Relaxed), 1);
@@ -625,13 +554,13 @@ mod tests {
     fn clearing_packet_observer_stops_callbacks() {
         let stats = Stats::default();
         let count = Arc::new(AtomicUsize::new(0));
-        stats.set_packet_observer(Arc::new(CountingObserver(Arc::clone(&count))));
-        stats.on_inbound_packet(b"before");
+        stats.packets.set(Arc::new(CountingObserver(Arc::clone(&count))));
+        stats.packets.on_inbound(b"before");
 
-        stats.clear_packet_observer();
-        stats.on_inbound_packet(b"after");
+        stats.packets.clear();
+        stats.packets.on_inbound(b"after");
 
         assert_eq!(count.load(Ordering::Relaxed), 1);
-        assert!(!stats.packet_observer_present.load(Ordering::Relaxed));
+        assert!(!stats.packets.packet_observer_present.load(Ordering::Relaxed));
     }
 }

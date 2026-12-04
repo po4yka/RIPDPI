@@ -18,14 +18,15 @@ impl UdpSession {
             loop {
                 self.check_control()?;
                 self.udp.readable().await?;
-                let mut buffer = self.memory_budget.receive_pool.acquire().await?;
+                let mut buffer = self.memory_budget.acquire_receive_buffer().await?;
+                let limit = buffer.datagram_limit();
                 let bytes = buffer.as_mut_slice();
                 let len = match self.udp.try_recv(bytes) {
                     Ok(len) => len,
                     Err(error) if error.kind() == io::ErrorKind::WouldBlock => continue,
                     Err(error) => return Err(error),
                 };
-                if len > self.memory_budget.receive_pool.buffer_len {
+                if len > limit {
                     continue;
                 }
                 let wire = &bytes[..len];

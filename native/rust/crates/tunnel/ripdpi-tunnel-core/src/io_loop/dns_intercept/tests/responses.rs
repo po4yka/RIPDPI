@@ -82,7 +82,7 @@ fn handle_dns_result_records_endpoint_for_upstream_failure() {
     let mut cache = test_dns_cache();
     let mut device = TunDevice::new(1500);
     let stats = Arc::new(Stats::default());
-    stats.record_dns_failure(None, "dns worker queue full", None);
+    stats.dns.record_failure(None, "dns worker queue full", None);
     let query = build_query("fixture.test");
 
     handle_dns_result(

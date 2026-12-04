@@ -13,13 +13,12 @@ pub struct DnsCache {
     rev: HashMap<u32, DnsCacheEntry>,
     /// Active TCP/UDP mapping leases keyed by synthetic IP.
     leases: HashMap<u32, usize>,
-    net: u32,
-    mask: u32,
+    network: SyntheticNetwork,
     max: usize,
     next_offset: u64,
     reserved_ip: Option<u32>,
     /// True only when the active TUN owns an IPv6 address and default route.
-    pub(super) ipv6_enabled: bool,
+    ipv6_enabled: bool,
     #[cfg(test)]
     reset_inspections: usize,
     #[cfg(test)]
@@ -29,13 +28,8 @@ pub struct DnsCache {
 impl DnsCache {
     pub fn new(net: u32, mask: u32, max: usize) -> Result<Self, DnsCacheError> {
         let capacity = NonZeroUsize::new(max).ok_or(DnsCacheError::EmptyCache)?;
+        let network = SyntheticNetwork::new(net, mask)?;
         let inverted = !mask;
-        if inverted != 0 && inverted & inverted.wrapping_add(1) != 0 {
-            return Err(DnsCacheError::NonContiguousNetmask);
-        }
-        if net & mask != net {
-            return Err(DnsCacheError::NetworkHasHostBits);
-        }
         if (max as u64) > u64::from(inverted) {
             return Err(DnsCacheError::CapacityExceedsNetwork { size: max, available: inverted });
         }
@@ -45,8 +39,7 @@ impl DnsCache {
             lru: LruCache::new(capacity),
             rev,
             leases: HashMap::new(),
-            net,
-            mask,
+            network,
             max,
             next_offset: 0,
             reserved_ip: None,
@@ -58,23 +51,45 @@ impl DnsCache {
         })
     }
 
-    pub(crate) fn set_ipv6_enabled(&mut self, enabled: bool) {
-        self.ipv6_enabled = enabled;
+    pub(crate) fn open(
+        existing: Option<Self>,
+        layout: Option<(u32, u32, usize)>,
+        reserved_ip: Option<u32>,
+        ipv6_enabled: bool,
+    ) -> Result<Option<Self>, DnsCacheError> {
+        let mut cache = match (existing, layout) {
+            (Some(cache), _) => cache,
+            (None, Some((net, mask, max))) => Self::new(net, mask, max)?,
+            (None, None) => return Ok(None),
+        };
+        if let Some(ip) = reserved_ip {
+            cache.reserve_ip(ip)?;
+        }
+        cache.ipv6_enabled = ipv6_enabled;
+        Ok(Some(cache))
+    }
+
+    pub(crate) fn network(&self) -> SyntheticNetwork {
+        self.network
+    }
+
+    pub(super) fn ipv6_enabled(&self) -> bool {
+        self.ipv6_enabled
     }
 
     /// Keep the DNS listener out of synthetic address allocation.
-    pub(crate) fn reserve_ip(&mut self, ip: u32) -> Result<(), DnsCacheError> {
-        if !self.contains_mapped_ip(ip) || ip == self.net | !self.mask {
+    fn reserve_ip(&mut self, ip: u32) -> Result<(), DnsCacheError> {
+        if !self.network.contains(ip) || ip == self.network.net | !self.network.mask {
             return Ok(());
         }
         if let Some(reserved) = self.reserved_ip {
             return if reserved == ip { Ok(()) } else { Err(DnsCacheError::ConflictingReservedAddress) };
         }
         // An evicted or reset answer may still be held by a client.
-        if u64::from(ip & !self.mask) < self.next_offset {
+        if u64::from(ip & !self.network.mask) < self.next_offset {
             return Err(DnsCacheError::ReservedAddressAlreadyIssued);
         }
-        let available = (!self.mask).saturating_sub(1);
+        let available = (!self.network.mask).saturating_sub(1);
         if self.max as u64 > u64::from(available) {
             return Err(DnsCacheError::CapacityExceedsNetwork { size: self.max, available });
         }
@@ -83,17 +98,13 @@ impl DnsCache {
     }
 
     pub fn lookup(&mut self, ip: u32) -> Option<DnsCacheEntry> {
-        if ip & self.mask != self.net {
+        if !self.network.contains(ip) {
             return None;
         }
 
         let entry = self.rev.get(&ip)?.clone();
         self.lru.get(&DnsCacheKey { host: entry.host.clone(), real_ip: entry.real_ip });
         Some(entry)
-    }
-
-    pub fn contains_mapped_ip(&self, ip: u32) -> bool {
-        ip & self.mask == self.net
     }
 
     /// The real address behind a live synthetic mapping, without touching LRU order.
@@ -149,10 +160,10 @@ impl DnsCache {
         }
 
         let mut offset = self.next_offset;
-        if self.reserved_ip.is_some_and(|ip| u64::from(ip & !self.mask) == offset) {
+        if self.reserved_ip.is_some_and(|ip| u64::from(ip & !self.network.mask) == offset) {
             offset += 1;
         }
-        if offset >= u64::from(!self.mask) {
+        if offset >= u64::from(!self.network.mask) {
             return Err(DnsCacheError::SyntheticNetworkExhausted);
         }
         if self.lru.len() == self.max {
@@ -162,7 +173,7 @@ impl DnsCache {
         {
             self.allocation_steps = self.allocation_steps.saturating_add(1);
         }
-        let fake_ip = self.net | offset as u32;
+        let fake_ip = self.network.net | offset as u32;
         self.next_offset = offset + 1;
         self.lru.put(key.clone(), fake_ip);
         self.rev.insert(fake_ip, DnsCacheEntry { host: key.host, real_ip });
@@ -204,3 +215,26 @@ impl DnsCache {
 
 #[cfg(test)]
 mod ownership_tests;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct SyntheticNetwork {
+    net: u32,
+    mask: u32,
+}
+
+impl SyntheticNetwork {
+    fn new(net: u32, mask: u32) -> Result<Self, DnsCacheError> {
+        let inverted = !mask;
+        if inverted != 0 && inverted & inverted.wrapping_add(1) != 0 {
+            return Err(DnsCacheError::NonContiguousNetmask);
+        }
+        if net & mask != net {
+            return Err(DnsCacheError::NetworkHasHostBits);
+        }
+        Ok(Self { net, mask })
+    }
+
+    pub(crate) fn contains(self, ip: u32) -> bool {
+        ip & self.mask == self.net
+    }
+}

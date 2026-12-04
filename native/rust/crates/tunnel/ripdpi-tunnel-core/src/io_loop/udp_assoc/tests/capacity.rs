@@ -89,5 +89,5 @@ async fn excess_destination_is_rejected_before_queueing_or_pinning() {
     assert_eq!(leases[..256], [1; 256]);
     assert_eq!(leases[256], 0, "an excess destination must not own a DNS mapping lease");
     assert_eq!(queued, 256, "an excess destination must not reach the outbound queue");
-    assert_eq!(stats.tun_forwarding_evidence_snapshot().tun_queue_drops, 1);
+    assert_eq!(stats.tun.forwarding_evidence().tun_queue_drops, 1);
 }

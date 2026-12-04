@@ -1,3 +1,4 @@
+use crate::stats::TunFault;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::Instant;
 
@@ -28,7 +29,7 @@ pub(in crate::io_loop) fn route_tun_packet(packet: &[u8], state: &mut LoopState)
     if packet.first().is_some_and(|byte| byte >> 4 == 4)
         && !smoltcp::wire::Ipv4Packet::new_checked(packet).is_ok_and(|ip| ip.verify_checksum())
     {
-        state.stats.record_tun_parse_failure();
+        state.stats.tun.record_fault(TunFault::ParseFailure);
         return;
     }
     if drop_invalid_ipv6_options(packet, state, true) {
@@ -46,7 +47,7 @@ fn drop_invalid_ipv6_options(packet: &[u8], state: &mut LoopState, original_wire
     match ipv6_option_disposition(packet) {
         Ipv6OptionDisposition::Accept => false,
         disposition => {
-            state.stats.record_tun_parse_failure();
+            state.stats.tun.record_fault(TunFault::ParseFailure);
             if let Ipv6OptionDisposition::ParameterProblem(pointer) = disposition
                 && original_wire_packet
                 && !state.cancel.is_cancelled()
@@ -60,7 +61,7 @@ fn drop_invalid_ipv6_options(packet: &[u8], state: &mut LoopState, original_wire
                 && let Some(error) = build_ipv6_option_error(packet, pointer, source, state.device.mtu)
                 && state.runtime.udp_error_originator.allow(Instant::now())
             {
-                state.device.tx_queue.push_back(error);
+                state.device.queue_tx(error);
             }
             true
         }
@@ -78,7 +79,7 @@ fn route_tun_packet_inner(
     }
     let (ip_class, parsed_ip) = classify_ip_packet_with_parse_status(packet, state.runtime.mapdns_classify);
     if !parsed_ip {
-        state.stats.record_tun_parse_failure();
+        state.stats.tun.record_fault(TunFault::ParseFailure);
         if matches!(ip_class, IpClass::Udp { .. } | IpClass::UdpDns { .. }) {
             return;
         }
@@ -92,10 +93,10 @@ fn route_tun_packet_inner(
     };
     let is_icmp = matches!(ip_class, IpClass::Icmp);
     if is_icmp {
-        state.stats.icmp_ingress_packets.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        state.stats.tun.record_icmp_ingress();
     }
     if is_icmp && state.runtime.uid_policy.is_enforcing() && !state.runtime.uid_policy_allow_icmp {
-        state.stats.record_tun_policy_drop();
+        state.stats.tun.record_fault(TunFault::PolicyDrop);
         return;
     }
 
@@ -103,7 +104,7 @@ fn route_tun_packet_inner(
         IpClass::TcpOrOther => {
             if state.runtime.uid_policy.is_enforcing() {
                 let Some((src, dst)) = tcp_packet_endpoints(packet) else {
-                    state.stats.record_tun_policy_drop();
+                    state.stats.tun.record_fault(TunFault::PolicyDrop);
                     return;
                 };
                 let key = TcpFlowKey { src, dst };
@@ -139,9 +140,9 @@ fn route_tun_packet_inner(
                         retire_denied_tcp_flow(state, key);
                         state.runtime.tun_egress_interceptor.close_flow(PROTO_TCP, src, dst);
                         ripdpi_flow_app_attribution::evict_flow_if_current(registration_id);
-                        state.stats.record_tun_policy_drop();
+                        state.stats.tun.record_fault(TunFault::PolicyDrop);
                         if let Some(reset) = build_tcp_reset(packet) {
-                            state.device.tx_queue.push_back(reset);
+                            state.device.queue_tx(reset);
                         }
                         return;
                     }
@@ -189,7 +190,7 @@ fn route_tun_packet_inner(
                         return;
                     }
                     Verdict::DropUdp | Verdict::ResetTcp => {
-                        state.stats.record_tun_policy_drop();
+                        state.stats.tun.record_fault(TunFault::PolicyDrop);
                         return;
                     }
                     Verdict::Allow => {}
@@ -216,7 +217,7 @@ fn route_tun_packet_inner(
         }
         IpClass::Udp { src, dst, payload } => {
             if let IpAddr::V4(ip) = dst.ip()
-                && state.dns_cache.as_ref().is_some_and(|cache| cache.contains_mapped_ip(u32::from(ip)))
+                && state.dns_cache.as_ref().is_some_and(|cache| cache.network().contains(u32::from(ip)))
             {
                 sync_direct_dns_mapping_generation(state.dns_cache.as_mut(), &mut state.active_direct_dns_generation);
             }
@@ -242,7 +243,7 @@ fn route_registered_udp_packet(
     );
     retire_obsolete_udp_registration(&mut state.udp_associations, &mut state.dns_cache, registration_id);
     if state.runtime.webrtc_protection_enabled && is_stun_datagram(payload) {
-        state.stats.record_tun_policy_drop();
+        state.stats.tun.record_fault(TunFault::PolicyDrop);
         return;
     }
     if !state.runtime.uid_policy.is_enforcing() && intercept_packet(packet, state) {
@@ -268,7 +269,7 @@ fn route_registered_udp_packet(
         }
         Verdict::DropUdp | Verdict::ResetTcp => {
             ripdpi_flow_app_attribution::evict_flow_if_current(registration_id);
-            state.stats.record_tun_policy_drop();
+            state.stats.tun.record_fault(TunFault::PolicyDrop);
             return;
         }
         Verdict::Allow => {}
@@ -278,10 +279,10 @@ fn route_registered_udp_packet(
         release_unowned_udp_attribution(&state.udp_associations, src, registration_id);
         return;
     }
-    state.stats.record_dht_trigger_destination(dst);
+    state.stats.dht.record_destination(dst);
     let synthetic_ip = match dst.ip() {
         std::net::IpAddr::V4(ip)
-            if state.dns_cache.as_ref().is_some_and(|cache| cache.contains_mapped_ip(u32::from(ip))) =>
+            if state.dns_cache.as_ref().is_some_and(|cache| cache.network().contains(u32::from(ip))) =>
         {
             Some(u32::from(ip))
         }
@@ -356,14 +357,14 @@ fn intercept_packet(packet: &[u8], state: &mut LoopState) -> bool {
     let consumed = state.runtime.tun_egress_interceptor.handle_packet_with_resolver(packet, &mut |ip| {
         let (Some(cache), IpAddr::V4(v4)) = (state.dns_cache.as_mut(), ip) else { return Some(ip) };
         let address = u32::from(v4);
-        if !cache.contains_mapped_ip(address) {
+        if !cache.network().contains(address) {
             return Some(ip);
         }
         sync_direct_dns_mapping_generation(Some(cache), &mut state.active_direct_dns_generation);
         cache.mapped_real_ip(address).map(|real| IpAddr::V4(Ipv4Addr::from(real)))
     });
     if consumed {
-        state.stats.record_tun_interceptor_drop();
+        state.stats.tun.record_fault(TunFault::InterceptorDrop);
     }
     consumed
 }
@@ -384,7 +385,7 @@ fn retain_pending_uid_packet(
     ) {
         PendingUidRetainOutcome::Stored => {}
         PendingUidRetainOutcome::EvictedOldest | PendingUidRetainOutcome::Rejected => {
-            state.stats.record_tun_queue_drop();
+            state.stats.tun.record_fault(TunFault::QueueDrop);
         }
     }
 }
@@ -421,7 +422,7 @@ pub(in crate::io_loop) fn retry_pending_uid_packets(state: &mut LoopState) {
                 ripdpi_flow_app_attribution::FlowUidLookup::Missing
             )
         {
-            state.stats.record_tun_policy_drop();
+            state.stats.tun.record_fault(TunFault::PolicyDrop);
         } else {
             route_tun_packet_inner(
                 &packet.bytes,
@@ -438,7 +439,7 @@ fn route_tcp_or_other_packet(packet: &[u8], state: &mut LoopState) {
     let normalized = normalize_ipv6_tcp_packet(packet);
     let packet = normalized.as_deref().unwrap_or(packet);
     if state.runtime.filter_injected_resets && is_injected_rst(packet) {
-        state.stats.record_tun_policy_drop();
+        state.stats.tun.record_fault(TunFault::PolicyDrop);
         return;
     }
 
@@ -449,6 +450,6 @@ fn route_tcp_or_other_packet(packet: &[u8], state: &mut LoopState) {
         state.runtime.tcp_buffer_size,
     );
     if !state.device.push_rx(packet.to_vec()) {
-        state.stats.record_tun_queue_drop();
+        state.stats.tun.record_fault(TunFault::QueueDrop);
     }
 }
