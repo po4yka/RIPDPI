@@ -24,6 +24,20 @@ pub fn enable_tcp_fastopen_connect<T>(_socket: &T) -> io::Result<()> {
 }
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
+pub fn tcp_fastopen_connect_active(stream: &TcpStream) -> bool {
+    nix::sys::socket::getsockopt(stream, nix::sys::socket::sockopt::TcpFastOpenConnect).unwrap_or(false)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub fn tcp_fastopen_connect_active(_stream: &TcpStream) -> bool {
+    false
+}
+
+pub fn peek(socket: &impl AsRawFd, buf: &mut [u8]) -> io::Result<usize> {
+    nix::sys::socket::recv(socket.as_raw_fd(), buf, nix::sys::socket::MsgFlags::MSG_PEEK).map_err(io::Error::from)
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn set_tcp_md5sig(stream: &TcpStream, key_len: u16) -> io::Result<()> {
     ripdpi_privileged_ops::set_tcp_md5sig(stream, key_len)
 }
