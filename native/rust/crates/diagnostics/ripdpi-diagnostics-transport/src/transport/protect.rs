@@ -3,6 +3,7 @@ use std::net::{SocketAddr, TcpStream, UdpSocket};
 use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
+use ripdpi_runtime_platform::socket::{Interest, OsError, PollFd, poll};
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
 pub(crate) fn protect_for_target<S: AsRawFd>(socket: &S, target: SocketAddr) -> io::Result<()> {
@@ -62,7 +63,7 @@ pub(crate) fn connect_socket_until(
     socket.set_nonblocking(true)?;
     match socket.connect(&SockAddr::from(target)) {
         Ok(()) => {}
-        Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.raw_os_error() == Some(libc::EINPROGRESS) => {
+        Err(error) if error.kind() == io::ErrorKind::WouldBlock || OsError::of(&error) == Some(OsError::InProgress) => {
             loop {
                 if stopped() {
                     return Err(stop_error());
@@ -93,16 +94,10 @@ pub(crate) fn connect_socket_until(
 }
 
 fn wait_until_writable(socket: &Socket, wait: Duration) -> io::Result<bool> {
-    let mut poll_fd = libc::pollfd { fd: socket.as_raw_fd(), events: libc::POLLOUT, revents: 0 };
-    let millis = libc::c_int::try_from(wait.as_millis()).unwrap_or(libc::c_int::MAX).max(1);
-    // SAFETY: `poll_fd` is one initialized pollfd for an open socket that outlives the call.
-    match unsafe { libc::poll(&mut poll_fd, 1, millis) } {
-        0 => Ok(false),
-        -1 => {
-            let error = io::Error::last_os_error();
-            if error.kind() == io::ErrorKind::Interrupted { Ok(false) } else { Err(error) }
-        }
-        _ => Ok(true),
+    match poll(&mut [PollFd::new(socket.as_raw_fd(), Interest::Write)], wait.max(Duration::from_millis(1))) {
+        Ok(ready) => Ok(ready > 0),
+        Err(error) if error.kind() == io::ErrorKind::Interrupted => Ok(false),
+        Err(error) => Err(error),
     }
 }
 

@@ -5,6 +5,8 @@ use std::sync::{Arc, LazyLock, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use ripdpi_runtime_platform::socket::{AddressFamily, LookupError, lookup_host};
+
 use crate::types::{DomainTarget, QuicTarget};
 use crate::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout};
 
@@ -64,12 +66,15 @@ const DNS_RESOLVER_QUEUE_CAPACITY: usize = 128;
 const DNS_RESOLVER_REPLACEMENT_FACTOR: usize = 2;
 const DNS_SUPERVISOR_POLL_INTERVAL: Duration = Duration::from_millis(25);
 
-fn classify_gai_code(code: libc::c_int) -> DnsResolveError {
-    if code == libc::EAI_NONAME { DnsResolveError::Nxdomain } else { DnsResolveError::Failure }
+fn classify_lookup_error(error: LookupError) -> DnsResolveError {
+    match error {
+        LookupError::NoName => DnsResolveError::Nxdomain,
+        LookupError::Failed => DnsResolveError::Failure,
+    }
 }
 
 fn system_lookup(host: &str, port: u16) -> Result<Vec<SocketAddr>, DnsResolveError> {
-    system_lookup_family(host, port, libc::AF_UNSPEC, 0)
+    system_lookup_family(host, port, AddressFamily::Any, false)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -80,83 +85,25 @@ pub(crate) enum LookupFamily {
 
 fn system_lookup_by_family(host: &str, port: u16, family: LookupFamily) -> Result<Vec<SocketAddr>, DnsResolveError> {
     match family {
-        LookupFamily::V6 => system_lookup_family(host, port, libc::AF_INET6, libc::AI_ADDRCONFIG),
-        LookupFamily::V4 => system_lookup_family(host, port, libc::AF_INET, 0),
+        LookupFamily::V6 => system_lookup_family(host, port, AddressFamily::Ipv6, true),
+        LookupFamily::V4 => system_lookup_family(host, port, AddressFamily::Ipv4, false),
     }
 }
 
 fn system_lookup_family(
     host: &str,
     port: u16,
-    family: libc::c_int,
-    flags: libc::c_int,
+    family: AddressFamily,
+    configured_only: bool,
 ) -> Result<Vec<SocketAddr>, DnsResolveError> {
     if let Ok(ip) = host.parse::<IpAddr>() {
         return Ok(vec![SocketAddr::new(ip, port)]);
     }
-    let c_host = std::ffi::CString::new(host).map_err(|_| DnsResolveError::Failure)?;
-    let hints = libc::addrinfo {
-        ai_flags: flags,
-        ai_family: family,
-        ai_socktype: libc::SOCK_STREAM,
-        ai_protocol: 0,
-        ai_addrlen: 0,
-        ai_canonname: std::ptr::null_mut(),
-        ai_addr: std::ptr::null_mut(),
-        ai_next: std::ptr::null_mut(),
-    };
-    let mut list: *mut libc::addrinfo = std::ptr::null_mut();
-    // SAFETY: `c_host` is NUL-terminated, a null service is allowed, and `hints` and `list` are
-    // valid for the duration of the call.
-    let code = unsafe { libc::getaddrinfo(c_host.as_ptr(), std::ptr::null(), &hints, &mut list) };
-    if code != 0 {
-        return Err(classify_gai_code(code));
-    }
-    let mut addresses = Vec::new();
-    let mut entry = list.cast_const();
-    while !entry.is_null() {
-        // SAFETY: `entry` is a node of the list getaddrinfo returned; it lives until freeaddrinfo.
-        let info = unsafe { &*entry };
-        // SAFETY: getaddrinfo sets `ai_addr` to `ai_addrlen` readable bytes (or null).
-        if let Some(address) = unsafe { socket_addr_from(info.ai_addr, info.ai_addrlen, port) } {
-            addresses.push(address);
-        }
-        entry = info.ai_next;
-    }
-    // SAFETY: `list` came from a successful getaddrinfo, and no reference into it outlives this.
-    unsafe { libc::freeaddrinfo(list) };
-    Ok(addresses)
-}
-
-/// # Safety
-///
-/// `address` must be null or point to `len` readable bytes that hold a socket address.
-unsafe fn socket_addr_from(address: *const libc::sockaddr, len: libc::socklen_t, port: u16) -> Option<SocketAddr> {
-    if address.is_null() {
-        return None;
-    }
-    let len = usize::try_from(len).ok()?;
-    // SAFETY: the caller guarantees a readable socket address; `sa_family` is its leading field.
-    let family = i32::from(unsafe { (*address).sa_family });
-    if family == libc::AF_INET && len >= std::mem::size_of::<libc::sockaddr_in>() {
-        // SAFETY: the family and length say `address` holds a `sockaddr_in`.
-        let v4 = unsafe { address.cast::<libc::sockaddr_in>().read_unaligned() };
-        Some(SocketAddr::new(IpAddr::V4(u32::from_be(v4.sin_addr.s_addr).into()), port))
-    } else if family == libc::AF_INET6 && len >= std::mem::size_of::<libc::sockaddr_in6>() {
-        // SAFETY: the family and length say `address` holds a `sockaddr_in6`.
-        let v6 = unsafe { address.cast::<libc::sockaddr_in6>().read_unaligned() };
-        let ip = std::net::Ipv6Addr::from(v6.sin6_addr.s6_addr);
-        Some(SocketAddr::V6(std::net::SocketAddrV6::new(ip, port, v6.sin6_flowinfo, v6.sin6_scope_id)))
-    } else {
-        None
-    }
+    lookup_host(host, port, family, configured_only).map_err(classify_lookup_error)
 }
 
 pub fn interface_index(name: &str) -> Option<u32> {
-    let c_name = std::ffi::CString::new(name).ok()?;
-    // SAFETY: `c_name` is NUL-terminated and outlives the call.
-    let index = unsafe { libc::if_nametoindex(c_name.as_ptr()) };
-    (index != 0).then_some(index)
+    ripdpi_runtime_platform::socket::interface_index(name)
 }
 
 type FamilyLookupFn =
@@ -798,20 +745,15 @@ mod tests {
     }
 
     #[test]
-    fn only_the_eai_noname_lookup_code_reaches_the_caller_as_nxdomain() {
-        let cases = [
-            (libc::EAI_NONAME, DnsResolveError::Nxdomain),
-            (libc::EAI_NODATA, DnsResolveError::Failure),
-            (libc::EAI_AGAIN, DnsResolveError::Failure),
-            (libc::EAI_FAIL, DnsResolveError::Failure),
-        ];
-        for (code, expected) in cases {
-            let resolver: Arc<ResolveFn> = Arc::new(move |_, _| Err(classify_gai_code(code)));
+    fn only_the_no_name_lookup_error_reaches_the_caller_as_nxdomain() {
+        let cases = [(LookupError::NoName, DnsResolveError::Nxdomain), (LookupError::Failed, DnsResolveError::Failure)];
+        for (error, expected) in cases {
+            let resolver: Arc<ResolveFn> = Arc::new(move |_, _| Err(classify_lookup_error(error)));
             let executor = ResolverExecutor::new(1, 1, resolver).expect("create resolver executor");
 
             let result = executor.resolve("missing.example".to_string(), 443, Duration::from_secs(5));
 
-            assert_eq!(result, Err(expected), "getaddrinfo code {code}");
+            assert_eq!(result, Err(expected), "lookup error {error:?}");
         }
     }
 

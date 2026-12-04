@@ -5947,9 +5947,9 @@ dependencies = [
 name = "ripdpi-diagnostics-transport"
 version = "0.1.0"
 dependencies = [
- "libc",
  "ripdpi-diagnostics-contracts",
  "ripdpi-native-protect",
+ "ripdpi-runtime-platform",
  "ripdpi-socks5-core",
  "ripdpi-tls-profiles",
  "rustls",
