@@ -7,7 +7,7 @@
 ## Dependencies
 
 - **Upstream:** `hyper`, `httparse`.
-- **Downstream:** the HTTP/1 clients that read responses from untrusted servers: `ripdpi-dns-resolver` (manual DoH), `ripdpi-apps-script-core` (domain fronter), `ripdpi-android-fetch-adapter`.
+- **Downstream:** the HTTP/1 clients that read responses from untrusted servers: `ripdpi-dns-resolver` (manual DoH), `ripdpi-apps-script-core` (domain fronter), `ripdpi-owned-fetch`. `authority_header_value` (the `Host` header value without a default port) serves `ripdpi-owned-fetch` and `ripdpi-warp-android`.
 
 ## Boundaries
 

@@ -79,8 +79,8 @@ fn cancellation_stops_a_stalled_http_body_and_releases_the_socket() {
 #[test]
 fn unknown_or_released_http_handles_are_rejected_and_idempotent() {
     for raw in [0, -1, i64::MIN] {
-        let handle = HttpRequestId::from_jni(raw);
-        assert_eq!(handle.as_jni(), raw);
+        let handle = HttpRequestId::from_i64(raw);
+        assert_eq!(handle.as_i64(), raw);
         assert_eq!(subscribe(handle).expect_err("unknown request").kind(), io::ErrorKind::InvalidInput);
         cancel_http_request(handle);
         release_http_request(handle);
@@ -109,5 +109,5 @@ fn json_command_lifecycle_uses_the_existing_fetch_entry() {
     crate::execute(&json!({"operation":"release", "requestHandle":handle}).to_string()).expect("release");
     assert_eq!(response["cancelled"], true);
     assert_eq!(listener.accept().expect_err("pre-cancel must avoid I/O").kind(), io::ErrorKind::WouldBlock);
-    assert!(subscribe(HttpRequestId::from_jni(handle)).is_err());
+    assert!(subscribe(HttpRequestId::from_i64(handle)).is_err());
 }

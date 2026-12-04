@@ -63,17 +63,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn jni_ids_preserve_bits_and_invalid_ids_are_rejected() {
+    fn i64_ids_preserve_bits_and_invalid_ids_are_rejected() {
         for value in [0, -1, i64::MIN] {
-            let id = EchRequestId::from_jni(value);
-            assert_eq!(id.as_jni(), value);
+            let id = EchRequestId::from_i64(value);
+            assert_eq!(id.as_i64(), value);
             assert_eq!(subscribe(id).expect_err("invalid ID").kind(), io::ErrorKind::InvalidInput);
             cancel(id);
             release(id);
         }
         let id = create();
-        assert!(id.as_jni() > 0);
-        let decoded = EchRequestId::from_jni(id.as_jni());
+        assert!(id.as_i64() > 0);
+        let decoded = EchRequestId::from_i64(id.as_i64());
         assert_eq!(decoded, id);
         release(decoded);
         assert_eq!(subscribe(id).expect_err("released ID").kind(), io::ErrorKind::InvalidInput);

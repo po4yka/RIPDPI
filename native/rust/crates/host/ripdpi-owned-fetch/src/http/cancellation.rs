@@ -9,11 +9,11 @@ use tokio::sync::watch;
 pub(crate) struct HttpRequestId(u64);
 
 impl HttpRequestId {
-    pub(crate) const fn from_jni(value: i64) -> Self {
+    pub(crate) const fn from_i64(value: i64) -> Self {
         Self(value as u64)
     }
 
-    pub(crate) const fn as_jni(self) -> i64 {
+    pub(crate) const fn as_i64(self) -> i64 {
         self.0 as i64
     }
 }

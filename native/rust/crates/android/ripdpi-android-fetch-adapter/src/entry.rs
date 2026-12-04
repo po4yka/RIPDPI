@@ -3,7 +3,7 @@ use jni::objects::JString;
 use jni::sys::jstring;
 
 use crate::entry_dispatch::json_entry;
-use crate::{EchRequestId, connect_ech_request, execute};
+use ripdpi_owned_fetch::{EchRequestId, connect_ech_request, execute};
 
 pub fn execute_entry(env: EnvUnowned<'_>, request_json: JString<'_>) -> jstring {
     json_entry(env, request_json, execute)

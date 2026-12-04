@@ -46,14 +46,14 @@ pub(crate) fn execute(request_json: &str) -> io::Result<String> {
     }
     let command = serde_json::from_value(value).map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
     match command {
-        HttpCommand::Create => Ok(serde_json::json!({"requestHandle": create_http_request().as_jni()}).to_string()),
-        HttpCommand::Execute { handle, request } => execute_http_request(HttpRequestId::from_jni(handle), &request),
+        HttpCommand::Create => Ok(serde_json::json!({"requestHandle": create_http_request().as_i64()}).to_string()),
+        HttpCommand::Execute { handle, request } => execute_http_request(HttpRequestId::from_i64(handle), &request),
         HttpCommand::Cancel { handle } => {
-            cancel_http_request(HttpRequestId::from_jni(handle));
+            cancel_http_request(HttpRequestId::from_i64(handle));
             Ok("{}".to_owned())
         }
         HttpCommand::Release { handle } => {
-            release_http_request(HttpRequestId::from_jni(handle));
+            release_http_request(HttpRequestId::from_i64(handle));
             Ok("{}".to_owned())
         }
     }

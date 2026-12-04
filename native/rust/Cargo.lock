@@ -5477,6 +5477,7 @@ dependencies = [
  "ripdpi-android-proxy-adapter",
  "ripdpi-android-vpn-protect-adapter",
  "ripdpi-ffi-support",
+ "ripdpi-owned-fetch",
  "ripdpi-proxy-telemetry",
  "ripdpi-strategy-config",
  "ripdpi-strategy-lua",
@@ -5517,32 +5518,9 @@ dependencies = [
 name = "ripdpi-android-fetch-adapter"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
- "boring",
- "bytes",
- "golden-test-support",
- "http",
- "http-body-util",
- "hyper",
- "hyper-util",
  "jni",
- "md5",
- "rcgen",
- "ripdpi-dns-resolver",
- "ripdpi-ffi-support",
- "ripdpi-http1-framing",
- "ripdpi-packets",
- "ripdpi-runtime-platform",
- "ripdpi-tls-profiles",
- "rustls",
- "serde",
+ "ripdpi-owned-fetch",
  "serde_json",
- "sha2 0.11.2",
- "tokio",
- "tokio-boring",
- "tokio-rustls",
- "url",
- "webpki-roots",
 ]
 
 [[package]]
@@ -6250,6 +6228,37 @@ name = "ripdpi-network-time"
 version = "0.1.0"
 dependencies = [
  "nix 0.32.0",
+]
+
+[[package]]
+name = "ripdpi-owned-fetch"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "boring",
+ "bytes",
+ "golden-test-support",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "md5",
+ "rcgen",
+ "ripdpi-dns-resolver",
+ "ripdpi-ffi-support",
+ "ripdpi-http1-framing",
+ "ripdpi-packets",
+ "ripdpi-runtime-platform",
+ "ripdpi-tls-profiles",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.11.2",
+ "tokio",
+ "tokio-boring",
+ "tokio-rustls",
+ "url",
+ "webpki-roots",
 ]
 
 [[package]]

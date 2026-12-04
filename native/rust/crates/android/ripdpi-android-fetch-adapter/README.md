@@ -1,25 +1,10 @@
 # ripdpi-android-fetch-adapter
 
-`ripdpi-android-fetch-adapter` exposes the owned-TLS fetch path to Kotlin through JNI. It composes encrypted DNS resolution, platform socket protection, and TLS profile handling for the Android bridge.
-
-## Dependencies
-
-- **Upstream:** `android-support`, `ripdpi-dns-resolver`, `ripdpi-runtime-platform`, `ripdpi-tls-profiles`, and JNI/HTTP/TLS support crates.
-- **Downstream:** loaded through the Android native bridge, not as a standalone runtime.
+`ripdpi-android-fetch-adapter` marshals the owned-TLS fetch and native ECH requests between Java strings and `ripdpi-owned-fetch`. A failed request returns `{"error": ...}`; a JNI failure returns `null`.
 
 ## Boundaries
 
-- JNI and Android error mapping belong here.
-- DNS implementation stays in `ripdpi-dns-resolver`; TLS profile/ECH policy stays in `ripdpi-tls-profiles`; platform protection stays behind `ripdpi-runtime-platform`.
-
-## Design notes
-
-- `HttpRequestId` is a non-owning identifier for an owned HTTP request
-  cancellation reservation.
-- Reserve a request before exposing cancellation. A zero handle means that the
-  active request limit was reached.
-- Release a request only after execution returns, or when the reserved request
-  never started.
+- JNI string conversion belongs here. Fetch logic belongs in `ripdpi-owned-fetch`.
 
 ## Checks
 
