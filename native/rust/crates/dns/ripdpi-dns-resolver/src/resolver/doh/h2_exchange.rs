@@ -48,10 +48,10 @@ impl DohExchange<'_> {
             match within(cached_deadline, exchange_on(&connection, &target, body, content_type, accept)).await {
                 Ok(reply) => return Ok(reply),
                 Err(Failure::Other(error)) => {
-                    self.forget_h2_connection(connection.id);
+                    self.forget_h2_connection(connection.id());
                     return Err(error);
                 }
-                Err(Failure::Send(_)) => self.forget_h2_connection(connection.id),
+                Err(Failure::Send(_)) => self.forget_h2_connection(connection.id()),
             }
         }
         let opened = within_error(deadline, self.open_h2_connection(url, &target)).await?;
@@ -63,7 +63,7 @@ impl DohExchange<'_> {
                 match within(deadline, exchange_on(&connection, &target, body, content_type, accept)).await {
                     Ok(reply) => Ok(reply),
                     Err(Failure::Send(error) | Failure::Other(error)) => {
-                        self.forget_h2_connection(connection.id);
+                        self.forget_h2_connection(connection.id());
                         Err(error)
                     }
                 }
@@ -92,12 +92,8 @@ impl DohExchange<'_> {
             .await
             .map_err(http_error)?;
         tokio::spawn(connection);
-        let opened = DohH2Connection {
-            id: NEXT_CONNECTION_ID.fetch_add(1, Ordering::Relaxed),
-            authority: target.authority.clone(),
-            runtime: tokio::runtime::Handle::current().id(),
-            sender,
-        };
+        let opened =
+            DohH2Connection::new(NEXT_CONNECTION_ID.fetch_add(1, Ordering::Relaxed), target.authority.clone(), sender);
         *self.lock_h2_slot() = Some(opened.clone());
         Ok(Opened::H2(opened))
     }
@@ -108,18 +104,15 @@ impl DohExchange<'_> {
 
     fn usable_h2_connection(&self, target: &DohTarget) -> Option<DohH2Connection> {
         let mut slot = self.lock_h2_slot();
-        if slot.as_ref().is_some_and(|connection| connection.sender.is_closed()) {
+        if slot.as_ref().is_some_and(DohH2Connection::is_closed) {
             *slot = None;
         }
-        let runtime = tokio::runtime::Handle::current().id();
-        slot.as_ref()
-            .filter(|connection| connection.authority == target.authority && connection.runtime == runtime)
-            .cloned()
+        slot.as_ref().filter(|connection| connection.serves(&target.authority)).cloned()
     }
 
     fn forget_h2_connection(&self, id: u64) {
         let mut slot = self.lock_h2_slot();
-        if slot.as_ref().is_some_and(|connection| connection.id == id) {
+        if slot.as_ref().is_some_and(|connection| connection.id() == id) {
             *slot = None;
         }
     }
@@ -145,7 +138,7 @@ async fn exchange_on(
         .body(Full::new(Bytes::copy_from_slice(body)))
         .map_err(|error| Failure::Other(EncryptedDnsError::Request(error.to_string())))?;
     let response =
-        connection.sender.clone().send_request(request).await.map_err(|error| Failure::Send(http_error(error)))?;
+        connection.clone_sender().send_request(request).await.map_err(|error| Failure::Send(http_error(error)))?;
     read_doh_response(response, accept).await.map_err(Failure::Other)
 }
 

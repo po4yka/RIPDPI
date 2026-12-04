@@ -24,10 +24,34 @@ use crate::types::{
 
 #[derive(Clone, Debug)]
 pub(in crate::resolver) struct DohH2Connection {
-    pub(super) id: u64,
-    pub(super) authority: String,
-    pub(super) runtime: tokio::runtime::Id,
-    pub(super) sender: hyper::client::conn::http2::SendRequest<http_body_util::Full<bytes::Bytes>>,
+    id: u64,
+    authority: String,
+    runtime: tokio::runtime::Id,
+    sender: DohH2Sender,
+}
+
+type DohH2Sender = hyper::client::conn::http2::SendRequest<http_body_util::Full<bytes::Bytes>>;
+
+impl DohH2Connection {
+    pub(in crate::resolver) fn new(id: u64, authority: String, sender: DohH2Sender) -> Self {
+        Self { id, authority, runtime: tokio::runtime::Handle::current().id(), sender }
+    }
+
+    pub(in crate::resolver) fn id(&self) -> u64 {
+        self.id
+    }
+
+    pub(in crate::resolver) fn is_closed(&self) -> bool {
+        self.sender.is_closed()
+    }
+
+    pub(in crate::resolver) fn serves(&self, authority: &str) -> bool {
+        self.authority == authority && self.runtime == tokio::runtime::Handle::current().id()
+    }
+
+    pub(in crate::resolver) fn clone_sender(&self) -> DohH2Sender {
+        self.sender.clone()
+    }
 }
 
 /// A DNSCrypt certificate and its fetch time as (monotonic, Unix seconds).
