@@ -130,6 +130,10 @@ impl FixtureStack {
         &self.manifest
     }
 
+    pub fn manifest_json(&self) -> serde_json::Result<String> {
+        serde_json::to_string(&self.manifest)
+    }
+
     pub fn events(&self) -> EventLog {
         self.events.clone()
     }
