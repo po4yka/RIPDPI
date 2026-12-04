@@ -1540,7 +1540,7 @@ async fn an_h3_refusal_of_one_target_does_not_arm_the_h3_cooldown() {
 }
 
 fn keep_alive_pings(udp: &MasqueUdpRelay, target: &str) -> u64 {
-    let connection = udp.flows.get(target).and_then(|flow| flow.path_connection.as_ref()).expect("H3 flow");
+    let connection = udp.flows.get(target).and_then(|flow| flow.path_connection()).expect("H3 flow");
     let stats = connection.stats();
     // PMTUD probes are PING frames too; count only the other PINGs.
     stats.frame_tx.ping - stats.path.sent_plpmtud_probes
@@ -1642,17 +1642,18 @@ async fn a_waiting_receive_closes_flows_that_go_idle() {
     let client = MasqueClient::new(config).expect("client");
     let mut udp = client.udp_session();
     let (sender, _receiver) = tokio::sync::mpsc::channel(1);
-    let mut flow = crate::udp::MasqueUdpFlow::new(
+    // Goes idle 100 ms from now, and no new target ever opens a flow.
+    let flow = crate::udp::MasqueUdpFlow::new(
         crate::udp::MasqueUdpSender::H2(sender),
         None,
         tokio::spawn(std::future::pending()),
         tokio::spawn(std::future::pending()),
         None,
         0,
+    )
+    .with_last_used(
+        std::time::Instant::now() - crate::udp_relay::UDP_FLOW_IDLE_TIMEOUT + std::time::Duration::from_millis(100),
     );
-    // Goes idle 100 ms from now, and no new target ever opens a flow.
-    flow.last_used =
-        std::time::Instant::now() - crate::udp_relay::UDP_FLOW_IDLE_TIMEOUT + std::time::Duration::from_millis(100);
     udp.flows.insert("idle:53".to_string(), flow);
 
     let waited = tokio::time::timeout(std::time::Duration::from_millis(500), udp.recv_from()).await;
@@ -1668,20 +1669,20 @@ async fn receiving_on_a_flow_keeps_it_out_of_idle_eviction() {
     let client = MasqueClient::new(config).expect("client");
     let mut udp = client.udp_session();
     let (sender, _receiver) = tokio::sync::mpsc::channel(1);
-    let mut flow = crate::udp::MasqueUdpFlow::new(
+    let long_ago = std::time::Instant::now() - std::time::Duration::from_secs(600);
+    let flow = crate::udp::MasqueUdpFlow::new(
         crate::udp::MasqueUdpSender::H2(sender),
         None,
         tokio::spawn(std::future::pending()),
         tokio::spawn(std::future::pending()),
         None,
         0,
-    );
-    let long_ago = std::time::Instant::now() - std::time::Duration::from_secs(600);
-    flow.last_used = long_ago;
+    )
+    .with_last_used(long_ago);
     udp.flows.insert("receiver:53".to_string(), flow);
     udp.incoming_tx.send(("receiver:53".to_string(), b"reply".to_vec())).await.expect("queue reply");
 
     udp.recv_from().await.expect("receive");
 
-    assert!(udp.flows["receiver:53"].last_used > long_ago);
+    assert!(udp.flows["receiver:53"].last_used() > long_ago);
 }

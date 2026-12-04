@@ -80,7 +80,7 @@ impl MasqueUdpRelay {
     /// synchronous, and the flow is marked used only after a datagram is taken.
     pub async fn recv_from(&mut self) -> io::Result<(String, Vec<u8>)> {
         let received = loop {
-            let Some(next_idle) = self.flows.values().map(|flow| flow.last_used + UDP_FLOW_IDLE_TIMEOUT).min() else {
+            let Some(next_idle) = self.flows.values().map(|flow| flow.last_used() + UDP_FLOW_IDLE_TIMEOUT).min() else {
                 break self.incoming_rx.recv().await;
             };
             tokio::select! {
@@ -203,13 +203,14 @@ fn is_h3_transport_failure(error: &io::Error) -> bool {
 }
 
 fn prune_idle_flows(flows: &mut HashMap<String, MasqueUdpFlow>, now: Instant) {
-    flows.retain(|_, flow| now.saturating_duration_since(flow.last_used) < UDP_FLOW_IDLE_TIMEOUT);
+    flows.retain(|_, flow| now.saturating_duration_since(flow.last_used()) < UDP_FLOW_IDLE_TIMEOUT);
 }
 
 fn make_room_for_flow(flows: &mut HashMap<String, MasqueUdpFlow>, now: Instant, max_flows: usize) {
     prune_idle_flows(flows, now);
     while flows.len() >= max_flows {
-        let Some(oldest) = flows.iter().min_by_key(|(_, flow)| flow.last_used).map(|(target, _)| target.clone()) else {
+        let Some(oldest) = flows.iter().min_by_key(|(_, flow)| flow.last_used()).map(|(target, _)| target.clone())
+        else {
             break;
         };
         flows.remove(&oldest);

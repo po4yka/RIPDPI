@@ -52,9 +52,9 @@ pub(crate) struct MasqueUdpFlow {
     _request_sender: Option<H3RequestSender>,
     pub(crate) driver_task: JoinHandle<()>,
     pub(crate) reader_task: JoinHandle<()>,
-    pub(crate) path_connection: Option<quinn::Connection>,
+    path_connection: Option<quinn::Connection>,
     datagram_stream_id_len: usize,
-    pub(crate) last_used: Instant,
+    last_used: Instant,
     /// When the H2 send queue became full, until a datagram is queued again.
     pub(crate) h2_full_since: Option<Instant>,
     pub(crate) dropped_datagrams: u64,
@@ -145,6 +145,21 @@ impl MasqueUdpFlow {
         self.last_used = Instant::now();
     }
 
+    pub(crate) fn last_used(&self) -> Instant {
+        self.last_used
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_last_used(mut self, last_used: Instant) -> Self {
+        self.last_used = last_used;
+        self
+    }
+
+    #[cfg(test)]
+    pub(crate) fn path_connection(&self) -> Option<&quinn::Connection> {
+        self.path_connection.as_ref()
+    }
+
     pub(crate) fn quic_path_snapshot(&self) -> Option<MasqueQuicPathSnapshot> {
         let connection = self.path_connection.as_ref()?;
         let stats = connection.stats();
@@ -185,9 +200,8 @@ pub(crate) mod tests {
         let (sender, _receiver) = mpsc::channel(1);
         let driver_task = tokio::spawn(std::future::pending());
         let reader_task = tokio::spawn(std::future::pending());
-        let mut flow = MasqueUdpFlow::new(MasqueUdpSender::H2(sender), None, driver_task, reader_task, None, 0);
-        flow.last_used = last_used;
-        flow
+        MasqueUdpFlow::new(MasqueUdpSender::H2(sender), None, driver_task, reader_task, None, 0)
+            .with_last_used(last_used)
     }
 
     #[tokio::test]
