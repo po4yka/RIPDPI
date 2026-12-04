@@ -290,6 +290,8 @@ fn seqovl_send_error(error: io::Error, emission_possible: &mut bool) -> io::Erro
 mod tests {
     use super::{build_ordered_tcp_packets, genuine_ordered_payload, seqovl_outcome, seqovl_send_error};
     use crate::linux::tcp_repair::with_restoration;
+    use crate::linux::tcp_repair::{TcpRepairOptionsSnapshot, TcpRepairSnapshot, TcpRepairWindow};
+    use crate::{OrderedTcpSegment, TcpFlagOverrides};
 
     fn finish_seqovl_send(
         operation: std::io::Result<()>,
@@ -298,8 +300,6 @@ mod tests {
     ) -> std::io::Result<()> {
         with_restoration(seqovl_outcome(operation, emission_possible), repair_restoration)
     }
-    use crate::linux::tcp_repair::{TcpRepairOptionsSnapshot, TcpRepairSnapshot, TcpRepairWindow};
-    use crate::{OrderedTcpSegment, TcpFlagOverrides};
 
     fn segment(payload: &[u8], sequence_offset: usize, use_fake_timestamp: bool) -> OrderedTcpSegment<'_> {
         OrderedTcpSegment { payload, ttl: 64, flags: TcpFlagOverrides::default(), sequence_offset, use_fake_timestamp }

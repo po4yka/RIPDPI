@@ -77,6 +77,29 @@ mod tests {
     }
 
     #[test]
+    fn canonical_combo_hash_is_stable_for_max_ttl_timing_and_oob() {
+        let bare = StrategyCombo {
+            split_offset_base: None,
+            tls_record_offset_base: None,
+            tlsrandrec_profile: None,
+            udp_burst_profile: None,
+            quic_fake_profile: None,
+            fake_ttl: None,
+            entropy_mode: None,
+            timing_jitter_profile: None,
+            oob_byte_placement: None,
+        };
+        let max_ttl = StrategyCombo { fake_ttl: Some(255), ..bare.clone() };
+        let timing =
+            StrategyCombo { timing_jitter_profile: Some(AdaptiveTimingJitterProfile::Balanced), ..bare.clone() };
+        let oob = StrategyCombo { oob_byte_placement: Some(AdaptiveOobBytePlacement::PostSni), ..bare.clone() };
+        let head = [0, 0xFF, 1, 0xFF, 2, 0xFF, 3, 0xFF, 4, 0xFF, 5, 0xFF];
+        assert_eq!(max_ttl.canonical_hash(), fnv1a_64(&[&head[..], &[5, 0x00, 6, 0xFF]].concat()));
+        assert_eq!(timing.canonical_hash(), fnv1a_64(&[&head[..], &[6, 0xFF, 7, 1, 8, 0xFF]].concat()));
+        assert_eq!(oob.canonical_hash(), fnv1a_64(&[&head[..], &[6, 0xFF, 7, 0xFF, 8, 1]].concat()));
+    }
+
+    #[test]
     fn canonical_combo_hash_separates_absent_fake_ttl_from_max_ttl() {
         // L6 regression: fake_ttl is a raw byte, so Some(255) used to encode
         // as the 0xFF "absent dimension" marker and collide with None.

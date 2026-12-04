@@ -11,7 +11,7 @@ pub struct WarmupRequest {
 }
 
 pub(crate) struct WarmupQueueHandle {
-    pub(crate) tx: std::sync::mpsc::SyncSender<WarmupRequest>,
+    tx: std::sync::mpsc::SyncSender<WarmupRequest>,
     /// Receiver half, wrapped in `Mutex<Option<...>>` so it can be handed out exactly once.
     rx: Mutex<Option<std::sync::mpsc::Receiver<WarmupRequest>>>,
 }
