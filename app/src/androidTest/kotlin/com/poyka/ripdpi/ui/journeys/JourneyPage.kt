@@ -115,7 +115,9 @@ internal fun JourneyRule.waitWithTree(
 internal fun JourneyRule.waitForTag(
     tag: String,
     timeoutMillis: Long = DefaultWaitMillis,
-) = waitWithTree("tag $tag never appeared", timeoutMillis) { tagExists(tag) }
+) = waitWithTree("tag $tag never appeared", timeoutMillis) {
+    onAllNodes(hasTestTag(tag)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+}
 
 internal fun JourneyRule.waitForNoTag(
     tag: String,

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
@@ -191,7 +192,7 @@ internal class ProfileImportConfirmPage(
 
     fun finishWithoutSelecting(timeoutMillis: Long) {
         waitFor(RipDpiTestTags.ImportSelect, timeoutMillis)
-        val back = rule.activity.getString(R.string.navigation_back)
+        val back = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.navigation_back)
         rule.onNode(hasContentDescription(back)).performClick()
         waitGone(screenTag, timeoutMillis)
     }

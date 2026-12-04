@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.journeys.diagnostics
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -12,6 +13,8 @@ import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsApproachMode
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsSection
+import com.poyka.ripdpi.ui.journeys.reveal
+import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertFalse
@@ -83,8 +86,11 @@ class DiagnosticsToolsKaspressoTest :
             step("The archive actions are enabled") {
                 with(DiagnosticsPage(composeRule)) {
                     for (tag in listOf(shareArchive, saveArchive)) {
-                        awaitDisplayed(tag)
-                        rule.onNode(hasAnyAncestor(hasTestTag(tag)) and hasClickAction()).assertIsEnabled()
+                        val action = hasAnyAncestor(hasTestTag(tag)) and hasClickAction()
+                        rule.waitWithTree("archive action for $tag is not displayed") {
+                            rule.reveal(action) && runCatching { rule.onNode(action).assertIsDisplayed() }.isSuccess
+                        }
+                        rule.onNode(action).assertIsEnabled()
                     }
                 }
             }
