@@ -139,6 +139,16 @@ Order: W2-0 and W2-2a first; then W2-1, W2-2b, and W2-3 in parallel worktrees, w
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
 
+Wave 2 (created 2026-12-04):
+
+- W2-0: CIC-1796376194545083, platform-port and thin-JNI gates, semantic counts for each group, nightly job.
+- W2-1: RST-1796376194777347, `RuntimeState` sub-contexts and the routing and state cycle.
+- W2-2a: RST-1796376194966566, `platform` above `dpi`.
+- W2-2b: RST-1796376195151323, platform port; blocked by W2-2a.
+- W2-3: RST-1796376255351772, thin JNI crates and the `host` group.
+- W2-4: RST-1796376283462360, semantic findings for each group; blocked by W2-0, W2-1, W2-2b, and W2-3.
+- Separate task, not a wave 2 lane: CIC-1796280420046833.
+
 ## Dependencies
 
 None.
