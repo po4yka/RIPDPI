@@ -10,7 +10,7 @@ mod strategy;
 
 pub(in crate::engine) use in_path_transport::authenticated_in_path_transport_matches;
 pub(in crate::engine) use stage_id::ExecutionStageId;
-pub(in crate::engine) use strategy::{StrategyExecutionPlan, StrategyReportBuilders};
+pub(in crate::engine) use strategy::{StrategyExecutionPlan, StrategyReportBuilders, StrategyReportInput};
 
 pub(in crate::engine) struct ExecutionPlan {
     pub(in crate::engine) session_id: String,

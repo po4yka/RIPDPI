@@ -2,7 +2,7 @@ use crate::candidates::{
     build_strategy_probe_summary, probe_fake_ttl_capability, probe_ip_fragmentation_capabilities,
     probe_tcp_fast_open_capability,
 };
-use crate::engine::runtime::{ExecutionPlan, ExecutionRuntime, authenticated_in_path_transport_matches};
+use crate::engine::runtime::{StrategyExecutionState, StrategyReportInput, authenticated_in_path_transport_matches};
 use crate::types::{
     ProbeResult, STRATEGY_PROBE_METHODOLOGY_VERSION, ScanPathMode, StrategyActivePathAuthority,
     StrategyActivePathObservation, StrategyProbeCompletionKind, StrategyProbeObservationRole,
@@ -15,43 +15,41 @@ use super::super::support::{
     select_safe_or_baseline_candidate_index, stratified_pilot_targets,
 };
 
-pub(in crate::engine) fn prepare_strategy_probe_report(plan: &ExecutionPlan, runtime: &mut ExecutionRuntime) -> bool {
-    let Some(strategy_plan) = plan.strategy.as_ref() else {
-        return false;
-    };
-    if runtime.strategy.strategy_probe_report.is_some() {
+pub(in crate::engine) fn prepare_strategy_probe_report(
+    input: &StrategyReportInput<'_>,
+    state: &mut StrategyExecutionState,
+) -> bool {
+    let strategy_plan = input.strategy;
+    if state.strategy_probe_report.is_some() {
         return true;
     }
-    let (planned_tcp, planned_quic) = plan.strategy_candidate_steps();
-    let is_partial = runtime.strategy.stage_interrupted
-        || runtime.strategy.tcp_candidates.len() < planned_tcp
-        || runtime.strategy.quic_candidates.len() < planned_quic;
-    if runtime.strategy.tcp_candidates.is_empty()
-        && runtime.strategy.quic_candidates.is_empty()
-        && !runtime.strategy.stage_interrupted
-    {
-        runtime.strategy.summary = Some("Automatic probing finished".to_string());
+    let (planned_tcp, planned_quic) = input.planned_candidates;
+    let is_partial = state.stage_interrupted
+        || state.tcp_candidates.len() < planned_tcp
+        || state.quic_candidates.len() < planned_quic;
+    if state.tcp_candidates.is_empty() && state.quic_candidates.is_empty() && !state.stage_interrupted {
+        state.summary = Some("Automatic probing finished".to_string());
         return false;
     }
     let fake_ttl_available = probe_fake_ttl_capability();
     let tcp_fast_open_available = probe_tcp_fast_open_capability();
     let ipfrag_caps = probe_ip_fragmentation_capabilities();
     let wi_tcp = select_safe_or_baseline_candidate_index(
-        &runtime.strategy.tcp_candidates,
+        &state.tcp_candidates,
         &strategy_plan.suite.tcp_candidates,
         fake_ttl_available,
         tcp_fast_open_available,
         ipfrag_caps,
     );
     let wi_quic = select_safe_or_baseline_candidate_index(
-        &runtime.strategy.quic_candidates,
+        &state.quic_candidates,
         &strategy_plan.suite.quic_candidates,
         fake_ttl_available,
         tcp_fast_open_available,
         ipfrag_caps,
     );
-    let tcp_winner = wi_tcp.map(|index| &runtime.strategy.tcp_candidates[index]);
-    let quic_winner = wi_quic.map(|index| &runtime.strategy.quic_candidates[index]);
+    let tcp_winner = wi_tcp.map(|index| &state.tcp_candidates[index]);
+    let quic_winner = wi_quic.map(|index| &state.quic_candidates[index]);
     let recommendation = (tcp_winner.is_some() || quic_winner.is_some()).then(|| {
         let tcp = tcp_winner.and_then(|winner| {
             strategy_plan.suite.tcp_candidates.iter().find(|spec| spec.id == winner.id).map(|spec| (winner, spec))
@@ -60,7 +58,7 @@ pub(in crate::engine) fn prepare_strategy_probe_report(plan: &ExecutionPlan, run
             strategy_plan.suite.quic_candidates.iter().find(|spec| spec.id == winner.id).map(|spec| (winner, spec))
         });
         let config_json = resolve_recommended_proxy_config_json(&strategy_plan.base_config, tcp, quic)?;
-        let confirm_good_corroborated = plan.request.confirm_good_dpi_evidence.is_some() && quic_winner.is_some();
+        let confirm_good_corroborated = input.request.confirm_good_dpi_evidence.is_some() && quic_winner.is_some();
         let labels = tcp_winner.into_iter().chain(quic_winner).map(|winner| winner.label.as_str()).collect::<Vec<_>>();
         Some(StrategyProbeRecommendation {
             tcp_candidate_id: tcp_winner.map(|winner| winner.id.clone()),
@@ -82,16 +80,16 @@ pub(in crate::engine) fn prepare_strategy_probe_report(plan: &ExecutionPlan, run
             }),
         })
     }).flatten();
-    let has_dns_fallback = runtime.strategy.dns_override_domain_targets.is_some();
+    let has_dns_fallback = state.dns_override_domain_targets.is_some();
     let is_dns_tampered = has_dns_fallback
-        && runtime
+        && input
             .results
             .iter()
             .any(|result| result.probe_type == "dns_integrity" && is_confirmed_dns_tampering_outcome(&result.outcome));
     let audit_assessment = resolve_strategy_probe_audit_assessment(
         &strategy_plan.suite_id,
-        &runtime.strategy.tcp_candidates,
-        &runtime.strategy.quic_candidates,
+        &state.tcp_candidates,
+        &state.quic_candidates,
         recommendation.as_ref(),
         planned_tcp,
         planned_quic,
@@ -102,23 +100,23 @@ pub(in crate::engine) fn prepare_strategy_probe_report(plan: &ExecutionPlan, run
         |recommendation| {
             build_strategy_probe_summary(
                 &strategy_plan.suite_id,
-                &runtime.strategy.tcp_candidates,
-                &runtime.strategy.quic_candidates,
+                &state.tcp_candidates,
+                &state.quic_candidates,
                 recommendation,
                 audit_assessment.as_ref(),
             )
         },
     );
-    let pilot_bucket_labels = stratified_pilot_targets(&plan.request.domain_targets)
+    let pilot_bucket_labels = stratified_pilot_targets(&input.request.domain_targets)
         .into_iter()
         .map(|target| pilot_bucket_label(&target))
         .collect();
-    let active_path_observation = active_path_evidence(plan, runtime);
-    runtime.strategy.strategy_probe_report = Some(StrategyProbeReport {
+    let active_path_observation = active_path_evidence(input);
+    state.strategy_probe_report = Some(StrategyProbeReport {
         suite_id: strategy_plan.suite_id.clone(),
         methodology_version: STRATEGY_PROBE_METHODOLOGY_VERSION.to_string(),
-        tcp_candidates: runtime.strategy.tcp_candidates.clone(),
-        quic_candidates: runtime.strategy.quic_candidates.clone(),
+        tcp_candidates: state.tcp_candidates.clone(),
+        quic_candidates: state.quic_candidates.clone(),
         recommendation,
         completion_kind: match () {
             _ if is_partial => StrategyProbeCompletionKind::PartialResults,
@@ -126,13 +124,13 @@ pub(in crate::engine) fn prepare_strategy_probe_report(plan: &ExecutionPlan, run
             _ => StrategyProbeCompletionKind::Normal,
         },
         audit_assessment,
-        connection_concurrency_assessment: runtime.strategy.connection_concurrency_assessment.clone(),
-        target_selection: plan.request.strategy_probe.as_ref().and_then(|p| p.target_selection.clone()),
+        connection_concurrency_assessment: state.connection_concurrency_assessment.clone(),
+        target_selection: input.request.strategy_probe.as_ref().and_then(|p| p.target_selection.clone()),
         pilot_bucket_labels,
         active_path_observation,
         domain_strategy_seeds: Vec::new(),
     });
-    runtime.strategy.summary = Some(summary);
+    state.summary = Some(summary);
     true
 }
 
@@ -140,10 +138,10 @@ fn is_confirmed_dns_tampering_outcome(outcome: &str) -> bool {
     matches!(outcome, "dns_nxdomain_mismatch" | "dns_sinkhole_substitution")
 }
 
-fn active_path_evidence(plan: &ExecutionPlan, runtime: &ExecutionRuntime) -> Option<StrategyActivePathObservation> {
-    let route = plan.request.in_path_route.as_ref()?;
-    let authenticated_route_matches = authenticated_in_path_transport_matches(route, &plan.transport);
-    classify_active_path_evidence(&plan.request.path_mode, authenticated_route_matches, &runtime.results)
+fn active_path_evidence(input: &StrategyReportInput<'_>) -> Option<StrategyActivePathObservation> {
+    let route = input.request.in_path_route.as_ref()?;
+    let authenticated_route_matches = authenticated_in_path_transport_matches(route, input.transport);
+    classify_active_path_evidence(&input.request.path_mode, authenticated_route_matches, input.results)
 }
 
 fn classify_active_path_evidence(

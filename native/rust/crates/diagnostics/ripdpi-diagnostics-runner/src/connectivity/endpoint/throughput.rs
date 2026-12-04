@@ -97,22 +97,20 @@ pub(in crate::connectivity) fn measure_throughput_with_options(
         "cancelled" => "verified_download_inconclusive",
         "ech_config_missing" | "ech_dns_failed" | "ech_config_invalid" | "ech_rejected" => reason,
         "window_limit" => "verified_download_size_mismatch",
-        "eof_complete" if tracker.measurement.received_body_byte_count < expected.expected_body_bytes as u64 => {
+        "eof_complete" if tracker.received_body_bytes() < expected.expected_body_bytes as u64 => {
             "verified_download_early_eof"
         }
-        _ if !tracker.measurement.response_complete => "verified_download_failed",
-        _ if tracker.measurement.received_body_byte_count != expected.expected_body_bytes as u64 => {
-            "verified_download_size_mismatch"
-        }
+        _ if !tracker.response_complete() => "verified_download_failed",
+        _ if tracker.received_body_bytes() != expected.expected_body_bytes as u64 => "verified_download_size_mismatch",
         _ if tracker.matches_sha256(&expected.sha256) => "verified_download_complete",
         _ => "verified_download_hash_mismatch",
     });
-    sample.duration_ms = tracker.measurement.elapsed_ms.max(1);
-    sample.bytes_read = tracker.measurement.received_body_byte_count as usize;
-    sample.bps =
-        tracker.measurement.received_body_byte_count.saturating_mul(8).saturating_mul(1000) / sample.duration_ms;
     sample.body_goodput_bps = tracker.body_goodput_bps();
-    sample.measurement = Some(tracker.measurement);
+    let measurement = tracker.into_measurement();
+    sample.duration_ms = measurement.elapsed_ms.max(1);
+    sample.bytes_read = measurement.received_body_byte_count as usize;
+    sample.bps = measurement.received_body_byte_count.saturating_mul(8).saturating_mul(1000) / sample.duration_ms;
+    sample.measurement = Some(measurement);
     sample
 }
 
@@ -261,16 +259,15 @@ fn read_response(
         return "http_error";
     }
     let reason = if matches!(response.status_code, 204 | 205) {
-        tracker.measurement.expected_body_byte_count = Some(0);
+        tracker.expect_body_bytes(0);
         "content_length_complete"
     } else {
         reader.body(tracker, &headers, window).unwrap_or_else(|reason| reason)
     };
-    response.body = std::mem::take(&mut tracker.body_prefix);
+    response.body = tracker.take_body_prefix();
     sample.status = classify_http_response(&response);
     let body_complete = matches!(reason, "content_length_complete" | "chunked_complete" | "eof_complete");
-    let reached_window =
-        tracker.measurement.received_body_byte_count >= window as u64 && (body_complete || reason == "window_limit");
+    let reached_window = tracker.received_body_bytes() >= window as u64 && (body_complete || reason == "window_limit");
     sample.read_completion = if reached_window {
         "window_complete"
     } else if body_complete {

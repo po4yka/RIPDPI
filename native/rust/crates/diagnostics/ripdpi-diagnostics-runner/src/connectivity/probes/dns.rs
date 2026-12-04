@@ -62,13 +62,14 @@ pub fn is_dns_injection_suspected(udp_latency_ms: &str, outcome: &str) -> bool {
 }
 
 pub fn run_dns_probe(target: &DnsTarget, transport: &TransportConfig, path_mode: &ScanPathMode) -> ProbeResult {
-    let context = ProbeExecutionContext::new(transport.clone());
+    let context = ProbeExecutionContext::default();
     let cancel = AtomicBool::new(false);
-    run_dns_probe_with_context(target, &context, path_mode, &cancel)
+    run_dns_probe_with_context(target, transport, &context, path_mode, &cancel)
 }
 
 pub fn run_dns_probe_with_context(
     target: &DnsTarget,
+    transport: &TransportConfig,
     context: &ProbeExecutionContext,
     path_mode: &ScanPathMode,
     cancel: &AtomicBool,
@@ -78,7 +79,7 @@ pub fn run_dns_probe_with_context(
         Ok(value) => value,
         Err(err) => return dns_probe_unavailable_result(target, err),
     };
-    let udp_resolution = resolve_via_udp_with_observations(&target.domain, &udp_server, context.transport());
+    let udp_resolution = resolve_via_udp_with_observations(&target.domain, &udp_server, transport);
     let udp_latency_ms = udp_resolution.latency_ms.to_string();
     let mut response_evidence = Vec::new();
     let oracle_assessment = evaluate_dns_oracles(
@@ -89,7 +90,7 @@ pub fn run_dns_probe_with_context(
         || cancel.load(Ordering::Acquire),
         |endpoint, _| {
             let (result, raw_response, facts) =
-                resolve_via_encrypted_dns_with_observations(&target.domain, endpoint.clone(), context.transport());
+                resolve_via_encrypted_dns_with_observations(&target.domain, endpoint.clone(), transport);
             response_evidence.push((endpoint.clone(), facts, raw_response.clone()));
             result.map(|addresses| DnsOracleResponse { addresses, raw_response })
         },
@@ -184,7 +185,7 @@ pub fn run_dns_probe_with_context(
         &udp_resolution.result,
         &encrypted_result,
         encrypted_endpoint,
-        context.transport(),
+        transport,
         &oracle_assessment,
     );
     result.details.extend(oracle_assessment.detail_entries());
@@ -212,7 +213,7 @@ pub fn run_dns_probe_with_context(
         append_dns_trigger_fuzzing_details(
             &mut result.details,
             target,
-            context.transport(),
+            transport,
             result.outcome.as_str(),
             &|variant, attempts| classify_fuzz_variant(variant, attempts, &encrypted_result, path_mode, &expected),
         );
@@ -283,9 +284,15 @@ mod tests {
             encrypted_dnscrypt_public_key: None,
             expected_ips: vec![],
         };
-        let context = ProbeExecutionContext::new(direct_transport());
+        let context = ProbeExecutionContext::default();
 
-        let result = run_dns_probe_with_context(&target, &context, &ScanPathMode::RawPath, &AtomicBool::new(true));
+        let result = run_dns_probe_with_context(
+            &target,
+            &direct_transport(),
+            &context,
+            &ScanPathMode::RawPath,
+            &AtomicBool::new(true),
+        );
 
         assert_eq!(doh_requests.load(Ordering::SeqCst), 0, "no encrypted lookup may run after cancel");
         assert!(result.details.iter().all(|detail| detail.key != "dnsClassification"));

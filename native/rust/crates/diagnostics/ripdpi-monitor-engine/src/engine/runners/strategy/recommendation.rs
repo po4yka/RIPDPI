@@ -31,7 +31,9 @@ impl ExecutionStageRunner for StrategyRecommendationRunner {
         runtime: &mut ExecutionRuntime,
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let ready = prepare_strategy_probe_report(plan, runtime);
+        let ready = plan
+            .strategy_report_input(&runtime.results)
+            .is_some_and(|input| prepare_strategy_probe_report(&input, &mut runtime.strategy));
         let (message, outcome) = if ready {
             ("Prepared strategy report", "ready")
         } else {

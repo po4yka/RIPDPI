@@ -3,11 +3,12 @@ use std::{sync::Arc, thread};
 use rustls::client::danger::ServerCertVerifier;
 
 use crate::candidates::StrategyCandidateSpec;
-use crate::execution::{CandidateExecution, StrategyLaneExecutor, failed_candidate_execution};
+use crate::execution::{
+    CandidateExecution, DefaultStrategyLaneExecutor, StrategyLaneExecutor, failed_candidate_execution,
+};
 use crate::types::DomainTarget;
 
 use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime};
-use super::StrategyTcpRunner;
 
 /// Joins scoped worker handles, converting an individual worker panic into a
 /// caller-provided fallback value instead of propagating through `expect`.
@@ -33,7 +34,7 @@ where
 /// active scan I/O deadline, degrading a panicking worker to a failed
 /// execution instead of discarding its siblings' results.
 pub(super) fn execute_candidate_batch(
-    runner: &StrategyTcpRunner,
+    lane_executor: &DefaultStrategyLaneExecutor,
     plan: &ExecutionPlan,
     runtime: &ExecutionRuntime,
     to_execute: Vec<(usize, StrategyCandidateSpec)>,
@@ -50,7 +51,7 @@ pub(super) fn execute_candidate_batch(
                 let spec = spec.clone();
                 s.spawn(move || {
                     ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
-                        let execution = runner.lane_executor.execute_tcp_candidate(
+                        let execution = lane_executor.execute_tcp_candidate(
                             &spec,
                             domain_targets,
                             strategy_plan.runtime_context.as_ref(),

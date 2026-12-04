@@ -11,10 +11,10 @@ const SAMPLE_INTERVAL_MS: u64 = 250;
 const MAX_SAMPLES: usize = 64;
 
 pub(super) struct TransferTracker<'a> {
-    pub(super) measurement: TransferMeasurement,
+    measurement: TransferMeasurement,
     pub(super) started: Instant,
     // Transient classifier prefix. It never enters TransferMeasurement or evidence.
-    pub(super) body_prefix: Vec<u8>,
+    body_prefix: Vec<u8>,
     last_publish_ms: u64,
     first_body_read_bytes: u64,
     digest: Option<Context>,
@@ -50,6 +50,30 @@ impl<'a> TransferTracker<'a> {
 
     pub(super) fn verify_body(&mut self) {
         self.digest = Some(Context::new(&SHA256));
+    }
+
+    pub(super) fn received_body_bytes(&self) -> u64 {
+        self.measurement.received_body_byte_count
+    }
+
+    pub(super) fn response_complete(&self) -> bool {
+        self.measurement.response_complete
+    }
+
+    pub(super) fn expect_body_bytes(&mut self, length: u64) {
+        self.measurement.expected_body_byte_count = Some(length);
+    }
+
+    pub(super) fn body_prefix(&self) -> &[u8] {
+        &self.body_prefix
+    }
+
+    pub(super) fn take_body_prefix(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.body_prefix)
+    }
+
+    pub(super) fn into_measurement(self) -> TransferMeasurement {
+        self.measurement
     }
 
     pub(super) fn verifies_body(&self) -> bool {
@@ -273,7 +297,7 @@ impl<'a, R: Read> TransferReader<'a, R> {
             {
                 HttpResponseEvent::NeedInput => {
                     let max_read = if let Some(limit) = self.strict_window {
-                        limit.saturating_sub(tracker.measurement.received_body_byte_count as usize)
+                        limit.saturating_sub(tracker.received_body_bytes() as usize)
                     } else {
                         self.buffer.len()
                     };
@@ -292,15 +316,15 @@ impl<'a, R: Read> TransferReader<'a, R> {
                 HttpResponseEvent::Head(_, kind) => {
                     framing = kind;
                     if let HttpBodyFraming::Length(length) = framing {
-                        tracker.measurement.expected_body_byte_count = Some(length);
+                        tracker.expect_body_bytes(length);
                     }
                 }
                 HttpResponseEvent::Data(bytes) => {
-                    let remaining = window.saturating_sub(tracker.measurement.received_body_byte_count as usize);
+                    let remaining = window.saturating_sub(tracker.received_body_bytes() as usize);
                     let take = bytes.len().min(remaining);
                     tracker.payload_received(&bytes[..take]);
                     self.last_activity = Instant::now();
-                    if tracker.measurement.received_body_byte_count >= window as u64 {
+                    if tracker.received_body_bytes() >= window as u64 {
                         return Ok(if matches!(framing, HttpBodyFraming::Length(length) if length <= window as u64) {
                             "content_length_complete"
                         } else {

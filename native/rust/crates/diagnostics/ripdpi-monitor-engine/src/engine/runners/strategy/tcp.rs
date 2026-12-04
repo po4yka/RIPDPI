@@ -80,7 +80,15 @@ impl StrategyTcpRunner {
         let domain_targets =
             runtime.strategy.dns_override_domain_targets.clone().unwrap_or_else(|| plan.request.domain_targets.clone());
         let tcp_candidate_total = self.total_steps(plan);
-        let baseline_run = run_baseline_candidate(self, plan, runtime, &domain_targets, tcp_specs, tls_verifier);
+        let baseline_run = run_baseline_candidate(
+            &self.lane_executor,
+            self.phase(),
+            plan,
+            runtime,
+            &domain_targets,
+            tcp_specs,
+            tls_verifier,
+        );
         let Some(baseline_run) = baseline_run else {
             return RunnerOutcome::Cancelled;
         };
@@ -108,7 +116,7 @@ impl StrategyTcpRunner {
         );
         runtime.record_candidate_cap_omissions(omitted);
         pending_tcp_specs = qualify_pilot_candidates(
-            self,
+            &self.lane_executor,
             plan,
             runtime,
             pending_tcp_specs,
@@ -157,7 +165,8 @@ impl StrategyTcpRunner {
             }
 
             // Execute candidates in parallel using thread::scope.
-            let exec_results = execute_candidate_batch(self, plan, runtime, to_execute, &domain_targets, tls_verifier);
+            let exec_results =
+                execute_candidate_batch(&self.lane_executor, plan, runtime, to_execute, &domain_targets, tls_verifier);
 
             // Merge results back into the runtime sequentially.
             let merge_outcome = merge_batch_results(

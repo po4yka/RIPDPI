@@ -138,9 +138,6 @@ mod tests {
         let request: ScanRequest = wire.into();
 
         assert_eq!(request.diagnostic_tls_keylog_path.as_deref(), Some("/app/files/diagnostics/tls.keys"),);
-
-        let encoded: crate::wire::EngineScanRequestWire = request.into();
-        assert_eq!(encoded.diagnostic_tls_keylog_path.as_deref(), Some("/app/files/diagnostics/tls.keys"),);
     }
 
     #[test]

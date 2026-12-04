@@ -15,11 +15,11 @@ pub(super) use cancellation::cancelled_run_summary;
 pub(super) use cancellation::publish_cancelled_run;
 pub(super) use coordinator::ExecutionCoordinator;
 pub(super) use plan::{
-    ExecutionPlan, ExecutionStageId, StrategyExecutionPlan, StrategyReportBuilders,
+    ExecutionPlan, ExecutionStageId, StrategyExecutionPlan, StrategyReportBuilders, StrategyReportInput,
     authenticated_in_path_transport_matches,
 };
 pub(super) use stage::{CollectedStageOutcome, CollectedStep, ExecutionStageRunner, RunnerOutcome};
-pub(super) use state::ExecutionRuntime;
+pub(super) use state::{ExecutionRuntime, StrategyExecutionState};
 
 #[cfg(test)]
 mod tests {

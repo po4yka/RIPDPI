@@ -1,18 +1,17 @@
-use crate::engine::runtime::{ExecutionPlan, ExecutionRuntime};
+use crate::engine::runtime::{StrategyExecutionState, StrategyReportInput};
 use crate::types::{STRATEGY_PROBE_METHODOLOGY_VERSION, StrategyProbeCompletionKind, StrategyProbeReport};
 
 use super::support::resolve_strategy_probe_audit_assessment;
 
 pub(in crate::engine) fn checkpoint_strategy_probe_report(
-    plan: &ExecutionPlan,
-    runtime: &ExecutionRuntime,
+    input: &StrategyReportInput<'_>,
+    strategy: &StrategyExecutionState,
 ) -> Option<StrategyProbeReport> {
-    let strategy_plan = plan.strategy.as_ref()?;
-    let strategy = &runtime.strategy;
+    let strategy_plan = input.strategy;
     if strategy.tcp_candidates.is_empty() && strategy.quic_candidates.is_empty() {
         return None;
     }
-    let (planned_tcp, planned_quic) = plan.strategy_candidate_steps();
+    let (planned_tcp, planned_quic) = input.planned_candidates;
     let audit_assessment = resolve_strategy_probe_audit_assessment(
         &strategy_plan.suite_id,
         &strategy.tcp_candidates,
@@ -31,7 +30,7 @@ pub(in crate::engine) fn checkpoint_strategy_probe_report(
         completion_kind: StrategyProbeCompletionKind::PartialResults,
         audit_assessment,
         connection_concurrency_assessment: None,
-        target_selection: plan.request.strategy_probe.as_ref().and_then(|request| request.target_selection.clone()),
+        target_selection: input.request.strategy_probe.as_ref().and_then(|request| request.target_selection.clone()),
         pilot_bucket_labels: Vec::new(),
         active_path_observation: None,
         domain_strategy_seeds: Vec::new(),

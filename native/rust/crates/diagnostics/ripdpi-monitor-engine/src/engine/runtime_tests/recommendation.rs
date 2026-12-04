@@ -28,7 +28,8 @@ fn prepared_recommendation(tcp: bool, quic: bool) -> crate::types::StrategyProbe
     if quic {
         runtime.strategy.quic_candidates.push(measured_candidate(quic_spec));
     }
-    assert!((STRATEGY_REPORT_BUILDERS.prepare)(&plan, &mut runtime));
+    let input = plan.strategy_report_input(&runtime.results).expect("strategy plan");
+    assert!((STRATEGY_REPORT_BUILDERS.prepare)(&input, &mut runtime.strategy));
     runtime.strategy.strategy_probe_report.unwrap().recommendation.expect("a measured lane has a recommendation")
 }
 
@@ -69,7 +70,8 @@ fn audit_without_a_winner_still_reports_coverage_and_low_confidence() {
     failed.outcome = "failed".to_string();
     failed.succeeded_targets = 0;
     runtime.strategy.tcp_candidates.push(failed);
-    assert!((STRATEGY_REPORT_BUILDERS.prepare)(&plan, &mut runtime));
+    let input = plan.strategy_report_input(&runtime.results).expect("strategy plan");
+    assert!((STRATEGY_REPORT_BUILDERS.prepare)(&input, &mut runtime.strategy));
 
     let report = runtime.strategy.strategy_probe_report.unwrap();
     assert!(report.recommendation.is_none());

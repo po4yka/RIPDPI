@@ -1,14 +1,23 @@
+use crate::types::ProbeResult;
+
 use super::ExecutionPlan;
+use super::strategy::StrategyReportInput;
 
 impl ExecutionPlan {
     pub(in crate::engine) fn strategy_candidate_steps(&self) -> (usize, usize) {
-        let Some(strategy) = &self.strategy else {
-            return (0, 0);
-        };
-        let cap = strategy.max_candidates.unwrap_or(usize::MAX);
-        (
-            if self.request.domain_targets.is_empty() { 0 } else { strategy.suite.tcp_candidates.len().min(cap) },
-            if self.request.quic_targets.is_empty() { 0 } else { strategy.suite.quic_candidates.len().min(cap) },
-        )
+        self.strategy.as_ref().map_or((0, 0), |strategy| strategy.candidate_steps(&self.request))
+    }
+
+    pub(in crate::engine) fn strategy_report_input<'a>(
+        &'a self,
+        results: &'a [ProbeResult],
+    ) -> Option<StrategyReportInput<'a>> {
+        self.strategy.as_ref().map(|strategy| StrategyReportInput {
+            strategy,
+            request: &self.request,
+            transport: &self.transport,
+            results,
+            planned_candidates: strategy.candidate_steps(&self.request),
+        })
     }
 }

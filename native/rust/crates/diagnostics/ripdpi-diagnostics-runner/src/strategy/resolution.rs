@@ -1,5 +1,7 @@
 use std::net::{IpAddr, SocketAddr};
 
+use ripdpi_diagnostics_transport::transport::TransportConfig;
+
 use crate::probe_context::ProbeExecutionContext;
 use crate::strategy::adapters::dns::resolve_via_encrypted_dns_with_cancel;
 use crate::strategy::adapters::dns_oracle::{
@@ -49,6 +51,7 @@ pub(super) fn fallback_encrypted_dns_assessment(
     target: &DomainTarget,
     resolver_endpoint: ripdpi_dns_resolver::EncryptedDnsEndpoint,
     primary_resolver_id: Option<&str>,
+    transport: &TransportConfig,
     probe_context: &ProbeExecutionContext,
     is_cancelled: &impl Fn() -> bool,
 ) -> DnsOracleAssessment<DnsOracleResponse> {
@@ -60,13 +63,8 @@ pub(super) fn fallback_encrypted_dns_assessment(
         DnsOracleConfig::default(),
         is_cancelled,
         |endpoint, _| {
-            resolve_via_encrypted_dns_with_cancel(
-                &target.host,
-                endpoint.clone(),
-                probe_context.transport(),
-                is_cancelled,
-            )
-            .map(|addresses| DnsOracleResponse { addresses, raw_response: None })
+            resolve_via_encrypted_dns_with_cancel(&target.host, endpoint.clone(), transport, is_cancelled)
+                .map(|addresses| DnsOracleResponse { addresses, raw_response: None })
         },
         |answer| answer.addresses.clone(),
     )

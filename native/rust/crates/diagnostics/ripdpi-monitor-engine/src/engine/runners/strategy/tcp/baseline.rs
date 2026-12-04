@@ -5,12 +5,11 @@ use std::sync::Arc;
 use rustls::client::danger::ServerCertVerifier;
 
 use crate::candidates::StrategyCandidateSpec;
-use crate::execution::StrategyLaneExecutor;
+use crate::execution::{DefaultStrategyLaneExecutor, StrategyLaneExecutor};
 use crate::types::{DomainTarget, ProbeResult, StrategyProbeProgressLane};
 
-use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime, ExecutionStageRunner, RunnerArtifacts};
+use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime, RunnerArtifacts};
 use super::super::support::strategy_probe_live_progress_with_targets;
-use super::StrategyTcpRunner;
 
 pub(super) struct BaselineRun<'a> {
     pub(super) spec: &'a StrategyCandidateSpec,
@@ -19,7 +18,8 @@ pub(super) struct BaselineRun<'a> {
 }
 
 pub(super) fn run_baseline_candidate<'a>(
-    runner: &StrategyTcpRunner,
+    lane_executor: &DefaultStrategyLaneExecutor,
+    phase: &'static str,
     plan: &ExecutionPlan,
     runtime: &mut ExecutionRuntime,
     domain_targets: &[DomainTarget],
@@ -30,7 +30,7 @@ pub(super) fn run_baseline_candidate<'a>(
     let baseline_spec = tcp_specs.first().expect("tcp candidate");
     runtime.publish_strategy_probe_candidate_started(
         plan,
-        runner.phase(),
+        phase,
         StrategyProbeProgressLane::Tcp,
         1,
         plan.strategy_candidate_steps().0,
@@ -38,7 +38,7 @@ pub(super) fn run_baseline_candidate<'a>(
         baseline_spec.label,
         format!("Testing TCP candidate {}", baseline_spec.label),
     );
-    let baseline_execution = runner.lane_executor.execute_tcp_candidate(
+    let baseline_execution = lane_executor.execute_tcp_candidate(
         baseline_spec,
         domain_targets,
         strategy_plan.runtime_context.as_ref(),
@@ -51,13 +51,8 @@ pub(super) fn run_baseline_candidate<'a>(
         return None;
     }
 
-    let baseline_results = failure::classify_baseline(
-        plan,
-        runtime,
-        runner.phase(),
-        baseline_spec.label,
-        baseline_execution.results.clone(),
-    );
+    let baseline_results =
+        failure::classify_baseline(plan, runtime, phase, baseline_spec.label, baseline_execution.results.clone());
     let summary = baseline_execution.summary;
     let hostfake_family_succeeded = summary.family == "hostfake" && summary.succeeded_targets == summary.total_targets;
     let outcome = summary.outcome.clone();
@@ -73,7 +68,7 @@ pub(super) fn run_baseline_candidate<'a>(
     runtime.strategy.tcp_candidates.push(summary);
     runtime.record_step(
         plan,
-        runner.phase(),
+        phase,
         format!("Tested {}", baseline_spec.label),
         Some(baseline_spec.label.to_string()),
         Some(outcome),

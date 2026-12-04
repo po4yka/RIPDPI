@@ -699,7 +699,7 @@ fn strategy_probe_request_requires_base_ui_config() {
     let mut request = strategy_probe_request(minimal_ui_config());
     request.strategy_probe.as_mut().expect("strategy probe").base_proxy_config_json = None;
 
-    let err = validate_scan_request(&request.into()).expect_err("missing base config should fail");
+    let err = validate_scan_request(&wire_request(request)).expect_err("missing base config should fail");
 
     assert_eq!(err, "strategy_probe scan requires baseProxyConfigJson");
 }
@@ -728,7 +728,7 @@ fn strategy_probe_request_rejects_command_line_config_payload() {
         max_candidates: None,
     });
 
-    let err = validate_scan_request(&request.into()).expect_err("command line payload should fail");
+    let err = validate_scan_request(&wire_request(request)).expect_err("command line payload should fail");
 
     assert_eq!(err, "strategy_probe scans only support UI proxy config");
 }
@@ -1045,7 +1045,9 @@ fn monitor_session_strategy_probe_terminates_on_candidate_runtime_failure_termin
     request.domain_targets[0].http_port = Some(server.port());
     let session = monitor_session_with_runtime_failed_candidate_runtime();
 
-    session.start_scan("session-strategy-runtime-failed".to_string(), request.into()).expect("start strategy probe");
+    session
+        .start_scan("session-strategy-runtime-failed".to_string(), wire_request(request))
+        .expect("start strategy probe");
     let report = wait_for_report(&session);
 
     assert_eq!(report.completion_kind, ScanCompletionKind::Terminated);
@@ -1064,7 +1066,9 @@ fn monitor_session_strategy_probe_runs_candidates_when_dns_baseline_is_not_appli
     request.domain_targets[0].http_port = Some(server.port());
     let session = monitor_session_with_direct_candidate_runtime();
 
-    session.start_scan("session-strategy-dns-skipped".to_string(), request.into()).expect("start strategy probe");
+    session
+        .start_scan("session-strategy-dns-skipped".to_string(), wire_request(request))
+        .expect("start strategy probe");
     let report = wait_for_report(&session);
 
     assert!(
@@ -1108,7 +1112,7 @@ fn monitor_session_full_matrix_reports_single_lane_recommendation_and_audit_cove
     let expected_quic_hosts = request.quic_targets.iter().map(|target| target.host.clone()).collect::<Vec<_>>();
     let session = monitor_session_with_direct_candidate_runtime();
 
-    session.start_scan("session-audit".to_string(), request.into()).expect("start automatic audit");
+    session.start_scan("session-audit".to_string(), wire_request(request)).expect("start automatic audit");
     let report = wait_for_report(&session);
     let strategy_probe = report.strategy_probe_report.expect("strategy probe report");
     let assessment = strategy_probe.audit_assessment.as_ref().expect("audit coverage");
@@ -1149,7 +1153,7 @@ fn monitor_session_full_matrix_keeps_coverage_when_pinned_candidates_fail() {
     }];
     let session = monitor_session_with_direct_candidate_runtime();
 
-    session.start_scan("session-audit-dns-skipped".to_string(), request.into()).expect("start automatic audit");
+    session.start_scan("session-audit-dns-skipped".to_string(), wire_request(request)).expect("start automatic audit");
     let report = wait_for_report(&session);
     let strategy_probe = report.strategy_probe_report.expect("strategy probe report");
 
@@ -1171,7 +1175,7 @@ fn monitor_session_strategy_probe_progress_reports_live_candidate_metadata() {
     request.domain_targets[0].http_port = Some(server.port());
     let session = monitor_session_with_direct_candidate_runtime();
 
-    session.start_scan("session-progress".to_string(), request.into()).expect("start strategy probe");
+    session.start_scan("session-progress".to_string(), wire_request(request)).expect("start strategy probe");
 
     let mut saw_tcp_live_progress = false;
     let mut saw_quic_live_progress = false;
@@ -1315,7 +1319,7 @@ fn monitor_session_drains_passive_events_with_probe_details() {
         diagnostic_tls_keylog_path: None,
     };
     let session = MonitorSession::new();
-    session.start_scan("session-1".to_string(), request.into()).expect("start scan");
+    session.start_scan("session-1".to_string(), wire_request(request)).expect("start scan");
 
     let report = wait_for_report(&session);
     assert_eq!(report.outcome_for("domain_reachability"), Some("http_blockpage"));
@@ -1367,7 +1371,7 @@ fn monitor_session_requires_report_cleanup_before_restart() {
         diagnostic_tls_keylog_path: None,
     };
     let session = MonitorSession::new();
-    session.start_scan("session-finished-1".to_string(), request().into()).expect("start first scan");
+    session.start_scan("session-finished-1".to_string(), wire_request(request())).expect("start first scan");
 
     let mut finished = false;
     for _ in 0..50 {
@@ -1387,7 +1391,7 @@ fn monitor_session_requires_report_cleanup_before_restart() {
 
     let mut restarted = false;
     for _ in 0..50 {
-        match session.start_scan("session-finished-2".to_string(), request().into()) {
+        match session.start_scan("session-finished-2".to_string(), wire_request(request())) {
             Ok(()) => {
                 restarted = true;
                 break;
@@ -1442,7 +1446,7 @@ fn monitor_session_report_exports_execution_plan_snapshot() {
         diagnostic_tls_keylog_path: None,
     };
     let session = MonitorSession::new();
-    session.start_scan("session-execution-plan".to_string(), request.into()).expect("start scan");
+    session.start_scan("session-execution-plan".to_string(), wire_request(request)).expect("start scan");
 
     let report_json = wait_for_report_json(&session);
     let report: serde_json::Value = serde_json::from_str(&report_json).expect("decode report json");
@@ -1548,7 +1552,7 @@ fn monitor_json_contracts_match_goldens() {
         diagnostic_tls_keylog_path: None,
     };
     let session = MonitorSession::new();
-    session.start_scan("session-golden".to_string(), request.into()).expect("start scan");
+    session.start_scan("session-golden".to_string(), wire_request(request)).expect("start scan");
 
     let progress_json = wait_for_progress_json(&session);
     assert_monitor_json_golden("progress_starting", &progress_json, server.port());

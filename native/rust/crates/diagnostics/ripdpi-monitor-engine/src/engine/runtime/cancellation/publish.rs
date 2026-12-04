@@ -24,9 +24,9 @@ pub(in crate::engine) fn publish_cancelled_run(
     cleanup_receipt: Option<CandidateRuntimeCleanupReceipt>,
 ) {
     if runtime.strategy.strategy_probe_report.is_none()
-        && let Some(strategy) = &plan.strategy
+        && let Some(input) = plan.strategy_report_input(&runtime.results)
     {
-        (strategy.reports.prepare)(plan, &mut runtime);
+        (input.strategy.reports.prepare)(&input, &mut runtime.strategy);
     }
     let strategy_probe_report = runtime.strategy.strategy_probe_report.take().map(|mut report| {
         report.completion_kind = crate::types::StrategyProbeCompletionKind::PartialResults;
@@ -72,43 +72,45 @@ pub(in crate::engine) fn publish_cancelled_run(
     progress::publish_cancelled_progress(plan, shared, runtime.completed_steps);
 }
 
-pub(in crate::engine) fn publish_partial_run_checkpoint(plan: &ExecutionPlan, runtime: &ExecutionRuntime) {
-    publish_checkpoint(plan, runtime, None);
-}
-
 impl ExecutionRuntime {
+    pub(in crate::engine) fn publish_partial_run_checkpoint(&self, plan: &ExecutionPlan) {
+        self.publish_checkpoint(plan, None);
+    }
+
     pub(in crate::engine) fn publish_probe_checkpoint(&self, plan: &ExecutionPlan, probe: ProbeResult) {
-        publish_checkpoint(plan, self, Some(probe));
-    }
-}
-
-fn publish_checkpoint(plan: &ExecutionPlan, runtime: &ExecutionRuntime, probe: Option<ProbeResult>) {
-    let strategy_report = plan.strategy.as_ref().and_then(|strategy| (strategy.reports.checkpoint)(plan, runtime));
-    if probe.is_none() && runtime.results.is_empty() && runtime.observations.is_empty() && strategy_report.is_none() {
-        return;
+        self.publish_checkpoint(plan, Some(probe));
     }
 
-    let mut results = runtime.results.clone();
-    let mut observations = runtime.observations.clone();
-    if let Some(probe) = probe {
-        observations.extend(observation_for_probe(&probe));
-        results.push(probe);
+    fn publish_checkpoint(&self, plan: &ExecutionPlan, probe: Option<ProbeResult>) {
+        let strategy_report = plan
+            .strategy_report_input(&self.results)
+            .and_then(|input| (input.strategy.reports.checkpoint)(&input, &self.strategy));
+        if probe.is_none() && self.results.is_empty() && self.observations.is_empty() && strategy_report.is_none() {
+            return;
+        }
+
+        let mut results = self.results.clone();
+        let mut observations = self.observations.clone();
+        if let Some(probe) = probe {
+            observations.extend(observation_for_probe(&probe));
+            results.push(probe);
+        }
+        let mut report = build_report(
+            ReportBuildContext {
+                session_id: plan.session_id.clone(),
+                request: plan.request.clone(),
+                started_at: plan.started_at,
+                execution_plan: Some(plan.snapshot(self.stage_executions())),
+            },
+            cancelled_run_summary(true).to_string(),
+            results,
+            observations,
+            strategy_report,
+            None,
+        );
+        report.completion_kind = ScanCompletionKind::PartialResults;
+        report.report_disposition = ScanReportDisposition::Checkpoint;
+        let mut shared = self.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        shared.checkpoint_report = Some(report);
     }
-    let mut report = build_report(
-        ReportBuildContext {
-            session_id: plan.session_id.clone(),
-            request: plan.request.clone(),
-            started_at: plan.started_at,
-            execution_plan: Some(plan.snapshot(runtime.stage_executions())),
-        },
-        cancelled_run_summary(true).to_string(),
-        results,
-        observations,
-        strategy_report,
-        None,
-    );
-    report.completion_kind = ScanCompletionKind::PartialResults;
-    report.report_disposition = ScanReportDisposition::Checkpoint;
-    let mut shared = runtime.shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    shared.checkpoint_report = Some(report);
 }

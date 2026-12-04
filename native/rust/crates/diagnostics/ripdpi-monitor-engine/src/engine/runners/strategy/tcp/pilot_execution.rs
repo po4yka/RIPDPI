@@ -5,13 +5,14 @@ use std::thread;
 use rustls::client::danger::ServerCertVerifier;
 
 use crate::candidates::StrategyCandidateSpec;
-use crate::execution::{CandidateExecution, StrategyLaneExecutor, failed_candidate_execution};
+use crate::execution::{
+    CandidateExecution, DefaultStrategyLaneExecutor, StrategyLaneExecutor, failed_candidate_execution,
+};
 
 use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime};
-use super::StrategyTcpRunner;
 
 pub(super) fn execute_pilot_batch(
-    runner: &StrategyTcpRunner,
+    lane_executor: &DefaultStrategyLaneExecutor,
     plan: &ExecutionPlan,
     runtime: &ExecutionRuntime,
     batch: &[StrategyCandidateSpec],
@@ -31,7 +32,7 @@ pub(super) fn execute_pilot_batch(
                         if cancel_token.load(Ordering::Acquire) {
                             return (spec_clone, None);
                         }
-                        let execution = runner.lane_executor.execute_tcp_candidate(
+                        let execution = lane_executor.execute_tcp_candidate(
                             &spec_clone,
                             qualifier_targets,
                             strategy_plan.runtime_context.as_ref(),

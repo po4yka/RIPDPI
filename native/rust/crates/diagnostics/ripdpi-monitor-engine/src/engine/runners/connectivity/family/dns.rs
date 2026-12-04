@@ -33,7 +33,7 @@ impl ConnectivityProbeFamily for DnsFamily {
         cancel: &AtomicBool,
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> ProbeResult {
-        run_dns_probe_with_context(target, probe_context, &plan.request.path_mode, cancel)
+        run_dns_probe_with_context(target, &plan.transport, probe_context, &plan.request.path_mode, cancel)
     }
 }
 

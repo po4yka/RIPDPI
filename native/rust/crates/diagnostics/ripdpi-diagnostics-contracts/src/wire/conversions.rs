@@ -45,48 +45,6 @@ impl From<EngineScanRequestWire> for ScanRequest {
     }
 }
 
-impl From<ScanRequest> for EngineScanRequestWire {
-    fn from(value: ScanRequest) -> Self {
-        Self {
-            schema_version: DIAGNOSTICS_ENGINE_SCHEMA_VERSION,
-            profile_id: value.profile_id,
-            display_name: value.display_name,
-            path_mode: value.path_mode,
-            kind: value.kind,
-            family: value.family,
-            region_tag: value.region_tag,
-            pack_refs: value.pack_refs,
-            proxy_host: value.proxy_host,
-            proxy_port: value.proxy_port,
-            in_path_route: value.in_path_route,
-            probe_tasks: value.probe_tasks,
-            domain_targets: value.domain_targets,
-            dns_targets: value.dns_targets,
-            tcp_targets: value.tcp_targets,
-            quic_targets: value.quic_targets,
-            service_targets: value.service_targets,
-            circumvention_targets: value.circumvention_targets,
-            throughput_targets: value.throughput_targets,
-            selective_matrix: value.selective_matrix,
-            ip_family_probe: value.ip_family_probe,
-            http3_probe: value.http3_probe,
-            pmtu_probe: value.pmtu_probe,
-            tls_hop_comparison: value.tls_hop_comparison,
-            quic_version_matrix: value.quic_version_matrix,
-            whitelist_sni: value.whitelist_sni,
-            telegram_target: value.telegram_target,
-            strategy_probe: value.strategy_probe,
-            confirm_good_dpi_evidence: value.confirm_good_dpi_evidence,
-            network_snapshot: value.network_snapshot,
-            route_probe: value.route_probe,
-            scan_deadline_ms: value.scan_deadline_ms,
-            native_log_level: None,
-            log_context: None,
-            diagnostic_tls_keylog_path: value.diagnostic_tls_keylog_path,
-        }
-    }
-}
-
 impl From<ScanReport> for EngineScanReportWire {
     fn from(value: ScanReport) -> Self {
         Self {

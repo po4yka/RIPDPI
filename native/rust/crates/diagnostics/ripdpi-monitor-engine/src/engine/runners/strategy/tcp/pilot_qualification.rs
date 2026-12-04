@@ -2,17 +2,16 @@ use rustls::client::danger::ServerCertVerifier;
 use std::sync::Arc;
 
 use crate::candidates::StrategyCandidateSpec;
-use crate::execution::eliminated_candidate_summary;
+use crate::execution::{DefaultStrategyLaneExecutor, eliminated_candidate_summary};
 use crate::types::DomainTarget;
 
 use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime, RunnerArtifacts};
 use super::super::support::stratified_pilot_targets;
-use super::StrategyTcpRunner;
 use super::capability_gating::{TcpCapabilities, candidate_passes_pilot_without_execution};
 use super::pilot_execution::execute_pilot_batch;
 
 pub(super) fn qualify_pilot_candidates(
-    runner: &StrategyTcpRunner,
+    lane_executor: &DefaultStrategyLaneExecutor,
     plan: &ExecutionPlan,
     runtime: &mut ExecutionRuntime,
     mut pending_tcp_specs: Vec<StrategyCandidateSpec>,
@@ -57,7 +56,7 @@ pub(super) fn qualify_pilot_candidates(
             }
             continue;
         }
-        let batch_results = execute_pilot_batch(runner, plan, runtime, batch, qualifier_targets, tls_verifier);
+        let batch_results = execute_pilot_batch(lane_executor, plan, runtime, batch, qualifier_targets, tls_verifier);
         // A deadline that fired during the batch truncated its probes; keep those candidates.
         let interrupted = runtime.is_cancelled() || runtime.is_past_deadline() || runtime.is_past_stage_deadline();
 

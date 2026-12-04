@@ -5,7 +5,6 @@ use ripdpi_diagnostics_candidates::candidates::{
     strategy_probe_encrypted_dns_context, strategy_probe_encrypted_dns_endpoint,
 };
 use ripdpi_diagnostics_dns::dns::{build_fallback_encrypted_dns_endpoints, encrypted_dns_endpoint_for_target};
-use ripdpi_diagnostics_transport::transport::TransportConfig;
 
 use crate::types::DnsTarget;
 
@@ -24,17 +23,17 @@ impl PolicyApprovedEncryptedDnsEndpoint {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct ProbeExecutionContext {
-    transport: TransportConfig,
     resolver_policy: ResolverPolicy,
     pub network_scope_key: Option<String>,
     pub relay_hint: Option<String>,
     pub strategy_signature: Option<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 enum ResolverPolicy {
+    #[default]
     TargetOrCatalogFallback,
     Approved {
         primary: Box<PolicyApprovedEncryptedDnsEndpoint>,
@@ -50,29 +49,12 @@ pub struct ContextDnsResolvers {
 }
 
 impl ProbeExecutionContext {
-    pub fn new(transport: TransportConfig) -> Self {
-        Self {
-            transport,
-            resolver_policy: ResolverPolicy::TargetOrCatalogFallback,
-            network_scope_key: None,
-            relay_hint: None,
-            strategy_signature: None,
-        }
-    }
-
-    pub fn from_runtime_context(
-        transport: TransportConfig,
-        runtime_context: Option<&ProxyRuntimeContext>,
-    ) -> Result<Self, String> {
-        let mut context = Self::new(transport);
+    pub fn from_runtime_context(runtime_context: Option<&ProxyRuntimeContext>) -> Result<Self, String> {
+        let mut context = Self::default();
         if let Some(encrypted_dns) = runtime_context.and_then(|value| value.encrypted_dns.as_ref()) {
             context = context.with_approved_runtime_resolver(encrypted_dns, true)?;
         }
         Ok(context)
-    }
-
-    pub fn transport(&self) -> &TransportConfig {
-        &self.transport
     }
 
     pub fn approved_primary_resolver(&self) -> Option<&EncryptedDnsEndpoint> {
@@ -159,7 +141,6 @@ mod tests {
     use ripdpi_dns_resolver::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
 
     use super::*;
-    use crate::connectivity::adapters::transport::direct_transport;
 
     fn runtime_dns() -> ProxyEncryptedDnsContext {
         ProxyEncryptedDnsContext {
@@ -194,7 +175,7 @@ mod tests {
 
     #[test]
     fn default_dns_target_does_not_repeat_the_primary_service_as_a_fallback() {
-        let context = ProbeExecutionContext::new(direct_transport());
+        let context = ProbeExecutionContext::default();
         let resolvers = context.resolvers_for_dns_target(&target()).unwrap();
         assert_eq!(resolvers.primary.resolver_id.as_deref(), Some("adguard"));
         assert!(resolvers.fallback.iter().all(|fallback| fallback.host != resolvers.primary.host));
@@ -202,10 +183,10 @@ mod tests {
 
     #[test]
     fn runtime_context_resolver_overrides_catalog_default() {
-        let context = ProbeExecutionContext::from_runtime_context(
-            direct_transport(),
-            Some(&ProxyRuntimeContext { encrypted_dns: Some(runtime_dns()), ..ProxyRuntimeContext::default() }),
-        )
+        let context = ProbeExecutionContext::from_runtime_context(Some(&ProxyRuntimeContext {
+            encrypted_dns: Some(runtime_dns()),
+            ..ProxyRuntimeContext::default()
+        }))
         .expect("context");
 
         let resolvers = context.resolvers_for_dns_target(&target()).expect("resolvers");
@@ -217,10 +198,10 @@ mod tests {
 
     #[test]
     fn explicit_target_resolver_is_not_replaced_by_runtime_context() {
-        let context = ProbeExecutionContext::from_runtime_context(
-            direct_transport(),
-            Some(&ProxyRuntimeContext { encrypted_dns: Some(runtime_dns()), ..ProxyRuntimeContext::default() }),
-        )
+        let context = ProbeExecutionContext::from_runtime_context(Some(&ProxyRuntimeContext {
+            encrypted_dns: Some(runtime_dns()),
+            ..ProxyRuntimeContext::default()
+        }))
         .expect("context");
         let explicit = DnsTarget {
             encrypted_host: Some("target.resolver".to_string()),

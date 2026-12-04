@@ -22,8 +22,7 @@ pub(super) fn build_execution_plan(
         ScanKind::StrategyProbe => strategy_stage_order(&request),
     };
     let runtime_context = strategy.as_ref().and_then(|plan| plan.runtime_context.as_ref());
-    let probe_context =
-        crate::connectivity::ProbeExecutionContext::from_runtime_context(transport.clone(), runtime_context)?;
+    let probe_context = crate::connectivity::ProbeExecutionContext::from_runtime_context(runtime_context)?;
     Ok(ExecutionPlan {
         session_id,
         request,

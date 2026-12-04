@@ -19,7 +19,7 @@ impl Default for CandidateRuntimeSupervisor {
 
 impl CandidateRuntimeSupervisor {
     pub(crate) fn supervise<'a>(&'a self, runtime: Box<dyn CandidateProbeRuntime>) -> CandidateRuntimeLease<'a> {
-        self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).active += 1;
+        self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).lease_started();
         CandidateRuntimeLease { supervisor: self, runtime: Some(runtime) }
     }
 
@@ -53,6 +53,15 @@ impl CandidateRuntimeSupervisorState {
             execution_evidence_overflowed: false,
             active: 0,
         }
+    }
+
+    fn lease_started(&mut self) {
+        self.active += 1;
+    }
+
+    fn lease_finished(&mut self) {
+        // Infallible: each supervised lease increments once and finishes once.
+        self.active = self.active.checked_sub(1).expect("candidate runtime lease active count underflow");
     }
 
     fn record(&mut self, receipt: CandidateRuntimeTerminalReceipt) {
@@ -173,9 +182,7 @@ impl CandidateRuntimeLease<'_> {
 
     fn finish(&mut self, receipt: CandidateRuntimeTerminalReceipt) {
         self.supervisor.record(receipt);
-        let mut state = self.supervisor.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        // Infallible: each supervised lease increments once and finishes once.
-        state.active = state.active.checked_sub(1).expect("candidate runtime lease active count underflow");
+        self.supervisor.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).lease_finished();
     }
 }
 

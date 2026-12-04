@@ -9,10 +9,11 @@ use local_network_fixture::{FixtureConfig, FixtureManifest, FixtureStack};
 use native_soak_support::{
     GrowthThresholds, SoakProfile, SoakSampler, WARMUP_WINDOW, acquire_global_lock, assert_growth, write_json_artifact,
 };
+use ripdpi_diagnostics_contracts::{DIAGNOSTICS_ENGINE_SCHEMA_VERSION, EngineScanRequestWire};
 use ripdpi_monitor_engine::MonitorSession;
 use ripdpi_monitor_engine::contracts::{
     DiagnosticProfileFamily, DnsTarget, DomainTarget, NativeSessionEvent, ScanKind, ScanPathMode, ScanProgress,
-    ScanReport, ScanRequest, TcpTarget,
+    ScanReport, TcpTarget,
 };
 use serde_json::json;
 
@@ -55,7 +56,7 @@ fn diagnostics_session_soak() {
     for cycle in 0..cycles {
         let session = MonitorSession::new();
         session
-            .start_scan(format!("diagnostics-session-{cycle}"), scan_request(fixture.manifest(), server.port()).into())
+            .start_scan(format!("diagnostics-session-{cycle}"), scan_request(fixture.manifest(), server.port()))
             .expect("start diagnostics scan");
         let report = wait_for_report(&session, &passive_events);
         assert_report_success(&report);
@@ -115,7 +116,7 @@ fn diagnostics_polling_soak() {
         let session = MonitorSession::new();
         let session_id = format!("diagnostics-polling-{}", completed.load(Ordering::Relaxed));
         session
-            .start_scan(session_id, scan_request(fixture.manifest(), server.port()).into())
+            .start_scan(session_id, scan_request(fixture.manifest(), server.port()))
             .expect("start diagnostics polling scan");
         let report = wait_for_report_with_progress(&session, &progress_polls, &passive_events);
         assert_report_success(&report);
@@ -206,15 +207,15 @@ fn outcome_for<'a>(report: &'a ScanReport, probe_type: &str) -> Option<&'a str> 
     report.results.iter().find(|result| result.probe_type == probe_type).map(|result| result.outcome.as_str())
 }
 
-fn scan_request(manifest: &FixtureManifest, http_port: u16) -> ScanRequest {
-    ScanRequest {
+fn scan_request(manifest: &FixtureManifest, http_port: u16) -> EngineScanRequestWire {
+    EngineScanRequestWire {
+        schema_version: DIAGNOSTICS_ENGINE_SCHEMA_VERSION,
         profile_id: "fixture-soak".to_string(),
         display_name: "Local diagnostics soak".to_string(),
         path_mode: ScanPathMode::RawPath,
         kind: ScanKind::Connectivity,
         family: DiagnosticProfileFamily::General,
         region_tag: None,
-        manual_only: false,
         pack_refs: vec![],
         proxy_host: None,
         proxy_port: None,
@@ -273,6 +274,8 @@ fn scan_request(manifest: &FixtureManifest, http_port: u16) -> ScanRequest {
         network_snapshot: None,
         route_probe: None,
         scan_deadline_ms: None,
+        native_log_level: None,
+        log_context: None,
         diagnostic_tls_keylog_path: None,
     }
 }

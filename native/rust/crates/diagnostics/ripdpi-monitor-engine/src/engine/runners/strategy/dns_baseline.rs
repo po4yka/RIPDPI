@@ -35,15 +35,14 @@ impl ExecutionStageRunner for StrategyDnsBaselineRunner {
         runtime: &mut ExecutionRuntime,
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let Some(strategy_plan) = plan.strategy.as_ref() else {
-            return RunnerOutcome::Completed;
-        };
+        let Some(strategy_plan) = plan.strategy.as_ref() else { return RunnerOutcome::Completed };
         let stop = || runtime.is_cancelled() || runtime.is_past_deadline() || runtime.is_past_stage_deadline();
         let deadline = [runtime.stage_deadline(), runtime.scan_deadline()].into_iter().flatten().min();
         let baseline = with_scan_io_deadline(deadline, || {
             detect_strategy_probe_dns_tampering_with_context_and_cancellation(
                 &plan.request.domain_targets,
                 strategy_plan.runtime_context.as_ref(),
+                &plan.transport,
                 &plan.probe_context,
                 stop,
             )

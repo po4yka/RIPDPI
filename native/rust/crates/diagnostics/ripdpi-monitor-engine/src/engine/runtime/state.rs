@@ -5,7 +5,7 @@ mod stage_tracking;
 mod strategy_state;
 
 use crate::types::{ProbeObservation, ProbeResult, ScanReport, SharedState};
-use strategy_state::StrategyExecutionState;
+pub(in crate::engine) use strategy_state::StrategyExecutionState;
 
 pub(in crate::engine) struct ExecutionRuntime {
     pub(in crate::engine) shared: Arc<Mutex<SharedState>>,

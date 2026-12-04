@@ -9,6 +9,10 @@ impl ValidatedScanRequest {
     pub(crate) fn as_wire(&self) -> &EngineScanRequestWire {
         &self.0
     }
+
+    pub(crate) fn into_request(self) -> ScanRequest {
+        self.0.into()
+    }
 }
 
 impl TryFrom<EngineScanRequestWire> for ValidatedScanRequest {
@@ -17,12 +21,6 @@ impl TryFrom<EngineScanRequestWire> for ValidatedScanRequest {
     fn try_from(request: EngineScanRequestWire) -> Result<Self, Self::Error> {
         validate_scan_request(&request)?;
         Ok(Self(request))
-    }
-}
-
-impl From<ValidatedScanRequest> for ScanRequest {
-    fn from(request: ValidatedScanRequest) -> Self {
-        request.0.into()
     }
 }
 

@@ -8,7 +8,7 @@ fn monitor_session_strategy_probe_without_quic_success_keeps_tcp_recommendation(
     request.domain_targets[0].http_port = Some(server.port());
     let session = monitor_session_with_direct_candidate_runtime();
 
-    session.start_scan("session-strategy".to_string(), request.into()).expect("start strategy probe");
+    session.start_scan("session-strategy".to_string(), wire_request(request)).expect("start strategy probe");
     let report = wait_for_report(&session);
     let execution_plan = report.execution_plan.as_ref().expect("execution plan");
     let strategy_plan = execution_plan.strategy.as_ref().expect("strategy execution plan");

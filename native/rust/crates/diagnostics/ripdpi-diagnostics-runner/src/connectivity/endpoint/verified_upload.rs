@@ -167,7 +167,7 @@ fn read_receipt(
     if !matches!(reason, "content_length_complete" | "chunked_complete" | "eof_complete") {
         return Err(reason);
     }
-    VerifiedUploadReceipt::from_json(&tracker.body_prefix)
+    VerifiedUploadReceipt::from_json(tracker.body_prefix())
 }
 
 fn detail(key: &str, value: String) -> ProbeDetail {

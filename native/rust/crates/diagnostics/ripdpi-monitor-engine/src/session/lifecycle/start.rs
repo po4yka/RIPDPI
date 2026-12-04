@@ -93,7 +93,7 @@ impl MonitorSession {
             shared.terminal_session_id = None;
         }
         self.platform_bridge.clear_passive_events(&session_id);
-        let domain_request = request.into();
+        let domain_request = request.into_request();
         let worker_config = ScanWorkerConfig::new(
             scan_deadline,
             self.cancellation_reason.clone(),

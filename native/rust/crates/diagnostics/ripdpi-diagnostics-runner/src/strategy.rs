@@ -1,5 +1,6 @@
 use std::net::IpAddr;
 
+use ripdpi_diagnostics_transport::transport::TransportConfig;
 use ripdpi_proxy_config::ProxyRuntimeContext;
 
 pub(crate) mod adapters;
@@ -32,25 +33,34 @@ pub fn detect_strategy_probe_dns_tampering(
     targets: &[DomainTarget],
     runtime_context: Option<&ProxyRuntimeContext>,
 ) -> Option<StrategyProbeBaseline> {
-    let probe_context = ProbeExecutionContext::from_runtime_context(
-        ripdpi_diagnostics_transport::transport::direct_transport(),
+    let probe_context = ProbeExecutionContext::from_runtime_context(runtime_context).ok()?;
+    detect_strategy_probe_dns_tampering_with_context(
+        targets,
         runtime_context,
+        &ripdpi_diagnostics_transport::transport::direct_transport(),
+        &probe_context,
     )
-    .ok()?;
-    detect_strategy_probe_dns_tampering_with_context(targets, runtime_context, &probe_context)
 }
 
 pub fn detect_strategy_probe_dns_tampering_with_context(
     targets: &[DomainTarget],
     runtime_context: Option<&ProxyRuntimeContext>,
+    transport: &TransportConfig,
     probe_context: &ProbeExecutionContext,
 ) -> Option<StrategyProbeBaseline> {
-    detect_strategy_probe_dns_tampering_with_context_and_cancellation(targets, runtime_context, probe_context, || false)
+    detect_strategy_probe_dns_tampering_with_context_and_cancellation(
+        targets,
+        runtime_context,
+        transport,
+        probe_context,
+        || false,
+    )
 }
 
 pub fn detect_strategy_probe_dns_tampering_with_context_and_cancellation(
     targets: &[DomainTarget],
     runtime_context: Option<&ProxyRuntimeContext>,
+    transport: &TransportConfig,
     probe_context: &ProbeExecutionContext,
     is_cancelled: impl Fn() -> bool,
 ) -> Option<StrategyProbeBaseline> {
@@ -88,6 +98,7 @@ pub fn detect_strategy_probe_dns_tampering_with_context_and_cancellation(
             target,
             resolver_endpoint.clone(),
             resolver_context.resolver_id.as_deref(),
+            transport,
             probe_context,
             &is_cancelled,
         );
@@ -219,10 +230,11 @@ mod tests {
 
     #[test]
     fn cancelled_strategy_dns_does_not_start_system_resolution() {
-        let context = ProbeExecutionContext::new(ripdpi_diagnostics_transport::transport::direct_transport());
+        let context = ProbeExecutionContext::default();
         let baseline = detect_strategy_probe_dns_tampering_with_context_and_cancellation(
             &[target(), target()],
             None,
+            &ripdpi_diagnostics_transport::transport::direct_transport(),
             &context,
             || true,
         );

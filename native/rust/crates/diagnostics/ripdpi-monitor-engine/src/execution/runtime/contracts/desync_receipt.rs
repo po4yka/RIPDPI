@@ -18,7 +18,7 @@ impl CandidateDesyncExecutionReceipt {
         receipt: StrategyDesyncExecutionReceipt,
     ) -> Option<Self> {
         let candidate = Self { generation, attempt_token, receipt };
-        validation::is_valid(&candidate).then_some(candidate)
+        candidate.is_valid().then_some(candidate)
     }
 
     pub(crate) fn generation(&self) -> u64 {
@@ -34,7 +34,7 @@ impl CandidateDesyncExecutionReceipt {
     }
 
     pub(crate) fn is_valid(&self) -> bool {
-        validation::is_valid(self)
+        self.generation != 0 && validation::is_valid(&self.receipt)
     }
 }
 
