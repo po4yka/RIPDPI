@@ -13,7 +13,6 @@ mod fd;
 mod readiness;
 mod start;
 mod state;
-mod telemetry;
 mod validation;
 mod worker;
 
@@ -47,7 +46,7 @@ pub fn stop_session(handle: TunnelSessionId) -> Result<(), SessionError> {
     };
 
     pcap::pcap_retire(handle);
-    session.telemetry.mark_stop_requested();
+    session.telemetry.log_line("tunnel", "info", "tunnel stop requested");
     if stop_running_tunnel(&session, running, STOP_JOIN_TIMEOUT) {
         Ok(())
     } else {

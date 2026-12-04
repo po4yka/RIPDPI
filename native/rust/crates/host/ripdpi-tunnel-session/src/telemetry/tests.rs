@@ -6,8 +6,13 @@ use ripdpi_tunnel_core::DnsStatsSnapshot;
 use serde_json::{Value, json};
 use tracing_subscriber::prelude::*;
 
-use super::state::TunnelTelemetryState;
+use super::TunnelTelemetryState;
 use super::types::{NativeRuntimeEvent, NativeRuntimeSnapshot, SNAPSHOT_SCHEMA_VERSION, TunnelStatsSnapshot};
+
+fn socks5_config(address: &str, port: u16, relay_dns: bool) -> ripdpi_tunnel_config::Config {
+    let mapdns = if relay_dns { "mapdns:\n  address: 198.18.0.53\n  route-dns-through-socks5: true\n" } else { "" };
+    format!("schemaVersion: 2\nsocks5:\n  port: {port}\n  address: {address}\n{mapdns}").parse().expect("tunnel config")
+}
 
 fn assert_tunnel_snapshot_golden(name: &str, snapshot: &NativeRuntimeSnapshot) {
     let actual = canonicalize_json_with(
@@ -82,9 +87,9 @@ fn tunnel_telemetry_snapshot_reports_stats_and_drains_events() {
     with_tunnel_event_capture(|buffers| {
         let state = TunnelTelemetryState::new(None);
 
-        state.mark_upstream_started("127.0.0.1:1080".to_string());
+        state.mark_started(&socks5_config("127.0.0.1", 1080, false));
         state.record_error("boom".to_string());
-        state.mark_stop_requested();
+        state.log_line("tunnel", "info", "tunnel stop requested");
 
         let first = snapshot_with_captured_events(&state, (7, 70, 8, 80), &buffers);
         assert_eq!(first.state, "running");
@@ -118,9 +123,9 @@ fn tunnel_telemetry_and_stats_match_goldens() {
         assert_tunnel_stats_golden("tunnel_ready_stats", (0, 0, 0, 0));
 
         let state = TunnelTelemetryState::new(None);
-        state.mark_upstream_started("127.0.0.1:1080".to_string());
+        state.mark_started(&socks5_config("127.0.0.1", 1080, false));
         state.record_error("boom".to_string());
-        state.mark_stop_requested();
+        state.log_line("tunnel", "info", "tunnel stop requested");
 
         let running = snapshot_with_captured_events(&state, (7, 70, 8, 80), &buffers);
         assert_tunnel_snapshot_golden("tunnel_running_degraded_first_poll", &running);
@@ -149,13 +154,13 @@ fn tunnel_error_overwrite_keeps_latest_value() {
 #[test]
 fn tunnel_upstream_address_updated_on_restart() {
     let state = TunnelTelemetryState::new(None);
-    state.mark_upstream_started("10.0.0.1:1080".to_string());
+    state.mark_started(&socks5_config("10.0.0.1", 1080, false));
 
     let snap = state.snapshot((0, 0, 0, 0), DnsStatsSnapshot::default(), None, None);
     assert_eq!(snap.upstream_address.as_deref(), Some("10.0.0.1:1080"));
 
     state.mark_stopped();
-    state.mark_upstream_started("10.0.0.2:1080".to_string());
+    state.mark_started(&socks5_config("10.0.0.2", 1080, false));
 
     let snap2 = state.snapshot((0, 0, 0, 0), DnsStatsSnapshot::default(), None, None);
     assert_eq!(snap2.upstream_address.as_deref(), Some("10.0.0.2:1080"));
@@ -194,7 +199,7 @@ fn tunnel_snapshot_marks_relay_dns_route_as_fail_closed() {
     with_tunnel_event_capture(|buffers| {
         let state = TunnelTelemetryState::new(None);
 
-        state.mark_relay_dns_route("socks5", true);
+        state.mark_started(&socks5_config("127.0.0.1", 1080, true));
         let snapshot = state.snapshot((0, 0, 0, 0), DnsStatsSnapshot::default(), None, None);
         let native_events = buffers.drain_tunnel().into_iter().map(NativeRuntimeEvent::from).collect::<Vec<_>>();
 
@@ -212,7 +217,7 @@ fn tunnel_snapshot_reads_do_not_block_under_concurrent_writes() {
     use std::sync::Barrier;
 
     let state = Arc::new(TunnelTelemetryState::new(None));
-    state.mark_upstream_started("127.0.0.1:1080".to_string());
+    state.mark_started(&socks5_config("127.0.0.1", 1080, false));
     let barrier = Arc::new(Barrier::new(2));
     let iterations = 500;
 

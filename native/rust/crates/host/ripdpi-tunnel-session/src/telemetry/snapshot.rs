@@ -4,7 +4,7 @@ use ripdpi_native_log::drain_tunnel_events;
 use ripdpi_telemetry::LatencyDistributions;
 use ripdpi_tunnel_core::DnsStatsSnapshot;
 
-use super::state::TunnelTelemetryState;
+use super::TunnelTelemetryState;
 use super::types::{NativeRuntimeEvent, NativeRuntimeSnapshot, SNAPSHOT_SCHEMA_VERSION};
 
 impl TunnelTelemetryState {

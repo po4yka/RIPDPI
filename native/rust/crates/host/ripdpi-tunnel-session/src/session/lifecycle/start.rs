@@ -10,7 +10,6 @@ use super::super::registry::{TunnelSession, TunnelSessionState, lookup_tunnel_se
 use super::super::{SessionError, TunnelSessionId};
 use super::fd::adopt_tun_fd;
 use super::readiness::{defer_failed_tunnel_start_cleanup, wait_for_native_readiness};
-use super::telemetry::wire_session_telemetry;
 use super::worker::{WorkerLaunch, launch_tunnel_worker};
 use super::{ensure_tunnel_start_allowed, rollback_failed_tunnel_start, validate_tun_fd};
 
@@ -25,7 +24,7 @@ pub fn start_session(handle: TunnelSessionId, tun_fd: i32) -> Result<(), Session
 
     let cancel = Arc::new(CancellationToken::new());
     let stats = Arc::new(Stats::new());
-    wire_session_telemetry(&stats, &session.telemetry);
+    session.telemetry.observe_stats(&stats);
 
     {
         let mut state = session.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);

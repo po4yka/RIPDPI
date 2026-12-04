@@ -1,6 +1,6 @@
 use tracing::Level;
 
-use super::state::TunnelTelemetryState;
+use super::TunnelTelemetryState;
 use crate::config::TunnelLogContext;
 
 struct LogContextProjection<'a> {

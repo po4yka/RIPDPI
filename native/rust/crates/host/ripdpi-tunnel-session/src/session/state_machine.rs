@@ -98,7 +98,7 @@ impl TunnelSessionHarness {
             take_running_tunnel(&mut state)?
         };
 
-        session.telemetry.mark_stop_requested();
+        session.telemetry.log_line("tunnel", "info", "tunnel stop requested");
         running.0.cancel();
         let _ = running.1.join();
         Ok(())
