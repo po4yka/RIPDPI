@@ -8,6 +8,9 @@ import com.poyka.ripdpi.service.session.config.LearnedHostEntry
 import com.poyka.ripdpi.service.session.config.LearnedHostList
 import com.poyka.ripdpi.service.session.config.LearnedHostsController
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -19,7 +22,7 @@ import javax.inject.Inject
 
 internal data class LearnedHostsUiState(
     val query: String = "",
-    val hosts: List<LearnedHostEntry> = emptyList(),
+    val hosts: ImmutableList<LearnedHostEntry> = persistentListOf(),
     val next: LearnedHostCursor? = null,
     val loading: Boolean = true,
     val failed: Boolean = false,
@@ -77,7 +80,11 @@ internal class LearnedHostsViewModel
             state.value =
                 when (result) {
                     is LearnedHostList.Available -> {
-                        base.copy(hosts = base.hosts + result.hosts, next = result.next, loading = false)
+                        base.copy(
+                            hosts = (base.hosts + result.hosts).toImmutableList(),
+                            next = result.next,
+                            loading = false,
+                        )
                     }
 
                     LearnedHostList.Failed -> {

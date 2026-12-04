@@ -670,7 +670,7 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_vpn_root">VPN with packet access requested</string>
     <string name="strategy_compat_too_large">Profile exceeds the size limit for this report.</string>
     <string name="strategy_compat_external_hosts">The report did not inspect external host lists. Rule matching depends on their contents.</string>
-    <string name="strategy_compat_conflict">The command and the saved strategy chain cannot run together.</string>
+    <string name="strategy_compat_conflict">The command cannot run with the saved chain of strategies.</string>
     <string name="strategy_compat_command_editor">Open this nfqws2 profile in the command-line editor.</string>
     <string name="strategy_compat_status_supported">Supported</string>
     <string name="strategy_compat_status_different">Behavior differs</string>

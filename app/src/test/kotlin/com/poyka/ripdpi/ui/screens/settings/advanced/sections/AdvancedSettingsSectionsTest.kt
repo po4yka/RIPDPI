@@ -169,8 +169,12 @@ class AdvancedSettingsSectionsTest {
         composeRule.mainClock.advanceTimeBy(500)
         val warning = "Group 2 matches all traffic. Unreachable groups — 3."
         composeRule.waitUntil { composeRule.onAllNodesWithText(warning).fetchSemanticsNodes().isNotEmpty() }
-        composeRule.onNodeWithTag(RipDpiTestTags.advancedSave(AdvancedTextSetting.CommandLineArgs)).performClick()
-        assertEquals(shadowed, saved)
+        composeRule
+            .onNodeWithTag(RipDpiTestTags.advancedSave(AdvancedTextSetting.CommandLineArgs))
+            .performScrollTo()
+            .assertIsEnabled()
+            .performClick()
+        composeRule.runOnIdle { assertEquals(shadowed, saved) }
         input.performTextReplacement("$filtered --new --filter-udp=443 --new")
         composeRule.onNodeWithText(warning).assertDoesNotExist()
     }
