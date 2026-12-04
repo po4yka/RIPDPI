@@ -137,6 +137,41 @@ impl StrategyCombo {
     }
 }
 
+impl StrategyCombo {
+    pub fn canonical_hash(&self) -> u64 {
+        let mut bytes = Vec::with_capacity(18);
+        write_dim(&mut bytes, 0, self.split_offset_base.map(offset_base_disc));
+        write_dim(&mut bytes, 1, self.tls_record_offset_base.map(offset_base_disc));
+        write_dim(&mut bytes, 2, self.tlsrandrec_profile.map(tls_randrec_disc));
+        write_dim(&mut bytes, 3, self.udp_burst_profile.map(udp_burst_disc));
+        write_dim(&mut bytes, 4, self.quic_fake_profile.map(quic_fake_disc));
+        write_dim(&mut bytes, 5, self.fake_ttl.filter(|ttl| *ttl != u8::MAX));
+        if self.fake_ttl == Some(u8::MAX) {
+            bytes.extend_from_slice(&[5, 0x00]);
+        }
+        write_dim(&mut bytes, 6, self.entropy_mode.map(entropy_mode_disc));
+        if self.timing_jitter_profile.is_some() || self.oob_byte_placement.is_some() {
+            write_dim(&mut bytes, 7, self.timing_jitter_profile.map(timing_jitter_disc));
+            write_dim(&mut bytes, 8, self.oob_byte_placement.map(oob_placement_disc));
+        }
+        fnv1a_64(&bytes)
+    }
+}
+
+fn write_dim(out: &mut Vec<u8>, slot: usize, disc: Option<u8>) {
+    out.push(slot as u8);
+    out.push(disc.unwrap_or(0xFF));
+}
+
+pub(crate) fn fnv1a_64(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for &b in bytes {
+        hash ^= u64::from(b);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
+}
+
 /// Discriminant reserved for variants added to the non_exhaustive
 /// `ripdpi-config` / `ripdpi-desync` enums after this mapping was written.
 /// Distinct from every known variant and from the 0xFF "absent dimension"

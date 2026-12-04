@@ -39,6 +39,25 @@ pub struct ProfileLookupResult {
 }
 
 impl ProfileLookupResult {
+    fn unmatched() -> Self {
+        Self { reason: "noMatch", ..Self::default() }
+    }
+
+    fn matched(mut self, group_index: Option<usize>, reason: &'static str, rule: Option<String>) -> Self {
+        self.group_index = group_index;
+        self.reason = reason;
+        self.rule = rule;
+        self
+    }
+
+    fn fall_back_to_exclusion(mut self) -> Self {
+        if let Some(reason) = self.excluded_reason {
+            self.reason = reason;
+            self.rule.clone_from(&self.excluded_rule);
+        }
+        self
+    }
+
     fn record_exclusion(&mut self, index: usize, reason: &'static str, rule: impl FnOnce() -> String) {
         if self.excluded_group_index.is_none() {
             self.excluded_group_index = Some(index);
@@ -75,7 +94,7 @@ pub fn preview_profile(
         _ => TransportProtocol::Tcp,
     };
     let mut hint = TcpHint::Available;
-    let mut result = ProfileLookupResult { reason: "noMatch", ..Default::default() };
+    let mut result = ProfileLookupResult::unmatched();
     for (index, group) in config.groups.iter().enumerate() {
         if group.matches.detect != 0 || !transport_port_matches(group, target.port, transport) {
             continue;
@@ -111,16 +130,9 @@ pub fn preview_profile(
             Condition::GeoSite(rule) => ("geosite", Some(rule.to_owned())),
             Condition::Pass => endpoint_reason(group, target),
         };
-        result.group_index = decision.matches().then_some(index);
-        result.reason = reason;
-        result.rule = rule;
-        return Ok(result);
+        return Ok(result.matched(decision.matches().then_some(index), reason, rule));
     }
-    if let Some(reason) = result.excluded_reason {
-        result.reason = reason;
-        result.rule.clone_from(&result.excluded_rule);
-    }
-    Ok(result)
+    Ok(result.fall_back_to_exclusion())
 }
 
 #[derive(Clone, Copy)]

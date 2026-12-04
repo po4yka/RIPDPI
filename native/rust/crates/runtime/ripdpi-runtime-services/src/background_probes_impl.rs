@@ -56,7 +56,7 @@ impl BackgroundProbes for ServicesStateHandle {
             // Individual domain requests let proxy-runtime decide the execution order.
             for domain in REPROBE_DOMAINS {
                 let req = WarmupRequest { authority: (*domain).to_owned(), is_udp: false };
-                if self.warmup.tx.try_send(req).is_err() {
+                if !self.warmup.try_enqueue(req) {
                     tracing::debug!("background_probes: warmup channel full, dropping reprobe for {domain}");
                 }
             }
@@ -70,7 +70,7 @@ impl BackgroundProbes for ServicesStateHandle {
     /// normal routing pipeline.
     fn request_warmup(&self, authority: &str, is_udp: bool) {
         let req = WarmupRequest { authority: authority.to_owned(), is_udp };
-        if self.warmup.tx.try_send(req).is_err() {
+        if !self.warmup.try_enqueue(req) {
             tracing::debug!("background_probes: warmup channel full, dropping request for {authority}");
         }
     }

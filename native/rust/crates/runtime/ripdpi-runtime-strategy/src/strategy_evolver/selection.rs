@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use ripdpi_config::{OffsetBase, QuicFakeProfile};
 
 use super::StrategyEvolver;
-use super::shared_priors::{canonical_combo_hash, with_shared_priors};
+use super::shared_priors::with_shared_priors;
 use super::thompson_sampling::BetaParams;
 use super::types::{
     COMBO_POOL, ComboStats, ContextBanditState, LearningTargetBucket, StrategyCombo, StrategyFamily, combo_fitness_at,
@@ -31,7 +31,7 @@ impl StrategyEvolver {
         };
         let now_ms = self.monotonic_now_ms();
         let blended = |combo: &StrategyCombo| {
-            blended_success_mean(priors.get(&canonical_combo_hash(combo)), state.combos.get(combo))
+            blended_success_mean(priors.get(&combo.canonical_hash()), state.combos.get(combo))
                 .unwrap_or(UNKNOWN_ARM_MEAN)
         };
         let mut best = base.clone();
@@ -41,7 +41,7 @@ impl StrategyEvolver {
             if combo == base || !combo_matches_bucket(&combo, bucket) {
                 continue;
             }
-            if !priors.contains_key(&canonical_combo_hash(&combo)) {
+            if !priors.contains_key(&combo.canonical_hash()) {
                 continue;
             }
             // Same cooldown and attempt-budget source as random exploration.
@@ -206,7 +206,7 @@ fn shared_priors_for_candidates(base: &StrategyCombo, bucket: LearningTargetBuck
         std::iter::once(base.clone())
             .chain(pool)
             .filter_map(|combo| {
-                let hash = canonical_combo_hash(&combo);
+                let hash = combo.canonical_hash();
                 all.get(&hash).map(|prior| (hash, BetaParams { alpha: prior.alpha, beta: prior.beta }))
             })
             .collect()

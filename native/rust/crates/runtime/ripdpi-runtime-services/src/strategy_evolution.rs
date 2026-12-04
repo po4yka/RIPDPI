@@ -92,17 +92,7 @@ impl StrategyEvolutionResolver {
     }
 
     pub(crate) fn reset(&mut self) {
-        let previous = &self.evolver;
-        let mut evolver = StrategyEvolver::new(previous.is_enabled(), previous.epsilon())
-            .with_time_knobs(
-                previous.experiment_ttl_ms,
-                previous.decay_half_life_ms,
-                previous.cooldown_after_failures,
-                previous.cooldown_ms,
-            )
-            .with_learning_hardening(previous.max_arm_attempts, previous.penalties_enabled);
-        evolver.max_combos = previous.max_combos;
-        self.evolver = evolver;
+        self.evolver = self.evolver.restarted();
         self.pending.clear();
         self.generation = next_generation();
         self.next_attempt = 1;

@@ -1,6 +1,5 @@
 use ripdpi_failure_classifier::FailureClass;
 
-use super::experiment::discard_pending_experiment;
 use crate::strategy_evolver::types::{ComboStats, CooldownTransition, FITNESS_LATENCY_CAP_MS};
 use crate::strategy_evolver::{StrategyEvolver, StrategyExperiment};
 
@@ -46,7 +45,7 @@ impl StrategyEvolver {
     /// reward estimates.
     pub fn record_failure(&mut self, class: FailureClass) {
         if matches!(class, FailureClass::CapabilitySkipped | FailureClass::StrategyExecutionFailure) {
-            discard_pending_experiment(self);
+            self.clear_pending_experiment();
             return;
         }
 

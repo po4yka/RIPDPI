@@ -31,7 +31,7 @@ Source: `RememberedNetworkPolicyEntity` in `core/diagnostics-data/.../Diagnostic
 Source: `ripdpi-shared-priors` (`manifest.rs`, `parser.rs`) and `ripdpi-runtime-strategy` (`strategy_evolver/shared_priors.rs`, `selection.rs`).
 
 - The bundle is a signed manifest plus NDJSON records of `{combo_hash, alpha, beta}`.
-- `combo_hash` is `canonical_combo_hash(StrategyCombo)`, a stable hash over the evolver's strategy dimensions.
+- `combo_hash` is `StrategyCombo::canonical_hash`, a stable hash over the evolver's strategy dimensions.
 - The priors are global. A record has no network, region or access-type key.
 - Selection caps a prior at 8 pseudo-observations, so local evidence takes over quickly. This also bounds the effect of a poisoned prior.
 - The release channel stays off until the owner provisions a signing key and release URLs. That infrastructure is not complete.
@@ -42,7 +42,7 @@ The crate also holds `CoarseKey`, `CoarsePayload` and `OptInUploader`. They defi
 
 An aggregate is a sum over policies on one device for one report hour. It never holds a row per policy or per network.
 
-- `combo_hash`, computed on the device from the policy's strategy through `canonical_combo_hash`. This needs a defined mapping from a stored strategy signature to a `StrategyCombo`; no such mapping exists today.
+- `combo_hash`, computed on the device from the policy's strategy through `StrategyCombo::canonical_hash`. This needs a defined mapping from a stored strategy signature to a `StrategyCombo`; no such mapping exists today.
 - Outcome class: `validated` or `suppressed`.
 - `successes` and `failures`: the sums of `successCount` and `failureCount` over the policies in the bucket.
 - The network context that the field report already sends for the hour: the `network` object (`source`, `network_type`, and either MCC and MNC, or hint ASN and country, or neither).

@@ -1433,7 +1433,7 @@ impl ThreadPriors {
         let map = entries
             .iter()
             .map(|(combo, alpha, beta)| {
-                (canonical_combo_hash(combo), ripdpi_shared_priors::PriorParams { alpha: *alpha, beta: *beta })
+                (combo.canonical_hash(), ripdpi_shared_priors::PriorParams { alpha: *alpha, beta: *beta })
             })
             .collect();
         ripdpi_shared_priors::set_thread_priors_for_tests(Some(map));
@@ -1568,7 +1568,7 @@ fn signed_extreme_prior_keeps_mean_and_local_weight_cap() {
     use ripdpi_shared_priors::manifest::test_support::{generate_test_key, sign_manifest_bytes};
 
     let (mut evolver, winner, candidate) = tls_evolver_with_local_winner(local_stats(3, 1));
-    let hash = canonical_combo_hash(&candidate);
+    let hash = candidate.canonical_hash();
     let payload = format!("{{\"combo_hash\":{hash},\"alpha\":1e308,\"beta\":1e308}}\n");
     let key = generate_test_key();
     let manifest = sign_manifest_bytes(&key, payload.as_bytes(), 100, "https://example.invalid/priors.ndjson");

@@ -1,27 +1,24 @@
-use super::initialization::clear_pending_experiment;
 use crate::strategy_evolver::StrategyEvolver;
 
-pub(in crate::strategy_evolver) fn expired_experiment_age_ms(evolver: &StrategyEvolver, now_ms: u64) -> Option<u64> {
-    evolver.expired_experiment_age(evolver.current_experiment_started_ms?, now_ms)
-}
+impl StrategyEvolver {
+    pub(in crate::strategy_evolver) fn expired_experiment_age_ms(&self, now_ms: u64) -> Option<u64> {
+        self.expired_experiment_age(self.current_experiment_started_ms?, now_ms)
+    }
 
-pub(in crate::strategy_evolver) fn drop_expired_experiment(evolver: &mut StrategyEvolver, now_ms: u64) {
-    let Some(elapsed_ms) = expired_experiment_age_ms(evolver, now_ms) else {
-        return;
-    };
+    pub(in crate::strategy_evolver) fn drop_expired_experiment(&mut self, now_ms: u64) {
+        let Some(elapsed_ms) = self.expired_experiment_age_ms(now_ms) else {
+            return;
+        };
 
-    let dropped = evolver.current_experiment.take();
-    evolver.current_experiment_context = None;
-    evolver.current_experiment_family = None;
-    evolver.current_experiment_started_ms = None;
-    tracing::debug!(
-        combo = ?dropped,
-        elapsed_ms,
-        ttl_ms = evolver.experiment_ttl_ms,
-        "strategy evolution dropped experiment due to TTL expiry",
-    );
-}
-
-pub(in crate::strategy_evolver) fn discard_pending_experiment(evolver: &mut StrategyEvolver) {
-    clear_pending_experiment(evolver);
+        let dropped = self.current_experiment.take();
+        self.current_experiment_context = None;
+        self.current_experiment_family = None;
+        self.current_experiment_started_ms = None;
+        tracing::debug!(
+            combo = ?dropped,
+            elapsed_ms,
+            ttl_ms = self.experiment_ttl_ms,
+            "strategy evolution dropped experiment due to TTL expiry",
+        );
+    }
 }

@@ -37,6 +37,19 @@ impl StrategyEvolver {
         }
     }
 
+    pub fn restarted(&self) -> Self {
+        let mut evolver = Self::new(self.enabled, self.explore_epsilon)
+            .with_time_knobs(
+                self.experiment_ttl_ms,
+                self.decay_half_life_ms,
+                self.cooldown_after_failures,
+                self.cooldown_ms,
+            )
+            .with_learning_hardening(self.max_arm_attempts, self.penalties_enabled);
+        evolver.max_combos = self.max_combos;
+        evolver
+    }
+
     pub fn is_enabled(&self) -> bool {
         self.enabled
     }
@@ -50,7 +63,7 @@ impl StrategyEvolver {
             return;
         }
         self.current_learning_context = context;
-        clear_pending_experiment(self);
+        self.clear_pending_experiment();
     }
 
     pub fn current_learning_context(&self) -> &LearningContext {
@@ -58,11 +71,13 @@ impl StrategyEvolver {
     }
 }
 
-pub(in crate::strategy_evolver) fn clear_pending_experiment(evolver: &mut StrategyEvolver) {
-    evolver.current_experiment = None;
-    evolver.current_experiment_context = None;
-    evolver.current_experiment_family = None;
-    evolver.current_experiment_started_ms = None;
+impl StrategyEvolver {
+    pub(in crate::strategy_evolver) fn clear_pending_experiment(&mut self) {
+        self.current_experiment = None;
+        self.current_experiment_context = None;
+        self.current_experiment_family = None;
+        self.current_experiment_started_ms = None;
+    }
 }
 
 fn initial_rng_state() -> u64 {

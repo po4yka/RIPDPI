@@ -8,60 +8,13 @@ pub use ripdpi_shared_priors::{
     latest_shared_priors, with_shared_priors,
 };
 
-use crate::strategy_evolver::types::{
-    StrategyCombo, entropy_mode_disc, offset_base_disc, oob_placement_disc, quic_fake_disc, timing_jitter_disc,
-    tls_randrec_disc, udp_burst_disc,
-};
-
-/// Stable canonical hash of a [`StrategyCombo`] used as the key in shared
-/// priors bundles. Independent of [`std::hash::Hasher`] (whose algorithm
-/// is version-dependent). The first 14 bytes preserve the original 7-dimension
-/// wire form; timing and OOB dimensions are appended only when selected so
-/// hashes for legacy combos stay stable.
-pub fn canonical_combo_hash(combo: &StrategyCombo) -> u64 {
-    let mut bytes = Vec::with_capacity(18);
-    write_dim(&mut bytes, 0, combo.split_offset_base.map(offset_base_disc));
-    write_dim(&mut bytes, 1, combo.tls_record_offset_base.map(offset_base_disc));
-    write_dim(&mut bytes, 2, combo.tlsrandrec_profile.map(tls_randrec_disc));
-    write_dim(&mut bytes, 3, combo.udp_burst_profile.map(udp_burst_disc));
-    write_dim(&mut bytes, 4, combo.quic_fake_profile.map(quic_fake_disc));
-    // fake_ttl is a raw TTL, not an enum discriminant: 0xFF is reserved as
-    // the "absent dimension" marker, so Some(255) cannot be written as-is.
-    // Encode it with an explicit escape tail instead of clamping (clamping
-    // would collide with 254); every other value hashes exactly as before.
-    write_dim(&mut bytes, 5, combo.fake_ttl.filter(|ttl| *ttl != u8::MAX));
-    if combo.fake_ttl == Some(u8::MAX) {
-        bytes.extend_from_slice(&[5, 0x00]);
-    }
-    write_dim(&mut bytes, 6, combo.entropy_mode.map(entropy_mode_disc));
-    if combo.timing_jitter_profile.is_some() || combo.oob_byte_placement.is_some() {
-        write_dim(&mut bytes, 7, combo.timing_jitter_profile.map(timing_jitter_disc));
-        write_dim(&mut bytes, 8, combo.oob_byte_placement.map(oob_placement_disc));
-    }
-    fnv1a_64(&bytes)
-}
-
-fn write_dim(out: &mut Vec<u8>, slot: usize, disc: Option<u8>) {
-    out.push(slot as u8);
-    out.push(disc.unwrap_or(0xFF));
-}
-
-fn fnv1a_64(bytes: &[u8]) -> u64 {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for &b in bytes {
-        hash ^= u64::from(b);
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    hash
-}
-
 #[cfg(test)]
 mod tests {
     use ripdpi_config::OffsetBase;
     use ripdpi_desync::{AdaptiveOobBytePlacement, AdaptiveTimingJitterProfile};
 
-    use super::*;
     use crate::strategy_evolver::StrategyCombo;
+    use crate::strategy_evolver::types::fnv1a_64;
 
     #[test]
     fn canonical_combo_hash_is_stable_for_default_combo() {
@@ -77,7 +30,7 @@ mod tests {
             oob_byte_placement: None,
         };
         let expected = fnv1a_64(&[0, 0xFF, 1, 0xFF, 2, 0xFF, 3, 0xFF, 4, 0xFF, 5, 0xFF, 6, 0xFF]);
-        assert_eq!(canonical_combo_hash(&combo), expected);
+        assert_eq!(combo.canonical_hash(), expected);
     }
 
     #[test]
@@ -104,7 +57,7 @@ mod tests {
             timing_jitter_profile: None,
             oob_byte_placement: None,
         };
-        assert_ne!(canonical_combo_hash(&combo_a), canonical_combo_hash(&combo_b));
+        assert_ne!(combo_a.canonical_hash(), combo_b.canonical_hash());
     }
 
     #[test]
@@ -118,9 +71,9 @@ mod tests {
             ..StrategyCombo::default_combo()
         };
 
-        assert_ne!(canonical_combo_hash(&timing), canonical_combo_hash(&StrategyCombo::default_combo()));
-        assert_ne!(canonical_combo_hash(&oob), canonical_combo_hash(&StrategyCombo::default_combo()));
-        assert_ne!(canonical_combo_hash(&timing), canonical_combo_hash(&oob));
+        assert_ne!(timing.canonical_hash(), StrategyCombo::default_combo().canonical_hash());
+        assert_ne!(oob.canonical_hash(), StrategyCombo::default_combo().canonical_hash());
+        assert_ne!(timing.canonical_hash(), oob.canonical_hash());
     }
 
     #[test]
@@ -130,8 +83,8 @@ mod tests {
         let absent = StrategyCombo { fake_ttl: None, ..StrategyCombo::default_combo() };
         let max_ttl = StrategyCombo { fake_ttl: Some(255), ..StrategyCombo::default_combo() };
         let ttl_254 = StrategyCombo { fake_ttl: Some(254), ..StrategyCombo::default_combo() };
-        assert_ne!(canonical_combo_hash(&absent), canonical_combo_hash(&max_ttl));
-        assert_ne!(canonical_combo_hash(&absent), canonical_combo_hash(&ttl_254));
-        assert_ne!(canonical_combo_hash(&max_ttl), canonical_combo_hash(&ttl_254));
+        assert_ne!(absent.canonical_hash(), max_ttl.canonical_hash());
+        assert_ne!(absent.canonical_hash(), ttl_254.canonical_hash());
+        assert_ne!(max_ttl.canonical_hash(), ttl_254.canonical_hash());
     }
 }

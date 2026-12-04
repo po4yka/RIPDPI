@@ -5,7 +5,7 @@ use crate::strategy_evolver::{StrategyCombo, StrategyEvolver};
 impl StrategyEvolver {
     /// Returns unexpired pending experiment hints without mutating state.
     pub fn peek_hints(&self) -> Option<AdaptivePlannerHints> {
-        if !self.enabled || super::experiment::expired_experiment_age_ms(self, self.monotonic_now_ms()).is_some() {
+        if !self.enabled || self.expired_experiment_age_ms(self.monotonic_now_ms()).is_some() {
             return None;
         }
         self.current_experiment.as_ref().map(StrategyCombo::to_hints)
@@ -22,7 +22,7 @@ impl StrategyEvolver {
         }
 
         let now_ms = self.monotonic_now_ms();
-        super::experiment::drop_expired_experiment(self, now_ms);
+        self.drop_expired_experiment(now_ms);
 
         if let Some(ref combo) = self.current_experiment {
             let hints = combo.to_hints();
@@ -34,25 +34,22 @@ impl StrategyEvolver {
             return Some(hints);
         }
 
-        Some(start_next_experiment(self, now_ms))
+        Some(self.start_next_experiment(now_ms))
     }
-}
 
-pub(in crate::strategy_evolver) fn start_next_experiment(
-    evolver: &mut StrategyEvolver,
-    now_ms: u64,
-) -> AdaptivePlannerHints {
-    let combo = evolver.select_next_combo();
-    let hints = combo.to_hints();
-    tracing::debug!(
-        combo = ?combo,
-        hints = ?hints,
-        context = ?evolver.current_learning_context,
-        "strategy evolution selected combo, overriding per-flow adaptive tuning",
-    );
-    evolver.current_experiment_context = Some(evolver.current_learning_context.clone());
-    evolver.current_experiment_family = Some(combo.family());
-    evolver.current_experiment_started_ms = Some(now_ms);
-    evolver.current_experiment = Some(combo);
-    hints
+    fn start_next_experiment(&mut self, now_ms: u64) -> AdaptivePlannerHints {
+        let combo = self.select_next_combo();
+        let hints = combo.to_hints();
+        tracing::debug!(
+            combo = ?combo,
+            hints = ?hints,
+            context = ?self.current_learning_context,
+            "strategy evolution selected combo, overriding per-flow adaptive tuning",
+        );
+        self.current_experiment_context = Some(self.current_learning_context.clone());
+        self.current_experiment_family = Some(combo.family());
+        self.current_experiment_started_ms = Some(now_ms);
+        self.current_experiment = Some(combo);
+        hints
+    }
 }

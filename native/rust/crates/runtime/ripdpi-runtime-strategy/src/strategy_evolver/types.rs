@@ -16,11 +16,7 @@ pub(crate) use context::ContextBanditState;
 pub(crate) use context::FamilyStats;
 pub(crate) use identity::StrategyFamily;
 #[cfg(test)]
-pub(crate) use identity::UNKNOWN_VARIANT_DISC;
-pub(crate) use identity::{
-    entropy_mode_disc, offset_base_disc, oob_placement_disc, quic_fake_disc, timing_jitter_disc, tls_randrec_disc,
-    udp_burst_disc,
-};
+pub(crate) use identity::{UNKNOWN_VARIANT_DISC, entropy_mode_disc, fnv1a_64, quic_fake_disc};
 pub(crate) use pool::{COMBO_POOL, combo_from_pool};
 pub(crate) use stats::{CooldownTransition, FITNESS_LATENCY_CAP_MS, combo_fitness_at, combo_fitness_at_with_penalties};
 #[cfg(test)]

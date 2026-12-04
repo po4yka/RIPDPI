@@ -5,7 +5,11 @@ impl StrategyEvolver {
     /// timestamps. Independent of `SystemTime`, so TTL/decay/cooldown
     /// survive NTP corrections.
     pub(in crate::strategy_evolver) fn monotonic_now_ms(&self) -> u64 {
-        monotonic_now_ms(self)
+        #[cfg(test)]
+        if let Some(override_ms) = self.test_clock_override_ms {
+            return override_ms;
+        }
+        self.epoch.elapsed().as_millis() as u64
     }
 
     /// Test-only: pin the evolver's monotonic clock so TTL / decay /
@@ -14,12 +18,4 @@ impl StrategyEvolver {
     pub(in crate::strategy_evolver) fn set_test_clock_ms(&mut self, ms: u64) {
         self.test_clock_override_ms = Some(ms);
     }
-}
-
-pub(in crate::strategy_evolver) fn monotonic_now_ms(evolver: &StrategyEvolver) -> u64 {
-    #[cfg(test)]
-    if let Some(override_ms) = evolver.test_clock_override_ms {
-        return override_ms;
-    }
-    evolver.epoch.elapsed().as_millis() as u64
 }

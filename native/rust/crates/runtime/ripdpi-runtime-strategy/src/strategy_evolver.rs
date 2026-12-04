@@ -87,7 +87,7 @@ pub use probe_results::{
 pub use shared_priors::{
     ACTIVE_BROAD_BETA_PSEUDO_FAILURES, AppliedPriors, ApplyError, ManifestError, ProtocolThreatPriors,
     SHARED_PRIORS_PUB_KEY, SharedPriorsError, SharedPriorsManifest, apply_global_shared_priors,
-    apply_global_shared_priors_with_embedded_key, apply_priors, apply_priors_with_embedded_key, canonical_combo_hash,
+    apply_global_shared_priors_with_embedded_key, apply_priors, apply_priors_with_embedded_key,
     global_protocol_threat_priors_len, global_shared_priors_len, is_production_key_set, latest_protocol_threat_priors,
     latest_shared_priors, with_shared_priors,
 };

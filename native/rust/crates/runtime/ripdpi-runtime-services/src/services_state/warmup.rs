@@ -22,6 +22,10 @@ impl WarmupQueueHandle {
         Self { tx, rx: Mutex::new(Some(rx)) }
     }
 
+    pub(crate) fn try_enqueue(&self, request: WarmupRequest) -> bool {
+        self.tx.try_send(request).is_ok()
+    }
+
     pub(crate) fn take_receiver(&self) -> Option<std::sync::mpsc::Receiver<WarmupRequest>> {
         self.rx.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take()
     }
