@@ -16,15 +16,16 @@ impl RawWriteActionExecutor {
         accounting: &mut FallbackAccounting,
     ) -> Result<(), OutboundSendError> {
         if let Some(strategy_family) = context.strategy_family {
-            let committed = write_strategy_payload_named(
-                writer,
-                bytes,
-                write_action_name(strategy_family),
-                strategy_family,
-                accounting.fallback(),
-                accounting.bytes_committed(),
-            )?;
-            accounting.set_bytes_committed(committed);
+            accounting.commit_named(|fallback, prior| {
+                write_strategy_payload_named(
+                    writer,
+                    bytes,
+                    write_action_name(strategy_family),
+                    strategy_family,
+                    fallback,
+                    prior,
+                )
+            })?;
         } else {
             accounting.add_transport_write(write_transport_payload(writer, bytes))?;
         }

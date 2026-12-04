@@ -69,33 +69,30 @@ impl PrivilegedActionExecutor {
         accounting: &mut FallbackAccounting,
     ) -> Result<(), OutboundSendError> {
         if let Some(strategy_family) = context.strategy_family {
-            match send_ip_fragmented_tcp_action_named(
-                writer,
-                bytes,
-                split_offset,
-                context.default_ttl,
-                None,
-                disorder,
-                ipv6_ext,
-                platform::TcpFlagOverrides::default(),
-                context.ip_id_mode,
-                "write_ipfrag2",
-                strategy_family,
-                accounting.fallback(),
-                accounting.bytes_committed(),
-            ) {
-                Ok(committed) => accounting.set_bytes_committed(committed),
+            let sent = accounting.commit_named(|fallback, prior| {
+                send_ip_fragmented_tcp_action_named(
+                    writer,
+                    bytes,
+                    split_offset,
+                    context.default_ttl,
+                    None,
+                    disorder,
+                    ipv6_ext,
+                    platform::TcpFlagOverrides::default(),
+                    context.ip_id_mode,
+                    "write_ipfrag2",
+                    strategy_family,
+                    fallback,
+                    prior,
+                )
+            });
+            match sent {
+                Ok(()) => {}
                 Err(err) if strategy_family == "ipfrag2" && should_fallback_ipfrag2_tcp_error(err.source_error()) => {
                     log_ipfrag2_flow_fallback(&err);
-                    let committed = write_strategy_payload_named(
-                        writer,
-                        bytes,
-                        "write_ipfrag2",
-                        strategy_family,
-                        accounting.fallback(),
-                        accounting.bytes_committed(),
-                    )?;
-                    accounting.set_bytes_committed(committed);
+                    accounting.commit_named(|fallback, prior| {
+                        write_strategy_payload_named(writer, bytes, "write_ipfrag2", strategy_family, fallback, prior)
+                    })?;
                 }
                 Err(err) => return Err(err),
             }
@@ -152,8 +149,7 @@ impl PrivilegedActionExecutor {
             }
             Err(err) if should_fallback_seqovl_error_kind(err.kind()) => {
                 tracing::warn!("seqovl fallback to split: {err}");
-                accounting.mark_seq_overlap_fallback();
-                accounting.add_transport_write(write_transport_payload(writer, real_chunk))?;
+                accounting.fall_back_from_seq_overlap(write_transport_payload(writer, real_chunk))?;
                 if !real_chunk.is_empty() {
                     accounting.record_real_write(real_chunk.len());
                 }

@@ -392,11 +392,11 @@ mod enabled {
             let output = match result {
                 Value::String(output) => Some(output.as_bytes().to_vec()),
                 Value::Integer(verdict) => {
-                    call_plan.verdict = verdict_from_lua(lua_verdict_action(verdict)?).or(call_plan.verdict);
+                    call_plan.take_returned_verdict(verdict_from_lua(lua_verdict_action(verdict)?));
                     None
                 }
                 Value::Number(verdict) => {
-                    call_plan.verdict = verdict_from_lua(lua_verdict_action(verdict as i64)?).or(call_plan.verdict);
+                    call_plan.take_returned_verdict(verdict_from_lua(lua_verdict_action(verdict as i64)?));
                     None
                 }
                 Value::Nil | Value::Boolean(_) => None,
@@ -414,11 +414,7 @@ mod enabled {
                     return Err(LuaError::Call("unsupported Lua packet header modification".to_owned()));
                 }
                 let modified = dis.get::<LuaString>("payload").map_err(to_call)?;
-                let modifier_only = call_plan
-                    .actions
-                    .iter()
-                    .all(|action| matches!(action, DesyncAction::SetTtl(_) | DesyncAction::RestoreDefaultTtl));
-                if modifier_only {
+                if call_plan.only_changes_ttl() {
                     let udp = ctx.dissect.is_udp.unwrap_or_else(|| is_udp_classified(&ctx.dissect.proto));
                     // The packet adapter does not translate later TCP sequence numbers or ACKs.
                     if !udp && modified.as_bytes().len() != ctx.payload.len() {
@@ -1014,6 +1010,40 @@ mod enabled {
             self.actions.push(action);
             Ok(())
         }
+
+        fn apply(&mut self, action: DesyncAction) -> mlua::Result<()> {
+            self.push(action)?;
+            self.verdict = Some(StrategyVerdict::Apply);
+            Ok(())
+        }
+
+        fn apply_split(&mut self, offset: usize, disorder: bool, ttl: Option<u8>) -> mlua::Result<()> {
+            if let Some(ttl) = ttl
+                && self.actions.last() != Some(&DesyncAction::SetTtl(ttl))
+            {
+                self.push(DesyncAction::SetTtl(ttl))?;
+            }
+            self.apply(DesyncAction::Split { offset, disorder })
+        }
+
+        fn apply_socket_send(&mut self, bytes: Vec<u8>, seq: i64, safe: bool) -> mlua::Result<()> {
+            self.raw_socket_sends.push((self.actions.len(), seq, safe));
+            self.apply(DesyncAction::RawSend(bytes))
+        }
+
+        fn decide(&mut self, verdict: StrategyVerdict) {
+            self.verdict = Some(verdict);
+        }
+
+        fn take_returned_verdict(&mut self, verdict: Option<StrategyVerdict>) {
+            self.verdict = verdict.or(self.verdict);
+        }
+
+        fn only_changes_ttl(&self) -> bool {
+            self.actions
+                .iter()
+                .all(|action| matches!(action, DesyncAction::SetTtl(_) | DesyncAction::RestoreDefaultTtl))
+        }
     }
 
     struct LuaCallOutcome {
@@ -1263,11 +1293,10 @@ mod enabled {
                                 _ => false,
                             });
                         let seq = dis.get::<Table>("tcp").and_then(|tcp| tcp.get::<i64>("th_seq")).unwrap_or(-1);
-                        let index = plan.actions.len();
-                        plan.raw_socket_sends.push((index, seq, safe));
+                        plan.apply_socket_send(payload.as_bytes().to_vec(), seq, safe)?;
+                    } else {
+                        plan.apply(DesyncAction::RawSend(payload.as_bytes().to_vec()))?;
                     }
-                    plan.push(DesyncAction::RawSend(payload.as_bytes().to_vec()))?;
-                    plan.verdict = Some(StrategyVerdict::Apply);
                 }
                 Ok(true)
             })
@@ -1318,7 +1347,7 @@ mod enabled {
         let pass_plan = Arc::clone(&call_plan);
         let pass = lua
             .create_function(move |_, ()| {
-                lock_lua_call_plan(&pass_plan)?.verdict = Some(StrategyVerdict::FallbackPlain);
+                lock_lua_call_plan(&pass_plan)?.decide(StrategyVerdict::FallbackPlain);
                 Ok(VERDICT_PASS)
             })
             .map_err(to_call)?;
@@ -1327,7 +1356,7 @@ mod enabled {
         let drop_plan = Arc::clone(&call_plan);
         let drop_fn = lua
             .create_function(move |_, ()| {
-                lock_lua_call_plan(&drop_plan)?.verdict = Some(StrategyVerdict::Drop);
+                lock_lua_call_plan(&drop_plan)?.decide(StrategyVerdict::Drop);
                 Ok(VERDICT_DROP)
             })
             .map_err(to_call)?;
@@ -1336,14 +1365,7 @@ mod enabled {
         let split_plan = Arc::clone(&call_plan);
         let split = lua
             .create_function(move |_, (offset, disorder, ttl): (usize, bool, Option<u8>)| {
-                let mut plan = lock_lua_call_plan(&split_plan)?;
-                if let Some(ttl) = ttl
-                    && plan.actions.last() != Some(&DesyncAction::SetTtl(ttl))
-                {
-                    plan.push(DesyncAction::SetTtl(ttl))?;
-                }
-                plan.push(DesyncAction::Split { offset, disorder })?;
-                plan.verdict = Some(StrategyVerdict::Apply);
+                lock_lua_call_plan(&split_plan)?.apply_split(offset, disorder, ttl)?;
                 Ok(VERDICT_MODIFY)
             })
             .map_err(to_call)?;
@@ -1353,8 +1375,7 @@ mod enabled {
         let rawsend = lua
             .create_function(move |_, bytes: LuaString| {
                 let mut plan = lock_lua_call_plan(&rawsend_plan)?;
-                plan.push(DesyncAction::RawSend(bytes.as_bytes().to_vec()))?;
-                plan.verdict = Some(StrategyVerdict::Apply);
+                plan.apply(DesyncAction::RawSend(bytes.as_bytes().to_vec()))?;
                 Ok(VERDICT_MODIFY)
             })
             .map_err(to_call)?;
@@ -1364,8 +1385,7 @@ mod enabled {
         let wsize = lua
             .create_function(move |_, window: u32| {
                 let mut plan = lock_lua_call_plan(&wsize_plan)?;
-                plan.push(DesyncAction::SetWindowClamp(window))?;
-                plan.verdict = Some(StrategyVerdict::Apply);
+                plan.apply(DesyncAction::SetWindowClamp(window))?;
                 Ok(VERDICT_MODIFY)
             })
             .map_err(to_call)?;
@@ -1394,8 +1414,7 @@ mod enabled {
         let fake = lua
             .create_function(move |_, (ttl, sni_mode, payload_file): (Option<u8>, Option<String>, Option<String>)| {
                 let mut plan = lock_lua_call_plan(&fake_plan)?;
-                plan.push(DesyncAction::WriteFake { ttl, sni_mode, payload_file })?;
-                plan.verdict = Some(StrategyVerdict::Apply);
+                plan.apply(DesyncAction::WriteFake { ttl, sni_mode, payload_file })?;
                 Ok(VERDICT_MODIFY)
             })
             .map_err(to_call)?;
@@ -1407,8 +1426,7 @@ mod enabled {
             .create_function(move |_, (offset, byte): (usize, u8)| {
                 let mut plan = lock_lua_call_plan(&oob_plan)?;
                 let prefix = payload.get(..offset.min(payload.len())).unwrap_or_default().to_vec();
-                plan.push(DesyncAction::WriteUrgent { prefix, urgent_byte: byte })?;
-                plan.verdict = Some(StrategyVerdict::Apply);
+                plan.apply(DesyncAction::WriteUrgent { prefix, urgent_byte: byte })?;
                 Ok(VERDICT_MODIFY)
             })
             .map_err(to_call)?;
@@ -1421,8 +1439,7 @@ mod enabled {
                     return Err(mlua::Error::external("udplen delta must be non-negative; zero is a no-op"));
                 }
                 let mut plan = lock_lua_call_plan(&udplen_plan)?;
-                plan.push(DesyncAction::UdpLen { delta })?;
-                plan.verdict = Some(StrategyVerdict::Apply);
+                plan.apply(DesyncAction::UdpLen { delta })?;
                 Ok(VERDICT_MODIFY)
             })
             .map_err(to_call)?;

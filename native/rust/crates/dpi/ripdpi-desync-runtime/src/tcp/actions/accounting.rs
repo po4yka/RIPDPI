@@ -36,8 +36,12 @@ impl FallbackAccounting {
         self.fallback
     }
 
-    pub(super) fn mark_seq_overlap_fallback(&mut self) {
+    pub(super) fn fall_back_from_seq_overlap(
+        &mut self,
+        result: Result<usize, OutboundSendError>,
+    ) -> Result<(), OutboundSendError> {
         self.seq_overlap_fell_back = true;
+        self.add_transport_write(result)
     }
 
     pub(super) fn seq_overlap_fell_back(&self) -> bool {
@@ -48,8 +52,12 @@ impl FallbackAccounting {
         self.bytes_committed
     }
 
-    pub(super) fn set_bytes_committed(&mut self, bytes_committed: usize) {
-        self.bytes_committed = bytes_committed;
+    pub(super) fn commit_named(
+        &mut self,
+        action: impl FnOnce(Option<&'static str>, usize) -> Result<usize, OutboundSendError>,
+    ) -> Result<(), OutboundSendError> {
+        self.bytes_committed = action(self.fallback, self.bytes_committed)?;
+        Ok(())
     }
 
     pub(super) fn add_bytes_committed(&mut self, bytes_committed: usize) {

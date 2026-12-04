@@ -68,6 +68,22 @@ impl TlsPreludeState {
         Some(record)
     }
 
+    fn set_record_minor(&mut self, tlsminor: u8) {
+        self.header[2] = tlsminor;
+    }
+
+    fn insert_boundary(&mut self, pos: usize) -> bool {
+        let previous_count = self.boundaries.len();
+        insert_boundary(&mut self.boundaries, pos);
+        self.boundaries.len() > previous_count
+    }
+
+    fn replace_boundaries(&mut self, boundaries: Vec<usize>) -> bool {
+        let changed = boundaries != self.boundaries;
+        self.boundaries = boundaries;
+        changed
+    }
+
     fn serialize(&self) -> Result<Vec<u8>, DesyncError> {
         let mut output = Vec::with_capacity(self.payload.len() + self.boundaries.len() * 5);
         let mut start = 0usize;
@@ -143,9 +159,7 @@ fn apply_tlsrec_prelude_step(
             remaining -= 1;
             continue;
         }
-        let previous_count = state.boundaries.len();
-        insert_boundary(&mut state.boundaries, pos);
-        if state.boundaries.len() > previous_count {
+        if state.insert_boundary(pos) {
             resolved_offset.get_or_insert(pos);
         }
         lp = pos as i64;
@@ -212,9 +226,7 @@ fn apply_tlsrandrec_prelude_step(
     if boundaries.last().copied() != Some(state.payload.len()) {
         return Ok(None);
     }
-    let changed = boundaries != state.boundaries;
-    state.boundaries = boundaries;
-    Ok(changed.then_some(marker))
+    Ok(state.replace_boundaries(boundaries).then_some(marker))
 }
 
 fn resolve_tlsrandrec_fragment_sizes(
@@ -308,7 +320,7 @@ fn apply_prelude(
         let mut rng = OracleRng::seeded(seed);
         if let Some(mut state) = prelude_state {
             if let Some(tlsminor) = group.actions.tlsminor {
-                state.header[2] = tlsminor;
+                state.set_record_minor(tlsminor);
             }
             for step in prelude_steps {
                 if !activation_filter_matches(step.activation_filter(), context) {

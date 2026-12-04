@@ -29,22 +29,26 @@ impl TtlOobActionExecutor {
             return Ok(false);
         }
 
-        let (should_restore_ttl, committed) = write_payload_with_android_ttl_fallback(
-            lowering_caps,
-            writer,
-            bytes,
-            *ttl_modified,
-            write_action_name(strategy_family),
-            restore_ttl_action_name(strategy_family),
-            strategy_family,
-            accounting.fallback(),
-            accounting.bytes_committed(),
-        )?;
+        let mut should_restore_ttl = false;
+        accounting.commit_named(|fallback, prior| {
+            let (restore, committed) = write_payload_with_android_ttl_fallback(
+                lowering_caps,
+                writer,
+                bytes,
+                *ttl_modified,
+                write_action_name(strategy_family),
+                restore_ttl_action_name(strategy_family),
+                strategy_family,
+                fallback,
+                prior,
+            )?;
+            should_restore_ttl = restore;
+            Ok(committed)
+        })?;
         if !should_restore_ttl {
             lowering_caps.mark_disorder_ttl_skipped();
         }
         *ttl_modified = should_restore_ttl;
-        accounting.set_bytes_committed(committed);
         Ok(true)
     }
 
@@ -60,34 +64,31 @@ impl TtlOobActionExecutor {
         if let Some(strategy_family) = context.strategy_family {
             let action_name = oob_action_name(strategy_family);
             if accounting.has_android_ttl_fallback() && *ttl_modified {
-                let (should_restore_ttl, committed) = send_oob_with_android_ttl_fallback(
-                    lowering_caps,
-                    writer,
-                    prefix,
-                    urgent_byte,
-                    *ttl_modified,
-                    action_name,
-                    restore_ttl_action_name(strategy_family),
-                    strategy_family,
-                    accounting.fallback(),
-                    accounting.bytes_committed(),
-                )?;
+                let mut should_restore_ttl = false;
+                accounting.commit_named(|fallback, prior| {
+                    let (restore, committed) = send_oob_with_android_ttl_fallback(
+                        lowering_caps,
+                        writer,
+                        prefix,
+                        urgent_byte,
+                        *ttl_modified,
+                        action_name,
+                        restore_ttl_action_name(strategy_family),
+                        strategy_family,
+                        fallback,
+                        prior,
+                    )?;
+                    should_restore_ttl = restore;
+                    Ok(committed)
+                })?;
                 if !should_restore_ttl {
                     lowering_caps.mark_disorder_ttl_skipped();
                 }
                 *ttl_modified = should_restore_ttl;
-                accounting.set_bytes_committed(committed);
             } else {
-                let committed = send_oob_action_named(
-                    writer,
-                    prefix,
-                    urgent_byte,
-                    action_name,
-                    strategy_family,
-                    accounting.fallback(),
-                    accounting.bytes_committed(),
-                )?;
-                accounting.set_bytes_committed(committed);
+                accounting.commit_named(|fallback, prior| {
+                    send_oob_action_named(writer, prefix, urgent_byte, action_name, strategy_family, fallback, prior)
+                })?;
             }
         } else {
             accounting.add_transport_write(send_transport_oob_payload(writer, prefix, urgent_byte))?;
