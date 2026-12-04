@@ -18,8 +18,6 @@ The exit-IP limiter is `Arc`-backed, so every `RuntimeState` clone shares one se
 
 The refusal trials are ephemeral, diagnostics-only accounting for failed upstream connection trials. The set holds keyed aliases only; neither host names nor aliases leave the runtime. Its mutex is never held together with another `RuntimeState` lock.
 
-Both counters are independent diagnostic totals and use `Relaxed`: no state is published through them, the mutex alone decides whether a refusal is a duplicate, and a snapshot needs atomicity, not an order across the two fields.
-
 ### desync.rs#DesyncContext
 
 `ttl_unavailable` is a session-level flag. Once one connection finds that the kernel rejects per-socket TTL changes (`EROFS` on Android), every later connection skips TTL desync actions at once.

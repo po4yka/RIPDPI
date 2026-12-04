@@ -29,7 +29,7 @@ EXCLUDED_PREFIXES = ("native/rust/vendor/", "native/zapret2/", ".agents/vendor/"
 
 EXEMPT = re.compile(
     r"^[/*!#\s]*("
-    r"safety:|"
+    r"safety:|ordering:|"
     r"noqa\b|type:\s*ignore|pragma\b|pylint:|fmt:\s*(off|on|skip)|nosec\b|"
     r"shellcheck\s|ktlint-(disable|enable)|@formatter:|language=|noinspection\b|"
     r"spdx-license-identifier|-\*-"

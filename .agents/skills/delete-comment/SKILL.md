@@ -38,7 +38,7 @@ If a comment is two categories, use the stronger one: decision record, then excu
 
 ## Keep these
 
-- `// SAFETY:` comments and rustdoc or KDoc `# Safety` and `# Cancel safety` sections. The ratchet does not count them. When you delete the other lines of such a KDoc block, keep its `/**` and `*/`.
+- `// SAFETY:` comments, `// Ordering:` comments that justify an atomic ordering at its call site, and rustdoc or KDoc `# Safety` and `# Cancel safety` sections. The ratchet does not count them. When you delete the other lines of such a KDoc block, keep its `/**` and `*/`.
 - Tool directives (`noqa`, `shellcheck`, `ktlint-disable`, `language=`, `@formatter:`), shebangs, and licence headers. The ratchet does not count them.
 - Vendored trees: `native/rust/vendor/`, `native/zapret2/`, `.agents/vendor/`.
 - A comment that a gate needs: docs in a crate with `#![deny(missing_docs)]`, or the only content of a body that detekt `EmptyCatchBlock` or `EmptyFunctionBlock` would flag. Leave it; it stays in the baseline. Report it.

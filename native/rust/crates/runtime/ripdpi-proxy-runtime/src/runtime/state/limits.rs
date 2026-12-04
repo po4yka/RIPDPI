@@ -100,6 +100,7 @@ impl Default for CandidateRefusalTrials {
 
 impl CandidateRefusalTrials {
     fn note_connection_refused(&self, target: SocketAddr, logical_target: Option<&str>) {
+        // Ordering: this is a diagnostic total only; it publishes no associated data.
         self.connection_refused_count.fetch_add(1, Ordering::Relaxed);
         let mut alias = self.hasher.build_hasher();
         match logical_target.map(str::trim).filter(|host| !host.is_empty()) {
@@ -112,11 +113,13 @@ impl CandidateRefusalTrials {
         let alias = alias.finish();
         let duplicate = !self.aliases.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(alias);
         if duplicate {
+            // Ordering: this is a diagnostic total only; aliases are serialized by the mutex above.
             self.duplicate_refusal_count.fetch_add(1, Ordering::Relaxed);
         }
     }
 
     fn counters(&self) -> CandidateRefusalCounters {
+        // Ordering: independent diagnostic snapshots need atomicity, not a cross-field total order.
         CandidateRefusalCounters {
             connection_refused_count: self.connection_refused_count.load(Ordering::Relaxed),
             duplicate_refusal_count: self.duplicate_refusal_count.load(Ordering::Relaxed),

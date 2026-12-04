@@ -45,6 +45,15 @@ class CommentCountTests(unittest.TestCase):
         )
         self.assertEqual(sorted(sut.counted_lines("a.rs", source)), [1, 7, 8, 13])
 
+    def test_atomic_ordering_comments_are_exempt(self) -> None:
+        source = (
+            "// Ordering: a diagnostic total only.\n"
+            "n.fetch_add(1, Ordering::Relaxed);\n"
+            "/// Ordering: independent totals.\n"
+            "// the order of steps\n"
+        )
+        self.assertEqual(sorted(sut.counted_lines("a.rs", source)), [4])
+
     def test_kdoc_delimiters_of_a_cancel_safety_block_are_exempt(self) -> None:
         source = "/**\n * Binds the tunnel.\n *\n * # Cancel safety:\n * Not cancellable.\n */\nfun f() {}\n"
         self.assertEqual(sorted(sut.counted_lines("a.kt", source)), [2])
