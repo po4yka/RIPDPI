@@ -1,5 +1,5 @@
 {
- "total": 44754,
+ "total": 44750,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -1668,7 +1668,7 @@
   "native/rust/crates/android/ripdpi-amneziawg-android/src/registry.rs": 1,
   "native/rust/crates/android/ripdpi-amneziawg-android/src/telemetry.rs": 7,
   "native/rust/crates/android/ripdpi-amneziawg-android/src/vpn_protect.rs": 30,
-  "native/rust/crates/android/ripdpi-android-bridge-support/src/lib.rs": 95,
+  "native/rust/crates/android/ripdpi-android-bridge-support/src/lib.rs": 92,
   "native/rust/crates/android/ripdpi-android-diagnostics-adapter/src/scan.rs": 2,
   "native/rust/crates/android/ripdpi-android-platform-adapter/src/dns_morph.rs": 2,
   "native/rust/crates/android/ripdpi-android-platform-adapter/src/doq.rs": 9,
@@ -2331,7 +2331,6 @@
   "native/rust/crates/host/ripdpi-proxy-telemetry/src/autolearn.rs": 1,
   "native/rust/crates/host/ripdpi-proxy-telemetry/src/events.rs": 2,
   "native/rust/crates/host/ripdpi-proxy-telemetry/src/lifecycle.rs": 7,
-  "native/rust/crates/host/ripdpi-proxy-telemetry/src/observer.rs": 1,
   "native/rust/crates/host/ripdpi-proxy-telemetry/src/quality_sink.rs": 67,
   "native/rust/crates/host/ripdpi-proxy-telemetry/src/routing.rs": 2,
   "native/rust/crates/host/ripdpi-proxy-telemetry/src/snapshot.rs": 5,
