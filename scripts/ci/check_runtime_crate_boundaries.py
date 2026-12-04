@@ -31,10 +31,9 @@ RUNTIME_API_FORBIDDEN_PROD_DEPS = {
 
 RUNTIME_PLATFORM_ALLOWED_PROD_DEPS = {
     "ripdpi-capabilities",
-    "ripdpi-config",
-    "ripdpi-desync",
     "ripdpi-ipfrag",
     "ripdpi-native-protect",
+    "ripdpi-packets",
     "ripdpi-privileged-ops",
     "ripdpi-root-helper-protocol",
 }
@@ -180,7 +179,7 @@ def check_platform_allowlist(deps_by_package: dict[str, PackageDeps]) -> list[Vi
         Violation(
             package="ripdpi-runtime-platform",
             dependency=dep,
-            message="platform adapter crate may only depend on approved platform/config/desync crates",
+            message="platform adapter crate may only depend on approved RIPDPI crates",
         )
         for dep in sorted(unexpected)
     ]

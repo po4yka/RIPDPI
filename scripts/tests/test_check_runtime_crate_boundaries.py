@@ -43,10 +43,9 @@ def base_metadata() -> dict[str, Any]:
             ],
             "ripdpi-runtime-platform": [
                 ("ripdpi-capabilities", None),
-                ("ripdpi-config", None),
-                ("ripdpi-desync", None),
                 ("ripdpi-ipfrag", None),
                 ("ripdpi-native-protect", None),
+                ("ripdpi-packets", None),
                 ("ripdpi-privileged-ops", None),
                 ("ripdpi-root-helper-protocol", None),
             ],
@@ -93,6 +92,23 @@ def violation_pairs(metadata: dict[str, Any]) -> set[tuple[str, str]]:
 
 def test_base_runtime_split_dependencies_pass() -> None:
     assert violation_pairs(base_metadata()) == set()
+
+
+def test_runtime_platform_rejects_dpi_dependencies() -> None:
+    metadata = base_metadata()
+    for package in metadata["packages"]:
+        if package["name"] == "ripdpi-runtime-platform":
+            package["dependencies"].extend(
+                [
+                    {"name": "ripdpi-config", "kind": None},
+                    {"name": "ripdpi-desync", "kind": None},
+                ]
+            )
+
+    assert violation_pairs(metadata) == {
+        ("ripdpi-runtime-platform", "ripdpi-config"),
+        ("ripdpi-runtime-platform", "ripdpi-desync"),
+    }
 
 
 def test_runtime_api_rejects_platform_dependency() -> None:
