@@ -3,9 +3,9 @@
 //! Kotlin `NativeRuntimeSnapshot` parser consumes. Non-blocking; returns the
 //! idle constant for an unknown handle.
 
-use android_support::{NativeEventRecord, drain_warp_events};
 use jni::sys::jlong;
 use jni::{EnvUnowned, Outcome};
+use ripdpi_native_log::{NativeEventRecord, drain_warp_events};
 use ripdpi_warp_core::{AmneziaWgRuntime, AmneziaWgTelemetry};
 use serde::Serialize;
 

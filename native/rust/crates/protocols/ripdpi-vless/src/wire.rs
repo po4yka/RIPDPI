@@ -568,7 +568,7 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
-    use android_support::{EventRingBuffers, EventRingLayer};
+    use ripdpi_native_log::{EventRingBuffers, EventRingLayer};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tracing::{Instrument as _, instrument::WithSubscriber as _};
     use tracing_subscriber::prelude::*;

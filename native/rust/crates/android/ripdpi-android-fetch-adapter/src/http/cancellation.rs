@@ -2,7 +2,7 @@ use std::future::Future;
 use std::io;
 use std::sync::OnceLock;
 
-use android_support::HandleRegistry;
+use ripdpi_ffi_support::HandleRegistry;
 use tokio::sync::watch;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

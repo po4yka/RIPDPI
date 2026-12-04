@@ -22,7 +22,7 @@ tracing = { workspace = true }
 url = { workspace = true }
 
 [dev-dependencies]
-android-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 local-network-fixture = { workspace = true }
 ripdpi-native-protect = { workspace = true }
 # `test-server` exposes `ShadowTlsV2RejectLoopback` for the version-mismatch

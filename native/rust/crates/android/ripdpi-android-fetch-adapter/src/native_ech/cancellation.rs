@@ -3,7 +3,7 @@ use std::io;
 use std::sync::OnceLock;
 
 use crate::EchRequestId;
-use android_support::HandleRegistry;
+use ripdpi_ffi_support::HandleRegistry;
 use tokio::sync::watch;
 
 static REQUESTS: OnceLock<HandleRegistry<watch::Sender<bool>>> = OnceLock::new();

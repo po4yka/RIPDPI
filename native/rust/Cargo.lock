@@ -137,17 +137,10 @@ name = "android-support"
 version = "0.1.0"
 dependencies = [
  "android_logger",
- "crossbeam-queue",
- "flume",
- "golden-test-support",
  "jni",
  "log",
- "loom",
  "nix 0.32.0",
- "serde_json",
- "tracing",
- "tracing-log",
- "tracing-subscriber",
+ "ripdpi-native-log",
 ]
 
 [[package]]
@@ -5462,6 +5455,8 @@ dependencies = [
  "android-support",
  "jni",
  "log",
+ "ripdpi-ffi-support",
+ "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-warp-core",
  "serde",
@@ -5482,6 +5477,7 @@ dependencies = [
  "ripdpi-android-proxy-adapter",
  "ripdpi-android-telemetry-adapter",
  "ripdpi-android-vpn-protect-adapter",
+ "ripdpi-ffi-support",
  "ripdpi-strategy-config",
  "ripdpi-strategy-lua",
  "serde_json",
@@ -5509,8 +5505,10 @@ dependencies = [
  "log",
  "ripdpi-android-bridge-support",
  "ripdpi-diagnostics-contracts",
+ "ripdpi-ffi-support",
  "ripdpi-monitor-engine",
  "ripdpi-monitor-proxy-runtime",
+ "ripdpi-native-log",
  "ripdpi-ws-tunnel",
  "serde_json",
 ]
@@ -5519,7 +5517,6 @@ dependencies = [
 name = "ripdpi-android-fetch-adapter"
 version = "0.1.0"
 dependencies = [
- "android-support",
  "base64 0.23.1",
  "boring",
  "bytes",
@@ -5532,6 +5529,7 @@ dependencies = [
  "md5",
  "rcgen",
  "ripdpi-dns-resolver",
+ "ripdpi-ffi-support",
  "ripdpi-http1-framing",
  "ripdpi-packets",
  "ripdpi-runtime-platform",
@@ -5581,6 +5579,8 @@ dependencies = [
  "ripdpi-android-telemetry-adapter",
  "ripdpi-config",
  "ripdpi-failure-classifier",
+ "ripdpi-ffi-support",
+ "ripdpi-native-log",
  "ripdpi-proxy-config",
  "ripdpi-proxy-runtime",
  "ripdpi-quality",
@@ -5596,11 +5596,11 @@ dependencies = [
 name = "ripdpi-android-telemetry-adapter"
 version = "0.1.0"
 dependencies = [
- "android-support",
  "arc-swap",
  "golden-test-support",
  "libc",
  "ripdpi-failure-classifier",
+ "ripdpi-native-log",
  "ripdpi-proxy-config",
  "ripdpi-runtime-api",
  "ripdpi-telemetry",
@@ -6032,6 +6032,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-ffi-support"
+version = "0.1.0"
+dependencies = [
+ "golden-test-support",
+ "loom",
+ "serde_json",
+]
+
+[[package]]
 name = "ripdpi-flow-app-attribution"
 version = "0.1.0"
 dependencies = [
@@ -6234,6 +6243,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-native-log"
+version = "0.1.0"
+dependencies = [
+ "crossbeam-queue",
+ "flume",
+ "golden-test-support",
+ "log",
+ "tracing",
+ "tracing-log",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "ripdpi-native-protect"
 version = "0.1.0"
 dependencies = [
@@ -6423,6 +6445,8 @@ dependencies = [
  "jni",
  "log",
  "ripdpi-apps-script-core",
+ "ripdpi-ffi-support",
+ "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-quality",
  "ripdpi-relay-core",
@@ -6439,13 +6463,13 @@ dependencies = [
 name = "ripdpi-relay-core"
 version = "0.1.0"
 dependencies = [
- "android-support",
  "arc-swap",
  "constant_time_eq 0.6.2",
  "local-network-fixture",
  "ripdpi-failure-classifier",
  "ripdpi-hysteria2",
  "ripdpi-masque",
+ "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-relay-mux",
  "ripdpi-relay-tls-transports",
@@ -6583,11 +6607,11 @@ dependencies = [
 name = "ripdpi-runtime-platform"
 version = "0.1.0"
 dependencies = [
- "android-support",
  "libc",
  "nix 0.32.0",
  "ripdpi-capabilities",
  "ripdpi-ipfrag",
+ "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-packets",
  "ripdpi-privileged-ops",
@@ -6929,7 +6953,9 @@ dependencies = [
  "nix 0.32.0",
  "once_cell",
  "proptest",
+ "ripdpi-ffi-support",
  "ripdpi-flow-app-attribution",
+ "ripdpi-native-log",
  "ripdpi-pcap",
  "ripdpi-quality",
  "ripdpi-runtime-platform",
@@ -7016,7 +7042,6 @@ dependencies = [
 name = "ripdpi-vless"
 version = "0.1.0"
 dependencies = [
- "android-support",
  "base64 0.23.1",
  "boring",
  "foreign-types-shared",
@@ -7026,6 +7051,7 @@ dependencies = [
  "ring",
  "ripdpi-dns-resolver",
  "ripdpi-ech-dns",
+ "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-session-limit",
  "ripdpi-tls-profiles",
@@ -7055,6 +7081,9 @@ dependencies = [
  "hyper-util",
  "jni",
  "log",
+ "ripdpi-ffi-support",
+ "ripdpi-http1-framing",
+ "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-quality",
  "ripdpi-tls-profiles",

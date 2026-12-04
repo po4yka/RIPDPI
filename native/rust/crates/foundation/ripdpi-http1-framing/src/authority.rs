@@ -13,7 +13,7 @@
 /// # Examples
 ///
 /// ```
-/// use android_support::authority_header_value;
+/// use ripdpi_http1_framing::authority_header_value;
 ///
 /// // Default ports are omitted.
 /// assert_eq!(authority_header_value("example.com", 443, true),  "example.com");

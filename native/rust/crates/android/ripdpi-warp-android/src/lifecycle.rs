@@ -7,10 +7,10 @@
 //! handle. Failures are reported through return values — these functions never
 //! throw Java exceptions.
 
-use android_support::{JNI_VERSION, clear_warp_events, init_android_logging};
 use jni::objects::JString;
 use jni::sys::{jint, jlong};
 use jni::{EnvUnowned, Outcome};
+use ripdpi_native_log::clear_warp_events;
 use ripdpi_warp_core::{ResolvedWarpRuntimeConfig, WarpRuntime};
 
 use crate::registry;
@@ -20,10 +20,7 @@ use crate::vpn_protect;
 /// `JNI_OnLoad` body: mask `SIGPIPE`, install Android logging and the panic
 /// hook, and return the targeted JNI version. Runs once at library load.
 pub(crate) fn jni_on_load() -> jint {
-    android_support::ignore_sigpipe();
-    init_android_logging("ripdpi-warp-native");
-    android_support::install_panic_hook();
-    JNI_VERSION
+    android_support::on_load("ripdpi-warp-native")
 }
 
 /// `jniCreate`: parse `config_json` into a `ResolvedWarpRuntimeConfig`, build a

@@ -44,17 +44,12 @@ pub use entry::{
     jni_read_tun_kernel_identity,
 };
 
-use android_support::{JNI_VERSION, ffi_boundary, init_android_logging};
 use jni::sys::{jint, jlong};
+use ripdpi_ffi_support::ffi_boundary;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn JNI_OnLoad(_vm: *mut jni::sys::JavaVM, _reserved: *mut std::ffi::c_void) -> jint {
-    ffi_boundary(jni::sys::JNI_ERR, || {
-        android_support::ignore_sigpipe();
-        init_android_logging("ripdpi-tunnel-native");
-        android_support::install_panic_hook();
-        JNI_VERSION
-    })
+    ffi_boundary(jni::sys::JNI_ERR, || android_support::on_load("ripdpi-tunnel-native"))
 }
 
 pub(crate) fn to_handle(value: jlong) -> Option<u64> {

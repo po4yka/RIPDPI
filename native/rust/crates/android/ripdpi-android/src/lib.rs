@@ -5,7 +5,7 @@
 //! crates. The JVM passes a raw VM pointer directly to `JNI_OnLoad`.
 //! The loader converts the pointer inside its panic boundary.
 //! The JVM retains ownership of the VM throughout the library lifetime.
-//! `android_support::ffi_boundary` converts a load panic to `JNI_ERR`.
+//! `ripdpi_ffi_support::ffi_boundary` converts a load panic to `JNI_ERR`.
 //! The lint floor below
 //! matches the convention used by `ripdpi-vless` /
 //! `ripdpi-privileged-ops` / `ripdpi-proxy-runtime`: it locks the crate to the
@@ -16,9 +16,9 @@
 
 mod ffi;
 
-use android_support::{JNI_VERSION, ffi_boundary, init_android_logging};
 use jni::JavaVM;
 use jni::sys::jint;
+use ripdpi_ffi_support::ffi_boundary;
 use std::sync::OnceLock;
 
 pub use ffi::*;
@@ -26,11 +26,9 @@ pub use ffi::*;
 static JVM: OnceLock<JavaVM> = OnceLock::new();
 
 fn jni_on_load_impl() -> jint {
-    android_support::ignore_sigpipe();
-    init_android_logging("ripdpi-native");
-    android_support::install_panic_hook();
+    let version = android_support::on_load("ripdpi-native");
     ripdpi_android_telemetry_adapter::install_recorder();
-    JNI_VERSION
+    version
 }
 
 /// # Safety
@@ -52,7 +50,7 @@ mod tests {
 
     #[test]
     fn jni_on_load_impl_returns_supported_jni_version() {
-        assert_eq!(jni_on_load_impl(), JNI_VERSION);
+        assert_eq!(jni_on_load_impl(), android_support::JNI_VERSION);
     }
 
     #[test]

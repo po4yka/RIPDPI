@@ -100,4 +100,21 @@ mod tests {
         assert_ne!(first, wrapped);
         assert!((1..=MAX_JLONG_HANDLE).contains(&wrapped));
     }
+
+    #[test]
+    fn handle_sentinel_matches_contract_fixture() {
+        let registry = HandleRegistry::<String>::new();
+
+        assert!(registry.get(0).is_none(), "handle 0 must be invalid");
+
+        let first = registry.insert("test".to_string());
+        assert!(first >= 1, "first valid handle must be >= 1, got {first}");
+
+        let fixture = serde_json::json!({
+            "invalidSentinel": 0,
+            "minimumValidHandle": 1,
+        });
+        let actual = serde_json::to_string_pretty(&fixture).expect("serialize fixture");
+        golden_test_support::assert_contract_fixture("handle_contract.json", &actual);
+    }
 }

@@ -178,7 +178,7 @@ pub fn protect_diagnostics_socket<T: AsRawFd>(
 
 #[cfg(test)]
 mod tests {
-    use android_support::{EventRingBuffers, EventRingLayer, RingConfig};
+    use ripdpi_native_log::{EventRingBuffers, EventRingLayer, RingConfig};
     use tracing_subscriber::prelude::*;
 
     use super::*;

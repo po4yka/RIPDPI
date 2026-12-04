@@ -1,11 +1,10 @@
 use std::sync::{Arc, Mutex};
 
-use android_support::{
-    android_log_level_from_str, set_android_log_scope_level, throw_illegal_argument_env, throw_io_exception_env,
-};
+use android_support::{throw_illegal_argument_env, throw_io_exception_env};
 use jni::Env;
 use jni::objects::JString;
 use jni::sys::jlong;
+use ripdpi_native_log::{log_level_from_str, set_log_scope_level};
 
 use crate::telemetry::TunnelTelemetryState;
 
@@ -22,7 +21,7 @@ pub(crate) fn create_session(env: &mut Env<'_>, config_json: JString) -> jlong {
         }
     };
     let config = Arc::new(parsed.config);
-    let Some(native_log_level) = android_log_level_from_str(&config.misc.log_level) else {
+    let Some(native_log_level) = log_level_from_str(&config.misc.log_level) else {
         throw_illegal_argument_env(env, format!("Unsupported tunnel logLevel: {}", config.misc.log_level));
         return 0;
     };
@@ -34,7 +33,7 @@ pub(crate) fn create_session(env: &mut Env<'_>, config_json: JString) -> jlong {
         }
     };
     let telemetry = Arc::new(TunnelTelemetryState::new(parsed.log_context));
-    set_android_log_scope_level(telemetry.log_scope().to_string(), native_log_level);
+    set_log_scope_level(telemetry.log_scope().to_string(), native_log_level);
     SESSIONS.insert(TunnelSession {
         runtime,
         config,

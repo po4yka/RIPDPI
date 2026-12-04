@@ -1,10 +1,14 @@
 #![forbid(unsafe_code)]
 
+mod authority;
+
 use std::io::{self, IoSlice};
 use std::pin::Pin;
 use std::task::{Context, Poll, ready};
 
 use hyper::rt::{Read, ReadBuf, ReadBufCursor, Write};
+
+pub use authority::authority_header_value;
 
 const MAX_HEAD_BYTES: usize = 1024 * 1024;
 const MAX_HEADERS: usize = 128;

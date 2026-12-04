@@ -1,12 +1,12 @@
 //! Loom concurrency tests for `HandleRegistry`.
 //!
-//! Run with: cargo test -p android-support --features loom -- loom
+//! Run with: cargo test -p ripdpi-ffi-support --features loom -- loom
 //! (The `loom` feature flag activates exhaustive interleaving exploration.)
 
 #[cfg(feature = "loom")]
 mod tests {
-    use android_support::HandleRegistry;
     use loom::sync::Arc;
+    use ripdpi_ffi_support::HandleRegistry;
 
     #[test]
     fn loom_concurrent_insert_returns_unique_handles() {

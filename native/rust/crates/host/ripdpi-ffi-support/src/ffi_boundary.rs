@@ -144,22 +144,22 @@ mod tests {
     #[test]
     fn jstring_shaped_export_returns_null_when_inner_panics() {
         let _silent = SilentPanicHook::install();
-        let result: jni::sys::jstring = ffi_boundary(core::ptr::null_mut(), || panic!("inner panic"));
+        let result: *mut std::ffi::c_void = ffi_boundary(core::ptr::null_mut(), || panic!("inner panic"));
         assert!(result.is_null(), "panicked jstring export must surface as null to the JVM");
     }
 
     #[test]
     fn jboolean_shaped_export_returns_false_when_inner_panics() {
         let _silent = SilentPanicHook::install();
-        let result: jni::sys::jboolean = ffi_boundary(jni::sys::JNI_FALSE, || panic!("inner panic"));
-        assert_eq!(result, jni::sys::JNI_FALSE);
+        let result: u8 = ffi_boundary(0_u8, || panic!("inner panic"));
+        assert_eq!(result, 0_u8);
     }
 
     #[test]
     fn jlong_shaped_export_returns_zero_when_inner_panics() {
         let _silent = SilentPanicHook::install();
         // 0 is the "no handle" sentinel honored by every Java_* jniCreate caller.
-        let result: jni::sys::jlong = ffi_boundary(0, || panic!("inner panic"));
+        let result: i64 = ffi_boundary(0, || panic!("inner panic"));
         assert_eq!(result, 0);
     }
 
@@ -169,7 +169,7 @@ mod tests {
         // jniStart-style exports use 0=ok, non-zero=error; the wrapper must
         // never accidentally substitute 0 (which would tell the JVM the start
         // succeeded). The boundary returns whatever the caller picked.
-        let result: jni::sys::jint = ffi_boundary(-1, || panic!("inner panic"));
+        let result: i32 = ffi_boundary(-1, || panic!("inner panic"));
         assert_eq!(result, -1);
     }
 
@@ -179,10 +179,10 @@ mod tests {
         // panic for any reason; `ffi_boundary` must convert that into a
         // sentinel return value so the caller never sees an unwind cross the
         // `extern "system"` boundary.
-        fn simulated_inner() -> jni::sys::jstring {
+        fn simulated_inner() -> *mut std::ffi::c_void {
             panic!("simulated adapter panic");
         }
-        fn simulated_export() -> jni::sys::jstring {
+        fn simulated_export() -> *mut std::ffi::c_void {
             ffi_boundary(core::ptr::null_mut(), simulated_inner)
         }
 

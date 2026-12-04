@@ -342,12 +342,12 @@ review_date = "2026-11-15"
 # § "Compile-fail enforcement".
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/android/android-support/src/handles.rs"
+file = "native/rust/crates/host/ripdpi-ffi-support/src/handles.rs"
 pattern = "raw usize handle in public fn"
 reason = "HandleRegistry::get/remove(&self, handle: u64) — integer keys into a Mutex<HashMap>"
 preconditions = "Handle is an index, not a pointer; `Option::None` returned for unknown keys; insert monotonically allocates new IDs"
 enforcement = "Mutex-guarded HashMap lookup returns Option; no raw pointer dereference; pattern is `pub fn get(&self, handle: u64) -> Option<Arc<T>>`"
-owner = "android-support"
+owner = "ripdpi-ffi-support"
 review_date = "2026-11-15"
 
 [[entries]]

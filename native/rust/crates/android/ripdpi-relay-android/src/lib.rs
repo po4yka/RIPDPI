@@ -3,7 +3,7 @@
 //! This crate is the `cdylib` boundary for the relay native session. It owns
 //! the `JNI_OnLoad` hook and the `Java_com_poyka_ripdpi_core_RipDpiRelayNativeBindings_*`
 //! export symbols; each wraps a `lifecycle::*` delegate in
-//! `android_support::ffi_boundary` so a Rust panic cannot unwind across the
+//! `ripdpi_ffi_support::ffi_boundary` so a Rust panic cannot unwind across the
 //! `extern "system"` boundary.
 //!
 //! ## Handle lifecycle
@@ -46,10 +46,10 @@ mod ssh_probe;
 mod telemetry;
 mod vpn_protect;
 
-use android_support::ffi_boundary;
 use jni::EnvUnowned;
 use jni::objects::{JObject, JObjectArray, JString};
 use jni::sys::{jint, jlong};
+use ripdpi_ffi_support::ffi_boundary;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiSshHostKeyNativeBindings_jniProbeHostKey(

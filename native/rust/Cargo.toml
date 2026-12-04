@@ -34,6 +34,8 @@ members = [
     "crates/runtime/ripdpi-proxy-runtime-adapter",
     "crates/runtime/ripdpi-proxy-runtime",
     "crates/host/ripdpi-quality",
+    "crates/host/ripdpi-native-log",
+    "crates/host/ripdpi-ffi-support",
     "crates/runtime/ripdpi-runtime-api",
     "crates/runtime/ripdpi-runtime-adaptive",
     "crates/runtime/ripdpi-runtime-dns-cache",
@@ -162,6 +164,8 @@ ripdpi-proxy-runtime-desync-adapter = { path = "crates/runtime/ripdpi-proxy-runt
 ripdpi-proxy-runtime-adapter = { path = "crates/runtime/ripdpi-proxy-runtime-adapter", default-features = false }
 ripdpi-proxy-runtime = { path = "crates/runtime/ripdpi-proxy-runtime", default-features = false }
 ripdpi-quality = { path = "crates/host/ripdpi-quality" }
+ripdpi-native-log = { path = "crates/host/ripdpi-native-log" }
+ripdpi-ffi-support = { path = "crates/host/ripdpi-ffi-support" }
 ripdpi-runtime-api = { path = "crates/runtime/ripdpi-runtime-api" }
 ripdpi-runtime-adaptive = { path = "crates/runtime/ripdpi-runtime-adaptive" }
 ripdpi-runtime-dns-cache = { path = "crates/runtime/ripdpi-runtime-dns-cache" }

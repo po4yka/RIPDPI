@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use android_support::{NativeEventRecord, drain_relay_events_for_runtime};
+use ripdpi_native_log::{NativeEventRecord, drain_relay_events_for_runtime};
 use ripdpi_quality::{ConnectionQualitySnapshot, QualitySample, QualityWindow, TransportKind};
 use ripdpi_relay_core::TcpConnectObservation;
 use serde::Serialize;
@@ -156,8 +156,8 @@ pub(crate) fn install_quality_observer(session: &SessionRuntime) {
 
 #[cfg(test)]
 mod tests {
-    use android_support::{EventRingBuffers, EventRingLayer, NativeEventRecord, RingConfig};
     use golden_test_support::{assert_contract_fixture, extract_field_paths};
+    use ripdpi_native_log::{EventRingBuffers, EventRingLayer, NativeEventRecord, RingConfig};
     use ripdpi_relay_core::RelayTelemetry as StandardRelayTelemetry;
     use tracing_subscriber::prelude::*;
 

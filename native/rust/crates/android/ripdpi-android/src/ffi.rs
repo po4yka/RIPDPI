@@ -4,7 +4,7 @@
 //! in the sibling bridge modules below. That keeps the Android cdylib as a
 //! loader/export boundary instead of a single feature dependency hub.
 //!
-//! Every export wraps the delegate call in `android_support::ffi_boundary` so a
+//! Every export wraps the delegate call in `ripdpi_ffi_support::ffi_boundary` so a
 //! Rust panic in the adapter layer cannot unwind across the `extern "system"`
 //! boundary (which would be UB under the `android-jni` profile that uses
 //! `panic = "unwind"`). The `$panic_default` token supplies the sentinel value
@@ -27,7 +27,7 @@ macro_rules! export_jni {
             $receiver: jni::objects::JObject<'_>,
             $($arg: $arg_ty),*
         ) -> $ret {
-            ::android_support::ffi_boundary::<$ret, _>($panic_default, move || $entry(env, $($forward,)? $($arg),*))
+            ::ripdpi_ffi_support::ffi_boundary::<$ret, _>($panic_default, move || $entry(env, $($forward,)? $($arg),*))
         }
     };
 }

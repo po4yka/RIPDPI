@@ -1,7 +1,7 @@
-use android_support::ffi_boundary;
 use jni::objects::JObject;
 use jni::sys::jstring;
 use jni::{EnvUnowned, Outcome};
+use ripdpi_ffi_support::ffi_boundary;
 use serde_json::json;
 use std::fs;
 #[cfg(feature = "privileged-packets")]

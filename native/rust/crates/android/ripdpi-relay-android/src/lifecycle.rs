@@ -10,10 +10,10 @@
 use std::future::Future;
 use std::time::Duration;
 
-use android_support::{JNI_VERSION, clear_relay_events_for_runtime, init_android_logging};
 use jni::objects::JString;
 use jni::sys::{jint, jlong};
 use jni::{EnvUnowned, Outcome};
+use ripdpi_native_log::clear_relay_events_for_runtime;
 use tracing::Instrument;
 
 use crate::registry::{insert_session, remove_session, session_from_handle};
@@ -24,11 +24,9 @@ use crate::telemetry::{IDLE_TELEMETRY_JSON, install_quality_observer, serialize_
 /// hook, and install the default `rustls` crypto provider. Returns the JNI
 /// version the library targets. Runs once at library load.
 pub(crate) fn jni_on_load_entry() -> jint {
-    android_support::ignore_sigpipe();
-    init_android_logging("ripdpi-relay-native");
-    android_support::install_panic_hook();
+    let version = android_support::on_load("ripdpi-relay-native");
     let _ = rustls::crypto::ring::default_provider().install_default();
-    JNI_VERSION
+    version
 }
 
 /// `jniCreate`: parse `config_json`, build a relay session and register it.

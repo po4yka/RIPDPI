@@ -8,9 +8,9 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Barrier};
 use std::thread;
 
-use android_support::{EventRingBuffers, EventRingLayer, RingConfig};
 use golden_test_support::{assert_text_golden, canonicalize_json_with};
 use ripdpi_failure_classifier::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
+use ripdpi_native_log::{EventRingBuffers, EventRingLayer, RingConfig};
 use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use ripdpi_telemetry::LatencyDistributions;
 use serde_json::Value;
@@ -687,7 +687,7 @@ fn proxy_snapshot_field_manifest_matches_contract_fixture() {
 fn proxy_event_field_manifest_matches_contract_fixture() {
     use golden_test_support::{assert_contract_fixture, extract_field_paths};
 
-    let event = NativeRuntimeEvent::from(android_support::NativeEventRecord {
+    let event = NativeRuntimeEvent::from(ripdpi_native_log::NativeEventRecord {
         source: "proxy".to_string(),
         level: "info".to_string(),
         message: "test".to_string(),

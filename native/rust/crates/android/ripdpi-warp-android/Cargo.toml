@@ -11,6 +11,9 @@ workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
+ripdpi-http1-framing = { workspace = true }
+ripdpi-ffi-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 android-support = { workspace = true }
 log = { workspace = true }
 boring = { workspace = true }

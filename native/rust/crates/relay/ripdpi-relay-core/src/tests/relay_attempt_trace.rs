@@ -1,8 +1,8 @@
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
-use android_support::EventRingLayer;
 use local_network_fixture::VlessRealityLoopback;
+use ripdpi_native_log::EventRingLayer;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tracing::{Instrument as _, instrument::WithSubscriber as _};
@@ -10,7 +10,7 @@ use tracing_subscriber::prelude::*;
 
 use super::{RelayTargetAddr, build_backend, sample_config, valid_reality_public_key, vless_config_mut};
 
-fn trace_dispatches(buffers: &android_support::EventRingBuffers) -> (tracing::Dispatch, tracing::Dispatch) {
+fn trace_dispatches(buffers: &ripdpi_native_log::EventRingBuffers) -> (tracing::Dispatch, tracing::Dispatch) {
     // tracing-core's single-dispatch fast path can cache another test thread's
     // no-subscriber interest. Keep both observed and unobserved dispatchers
     // registered while our scoped capture is alive.
@@ -36,7 +36,7 @@ async fn vless_reality_success_exports_observed_handshake_and_first_response_sta
     let backend = build_backend(&config).await.expect("build VLESS Reality backend");
     let target = RelayTargetAddr::Ip(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), fixture.target_port()));
 
-    let buffers = android_support::EventRingBuffers::default();
+    let buffers = ripdpi_native_log::EventRingBuffers::default();
     let (dispatch, _unobserved_dispatch) = trace_dispatches(&buffers);
     let attempt = tracing::dispatcher::with_default(&dispatch, || {
         tracing::info_span!(
@@ -100,7 +100,7 @@ async fn vless_reality_handshake_close_exports_only_observed_stage_prefix() {
     let backend = build_backend(&config).await.expect("build VLESS Reality backend");
     let target = RelayTargetAddr::Domain("target.test".to_string(), 443);
 
-    let buffers = android_support::EventRingBuffers::default();
+    let buffers = ripdpi_native_log::EventRingBuffers::default();
     let (dispatch, _unobserved_dispatch) = trace_dispatches(&buffers);
     let attempt = tracing::dispatcher::with_default(&dispatch, || {
         tracing::info_span!(
@@ -172,7 +172,7 @@ async fn vless_reality_mux_reuse_marks_carrier_without_replaying_handshake_stage
     drop(backend.connect_tcp(&target).await.expect("establish reusable mux carrier"));
     assert_eq!(backend.pool_health().map(|health| health.idle_streams), Some(1));
 
-    let buffers = android_support::EventRingBuffers::default();
+    let buffers = ripdpi_native_log::EventRingBuffers::default();
     let (dispatch, _unobserved_dispatch) = trace_dispatches(&buffers);
     let attempt = tracing::dispatcher::with_default(&dispatch, || {
         tracing::info_span!(
@@ -209,7 +209,7 @@ fn trace_capture_records_a_callsite_first_used_without_a_subscriber() {
         tracing::info!(carrier_disposition = "carrier_reused", "reused carrier");
     }
 
-    let buffers = android_support::EventRingBuffers::default();
+    let buffers = ripdpi_native_log::EventRingBuffers::default();
     let (dispatch, _unobserved_dispatch) = trace_dispatches(&buffers);
     std::thread::spawn(emit_reuse).join().expect("join unobserved emitter");
 

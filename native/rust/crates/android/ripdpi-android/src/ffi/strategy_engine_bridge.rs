@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use android_support::ffi_boundary;
 use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{JObject, JObjectArray, JString};
 use jni::sys::{jobjectArray, jstring};
 use jni::{Env, EnvUnowned, Outcome};
+use ripdpi_ffi_support::ffi_boundary;
 use ripdpi_strategy_lua::{LuaError, LuaStrategyEngine};
 use std::sync::{LazyLock, OnceLock};
 

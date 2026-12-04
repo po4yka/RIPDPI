@@ -20,4 +20,4 @@ jni = { workspace = true, features = ["invocation"] }
 
 [features]
 test-support = ["jni/invocation"]
-loom = ["android-support/loom"]
+loom = []

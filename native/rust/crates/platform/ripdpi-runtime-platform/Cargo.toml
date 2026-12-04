@@ -25,5 +25,5 @@ nix = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
-android-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 tracing-subscriber = { workspace = true }

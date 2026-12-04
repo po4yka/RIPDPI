@@ -2,7 +2,7 @@
 //!
 //! Each `Java_com_poyka_ripdpi_core_Tun2SocksNativeBindings_*` symbol wraps a
 //! `tunnel_*_entry` delegate from the `session` module in
-//! `android_support::ffi_boundary` for panic containment. This module owns
+//! `ripdpi_ffi_support::ffi_boundary` for panic containment. This module owns
 //! only the export symbols and panic sentinels; the session state machine
 //! lives in `crate::session`.
 //!
@@ -36,10 +36,10 @@
 //! See `docs/architecture/JNI_CONTRACT.md` §4 (handle lifecycle), §9 (TUN fd
 //! ownership) and §6 (panic containment).
 
-use android_support::ffi_boundary;
 use jni::objects::{JObject, JString};
 use jni::sys::{jint, jlong, jlongArray};
 use jni::{EnvUnowned, jni_mangle};
+use ripdpi_ffi_support::ffi_boundary;
 
 use crate::bind_to_device_probe::{PROBE_BRIDGE_FAILURE, bind_to_device_probe_entry};
 use crate::session::{

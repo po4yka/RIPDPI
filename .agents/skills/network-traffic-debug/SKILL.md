@@ -181,12 +181,12 @@ Bump verbosity for a debugging session without rebuilding:
 
 ```rust
 // From Kotlin via JNI, or from Rust directly:
-android_support::set_android_log_scope_level("network-debug", LevelFilter::Trace);
+ripdpi_native_log::set_log_scope_level("network-debug", LevelFilter::Trace);
 // ... reproduce the issue ...
-android_support::clear_android_log_scope_level("network-debug");
+ripdpi_native_log::clear_log_scope_level("network-debug");
 ```
 
-`set_android_log_scope_level` is defined in `native/rust/crates/android/android-support/src/logging.rs` and re-exported from `lib.rs`; it keeps the most verbose active scope as the global log level.
+`set_log_scope_level` is defined in `native/rust/crates/host/ripdpi-native-log/src/logging.rs` and re-exported from `lib.rs`; it keeps the most verbose active scope as the global log level.
 
 ### Logcat Filtering for Network Issues
 

@@ -8,7 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-android-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 arc-swap = { workspace = true }
 libc = { workspace = true }
 ripdpi-failure-classifier = { workspace = true }

@@ -15,7 +15,7 @@
 //!   instead of letting the panic unwind across the `extern "system"` boundary
 //!   — that unwind is undefined behaviour under the `android-jni` profile's
 //!   `panic = "unwind"` setting. They are the throwing counterpart to
-//!   `android_support::ffi_boundary`, which substitutes a sentinel value.
+//!   `ripdpi_ffi_support::ffi_boundary`, which substitutes a sentinel value.
 //! - **Handle decoding.** [`to_handle`] validates the opaque `jlong` handle the
 //!   Kotlin side passes back, rejecting `0` (the "no handle" sentinel) and
 //!   negative values, and yielding a registry-key `u64` on success.

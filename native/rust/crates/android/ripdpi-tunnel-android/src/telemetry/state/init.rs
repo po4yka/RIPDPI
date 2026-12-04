@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use android_support::clear_tunnel_events;
 use arc_swap::ArcSwapOption;
+use ripdpi_native_log::clear_tunnel_events;
 use ripdpi_quality::{QualityWindow, TransportKind};
 use ripdpi_telemetry::LatencyHistogram;
 

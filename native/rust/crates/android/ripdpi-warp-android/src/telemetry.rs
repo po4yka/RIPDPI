@@ -1,8 +1,8 @@
 use std::sync::{Arc, LazyLock};
 
-use android_support::{NativeEventRecord, drain_warp_events};
 use jni::sys::jlong;
 use jni::{EnvUnowned, Outcome};
+use ripdpi_native_log::{NativeEventRecord, drain_warp_events};
 use ripdpi_quality::{ConnectionQualitySnapshot, QualitySample, QualityWindow, TransportKind};
 use ripdpi_warp_core::{TcpConnectObservation, WarpRuntime, WarpTelemetry};
 use serde::Serialize;
@@ -127,7 +127,7 @@ pub(crate) fn poll(mut env: EnvUnowned<'_>, handle: jlong) -> jni::sys::jstring 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use android_support::{EventRingBuffers, EventRingLayer, RingConfig};
+    use ripdpi_native_log::{EventRingBuffers, EventRingLayer, RingConfig};
     use tracing_subscriber::prelude::*;
 
     fn sample_telemetry() -> WarpTelemetry {

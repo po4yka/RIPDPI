@@ -4,7 +4,7 @@
 //! the `JNI_OnLoad` hook and the `Java_com_poyka_ripdpi_core_RipDpiWarpNativeBindings_*`
 //! export symbols, plus `RipDpiWarpKeyPairNativeBindings_*`; each wraps a
 //! `lifecycle`/`telemetry`/`provisioning`/
-//! `endpoint_probe`/`vpn_protect` delegate in `android_support::ffi_boundary`
+//! `endpoint_probe`/`vpn_protect` delegate in `ripdpi_ffi_support::ffi_boundary`
 //! so a Rust panic cannot unwind across the `extern "system"` boundary.
 //!
 //! ## Handle lifecycle
@@ -51,10 +51,10 @@ mod registry;
 mod telemetry;
 mod vpn_protect;
 
-use android_support::ffi_boundary;
 use jni::EnvUnowned;
 use jni::objects::{JObject, JString};
 use jni::sys::{jint, jlong};
+use ripdpi_ffi_support::ffi_boundary;
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiWarpKeyPairNativeBindings_jniGenerateKeyPair(

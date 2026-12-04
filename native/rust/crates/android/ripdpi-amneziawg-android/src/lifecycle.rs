@@ -9,7 +9,6 @@
 //! tunnel reuses the same warp-core data plane) minus WARP's Cloudflare
 //! provisioning / endpoint-probe entries.
 
-use android_support::JNI_VERSION;
 use jni::objects::JString;
 use jni::sys::{jint, jlong};
 use jni::{EnvUnowned, Outcome};
@@ -21,10 +20,7 @@ use crate::vpn_protect;
 /// `JNI_OnLoad` body: mask `SIGPIPE`, install Android logging and the panic
 /// hook, and return the targeted JNI version. Runs once at library load.
 pub(crate) fn jni_on_load() -> jint {
-    android_support::ignore_sigpipe();
-    android_support::init_android_logging("ripdpi-amneziawg-native");
-    android_support::install_panic_hook();
-    JNI_VERSION
+    android_support::on_load("ripdpi-amneziawg-native")
 }
 
 /// `jniCreate`: parse `config_json` into an [`AmneziaWgProfileConfig`], build an

@@ -1,7 +1,7 @@
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 
-use android_support::{EventRingBuffers, EventRingLayer};
+use ripdpi_native_log::{EventRingBuffers, EventRingLayer};
 use tracing_subscriber::prelude::*;
 
 use super::*;

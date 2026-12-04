@@ -9,20 +9,10 @@ workspace = true
 
 [dependencies]
 android_logger = { workspace = true }
-crossbeam-queue = { workspace = true }
-flume = { workspace = true }
 jni = { workspace = true }
 log = { workspace = true }
-loom = { workspace = true, optional = true }
 nix = { workspace = true }
-tracing = { workspace = true }
-tracing-log = { workspace = true }
-tracing-subscriber = { workspace = true }
+ripdpi-native-log = { workspace = true }
 
 [dev-dependencies]
-golden-test-support = { workspace = true }
 jni = { workspace = true, features = ["invocation"] }
-serde_json = { workspace = true }
-
-[features]
-loom = ["dep:loom"]

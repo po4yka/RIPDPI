@@ -61,7 +61,7 @@ policy updates; an event-driven save captures each transition regardless of Doze
 
 ### Signal handling
 
-Signal disposition and per-thread signal masks are different contracts: a new pthread inherits the creating thread's signal mask, while setting `SIGPIPE` to `SIG_IGN` changes the process-wide disposition. RIPDPI does not depend on whichever mask a JVM or runtime thread happens to inherit. Every Android JNI cdylib calls `android_support::ignore_sigpipe()` from `JNI_OnLoad`, which installs the process-wide ignored disposition through `nix::sys::signal::signal(Signal::SIGPIPE, SigHandler::SigIgn)` before worker runtimes start. Keep that call in every loader entry point and treat per-write `MSG_NOSIGNAL` as defense in depth, not as the lifecycle contract.
+Signal disposition and per-thread signal masks are different contracts: a new pthread inherits the creating thread's signal mask, while setting `SIGPIPE` to `SIG_IGN` changes the process-wide disposition. RIPDPI does not depend on whichever mask a JVM or runtime thread happens to inherit. Every Android JNI cdylib calls `android_support::on_load` from `JNI_OnLoad`, which runs `android_support::ignore_sigpipe()`; that installs the process-wide ignored disposition through `nix::sys::signal::signal(Signal::SIGPIPE, SigHandler::SigIgn)` before worker runtimes start. Keep that call in every loader entry point and treat per-write `MSG_NOSIGNAL` as defense in depth, not as the lifecycle contract.
 
 An unhandled SIGPIPE terminates the process by signal; it is not a Rust panic and does not unwind through JNI. Diagnose it as a native signal death rather than looking for a panic or `JNI_OnUnload` event.
 

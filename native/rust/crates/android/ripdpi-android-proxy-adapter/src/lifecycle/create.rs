@@ -1,12 +1,10 @@
 use std::sync::{Arc, Mutex};
 
-use android_support::{
-    android_log_level_from_debug_verbosity, android_log_level_from_str, set_android_log_scope_level,
-};
 use jni::Env;
 use jni::objects::JString;
 use jni::sys::jlong;
 use log::LevelFilter;
+use ripdpi_native_log::{log_level_from_debug_verbosity, log_level_from_str, set_log_scope_level};
 use ripdpi_proxy_config::RuntimeConfigEnvelope;
 
 use crate::config::{parse_proxy_config_json, runtime_config_envelope_from_payload};
@@ -73,7 +71,7 @@ pub(crate) fn create_session(
 
     let autolearn_enabled = config.host_autolearn.enabled;
     let telemetry = Arc::new(ProxyTelemetryState::new(envelope.log_context.clone()));
-    set_android_log_scope_level(telemetry.log_scope().to_string(), native_log_level);
+    set_log_scope_level(telemetry.log_scope().to_string(), native_log_level);
     telemetry.set_autolearn_state(autolearn_enabled, 0, 0, 0, None, None);
 
     SESSIONS.insert(ProxySession {
@@ -87,7 +85,7 @@ pub(crate) fn create_session(
 
 fn native_log_level(env: &mut Env<'_>, envelope: &RuntimeConfigEnvelope) -> Option<LevelFilter> {
     match envelope.native_log_level.as_deref() {
-        Some(value) => android_log_level_from_str(value).or_else(|| {
+        Some(value) => log_level_from_str(value).or_else(|| {
             let detail = format!("Unsupported proxy nativeLogLevel: {value}");
             throw_illegal_argument_env_with_payload(
                 env,
@@ -97,6 +95,6 @@ fn native_log_level(env: &mut Env<'_>, envelope: &RuntimeConfigEnvelope) -> Opti
             );
             None
         }),
-        None => Some(android_log_level_from_debug_verbosity(envelope.config.process.debug)),
+        None => Some(log_level_from_debug_verbosity(envelope.config.process.debug)),
     }
 }

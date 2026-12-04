@@ -8,6 +8,8 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
+ripdpi-ffi-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 android-support.workspace = true
 jni.workspace = true
 log.workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "ripdpi-ffi-support"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+loom = { workspace = true, optional = true }
+
+[dev-dependencies]
+golden-test-support = { workspace = true }
+serde_json = { workspace = true }
+
+[features]
+loom = ["dep:loom"]

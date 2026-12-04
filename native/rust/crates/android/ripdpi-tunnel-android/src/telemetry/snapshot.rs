@@ -1,6 +1,6 @@
 use std::sync::atomic::Ordering;
 
-use android_support::drain_tunnel_events;
+use ripdpi_native_log::drain_tunnel_events;
 use ripdpi_tunnel_core::DnsStatsSnapshot;
 
 use super::latency::{snapshot_latency, snapshot_tunnel_stats};

@@ -2,9 +2,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use android_support::{HandleRegistry, clear_android_log_scope_level};
 use jni::sys::jlong;
 use ripdpi_config::RuntimeConfig;
+use ripdpi_ffi_support::HandleRegistry;
+use ripdpi_native_log::clear_log_scope_level;
 use ripdpi_proxy_config::ProxyRuntimeContext;
 use ripdpi_runtime_api::EmbeddedProxyControl;
 
@@ -38,7 +39,7 @@ pub(crate) fn lookup_proxy_session(handle: jlong) -> Result<Arc<ProxySession>, J
 pub(crate) fn remove_proxy_session(handle: jlong) -> Result<Arc<ProxySession>, JniProxyError> {
     let handle = to_handle(handle).ok_or_else(JniProxyError::invalid_handle)?;
     let session = SESSIONS.remove(handle).ok_or_else(JniProxyError::unknown_handle)?;
-    clear_android_log_scope_level(session.telemetry.log_scope());
+    clear_log_scope_level(session.telemetry.log_scope());
     Ok(session)
 }
 

@@ -1,4 +1,4 @@
-use android_support::NativeEventRecord;
+use ripdpi_native_log::NativeEventRecord;
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]

@@ -2,7 +2,7 @@
 //!
 //! Each `export_jni!` entry is a `Java_com_poyka_ripdpi_core_NetworkDiagnosticsNativeBindings_*`
 //! symbol that wraps a `diagnostics_*_entry` delegate from
-//! `ripdpi-android-diagnostics-adapter` in `android_support::ffi_boundary` for
+//! `ripdpi-android-diagnostics-adapter` in `ripdpi_ffi_support::ffi_boundary` for
 //! panic containment. This module owns only the export symbols and panic
 //! sentinels; the scan logic lives in the adapter crate.
 //!

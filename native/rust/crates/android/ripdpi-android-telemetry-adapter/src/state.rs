@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use android_support::clear_proxy_events;
 use arc_swap::ArcSwap;
+use ripdpi_native_log::clear_proxy_events;
 use ripdpi_proxy_config::ProxyLogContext;
 use ripdpi_telemetry::LatencyHistogram;
 

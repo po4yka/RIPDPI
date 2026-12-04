@@ -8,11 +8,9 @@ use tracing_subscriber::registry::LookupSpan;
 
 use crate::events::{EventRing, EventRingBuffers, NativeEventRecord, global_event_rings};
 
-#[cfg(target_os = "android")]
-pub(crate) struct AndroidLogLayer;
+pub(crate) struct LogFacadeLayer;
 
-#[cfg(target_os = "android")]
-impl<S> Layer<S> for AndroidLogLayer
+impl<S> Layer<S> for LogFacadeLayer
 where
     S: Subscriber + for<'span> LookupSpan<'span>,
 {
@@ -131,7 +129,6 @@ impl From<&MessageFieldFormatter> for InheritedEventFields {
 }
 
 #[derive(Default)]
-#[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
 pub(crate) struct MessageFieldFormatter {
     message: Option<String>,
     logcat_message: Option<String>,
@@ -162,17 +159,14 @@ pub(crate) struct MessageFieldFormatter {
 }
 
 impl MessageFieldFormatter {
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn record_named_debug(&mut self, field: &str, value: &dyn fmt::Debug) {
         self.record_value(field, format!("{value:?}"));
     }
 
-    #[cfg_attr(any(not(any(test, target_os = "android")), all(test, feature = "loom")), allow(dead_code))]
     pub(crate) fn record_named_str(&mut self, field: &str, value: &str) {
         self.record_value(field, value.to_string());
     }
 
-    #[cfg_attr(any(not(any(test, target_os = "android")), all(test, feature = "loom")), allow(dead_code))]
     pub(crate) fn finish(self, target: &str) -> String {
         let mut parts = Vec::new();
 
@@ -215,57 +209,46 @@ impl MessageFieldFormatter {
         if parts.is_empty() { target.to_string() } else { parts.join(" ") }
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn message_or_target(&self, target: &str) -> String {
         self.message.clone().unwrap_or_else(|| target.to_string())
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn ring(&self) -> Option<String> {
         self.ring.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn subsystem(&self) -> Option<String> {
         self.subsystem.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn source(&self) -> Option<String> {
         self.source.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn kind(&self) -> Option<String> {
         self.kind.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn runtime_id(&self) -> Option<String> {
         self.runtime_id.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn mode(&self) -> Option<String> {
         self.mode.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn policy_signature(&self) -> Option<String> {
         self.policy_signature.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn fingerprint_hash(&self) -> Option<String> {
         self.fingerprint_hash.clone()
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     pub(crate) fn diagnostics_session_id(&self) -> Option<String> {
         self.diagnostics_session_id.clone()
     }
 
-    #[cfg(any(target_os = "android", all(test, not(feature = "loom"))))]
     pub(crate) fn finish_logcat_event(self, target: &str) -> Option<String> {
         // Keep successful attempt stages in the ring. Logcat records the failing stage.
         if self.kind.as_deref() == Some("relay_attempt_stage") && self.failure_class.is_none() {
@@ -310,7 +293,6 @@ impl MessageFieldFormatter {
         }
     }
 
-    #[cfg_attr(not(any(test, target_os = "android")), allow(dead_code))]
     fn record_value(&mut self, field: &str, value: String) {
         if field != "message" && value.trim().is_empty() {
             return;

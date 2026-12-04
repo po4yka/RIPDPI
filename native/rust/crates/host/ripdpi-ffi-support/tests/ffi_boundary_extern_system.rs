@@ -20,7 +20,7 @@
 //! `check_ffi_panic_boundary.py`) do not need allowlist entries for the
 //! test-only definitions.
 
-use android_support::ffi_boundary;
+use ripdpi_ffi_support::ffi_boundary;
 use std::sync::Mutex;
 
 static PANIC_HOOK_GUARD: Mutex<()> = Mutex::new(());
@@ -49,16 +49,16 @@ impl Drop for SilentPanicHook {
     }
 }
 
-extern "system" fn extern_system_jint_panic_export() -> jni::sys::jint {
+extern "system" fn extern_system_jint_panic_export() -> i32 {
     ffi_boundary(-1_i32, || panic!("forced panic at FFI boundary"))
 }
 
-extern "system" fn extern_system_jstring_panic_export() -> jni::sys::jstring {
+extern "system" fn extern_system_jstring_panic_export() -> *mut std::ffi::c_void {
     ffi_boundary(core::ptr::null_mut(), || panic!("forced panic at FFI boundary"))
 }
 
-extern "system" fn extern_system_jboolean_panic_export() -> jni::sys::jboolean {
-    ffi_boundary(jni::sys::JNI_FALSE, || panic!("forced panic at FFI boundary"))
+extern "system" fn extern_system_jboolean_panic_export() -> u8 {
+    ffi_boundary(0_u8, || panic!("forced panic at FFI boundary"))
 }
 
 extern "system" fn extern_system_unit_panic_export() {
@@ -69,14 +69,14 @@ extern "system" fn extern_system_unit_panic_export() {
 fn real_extern_system_fn_called_via_pointer_does_not_unwind_on_panic() {
     let _silent = SilentPanicHook::install();
 
-    let jint_export: extern "system" fn() -> jni::sys::jint = extern_system_jint_panic_export;
+    let jint_export: extern "system" fn() -> i32 = extern_system_jint_panic_export;
     assert_eq!(jint_export(), -1, "jint export must surface caller-supplied error sentinel on panic");
 
-    let jstring_export: extern "system" fn() -> jni::sys::jstring = extern_system_jstring_panic_export;
+    let jstring_export: extern "system" fn() -> *mut std::ffi::c_void = extern_system_jstring_panic_export;
     assert!(jstring_export().is_null(), "jstring export must surface null on panic");
 
-    let jboolean_export: extern "system" fn() -> jni::sys::jboolean = extern_system_jboolean_panic_export;
-    assert_eq!(jboolean_export(), jni::sys::JNI_FALSE, "jboolean export must surface JNI_FALSE on panic");
+    let jboolean_export: extern "system" fn() -> u8 = extern_system_jboolean_panic_export;
+    assert_eq!(jboolean_export(), 0_u8, "jboolean export must surface JNI_FALSE on panic");
 
     let unit_export: extern "system" fn() = extern_system_unit_panic_export;
     // Returning normally is the property under test -- a real unwind here

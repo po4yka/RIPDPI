@@ -30,7 +30,7 @@ If `android` is absent, ABORT with "Android CLI unavailable". Do not fall back t
 ## Safety Checklist
 
 ### Panic Safety
-- Every pub extern "system" fn Java_* must use android_support::ffi_boundary, explicit catch_unwind, or EnvUnowned::with_env plus into_outcome
+- Every pub extern "system" fn Java_* must use ripdpi_ffi_support::ffi_boundary, explicit catch_unwind, or EnvUnowned::with_env plus into_outcome
 - Check for unwrap(), expect(), panic!(), todo!() inside JNI functions
 - Throwing contracts translate failures to Java exceptions; sentinel-return contracts preserve their documented sentinel
 

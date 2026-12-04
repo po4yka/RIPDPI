@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
 use std::io;
 
-use android_support::authority_header_value;
 use bytes::Bytes;
 use http::header::{HOST, HeaderName, HeaderValue};
 use http::{Method, Request};
 use http_body_util::Full;
+use ripdpi_http1_framing::authority_header_value;
 
 pub(crate) fn build_request(
     method: &Method,

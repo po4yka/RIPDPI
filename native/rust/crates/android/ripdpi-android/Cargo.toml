@@ -11,6 +11,7 @@ workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
+ripdpi-ffi-support = { workspace = true }
 # This crate is the Android cdylib/JNI facade. Feature-specific glue lives in
 # sibling adapter crates; keep direct dependencies here only for exported JNI
 # symbols and process-level library initialization.

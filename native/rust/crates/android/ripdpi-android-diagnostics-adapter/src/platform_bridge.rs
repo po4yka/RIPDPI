@@ -1,10 +1,10 @@
-use android_support::{
-    NativeEventRecord, clear_android_log_scope_level, clear_diagnostics_events_for_session,
-    drain_diagnostics_events_for_session, set_android_log_scope_level,
-};
 use log::LevelFilter;
 use ripdpi_diagnostics_contracts::NativeSessionEvent;
 use ripdpi_monitor_engine::{MonitorPlatformBridge, ScopedMonitorLogLevel};
+use ripdpi_native_log::{
+    NativeEventRecord, clear_diagnostics_events_for_session, clear_log_scope_level,
+    drain_diagnostics_events_for_session, set_log_scope_level,
+};
 
 pub(crate) struct AndroidMonitorPlatformBridge;
 
@@ -42,7 +42,7 @@ struct AndroidScopedLogLevel {
 
 impl AndroidScopedLogLevel {
     fn new(scope: String, level: LevelFilter) -> Self {
-        set_android_log_scope_level(scope.clone(), level);
+        set_log_scope_level(scope.clone(), level);
         Self { scope }
     }
 }
@@ -51,6 +51,6 @@ impl ScopedMonitorLogLevel for AndroidScopedLogLevel {}
 
 impl Drop for AndroidScopedLogLevel {
     fn drop(&mut self) {
-        clear_android_log_scope_level(&self.scope);
+        clear_log_scope_level(&self.scope);
     }
 }

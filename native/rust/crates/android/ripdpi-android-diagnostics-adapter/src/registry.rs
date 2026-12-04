@@ -1,16 +1,16 @@
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
-use android_support::{HandleRegistry, throw_illegal_argument_env};
+use android_support::throw_illegal_argument_env;
 use jni::Env;
 use jni::sys::jlong;
+use ripdpi_ffi_support::HandleRegistry;
 use ripdpi_monitor_engine::MonitorSession;
 use ripdpi_monitor_proxy_runtime::ProductionCandidateRuntimeLauncher;
 
 use super::platform_bridge::AndroidMonitorPlatformBridge;
 use ripdpi_android_bridge_support::{invalid_handle_message, to_handle, unknown_handle_message};
 
-pub(crate) static DIAGNOSTIC_SESSIONS: std::sync::LazyLock<HandleRegistry<MonitorSession>> =
-    std::sync::LazyLock::new(HandleRegistry::new);
+pub(crate) static DIAGNOSTIC_SESSIONS: LazyLock<HandleRegistry<MonitorSession>> = LazyLock::new(HandleRegistry::new);
 
 pub(crate) fn create_diagnostics_session() -> jlong {
     DIAGNOSTIC_SESSIONS.insert(MonitorSession::with_platform_bridge_and_candidate_runtime_launcher(

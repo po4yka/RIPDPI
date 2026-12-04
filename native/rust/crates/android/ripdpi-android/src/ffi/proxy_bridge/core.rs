@@ -3,7 +3,7 @@
 //! Most `export_jni!` entries are
 //! `Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_*` symbols that wrap a
 //! `proxy_*_entry` delegate from `ripdpi-android-proxy-adapter` in
-//! `android_support::ffi_boundary` for panic containment. This module owns only
+//! `ripdpi_ffi_support::ffi_boundary` for panic containment. This module owns only
 //! the export symbols and panic sentinels; the lifecycle logic lives in the
 //! adapter crate.
 //!

@@ -1,6 +1,6 @@
 use std::sync::atomic::Ordering;
 
-use android_support::drain_proxy_events;
+use ripdpi_native_log::drain_proxy_events;
 use ripdpi_telemetry::LatencyDistributions;
 
 use super::state::ProxyTelemetryState;

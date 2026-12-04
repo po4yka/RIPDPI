@@ -12,7 +12,7 @@ those ABIs (JNI exports, C callbacks, foreign-language entry points) MUST
 either:
 
   1. Catch panics at the boundary -- the body must contain
-     `android_support::ffi_boundary(`, an `ffi_boundary(` import,
+     `ripdpi_ffi_support::ffi_boundary(`, an `ffi_boundary(` import,
      or `std::panic::catch_unwind(` / `panic::catch_unwind(`.
 
   2. Be allowlisted in `ci/ffi-panic-boundary-allowlist.toml` with a
@@ -76,7 +76,7 @@ EXTERN_FN_DEF_RE = re.compile(
 )
 
 # Boundary markers the body MUST contain.
-#   `ffi_boundary(` -- preferred (android_support helper)
+#   `ffi_boundary(` -- preferred (ripdpi_ffi_support helper)
 #   `catch_unwind(` -- std::panic::catch_unwind, panic::catch_unwind
 BOUNDARY_RE = re.compile(r"\b(?:ffi_boundary|catch_unwind)\s*\(")
 
@@ -353,7 +353,7 @@ def main() -> int:
         print(f"  {fn.rel_path}:{fn.line}  fn {fn.function} (extern \"{fn.abi}\")")
     print(
         "\nTo fix, in order of preference:\n"
-        "  1) Wrap the body with `android_support::ffi_boundary(default, || { ... })`.\n"
+        "  1) Wrap the body with `ripdpi_ffi_support::ffi_boundary(default, || { ... })`.\n"
         "     The helper catches panics and substitutes a sentinel return value.\n"
         "  2) Wrap the body with `std::panic::catch_unwind(...)` and convert the\n"
         "     `Result` into an FFI-safe return (the `JNI_OnLoad` pattern).\n"

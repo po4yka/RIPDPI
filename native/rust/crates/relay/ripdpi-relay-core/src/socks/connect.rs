@@ -580,7 +580,7 @@ fn emit_relay_stage(
 
 #[cfg(test)]
 mod tests {
-    use android_support::{EventRingBuffers, EventRingLayer};
+    use ripdpi_native_log::{EventRingBuffers, EventRingLayer};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tracing_subscriber::prelude::*;
 

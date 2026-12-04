@@ -11,6 +11,8 @@ workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
+ripdpi-ffi-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 android-support = { workspace = true }
 arc-swap = { workspace = true }
 crossbeam-queue = { workspace = true }

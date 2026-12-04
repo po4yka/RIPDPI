@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use android_support::{EventRingBuffers, EventRingLayer, RingConfig};
 use golden_test_support::{assert_text_golden, canonicalize_json_with};
+use ripdpi_native_log::{EventRingBuffers, EventRingLayer, RingConfig};
 use ripdpi_tunnel_core::DnsStatsSnapshot;
 use serde_json::{Value, json};
 use tracing_subscriber::prelude::*;
@@ -388,7 +388,7 @@ fn tunnel_snapshot_field_manifest_matches_contract_fixture() {
 fn tunnel_event_field_manifest_matches_contract_fixture() {
     use golden_test_support::{assert_contract_fixture, extract_field_paths};
 
-    let event = NativeRuntimeEvent::from(android_support::NativeEventRecord {
+    let event = NativeRuntimeEvent::from(ripdpi_native_log::NativeEventRecord {
         source: "tunnel".to_string(),
         level: "info".to_string(),
         message: "test".to_string(),

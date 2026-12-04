@@ -1,8 +1,9 @@
 use std::sync::{Arc, LazyLock, Mutex};
 use std::thread::JoinHandle;
 
-use android_support::{HandleRegistry, clear_android_log_scope_level};
 use jni::sys::jlong;
+use ripdpi_ffi_support::HandleRegistry;
+use ripdpi_native_log::clear_log_scope_level;
 use ripdpi_tunnel_core::Stats;
 use tokio::runtime::Runtime;
 use tokio_util::sync::CancellationToken;
@@ -48,6 +49,6 @@ pub(crate) fn lookup_tunnel_session(handle: jlong) -> Result<Arc<TunnelSession>,
 pub(crate) fn remove_tunnel_session(handle: jlong) -> Result<Arc<TunnelSession>, &'static str> {
     let handle = to_handle(handle).ok_or("Invalid tunnel handle")?;
     let session = SESSIONS.remove(handle).ok_or("Unknown tunnel handle")?;
-    clear_android_log_scope_level(session.telemetry.log_scope());
+    clear_log_scope_level(session.telemetry.log_scope());
     Ok(session)
 }

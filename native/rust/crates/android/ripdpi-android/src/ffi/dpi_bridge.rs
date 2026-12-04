@@ -1,10 +1,10 @@
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use android_support::{HandleRegistry, ffi_boundary};
 use jni::EnvUnowned;
 use jni::objects::{JByteArray, JObject, JString};
 use jni::sys::{jboolean, jint, jstring};
+use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
 
 use ripdpi_android_platform_adapter::{DoqRequestControls, QUIC_RESPONSE_VALIDATION_ERROR};
 

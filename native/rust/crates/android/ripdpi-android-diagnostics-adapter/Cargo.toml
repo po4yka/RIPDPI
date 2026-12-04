@@ -8,6 +8,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+ripdpi-ffi-support = { workspace = true }
+ripdpi-native-log = { workspace = true }
 android-support = { workspace = true }
 jni = { workspace = true }
 log = { workspace = true }
@@ -25,4 +27,4 @@ ripdpi-android-bridge-support = { workspace = true, features = ["test-support"] 
 default = ["privileged-packets"]
 privileged-packets = ["ripdpi-monitor-engine/privileged-packets"]
 instrumented-diagnostics-tls = ["ripdpi-monitor-engine/instrumented-diagnostics-tls"]
-loom = ["android-support/loom", "ripdpi-android-bridge-support/loom"]
+loom = ["ripdpi-ffi-support/loom", "ripdpi-android-bridge-support/loom"]

@@ -5,7 +5,6 @@ use std::net::SocketAddr;
 use std::os::fd::AsRawFd;
 use std::time::Duration;
 
-use android_support::authority_header_value;
 use boring::ssl::SslVersion;
 use bytes::Bytes;
 use http::header::HOST;
@@ -15,6 +14,7 @@ use hyper::client::conn::http1;
 use hyper_util::rt::TokioIo;
 use jni::objects::JString;
 use jni::{EnvUnowned, Outcome};
+use ripdpi_http1_framing::authority_header_value;
 use ripdpi_tls_profiles::configure_builder;
 use serde::{Deserialize, Serialize};
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
