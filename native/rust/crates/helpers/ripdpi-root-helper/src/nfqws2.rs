@@ -270,10 +270,6 @@ impl Nfqws2Backend {
             self.shutdown_requested = true;
         }
         self.poll();
-        self.shutdown_complete()
-    }
-
-    fn shutdown_complete(&self) -> bool {
         self.shutdown_requested && self.active.is_none() && self.stale_cleanup.is_none()
     }
 
@@ -1168,10 +1164,9 @@ mod tests {
     #[test]
     fn requested_shutdown_exits_only_after_owned_state_is_removed() {
         let mut backend = backend_with_child(sleeping_child());
-        backend.shutdown_requested = true;
-        assert!(!backend.shutdown_complete());
-        backend.stop();
-        assert!(backend.shutdown_complete());
+        assert!(backend.status().running);
+        assert!(!backend.shut_down().running);
+        assert!(backend.poll_for_exit(false));
     }
 
     #[test]
