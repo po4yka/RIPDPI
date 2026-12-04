@@ -116,21 +116,24 @@ Inputs:
 - Lines with `libc::` or `nix::` in `src`, tests included: `proxy-runtime` 61, `diagnostics-transport` 32, `desync-runtime` 24, `proxy-runtime-adapter` 19, `tunnel-core` 18, `proxy-runtime-desync-adapter` 5, `diagnostics-probes` 1. Most are errno comparisons, `setsockopt`/`getsockopt`, and `poll`.
 - `platform` depends on `dpi` only for `IpIdMode`, `TcpSegmentHint`, and two TCP flag constants. Because of this edge, a port in `platform` cannot serve `dpi`.
 
-Decision (owner, 2026-12-04): `platform` moves above `dpi` in the edge table. The fail-closed socket protection on targets without a protect callback moves to wave 3.
+Decisions (owner, 2026-12-04):
+
+- `platform` moves above `dpi` in the edge table.
+- The fail-closed socket protection on targets without a protect callback moves to wave 3.
+- `REQ-STRUCT-JNI-THIN` and `REQ-STRUCT-PLATFORM-PORT` use the W2-0 rules below. The rule checks `[dependencies]` only, so `dev-dependencies` can keep `libc` and `nix`.
+- The semantic gate runs each night in CI, not on each pull request.
+- CIC-1796280420046833 stays a separate task outside the wave 2 lanes.
 
 Lanes:
 
-- W2-0, gate lane, first. Report mode for `REQ-STRUCT-PLATFORM-PORT` (no `libc` or `nix` in `[dependencies]` of the `dpi`, `runtime`, `tunnel`, and `diagnostics` crates) and `REQ-STRUCT-JNI-THIN` (no `jni` dependency in `host` and the groups above it; each production module of an `android` crate uses `jni` types or holds only port `impl` blocks and `From`/`TryFrom` conversions). Both use `structure-enforced-scopes.txt`. The semantic report adds counts for each group.
+- W2-0, gate lane, first. Report mode for `REQ-STRUCT-PLATFORM-PORT` (no `libc` or `nix` in `[dependencies]` of the `dpi`, `runtime`, `tunnel`, and `diagnostics` crates) and `REQ-STRUCT-JNI-THIN` (no `jni` dependency in `host` and the groups above it; each production module of an `android` crate uses `jni` types or holds only port `impl` blocks and `From`/`TryFrom` conversions). Both use `structure-enforced-scopes.txt`. The semantic report adds counts for each group and runs in a nightly CI job.
 - W2-1, `proxy-runtime` state. `RuntimeState` is split into sub-contexts with private fields (listener and handshake, desync, UDP, relay and WS, limits, telemetry and control). Each behavior module owns its sub-context, and `RuntimeState` composes them. `warmup` moves next to `routing`, which removes the cycle. `state/routing.rs` gets one name or merges into its owner. The lane writes the before and after structure first.
 - W2-2a, edge table. `IpIdMode`, `TcpSegmentHint`, and the TCP flags move to `foundation/ripdpi-packets`. The table becomes `platform = ["foundation"]` and `dpi = ["foundation", "platform"]`; the other rows do not change.
 - W2-2b, platform port, after W2-2a. A socket and OS port in `platform`: socket options, `poll`, and `io::Error` classification in place of `libc::E*` comparisons. Order: `diagnostics-probes`, `proxy-runtime-desync-adapter`, `tunnel-core`, `desync-runtime`, `proxy-runtime-adapter`, `diagnostics-transport`, `proxy-runtime`. Review: `unsafe-code-auditor`.
 - W2-3, `host` group and thin JNI crates. `android-telemetry-adapter` moves to `host`. The fetch logic moves to a `host` crate. The tunnel session, configuration, and pcap code move to `host`; the lane first checks whether `pcap.rs` repeats `tunnel/ripdpi-pcap`, and merges if it does. Then `android-support` (events and tracing), `android-proxy-adapter` (`quality_sink`), and `relay-android`. `Java_*` symbols, JNI descriptors, and Kotlin class names do not change. Review: `jni-bridge-verifier`. Checks: JNI contract tests and golden contracts.
 - W2-4, semantic findings for each group, after W2-1 to W2-3. A fresh index gives the counts for each group; each group owner fixes its findings and adds its scope to the enforced list.
-- K1, in parallel: CIC-1796280420046833.
 
-Order: W2-0, W2-2a, and K1 first; then W2-1, W2-2b, and W2-3 in parallel worktrees, with `Cargo.toml` and `Cargo.lock` merged by the integrator one branch at a time; then W2-4.
-
-Open questions for the owner: the exact `REQ-STRUCT-JNI-THIN` rule and whether `dev-dependencies` may keep `libc`; whether the semantic gate runs on each pull request or each night; whether K1 is a wave 2 lane or a separate task.
+Order: W2-0 and W2-2a first; then W2-1, W2-2b, and W2-3 in parallel worktrees, with `Cargo.toml` and `Cargo.lock` merged by the integrator one branch at a time; then W2-4.
 
 ## Child tasks
 
