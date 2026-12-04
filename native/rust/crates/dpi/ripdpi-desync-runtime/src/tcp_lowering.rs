@@ -151,9 +151,17 @@ impl TcpLoweringCapabilities {
 
 #[cfg(any(test, target_os = "android"))]
 pub(crate) fn should_ignore_android_ttl_error(err: &io::Error) -> bool {
+    use ripdpi_runtime_platform::socket::OsError;
     matches!(
-        err.raw_os_error(),
-        Some(libc::EROFS | libc::EINVAL | libc::ENOPROTOOPT | libc::EOPNOTSUPP | libc::EPERM | libc::EACCES)
+        OsError::of(err),
+        Some(
+            OsError::ReadOnlyFileSystem
+                | OsError::InvalidArgument
+                | OsError::ProtocolOptionUnavailable
+                | OsError::OperationNotSupported
+                | OsError::PermissionDenied
+                | OsError::AccessDenied
+        )
     )
 }
 

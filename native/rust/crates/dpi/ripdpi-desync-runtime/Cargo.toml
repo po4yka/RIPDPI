@@ -8,7 +8,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-libc = { workspace = true }
 ripdpi-config = { workspace = true }
 ripdpi-desync = { workspace = true }
 ripdpi-ipfrag = { workspace = true }
@@ -19,9 +18,14 @@ socket2 = { workspace = true }
 tracing = { workspace = true }
 loom = { workspace = true, optional = true }
 
+[target.'cfg(target_os = "android")'.dependencies]
+ripdpi-runtime-platform = { workspace = true }
+
 [features]
 loom = ["dep:loom"]
 
 [dev-dependencies]
+libc = { workspace = true }
+ripdpi-runtime-platform = { workspace = true }
 aes = { workspace = true }
 ring = { workspace = true }

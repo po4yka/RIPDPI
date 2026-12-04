@@ -5772,6 +5772,7 @@ dependencies = [
  "ripdpi-ipfrag",
  "ripdpi-packets",
  "ripdpi-proxy-config",
+ "ripdpi-runtime-platform",
  "ripdpi-session",
  "socket2",
  "tracing",
