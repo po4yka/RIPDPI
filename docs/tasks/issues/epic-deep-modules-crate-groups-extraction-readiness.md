@@ -143,6 +143,14 @@ Order: W2-0 and W2-2a first; then W2-1, W2-2b, and W2-3 in parallel worktrees, w
 - The `structure-semantic` CI job runs only in the `23 3 * * *` schedule, with `--check`.
 - Not verified: a manual run of the nightly workflow.
 
+## Wave 2 W2-4 results (2026-12-04)
+
+- Counts on `0f6af0c071` (Linux index), `tangle`/`shallow-module`/`field-leak`: total 20/46/75 → 3/37/20. `runtime` 2/11/18, `tunnel` 0/2/2, `dpi` 1/7/0, `platform` 0/1/0, `diagnostics` 0/8/0, `foundation` 0/5/0, `dns` 0/1/0, `android` 0/1/0, `helpers` 0/1/0. `dev`, `host`, `protocols`, `relay`, and `wireguard` are at zero and enforced.
+- The lanes recorded their decisions in ADR 0025 (tunnel-core stats) and ADR 0026 (proxy telemetry).
+- Owner decision (2026-12-04): the remaining findings need redesigns and move to wave 3; W2-4 (RST-1796376283462360) closes partially.
+- Checks on the integrated trees: workspace clippy with `-D warnings`, `just ci-gates`, `check_structure_semantic.py --check` with the five groups enforced, the Android cross-check for 4 ABIs, and the per-crate cargo tests. The only test failures need IPv6 or raw sockets and also fail on the base commit.
+- Not verified: the IPv6-only tests in this container, the Gradle JNI tests, and device or emulator runs.
+
 ## Child tasks
 
 Wave 0 runs as the execution steps of this epic. Wave 1 and later tasks are created when wave 0 lands and its reports give the real counts.
@@ -156,6 +164,16 @@ Wave 2 (created 2026-12-04):
 - W2-3: RST-1796376255351772, thin JNI crates and the `host` group.
 - W2-4: RST-1796376283462360, semantic findings for each group; blocked by W2-0, W2-1, W2-2b, and W2-3.
 - Separate task, not a wave 2 lane: CIC-1796280420046833.
+
+Wave 3 (created 2026-12-04):
+
+- The fail-closed socket protection on targets without a protect callback (owner decision, wave 2 lanes).
+- RST-1796407335377565, semantic findings in `runtime`.
+- RST-1796407413965236, semantic findings in `tunnel` and `platform`.
+- RST-1796407446172123, semantic findings in `dpi` configuration and desync runtime.
+- RST-1796407475082009, narrower `foundation` and `dns` shared APIs.
+- RST-1796407513903195, semantic findings in `diagnostics`.
+- RST-1796407543326815, semantic findings in `host`, `android`, and `helpers`.
 
 ## Dependencies
 

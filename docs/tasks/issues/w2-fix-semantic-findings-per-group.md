@@ -2,7 +2,7 @@
 id: RST-1796376283462360
 title: Fix semantic structure findings in each Rust group
 kind: chore
-status: doing
+status: review
 area: rust-native
 priority: medium
 owner: unassigned
@@ -16,7 +16,7 @@ updated: 2026-12-04
 
 ## Goal
 
-Every Rust group has zero semantic findings and is enforced by the nightly job. Lane W2-4 of epic EPC-1796024149053262.
+Each Rust group that reaches zero semantic findings is enforced by the nightly job, and each remaining finding has a wave-3 owner. Lane W2-4 of epic EPC-1796024149053262.
 
 ## Acceptance criteria
 
@@ -25,3 +25,13 @@ The requirements, design, steps, and evidence are in `openspec/changes/rst-17963
 ## Counts on `52a24c3024` (Linux index)
 
 `tangle`/`shallow-module`/`field-leak`: `runtime` 3/12/23, `tunnel` 3/4/9, `diagnostics` 5/8/4, `dpi` 1/7/7, `host` 1/2/14, `relay` 2/1/5, `protocols` 2/0/6, `dns` 3/2/0, `wireguard` 0/0/5, `foundation` 0/5/0, `platform` 0/2/0, `android` 0/2/0, `helpers` 0/1/1, `dev` 0/0/1; total 20/46/75 in 44 crates. The largest crates: `ripdpi-proxy-runtime` 1/5/15, `ripdpi-proxy-telemetry` 0/0/13, `ripdpi-tunnel-core` 3/4/9, `ripdpi-runtime-policy` 1/3/5.
+
+## Results on `0f6af0c071` (Linux index)
+
+Owner decision (2026-12-04): the findings that need a redesign move to wave 3, and this lane closes partially.
+
+`tangle`/`shallow-module`/`field-leak`, before → after: `runtime` 3/12/23 → 2/11/18, `tunnel` 3/4/9 → 0/2/2, `dpi` 1/7/7 → 1/7/0, `platform` 0/2/0 → 0/1/0, `diagnostics` 5/8/4 → 0/8/0, `host` 1/2/14 → 0/0/0, `relay` 2/1/5 → 0/0/0, `protocols` 2/0/6 → 0/0/0, `dns` 3/2/0 → 0/1/0, `wireguard` 0/0/5 → 0/0/0, `foundation` 0/5/0 → 0/5/0, `android` 0/2/0 → 0/1/0, `helpers` 0/1/1 → 0/1/0, `dev` 0/0/1 → 0/0/0; total 20/46/75 → 3/37/20.
+
+Enforced: `dev`, `host`, `protocols`, `relay`, `wireguard`. ADRs 0025 and 0026 record the lane decisions.
+
+Wave-3 owners: RST-1796407335377565 (`runtime`), RST-1796407413965236 (`tunnel`, `platform`), RST-1796407446172123 (`dpi`), RST-1796407475082009 (`foundation`, `dns`), RST-1796407513903195 (`diagnostics`), RST-1796407543326815 (`host`, `android`, `helpers`).

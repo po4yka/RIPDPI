@@ -4,14 +4,19 @@ Each Rust group keeps deep modules: no tangles, no shallow modules, and no write
 
 ## ADDED Requirements
 
-### Requirement: REQ-W2SEM-GROUPS — Each Rust group is at zero semantic findings
+### Requirement: REQ-W2SEM-GROUPS — Each group at zero is enforced and each remaining finding has an owner
 
-Each Rust group MUST have zero `tangle`, `shallow-module`, and `field-leak` findings and MUST be in the semantic enforced list.
+Each Rust group that has zero `tangle`, `shallow-module`, and `field-leak` findings MUST be in the semantic enforced list. Every remaining finding MUST be owned by one wave-3 task: `RST-1796407335377565` (`runtime`), `RST-1796407413965236` (`tunnel`, `platform`), `RST-1796407446172123` (`dpi`), `RST-1796407475082009` (`foundation`, `dns`), `RST-1796407513903195` (`diagnostics`), or `RST-1796407543326815` (`host`, `android`, `helpers`).
 
 #### Scenario: A new field leak in an enforced group
 
 - **WHEN** code outside a struct in an enforced group writes to a guarded field of that struct
-- **THEN** the nightly semantic job fails and names the struct and the field.
+- **THEN** `check_structure_semantic.py --check` fails and names the struct and the field.
+
+#### Scenario: A remaining finding in a group that is not enforced
+
+- **WHEN** the report lists a finding in a group outside the enforced list
+- **THEN** the finding's crate is listed in the wave-3 task that owns its group.
 
 ### Requirement: REQ-W2SEM-NO-HIDING — A fix changes the structure
 
