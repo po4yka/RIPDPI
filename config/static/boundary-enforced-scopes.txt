@@ -1,3 +1,4 @@
+native/rust/crates/android
 native/rust/crates/diagnostics
 native/rust/crates/dpi
 native/rust/crates/runtime
