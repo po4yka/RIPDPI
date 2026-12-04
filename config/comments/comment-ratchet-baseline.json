@@ -1,5 +1,5 @@
 {
- "total": 44800,
+ "total": 44759,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2904,7 +2904,7 @@
   "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/owned_experiment.rs": 9,
   "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/probe_results.rs": 27,
   "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/selection.rs": 30,
-  "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/shared_priors.rs": 12,
+  "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/shared_priors.rs": 3,
   "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/tests.rs": 156,
   "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/thompson_sampling.rs": 16,
   "native/rust/crates/runtime/ripdpi-runtime-strategy/src/strategy_evolver/types/context.rs": 6,
@@ -3037,7 +3037,7 @@
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/udp/feedback_tests.rs": 1,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/udp/setup.rs": 1,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/sessions.rs": 73,
-  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/stats.rs": 111,
+  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/stats.rs": 79,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/stats/observer.rs": 44,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/stats/snapshot.rs": 3,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/tunnel_api.rs": 24,
