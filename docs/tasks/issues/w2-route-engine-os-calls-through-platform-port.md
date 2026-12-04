@@ -2,13 +2,12 @@
 id: RST-1796376195151323
 title: Route engine OS calls through a platform port
 kind: chore
-status: backlog
+status: doing
 area: rust-native
 priority: high
 owner: unassigned
 parent: EPC-1796024149053262
-blocked_by:
-  - RST-1796376194966566
+blocked_by: [RST-1796376194966566]
 spec_mode: required
 openspec_change: rst-1796376195151323-w2-route-engine-os-calls-through-platform-port
 created: 2026-12-04

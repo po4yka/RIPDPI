@@ -10,11 +10,11 @@ This lane owns the port crate in `native/rust/crates/platform/` and the `libc` a
 
 ## Execution
 
-- [ ] RST-1796376236311784 Define the socket and OS port in the platform group #chore !high @item:RST-1796376195151323
-- [ ] RST-1796376236910675 Migrate diagnostics-probes, proxy-runtime-desync-adapter, and tunnel-core #chore !high @item:RST-1796376195151323
-- [ ] RST-1796376237437180 Migrate desync-runtime and proxy-runtime-adapter #chore !high @item:RST-1796376195151323
-- [ ] RST-1796376237935045 Migrate diagnostics-transport and proxy-runtime #chore !high @item:RST-1796376195151323
-- [ ] RST-1796376238538206 Enforce the platform-port gate for the four engine groups #chore !high @item:RST-1796376195151323
+- [x] RST-1796376236311784 Define the socket and OS port in the platform group #chore !high @item:RST-1796376195151323
+- [x] RST-1796376236910675 Migrate diagnostics-probes, proxy-runtime-desync-adapter, and tunnel-core #chore !high @item:RST-1796376195151323
+- [x] RST-1796376237437180 Migrate desync-runtime and proxy-runtime-adapter #chore !high @item:RST-1796376195151323
+- [x] RST-1796376237935045 Migrate diagnostics-transport and proxy-runtime #chore !high @item:RST-1796376195151323
+- [x] RST-1796376238538206 Enforce the platform-port gate for the four engine groups #chore !high @item:RST-1796376195151323
 
 ## Verification
 
