@@ -25,3 +25,15 @@ With no observer installed, `on_inbound` and `on_outbound` cost one gate check a
 `canonical_hash` is the stable key of a combo in shared-priors bundles. It does not use `std::hash::Hasher`, whose algorithm can change between Rust versions; it is FNV-1a over a fixed byte form. The first 14 bytes keep the original 7-dimension wire form. The timing and OOB dimensions are appended only when one of them is selected, so the hashes of older combos do not change.
 
 `fake_ttl` is a raw TTL, not an enum discriminant. 0xFF marks an absent dimension, so `Some(255)` cannot be written as is. It is written as absent and followed by the escape tail `[5, 0x00]`. Clamping it would collide with 254. Every other value hashes as before.
+
+## W2-4c relay decisions
+
+Lane W2-4c moved the ShadowTLS version-mismatch check from `ripdpi-relay-core` into `ripdpi-relay-tls-transports` to keep the transport facade within its root-export limit. The comments that explained the check and the removed `ripdpi_shadowtls` re-export had no rename source for the comment ratchet. Paths are under `native/rust/crates/relay/`.
+
+### ripdpi-relay-tls-transports/src/shadowtls.rs#is_shadowtls_version_mismatch
+
+The check walks the whole error source chain, not only the top error. A chain-relay failure reaches the classifier wrapped in the chain layer's hop-tagged payload, and the typed `ShadowTlsHandshakeError` is that payload's source. A check of the top error alone would miss a ShadowTLS hop inside a chain, and the failure would surface as a generic TLS handshake error instead of `FailureClass::ShadowTlsVersionMismatch` with its server-upgrade hint.
+
+### ripdpi-relay-core/src/protocols/shadowtls.rs#classify_shadowtls_handshake_error
+
+`ripdpi-relay-core` must not depend on `ripdpi-shadowtls` outside its tests. It reaches every TLS-family transport through the `ripdpi-relay-tls-transports` facade, and the transport crate owns the knowledge of its handshake error types. relay-core asks only whether an error is a version mismatch and maps it to the failure class. `ripdpi-shadowtls` stays a dev-dependency of relay-core for the v2-reject loopback server and for building the typed error in tests.
