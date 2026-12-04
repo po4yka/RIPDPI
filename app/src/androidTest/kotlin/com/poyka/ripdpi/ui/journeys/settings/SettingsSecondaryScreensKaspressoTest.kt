@@ -1,11 +1,13 @@
 package com.poyka.ripdpi.ui.journeys.settings
 
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertIsDisplayed
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.waitForSettings
+import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
@@ -50,9 +52,23 @@ class SettingsSecondaryScreensKaspressoTest :
             }
             step("Toggling the themed icon flips the stored icon style") {
                 with(AppCustomizationPage(composeRule)) {
+                    awaitDisplayed(themedIcon)
+                    val initialToggle = requireNotNull(toggleState(themedIcon))
+                    val changedToggle =
+                        if (initialToggle ==
+                            ToggleableState.On
+                        ) {
+                            ToggleableState.Off
+                        } else {
+                            ToggleableState.On
+                        }
                     click(themedIcon)
                     composeRule.waitForSettings(appSettingsRepository) { it.appIconStyle != before }
                     assertNotEquals(before, runBlocking { appSettingsRepository.snapshot() }.appIconStyle)
+                    rule.waitWithTree("the themed icon switch did not update") {
+                        toggleState(themedIcon) ==
+                            changedToggle
+                    }
                     click(themedIcon)
                     composeRule.waitForSettings(appSettingsRepository) { it.appIconStyle == before }
                 }
