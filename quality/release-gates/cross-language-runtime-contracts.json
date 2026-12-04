@@ -312,7 +312,7 @@
       "sourcePaths": [
         "native/rust/crates/host/ripdpi-proxy-telemetry/src/types.rs",
         "native/rust/crates/host/ripdpi-tunnel-session/src/telemetry/types.rs",
-        "native/rust/crates/android/ripdpi-relay-android/src/telemetry.rs",
+        "native/rust/crates/host/ripdpi-relay-session/src/telemetry.rs",
         "native/rust/crates/android/ripdpi-warp-android/src/telemetry.rs",
         "native/rust/crates/android/ripdpi-amneziawg-android/src/telemetry.rs",
         "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeRuntimeSnapshot.kt",
@@ -370,7 +370,7 @@
         {
           "id": "rust-auxiliary-telemetry-contracts",
           "path": "native/rust/crates/android/ripdpi-amneziawg-android/src/telemetry.rs",
-          "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-relay-android -p ripdpi-warp-android -p ripdpi-amneziawg-android --lib"
+          "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-relay-session -p ripdpi-warp-android -p ripdpi-amneziawg-android --lib"
         }
       ],
       "invariants": [

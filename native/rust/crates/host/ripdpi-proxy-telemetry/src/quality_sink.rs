@@ -11,10 +11,10 @@
 //! (where the field is `skip_serializing_if = Option::is_none` so an
 //! un-installed window remains a no-op on the wire).
 //!
-//! Why this crate hosts the sink: `ripdpi-android-proxy-adapter` already
-//! owns the `ripdpi-proxy-runtime` startup site
-//! ([`crate::lifecycle_start`]) and is the only android adapter that
-//! depends on `ripdpi-proxy-runtime`. Hosting it in `ripdpi-relay-core` /
+//! Why this crate hosts the sink: it already owns the proxy
+//! `RuntimeTelemetrySink` ([`ProxyTelemetryObserver`]), and
+//! `ripdpi-android-proxy-adapter` installs both at the
+//! `ripdpi-proxy-runtime` startup site. Hosting it in `ripdpi-relay-core` /
 //! `ripdpi-warp-core` would push those crates past their
 //! `DEPENDENCY_HUB_LIMITS` ceiling and violate their dependency boundary.
 //!
@@ -30,8 +30,8 @@ use std::sync::Arc;
 
 use std::sync::LazyLock;
 
+use crate::ProxyTelemetryObserver;
 use ripdpi_failure_classifier::ClassifiedFailure;
-use ripdpi_proxy_telemetry::ProxyTelemetryObserver;
 use ripdpi_quality::{QualitySample, QualityWindow, TransportKind};
 use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use ripdpi_runtime_decision_ports::snapshots::RuntimeDecisionSnapshot;
@@ -54,7 +54,7 @@ pub(crate) fn quality_window() -> Arc<QualityWindow> {
     QUALITY_WINDOW.clone()
 }
 
-pub(crate) fn serialize_proxy_telemetry<T: serde::Serialize>(snapshot: &T) -> serde_json::Result<String> {
+pub fn serialize_proxy_telemetry<T: serde::Serialize>(snapshot: &T) -> serde_json::Result<String> {
     let mut value = serde_json::to_value(snapshot)?;
     if let Some(quality) = quality_window().snapshot() {
         value["connectionQuality"] = serde_json::to_value(quality)?;
@@ -156,13 +156,13 @@ impl RuntimeTelemetrySink for QualityWindowSink {
 /// `Option<Arc<dyn RuntimeTelemetrySink>>`, so composition at the call
 /// site is the minimum-diff way to add a second observer without touching
 /// `ripdpi-runtime-api` or `ripdpi-proxy-runtime`.
-pub(crate) struct CompositeProxyTelemetrySink {
+pub struct CompositeProxyTelemetrySink {
     primary: ProxyTelemetryObserver,
     quality: QualityWindowSink,
 }
 
 impl CompositeProxyTelemetrySink {
-    pub(crate) fn new(primary: ProxyTelemetryObserver) -> Self {
+    pub fn new(primary: ProxyTelemetryObserver) -> Self {
         Self { primary, quality: QualityWindowSink::new() }
     }
 
@@ -378,7 +378,7 @@ impl RuntimeTelemetrySink for CompositeProxyTelemetrySink {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ripdpi_proxy_telemetry::ProxyTelemetryState;
+    use crate::ProxyTelemetryState;
     use serde_json::Value;
     use std::net::{IpAddr, Ipv4Addr};
 

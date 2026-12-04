@@ -4,7 +4,7 @@ use jni::objects::JString;
 use jni::sys::jstring;
 use ripdpi_runtime_policy::{GeoMatcher, preview_profile};
 
-use crate::config::{parse_proxy_config_json, runtime_config_envelope_from_payload};
+use ripdpi_proxy_config::{parse_proxy_config_json, runtime_config_envelope_from_payload};
 
 pub fn proxy_profile_address_entry(mut env: EnvUnowned<'_>, config: JString<'_>, target: JString<'_>) -> jstring {
     env.with_env(|env| -> jni::errors::Result<jstring> {

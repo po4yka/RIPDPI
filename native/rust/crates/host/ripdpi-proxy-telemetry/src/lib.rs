@@ -6,6 +6,7 @@ mod direct_path;
 mod events;
 mod lifecycle;
 mod observer;
+mod quality_sink;
 mod routing;
 mod snapshot;
 mod state;
@@ -15,6 +16,7 @@ mod types;
 mod util;
 
 pub use observer::ProxyTelemetryObserver;
+pub use quality_sink::{CompositeProxyTelemetrySink, serialize_proxy_telemetry};
 pub use state::ProxyTelemetryState;
 
 pub fn install_recorder() {

@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+mod apply_report;
 pub mod coarse_payload;
 pub mod jitter;
 #[cfg(test)]
@@ -15,6 +16,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
+pub use apply_report::apply_encoded_global_shared_priors;
 pub use {
     manifest::{ManifestError, SHARED_PRIORS_PUB_KEY, SharedPriorsManifest, is_production_key_set},
     parser::SharedPriorsError,

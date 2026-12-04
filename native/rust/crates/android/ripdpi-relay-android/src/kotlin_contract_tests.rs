@@ -1,6 +1,6 @@
 //! Live producer-to-consumer checks run by `run-relay-config-contract.py`.
 
-use crate::runtime::create_session;
+use ripdpi_relay_session::create_session;
 
 #[test]
 #[ignore = "requires the live Kotlin export; run scripts/tests/run-relay-config-contract.py"]

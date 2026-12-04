@@ -13,7 +13,6 @@ mod entry;
 mod entry_error;
 mod geo_versions;
 mod lifecycle;
-mod quality_sink;
 mod readiness;
 mod session;
 mod telemetry;

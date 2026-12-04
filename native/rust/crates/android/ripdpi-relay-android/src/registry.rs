@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use jni::sys::jlong;
 use std::sync::LazyLock;
 
-use crate::runtime::SessionRuntime;
+use ripdpi_relay_session::SessionRuntime;
 
 static NEXT_HANDLE: LazyLock<Mutex<u64>> = LazyLock::new(|| Mutex::new(1));
 static SESSIONS: LazyLock<Mutex<HashMap<u64, SessionRuntime>>> = LazyLock::new(|| Mutex::new(HashMap::new()));

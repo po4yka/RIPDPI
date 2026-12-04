@@ -1,6 +1,6 @@
 use android_support::{sanitize_error_message, throw_runtime_exception};
 use jni::EnvUnowned;
-use ripdpi_android_bridge_support::{NativeBridgeError, NativeBridgeErrorDomain, decorate_message};
+use ripdpi_ffi_support::{NativeBridgeError, NativeBridgeErrorDomain, decorate_message};
 
 pub(crate) fn proxy_error(code: &'static str, message: impl Into<String>) -> NativeBridgeError {
     NativeBridgeError::new(NativeBridgeErrorDomain::Proxy, code, message)

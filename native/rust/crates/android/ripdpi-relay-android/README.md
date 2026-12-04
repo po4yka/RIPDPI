@@ -12,9 +12,10 @@ separate from `libripdpi.so`.
 
 ## Rust crates it calls
 
-`ripdpi-relay-core` (shared relay backend and capability surface) and
+`ripdpi-relay-session` (config dispatch and telemetry snapshots), which
+selects `ripdpi-relay-core` (shared relay backend and capability surface) or
 `ripdpi-apps-script-core` (the Google Apps Script relay path), plus
-`android-support`, `ripdpi-quality`, and `ripdpi-native-protect` for quality projection and the JNI-backed `VpnService.protect` callback. `ripdpi-relay-core` in turn pulls the relay transport stack through `ripdpi-relay-tls-transports` and related crates, including VLESS/xHTTP, TUIC, Hysteria2, MASQUE, ShadowTLS, Shadowsocks, Trojan, AnyTLS, Tor, Mieru, SSH, and relay chaining.
+`android-support`, `ripdpi-ssh`, and `ripdpi-native-protect` for the host-key probe and the JNI-backed `VpnService.protect` callback. `ripdpi-relay-core` in turn pulls the relay transport stack through `ripdpi-relay-tls-transports` and related crates, including VLESS/xHTTP, TUIC, Hysteria2, MASQUE, ShadowTLS, Shadowsocks, Trojan, AnyTLS, Tor, Mieru, SSH, and relay chaining.
 
 ## JNI handle / error / panic / lifecycle expectations
 
@@ -24,7 +25,7 @@ separate from `libripdpi.so`.
   `create → start → stop → destroy`. `jniStart` returns an `Int` status
   (non-zero = failure); `jniPollTelemetry` returns a `jstring`.
 - `jniRegisterVpnProtect` / `jniUnregisterVpnProtect` own the relay library's protect slot. Kotlin additionally carries `socketProtection=inactive|vpn_required` in the session JSON: proxy mode never requires the callback, while VPN mode fails closed if registration is absent or protection is rejected.
-- Exports use `android_support::ffi_boundary` with the standard sentinels.
+- Exports use `ripdpi_ffi_support::ffi_boundary` with the standard sentinels.
 
 ## Plane
 

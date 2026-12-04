@@ -65,7 +65,7 @@
       "maxProductionLoc": 125
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-diagnostics-adapter/src/platform_bridge.rs",
+      "path": "native/rust/crates/host/ripdpi-monitor-session/src/platform_bridge.rs",
       "maxProductionLoc": 47
     },
     {

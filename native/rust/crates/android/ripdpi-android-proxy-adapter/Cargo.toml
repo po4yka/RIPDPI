@@ -17,12 +17,9 @@ log = { workspace = true }
 ripdpi-android-bridge-support = { workspace = true }
 ripdpi-proxy-telemetry = { workspace = true }
 ripdpi-config = { workspace = true }
-ripdpi-failure-classifier = { workspace = true }
 ripdpi-proxy-config = { workspace = true }
 ripdpi-proxy-runtime = { workspace = true }
-ripdpi-quality = { workspace = true }
 ripdpi-runtime-api = { workspace = true }
-ripdpi-runtime-decision-ports = { workspace = true }
 ripdpi-runtime-policy = { workspace = true }
 ripdpi-ws-tunnel = { workspace = true }
 serde = { workspace = true }

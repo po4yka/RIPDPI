@@ -1,0 +1,33 @@
+pub mod ripdpi_ffi_support
+pub enum ripdpi_ffi_support::NativeBridgeErrorDomain
+pub ripdpi_ffi_support::NativeBridgeErrorDomain::Diagnostics
+pub ripdpi_ffi_support::NativeBridgeErrorDomain::Proxy
+pub ripdpi_ffi_support::NativeBridgeErrorDomain::Relay
+pub ripdpi_ffi_support::NativeBridgeErrorDomain::Root
+pub ripdpi_ffi_support::NativeBridgeErrorDomain::Telemetry
+pub ripdpi_ffi_support::NativeBridgeErrorDomain::Tunnel
+impl ripdpi_ffi_support::NativeBridgeErrorDomain
+pub const fn ripdpi_ffi_support::NativeBridgeErrorDomain::as_str(self) -> &'static str
+pub struct ripdpi_ffi_support::HandleRegistry<T>
+impl<T> ripdpi_ffi_support::HandleRegistry<T>
+pub fn ripdpi_ffi_support::HandleRegistry<T>::get(&self, u64) -> core::option::Option<alloc::sync::Arc<T>>
+pub fn ripdpi_ffi_support::HandleRegistry<T>::insert(&self, T) -> u64
+pub fn ripdpi_ffi_support::HandleRegistry<T>::new() -> Self
+pub fn ripdpi_ffi_support::HandleRegistry<T>::remove(&self, u64) -> core::option::Option<alloc::sync::Arc<T>>
+pub fn ripdpi_ffi_support::HandleRegistry<T>::try_insert_bounded(&self, T, usize) -> core::option::Option<u64>
+impl<T> core::default::Default for ripdpi_ffi_support::HandleRegistry<T>
+pub fn ripdpi_ffi_support::HandleRegistry<T>::default() -> Self
+pub struct ripdpi_ffi_support::NativeBridgeError
+impl ripdpi_ffi_support::NativeBridgeError
+pub fn ripdpi_ffi_support::NativeBridgeError::code(&self) -> &str
+pub fn ripdpi_ffi_support::NativeBridgeError::domain(&self) -> ripdpi_ffi_support::NativeBridgeErrorDomain
+pub fn ripdpi_ffi_support::NativeBridgeError::message(&self) -> &str
+pub fn ripdpi_ffi_support::NativeBridgeError::new(ripdpi_ffi_support::NativeBridgeErrorDomain, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn ripdpi_ffi_support::NativeBridgeError::retryable(self, bool) -> Self
+pub fn ripdpi_ffi_support::NativeBridgeError::to_json(&self) -> alloc::string::String
+pub fn ripdpi_ffi_support::NativeBridgeError::with_cause_class(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn ripdpi_ffi_support::NativeBridgeError::with_handle_state(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub const ripdpi_ffi_support::NATIVE_BRIDGE_ERROR_SCHEMA_VERSION: u32
+pub const ripdpi_ffi_support::NATIVE_BRIDGE_ERROR_SENTINEL: &str
+pub fn ripdpi_ffi_support::decorate_message(&str, &ripdpi_ffi_support::NativeBridgeError) -> alloc::string::String
+pub fn ripdpi_ffi_support::ffi_boundary<T, F>(T, F) -> T where F: core::ops::function::FnOnce() -> T

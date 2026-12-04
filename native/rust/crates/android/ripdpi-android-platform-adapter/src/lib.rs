@@ -16,6 +16,6 @@ pub use quic_initial::create_entry as create_quic_initial_entry;
 pub use quic_response::{QUIC_RESPONSE_VALIDATION_ERROR, validate_entry as validate_quic_response_entry};
 pub use shared_priors::apply_entry;
 
-pub fn seqovl_supported() -> bool {
+pub fn seqovl_supported() -> jni::sys::jboolean {
     ripdpi_runtime_platform::tcp::seqovl_supported()
 }

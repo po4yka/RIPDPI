@@ -12,8 +12,10 @@ ripdpi-native-log = { workspace = true }
 arc-swap = { workspace = true }
 libc = { workspace = true }
 ripdpi-failure-classifier = { workspace = true }
+ripdpi-quality = { workspace = true }
 ripdpi-proxy-config = { workspace = true }
 ripdpi-runtime-api = { workspace = true }
+ripdpi-runtime-decision-ports = { workspace = true }
 ripdpi-telemetry = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

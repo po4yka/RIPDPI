@@ -5,13 +5,18 @@ use jni::objects::JString;
 use jni::sys::jlong;
 use log::LevelFilter;
 use ripdpi_native_log::{log_level_from_debug_verbosity, log_level_from_str, set_log_scope_level};
-use ripdpi_proxy_config::RuntimeConfigEnvelope;
+use ripdpi_proxy_config::{
+    ProxyConfigError, RuntimeConfigEnvelope, parse_proxy_config_json, runtime_config_envelope_from_payload,
+};
 
-use crate::config::{parse_proxy_config_json, runtime_config_envelope_from_payload};
 use crate::entry_error::proxy_error;
 use crate::session::{ProxySession, ProxySessionState, SESSIONS};
 use ripdpi_android_bridge_support::{JniProxyError, throw_illegal_argument_env_with_payload};
 use ripdpi_proxy_telemetry::ProxyTelemetryState;
+
+fn invalid_config(err: ProxyConfigError) -> JniProxyError {
+    JniProxyError::InvalidConfig(err.to_string())
+}
 
 pub(crate) fn create_session(
     env: &mut Env<'_>,
@@ -28,7 +33,7 @@ pub(crate) fn create_session(
         return 0;
     };
 
-    let payload = match parse_proxy_config_json(&json) {
+    let payload = match parse_proxy_config_json(&json).map_err(invalid_config) {
         Ok(payload) => payload,
         Err(err) => {
             let detail = err.to_string();
@@ -41,7 +46,7 @@ pub(crate) fn create_session(
         }
     };
 
-    let envelope = match runtime_config_envelope_from_payload(payload) {
+    let envelope = match runtime_config_envelope_from_payload(payload).map_err(invalid_config) {
         Ok(envelope) => envelope,
         Err(err) => {
             let detail = err.to_string();

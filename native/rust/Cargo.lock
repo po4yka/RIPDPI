@@ -5493,6 +5493,7 @@ dependencies = [
  "golden-test-support",
  "jni",
  "log",
+ "ripdpi-ffi-support",
  "serde_json",
  "thiserror 2.0.21",
 ]
@@ -5503,14 +5504,11 @@ version = "0.1.0"
 dependencies = [
  "android-support",
  "jni",
- "log",
  "ripdpi-android-bridge-support",
  "ripdpi-diagnostics-contracts",
  "ripdpi-ffi-support",
  "ripdpi-monitor-engine",
- "ripdpi-monitor-proxy-runtime",
- "ripdpi-native-log",
- "ripdpi-ws-tunnel",
+ "ripdpi-monitor-session",
  "serde_json",
 ]
 
@@ -5555,15 +5553,12 @@ dependencies = [
  "proptest",
  "ripdpi-android-bridge-support",
  "ripdpi-config",
- "ripdpi-failure-classifier",
  "ripdpi-ffi-support",
  "ripdpi-native-log",
  "ripdpi-proxy-config",
  "ripdpi-proxy-runtime",
  "ripdpi-proxy-telemetry",
- "ripdpi-quality",
  "ripdpi-runtime-api",
- "ripdpi-runtime-decision-ports",
  "ripdpi-runtime-policy",
  "ripdpi-ws-tunnel",
  "serde",
@@ -6174,6 +6169,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-monitor-session"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "ripdpi-diagnostics-contracts",
+ "ripdpi-monitor-engine",
+ "ripdpi-monitor-proxy-runtime",
+ "ripdpi-native-log",
+ "ripdpi-ws-tunnel",
+]
+
+[[package]]
 name = "ripdpi-naiveproxy"
 version = "0.1.0"
 dependencies = [
@@ -6427,7 +6434,9 @@ dependencies = [
  "ripdpi-failure-classifier",
  "ripdpi-native-log",
  "ripdpi-proxy-config",
+ "ripdpi-quality",
  "ripdpi-runtime-api",
+ "ripdpi-runtime-decision-ports",
  "ripdpi-telemetry",
  "serde",
  "serde_json",
@@ -6450,22 +6459,18 @@ name = "ripdpi-relay-android"
 version = "0.1.0"
 dependencies = [
  "android-support",
- "golden-test-support",
  "jni",
  "log",
- "ripdpi-apps-script-core",
  "ripdpi-ffi-support",
  "ripdpi-native-log",
  "ripdpi-native-protect",
- "ripdpi-quality",
  "ripdpi-relay-core",
+ "ripdpi-relay-session",
  "ripdpi-ssh",
  "rustls",
- "serde",
  "serde_json",
  "tokio",
  "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]
@@ -6503,6 +6508,21 @@ dependencies = [
  "rand 0.10.4",
  "thiserror 2.0.21",
  "tokio",
+]
+
+[[package]]
+name = "ripdpi-relay-session"
+version = "0.1.0"
+dependencies = [
+ "golden-test-support",
+ "ripdpi-apps-script-core",
+ "ripdpi-native-log",
+ "ripdpi-quality",
+ "ripdpi-relay-core",
+ "serde",
+ "serde_json",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

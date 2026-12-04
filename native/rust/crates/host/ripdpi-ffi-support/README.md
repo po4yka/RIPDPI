@@ -1,10 +1,11 @@
 # ripdpi-ffi-support
 
-`ripdpi-ffi-support` holds the primitives every foreign-language entry point needs: `ffi_boundary` (panic containment that returns a sentinel instead of unwinding into foreign code) and `HandleRegistry` (opaque non-zero `u64` handles that fit a Java `long`).
+`ripdpi-ffi-support` holds the primitives every foreign-language entry point needs: `ffi_boundary` (panic containment that returns a sentinel instead of unwinding into foreign code), `HandleRegistry` (opaque non-zero `u64` handles that fit a Java `long`), and `NativeBridgeError` (the typed error payload that `decorate_message` appends to an exception message after `NATIVE_BRIDGE_ERROR_SENTINEL`).
 
 ## Boundaries
 
 - Entry points call `ffi_boundary`; the JNI exports in the `android` crates stay the only callers that cross a foreign ABI.
+- The `NativeBridgeError` JSON shape and sentinel are a wire contract with `NativeBridgeErrorPayload.kt`; additive fields keep `NATIVE_BRIDGE_ERROR_SCHEMA_VERSION`.
 - Handle values follow `contract-fixtures/handle_contract.json`: `0` is invalid, the first valid handle is `1`.
 - No `jni` dependency.
 

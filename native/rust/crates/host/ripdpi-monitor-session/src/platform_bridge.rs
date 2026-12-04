@@ -6,9 +6,9 @@ use ripdpi_native_log::{
     drain_diagnostics_events_for_session, set_log_scope_level,
 };
 
-pub(crate) struct AndroidMonitorPlatformBridge;
+pub(crate) struct NativeLogPlatformBridge;
 
-impl MonitorPlatformBridge for AndroidMonitorPlatformBridge {
+impl MonitorPlatformBridge for NativeLogPlatformBridge {
     fn clear_passive_events(&self, session_id: &str) {
         clear_diagnostics_events_for_session(session_id);
     }
@@ -18,7 +18,7 @@ impl MonitorPlatformBridge for AndroidMonitorPlatformBridge {
     }
 
     fn scoped_log_level(&self, scope: String, level: LevelFilter) -> Box<dyn ScopedMonitorLogLevel> {
-        Box::new(AndroidScopedLogLevel::new(scope, level))
+        Box::new(NativeLogScopedLevel::new(scope, level))
     }
 }
 
@@ -36,20 +36,20 @@ fn native_session_event_from(value: NativeEventRecord) -> NativeSessionEvent {
     }
 }
 
-struct AndroidScopedLogLevel {
+struct NativeLogScopedLevel {
     scope: String,
 }
 
-impl AndroidScopedLogLevel {
+impl NativeLogScopedLevel {
     fn new(scope: String, level: LevelFilter) -> Self {
         set_log_scope_level(scope.clone(), level);
         Self { scope }
     }
 }
 
-impl ScopedMonitorLogLevel for AndroidScopedLogLevel {}
+impl ScopedMonitorLogLevel for NativeLogScopedLevel {}
 
-impl Drop for AndroidScopedLogLevel {
+impl Drop for NativeLogScopedLevel {
     fn drop(&mut self) {
         clear_log_scope_level(&self.scope);
     }

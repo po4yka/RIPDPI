@@ -178,3 +178,64 @@ impl NativeBridgeError {
 pub fn decorate_message(human: &str, bridge: &NativeBridgeError) -> String {
     format!("{human}\n{SENTINEL}\n{}", bridge.to_json())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn native_bridge_error_serialises_required_fields_only_when_unset() {
+        let payload = NativeBridgeError::new(NativeBridgeErrorDomain::Proxy, "create_failed", "bad config");
+        let json: serde_json::Value = serde_json::from_str(&payload.to_json()).expect("payload is valid json");
+        let obj = json.as_object().expect("top-level object");
+        assert_eq!(obj.get("schemaVersion").and_then(serde_json::Value::as_u64), Some(u64::from(SCHEMA_VERSION)),);
+        assert_eq!(obj.get("domain").and_then(serde_json::Value::as_str), Some("proxy"));
+        assert_eq!(obj.get("code").and_then(serde_json::Value::as_str), Some("create_failed"));
+        assert_eq!(obj.get("message").and_then(serde_json::Value::as_str), Some("bad config"));
+        assert_eq!(obj.get("retryable").and_then(serde_json::Value::as_bool), Some(false));
+        assert!(obj.get("causeClass").is_none());
+        assert!(obj.get("handleState").is_none());
+    }
+
+    #[test]
+    fn native_bridge_error_serialises_optional_fields_when_set() {
+        let payload = NativeBridgeError::new(NativeBridgeErrorDomain::Proxy, "start_failed", "listener bind failed")
+            .with_cause_class("java.io.IOException")
+            .with_handle_state("idle")
+            .retryable(true);
+        let json: serde_json::Value = serde_json::from_str(&payload.to_json()).expect("payload is valid json");
+        let obj = json.as_object().expect("top-level object");
+
+        assert_eq!(obj.get("causeClass").and_then(serde_json::Value::as_str), Some("java.io.IOException"));
+        assert_eq!(obj.get("handleState").and_then(serde_json::Value::as_str), Some("idle"));
+        assert_eq!(obj.get("retryable").and_then(serde_json::Value::as_bool), Some(true));
+    }
+
+    #[test]
+    fn native_bridge_error_domain_covers_every_documented_value() {
+        let expected = ["proxy", "tunnel", "relay", "diagnostics", "root", "telemetry"];
+        let actual = [
+            NativeBridgeErrorDomain::Proxy.as_str(),
+            NativeBridgeErrorDomain::Tunnel.as_str(),
+            NativeBridgeErrorDomain::Relay.as_str(),
+            NativeBridgeErrorDomain::Diagnostics.as_str(),
+            NativeBridgeErrorDomain::Root.as_str(),
+            NativeBridgeErrorDomain::Telemetry.as_str(),
+        ];
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn decorate_message_appends_sentinel_and_json_after_human_prefix() {
+        let payload =
+            NativeBridgeError::new(NativeBridgeErrorDomain::Proxy, "destroy_failed", "session not destroyable");
+        let decorated = decorate_message("session not destroyable", &payload);
+        let first_line = decorated.lines().next().expect("at least one line");
+        assert_eq!(first_line, "session not destroyable");
+        assert!(decorated.contains(&format!("\n{SENTINEL}\n")));
+        let (_human, trailer) = decorated.split_once(SENTINEL).expect("sentinel present");
+        let json_str = trailer.trim_start_matches('\n');
+        let parsed: serde_json::Value = serde_json::from_str(json_str).expect("trailer is JSON");
+        assert_eq!(parsed["code"].as_str(), Some("destroy_failed"));
+    }
+}

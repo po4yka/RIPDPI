@@ -1,0 +1,16 @@
+[package]
+name = "ripdpi-monitor-session"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+log = { workspace = true }
+ripdpi-diagnostics-contracts = { workspace = true }
+ripdpi-monitor-engine = { workspace = true }
+ripdpi-monitor-proxy-runtime = { workspace = true }
+ripdpi-native-log = { workspace = true }
+ripdpi-ws-tunnel = { workspace = true }

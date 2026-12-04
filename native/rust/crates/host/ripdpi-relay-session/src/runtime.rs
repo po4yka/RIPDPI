@@ -6,20 +6,20 @@ use ripdpi_relay_core::{
 };
 
 #[derive(Clone)]
-pub(crate) enum SessionRuntime {
+pub enum SessionRuntime {
     Standard(Arc<StandardRelayRuntime>),
     AppsScript(Arc<AppsScriptRelayRuntime>),
 }
 
 impl SessionRuntime {
-    pub(crate) async fn run(&self) -> std::io::Result<()> {
+    pub async fn run(&self) -> std::io::Result<()> {
         match self {
             Self::Standard(session) => session.clone().run().await,
             Self::AppsScript(session) => session.clone().run().await,
         }
     }
 
-    pub(crate) fn stop(&self) {
+    pub fn stop(&self) {
         match self {
             Self::Standard(session) => session.stop(),
             Self::AppsScript(session) => session.stop(),
@@ -30,7 +30,7 @@ impl SessionRuntime {
     /// backend supports a native readiness event. The Apps Script relay has no
     /// such event, so it returns `false` and the Kotlin wrapper keeps polling
     /// telemetry for that backend.
-    pub(crate) fn set_readiness_observer(&self, observer: Arc<dyn Fn() + Send + Sync>) -> bool {
+    pub fn set_readiness_observer(&self, observer: Arc<dyn Fn() + Send + Sync>) -> bool {
         match self {
             Self::Standard(session) => {
                 session.set_readiness_observer(observer);
@@ -48,7 +48,7 @@ struct RelayConfigEnvelope {
     kind: String,
 }
 
-pub(crate) fn create_session(config_json: &str) -> Option<SessionRuntime> {
+pub fn create_session(config_json: &str) -> Option<SessionRuntime> {
     let envelope: RelayConfigEnvelope = serde_json::from_str(config_json).ok()?;
     if envelope.schema_version != SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION {
         return None;

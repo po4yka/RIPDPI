@@ -4,7 +4,7 @@
 
 ## Boundaries
 
-- Bundle verification and registry mechanics belong here.
+- Bundle verification and registry mechanics belong here, including `apply_encoded_global_shared_priors`, which applies a base64 bundle and reports `{ok, count, threatCount}` or `{ok: false, error}` as JSON for the host.
 - Strategy scoring and selection belong in `ripdpi-runtime-strategy`; network fetching or Android asset policy belongs outside this crate.
 
 ## Checks

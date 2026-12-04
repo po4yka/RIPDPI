@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 static QUALITY_WINDOW: LazyLock<Arc<QualityWindow>> =
     LazyLock::new(|| Arc::new(QualityWindow::new(TransportKind::UdpRelay)));
 
-pub(crate) const IDLE_TELEMETRY_JSON: &str =
+pub const IDLE_TELEMETRY_JSON: &str =
     "{\"source\":\"relay\",\"schemaVersion\":3,\"state\":\"idle\",\"health\":\"idle\",\"capturedAt\":0}";
 
 /// Runtime-telemetry payload schema version emitted on every snapshot.
@@ -102,7 +102,7 @@ impl From<NativeEventRecord> for NativeRuntimeEvent {
     }
 }
 
-pub(crate) fn serialize_runtime_telemetry(session: &SessionRuntime, runtime_id: &str) -> Option<String> {
+pub fn serialize_runtime_telemetry(session: &SessionRuntime, runtime_id: &str) -> Option<String> {
     match session {
         SessionRuntime::Standard(session) => serialize_telemetry(session.telemetry(), runtime_id),
         SessionRuntime::AppsScript(session) => serialize_telemetry(session.telemetry(), runtime_id),
@@ -137,7 +137,7 @@ fn snapshot_from_telemetry<T>(telemetry: T, runtime_id: &str) -> NativeRuntimeSn
 /// Called once per session in `relay_create_entry`, before `insert_session`.
 ///
 /// Cancel-safety: synchronous; no `.await` inside.
-pub(crate) fn install_quality_observer(session: &SessionRuntime) {
+pub fn install_quality_observer(session: &SessionRuntime) {
     let window = QUALITY_WINDOW.clone();
     let observer: Arc<dyn Fn(TcpConnectObservation) + Send + Sync> = Arc::new(move |obs| {
         if obs.succeeded {

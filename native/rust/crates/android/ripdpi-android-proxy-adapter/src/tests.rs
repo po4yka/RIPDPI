@@ -398,7 +398,7 @@ fn exported_jni_invalid_handles_throw_and_reference_calls_return_null() {
 /// expected `code`. Encodes the new "leading line preserved + typed
 /// trailer appended" contract.
 fn assert_typed_bridge_exception(exception: &str, prefix: &str, expected_code: &str) {
-    use ripdpi_android_bridge_support::NATIVE_BRIDGE_ERROR_SENTINEL;
+    use ripdpi_ffi_support::NATIVE_BRIDGE_ERROR_SENTINEL;
 
     let first_line = exception.lines().next().expect("at least one line");
     assert_eq!(first_line, prefix, "leading line should match prefix");

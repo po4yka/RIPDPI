@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
  * Kotlin counterpart of the Rust `NativeBridgeError` payload that the
  * native bridge appends to the exception message after the
  * [SENTINEL] line. The wire shape is documented in
- * `native/rust/crates/android/ripdpi-android-bridge-support/src/native_bridge_error.rs`.
+ * `native/rust/crates/host/ripdpi-ffi-support/src/native_bridge_error.rs`.
  *
  * The payload is **optional**: callers that ignore typed errors keep
  * reading `Throwable.getMessage()` exactly as before — the human-readable

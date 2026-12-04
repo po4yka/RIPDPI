@@ -41,9 +41,7 @@ mod kotlin_contract_tests;
 mod lifecycle;
 mod readiness;
 mod registry;
-mod runtime;
 mod ssh_probe;
-mod telemetry;
 mod vpn_protect;
 
 use jni::EnvUnowned;
