@@ -108,7 +108,7 @@ pub async fn probe_endpoint_with_platform(
         None,
     ));
     if let Some(codec) = amnezia.as_ref().filter(|codec| !codec.is_warp_prelude()) {
-        let mut timers = codec.params().v3().timer_config();
+        let mut timers = codec.timer_config();
         timers.persistent_keepalive = request.amnezia.persistent_keepalive_opt().map(TimerRange::fixed);
         peer.set_awg_timer_config(timers).map_err(|error| WarpProbeError::Handshake(error.to_owned()))?;
         peer.set_awg_disable_cookies(request.amnezia.v3.disable_cookies)
@@ -197,7 +197,7 @@ async fn send_probe_packet(
     if packet.first() == Some(&1)
         && let Some(codec) = codec
     {
-        for junk in codec.params().handshake_prelude(&mut rand_u32) {
+        for junk in codec.handshake_prelude(&mut rand_u32) {
             if Instant::now() >= deadline {
                 return Err(WarpProbeError::Timeout);
             }

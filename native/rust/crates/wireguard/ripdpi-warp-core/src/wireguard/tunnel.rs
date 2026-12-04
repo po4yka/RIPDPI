@@ -156,6 +156,14 @@ impl OutboundState {
         self.endpoints[0]
     }
 
+    fn endpoint_count(&self) -> usize {
+        self.endpoints.len()
+    }
+
+    fn is_configured_endpoint(&self, address: &SocketAddr) -> bool {
+        self.endpoints.contains(address)
+    }
+
     fn authenticated(&mut self, source: SocketAddr) {
         self.endpoints = VecDeque::from([source]);
         self.handshake_started = true;
@@ -259,7 +267,7 @@ impl WireGuardTunnel {
         };
         let envelope = amnezia.as_ref().filter(|codec| !codec.is_warp_prelude());
         if envelope.is_some() || keepalive_range.is_some() {
-            let mut timers = envelope.map_or_else(AwgTimerConfig::default, |codec| codec.params().v3().timer_config());
+            let mut timers = envelope.map_or_else(AwgTimerConfig::default, |codec| codec.timer_config());
             timers.persistent_keepalive = match persistent_keepalive.filter(|value| *value != 0) {
                 Some(low) => Some(
                     TimerRange::new(low, persistent_keepalive_max.unwrap_or(low))
@@ -304,7 +312,7 @@ impl WireGuardTunnel {
         let mut outbound = self.outbound.lock().await;
         let initiation = wireguard_message_type(packet) == Some(1);
         let mut remaining = if initiation && reply_to.is_none() && matches!(&self.carrier, WgCarrier::Udp { .. }) {
-            outbound.endpoints.len()
+            outbound.endpoint_count()
         } else {
             1
         };
@@ -315,7 +323,7 @@ impl WireGuardTunnel {
         loop {
             let result: io::Result<()> = async {
                 if initiation && let Some(codec) = &self.amnezia {
-                    for junk in codec.params().handshake_prelude(&mut rand_u32) {
+                    for junk in codec.handshake_prelude(&mut rand_u32) {
                         self.carrier.send_to(&junk, destination).await?;
                     }
                 }
@@ -501,7 +509,7 @@ impl WireGuardTunnel {
             // A tunnel with AmneziaWG settings keeps the peer at its configured addresses; only plain WireGuard roams.
             if let Some(address) = received.source
                 && self.amnezia.is_some()
-                && !self.outbound.lock().await.endpoints.contains(&address)
+                && !self.outbound.lock().await.is_configured_endpoint(&address)
             {
                 continue;
             }

@@ -48,6 +48,7 @@ mod error;
 mod profile;
 mod v3;
 
+use boringtun::noise::awg::AwgTimerConfig;
 pub(crate) use error::AwgParamsError;
 use profile::{HeaderRange, SignatureProgram, WG_MESSAGE_TYPE_COUNT};
 use v3::{AwgV3Params, UdpWindow};
@@ -197,8 +198,28 @@ impl AwgParams {
         self.magic_headers.iter().enumerate().any(|(index, h)| !h.is_singleton((index + 1) as u32))
     }
 
-    pub(crate) fn v3(&self) -> &AwgV3Params {
-        &self.v3
+    fn timer_config(&self) -> AwgTimerConfig {
+        self.v3.timer_config()
+    }
+
+    fn transport_prefix_len(&self) -> u32 {
+        self.size_padding[3]
+    }
+
+    fn is_plain_wireguard_wire(&self) -> bool {
+        !self.headers_active() && self.size_padding == [0; WG_MESSAGE_TYPE_COUNT] && self.v3 == AwgV3Params::default()
+    }
+
+    fn transport_padding(&self, plaintext_len: usize, udp_window: &UdpWindow) -> usize {
+        self.v3.transport_padding(plaintext_len, self.size_padding[3] as usize, udp_window)
+    }
+
+    fn seal(&self, packet: Vec<u8>, index: usize, udp_window: &UdpWindow) -> Option<Vec<u8>> {
+        self.v3.seal(packet, index, self.size_padding[index] as usize, udp_window)
+    }
+
+    fn open_candidates(&self, packet: &[u8]) -> Vec<(usize, Vec<u8>)> {
+        self.v3.open_candidates(packet, &self.size_padding, &self.magic_headers)
     }
 
     fn wire_header(&self, index: usize) -> u32 {
@@ -329,8 +350,7 @@ pub(crate) struct AwgWireCodec {
 
 impl boringtun::noise::TransportPadding for AwgWireCodec {
     fn padded_len(&self, plaintext_len: usize) -> usize {
-        plaintext_len
-            + self.params.v3.transport_padding(plaintext_len, self.params.size_padding[3] as usize, &self.udp_window)
+        plaintext_len + self.params.transport_padding(plaintext_len, &self.udp_window)
     }
 }
 
@@ -344,15 +364,13 @@ impl AwgWireCodec {
     }
 
     fn with_mac_keys(params: AwgParams, mac_keys: Option<AwgMacKeys>) -> Self {
-        let udp_window = UdpWindow::for_transport_prefix(params.size_padding[3]);
+        let udp_window = UdpWindow::for_transport_prefix(params.transport_prefix_len());
         Self { params, mac_keys, mac_state: Mutex::new(AwgMacState::default()), udp_window, warp_prelude: false }
     }
 
     /// Keep the plain WARP MAC/reserved convention when only prelude packets are configured.
     pub(crate) fn with_warp_prelude(mut self) -> Self {
-        self.warp_prelude = !self.params.headers_active()
-            && self.params.size_padding == [0; WG_MESSAGE_TYPE_COUNT]
-            && self.params.v3 == AwgV3Params::default();
+        self.warp_prelude = self.params.is_plain_wireguard_wire();
         self
     }
 
@@ -362,12 +380,16 @@ impl AwgWireCodec {
 
     /// Set the same inner MTU used by the virtual interfaces before sharing the codec.
     pub(crate) fn with_mtu(mut self, mtu: usize) -> Self {
-        self.udp_window = UdpWindow::for_transport_mtu(self.params.size_padding[3], mtu);
+        self.udp_window = UdpWindow::for_transport_mtu(self.params.transport_prefix_len(), mtu);
         self
     }
 
-    pub(crate) fn params(&self) -> &AwgParams {
-        &self.params
+    pub(crate) fn timer_config(&self) -> AwgTimerConfig {
+        self.params.timer_config()
+    }
+
+    pub(crate) fn handshake_prelude(&self, rng: &mut impl FnMut() -> u32) -> Vec<Vec<u8>> {
+        self.params.handshake_prelude(rng)
     }
 
     /// Map a WireGuard type byte (`0x01..=0x04`) to its `0..=3` index.
@@ -444,8 +466,7 @@ impl AwgWireCodec {
             return vec![AwgDecodeCandidate { packet: wire, context: None }];
         }
         self.params
-            .v3
-            .open_candidates(packet, &self.params.size_padding, &self.params.magic_headers)
+            .open_candidates(packet)
             .into_iter()
             .filter_map(|(index, wire)| self.decode_candidate(index, wire))
             .collect()
@@ -493,7 +514,7 @@ impl AwgWireCodec {
 
     /// `S` prefix, 3.x header protection, and trailer around a final AWG message.
     fn seal_envelope(&self, packet: Vec<u8>, index: usize) -> Option<Vec<u8>> {
-        self.params.v3.seal(packet, index, self.params.size_padding[index] as usize, &self.udp_window)
+        self.params.seal(packet, index, &self.udp_window)
     }
 
     fn rewrite_outbound_handshake_macs(&self, packet: &mut [u8]) {
