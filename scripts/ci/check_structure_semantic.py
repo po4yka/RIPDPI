@@ -37,7 +37,7 @@ code names an item of that thing. Test-only code is not read.
 
 The default mode writes build/reports/structure/semantic.{json,md}, prints the
 counts, and exits 0. --check exits 1 for a finding in a scope that
-config/static/structure-enforced-scopes.txt lists. No other input sets one
+config/static/semantic-enforced-scopes.txt lists. No other input sets one
 finding apart. --index reads an index that an earlier run made; --check always
 makes its own index.
 
@@ -987,7 +987,7 @@ def run(root: Path, index: Path, check: bool) -> int:
     files = list_files(root)
     model = load_model(root, files, index)
     read = set(model.sources) - set(model.unread)
-    scopes, _ = load_scopes(root, files)
+    scopes, _ = load_scopes(root, files, "semantic")
     errors = [
         f"{scope}: the index has no file of this scope"
         for scope in scopes

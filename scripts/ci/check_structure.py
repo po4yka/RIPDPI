@@ -16,7 +16,9 @@ Checks, as the deep-modules epic defines them:
 
 The default mode writes build/reports/structure/structure.{json,md}, prints the
 counts, and exits 0. --check exits 1 when a violation is in a scope that
-config/static/structure-enforced-scopes.txt lists. That file holds directory
+config/static/structure-enforced-scopes.txt lists. Each report of the structure
+gates has its own file, config/static/<report>-enforced-scopes.txt, because its
+checks reach zero in a scope at a different time. A file holds directory
 prefixes only, one per line: the directory of a crate or of a Gradle module, or
 a directory above them. It is the only input that changes the result: a scope
 is enforced or it is reported, and one violation cannot be set apart.
@@ -57,7 +59,7 @@ RUST_ROOT = "native/rust/crates"
 KOTLIN_ROOTS = ("app", "core")
 ROOTS = (RUST_ROOT, *KOTLIN_ROOTS)
 MAX_MEMBERS = 15
-SCOPES_FILE = "config/static/structure-enforced-scopes.txt"
+SCOPES_DIR = "config/static"
 REPORT_DIR = "build/reports/structure"
 CHECKS = ("wide-directory", "module-cycle")
 GRADLE_BUILD_FILES = ("build.gradle.kts", "build.gradle")
@@ -675,14 +677,22 @@ def unit_directories(files: list[str]) -> set[str]:
     }
 
 
-def load_scopes(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
-    """Return the enforced scope prefixes and one error for each line that is not a valid scope. A scope
-    is the directory of a crate or of a Gradle module, or a directory above them: a narrower scope would
-    leave the cycles of its crate or Gradle module out."""
+def scopes_file(report: str) -> str:
+    return f"{SCOPES_DIR}/{report}-enforced-scopes.txt"
+
+
+SCOPES_FILE = scopes_file("structure")
+
+
+def load_scopes(root: Path, files: list[str], report: str = "structure") -> tuple[list[str], list[str]]:
+    """Return the enforced scope prefixes of `report` and one error for each line that is not a valid
+    scope. A scope is the directory of a crate or of a Gradle module, or a directory above them: a
+    narrower scope would leave the cycles of its crate or Gradle module out."""
     scopes, errors = [], []
-    path = root / SCOPES_FILE
+    name = scopes_file(report)
+    path = root / name
     if not path.is_file():
-        return scopes, [f"{SCOPES_FILE}: the file is missing"]
+        return scopes, [f"{name}: the file is missing"]
     units = unit_directories(files)
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         scope = line.strip()
@@ -690,10 +700,10 @@ def load_scopes(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
             continue
         around = [unit for unit in units if scope != unit and under(scope, (unit,))]
         if scope != posixpath.normpath(scope) or not under(scope, ROOTS) or not (root / scope).is_dir():
-            errors.append(f"{SCOPES_FILE}:{number}: `{scope}` is not a directory under {', '.join(ROOTS)}")
+            errors.append(f"{name}:{number}: `{scope}` is not a directory under {', '.join(ROOTS)}")
         elif around and scope not in units:
             unit = max(around, key=len)
-            errors.append(f"{SCOPES_FILE}:{number}: `{scope}` is a part of `{unit}`; list `{unit}`")
+            errors.append(f"{name}:{number}: `{scope}` is a part of `{unit}`; list `{unit}`")
         else:
             scopes.append(scope)
     return scopes, errors
@@ -795,7 +805,7 @@ def emit(
     errors=(),
 ) -> int:
     """Write build/reports/structure/<name>.{json,md}, print the counts, and return the exit code."""
-    scopes, scope_errors = load_scopes(root, files)
+    scopes, scope_errors = load_scopes(root, files, name)
     scope_errors = [*scope_errors, *errors]
     report = build_report(files, violations, scopes, checks, area, notes)
     out = root / REPORT_DIR

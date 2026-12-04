@@ -327,7 +327,9 @@ jobs:
           fi
 
       - name: Run structure gate
-        run: python3 scripts/ci/check_structure.py --check
+        run: |
+          python3 scripts/ci/check_structure.py --check
+          python3 scripts/ci/check_structure_boundary.py --check
 
       - name: Run native architecture contract tests
         run: python3 scripts/ci/test_native_architecture_contracts.py
@@ -366,6 +368,7 @@ jobs:
             scripts.tests.test_check_file_loc_limits \
             scripts.tests.test_check_runtime_crate_boundaries \
             scripts.tests.test_check_structure \
+            scripts.tests.test_check_structure_boundary \
             scripts.tests.test_e2e_vpn_deploy_uri_summary \
             scripts.tests.test_extract_pluggable_transport_artifact \
             scripts.tests.test_generate_update_metadata \
@@ -1957,13 +1960,10 @@ jobs:
           python3 scripts/ci/check_rust_api_snapshots.py
 
   structure-semantic:
-    needs: [change-routing, ci-preflight]
-    if: >-
-      !cancelled() &&
-      needs.ci-preflight.result == 'success' &&
-      github.event_name != 'schedule' &&
-      (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
-    name: Semantic structure report
+    # Nightly: the rust-analyzer index takes minutes and gigabytes, too much for each PR.
+    needs: change-routing
+    if: github.event_name == 'schedule' && github.event.schedule == '23 3 * * *' && needs.change-routing.outputs.run_full_ci == 'true'
+    name: Semantic structure gate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -1980,13 +1980,11 @@ jobs:
       - name: Run semantic structure check tests
         run: python3 -m unittest scripts.tests.test_check_structure_semantic
 
-      # Report mode: the index build must not block CI until a scope is enforced.
-      - name: Report semantic structure findings
-        continue-on-error: true
+      - name: Check semantic structure findings
         timeout-minutes: 30
         env:
           RIPDPI_STRUCTURE_WORK_DIR: ${{ runner.temp }}/structure-semantic
-        run: python3 scripts/ci/check_structure_semantic.py
+        run: python3 scripts/ci/check_structure_semantic.py --check
 
       - name: Upload semantic structure report
         if: always()

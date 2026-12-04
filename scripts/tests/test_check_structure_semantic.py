@@ -901,7 +901,7 @@ class SourceTextTests(unittest.TestCase):
 
 class ModeAndScopeTests(SemanticCase):
     def run_gate(self, scopes: str, check: bool, index: Path | None = None) -> tuple[int, str, str]:
-        path = STATE["root"] / structure.SCOPES_FILE
+        path = STATE["root"] / structure.scopes_file("semantic")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(scopes, encoding="utf-8")
         out, err = io.StringIO(), io.StringIO()
@@ -954,7 +954,7 @@ class NoExceptionsTests(unittest.TestCase):
 
     def test_scope_file_of_the_structure_gate_is_the_only_configuration_input(self) -> None:
         source = Path(sut.__file__).read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r"\b(?:config|ci)/[\w./-]+", source)), {structure.SCOPES_FILE})
+        self.assertEqual(set(re.findall(r"\b(?:config|ci)/[\w./-]+", source)), {structure.scopes_file("semantic")})
         for word in ("baseline", "allowlist", "allow_list", "allow-list", "whitelist", "waiver", "exempt", "suppress"):
             with self.subTest(word=word):
                 self.assertNotIn(word, source.lower())

@@ -661,7 +661,7 @@ class NoExceptionsTests(unittest.TestCase):
 
     def test_scope_file_is_the_only_configuration_input(self) -> None:
         source = Path(sut.__file__).read_text(encoding="utf-8")
-        self.assertEqual(re.findall(r'"((?:config|ci)/[^"]*)"', source), [sut.SCOPES_FILE])
+        self.assertEqual(re.findall(r'"((?:config|ci)/[^"]*)"', source), [sut.SCOPES_DIR])
         for word in ("baseline", "allowlist", "allow_list", "allow-list", "whitelist", "waiver", "exempt", "suppress"):
             with self.subTest(word=word):
                 self.assertNotIn(word, source.lower())
