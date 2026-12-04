@@ -46,8 +46,12 @@ Orchestration:   ripdpi-relay-core, ripdpi-tunnel-core, ripdpi-tunnel-config,
                  ripdpi-monitor-engine, ripdpi-monitor-proxy-runtime,
                  ripdpi-telemetry, ripdpi-tun-driver
 
+Host:            ripdpi-ffi-support, ripdpi-native-log, ripdpi-quality,
+                 ripdpi-proxy-telemetry, ripdpi-owned-fetch, ripdpi-tunnel-session,
+                 ripdpi-relay-session, ripdpi-monitor-session
+
 Platform/JNI:    ripdpi-android, ripdpi-android-proxy-adapter,
-                 ripdpi-android-telemetry-adapter, ripdpi-android-diagnostics-adapter,
+                 ripdpi-android-diagnostics-adapter,
                  ripdpi-android-fetch-adapter, ripdpi-android-platform-adapter,
                  ripdpi-android-vpn-protect-adapter, ripdpi-android-bridge-support,
                  ripdpi-tunnel-android, ripdpi-relay-android, ripdpi-warp-android,

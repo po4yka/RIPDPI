@@ -127,8 +127,8 @@ The caller must treat the JSON as secret material.
 `src/ffi/bridges.rs` aggregates the per-feature bridge modules. Each bridge
 delegates real work to an adapter crate — `ripdpi-android-proxy-adapter`,
 `ripdpi-android-diagnostics-adapter`, `ripdpi-android-platform-adapter`,
-`ripdpi-android-fetch-adapter`, `ripdpi-android-telemetry-adapter`,
-`ripdpi-android-vpn-protect-adapter`. Shared JNI machinery lives in
+`ripdpi-android-fetch-adapter`, `ripdpi-android-vpn-protect-adapter`.
+The logic behind the adapters lives in `host` crates without `jni`. Shared JNI machinery lives in
 `android-support` and `ripdpi-android-bridge-support`.
 
 ---
