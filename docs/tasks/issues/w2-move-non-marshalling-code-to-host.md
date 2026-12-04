@@ -2,7 +2,7 @@
 id: RST-1796376255351772
 title: Move non-marshalling code from JNI crates to host
 kind: chore
-status: backlog
+status: doing
 area: rust-native
 priority: high
 owner: unassigned

@@ -10,11 +10,11 @@ This lane owns `native/rust/crates/android/` and the new crates in `native/rust/
 
 ## Execution
 
-- [ ] RST-1796376276716456 Move the telemetry adapter to host #chore !high @item:RST-1796376255351772
-- [ ] RST-1796376277363803 Move the fetch logic to a host crate #chore !high @item:RST-1796376255351772
-- [ ] RST-1796376277902360 Move or merge the tunnel session, configuration, and pcap code #chore !high @item:RST-1796376255351772
-- [ ] RST-1796376278445665 Move the support events, proxy quality sink, and relay logic #chore !high @item:RST-1796376255351772
-- [ ] RST-1796376278998118 Enforce the thin-JNI gate for the android group #chore !high @item:RST-1796376255351772
+- [x] RST-1796376276716456 Move the telemetry adapter to host #chore !high @item:RST-1796376255351772
+- [x] RST-1796376277363803 Move the fetch logic to a host crate #chore !high @item:RST-1796376255351772
+- [x] RST-1796376277902360 Move or merge the tunnel session, configuration, and pcap code #chore !high @item:RST-1796376255351772
+- [x] RST-1796376278445665 Move the support events, proxy quality sink, and relay logic #chore !high @item:RST-1796376255351772
+- [x] RST-1796376278998118 Enforce the thin-JNI gate for the android group #chore !high @item:RST-1796376255351772
 
 ## Verification
 
