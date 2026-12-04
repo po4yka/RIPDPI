@@ -23,11 +23,11 @@ impl RuntimeState {
         transport: RuntimeTransportProtocol,
     ) {
         DirectPathLearningPort::note_direct_path_transport_attempt(
-            &self.services,
+            self.control.services(),
             host,
             targets,
             transport,
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
     }
     pub(in crate::runtime) fn preferred_targets_for_transport(
@@ -38,8 +38,8 @@ impl RuntimeState {
         now_ms: i64,
     ) -> Vec<SocketAddr> {
         let decision = AdaptiveContextPort::preferred_targets(
-            &self.services,
-            self.runtime_context.as_ref(),
+            self.control.services(),
+            self.control.runtime_context(),
             original_target,
             host,
             transport,
@@ -66,8 +66,8 @@ impl RuntimeState {
             return false;
         };
         let decision = AdaptiveContextPort::preferred_targets(
-            &self.services,
-            self.runtime_context.as_ref(),
+            self.control.services(),
+            self.control.runtime_context(),
             original_target,
             Some(host),
             RuntimeTransportProtocol::Tcp,
@@ -79,11 +79,11 @@ impl RuntimeState {
 
         let observer = self.direct_path_observer();
         DirectPathLearningPort::note_direct_path_owned_stack_required(
-            &self.services,
+            self.control.services(),
             Some(host),
             &decision.suppressed_targets,
             observer.as_ref().map(|observer| observer as &dyn DirectPathLearningObserver),
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
         true
     }
@@ -94,24 +94,29 @@ impl RuntimeState {
         now_ms: u64,
     ) {
         DirectPathLearningPort::note_direct_path_udp_suppressed(
-            &self.services,
+            self.control.services(),
             host,
             targets,
             now_ms,
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
     }
     pub(in crate::runtime) fn note_direct_path_udp_failure(&self, host: Option<&str>, targets: &[SocketAddr]) {
-        DirectPathLearningPort::note_direct_path_udp_failure(&self.services, host, targets, self.app_scope.as_deref());
+        DirectPathLearningPort::note_direct_path_udp_failure(
+            self.control.services(),
+            host,
+            targets,
+            self.control.app_scope(),
+        );
     }
     pub(in crate::runtime) fn note_direct_path_quic_success(&self, host: Option<&str>, targets: &[SocketAddr]) {
         let observer = self.direct_path_observer();
         DirectPathLearningPort::note_direct_path_quic_success(
-            &self.services,
+            self.control.services(),
             host,
             targets,
             observer.as_ref().map(|o| o as &dyn DirectPathLearningObserver),
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
     }
     pub(in crate::runtime) fn note_direct_path_tcp_success(
@@ -122,12 +127,12 @@ impl RuntimeState {
     ) {
         let observer = self.direct_path_observer();
         DirectPathLearningPort::note_direct_path_tcp_success(
-            &self.services,
+            self.control.services(),
             host,
             targets,
             strategy_family,
             observer.as_ref().map(|o| o as &dyn DirectPathLearningObserver),
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
     }
     pub(in crate::runtime) fn note_direct_path_tls_post_client_hello_failure(
@@ -136,31 +141,31 @@ impl RuntimeState {
         targets: &[SocketAddr],
     ) {
         DirectPathLearningPort::note_direct_path_tls_post_client_hello_failure(
-            &self.services,
+            self.control.services(),
             host,
             targets,
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
     }
     pub(in crate::runtime) fn note_direct_path_all_ips_failed(&self, host: Option<&str>, targets: &[SocketAddr]) {
         let observer = self.direct_path_observer();
         DirectPathLearningPort::note_direct_path_all_ips_failed(
-            &self.services,
+            self.control.services(),
             host,
             targets,
             observer.as_ref().map(|o| o as &dyn DirectPathLearningObserver),
-            self.app_scope.as_deref(),
+            self.control.app_scope(),
         );
     }
     pub(in crate::runtime) fn emit_due_direct_path_learning_timeouts(&self, now_ms: u64) {
         let observer = self.direct_path_observer();
         DirectPathLearningPort::emit_due_direct_path_learning_timeouts(
-            &self.services,
+            self.control.services(),
             now_ms,
             observer.as_ref().map(|o| o as &dyn DirectPathLearningObserver),
         );
     }
     fn direct_path_observer(&self) -> Option<RuntimeTelemetryDirectPathObserver<'_>> {
-        self.telemetry.as_deref().map(RuntimeTelemetryDirectPathObserver)
+        self.control.telemetry().map(std::sync::Arc::as_ref).map(RuntimeTelemetryDirectPathObserver)
     }
 }

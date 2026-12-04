@@ -77,7 +77,8 @@ impl EvolutionFixture {
 
     fn held_split_hint(&self, payload: &[u8]) -> Option<OffsetBase> {
         self.state
-            .services
+            .control
+            .services()
             .resolve_tcp_hints_with_evolver(
                 &self.config,
                 EvolutionHintContext { runtime_context: None, existing_attempt: self.attempt },

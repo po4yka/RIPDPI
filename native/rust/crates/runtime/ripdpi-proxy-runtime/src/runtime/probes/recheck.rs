@@ -1,26 +1,14 @@
 use std::io::{self, Read};
 use std::net::{SocketAddr, TcpStream};
-use std::sync::Arc;
 use std::time::Instant;
 
-use super::super::{
-    DesyncSendRequest, GeoMatcher, OutboundSendError, RuntimeState, RuntimeTransportProtocol, TcpExecutionDisposition,
-};
 use crate::runtime::routing::connect_target_candidates_with_policy;
+use crate::runtime::state::RuntimeState;
 use crate::runtime::state::learning::notes::now_millis;
+use crate::runtime::state::model::desync::{DesyncSendRequest, OutboundSendError, TcpExecutionDisposition};
 use crate::runtime::state::model::payload::tls_server_hello_version;
+use crate::runtime::state::model::types::RuntimeTransportProtocol;
 use ripdpi_proxy_runtime_adapter::model::{proxy_config::network_snapshot_identity, services::LearnedHostProbe};
-
-impl RuntimeState {
-    pub(in crate::runtime) fn stop_host_recheck(&self) {
-        self.services.set_learned_host_probe(None);
-    }
-    pub(in crate::runtime) fn install_host_recheck(&self) -> Arc<dyn LearnedHostProbe> {
-        let probe: Arc<dyn LearnedHostProbe> = Arc::new(self.clone());
-        self.services.set_learned_host_probe(Some(&probe));
-        probe
-    }
-}
 
 impl LearnedHostProbe for RuntimeState {
     fn network_identity(&self) -> Option<String> {
@@ -71,8 +59,7 @@ impl RuntimeState {
         if self.owned_stack_required_for_transparent_target(target, Some(host), now_millis()) {
             return Err(io::ErrorKind::Unsupported.into());
         }
-        let geo = self.geo_matcher.as_deref().map(|matcher| matcher as &dyn GeoMatcher);
-        let group = self.services.select_recheck_group(target, payload, geo).ok_or(io::ErrorKind::Unsupported)?;
+        let group = self.select_recheck_group(target, payload).ok_or(io::ErrorKind::Unsupported)?;
         let egress = self.destination_egress(target, Some(host), RuntimeTransportProtocol::Tcp);
         let mut policy =
             self.route_connect_policy(group, Some(payload), false, egress).ok_or(io::ErrorKind::PermissionDenied)?;
@@ -154,6 +141,7 @@ mod tests {
     use super::*;
     use crate::runtime::state::model::config::RuntimeConfig;
     use std::net::{Ipv4Addr, TcpListener};
+    use std::sync::Arc;
     use std::time::Duration;
 
     #[test]

@@ -1,5 +1,24 @@
 use super::*;
 
+#[derive(Clone)]
+pub(super) struct UdpContext {
+    group_settings: UdpGroupSettingsTable,
+    flow_limit: usize,
+    packet_parser: UdpPacketParser,
+    payload_classifier: UdpPayloadClassifier,
+}
+
+impl UdpContext {
+    pub(super) fn new(
+        group_settings: UdpGroupSettingsTable,
+        flow_limit: usize,
+        packet_parser: UdpPacketParser,
+        payload_classifier: UdpPayloadClassifier,
+    ) -> Self {
+        Self { group_settings, flow_limit, packet_parser, payload_classifier }
+    }
+}
+
 impl RuntimeState {
     #[cfg(test)]
     pub(in crate::runtime) fn parse_socks5_udp_packet<'a>(
@@ -7,14 +26,14 @@ impl RuntimeState {
         packet: &'a [u8],
         resolve_name: impl FnMut(&str, SocketType) -> Option<SocketAddr>,
     ) -> Option<(SocketAddr, &'a [u8])> {
-        runtime_parse_socks5_udp_packet(&self.udp_packet_parser, packet, resolve_name)
+        runtime_parse_socks5_udp_packet(&self.udp.packet_parser, packet, resolve_name)
     }
     pub(in crate::runtime) fn parse_socks5_udp_packet_with_host<'a>(
         &self,
         packet: &'a [u8],
         resolve_name: impl FnMut(&str, SocketType) -> Option<SocketAddr>,
     ) -> Option<ParsedSocks5UdpPacket<'a>> {
-        runtime_parse_socks5_udp_packet_with_host(&self.udp_packet_parser, packet, resolve_name)
+        runtime_parse_socks5_udp_packet_with_host(&self.udp.packet_parser, packet, resolve_name)
     }
     #[cfg(test)]
     pub(in crate::runtime) fn encode_socks5_udp_packet(target: SocketAddr, payload: &[u8]) -> Vec<u8> {
@@ -37,19 +56,16 @@ impl RuntimeState {
         &self,
         version: u32,
     ) -> ripdpi_proxy_runtime_adapter::model::config::QuicInitialMode {
-        self.udp_payload_classifier.quic_mode_for_version(version)
-    }
-    pub(in crate::runtime) fn has_socket_lua(&self) -> bool {
-        self.lua_strategies.is_some()
+        self.udp.payload_classifier.quic_mode_for_version(version)
     }
     pub(in crate::runtime) fn udp_quic_observation_enabled(&self) -> bool {
-        self.lua_strategies.is_some() || self.udp_payload_classifier.observes_quic()
+        self.has_socket_lua() || self.udp.payload_classifier.observes_quic()
     }
     pub(in crate::runtime) fn classify_udp_payload(&self, payload: &[u8]) -> UdpPayloadInfo {
-        runtime_classify_udp_payload(&self.udp_payload_classifier, payload)
+        runtime_classify_udp_payload(&self.udp.payload_classifier, payload)
     }
     pub(in crate::runtime) fn udp_flow_limit(&self) -> usize {
-        self.udp_flow_limit
+        self.udp.flow_limit
     }
     pub(in crate::runtime) fn udp_flow_at_capacity(
         flow_exists: bool,
@@ -66,7 +82,7 @@ impl RuntimeState {
         if egress == DestinationEgress::Block {
             return None;
         }
-        let group = udp_group_settings_with(&self.udp_group_settings, group_index)?;
+        let group = udp_group_settings_with(&self.udp.group_settings, group_index)?;
         Some(UdpFlowGroupPolicy {
             socket: RuntimeUdpSocketSettings { bind_low_port: group.socket.bind_low_port },
             packet: runtime_udp_packet_settings(group.packet),

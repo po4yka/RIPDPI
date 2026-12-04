@@ -5,11 +5,38 @@ use ripdpi_proxy_runtime_adapter::model::runtime_api::{
     DesyncTlsPreludeEvidence, DesyncTlsPreludeKind,
 };
 
+type LuaStrategies = ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies;
+
+#[derive(Clone)]
+pub(super) struct DesyncContext {
+    tcp_executor: TcpDesyncExecutor,
+    udp_planner: UdpDesyncPlanner,
+    lua_strategies: Option<std::sync::Arc<LuaStrategies>>,
+    ttl_unavailable: Arc<AtomicBool>,
+    pcap_hook: Option<crate::runtime::state::model::desync::PcapHook>,
+}
+
+impl DesyncContext {
+    pub(super) fn new(config: &RuntimeConfig, lua_strategies: Option<std::sync::Arc<LuaStrategies>>) -> Self {
+        let RuntimeDesyncProjection { tcp_desync_executor, udp_desync_planner } = runtime_desync_projection(config);
+        Self {
+            tcp_executor: tcp_desync_executor,
+            udp_planner: udp_desync_planner,
+            lua_strategies,
+            ttl_unavailable: Arc::new(AtomicBool::new(false)),
+            pcap_hook: None,
+        }
+    }
+}
+
 impl RuntimeState {
+    pub(in crate::runtime) fn has_socket_lua(&self) -> bool {
+        self.desync.lua_strategies.is_some()
+    }
     pub(in crate::runtime) fn new_lua_flow(
         &self,
     ) -> Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>> {
-        self.lua_strategies.as_ref().map(|strategies| std::sync::Arc::new(strategies.open_flow()))
+        self.desync.lua_strategies.as_ref().map(|strategies| std::sync::Arc::new(strategies.open_flow()))
     }
     pub(in crate::runtime) fn send_tcp_desync_payload(
         &self,
@@ -23,7 +50,7 @@ impl RuntimeState {
         attempt_token: Option<&AttemptCorrelationId>,
         receipt: &TcpExecutionReceipt,
     ) -> bool {
-        let Some(control) = &self.control else {
+        let Some(control) = self.control.embedded() else {
             return false;
         };
         let Some(attempt_token) = attempt_token.cloned() else {
@@ -73,7 +100,7 @@ impl RuntimeState {
         outcome: UdpExecutionOutcome,
         terminal_reason: Option<DesyncTerminalReason>,
     ) -> bool {
-        let Some(control) = &self.control else {
+        let Some(control) = self.control.embedded() else {
             return false;
         };
         let Some(attempt_token) = attempt_token.cloned() else {
@@ -136,13 +163,13 @@ impl RuntimeState {
     }
     fn tcp_desync_execution_context(&self) -> TcpDesyncExecutionContext<'_> {
         TcpDesyncExecutionContext {
-            executor: &self.tcp_desync_executor,
-            runtime_context: self.runtime_context.as_ref(),
-            telemetry: self.telemetry.as_deref(),
-            adaptive_hints: &self.services,
-            adaptive_feedback: &self.services,
-            ttl_unavailable: &self.ttl_unavailable,
-            pcap_hook: self.pcap_hook.as_ref(),
+            executor: &self.desync.tcp_executor,
+            runtime_context: self.control.runtime_context(),
+            telemetry: self.control.telemetry().map(std::sync::Arc::as_ref),
+            adaptive_hints: self.control.services(),
+            adaptive_feedback: self.control.services(),
+            ttl_unavailable: &self.desync.ttl_unavailable,
+            pcap_hook: self.desync.pcap_hook.as_ref(),
         }
     }
     fn plan_udp_desync_actions(&self, request: UdpDesyncPlanRequest<'_>) -> io::Result<UdpDesyncPlan> {
@@ -211,10 +238,10 @@ impl RuntimeState {
     }
     fn udp_desync_plan_context(&self) -> UdpDesyncPlanContext<'_> {
         UdpDesyncPlanContext {
-            planner: &self.udp_desync_planner,
-            runtime_context: self.runtime_context.as_ref(),
-            telemetry: self.telemetry.as_deref(),
-            adaptive_hints: &self.services,
+            planner: &self.desync.udp_planner,
+            runtime_context: self.control.runtime_context(),
+            telemetry: self.control.telemetry().map(std::sync::Arc::as_ref),
+            adaptive_hints: self.control.services(),
         }
     }
 }

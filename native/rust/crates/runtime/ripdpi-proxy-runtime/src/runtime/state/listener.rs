@@ -1,7 +1,28 @@
 use super::*;
 
+#[derive(Clone)]
+pub(super) struct ListenerContext {
+    settings: ListenerSettings,
+    binding: Option<ListenerBinding>,
+    active_clients: Arc<AtomicUsize>,
+    active_tcp_sockets: ActiveSocketRegistry,
+    active_upstream_tcp_sockets: ActiveSocketRegistry,
+}
+
+impl ListenerContext {
+    pub(super) fn new(settings: ListenerSettings) -> Self {
+        Self {
+            settings,
+            binding: None,
+            active_clients: Arc::new(AtomicUsize::new(0)),
+            active_tcp_sockets: ActiveSocketRegistry::default(),
+            active_upstream_tcp_sockets: ActiveSocketRegistry::default(),
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
-pub(super) enum ListenerBinding {
+enum ListenerBinding {
     Tcp { addr: SocketAddr, ipv6_only: bool },
     Unix,
 }
@@ -73,23 +94,23 @@ impl Drop for ActiveSocketGuard {
 
 impl RuntimeState {
     pub(in crate::runtime) fn set_listener_binding(&mut self, addr: SocketAddr, ipv6_only: bool) {
-        self.listener_binding = Some(ListenerBinding::Tcp { addr, ipv6_only });
+        self.listener.binding = Some(ListenerBinding::Tcp { addr, ipv6_only });
     }
     pub(in crate::runtime) fn set_unix_listener_binding(&mut self) {
-        self.listener_binding = Some(ListenerBinding::Unix);
+        self.listener.binding = Some(ListenerBinding::Unix);
     }
     pub(in crate::runtime) fn listener_is_unix(&self) -> bool {
-        matches!(self.listener_binding, Some(ListenerBinding::Unix))
+        matches!(self.listener.binding, Some(ListenerBinding::Unix))
     }
     pub(in crate::runtime) fn listener_bound_to_loopback(&self) -> bool {
-        match self.listener_binding {
+        match self.listener.binding {
             Some(ListenerBinding::Unix) => true,
             Some(ListenerBinding::Tcp { addr, .. }) => addr.ip().to_canonical().is_loopback(),
-            None => self.listener_settings.bind_addr.ip().to_canonical().is_loopback(),
+            None => self.listener.settings.bind_addr.ip().to_canonical().is_loopback(),
         }
     }
     pub(in crate::runtime) fn listener_covers_target(&self, local: SocketAddr, target: SocketAddr) -> bool {
-        let (bind_addr, ipv6_only) = match self.listener_binding {
+        let (bind_addr, ipv6_only) = match self.listener.binding {
             Some(ListenerBinding::Tcp { addr, ipv6_only }) => (addr, ipv6_only),
             Some(ListenerBinding::Unix) => return false,
             None => (local, false),
@@ -112,33 +133,38 @@ impl RuntimeState {
         bind_ip.is_unspecified() && is_local_address(target)
     }
     pub(in crate::runtime) fn reject_listener_target(&self, target: SocketAddr) -> io::Result<()> {
-        let local = match self.listener_binding {
+        let local = match self.listener.binding {
             Some(ListenerBinding::Tcp { addr, .. }) => addr,
             Some(ListenerBinding::Unix) => return Ok(()),
-            None => self.listener_settings.bind_addr,
+            None => self.listener.settings.bind_addr,
         };
         if self.listener_covers_target(local, target) {
             return Err(io::Error::new(io::ErrorKind::PermissionDenied, "proxy target is the proxy listener itself"));
         }
         Ok(())
     }
+    pub(in crate::runtime) fn resolved_domain_targets_allowed(&self) -> bool {
+        self.listener_bound_to_loopback()
+            && (self.listener_is_unix() || self.listener.settings.bind_addr.port() == 0)
+            && self.proxy_auth_token().is_some()
+    }
     pub(in crate::runtime) fn listener_client_capacity(&self) -> usize {
-        self.listener_settings.client_capacity
+        self.listener.settings.client_capacity
     }
     pub(in crate::runtime) fn listener_route_group_count(&self) -> usize {
-        self.listener_settings.route_group_count
+        self.listener.settings.route_group_count
     }
     pub(in crate::runtime) fn acquire_client_slot(&self, client_capacity: usize) -> Option<ClientSlotGuard> {
-        ClientSlotGuard::acquire(self.active_clients.clone(), client_capacity)
+        ClientSlotGuard::acquire(self.listener.active_clients.clone(), client_capacity)
     }
     pub(in crate::runtime) fn register_active_client_socket(
         &self,
         socket: &ClientStream,
     ) -> io::Result<ActiveSocketGuard> {
-        self.active_tcp_sockets.register(socket.try_clone()?)
+        self.listener.active_tcp_sockets.register(socket.try_clone()?)
     }
     pub(in crate::runtime) fn register_active_tcp_socket(&self, socket: &TcpStream) -> io::Result<ActiveSocketGuard> {
-        self.active_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
+        self.listener.active_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
     }
     /// Keeps the upstream half cancellable while a connection handler owns it.
     /// The registry stores only duplicated descriptors, never endpoint data.
@@ -146,16 +172,16 @@ impl RuntimeState {
         &self,
         socket: &TcpStream,
     ) -> io::Result<ActiveSocketGuard> {
-        self.active_upstream_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
+        self.listener.active_upstream_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
     }
     pub(in crate::runtime) fn shutdown_active_tcp_sockets(&self) {
-        self.active_tcp_sockets.shutdown_all();
-        self.active_upstream_tcp_sockets.shutdown_all();
+        self.listener.active_tcp_sockets.shutdown_all();
+        self.listener.active_upstream_tcp_sockets.shutdown_all();
     }
 
     #[cfg(test)]
     pub(in crate::runtime) fn active_upstream_socket_count(&self) -> usize {
-        self.active_upstream_tcp_sockets.len()
+        self.listener.active_upstream_tcp_sockets.len()
     }
     pub(in crate::runtime) fn note_listener_started(
         &self,
@@ -163,32 +189,32 @@ impl RuntimeState {
         max_clients: usize,
         group_count: usize,
     ) {
-        if let Some(telemetry) = &self.telemetry {
+        if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_listener_started(bind_addr, max_clients, group_count);
         }
     }
     pub(in crate::runtime) fn note_listener_stopped(&self) {
-        if let Some(telemetry) = &self.telemetry {
+        if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_listener_stopped();
         }
     }
     pub(in crate::runtime) fn note_client_slot_exhausted(&self) {
-        if let Some(telemetry) = &self.telemetry {
+        if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_client_slot_exhausted();
         }
     }
     pub(in crate::runtime) fn note_client_accepted(&self) {
-        if let Some(telemetry) = &self.telemetry {
+        if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_client_accepted();
         }
     }
     pub(in crate::runtime) fn note_client_finished(&self) {
-        if let Some(telemetry) = &self.telemetry {
+        if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_client_finished();
         }
     }
     pub(in crate::runtime) fn note_client_error(&self, error: &io::Error) {
-        if let Some(telemetry) = &self.telemetry {
+        if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_client_error(error);
         }
     }
@@ -266,7 +292,7 @@ mod tests {
     #[test]
     fn unix_listener_has_no_ip_endpoint_to_loop_back_to() {
         let mut state = RuntimeState::test(RuntimeConfig::default());
-        let configured = state.listener_settings.bind_addr;
+        let configured = state.listener.settings.bind_addr;
         assert!(state.reject_listener_target(configured).is_err(), "a TCP listener rejects its own address");
 
         state.set_unix_listener_binding();

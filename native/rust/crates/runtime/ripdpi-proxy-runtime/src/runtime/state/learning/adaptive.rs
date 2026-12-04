@@ -9,7 +9,7 @@ impl RuntimeState {
         host: Option<&str>,
         payload: &[u8],
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_tcp_success(&self.services, group_index, target, host, payload)
+        AdaptiveFeedbackPort::note_tcp_success(self.control.services(), group_index, target, host, payload)
     }
     pub(in crate::runtime) fn note_adaptive_tcp_failure(
         &self,
@@ -18,7 +18,7 @@ impl RuntimeState {
         host: Option<&str>,
         payload: &[u8],
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_tcp_failure(&self.services, group_index, target, host, payload)
+        AdaptiveFeedbackPort::note_tcp_failure(self.control.services(), group_index, target, host, payload)
     }
     pub(in crate::runtime) fn note_adaptive_udp_success(
         &self,
@@ -27,7 +27,7 @@ impl RuntimeState {
         host: Option<&str>,
         payload: &[u8],
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_udp_success(&self.services, group_index, target, host, payload)
+        AdaptiveFeedbackPort::note_udp_success(self.control.services(), group_index, target, host, payload)
     }
     pub(in crate::runtime) fn note_adaptive_udp_failure(
         &self,
@@ -36,7 +36,7 @@ impl RuntimeState {
         host: Option<&str>,
         payload: &[u8],
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_udp_failure(&self.services, group_index, target, host, payload)
+        AdaptiveFeedbackPort::note_udp_failure(self.control.services(), group_index, target, host, payload)
     }
     pub(in crate::runtime) fn note_adaptive_fake_ttl_success(
         &self,
@@ -45,7 +45,7 @@ impl RuntimeState {
         host: Option<&str>,
         attempt: FakeTtlAttempt,
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_fake_ttl_success(&self.services, group_index, target, host, attempt)
+        AdaptiveFeedbackPort::note_fake_ttl_success(self.control.services(), group_index, target, host, attempt)
     }
     pub(in crate::runtime) fn note_adaptive_fake_ttl_failure(
         &self,
@@ -54,7 +54,7 @@ impl RuntimeState {
         host: Option<&str>,
         attempt: FakeTtlAttempt,
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_fake_ttl_failure(&self.services, group_index, target, host, attempt)
+        AdaptiveFeedbackPort::note_fake_ttl_failure(self.control.services(), group_index, target, host, attempt)
     }
     pub(in crate::runtime) fn note_server_ttl(
         &self,
@@ -64,21 +64,21 @@ impl RuntimeState {
         observed_ttl: u8,
         attempt: FakeTtlAttempt,
     ) -> io::Result<()> {
-        AdaptiveFeedbackPort::note_server_ttl(&self.services, group_index, target, host, observed_ttl, attempt)
+        AdaptiveFeedbackPort::note_server_ttl(self.control.services(), group_index, target, host, observed_ttl, attempt)
     }
     pub(in crate::runtime) fn discard_evolver_attempt(&self, attempt: Option<EvolutionAttempt>) {
         if let Some(attempt) = attempt {
-            AdaptiveFeedbackPort::discard_evolver_attempt(&self.services, attempt);
+            AdaptiveFeedbackPort::discard_evolver_attempt(self.control.services(), attempt);
         }
     }
     pub(in crate::runtime) fn note_evolver_answered(&self, attempt: Option<EvolutionAttempt>) {
         if let Some(attempt) = attempt {
-            AdaptiveFeedbackPort::note_evolver_answered(&self.services, attempt);
+            AdaptiveFeedbackPort::note_evolver_answered(self.control.services(), attempt);
         }
     }
     pub(in crate::runtime) fn note_evolver_success(&self, attempt: Option<EvolutionAttempt>) {
         if let Some(attempt) = attempt {
-            AdaptiveFeedbackPort::note_evolver_success(&self.services, attempt);
+            AdaptiveFeedbackPort::note_evolver_success(self.control.services(), attempt);
         }
     }
     pub(in crate::runtime) fn note_evolver_failure(
@@ -87,7 +87,7 @@ impl RuntimeState {
         class: RuntimeFailureClass,
     ) {
         if let Some(attempt) = attempt {
-            AdaptiveFeedbackPort::note_evolver_failure(&self.services, attempt, class);
+            AdaptiveFeedbackPort::note_evolver_failure(self.control.services(), attempt, class);
         }
     }
 }

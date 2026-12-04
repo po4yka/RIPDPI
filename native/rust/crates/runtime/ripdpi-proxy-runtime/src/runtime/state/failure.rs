@@ -84,6 +84,30 @@ impl RuntimeState {
         }
         failure
     }
+    pub(in crate::runtime) fn classify_warmup_send_error(source: &io::Error) -> RuntimeClassifiedFailure {
+        runtime_classify_warmup_send_error(source)
+    }
+    pub(in crate::runtime) fn classify_warmup_first_response_error(source: &io::Error) -> RuntimeClassifiedFailure {
+        runtime_classify_warmup_first_response_error(source)
+    }
+    pub(in crate::runtime) fn classify_warmup_closed_before_response() -> RuntimeClassifiedFailure {
+        runtime_classify_warmup_closed_before_response()
+    }
+    pub(in crate::runtime) fn classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
+        runtime_classify_probe_connect_error(source)
+    }
+    pub(in crate::runtime) fn classify_probe_write_error(source: &io::Error) -> RuntimeProbeResult {
+        runtime_classify_probe_write_error(source)
+    }
+    pub(in crate::runtime) fn classify_probe_read_error(source: &io::Error) -> RuntimeProbeResult {
+        runtime_classify_probe_read_error(source)
+    }
+    pub(in crate::runtime) fn classify_probe_tls_response(
+        header: [u8; 5],
+        handshake_type: Option<u8>,
+    ) -> RuntimeProbeResult {
+        runtime_classify_probe_tls_response(header, handshake_type)
+    }
     pub(in crate::runtime) fn classify_response_failure(
         &self,
         target: SocketAddr,

@@ -3,16 +3,11 @@ use crate::{SameSniProfileCaps, SameSniProfileGuard, SameSniProfileLimiter};
 use ripdpi_proxy_runtime_adapter::model::session::TargetAddr;
 use ripdpi_session_limit::{ExitIpSessionCaps, ExitIpSessionGuard, ExitIpSessionLimiter};
 use ripdpi_ws_transport_port::ClientStream;
-use std::collections::{BTreeMap, HashSet};
-use std::hash::{BuildHasher, Hash, Hasher};
+use std::collections::BTreeMap;
 use std::io::{self, Read};
 use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
 use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
-
-/// Transport id used when accounting per-exit-IP concurrent outbound TCP
-/// sessions through [`ExitIpSessionLimiter`].
-const EXIT_SESSION_TRANSPORT_TCP: &str = "tcp";
 
 use crate::runtime::state::model::config::{
     DETECT_CONNECT, DelayedConnectSettings, FirstResponseSettings, ListenerSettings, NetworkReprobeSettings,
@@ -108,70 +103,17 @@ use ripdpi_proxy_runtime_adapter::ws_bootstrap::ProxyDnsResolvers;
 use ripdpi_ws_transport_port::WsTransport;
 pub(super) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(super) const UDP_FLOW_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
-
 #[derive(Clone)]
 pub(super) struct RuntimeState {
-    dns_resolvers: Arc<ProxyDnsResolvers>,
-    evidence_dns_resolvers: Arc<ProxyDnsResolvers>,
-    silent_targets: std::sync::Arc<std::sync::Mutex<silent_retries::RetryHistory>>,
-    retry_series: Option<std::sync::Arc<silent_retries::RetrySeries>>,
-    domain_candidates: Option<std::sync::Arc<domain_candidates::DomainCandidates>>,
-    listener_settings: ListenerSettings,
-    listener_binding: Option<listener::ListenerBinding>,
-    handshake_settings: ProxyHandshakeSettings,
-    delayed_connect_settings: DelayedConnectSettings,
-    network_reprobe_settings: NetworkReprobeSettings,
-    ws_tunnel_settings: WsTunnelSettings,
-    warmup_probe_settings: WarmupProbeSettings,
-    route_syn_data_settings: TcpRouteSynDataSettings,
-    route_connect_settings: TcpRouteConnectSettingsTable,
-    tcp_desync_executor: TcpDesyncExecutor,
-    udp_group_settings: UdpGroupSettingsTable,
-    route_payload_matcher: RoutePayloadMatcher,
-    udp_desync_planner: UdpDesyncPlanner,
-    udp_flow_limit: usize,
-    udp_packet_parser: UdpPacketParser,
-    udp_payload_classifier: UdpPayloadClassifier,
-    relay_group_settings: RelayGroupSettingsTable,
-    relay_host_extractor: PayloadHostExtractor,
-    relay_first_response: FirstResponseSettings,
-    first_outbound_payload_policy: FirstOutboundPayloadPolicy,
-    first_response_exchange_policy: RuntimeFirstResponseExchangePolicy,
-    response_failure_evidence_settings: ResponseFailureEvidenceSettings,
-    geo_matcher: Option<std::sync::Arc<dyn GeoMatcher + Send + Sync>>,
-    destination_routing: DestinationRoutingEvaluator,
-    awg_dns_servers: Box<[IpAddr]>,
-    services: ServicesStateHandle,
-    active_clients: Arc<AtomicUsize>,
-    local_lookups: Arc<AtomicUsize>,
-    active_tcp_sockets: ActiveSocketRegistry,
-    active_upstream_tcp_sockets: ActiveSocketRegistry,
-    candidate_refusal_trials: std::sync::Arc<CandidateRefusalTrials>,
-    telemetry: Option<std::sync::Arc<dyn RuntimeTelemetrySink>>,
-    reports_failures: bool,
-    /// Identity of this control connection, never shared through the service handle.
-    app_scope: Option<String>,
-    runtime_context: Option<ProxyRuntimeContext>,
-    lua_strategies: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies>>,
-    control: Option<std::sync::Arc<EmbeddedProxyControl>>,
-    /// Session-level flag: once any connection discovers that per-socket TTL
-    /// modification is rejected by the kernel (EROFS on Android), all
-    /// subsequent connections skip TTL desync actions immediately.
-    ttl_unavailable: Arc<AtomicBool>,
-    /// Tracks network scope key changes for lightweight re-probing.
-    reprobe_tracker: std::sync::Arc<NetworkReprobeTracker>,
-    /// Per-exit-IP concurrent outbound-session admission gate. The limiter is
-    /// `Arc`-backed, so every `RuntimeState` clone shares one session counter —
-    /// required for the cap to be enforced across all worker threads.
-    exit_ip_session_limiter: ExitIpSessionLimiter,
-    same_sni_profile_limiter: SameSniProfileLimiter,
-    #[allow(
-        dead_code,
-        reason = "owned-stack connectors use the learned profile key; browser pass-through routes intentionally use the fallback key"
-    )]
-    selected_tls_profile: String,
-    pcap_hook: Option<crate::runtime::state::model::desync::PcapHook>,
-    ws_transport: std::sync::Arc<dyn WsTransport>,
+    control: control::ControlContext,
+    listener: listener::ListenerContext,
+    handshake: handshake::HandshakeContext,
+    routes: route_selection::RouteContext,
+    desync: desync::DesyncContext,
+    udp: udp::UdpContext,
+    relay: relay::RelayContext,
+    limits: limits::LimitsContext,
+    silent_retries: silent_retries::SilentRetryContext,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -191,36 +133,23 @@ mod lua_tests;
 
 mod control;
 mod desync;
-mod domain_candidates;
 mod failure;
 mod handshake;
 pub(in crate::runtime) mod learning;
+mod limits;
 mod listener;
-mod local_names;
 pub(in crate::runtime) mod model;
-mod payload;
 mod relay;
-mod routing;
-mod services;
-mod session;
+mod route_selection;
 mod silent_retries;
-mod telemetry;
-mod test_support;
 mod udp;
-mod upstream_socks;
-mod warmup;
-mod ws;
 
-pub(super) use listener::{ActiveSocketRegistry, ClientSlotGuard, close_rejected_client, is_device_local_target_for};
+pub(super) use listener::{ClientSlotGuard, close_rejected_client, is_device_local_target_for};
 
 pub(in crate::runtime) fn now_epoch_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or_default(|duration| duration.as_millis() as u64)
 }
 impl RuntimeState {
-    pub(in crate::runtime) fn with_app_scope(&self, app_scope: Option<String>) -> Self {
-        Self { app_scope, ..self.clone() }
-    }
-
     pub(super) fn validate_runtime_requirements(config: &RuntimeConfig) -> io::Result<()> {
         Self::validate_window_settings(config)?;
         Self::validate_upstream_socks_auth(config)?;
@@ -318,9 +247,19 @@ impl RuntimeState {
         if let Some(ref sink) = telemetry {
             sink.on_runtime_decision_snapshot(&runtime_decision.snapshot);
         }
-        let geo_matcher = crate::runtime::state::model::geo::load_runtime_geo_matcher(&config);
-        let destination_routing = DestinationRoutingEvaluator::compile(&config.destination_routing);
+        Ok(Self::compose(&config, handle, telemetry, runtime_context, control, lua_strategies, ws_transport))
+    }
 
+    fn compose(
+        config: &RuntimeConfig,
+        services: ServicesStateHandle,
+        telemetry: Option<std::sync::Arc<dyn RuntimeTelemetrySink>>,
+        runtime_context: Option<ProxyRuntimeContext>,
+        control: Option<std::sync::Arc<EmbeddedProxyControl>>,
+        lua_strategies: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies>>,
+        ws_transport: std::sync::Arc<dyn WsTransport>,
+    ) -> Self {
+        let geo_matcher = crate::runtime::state::model::geo::load_runtime_geo_matcher(config);
         let RuntimeConfigProjection {
             listener_settings,
             handshake_settings,
@@ -336,154 +275,91 @@ impl RuntimeState {
             relay_group_settings,
             relay_first_response,
             response_failure_evidence_settings,
-        } = runtime_config_projection_with_geo(&config, geo_matcher.clone());
+        } = runtime_config_projection_with_geo(config, geo_matcher.clone());
         fill_ws_protect_path_from_context(&mut ws_tunnel_settings, runtime_context.as_ref());
         let RuntimeSessionProjection {
             udp_packet_parser,
             udp_payload_classifier,
             relay_host_extractor,
             first_outbound_payload_policy,
-        } = runtime_session_projection(&config);
-        let RuntimeDesyncProjection { tcp_desync_executor, udp_desync_planner } = runtime_desync_projection(&config);
-        let RuntimeResponseProjection { first_response_exchange_policy } = runtime_response_projection(&config);
-        let (selected_tls_profile, same_sni_caps) = connection_concurrency_runtime_state(runtime_context.as_ref());
-
-        Ok(Self {
-            listener_settings,
-            listener_binding: None,
-            handshake_settings,
-            delayed_connect_settings,
-            network_reprobe_settings,
-            ws_tunnel_settings,
-            warmup_probe_settings,
-            route_syn_data_settings,
-            route_connect_settings,
-            tcp_desync_executor,
-            udp_group_settings,
-            route_payload_matcher,
-            udp_desync_planner,
-            udp_flow_limit,
-            udp_packet_parser,
-            udp_payload_classifier,
-            relay_group_settings,
-            relay_host_extractor,
-            relay_first_response,
-            first_outbound_payload_policy,
-            first_response_exchange_policy,
-            response_failure_evidence_settings,
-            geo_matcher,
-            destination_routing,
-            awg_dns_servers: config.awg_dns_servers.clone().into_boxed_slice(),
-            services: handle,
-            active_clients: Arc::new(AtomicUsize::new(0)),
-            local_lookups: Arc::new(AtomicUsize::new(0)),
-            active_tcp_sockets: ActiveSocketRegistry::default(),
-            active_upstream_tcp_sockets: ActiveSocketRegistry::default(),
-            candidate_refusal_trials: std::sync::Arc::new(CandidateRefusalTrials::default()),
-            telemetry,
-            reports_failures: true,
-            app_scope: None,
-            dns_resolvers: Arc::default(),
-            evidence_dns_resolvers: Arc::default(),
-            silent_targets: std::sync::Arc::default(),
-            retry_series: None,
-            domain_candidates: None,
-            runtime_context,
-            lua_strategies,
-            control,
-            ttl_unavailable: Arc::new(AtomicBool::new(false)),
-            reprobe_tracker: std::sync::Arc::new(NetworkReprobeTracker::new()),
-            exit_ip_session_limiter: ExitIpSessionLimiter::new(ExitIpSessionCaps::default()),
-            same_sni_profile_limiter: SameSniProfileLimiter::new(same_sni_caps),
-            selected_tls_profile,
-            pcap_hook: None,
-            ws_transport,
-        })
-    }
-
-    /// Try to reserve a per-exit-IP concurrent-session slot for an outbound TCP
-    /// connection. Returns a RAII guard (released on drop) or `None` at cap.
-    pub(super) fn try_acquire_exit_session(&self, exit_ip: IpAddr) -> Option<ExitIpSessionGuard> {
-        self.exit_ip_session_limiter.try_acquire(exit_ip, EXIT_SESSION_TRANSPORT_TCP)
-    }
-
-    #[allow(
-        dead_code,
-        reason = "owned-stack connectors use this entry point; browser pass-through routes intentionally retain the fallback cap"
-    )]
-    pub(super) fn try_acquire_owned_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
-        self.same_sni_profile_limiter.try_acquire(sni, &self.selected_tls_profile)
-    }
-
-    /// Fallback-key slot for pass-through flows. `None` at cap is advisory:
-    /// callers proceed without a slot instead of refusing the connection.
-    pub(super) fn try_acquire_pass_through_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
-        self.same_sni_profile_limiter.try_acquire(sni, "pass-through")
-    }
-
-    /// Number of in-flight outbound sessions counted for `exit_ip` (test/diagnostic).
-    #[cfg(test)]
-    pub(super) fn active_exit_sessions(&self, exit_ip: IpAddr) -> usize {
-        self.exit_ip_session_limiter.active(exit_ip, EXIT_SESSION_TRANSPORT_TCP)
-    }
-}
-
-/// Ephemeral diagnostics-only accounting for failed upstream connection trials.
-///
-/// Lock order: `trials` is never held together with another RuntimeState lock.
-/// The set holds keyed aliases only; neither hostnames nor aliases leave this runtime.
-struct CandidateRefusalTrials {
-    /// Ordering: independent diagnostic totals; no state publication relies on these counters.
-    connection_refused_count: AtomicUsize,
-    /// Ordering: independent diagnostic totals; the mutex serializes the exact duplicate decision.
-    duplicate_refusal_count: AtomicUsize,
-    aliases: std::sync::Mutex<HashSet<u64>>,
-    hasher: std::hash::RandomState,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::runtime) struct CandidateRefusalCounters {
-    pub(in crate::runtime) connection_refused_count: usize,
-    pub(in crate::runtime) duplicate_refusal_count: usize,
-}
-
-impl Default for CandidateRefusalTrials {
-    fn default() -> Self {
+        } = runtime_session_projection(config);
         Self {
-            connection_refused_count: AtomicUsize::new(0),
-            duplicate_refusal_count: AtomicUsize::new(0),
-            aliases: std::sync::Mutex::new(HashSet::new()),
-            hasher: std::hash::RandomState::new(),
+            listener: listener::ListenerContext::new(listener_settings),
+            handshake: handshake::HandshakeContext::new(handshake_settings, delayed_connect_settings),
+            routes: route_selection::RouteContext::new(
+                config,
+                route_syn_data_settings,
+                route_connect_settings,
+                route_payload_matcher,
+                geo_matcher,
+            ),
+            desync: desync::DesyncContext::new(config, lua_strategies),
+            udp: udp::UdpContext::new(udp_group_settings, udp_flow_limit, udp_packet_parser, udp_payload_classifier),
+            relay: relay::RelayContext::new(
+                config,
+                relay_group_settings,
+                relay_host_extractor,
+                relay_first_response,
+                first_outbound_payload_policy,
+                ws_tunnel_settings,
+                ws_transport,
+            ),
+            limits: limits::LimitsContext::new(runtime_context.as_ref()),
+            silent_retries: silent_retries::SilentRetryContext::default(),
+            control: control::ControlContext::new(
+                services,
+                telemetry,
+                runtime_context,
+                control,
+                network_reprobe_settings,
+                warmup_probe_settings,
+                response_failure_evidence_settings,
+            ),
         }
     }
-}
 
-impl CandidateRefusalTrials {
-    fn note_connection_refused(&self, target: SocketAddr, logical_target: Option<&str>) {
-        // Ordering: this is a diagnostic total only; it publishes no associated data.
-        self.connection_refused_count.fetch_add(1, Ordering::Relaxed);
-        let mut alias = self.hasher.build_hasher();
-        match logical_target.map(str::trim).filter(|host| !host.is_empty()) {
-            Some(host) => {
-                host.to_ascii_lowercase().hash(&mut alias);
-                target.port().hash(&mut alias);
-            }
-            None => target.hash(&mut alias),
-        }
-        let alias = alias.finish();
-        let duplicate = !self.aliases.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(alias);
-        if duplicate {
-            // Ordering: this is a diagnostic total only; aliases are serialized by the mutex above.
-            self.duplicate_refusal_count.fetch_add(1, Ordering::Relaxed);
-        }
+    #[cfg(test)]
+    pub(in crate::runtime) fn test_services(&self) -> &ServicesStateHandle {
+        self.control.services()
     }
-
-    fn counters(&self) -> CandidateRefusalCounters {
-        // Ordering: independent diagnostic snapshots need atomicity, not a cross-field total order.
-        CandidateRefusalCounters {
-            connection_refused_count: self.connection_refused_count.load(Ordering::Relaxed),
-            duplicate_refusal_count: self.duplicate_refusal_count.load(Ordering::Relaxed),
-        }
+    #[cfg(test)]
+    pub(in crate::runtime) fn test(config: RuntimeConfig) -> Self {
+        Self::test_with_context(config, None)
+    }
+    #[cfg(test)]
+    pub(in crate::runtime) fn test_with_context(
+        config: RuntimeConfig,
+        runtime_context: Option<ProxyRuntimeContext>,
+    ) -> Self {
+        Self::test_with_telemetry_and_context(config, None, runtime_context)
+    }
+    #[cfg(test)]
+    pub(in crate::runtime) fn test_with_telemetry(
+        config: RuntimeConfig,
+        telemetry: Option<std::sync::Arc<dyn RuntimeTelemetrySink>>,
+    ) -> Self {
+        Self::test_with_telemetry_and_context(config, telemetry, None)
+    }
+    #[cfg(test)]
+    pub(in crate::runtime) fn test_with_control(
+        config: RuntimeConfig,
+        control: std::sync::Arc<EmbeddedProxyControl>,
+    ) -> Self {
+        Self::new(config, Some(control), std::sync::Arc::new(ripdpi_ws_tunnel::TelegramWsTransport))
+            .expect("test runtime config")
+    }
+    #[cfg(test)]
+    pub(in crate::runtime) fn test_with_telemetry_and_context(
+        config: RuntimeConfig,
+        telemetry: Option<std::sync::Arc<dyn RuntimeTelemetrySink>>,
+        runtime_context: Option<ProxyRuntimeContext>,
+    ) -> Self {
+        let handle = new_services_handle(config.clone(), telemetry.clone(), runtime_context.clone());
+        let lua_strategies =
+            ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies::load(runtime_context.as_ref())
+                .expect("test Lua config");
+        let ws_transport = std::sync::Arc::new(ripdpi_ws_tunnel::TelegramWsTransport);
+        Self::compose(&config, handle, telemetry, runtime_context, None, lua_strategies, ws_transport)
     }
 }
 
@@ -493,18 +369,6 @@ fn fill_ws_protect_path_from_context(settings: &mut WsTunnelSettings, runtime_co
     if settings.protect_path.is_none() {
         settings.protect_path = runtime_context.and_then(|context| context.protect_path.clone());
     }
-}
-
-fn connection_concurrency_runtime_state(runtime_context: Option<&ProxyRuntimeContext>) -> (String, SameSniProfileCaps) {
-    let policy = runtime_context.and_then(|context| context.connection_concurrency.as_ref());
-    let selected_profile = policy.map_or_else(|| "unknown".to_string(), |policy| policy.selected_profile_id.clone());
-    let caps = policy.map_or_else(SameSniProfileCaps::default, |policy| {
-        policy
-            .per_profile_caps
-            .iter()
-            .fold(SameSniProfileCaps::default(), |caps, (profile, cap)| caps.with_profile(profile, usize::from(*cap)))
-    });
-    (selected_profile, caps)
 }
 
 #[cfg(test)]
@@ -659,8 +523,8 @@ mod state_coverage_tests {
             std::sync::Arc::new(EmbeddedProxyControl::new_with_context(None, None)),
         );
 
-        assert_eq!(vpn.ws_tunnel_settings.protect_path.as_deref(), Some("/data/vp-test"));
-        assert_eq!(proxy_mode.ws_tunnel_settings.protect_path, None);
+        assert_eq!(vpn.ws_tunnel_config(None).as_adapter().protect_path.as_deref(), Some("/data/vp-test"));
+        assert_eq!(proxy_mode.ws_tunnel_config(None).as_adapter().protect_path, None);
     }
 
     #[test]

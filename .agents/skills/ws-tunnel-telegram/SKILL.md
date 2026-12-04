@@ -184,7 +184,7 @@ DNS-based blocking of the WS tunnel endpoint. This is a separate crate from
 `ripdpi-ws-tunnel`; it depends on `ripdpi-dns-resolver` and
 `ripdpi-ws-transport-port` (for `TelegramDc`/`ws_host()`), not the other way
 around. A same-named `resolve_ws_tunnel_addr` wrapper also exists as a
-`pub(in crate::runtime)` method on `ripdpi-proxy-runtime/src/runtime/state/ws.rs`
+`pub(in crate::runtime)` method on `ripdpi-proxy-runtime/src/runtime/state/relay.rs`
 -- that one just forwards into this crate's function with the runtime's
 current context, it is not a second implementation.
 
@@ -196,7 +196,7 @@ TLS+WS handshake to DC2 without sending MTProto data. Reports `wsTunnelStatus`,
 DC 1x, WS 1x). Wrapped in `catch_unwind` for panic recovery.
 
 Telemetry: `on_ws_tunnel_escalation(target, dc, success)` fires on fallback
-escalation (`ripdpi-android-telemetry-adapter/src/{observer,adaptive}.rs`); runtime emission lives in `ripdpi-proxy-runtime/src/runtime/state/ws.rs`.
+escalation (`ripdpi-android-telemetry-adapter/src/{observer,adaptive}.rs`); runtime emission lives in `ripdpi-proxy-runtime/src/runtime/state/relay.rs`.
 
 ## 10. Updating Telegram DC Ranges
 

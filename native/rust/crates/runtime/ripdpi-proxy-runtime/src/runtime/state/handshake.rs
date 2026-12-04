@@ -1,7 +1,22 @@
+use std::collections::HashMap;
 use std::io::Write;
+use std::sync::OnceLock;
 use std::time::Instant;
 
 use super::*;
+
+#[derive(Clone)]
+pub(super) struct HandshakeContext {
+    settings: ProxyHandshakeSettings,
+    delayed_connect: DelayedConnectSettings,
+    domain_candidates: Option<std::sync::Arc<DomainCandidates>>,
+}
+
+impl HandshakeContext {
+    pub(super) fn new(settings: ProxyHandshakeSettings, delayed_connect: DelayedConnectSettings) -> Self {
+        Self { settings, delayed_connect, domain_candidates: None }
+    }
+}
 
 /// RFC 1929 sub-negotiation version.
 const UPSTREAM_SOCKS_USERPASS_VERSION: u8 = 0x01;
@@ -19,29 +34,13 @@ impl std::error::Error for UpstreamSocksReplyError {}
 
 impl RuntimeState {
     pub(in crate::runtime) fn remote_dns_upstream(&self) -> Option<SocketAddr> {
-        self.handshake_settings.remote_dns_upstream
+        self.handshake.settings.remote_dns_upstream
     }
     pub(in crate::runtime) fn remote_dns_connect_timeout(&self) -> Duration {
-        self.handshake_settings.connect_timeout
+        self.handshake.settings.connect_timeout
     }
-    pub(in crate::runtime) fn check_remote_domain_policy(&self, host: &str, port: u16) -> io::Result<()> {
-        self.require_public_name(host)?;
-        let action = self.destination_routing.evaluate_unresolved(
-            host,
-            port,
-            self.geo_matcher.as_deref().map(|g| g as &dyn GeoMatcher),
-        );
-        if action != DestinationEgress::Tunneled {
-            return Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "Tor domain requires a tunneled route without unresolved IP rules",
-            ));
-        }
-        Ok(())
-    }
-
     pub(in crate::runtime) fn proxy_protocol_mode(&self) -> RuntimeProxyProtocolMode {
-        match self.handshake_settings.protocol_mode {
+        match self.handshake.settings.protocol_mode {
             ProxyProtocolMode::Transparent => RuntimeProxyProtocolMode::Transparent,
             ProxyProtocolMode::HttpConnect => RuntimeProxyProtocolMode::HttpConnect,
             ProxyProtocolMode::Mixed { shadowsocks_enabled } => RuntimeProxyProtocolMode::Mixed { shadowsocks_enabled },
@@ -52,23 +51,23 @@ impl RuntimeState {
     }
     pub(in crate::runtime) fn transparent_target_allowed(&self, target: SocketAddr) -> bool {
         !matches!(self.proxy_protocol_mode(), RuntimeProxyProtocolMode::Transparent)
-            || self.handshake_settings.session_config.ipv6
+            || self.handshake.settings.session_config.ipv6
             || target.ip().to_canonical().is_ipv4()
     }
     pub(in crate::runtime) fn proxy_auth_token(&self) -> Option<&str> {
-        self.handshake_settings.auth_token.as_deref()
+        self.handshake.settings.auth_token.as_deref()
     }
     pub(in crate::runtime) fn udp_associate_enabled(&self) -> bool {
-        self.handshake_settings.udp_associate_enabled
+        self.handshake.settings.udp_associate_enabled
     }
     pub(in crate::runtime) fn handshake_protect_path(&self) -> Option<String> {
-        self.handshake_settings.protect_path.clone()
+        self.handshake.settings.protect_path.clone()
     }
     pub(in crate::runtime) fn delayed_connect_enabled(&self) -> bool {
-        self.delayed_connect_settings.enabled
+        self.handshake.delayed_connect.enabled
     }
     pub(in crate::runtime) fn delayed_connect_buffer_size(&self) -> usize {
-        self.delayed_connect_settings.buffer_size
+        self.handshake.delayed_connect.buffer_size
     }
     pub(in crate::runtime) fn encode_upstream_socks_connect(target: SocketAddr) -> Vec<u8> {
         encode_upstream_socks_connect(target)
@@ -85,7 +84,7 @@ impl RuntimeState {
         stream: &mut S,
         upstream: SocketAddr,
     ) -> io::Result<()> {
-        let auth = self.route_connect_settings.upstream_socks_auth(upstream);
+        let auth = self.upstream_socks_auth(upstream);
         let method = if auth.is_some() { S_AUTH_USERPASS } else { S_AUTH_NONE };
         stream.write_all(&[S_VER5, 1, method])?;
         let mut selected = [0u8; 2];
@@ -183,11 +182,6 @@ impl RuntimeState {
         // RIPDPI-private local TUN -> proxy address type; see ripdpi-session.
         address_type == 0x05
     }
-    pub(in crate::runtime) fn resolved_domain_targets_allowed(&self) -> bool {
-        self.listener_bound_to_loopback()
-            && (self.listener_is_unix() || self.listener_settings.bind_addr.port() == 0)
-            && self.handshake_settings.auth_token.is_some()
-    }
     pub(in crate::runtime) fn encode_socks4_reply(granted: bool) -> ProxyReply {
         encode_socks4_reply(granted)
     }
@@ -220,7 +214,7 @@ impl RuntimeState {
         if cancelled() {
             return None;
         }
-        let session_config = self.handshake_settings.session_config;
+        let session_config = self.handshake.settings.session_config;
         if let Some(addresses) =
             self.client_local_addresses(host, session_config.ipv6, session_config.resolve, &cancelled)
         {
@@ -244,7 +238,7 @@ impl RuntimeState {
             let _ = socket_type;
             resolve_name(host)
         };
-        parse_socks4_request(request, self.handshake_settings.session_config, &resolver)
+        parse_socks4_request(request, self.handshake.settings.session_config, &resolver)
             .map(runtime_client_request)
             .map_err(runtime_session_error)
     }
@@ -257,7 +251,7 @@ impl RuntimeState {
             let _ = socket_type;
             resolve_name(host)
         };
-        parse_socks5_request(request, SocketType::Stream, self.handshake_settings.session_config, &resolver)
+        parse_socks5_request(request, SocketType::Stream, self.handshake.settings.session_config, &resolver)
             .map(runtime_client_request)
             .map_err(runtime_session_error)
     }
@@ -276,9 +270,181 @@ impl RuntimeState {
         request: &[u8],
         mut resolve_name: impl FnMut(&str) -> Option<SocketAddr>,
     ) -> io::Result<Option<(TargetAddr, usize)>> {
-        parse_shadowsocks_target(request, self.handshake_settings.shadowsocks_target_policy, |host, socket_type| {
+        parse_shadowsocks_target(request, self.handshake.settings.shadowsocks_target_policy, |host, socket_type| {
             let _ = socket_type;
             resolve_name(host)
         })
+    }
+}
+
+struct DomainCandidates {
+    addresses: Vec<SocketAddr>,
+    host: Option<String>,
+    selected: OnceLock<ConnectedAddress>,
+}
+
+struct ConnectedAddress {
+    target: SocketAddr,
+    raced_without_tfo: bool,
+}
+
+impl RuntimeState {
+    pub(in crate::runtime) fn resolve_tcp_addresses(&self, host: &str, deadline: Instant) -> Vec<IpAddr> {
+        let cancelled = || self.shutdown_requested() || Instant::now() >= deadline;
+        if cancelled() {
+            return Vec::new();
+        }
+        let config = self.handshake.settings.session_config;
+        if let Some(addresses) = self.client_local_addresses(host, config.ipv6, config.resolve, &cancelled) {
+            return addresses;
+        }
+        self.dns_lookup(host, self.handshake_protect_path().as_deref())
+            .and_then(|lookup| lookup.addresses(config.ipv6, deadline, &|| self.shutdown_requested()))
+            .unwrap_or_default()
+    }
+
+    pub(in crate::runtime) fn with_domain_candidates(&self, addresses: Vec<SocketAddr>, host: Option<String>) -> Self {
+        let mut state = self.clone();
+        state.handshake.domain_candidates =
+            Some(std::sync::Arc::new(DomainCandidates { addresses, host, selected: OnceLock::new() }));
+        state
+    }
+
+    pub(in crate::runtime) fn is_domain_candidate_race(&self, targets: &[SocketAddr]) -> bool {
+        self.handshake
+            .domain_candidates
+            .as_ref()
+            .is_some_and(|dns| dns.selected.get().is_none() && targets.len() > 1 && dns.addresses == targets)
+    }
+
+    pub(in crate::runtime) fn note_connected_domain_candidate(&self, target: SocketAddr, raced_without_tfo: bool) {
+        if let Some(dns) = &self.handshake.domain_candidates {
+            let _ = dns.selected.set(ConnectedAddress { target, raced_without_tfo });
+        }
+    }
+
+    pub(in crate::runtime) fn domain_connection_started(&self) -> bool {
+        self.handshake.domain_candidates.as_ref().is_some_and(|dns| dns.selected.get().is_some())
+    }
+
+    pub(in crate::runtime) fn domain_race_disabled_tfo(&self) -> bool {
+        self.handshake
+            .domain_candidates
+            .as_ref()
+            .and_then(|dns| dns.selected.get())
+            .is_some_and(|winner| winner.raced_without_tfo)
+    }
+
+    pub(in crate::runtime) fn connected_domain_target(&self, original: SocketAddr) -> SocketAddr {
+        self.handshake
+            .domain_candidates
+            .as_ref()
+            .filter(|dns| dns.addresses.first() == Some(&original))
+            .and_then(|dns| dns.selected.get().map(|winner| &winner.target).filter(|ip| dns.addresses.contains(ip)))
+            .copied()
+            .unwrap_or(original)
+    }
+
+    pub(super) fn resolved_domain_targets(&self, target: SocketAddr, host: Option<&str>) -> Option<Vec<SocketAddr>> {
+        let dns = self.handshake.domain_candidates.as_ref()?;
+        if dns.addresses.first() != Some(&target) || host != dns.host.as_deref() {
+            return None;
+        }
+        if let Some(winner) = dns.selected.get() {
+            return dns.addresses.contains(&winner.target).then(|| vec![winner.target]);
+        }
+        Some(dns.addresses.clone())
+    }
+}
+
+impl RuntimeState {
+    pub(super) fn validate_upstream_socks_auth(config: &RuntimeConfig) -> io::Result<()> {
+        let mut policies = HashMap::new();
+        for upstream in config.groups.iter().filter_map(|group| group.policy.ext_socks.as_ref()) {
+            let auth = upstream.auth.as_ref();
+            if policies.insert(upstream.addr, auth).is_some_and(|previous| previous != auth) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "conflicting upstream SOCKS authentication policies",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(all(test, not(feature = "loom")))]
+mod tests {
+    use crate::runtime::state::RuntimeState;
+    use crate::runtime::{create_listener, validate_proxy_config};
+    use ripdpi_proxy_runtime_adapter::model::config::{RuntimeConfig, UpstreamSocksAuth, UpstreamSocksConfig};
+    use std::io;
+    use std::net::{SocketAddr, TcpListener};
+    use std::sync::Arc;
+
+    fn auth(password: &str) -> Option<UpstreamSocksAuth> {
+        Some(UpstreamSocksAuth { username: "session-user".into(), password: password.into() })
+    }
+
+    fn config(
+        first: Option<UpstreamSocksAuth>,
+        second: Option<UpstreamSocksAuth>,
+        same_endpoint: bool,
+    ) -> RuntimeConfig {
+        let mut config = RuntimeConfig::default();
+        config.network.listen.listen_port = 0;
+        let first_addr = SocketAddr::from(([127, 0, 0, 1], 1081));
+        let second_addr = if same_endpoint { first_addr } else { SocketAddr::from(([127, 0, 0, 1], 1082)) };
+        let mut group = config.groups[0].clone();
+        config.groups[0].policy.ext_socks = Some(UpstreamSocksConfig { addr: first_addr, auth: first });
+        group.policy.ext_socks = Some(UpstreamSocksConfig { addr: second_addr, auth: second });
+        config.groups.push(group);
+        config
+    }
+
+    fn conflicting_configs() -> Vec<RuntimeConfig> {
+        vec![
+            config(auth("first-secret"), auth("other-secret"), true),
+            config(
+                auth("first-secret"),
+                Some(UpstreamSocksAuth { username: "other-user".into(), password: "first-secret".into() }),
+                true,
+            ),
+            config(None, auth("other-secret"), true),
+            config(auth("first-secret"), None, true),
+        ]
+    }
+
+    #[test]
+    fn upstream_auth_conflicts_fail_before_listener_bind() {
+        let occupied = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).expect("occupy listener port");
+        for mut config in conflicting_configs() {
+            config.network.listen.listen_port = occupied.local_addr().expect("occupied port").port();
+            let error = create_listener(&config).expect_err("conflicting listener credentials must fail");
+            assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+            assert!(!error.to_string().contains("secret"));
+            assert!(!error.to_string().contains("session-user"));
+        }
+    }
+
+    #[test]
+    fn upstream_auth_conflicts_fail_direct_state_creation() {
+        for config in conflicting_configs() {
+            let result = RuntimeState::new(config, None, Arc::new(ripdpi_ws_tunnel::TelegramWsTransport));
+            let error = result.err().expect("conflicting state credentials must fail");
+            assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        }
+    }
+
+    #[test]
+    fn upstream_auth_allows_consistent_pairs_and_distinct_listeners() {
+        for config in [
+            config(auth("same-secret"), auth("same-secret"), true),
+            config(None, None, true),
+            config(auth("first-secret"), auth("other-secret"), false),
+            config(None, auth("other-secret"), false),
+        ] {
+            validate_proxy_config(&config).expect("independent or consistent listener credentials");
+        }
     }
 }

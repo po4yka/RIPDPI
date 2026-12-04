@@ -54,7 +54,7 @@ fn skipped_first_write_does_not_bind_the_ttl_of_later_sender_attempts() {
     peer.read_exact(&mut received).expect("plain peer bytes");
     assert_eq!(&received, payload);
 
-    let other = AdaptiveHintPort::resolve_fake_ttl(&state.services, None, 0, target, host, &config.groups[0])
+    let other = AdaptiveHintPort::resolve_fake_ttl(state.control.services(), None, 0, target, host, &config.groups[0])
         .expect("other selection")
         .expect("adaptive enabled");
     state.note_adaptive_fake_ttl_failure(target, 0, host, other).expect("other failure");
@@ -65,7 +65,7 @@ fn skipped_first_write_does_not_bind_the_ttl_of_later_sender_attempts() {
     assert_eq!(selected.ttl, 7);
     assert_eq!(attempted.execution_receipt().expect("attempt receipt").adaptive_fake_ttl, Some(7));
 
-    let other = AdaptiveHintPort::resolve_fake_ttl(&state.services, None, 0, target, host, &config.groups[0])
+    let other = AdaptiveHintPort::resolve_fake_ttl(state.control.services(), None, 0, target, host, &config.groups[0])
         .expect("other selection")
         .expect("adaptive enabled");
     state.note_adaptive_fake_ttl_failure(target, 0, host, other).expect("other failure");
