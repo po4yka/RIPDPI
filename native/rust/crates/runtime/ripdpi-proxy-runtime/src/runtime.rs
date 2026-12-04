@@ -90,6 +90,7 @@ mod tests {
     };
     use ripdpi_proxy_runtime_adapter::protocol_payload::{DEFAULT_FAKE_TLS, IS_HTTPS};
     use ripdpi_ws_transport_port::ClientStream;
+    use socket2::{Domain, Socket, Type};
     use std::io::{self, Read, Write};
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
     #[cfg(unix)]
@@ -100,6 +101,20 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use ripdpi_proxy_runtime_adapter::failure::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
+
+    pub(super) fn dual_stack_loopback() -> (TcpListener, Socket) {
+        for _ in 0..16 {
+            let ipv6 = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).expect("bind IPv6 origin");
+            let port = ipv6.local_addr().expect("IPv6 origin address").port();
+            let ipv4 = Socket::new(Domain::IPV4, Type::STREAM, None).expect("create IPv4 socket");
+            match ipv4.bind(&SocketAddr::from((Ipv4Addr::LOCALHOST, port)).into()) {
+                Ok(()) => return (ipv6, ipv4),
+                Err(error) if error.kind() == io::ErrorKind::AddrInUse => continue,
+                Err(error) => panic!("bind IPv4 origin: {error}"),
+            }
+        }
+        panic!("could not reserve the same loopback port for IPv4 and IPv6");
+    }
 
     fn tcp_listener(config: &RuntimeConfig) -> TcpListener {
         match create_listener(config).expect("create listener") {

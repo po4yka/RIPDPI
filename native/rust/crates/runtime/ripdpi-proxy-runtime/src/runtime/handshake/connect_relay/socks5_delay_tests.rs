@@ -1,5 +1,6 @@
 use super::*;
 use crate::runtime::state::model::config::RuntimeConfig;
+use crate::runtime::tests::dual_stack_loopback;
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener};
 
@@ -395,15 +396,12 @@ fn a_plain_provisional_connection_is_not_reused_for_a_syn_data_route() {
 #[test]
 fn ipv6_payload_group_is_selected_after_the_ipv4_candidate_refuses() {
     use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, OffsetExpr, TcpChainStep, TcpChainStepKind};
-    use std::net::Ipv6Addr;
     for (handshake, syn_data) in
         [(Some(HandshakeKind::Socks5), false), (None, false), (Some(HandshakeKind::Socks5), true)]
     {
-        let origin = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).unwrap();
+        let (origin, _refused) = dual_stack_loopback();
         let winner = origin.local_addr().unwrap();
         let first = SocketAddr::from((Ipv4Addr::LOCALHOST, winner.port()));
-        let refused = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::STREAM, None).unwrap();
-        refused.bind(&first.into()).unwrap();
         let mut config = RuntimeConfig::default();
         config.network.ipv6 = true;
         config.network.delay_conn = true;

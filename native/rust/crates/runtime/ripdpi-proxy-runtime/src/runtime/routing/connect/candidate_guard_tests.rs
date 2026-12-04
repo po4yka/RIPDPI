@@ -1,9 +1,9 @@
 use super::plan::connect_target_candidates_via_group;
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::destination_routing::DestinationEgress;
+use crate::runtime::tests::dual_stack_loopback;
 use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, RuntimeConfig, UpstreamSocksConfig};
 use ripdpi_session_limit::DEFAULT_EXIT_IP_SESSION_CAP;
-use socket2::{Domain, Socket, Type};
 use std::io::{self, Read, Write};
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::{Duration, Instant};
@@ -12,20 +12,6 @@ fn listener() -> TcpListener {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind candidate");
     listener.set_nonblocking(true).expect("nonblocking listener");
     listener
-}
-
-fn dual_stack_loopback() -> (TcpListener, Socket) {
-    for _ in 0..16 {
-        let ipv6 = TcpListener::bind((Ipv6Addr::LOCALHOST, 0)).expect("bind IPv6 origin");
-        let port = ipv6.local_addr().expect("IPv6 origin address").port();
-        let ipv4 = Socket::new(Domain::IPV4, Type::STREAM, None).expect("create IPv4 socket");
-        match ipv4.bind(&SocketAddr::from((Ipv4Addr::LOCALHOST, port)).into()) {
-            Ok(()) => return (ipv6, ipv4),
-            Err(error) if error.kind() == io::ErrorKind::AddrInUse => continue,
-            Err(error) => panic!("bind IPv4 origin: {error}"),
-        }
-    }
-    panic!("could not reserve the same loopback port for IPv4 and IPv6");
 }
 
 fn accept_service(listener: &TcpListener) -> TcpStream {
