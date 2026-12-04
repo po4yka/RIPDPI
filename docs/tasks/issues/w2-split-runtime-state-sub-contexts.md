@@ -2,7 +2,7 @@
 id: RST-1796376194777347
 title: Split RuntimeState into owned sub-contexts
 kind: chore
-status: backlog
+status: doing
 area: rust-native
 priority: high
 owner: unassigned
@@ -36,3 +36,12 @@ spec_reason: regression-tested-single-module
 - `check_structure.py` reports zero findings, and the crate scope is enforced.
 - `cargo test -p ripdpi-proxy-runtime --locked`, workspace clippy, and `just ci-gates` pass, with no behavior change.
 - `check_comment_ratchet.py --against <base>` passes; moved decisions go to an ADR.
+
+## Results (2026-12-04)
+
+- `runtime/state/` went from 26 members to 15; `state.rs` from 986 to 850 lines (480 of them tests); `RuntimeState` from 49 fields to nine sub-contexts. `check_structure.py --check` reports zero `wide-directory` and zero `module-cycle` findings in every area, with `ripdpi-proxy-runtime` enforced.
+- The learned-host recheck is `runtime/probes/recheck.rs`; `state/routing.rs` is `state/route_selection.rs`. The test constructor now shares `RuntimeState::compose` with the production constructor instead of copying it.
+- Six comment blocks that moved without a rename source are decisions in ADR 0024; `check_comment_ratchet.py --against e0660fda04` passes, and the baseline fell from 45000 to 44969 lines.
+- Workspace `cargo clippy --all-targets --locked -D warnings`, `cargo check -p ripdpi-proxy-runtime --features loom --all-targets --locked`, and `just ci-gates` pass; the Rust API snapshots do not change.
+- `cargo test -p ripdpi-proxy-runtime --locked --no-fail-fast`: 23 failures in the lib, `listener_coverage`, `network_e2e`, and `remote_icmp_tun` targets. All also fail on `e0660fda04` in this container (no IPv6: `Address family not supported`, and raw-socket limits). `socks5_udp_round_trip_reaches_fixture` is flaky on the base too (6 of 40 runs fail).
+- Not verified: Android cross-builds, IPv6 test paths, device runs, and the semantic structure gate.
