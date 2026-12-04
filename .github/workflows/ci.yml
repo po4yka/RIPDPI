@@ -3062,7 +3062,7 @@ jobs:
             [imports]=SubscriptionImportKaspressoTest#typedSubscriptionLinkIsSavedAndListedWhenTheFirstRefreshFails
             [profiles]=ProfileEditorsKaspressoTest#savedMieruProfileReopensWithTheEnteredValues
           )
-          declare -A minimums=([settings]=34 [diagnostics]=23 [home]=14 [imports]=5 [profiles]=4)
+          declare -A minimums=([settings]=33 [diagnostics]=23 [home]=15 [imports]=5 [profiles]=4)
           status=0
           for area in settings diagnostics home imports profiles; do
             results="$RUNNER_TEMP/android-ui-journeys-results/$area"
