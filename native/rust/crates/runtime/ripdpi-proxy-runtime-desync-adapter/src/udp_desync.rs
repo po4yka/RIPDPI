@@ -518,7 +518,10 @@ fn applied_ipv6_extension_profile(
 /// skipping it is still right.
 fn is_decoy_local_send_error(error: &io::Error) -> bool {
     error.kind() == io::ErrorKind::WouldBlock
-        || matches!(error.raw_os_error(), Some(code) if code == libc::EMSGSIZE || code == libc::ENOBUFS)
+        || matches!(
+            platform::socket::OsError::of(error),
+            Some(platform::socket::OsError::MessageTooLong | platform::socket::OsError::NoBufferSpace)
+        )
 }
 
 fn should_fallback_ipfrag_udp_error(error: &io::Error) -> bool {

@@ -9,7 +9,6 @@ workspace = true
 
 [dependencies]
 loom = { workspace = true, optional = true }
-libc = { workspace = true }
 ripdpi-config = { workspace = true }
 ripdpi-desync = { workspace = true }
 ripdpi-desync-runtime = { workspace = true }
@@ -33,3 +32,6 @@ tracing = { workspace = true }
 default = ["privileged-packets"]
 privileged-packets = []
 loom = ["dep:loom", "ripdpi-desync-runtime/loom"]
+
+[dev-dependencies]
+libc = { workspace = true }
