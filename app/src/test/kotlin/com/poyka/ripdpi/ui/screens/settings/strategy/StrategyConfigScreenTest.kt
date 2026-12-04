@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
@@ -60,7 +61,7 @@ class StrategyConfigScreenTest {
     }
 
     @Test
-    fun importedCommandReportPaginatesAndRefreshesWhenModeChanges() {
+    fun importedCommandReportMatchesTheEditionAndSelectedMode() {
         val draft = mutableStateOf("")
         val mode = mutableStateOf(StrategyCompatibilityMode.Proxy)
         setScreen(
@@ -74,6 +75,11 @@ class StrategyConfigScreenTest {
         composeRule.onNodeWithText("Import").performScrollTo().performClick()
         composeRule.onNode(hasScrollToKeyAction()).performScrollToKey("strategy_compatibility")
         waitForText("Compatibility · Proxy")
+        if (BuildConfig.DISTRIBUTION_CHANNEL == "play") {
+            composeRule.onNodeWithText("Step 1 · operation1").assertDoesNotExist()
+            composeRule.onNodeWithContentDescription("Next steps").assertDoesNotExist()
+            return
+        }
         composeRule.onNodeWithText("Open this nfqws2 profile in the command-line editor.").assertExists()
         composeRule.onNodeWithText("Step 1 · operation1").assertExists()
         composeRule.onNodeWithText("Step 6 · operation6").assertDoesNotExist()

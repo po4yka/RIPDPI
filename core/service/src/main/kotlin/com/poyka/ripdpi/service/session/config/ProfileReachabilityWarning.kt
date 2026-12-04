@@ -19,15 +19,7 @@ suspend fun profileReachabilityWarning(commandLine: String): ProfileReachability
         if (commandLine.length > MaxAnalyzedCommandChars) return@withContext null
         val args = shellSplit(commandLine)
         val first = args.firstOrNull() ?: return@withContext null
-        if (first == "nfqws2") {
-            return@withContext nfqwsProfileShadow(args)?.let { shadow ->
-                ProfileReachabilityWarning(
-                    shadow.coveringProfile,
-                    (shadow.coveringProfile + 1..shadow.lastProfile).toList(),
-                    initialSelectionOnly = false,
-                )
-            }
-        }
+        editionCommandProfile(first)?.let { return@withContext it.reachabilityWarning(args) }
         if (!isNativeProxyCommand(first)) return@withContext null
         val groups =
             try {

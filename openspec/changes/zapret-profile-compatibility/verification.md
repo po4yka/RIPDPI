@@ -19,6 +19,7 @@ deployment_evidence: Inspection runs locally.
 | Requirement | Execution step | Evidence | Result |
 |---|---|---|---|
 | REQ-COMPAT-001 | UIX-1796230532318605 | Rust reports for both editions, editor and import tests, Android JNI and UI rendering | passed |
+| REQ-COMPAT-002 | UIX-1796375062401975 | Standard and Extended service tests and the packaged Play APK boundary check | pending |
 
 ## Checks
 

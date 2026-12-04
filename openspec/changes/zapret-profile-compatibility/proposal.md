@@ -6,7 +6,7 @@ The same strategy can run against a byte stream or a packet. Users need to know 
 
 ## What Changes
 
-Show a local compatibility report for imported strategies and nfqws2 commands. Update it for the selected service mode.
+Show a local compatibility report for imported strategies. In Extended, also report nfqws2 commands for the selected service mode.
 
 ## Capabilities
 
@@ -17,3 +17,4 @@ Show a local compatibility report for imported strategies and nfqws2 commands. U
 ## Impact
 
 The report reads the draft and selected settings. Activation and import validation retain their existing contracts.
+Play gives a generic invalid-configuration message for unsupported commands and excludes the Extended command analyzer, helper request code, and related text.

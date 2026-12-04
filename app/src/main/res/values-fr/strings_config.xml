@@ -545,7 +545,6 @@ Source : %2$s</string>
     <string name="strategy_compat_too_large">Le profil dépasse la taille autorisée pour ce rapport.</string>
     <string name="strategy_compat_external_hosts">Les listes externes d’hôtes n’ont pas été vérifiées. Leur contenu détermine si la règle s’applique.</string>
     <string name="strategy_compat_conflict">La commande et la chaîne de stratégies enregistrée ne peuvent pas fonctionner ensemble.</string>
-    <string name="strategy_compat_command_editor">Ouvrez ce profil nfqws2 dans l’éditeur de ligne de commande.</string>
     <string name="strategy_compat_status_supported">Pris en charge</string>
     <string name="strategy_compat_status_different">Comportement différent</string>
     <string name="strategy_compat_status_requires_mode">Autre mode requis</string>
@@ -561,9 +560,6 @@ Source : %2$s</string>
     <string name="strategy_compat_native_step">Le moteur sélectionné exécute cette étape lorsque ses conditions sont remplies.</string>
     <string name="strategy_compat_invalid_parameters">Ces paramètres ne sont pas pris en charge.</string>
     <string name="strategy_compat_disabled_step">Avec ces réglages, cette étape ne fait rien.</string>
-    <string name="strategy_compat_nfqws_needs_helper">nfqws2 nécessite la version étendue et un auxiliaire root autorisé.</string>
-    <string name="strategy_compat_nfqws_conditional">nfqws2 peut traiter le trafic concerné si l’auxiliaire et la file du noyau sont disponibles.</string>
-    <string name="strategy_compat_nfqws_restricted">L’auxiliaire root refuse cette option.</string>
     <string name="strategy_compat_no_executor">L’environnement d’exécution ne met pas en œuvre cette étape.</string>
     <string name="strategy_compat_yaml_required">Le démarrage requiert un profil au format YAML.</string>
     <string name="strategy_compat_rule_unavailable">Cette édition ignore toute la règle, car elle ne peut pas exécuter toutes ses étapes.</string>

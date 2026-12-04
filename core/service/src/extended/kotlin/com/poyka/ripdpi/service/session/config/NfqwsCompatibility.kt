@@ -10,7 +10,26 @@ import com.poyka.ripdpi.service.packetbackend.rootHelperRequestBytes
 private val DisplayOption = Regex("--[a-z][a-z0-9-]{0,63}")
 private val DisplayFunction = Regex("[A-Za-z_][A-Za-z0-9_]{0,95}")
 
-internal fun inspectNfqwsArguments(
+internal fun editionCommandProfile(firstArgument: String): EditionCommandProfile? =
+    NfqwsCommandProfile.takeIf { firstArgument == "nfqws2" }
+
+private object NfqwsCommandProfile : EditionCommandProfile {
+    override fun inspect(
+        args: List<String>,
+        mode: StrategyCompatibilityMode,
+    ): StrategyCompatibilityReport = inspectNfqwsArguments(args, mode)
+
+    override fun reachabilityWarning(args: List<String>): ProfileReachabilityWarning? =
+        nfqwsProfileShadow(args)?.let { shadow ->
+            ProfileReachabilityWarning(
+                shadow.coveringProfile,
+                (shadow.coveringProfile + 1..shadow.lastProfile).toList(),
+                initialSelectionOnly = false,
+            )
+        }
+}
+
+private fun inspectNfqwsArguments(
     args: List<String>,
     mode: StrategyCompatibilityMode,
 ): StrategyCompatibilityReport =

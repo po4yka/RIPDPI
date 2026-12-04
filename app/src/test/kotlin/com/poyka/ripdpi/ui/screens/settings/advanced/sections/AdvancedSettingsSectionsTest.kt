@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
+import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.ui.feature.settings.AdaptiveFallbackUiState
@@ -168,7 +169,9 @@ class AdvancedSettingsSectionsTest {
         input.performTextReplacement(shadowed)
         composeRule.mainClock.advanceTimeBy(500)
         val warning = "Group 2 matches all traffic. Unreachable groups — 3."
-        composeRule.waitUntil { composeRule.onAllNodesWithText(warning).fetchSemanticsNodes().isNotEmpty() }
+        val isPlay = BuildConfig.DISTRIBUTION_CHANNEL == "play"
+        val notice = if (isPlay) "Config did not validate" else warning
+        composeRule.waitUntil { composeRule.onAllNodesWithText(notice).fetchSemanticsNodes().isNotEmpty() }
         composeRule
             .onNodeWithTag(RipDpiTestTags.advancedSave(AdvancedTextSetting.CommandLineArgs))
             .performScrollTo()

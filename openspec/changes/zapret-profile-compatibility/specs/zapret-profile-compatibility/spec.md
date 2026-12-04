@@ -14,7 +14,17 @@ The editor SHALL identify the strategy and step and explain how the selected exe
 - **WHEN** a draft contains an unknown operation, a custom Lua script or invalid input
 - **THEN** the report identifies uncertainty or invalid input without running code or opening files
 
-#### Scenario: Command line
+### Requirement: REQ-COMPAT-002 — Restrict Extended command inspection to Extended
 
-- **WHEN** the user inspects an nfqws2 command
+Only Extended SHALL inspect per-step behavior of commands for the privileged helper.
+
+#### Scenario: Extended command line
+
+- **WHEN** the user inspects an nfqws2 command in Extended
 - **THEN** the report identifies its backend requirements and individual Lua calls
+
+#### Scenario: Unsupported command in Play
+
+- **WHEN** the user inspects a command that Play cannot run
+- **THEN** the editor reports invalid configuration without a per-step command report
+- **AND** the Play APK excludes the Extended command analyzer, privileged helper request code, and related messages

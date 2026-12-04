@@ -654,7 +654,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_too_large">प्रोफ़ाइल इस रिपोर्ट की आकार सीमा से बड़ी है।</string>
     <string name="strategy_compat_external_hosts">बाहरी होस्ट सूचियों की जाँच नहीं हुई। नियम कब लागू होगा, यह उनकी सामग्री पर निर्भर करता है।</string>
     <string name="strategy_compat_conflict">कमांड और सहेजी गई रणनीति शृंखला एक साथ नहीं चल सकतीं।</string>
-    <string name="strategy_compat_command_editor">यह nfqws2 प्रोफ़ाइल कमांड लाइन संपादक में खोलें।</string>
     <string name="strategy_compat_status_supported">समर्थित</string>
     <string name="strategy_compat_status_different">व्यवहार अलग है</string>
     <string name="strategy_compat_status_requires_mode">दूसरा मोड चाहिए</string>
@@ -670,9 +669,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_native_step">शर्तें पूरी होने पर चुना गया इंजन यह चरण चलाता है।</string>
     <string name="strategy_compat_invalid_parameters">ये पैरामीटर समर्थित नहीं हैं।</string>
     <string name="strategy_compat_disabled_step">इन सेटिंग के साथ यह चरण कोई क्रिया नहीं करता।</string>
-    <string name="strategy_compat_nfqws_needs_helper">nfqws2 के लिए विस्तारित संस्करण और अधिकृत रूट सहायक चाहिए।</string>
-    <string name="strategy_compat_nfqws_conditional">सहायक और कर्नेल कतार उपलब्ध होने पर nfqws2 मेल खाता ट्रैफ़िक संसाधित कर सकता है।</string>
-    <string name="strategy_compat_nfqws_restricted">रूट सहायक यह विकल्प अस्वीकार करता है।</string>
     <string name="strategy_compat_no_executor">यह चरण रनटाइम में उपलब्ध नहीं है।</string>
     <string name="strategy_compat_yaml_required">शुरू करने के लिए यह प्रोफ़ाइल YAML फ़ॉर्मैट में चाहिए।</string>
     <string name="strategy_compat_rule_unavailable">यह संस्करण नियम के सभी चरण नहीं चला सकता, इसलिए पूरे नियम को छोड़ देता है।</string>

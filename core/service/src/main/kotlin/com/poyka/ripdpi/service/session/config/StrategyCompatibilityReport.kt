@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
 import com.poyka.ripdpi.data.strategy.effectiveUdpChainSteps
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.serialization.RipDpiJson
+import com.poyka.ripdpi.service.packetbackend.isNativeProxyCommand
 import com.poyka.ripdpi.service.packetbackend.requestsPacketHelper
 import com.poyka.ripdpi.utility.firstShellArgument
 import com.poyka.ripdpi.utility.shellSplit
@@ -104,7 +105,17 @@ private data class NativeRow(
 
 private const val MaxImportedStrategyBytes = 64 * 1024
 
-fun isNfqwsProfile(text: String): Boolean = firstShellArgument(text.take(MaxAnalyzedCommandChars)) == "nfqws2"
+internal interface EditionCommandProfile {
+    fun inspect(
+        args: List<String>,
+        mode: StrategyCompatibilityMode,
+    ): StrategyCompatibilityReport
+
+    fun reachabilityWarning(args: List<String>): ProfileReachabilityWarning?
+}
+
+fun isExtendedCommandProfile(text: String): Boolean =
+    firstShellArgument(text.take(MaxAnalyzedCommandChars))?.let(::editionCommandProfile) != null
 
 suspend fun strategyCompatibilityReport(
     text: String,
@@ -114,16 +125,23 @@ suspend fun strategyCompatibilityReport(
 ): StrategyCompatibilityReport? =
     withContext(Dispatchers.Default) {
         if (text.isBlank()) return@withContext null
-        val nfqws = isNfqwsProfile(text)
-        if (commandLine && !nfqws) return@withContext null
+        val firstArgument = firstShellArgument(text.take(MaxAnalyzedCommandChars))
+        val commandProfile = firstArgument?.let(::editionCommandProfile)
+        if (commandLine && commandProfile == null) {
+            return@withContext if (firstArgument != null && !isNativeProxyCommand(firstArgument)) {
+                StrategyCompatibilityReport(issue = StrategyCompatibilityIssue.Invalid)
+            } else {
+                null
+            }
+        }
         val report =
             when {
                 text.length > MaxAnalyzedCommandChars -> {
                     StrategyCompatibilityReport(issue = StrategyCompatibilityIssue.TooLarge)
                 }
 
-                nfqws -> {
-                    inspectNfqwsArguments(shellSplit(text).drop(1), mode)
+                commandProfile != null -> {
+                    commandProfile.inspect(shellSplit(text).drop(1), mode)
                 }
 
                 text.toByteArray().size > MaxImportedStrategyBytes -> {
@@ -139,7 +157,7 @@ suspend fun strategyCompatibilityReport(
         when {
             report.issue != null -> report
             conflictingProfiles -> report.copy(issue = StrategyCompatibilityIssue.ConflictingProfiles)
-            nfqws && !commandLine -> report.copy(issue = StrategyCompatibilityIssue.CommandLineEditor)
+            commandProfile != null && !commandLine -> report.copy(issue = StrategyCompatibilityIssue.CommandLineEditor)
             else -> report
         }
     }

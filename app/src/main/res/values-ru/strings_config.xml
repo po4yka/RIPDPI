@@ -980,7 +980,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_too_large">Профиль превышает допустимый для отчёта размер.</string>
     <string name="strategy_compat_external_hosts">Содержимое внешних списков хостов не проверялось. От него зависит, к каким хостам применяется правило.</string>
     <string name="strategy_compat_conflict">Команда и сохранённая цепочка стратегий не могут работать одновременно.</string>
-    <string name="strategy_compat_command_editor">Откройте профиль nfqws2 в редакторе командной строки.</string>
     <string name="strategy_compat_status_supported">Поддерживается</string>
     <string name="strategy_compat_status_different">Поведение отличается</string>
     <string name="strategy_compat_status_requires_mode">Требуется другой режим</string>
@@ -996,9 +995,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_native_step">Выбранный движок выполняет шаг при совпадении его условий.</string>
     <string name="strategy_compat_invalid_parameters">Эти параметры не поддерживаются.</string>
     <string name="strategy_compat_disabled_step">С этими настройками шаг не выполняет действий.</string>
-    <string name="strategy_compat_nfqws_needs_helper">Для nfqws2 нужны расширенная сборка и разрешение на запуск root-помощника.</string>
-    <string name="strategy_compat_nfqws_conditional">nfqws2 может обработать подходящий трафик, если доступны помощник и очередь ядра.</string>
-    <string name="strategy_compat_nfqws_restricted">Root-помощник отклоняет этот параметр.</string>
     <string name="strategy_compat_no_executor">Среда выполнения не реализует этот шаг.</string>
     <string name="strategy_compat_yaml_required">Для запуска этот профиль должен быть в формате YAML.</string>
     <string name="strategy_compat_rule_unavailable">Эта версия приложения пропускает правило целиком, поскольку поддерживает не все его шаги.</string>

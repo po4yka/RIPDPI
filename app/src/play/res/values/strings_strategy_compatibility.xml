@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="strategy_compat_command_editor" translatable="false">@string/strategy_compat_profile_unavailable</string>
+    <string name="strategy_compat_nfqws_conditional" translatable="false">@string/strategy_compat_profile_unavailable</string>
+    <string name="strategy_compat_nfqws_needs_helper" translatable="false">@string/strategy_compat_profile_unavailable</string>
+    <string name="strategy_compat_nfqws_restricted" translatable="false">@string/strategy_compat_profile_unavailable</string>
+</resources>

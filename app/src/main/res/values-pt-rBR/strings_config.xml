@@ -654,7 +654,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_too_large">O perfil excede o limite de tamanho deste relatório.</string>
     <string name="strategy_compat_external_hosts">As listas externas de hosts não foram verificadas. A aplicação da regra depende do conteúdo dessas listas.</string>
     <string name="strategy_compat_conflict">O comando e a cadeia de estratégias salva não podem ser executados juntos.</string>
-    <string name="strategy_compat_command_editor">Abra este perfil nfqws2 no editor de linha de comando.</string>
     <string name="strategy_compat_status_supported">Compatível</string>
     <string name="strategy_compat_status_different">Comportamento diferente</string>
     <string name="strategy_compat_status_requires_mode">Requer outro modo</string>
@@ -670,9 +669,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_native_step">O mecanismo selecionado executa a etapa quando as condições são atendidas.</string>
     <string name="strategy_compat_invalid_parameters">Estes parâmetros não são compatíveis.</string>
     <string name="strategy_compat_disabled_step">Com estas configurações, a etapa não realiza ações.</string>
-    <string name="strategy_compat_nfqws_needs_helper">O nfqws2 precisa da versão estendida e de um auxiliar root autorizado.</string>
-    <string name="strategy_compat_nfqws_conditional">O nfqws2 pode processar o tráfego correspondente se o auxiliar e a fila do kernel estiverem disponíveis.</string>
-    <string name="strategy_compat_nfqws_restricted">O auxiliar root rejeita esta opção.</string>
     <string name="strategy_compat_no_executor">O ambiente de execução não implementa esta etapa.</string>
     <string name="strategy_compat_yaml_required">O perfil deve estar em YAML para iniciar.</string>
     <string name="strategy_compat_rule_unavailable">Esta edição ignora a regra inteira porque não consegue executar todas as etapas.</string>

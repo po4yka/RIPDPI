@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.integration.network
 
+import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.runtime.probe.ProfileAddressNativeBindings
 import com.poyka.ripdpi.service.session.config.ProfileReachabilityWarning
@@ -26,8 +27,11 @@ class ProfileAddressLookupInstrumentedTest {
     @Test
     fun explainsCommandLineReachabilityWithoutStartingEitherEngine() =
         runBlocking {
+            val extendedWarning =
+                ProfileReachabilityWarning(2, listOf(3), initialSelectionOnly = false)
+                    .takeUnless { BuildConfig.DISTRIBUTION_CHANNEL == "play" }
             assertEquals(
-                ProfileReachabilityWarning(2, listOf(3), initialSelectionOnly = false),
+                extendedWarning,
                 profileReachabilityWarning("nfqws2 --filter-tcp=443 --new --new --filter-udp=53"),
             )
             assertEquals(

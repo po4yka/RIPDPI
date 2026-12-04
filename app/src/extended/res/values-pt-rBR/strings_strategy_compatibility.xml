@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="strategy_compat_command_editor">Abra este perfil nfqws2 no editor de linha de comando.</string>
+    <string name="strategy_compat_nfqws_needs_helper">O nfqws2 precisa da versão estendida e de um auxiliar root autorizado.</string>
+    <string name="strategy_compat_nfqws_conditional">O nfqws2 pode processar o tráfego correspondente se o auxiliar e a fila do kernel estiverem disponíveis.</string>
+    <string name="strategy_compat_nfqws_restricted">O auxiliar root rejeita esta opção.</string>
+</resources>

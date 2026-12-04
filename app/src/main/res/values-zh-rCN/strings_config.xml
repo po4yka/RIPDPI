@@ -469,7 +469,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_too_large">配置超过本报告的大小限制。</string>
     <string name="strategy_compat_external_hosts">报告未检查外部主机列表。规则能否匹配取决于列表内容。</string>
     <string name="strategy_compat_conflict">此命令无法与已保存的策略链同时运行。</string>
-    <string name="strategy_compat_command_editor">请在命令行编辑器中打开此 nfqws2 配置。</string>
     <string name="strategy_compat_status_supported">支持</string>
     <string name="strategy_compat_status_different">行为不同</string>
     <string name="strategy_compat_status_requires_mode">需要其他模式</string>
@@ -485,9 +484,6 @@ fakeddisorder endhost</string>
     <string name="strategy_compat_native_step">条件匹配时，所选引擎可执行此步骤。</string>
     <string name="strategy_compat_invalid_parameters">不支持这些参数。</string>
     <string name="strategy_compat_disabled_step">使用这些设置时，此步骤不会执行任何操作。</string>
-    <string name="strategy_compat_nfqws_needs_helper">nfqws2 需要扩展版和已获得 root 授权的辅助程序。</string>
-    <string name="strategy_compat_nfqws_conditional">若辅助程序和内核队列可用，nfqws2 可处理匹配的流量。</string>
-    <string name="strategy_compat_nfqws_restricted">root 辅助程序拒绝此选项。</string>
     <string name="strategy_compat_no_executor">运行环境未实现此步骤。</string>
     <string name="strategy_compat_yaml_required">启动时需要 YAML 格式的配置。</string>
     <string name="strategy_compat_rule_unavailable">此版本无法执行规则中的所有步骤，因此会跳过整条规则。</string>

@@ -25,7 +25,7 @@ import com.poyka.ripdpi.service.catalog.lua.luaJailRelativeScriptPath
 import com.poyka.ripdpi.service.catalog.lua.luaStrategyScriptPaths
 import com.poyka.ripdpi.service.session.config.NativeStrategyConfigRuntime
 import com.poyka.ripdpi.service.session.config.StrategyConfigRuntime
-import com.poyka.ripdpi.service.session.config.isNfqwsProfile
+import com.poyka.ripdpi.service.session.config.isExtendedCommandProfile
 import com.poyka.ripdpi.service.session.config.selectedStrategyCompatibilityMode
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.StrategyConfigApplyResult
@@ -250,12 +250,12 @@ private fun StrategyConfigEditorSession.toRouteScreenState(
                 selectedStrategyCompatibilityMode(
                     uiState.settings,
                     uiState.rawPacketOperationsEnabled,
-                    draft.source == StrategyConfigSource.CustomYaml && isNfqwsProfile(draft.configText),
+                    draft.source == StrategyConfigSource.CustomYaml && isExtendedCommandProfile(draft.configText),
                 )
             },
         conflictingCommandLine =
             remember(uiState.enableCmdSettings, uiState.cmdArgs) {
-                uiState.enableCmdSettings && isNfqwsProfile(uiState.cmdArgs)
+                uiState.enableCmdSettings && isExtendedCommandProfile(uiState.cmdArgs)
             },
     )
 

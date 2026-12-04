@@ -545,7 +545,6 @@ Quelle: %2$s</string>
     <string name="strategy_compat_too_large">Das Profil ist für diesen Bericht zu groß.</string>
     <string name="strategy_compat_external_hosts">Die externen Hostlisten wurden nicht geprüft. Ihr Inhalt bestimmt, wann die Regel zutrifft.</string>
     <string name="strategy_compat_conflict">Der Befehl und die gespeicherte Strategiekette können nicht gleichzeitig laufen.</string>
-    <string name="strategy_compat_command_editor">Öffne dieses nfqws2-Profil im Befehlszeileneditor.</string>
     <string name="strategy_compat_status_supported">Unterstützt</string>
     <string name="strategy_compat_status_different">Abweichendes Verhalten</string>
     <string name="strategy_compat_status_requires_mode">Anderer Modus erforderlich</string>
@@ -561,9 +560,6 @@ Quelle: %2$s</string>
     <string name="strategy_compat_native_step">Die gewählte Engine führt den Schritt aus, wenn seine Bedingungen zutreffen.</string>
     <string name="strategy_compat_invalid_parameters">Diese Parameter werden nicht unterstützt.</string>
     <string name="strategy_compat_disabled_step">Mit diesen Einstellungen führt der Schritt keine Aktion aus.</string>
-    <string name="strategy_compat_nfqws_needs_helper">nfqws2 benötigt die erweiterte Version und einen autorisierten Root-Hilfsprozess.</string>
-    <string name="strategy_compat_nfqws_conditional">nfqws2 kann passenden Verkehr verarbeiten, wenn Hilfsprozess und Kernel-Warteschlange verfügbar sind.</string>
-    <string name="strategy_compat_nfqws_restricted">Der Root-Hilfsprozess lehnt diese Option ab.</string>
     <string name="strategy_compat_no_executor">Die Laufzeitumgebung implementiert diesen Schritt nicht.</string>
     <string name="strategy_compat_yaml_required">Zum Start muss dieses Profil im YAML-Format vorliegen.</string>
     <string name="strategy_compat_rule_unavailable">Diese Ausgabe überspringt die gesamte Regel, weil sie nicht alle Schritte ausführen kann.</string>
