@@ -36,7 +36,6 @@ def sha256(path: Path) -> str:
 
 
 def write_source_manifest(metadata: dict) -> None:
-    # Keep the generated receipt within the repository file size limit.
     MANIFEST.write_text(json.dumps(metadata, ensure_ascii=False, indent=1) + "\n")
 
 
