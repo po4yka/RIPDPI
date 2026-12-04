@@ -146,21 +146,6 @@ impl JniProxyError {
     }
 }
 
-/// `throw_illegal_argument_env` that appends a typed payload trailer.
-pub fn throw_illegal_argument_env_with_payload(env: &mut Env<'_>, message: &str, payload: &NativeBridgeError) {
-    throw_illegal_argument_env(env, decorate_message(message, payload));
-}
-
-/// `throw_illegal_state_env` that appends a typed payload trailer.
-pub fn throw_illegal_state_env_with_payload(env: &mut Env<'_>, message: &str, payload: &NativeBridgeError) {
-    throw_illegal_state_env(env, decorate_message(message, payload));
-}
-
-/// `throw_io_exception_env` that appends a typed payload trailer.
-pub fn throw_io_exception_env_with_payload(env: &mut Env<'_>, message: &str, payload: &NativeBridgeError) {
-    throw_io_exception_env(env, decorate_message(message, payload));
-}
-
 /// `throw_runtime_exception` (on `EnvUnowned`) that appends a typed
 /// payload trailer. The runtime-exception variant is what the proxy
 /// entry-point `Outcome::Err` / `Outcome::Panic` arms use.

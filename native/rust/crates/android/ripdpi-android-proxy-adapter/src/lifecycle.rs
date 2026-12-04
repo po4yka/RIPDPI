@@ -1,17 +1,16 @@
 use std::sync::PoisonError;
 
-use android_support::throw_illegal_argument_env;
+use android_support::{throw_illegal_argument_env, throw_illegal_state_env};
 use jni::Env;
 use jni::objects::JString;
 use jni::sys::jlong;
 use ripdpi_proxy_config::NetworkSnapshot;
 
-use ripdpi_android_bridge_support::throw_illegal_state_env_with_payload;
-
 use crate::entry_error::proxy_error;
 use crate::session::{
     ProxySessionState, ensure_proxy_destroyable, lookup_proxy_session, remove_proxy_session, request_proxy_stop,
 };
+use ripdpi_ffi_support::decorate_message;
 
 mod create;
 mod local_dns;
@@ -48,12 +47,14 @@ pub(crate) fn stop_session(env: &mut Env<'_>, handle: jlong) {
                 return;
             }
             Err(message) => {
-                throw_illegal_state_env_with_payload(
+                throw_illegal_state_env(
                     env,
-                    message,
-                    &proxy_error("stop_invalid_state", message)
-                        .with_cause_class("java.lang.IllegalStateException")
-                        .with_handle_state(message),
+                    decorate_message(
+                        message,
+                        &proxy_error("stop_invalid_state", message)
+                            .with_cause_class("java.lang.IllegalStateException")
+                            .with_handle_state(message),
+                    ),
                 );
                 return;
             }
@@ -106,12 +107,14 @@ pub(crate) fn destroy_session(env: &mut Env<'_>, handle: jlong) {
     };
     let mut state = session.state.lock().unwrap_or_else(PoisonError::into_inner);
     if let Err(message) = ensure_proxy_destroyable(&state) {
-        throw_illegal_state_env_with_payload(
+        throw_illegal_state_env(
             env,
-            message,
-            &proxy_error("destroy_invalid_state", message)
-                .with_cause_class("java.lang.IllegalStateException")
-                .with_handle_state(message),
+            decorate_message(
+                message,
+                &proxy_error("destroy_invalid_state", message)
+                    .with_cause_class("java.lang.IllegalStateException")
+                    .with_handle_state(message),
+            ),
         );
         return;
     }

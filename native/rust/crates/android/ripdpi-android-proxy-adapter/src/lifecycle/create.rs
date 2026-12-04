@@ -11,7 +11,9 @@ use ripdpi_proxy_config::{
 
 use crate::entry_error::proxy_error;
 use crate::session::{ProxySession, ProxySessionState, SESSIONS};
-use ripdpi_android_bridge_support::{JniProxyError, throw_illegal_argument_env_with_payload};
+use android_support::throw_illegal_argument_env;
+use ripdpi_android_bridge_support::JniProxyError;
+use ripdpi_ffi_support::decorate_message;
 use ripdpi_proxy_telemetry::ProxyTelemetryState;
 
 fn invalid_config(err: ProxyConfigError) -> JniProxyError {
@@ -24,11 +26,13 @@ pub(crate) fn create_session(
     local_resolver: Arc<ripdpi_runtime_api::LocalNameResolver>,
 ) -> jlong {
     let Ok(json) = config_json.try_to_string(env) else {
-        throw_illegal_argument_env_with_payload(
+        throw_illegal_argument_env(
             env,
-            "Invalid proxy config payload",
-            &proxy_error("create_config_invalid", "Invalid proxy config payload")
-                .with_cause_class("java.lang.IllegalArgumentException"),
+            decorate_message(
+                "Invalid proxy config payload",
+                &proxy_error("create_config_invalid", "Invalid proxy config payload")
+                    .with_cause_class("java.lang.IllegalArgumentException"),
+            ),
         );
         return 0;
     };
@@ -92,11 +96,13 @@ fn native_log_level(env: &mut Env<'_>, envelope: &RuntimeConfigEnvelope) -> Opti
     match envelope.native_log_level.as_deref() {
         Some(value) => log_level_from_str(value).or_else(|| {
             let detail = format!("Unsupported proxy nativeLogLevel: {value}");
-            throw_illegal_argument_env_with_payload(
+            throw_illegal_argument_env(
                 env,
-                &detail,
-                &proxy_error("create_unsupported_log_level", detail.clone())
-                    .with_cause_class("java.lang.IllegalArgumentException"),
+                decorate_message(
+                    &detail,
+                    &proxy_error("create_unsupported_log_level", detail.clone())
+                        .with_cause_class("java.lang.IllegalArgumentException"),
+                ),
             );
             None
         }),

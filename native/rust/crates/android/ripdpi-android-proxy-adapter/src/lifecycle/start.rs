@@ -10,7 +10,8 @@ use crate::entry_error::proxy_error;
 use crate::session::{
     ProxySessionState, ProxyStartTransition, clear_proxy_stop_request, lookup_proxy_session, try_mark_proxy_running,
 };
-use ripdpi_android_bridge_support::{throw_illegal_state_env_with_payload, throw_io_exception_env_with_payload};
+use android_support::{throw_illegal_state_env, throw_io_exception_env};
+use ripdpi_ffi_support::decorate_message;
 use ripdpi_proxy_telemetry::CompositeProxyTelemetrySink;
 use ripdpi_proxy_telemetry::{ProxyTelemetryObserver, ProxyTelemetryState};
 
@@ -35,12 +36,14 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
         Err(err) => {
             clear_proxy_stop_request(&mut session.state.lock().unwrap_or_else(PoisonError::into_inner));
             let detail = format!("Failed to open proxy listener: {err}");
-            throw_io_exception_env_with_payload(
+            throw_io_exception_env(
                 env,
-                &detail,
-                &proxy_error("start_listener_open_failed", detail.clone())
-                    .with_cause_class("java.io.IOException")
-                    .retryable(true),
+                decorate_message(
+                    &detail,
+                    &proxy_error("start_listener_open_failed", detail.clone())
+                        .with_cause_class("java.io.IOException")
+                        .retryable(true),
+                ),
             );
             return libc::EINVAL;
         }
@@ -70,12 +73,14 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
                 return 0;
             }
             Err(message) => {
-                throw_illegal_state_env_with_payload(
+                throw_illegal_state_env(
                     env,
-                    message,
-                    &proxy_error("start_invalid_state", message)
-                        .with_cause_class("java.lang.IllegalStateException")
-                        .with_handle_state(message),
+                    decorate_message(
+                        message,
+                        &proxy_error("start_invalid_state", message)
+                            .with_cause_class("java.lang.IllegalStateException")
+                            .with_handle_state(message),
+                    ),
                 );
                 return libc::EINVAL;
             }
