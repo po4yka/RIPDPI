@@ -83,12 +83,12 @@ pub(crate) struct MigrationAttempt {
 }
 
 impl MigrationAttempt {
-    fn new<C, R>(complete: C, rollback: R) -> Self
+    fn new<C, R>(path_challenges_before: u64, complete: C, rollback: R) -> Self
     where
         C: FnOnce(&str) + Send + 'static,
         R: FnOnce(&str) -> io::Result<()> + Send + 'static,
     {
-        Self { complete: Some(Box::new(complete)), rollback: Some(Box::new(rollback)), path_challenges_before: 0 }
+        Self { complete: Some(Box::new(complete)), rollback: Some(Box::new(rollback)), path_challenges_before }
     }
 
     pub(crate) fn complete(mut self, reason: &str) {
@@ -173,7 +173,8 @@ impl QuicMigration {
                 state.previous_socket = Some(old_socket);
                 drop(state);
                 let (on_complete, on_rollback) = (Arc::clone(self), Arc::clone(self));
-                let mut attempt = MigrationAttempt::new(
+                let attempt = MigrationAttempt::new(
+                    connection.stats().frame_rx.path_challenge,
                     move |reason| on_complete.complete_quic_migration(reason),
                     move |reason| {
                         let result = on_rollback.rollback_quic_migration(reason);
@@ -183,7 +184,6 @@ impl QuicMigration {
                         result
                     },
                 );
-                attempt.path_challenges_before = connection.stats().frame_rx.path_challenge;
                 Ok(Some(attempt))
             }
             Err(error) => {
@@ -253,6 +253,7 @@ mod tests {
         let rollbacks = Arc::new(AtomicUsize::new(0));
         let captured = Arc::clone(&rollbacks);
         let attempt = MigrationAttempt::new(
+            0,
             |_| {},
             move |_| {
                 captured.fetch_add(1, Ordering::Relaxed);
@@ -272,6 +273,7 @@ mod tests {
         let captured_completions = Arc::clone(&completions);
         let captured_rollbacks = Arc::clone(&rollbacks);
         let attempt = MigrationAttempt::new(
+            0,
             move |_| {
                 captured_completions.fetch_add(1, Ordering::Relaxed);
             },

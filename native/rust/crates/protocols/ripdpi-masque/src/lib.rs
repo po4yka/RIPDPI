@@ -17,7 +17,8 @@ mod validation;
 pub use auth::provider_adapter;
 pub use connect::MasqueClient;
 pub use transport::AsyncIo;
-pub use udp_relay::{MasqueQuicPathSnapshot, MasqueUdpRelay};
+pub use udp::MasqueQuicPathSnapshot;
+pub use udp_relay::MasqueUdpRelay;
 
 #[cfg(test)]
 mod tests;

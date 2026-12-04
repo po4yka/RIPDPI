@@ -116,7 +116,7 @@ impl Peer {
         assert!(self.pooled.opening_started());
         tokio::time::timeout(
             Duration::from_secs(1),
-            self.pooled.open_stream_from_mode(&self.mode, &request, permit, None),
+            XhttpStream::open(&self.pooled, &self.mode, &request, permit, None),
         )
         .await
         .expect("open deadline")
@@ -293,7 +293,7 @@ async fn dropping_stream_cancels_pending_upload_response_headers() {
     let request = mode.tcp_request("127.0.0.1:443").expect("VLESS request");
     assert!(pooled.opening_started());
     let stream =
-        tokio::time::timeout(Duration::from_secs(1), pooled.open_stream_from_mode(&mode, &request, permit, None))
+        tokio::time::timeout(Duration::from_secs(1), XhttpStream::open(&pooled, &mode, &request, permit, None))
             .await
             .expect("open without POST response headers")
             .expect("open stream");

@@ -180,7 +180,7 @@ impl Peer {
         let permit = Arc::new(Semaphore::new(1)).acquire_owned().await.expect("stream capacity");
         assert!(pooled.opening_started());
         let stream =
-            tokio::time::timeout(Duration::from_secs(1), pooled.open_stream_from_mode(&mode, &request, permit, None))
+            tokio::time::timeout(Duration::from_secs(1), XhttpStream::open(&pooled, &mode, &request, permit, None))
                 .await
                 .expect("open deadline")
                 .expect("open packet-up");

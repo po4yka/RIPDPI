@@ -98,7 +98,7 @@ impl XhttpClient {
                 };
                 drop(split_admission);
                 if connection.opening_started() {
-                    let result = connection.open_stream_from_mode(&self.inner.mode, request, permit, upload).await;
+                    let result = XhttpStream::open(&connection, &self.inner.mode, request, permit, upload).await;
                     if result.as_ref().is_err_and(|error| error.kind() == io::ErrorKind::WouldBlock) {
                         continue;
                     }

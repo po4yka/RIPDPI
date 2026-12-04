@@ -206,26 +206,26 @@ impl XhttpMode {
     }
 }
 
-impl PooledConnection {
+impl XhttpStream {
     /// # Cancel safety:
     /// conditionally cancel-safe: request and write awaits can expose a partial
     /// HTTP request to the server. The permit and partial pumps are released;
     /// active streams retain the carrier, which retires when they finish.
-    pub(crate) async fn open_stream_from_mode(
-        self: &Arc<Self>,
+    pub(crate) async fn open(
+        carrier: &Arc<PooledConnection>,
         mode: &XhttpMode,
         request: &[u8],
         permit: OwnedSemaphorePermit,
         upload: Option<(Arc<PooledConnection>, OwnedSemaphorePermit)>,
     ) -> io::Result<XhttpStream> {
-        let mut pending = PendingStreamCarrier(Some(self));
+        let mut pending = PendingStreamCarrier(Some(carrier));
         let result = match mode.protocol_mode() {
             XhttpProtocolMode::StreamUp | XhttpProtocolMode::PacketUp => {
-                self.open_stream_up(mode, request, permit, upload).await
+                Self::open_stream_up(carrier, mode, request, permit, upload).await
             }
-            XhttpProtocolMode::StreamOne => self.open_stream_one(mode, request, permit).await,
+            XhttpProtocolMode::StreamOne => Self::open_stream_one(carrier, mode, request, permit).await,
         };
-        self.opening_finished(false);
+        carrier.opening_finished(false);
         pending.0 = None;
         result
     }
@@ -238,7 +238,7 @@ impl PooledConnection {
     /// (upload), session id embedded in the URL path. Matches xray-core's
     /// `dialer.go` stream-up branch.
     async fn open_stream_up(
-        self: &Arc<Self>,
+        carrier: &Arc<PooledConnection>,
         mode: &XhttpMode,
         request: &[u8],
         permit: OwnedSemaphorePermit,
@@ -250,8 +250,8 @@ impl PooledConnection {
         // per request; X-Padding is a response header.
         let get_request = build_get_request(&stream_path, &host_header, &referer_padding(&host_header, &stream_path))?;
         // Submit each GET/POST pair in order so concurrent GETs cannot consume every peer stream.
-        let mut sender = self.sender.lock().await;
-        if self.active_at_peer_capacity() {
+        let mut sender = carrier.lock_sender().await;
+        if carrier.active_at_peer_capacity() {
             // Another opening learned the peer SETTINGS after our permit was reserved.
             return Err(io::ErrorKind::WouldBlock.into());
         }
@@ -267,8 +267,8 @@ impl PooledConnection {
 
         // Receiving the GET response ensures Hyper has processed the peer's initial SETTINGS.
         if upload.is_none() {
-            self.check_stream_up_capacity().await?;
-            if self.active_at_peer_capacity() {
+            carrier.check_stream_up_capacity().await?;
+            if carrier.active_at_peer_capacity() {
                 return Err(io::ErrorKind::WouldBlock.into());
             }
         }
@@ -277,13 +277,21 @@ impl PooledConnection {
             // The upload task submits POSTs through its own sender clone, so it
             // never waits for this lock while another session opens.
             let post_sender = match &upload_carrier {
-                Some((_, carrier)) => carrier.0.sender.lock().await.clone(),
+                Some((_, split)) => split.0.lock_sender().await.clone(),
                 None => sender.clone(),
             };
             drop(sender);
-            return self
-                .finish_packet_up(get_response, stream_path, host_header, request, permit, upload_carrier, post_sender)
-                .await;
+            return Self::finish_packet_up(
+                carrier,
+                get_response,
+                stream_path,
+                host_header,
+                request,
+                permit,
+                upload_carrier,
+                post_sender,
+            )
+            .await;
         }
         let (outgoing_tx, outgoing_rx) = mpsc::channel::<io::Result<Bytes>>(64);
         let (upload_started, admitted) = tokio::sync::oneshot::channel();
@@ -318,7 +326,7 @@ impl PooledConnection {
         open_tasks.push(download);
         // Request submission is synchronous; upload response headers may wait for application payload.
         let response = match &upload_carrier {
-            Some((_, carrier)) => carrier.0.sender.lock().await.send_request(post_request),
+            Some((_, split)) => split.0.lock_sender().await.send_request(post_request),
             None => sender.send_request(post_request),
         };
         let dropped = open_tasks.dropped();
@@ -340,7 +348,7 @@ impl PooledConnection {
             writer: user_upload,
             _tasks: open_tasks,
             _permit: permit,
-            _carrier: ActiveCarrier::new(Arc::clone(self)),
+            _carrier: ActiveCarrier::new(Arc::clone(carrier)),
             _upload_carrier: upload_carrier,
             upload_flushed: Some(upload_flushed),
             flush_deadline: None,
@@ -357,7 +365,7 @@ impl PooledConnection {
     /// `packet-up` after the accepted GET: the VLESS request goes into the
     /// upload pipe and becomes the first bytes of POST seq 0.
     async fn finish_packet_up(
-        self: &Arc<Self>,
+        carrier: &Arc<PooledConnection>,
         get_response: hyper::Response<hyper::body::Incoming>,
         session_path: String,
         host_header: String,
@@ -367,7 +375,7 @@ impl PooledConnection {
         post_sender: hyper::client::conn::http2::SendRequest<crate::h2_body::XhttpBody>,
     ) -> io::Result<XhttpStream> {
         let post_carrier =
-            upload_carrier.as_ref().map_or_else(|| Arc::clone(self), |(_, carrier)| Arc::clone(&carrier.0));
+            upload_carrier.as_ref().map_or_else(|| Arc::clone(carrier), |(_, split)| Arc::clone(&split.0));
         let (mut user_upload, transport_upload) = tokio::io::duplex(packet_up::UPLOAD_PIPE_BYTES);
         let (upload_ended, upload_flushed) = oneshot::channel();
         user_upload.write_all(request).await?;
@@ -401,7 +409,7 @@ impl PooledConnection {
             writer: user_upload,
             _tasks: open_tasks,
             _permit: permit,
-            _carrier: ActiveCarrier::new(Arc::clone(self)),
+            _carrier: ActiveCarrier::new(Arc::clone(carrier)),
             _upload_carrier: upload_carrier,
             upload_flushed: Some(upload_flushed),
             flush_deadline: None,
@@ -419,7 +427,7 @@ impl PooledConnection {
     /// Matches xray-core's `dialer.go` stream-one branch (upstream
     /// default for REALITY without `downloadSettings`).
     async fn open_stream_one(
-        self: &Arc<Self>,
+        carrier: &Arc<PooledConnection>,
         mode: &XhttpMode,
         request: &[u8],
         permit: OwnedSemaphorePermit,
@@ -442,7 +450,7 @@ impl PooledConnection {
         open_tasks.push(spawn_upload_pump(transport_upload, outgoing_tx));
         user_upload.write_all(request).await?;
 
-        let post_response = self.send_request(post_request).await.map_err(|error| {
+        let post_response = carrier.send_request(post_request).await.map_err(|error| {
             io::Error::new(io::ErrorKind::ConnectionRefused, format!("xHTTP stream-one request failed: {error}"))
         })?;
         if !post_response.status().is_success() {
@@ -474,7 +482,7 @@ impl PooledConnection {
             writer: user_upload,
             _tasks: open_tasks,
             _permit: permit,
-            _carrier: ActiveCarrier::new(Arc::clone(self)),
+            _carrier: ActiveCarrier::new(Arc::clone(carrier)),
             _upload_carrier: None,
             upload_flushed: Some(upload_flushed),
             flush_deadline: None,
@@ -770,6 +778,7 @@ mod tests {
     use tokio::sync::{Semaphore, oneshot};
 
     use super::OpenStreamTaskGuard;
+    use super::XhttpStream;
     use crate::config::{XhttpMode, XhttpProtocolMode, XhttpTlsConfig};
     use crate::pool::PooledConnection;
 
@@ -849,8 +858,7 @@ mod tests {
         let pooled = Arc::new(PooledConnection::new(sender, 2, Arc::new(tokio::sync::Notify::new())));
         let permit = Arc::new(Semaphore::new(1)).acquire_owned().await.expect("permit");
         assert!(pooled.opening_started());
-        let _stream =
-            pooled.open_stream_from_mode(&mode, &tcp_request(&mode), permit, None).await.expect("open stream");
+        let _stream = XhttpStream::open(&pooled, &mode, &tcp_request(&mode), permit, None).await.expect("open stream");
         let expected = match protocol_mode {
             XhttpProtocolMode::StreamUp | XhttpProtocolMode::PacketUp => 2,
             XhttpProtocolMode::StreamOne => 1,
@@ -1001,7 +1009,7 @@ mod tests {
             assert!(pooled.opening_started());
             let result = tokio::time::timeout(
                 Duration::from_millis(500),
-                pooled.open_stream_from_mode(&mode, &tcp_request(&mode), permit, None),
+                XhttpStream::open(&pooled, &mode, &tcp_request(&mode), permit, None),
             )
             .await;
             assert!(result.is_ok(), "{protocol_mode:?} waited for a POST response before sending its body");
@@ -1078,7 +1086,7 @@ mod tests {
             let permit = Arc::new(Semaphore::new(1)).acquire_owned().await.expect("permit");
             let request = mode.xudp_request().expect("XUDP request");
             assert!(pooled.opening_started());
-            let stream = pooled.open_stream_from_mode(&mode, &request, permit, None).await.expect("open XUDP stream");
+            let stream = XhttpStream::open(&pooled, &mode, &request, permit, None).await.expect("open XUDP stream");
             let mut session = ripdpi_vless::VlessXudpSession::new(stream, true).expect("XUDP session");
             session.send_to("192.0.2.7:443", b"ping").await.expect("send XUDP datagram");
 

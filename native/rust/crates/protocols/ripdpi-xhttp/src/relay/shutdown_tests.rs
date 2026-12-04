@@ -11,6 +11,7 @@ use hyper_util::rt::{TokioExecutor, TokioIo};
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
 use tokio::sync::{Notify, Semaphore, mpsc, oneshot};
 
+use super::XhttpStream;
 use crate::config::{XhttpMode, XhttpProtocolMode, XhttpTlsConfig};
 use crate::h2_body::ChannelBody;
 use crate::pool::PooledConnection;
@@ -118,7 +119,7 @@ async fn bytes_received_after_shutdown_and_drop(protocol_mode: XhttpProtocolMode
     let permit = Arc::new(Semaphore::new(1)).acquire_owned().await.expect("stream capacity");
     assert!(pooled.opening_started());
     let mut stream =
-        tokio::time::timeout(Duration::from_secs(5), pooled.open_stream_from_mode(&mode, &request, permit, None))
+        tokio::time::timeout(Duration::from_secs(5), XhttpStream::open(&pooled, &mode, &request, permit, None))
             .await
             .expect("open deadline")
             .expect("open stream");

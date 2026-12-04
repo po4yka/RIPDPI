@@ -335,6 +335,14 @@ impl MuxReader {
         self.closed_by_server.load(Ordering::Acquire)
     }
 
+    fn is_routed_by(&self, mailbox: &Mailbox) -> bool {
+        Arc::ptr_eq(&mailbox.progress, &self.progress)
+    }
+
+    fn reply_observation(&self) -> Option<(i64, NetworkTimeSample)> {
+        self.leftover.observation
+    }
+
     /// Read up to `out.len()` bytes; returns bytes read (0 = the carrier closed
     /// this sub-session's mailbox).
     /// # Cancel safety:

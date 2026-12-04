@@ -7,6 +7,7 @@ use std::task::{Context, Poll};
 use std::time::Duration;
 
 use russh::client;
+use russh::keys::PrivateKey;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 use tokio::sync::Mutex;
@@ -14,7 +15,7 @@ use tokio::task::JoinHandle;
 use tokio::time::{Instant, Sleep};
 use tokio_util::sync::{CancellationToken, WaitForCancellationFutureOwned};
 
-use super::{SshChannelStream, SshHandler, parse_target};
+use super::{SshChannelStream, SshHandler, key_decode, parse_target};
 use crate::{Result, SshConfig, SshError};
 
 type Handle = client::Handle<SshHandler>;
@@ -59,7 +60,7 @@ impl SshClient {
         let mut state = self.state.lock().await;
         resolve_pending(&mut state).await;
         match &mut *state {
-            State::Ready(_) if !self.control.cancel.is_cancelled() => Ok(()),
+            State::Ready(_) if !self.control.is_cancelled() => Ok(()),
             State::Failed { reason, .. } => {
                 Err(reason.take().unwrap_or_else(|| SshError::Ssh("SSH connection previously failed".into())))
             }
@@ -138,7 +139,7 @@ async fn resolve_pending(state: &mut State) {
 }
 
 pub(super) struct ConnectionControl {
-    pub(super) cancel: CancellationToken,
+    cancel: CancellationToken,
     pub(super) deadline: Instant,
     handshaking: AtomicBool,
     session_cancellation: OnceLock<client::SessionCancellation>,
@@ -158,6 +159,15 @@ impl ConnectionControl {
         if let Some(session) = self.session_cancellation.get() {
             session.cancel();
         }
+    }
+    pub(super) fn is_cancelled(&self) -> bool {
+        self.cancel.is_cancelled()
+    }
+    pub(super) async fn cancelled(&self) {
+        self.cancel.cancelled().await;
+    }
+    pub(super) async fn decode_key(&self, pem: String, passphrase: Option<String>) -> Result<PrivateKey> {
+        key_decode::decode(pem, passphrase, &self.cancel, self.deadline).await
     }
     pub(super) fn own_session(&self, cancellation: client::SessionCancellation) {
         let cancellation = self.session_cancellation.get_or_init(|| cancellation);

@@ -150,7 +150,7 @@ async fn establish(
     };
     let stream = tokio::select! {
         biased;
-        _ = control.cancel.cancelled() => return Err(SshError::Ssh("SSH connection cancelled".into())),
+        _ = control.cancelled() => return Err(SshError::Ssh("SSH connection cancelled".into())),
         result = tokio::time::timeout_at(control.deadline, transport) => result
             .map_err(|_| SshError::Io(std::io::Error::new(std::io::ErrorKind::TimedOut, "SSH connection timed out")))??,
     };
@@ -172,7 +172,7 @@ async fn establish(
     };
 
     control.own_session(handle.cancellation());
-    let authenticated = if control.cancel.is_cancelled() {
+    let authenticated = if control.is_cancelled() {
         Err(SshError::Ssh("SSH connection cancelled".into()))
     } else {
         authenticate(config, &mut handle, &control).await
@@ -246,7 +246,7 @@ async fn authenticate(
             }
         }
         SshAuth::PrivateKey { pem, passphrase } => {
-            let private_key = key_decode::decode(pem, passphrase, &control.cancel, control.deadline).await?;
+            let private_key = control.decode_key(pem, passphrase).await?;
             // For RSA keys, query the server's preferred hash (ssh-rsa vs
             // rsa-sha2-256/512). For non-RSA keys this is ignored by
             // `PrivateKeyWithHashAlg::new`.

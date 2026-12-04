@@ -21,6 +21,18 @@ fn h3_datagram_send_error(error: quinn::SendDatagramError) -> io::Error {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MasqueQuicPathSnapshot {
+    pub current_mtu: u16,
+    pub max_datagram_size: Option<usize>,
+    pub sent_datagram_frames: u64,
+    pub received_datagram_frames: u64,
+    pub lost_packets: u64,
+    pub sent_plpmtud_probes: u64,
+    pub lost_plpmtud_probes: u64,
+    pub black_holes_detected: u64,
+}
+
 pub(crate) enum MasqueUdpSender {
     H3 { connection: quinn::Connection, stream_id: h3::quic::StreamId },
     H2(mpsc::Sender<Vec<u8>>),
@@ -124,9 +136,29 @@ impl MasqueUdpFlow {
                 },
             };
         if result.is_ok() {
-            self.last_used = Instant::now();
+            self.mark_used();
         }
         result
+    }
+
+    pub(crate) fn mark_used(&mut self) {
+        self.last_used = Instant::now();
+    }
+
+    pub(crate) fn quic_path_snapshot(&self) -> Option<MasqueQuicPathSnapshot> {
+        let connection = self.path_connection.as_ref()?;
+        let stats = connection.stats();
+        let path = stats.path;
+        Some(MasqueQuicPathSnapshot {
+            current_mtu: path.current_mtu,
+            max_datagram_size: connection.max_datagram_size(),
+            sent_datagram_frames: stats.frame_tx.datagram,
+            received_datagram_frames: stats.frame_rx.datagram,
+            lost_packets: path.lost_packets,
+            sent_plpmtud_probes: path.sent_plpmtud_probes,
+            lost_plpmtud_probes: path.lost_plpmtud_probes,
+            black_holes_detected: path.black_holes_detected,
+        })
     }
 }
 

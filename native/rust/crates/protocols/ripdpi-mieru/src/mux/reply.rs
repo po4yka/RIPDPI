@@ -1,5 +1,5 @@
+use std::sync::PoisonError;
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, PoisonError};
 
 use super::{DemuxTable, MuxReader, ReplyClock};
 use crate::error::{MieruError, Result};
@@ -44,12 +44,12 @@ impl ReplyClock {
         let table = table.lock().unwrap_or_else(PoisonError::into_inner);
         // Hold the route until publication commits. A canceled stream can have
         // a buffered reply, and its ID can later be used by another stream.
-        if table.get(&session_id).is_some_and(|mailbox| Arc::ptr_eq(&mailbox.progress, &reader.progress)) {
+        if table.get(&session_id).is_some_and(|mailbox| reader.is_routed_by(mailbox)) {
             // Ordering: Release pairs with the Acquire in `open_stream`.
             self.authenticated.store(true, Ordering::Release);
             if head[1] == 0x00
                 && !self.calibrated.load(Ordering::Relaxed)
-                && let Some((timestamp, received)) = reader.leftover.observation
+                && let Some((timestamp, received)) = reader.reply_observation()
                 && self.time.calibrate_at(timestamp, 30, received)
             {
                 // The same table lock serializes calibration for this carrier.

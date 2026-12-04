@@ -9,7 +9,7 @@ use crate::client::MasqueClientInner;
 use crate::response::{bounded_attempt, classify_attempt_failure};
 use crate::transport::h2::attempt_h2_connect_udp;
 use crate::transport::h3::attempt_h3_connect_udp;
-use crate::udp::MasqueUdpFlow;
+use crate::udp::{MasqueQuicPathSnapshot, MasqueUdpFlow};
 
 const MAX_UDP_FLOWS: usize = 64;
 pub(crate) const UDP_FLOW_IDLE_TIMEOUT: Duration = Duration::from_secs(120);
@@ -19,18 +19,6 @@ pub struct MasqueUdpRelay {
     pub(crate) flows: HashMap<String, MasqueUdpFlow>,
     pub(crate) incoming_tx: mpsc::Sender<(String, Vec<u8>)>,
     pub(crate) incoming_rx: mpsc::Receiver<(String, Vec<u8>)>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MasqueQuicPathSnapshot {
-    pub current_mtu: u16,
-    pub max_datagram_size: Option<usize>,
-    pub sent_datagram_frames: u64,
-    pub received_datagram_frames: u64,
-    pub lost_packets: u64,
-    pub sent_plpmtud_probes: u64,
-    pub lost_plpmtud_probes: u64,
-    pub black_holes_detected: u64,
 }
 
 impl MasqueUdpRelay {
@@ -108,7 +96,7 @@ impl MasqueUdpRelay {
             received.ok_or_else(|| io::Error::new(io::ErrorKind::BrokenPipe, "MASQUE UDP relay closed"))?;
         // A receive-heavy flow is in use too; keep it out of idle and LRU eviction.
         if let Some(flow) = self.flows.get_mut(&target) {
-            flow.last_used = Instant::now();
+            flow.mark_used();
         }
         Ok((target, payload))
     }
@@ -202,19 +190,7 @@ impl MasqueUdpRelay {
     }
 
     pub fn quic_path_snapshot(&self, target: &str) -> Option<MasqueQuicPathSnapshot> {
-        let connection = self.flows.get(target)?.path_connection.as_ref()?;
-        let stats = connection.stats();
-        let path = stats.path;
-        Some(MasqueQuicPathSnapshot {
-            current_mtu: path.current_mtu,
-            max_datagram_size: connection.max_datagram_size(),
-            sent_datagram_frames: stats.frame_tx.datagram,
-            received_datagram_frames: stats.frame_rx.datagram,
-            lost_packets: path.lost_packets,
-            sent_plpmtud_probes: path.sent_plpmtud_probes,
-            lost_plpmtud_probes: path.lost_plpmtud_probes,
-            black_holes_detected: path.black_holes_detected,
-        })
+        self.flows.get(target)?.quic_path_snapshot()
     }
 }
 

@@ -4,7 +4,7 @@ use std::os::fd::{AsRawFd, RawFd};
 use std::time::Duration;
 
 use ripdpi_dns_resolver::{
-    DohResolverPipeline, EncryptedDnsConnectHooks, EncryptedDnsTransport, doh_ip_answer_candidates,
+    DohResolverPipelineBuilder, EncryptedDnsConnectHooks, EncryptedDnsTransport, doh_ip_answer_candidates,
 };
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
@@ -192,7 +192,7 @@ async fn resolve_hostname_via_doh(
         io::Error::new(io::ErrorKind::InvalidInput, "protected relay DNS needs a primary resolver id")
     })?;
     let secondary = resolver_ids.get(1).map(|id| ripdpi_ech_dns::encrypted_dns_endpoint_for_resolver_id(id));
-    let mut builder = DohResolverPipeline::builder()
+    let mut builder = DohResolverPipelineBuilder::new()
         .primary_endpoint(ripdpi_ech_dns::encrypted_dns_endpoint_for_resolver_id(primary_id));
     if let Some(secondary) = secondary {
         builder = builder.secondary_endpoint(secondary);

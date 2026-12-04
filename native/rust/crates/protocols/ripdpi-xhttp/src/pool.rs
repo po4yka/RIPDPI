@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex as StdMutex};
 use std::task::Poll;
 
 use hyper::client::conn::http2;
-use tokio::sync::{Mutex, Notify, OwnedSemaphorePermit, Semaphore, mpsc, oneshot};
+use tokio::sync::{Mutex, MutexGuard, Notify, OwnedSemaphorePermit, Semaphore, mpsc, oneshot};
 use tokio::task::JoinHandle;
 
 use crate::config::{XhttpMode, XmuxConfig};
@@ -45,7 +45,7 @@ impl XhttpClientInner {
 }
 
 pub(crate) struct PooledConnection {
-    pub(crate) sender: Mutex<http2::SendRequest<XhttpBody>>,
+    sender: Mutex<http2::SendRequest<XhttpBody>>,
     permits: Arc<Semaphore>,
     capacity: u32,
     peer_streams: AtomicUsize,
@@ -241,6 +241,10 @@ impl PooledConnection {
 
     pub(crate) fn is_closed(&self) -> bool {
         self.closed.load(Ordering::SeqCst)
+    }
+
+    pub(crate) async fn lock_sender(&self) -> MutexGuard<'_, http2::SendRequest<XhttpBody>> {
+        self.sender.lock().await
     }
 
     /// NOT cancel-safe: cancellation may reset a partially submitted H2

@@ -8,62 +8,58 @@ use crate::error::Result;
 use crate::quic_transport::parse_certificate_pin_sha256;
 
 impl Config {
-    pub fn from_url(url: &str) -> Result<Self> {
-        parse(url)
-    }
-}
-
-fn parse(input: &str) -> Result<Config> {
-    let rest = input
-        .strip_prefix("hysteria2://")
-        .or_else(|| input.strip_prefix("hy2://"))
-        .ok_or_else(|| invalid_policy("unsupported URI scheme"))?;
-    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
-    let authority = &rest[..end];
-    let (userinfo, address) = authority.rsplit_once('@').map_or(("", authority), |(user, host)| (user, host));
-    let (host, ports) = split_address(address)?;
-    let ports = ports.unwrap_or("443");
-    let validated =
-        PortHoppingConfig::from_wire(Some(ports), None, None)?.ok_or_else(|| invalid_policy("missing ports"))?;
-    let scalar = validated.ports()[0];
-    let auth_prefix = if userinfo.is_empty() { String::new() } else { format!("{userinfo}@") };
-    let parsed = url::Url::parse(&format!("http://{auth_prefix}{host}:{scalar}{}", &rest[end..]))?;
-    let mut query = HashMap::new();
-    for (key, value) in parsed.query_pairs() {
-        if key.eq_ignore_ascii_case("mport") {
-            return Err(invalid_policy("unsupported mport parameter"));
+    pub fn from_url(input: &str) -> Result<Self> {
+        let rest = input
+            .strip_prefix("hysteria2://")
+            .or_else(|| input.strip_prefix("hy2://"))
+            .ok_or_else(|| invalid_policy("unsupported URI scheme"))?;
+        let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+        let authority = &rest[..end];
+        let (userinfo, address) = authority.rsplit_once('@').map_or(("", authority), |(user, host)| (user, host));
+        let (host, ports) = split_address(address)?;
+        let ports = ports.unwrap_or("443");
+        let validated =
+            PortHoppingConfig::from_wire(Some(ports), None, None)?.ok_or_else(|| invalid_policy("missing ports"))?;
+        let scalar = validated.ports()[0];
+        let auth_prefix = if userinfo.is_empty() { String::new() } else { format!("{userinfo}@") };
+        let parsed = url::Url::parse(&format!("http://{auth_prefix}{host}:{scalar}{}", &rest[end..]))?;
+        let mut query = HashMap::new();
+        for (key, value) in parsed.query_pairs() {
+            if key.eq_ignore_ascii_case("mport") {
+                return Err(invalid_policy("unsupported mport parameter"));
+            }
+            if matches!(key.as_ref(), "hopInterval" | "minHopInterval" | "maxHopInterval")
+                && query.contains_key(key.as_ref())
+            {
+                return Err(invalid_policy("duplicate interval parameter"));
+            }
+            query.insert(key.into_owned(), value.into_owned());
         }
-        if matches!(key.as_ref(), "hopInterval" | "minHopInterval" | "maxHopInterval")
-            && query.contains_key(key.as_ref())
-        {
-            return Err(invalid_policy("duplicate interval parameter"));
+        let fixed = interval(&query, "hopInterval")?;
+        let min = interval(&query, "minHopInterval")?;
+        let max = interval(&query, "maxHopInterval")?;
+        if fixed.is_some() && (min.is_some() || max.is_some()) || min.is_some() != max.is_some() {
+            return Err(invalid_policy("conflicting or incomplete interval window"));
         }
-        query.insert(key.into_owned(), value.into_owned());
+        let hostname = parsed.host_str().ok_or_else(|| invalid_policy("missing host"))?;
+        let mut config = Config::from_parts(
+            decode_userinfo(userinfo)?,
+            hostname,
+            i32::from(scalar),
+            query.get("sni").cloned().unwrap_or_else(|| hostname.trim_matches(['[', ']']).to_string()),
+        )?;
+        config.insecure = query.get("insecure").is_some_and(|value| value == "1");
+        config.pin_sha256 = query
+            .get("pinSHA256")
+            .filter(|value| !value.trim().is_empty())
+            .map(|value| parse_certificate_pin_sha256(value))
+            .transpose()?;
+        config.salamander_key = query.get("obfs-password").cloned();
+        if ports.contains([',', '-']) || fixed.is_some() || min.is_some() {
+            config.port_hopping = PortHoppingConfig::from_wire(Some(ports), fixed.or(min), max)?;
+        }
+        Ok(config)
     }
-    let fixed = interval(&query, "hopInterval")?;
-    let min = interval(&query, "minHopInterval")?;
-    let max = interval(&query, "maxHopInterval")?;
-    if fixed.is_some() && (min.is_some() || max.is_some()) || min.is_some() != max.is_some() {
-        return Err(invalid_policy("conflicting or incomplete interval window"));
-    }
-    let hostname = parsed.host_str().ok_or_else(|| invalid_policy("missing host"))?;
-    let mut config = Config::from_parts(
-        decode_userinfo(userinfo)?,
-        hostname,
-        i32::from(scalar),
-        query.get("sni").cloned().unwrap_or_else(|| hostname.trim_matches(['[', ']']).to_string()),
-    )?;
-    config.insecure = query.get("insecure").is_some_and(|value| value == "1");
-    config.pin_sha256 = query
-        .get("pinSHA256")
-        .filter(|value| !value.trim().is_empty())
-        .map(|value| parse_certificate_pin_sha256(value))
-        .transpose()?;
-    config.salamander_key = query.get("obfs-password").cloned();
-    if ports.contains([',', '-']) || fixed.is_some() || min.is_some() {
-        config.port_hopping = PortHoppingConfig::from_wire(Some(ports), fixed.or(min), max)?;
-    }
-    Ok(config)
 }
 
 fn decode_userinfo(raw: &str) -> Result<String> {
@@ -192,11 +188,11 @@ mod tests {
             ("p%40ss%3A%2F%3F%23%25word", "p@ss:/?#%word"),
             ("pass+word", "pass+word"),
         ] {
-            let config = parse(&format!("hy2://{raw}@localhost:443,444/?hopInterval=5s")).unwrap();
+            let config = Config::from_url(&format!("hy2://{raw}@localhost:443,444/?hopInterval=5s")).unwrap();
             assert_eq!(config.auth, expected);
         }
-        assert!(parse("hy2://%ZZ@localhost:443,444/").is_err());
-        assert!(parse("hy2://pass@localhost:443/?mport=443,444").is_err());
+        assert!(Config::from_url("hy2://%ZZ@localhost:443,444/").is_err());
+        assert!(Config::from_url("hy2://pass@localhost:443/?mport=443,444").is_err());
     }
 
     #[test]

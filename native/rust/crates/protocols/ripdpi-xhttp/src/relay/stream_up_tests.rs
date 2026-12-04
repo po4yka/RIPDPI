@@ -9,6 +9,7 @@ use hyper_util::rt::{TokioExecutor, TokioIo};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{Notify, Semaphore, mpsc};
 
+use super::XhttpStream;
 use crate::config::{XhttpMode, XhttpTlsConfig};
 use crate::h2_body::ChannelBody;
 use crate::pool::PooledConnection;
@@ -84,7 +85,7 @@ async fn observe_late_upload_failure(reset_after_headers: bool) {
     let permit = Arc::new(Semaphore::new(1)).acquire_owned().await.expect("stream capacity");
     assert!(pooled.opening_started());
     let stream =
-        tokio::time::timeout(Duration::from_millis(500), pooled.open_stream_from_mode(&mode, &request, permit, None))
+        tokio::time::timeout(Duration::from_millis(500), XhttpStream::open(&pooled, &mode, &request, permit, None))
             .await
             .expect("stream opens before POST response")
             .expect("open stream-up");
