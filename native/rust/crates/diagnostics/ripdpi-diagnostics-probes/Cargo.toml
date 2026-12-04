@@ -10,7 +10,6 @@ workspace = true
 [dependencies]
 futures = { workspace = true }
 hickory-resolver = { workspace = true }
-libc = { workspace = true }
 ripdpi-diagnostics-classification = { workspace = true }
 ripdpi-diagnostics-contracts = { workspace = true }
 ripdpi-diagnostics-http = { workspace = true }
@@ -20,6 +19,9 @@ tokio = { workspace = true, features = ["net", "time", "rt"] }
 tokio-rustls = { workspace = true }
 ripdpi-tls-profiles = { workspace = true }
 webpki-roots = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+ripdpi-runtime-platform = { workspace = true }
 
 [features]
 default = ["compat-facade"]

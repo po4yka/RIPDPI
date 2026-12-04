@@ -281,7 +281,8 @@ fn map_io_error(e: std::io::Error) -> DcReachabilityStatus {
 fn is_net_unreachable(e: &std::io::Error) -> bool {
     #[cfg(unix)]
     {
-        matches!(e.raw_os_error(), Some(libc::ENETUNREACH | libc::EHOSTUNREACH))
+        use ripdpi_runtime_platform::socket::OsError;
+        matches!(OsError::of(e), Some(OsError::NetworkUnreachable | OsError::HostUnreachable))
     }
     #[cfg(not(unix))]
     {
