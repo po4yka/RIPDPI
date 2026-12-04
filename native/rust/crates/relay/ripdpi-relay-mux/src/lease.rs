@@ -1,6 +1,5 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
 
 use tokio::sync::OwnedSemaphorePermit;
 
@@ -53,12 +52,9 @@ where
         }
         if self.reusable
             && let (Some(session), Some(cached)) = (&self.session, state.cached_session.as_mut())
-            && Arc::ptr_eq(session, &cached.session)
+            && cached.holds(session)
         {
-            cached.active_leases = cached.active_leases.saturating_sub(1);
-            if cached.active_leases == 0 {
-                cached.idle_since = Instant::now();
-            }
+            cached.release_lease();
         }
     }
 }

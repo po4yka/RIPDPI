@@ -94,8 +94,7 @@ where
         prune_expired_session(&mut state, &self.inner.config);
         RelayPoolHealth {
             idle_streams: usize::from(
-                self.inner.capabilities.reusable
-                    && state.cached_session.as_ref().is_some_and(|cached| cached.active_leases == 0),
+                self.inner.capabilities.reusable && state.cached_session.as_ref().is_some_and(CachedSession::is_idle),
             ),
             busy_streams: state.active_leases,
             evictions: state.evictions,
@@ -318,9 +317,7 @@ where
         }
         prune_expired_session(&mut state, &self.inner.config);
         let from_cache = state.cached_session.is_some();
-        let cached = state.cached_session.get_or_insert_with(|| CachedSession::new(created));
-        let session = Arc::clone(&cached.session);
-        let bytes = cached.reserve_lease();
+        let (session, bytes) = state.cached_session.get_or_insert_with(|| CachedSession::new(created)).reserve_lease();
         state.active_leases += 1;
         let guard = LeaseGuard::new(self.inner.state.clone(), Arc::clone(&session), true, bytes, permit);
         Ok((session, from_cache, guard))
@@ -336,8 +333,7 @@ where
         let Some(cached) = state.cached_session.as_mut() else {
             return Ok(None);
         };
-        let session = Arc::clone(&cached.session);
-        let bytes = cached.reserve_lease();
+        let (session, bytes) = cached.reserve_lease();
         state.active_leases += 1;
         Ok(Some((session, bytes)))
     }

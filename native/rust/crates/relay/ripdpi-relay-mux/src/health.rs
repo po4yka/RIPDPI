@@ -9,9 +9,7 @@ where
 {
     // A closed carrier is dropped at once, even while leases are active: those
     // leases keep their own `Arc`, and new opens must not reuse it.
-    let should_evict = state.cached_session.as_ref().is_some_and(|cached| {
-        cached.session.is_closed() || (cached.active_leases == 0 && cached.idle_since.elapsed() >= config.idle_timeout)
-    });
+    let should_evict = state.cached_session.as_ref().is_some_and(|cached| cached.is_expired(config.idle_timeout));
     if should_evict {
         state.cached_session = None;
         state.evictions += 1;
@@ -35,7 +33,7 @@ pub(crate) fn invalidate_cached_session<S>(state: &mut RelayMuxState<S>, session
 where
     S: RelaySession,
 {
-    if state.cached_session.as_ref().is_some_and(|cached| Arc::ptr_eq(&cached.session, session)) {
+    if state.cached_session.as_ref().is_some_and(|cached| cached.holds(session)) {
         state.cached_session = None;
         state.evictions += 1;
     }
