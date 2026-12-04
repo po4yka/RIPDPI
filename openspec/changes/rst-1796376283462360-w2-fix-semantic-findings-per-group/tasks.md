@@ -10,7 +10,7 @@ A group session owns its group directory under `native/rust/crates/`. `native/ru
 
 ## Execution
 
-- [ ] RST-1796376302459562 Count the semantic findings for each group from a fresh index #chore @item:RST-1796376283462360
+- [x] RST-1796376302459562 Count the semantic findings for each group from a fresh index #chore @item:RST-1796376283462360
 - [ ] RST-1796376302994231 Fix the runtime and tunnel findings #chore @item:RST-1796376283462360
 - [ ] RST-1796376303601944 Fix the dpi, platform, and diagnostics findings #chore @item:RST-1796376283462360
 - [ ] RST-1796376304174545 Fix the foundation, dns, protocols, wireguard, and relay findings #chore @item:RST-1796376283462360
