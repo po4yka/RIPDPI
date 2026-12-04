@@ -1,4 +1,7 @@
 use std::io;
+use std::os::fd::RawFd;
+
+use super::sockopt::{TCP_NO_QUEUE, disable_tcp_repair, set_tcp_repair_queue};
 
 #[derive(Debug)]
 struct TcpRepairRestoreError {
@@ -22,7 +25,18 @@ impl std::error::Error for TcpRepairRestoreError {
     }
 }
 
-pub(crate) fn finish_tcp_repair(operation: io::Result<()>, repair_restoration: io::Result<()>) -> io::Result<()> {
+pub(crate) fn leave_tcp_repair(fd: RawFd) -> io::Result<()> {
+    let queue_restoration = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
+    let repair_restoration = disable_tcp_repair(fd);
+    queue_restoration.and(repair_restoration)
+}
+
+pub(crate) fn finish_tcp_repair(fd: RawFd, operation: io::Result<()>) -> io::Result<()> {
+    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
+    with_restoration(operation, disable_tcp_repair(fd))
+}
+
+pub(crate) fn with_restoration(operation: io::Result<()>, repair_restoration: io::Result<()>) -> io::Result<()> {
     match repair_restoration {
         Ok(()) => operation,
         Err(restoration) => Err(io::Error::other(TcpRepairRestoreError { operation: operation.err(), restoration })),
@@ -31,11 +45,11 @@ pub(crate) fn finish_tcp_repair(operation: io::Result<()>, repair_restoration: i
 
 #[cfg(test)]
 mod tests {
-    use super::finish_tcp_repair;
+    use super::with_restoration;
 
     #[test]
     fn tcp_send_restoration_failure_is_terminal_and_keeps_original_error() {
-        let error = finish_tcp_repair(
+        let error = with_restoration(
             Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "raw preflight unavailable")),
             Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "repair off denied")),
         )
@@ -51,15 +65,15 @@ mod tests {
 
     #[test]
     fn tcp_send_restoration_success_preserves_preflight_kind() {
-        let error = finish_tcp_repair(Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)), Ok(()))
+        let error = with_restoration(Err(std::io::Error::from(std::io::ErrorKind::WouldBlock)), Ok(()))
             .expect_err("preflight refused");
         assert_eq!(error.kind(), std::io::ErrorKind::WouldBlock);
-        assert!(finish_tcp_repair(Ok(()), Ok(())).is_ok());
+        assert!(with_restoration(Ok(()), Ok(())).is_ok());
     }
 
     #[test]
     fn successful_tcp_send_still_reports_restoration_failure() {
-        let error = finish_tcp_repair(
+        let error = with_restoration(
             Ok(()),
             Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "repair off denied")),
         )

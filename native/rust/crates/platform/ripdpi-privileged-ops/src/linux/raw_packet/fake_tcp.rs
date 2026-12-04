@@ -20,8 +20,8 @@ use crate::linux::socket_options::{get_stream_ttl, set_stream_ttl, try_set_strea
 use crate::linux::tcp_info::wait_tcp_stage_fd;
 #[cfg(feature = "privileged-packets")]
 use crate::linux::tcp_repair::{
-    TCP_NO_QUEUE, TCP_REPAIR_ON, disable_tcp_repair, finish_tcp_repair, queue_payload_as_sent, set_tcp_repair,
-    set_tcp_repair_queue, snapshot_tcp_repair_state,
+    TCP_REPAIR_ON, finish_tcp_repair, leave_tcp_repair, queue_payload_as_sent, set_tcp_repair,
+    snapshot_tcp_repair_state,
 };
 use crate::{FakeTcpOptions, TcpSendProgressError, TcpStageWait};
 
@@ -227,20 +227,17 @@ fn send_fake_tcp_via_raw_packets(
             send_raw_packets(target, packets.iter().map(Vec::as_slice), options.protect_path, stream.as_fd())?;
             // A send in repair mode with TCP_NO_QUEUE fails with EINVAL, so
             // leave repair mode before the real bytes go out.
-            set_tcp_repair_queue(fd, TCP_NO_QUEUE)?;
-            disable_tcp_repair(fd)?;
+            leave_tcp_repair(fd)?;
             use std::io::Write;
             (&*stream).write_all(original_prefix)?;
         } else {
             send_raw_packets(target, packets.iter().map(Vec::as_slice), options.protect_path, stream.as_fd())?;
             queue_payload_as_sent(stream, original_prefix)?;
-            set_tcp_repair_queue(fd, TCP_NO_QUEUE)?;
-            disable_tcp_repair(fd)?;
+            leave_tcp_repair(fd)?;
         }
         wait_tcp_stage_fd(fd, wait.0, wait.1)
     })();
-    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    finish_tcp_repair(result, disable_tcp_repair(fd))
+    finish_tcp_repair(fd, result)
 }
 
 #[cfg(test)]

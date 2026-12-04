@@ -20,8 +20,8 @@ use crate::linux::raw_packet::{
 };
 use crate::linux::socket_options::get_stream_ttl;
 use crate::linux::tcp_repair::{
-    TCP_NO_QUEUE, TCP_REPAIR_ON, TcpRepairSnapshot, disable_tcp_repair, finish_tcp_repair, probe_tcp_repair,
-    queue_payload_as_sent, sequence_after_payload, set_tcp_repair, set_tcp_repair_queue, snapshot_tcp_repair_state,
+    TCP_REPAIR_ON, TcpRepairSnapshot, finish_tcp_repair, leave_tcp_repair, probe_tcp_repair, queue_payload_as_sent,
+    sequence_after_payload, set_tcp_repair, snapshot_tcp_repair_state,
 };
 use crate::{IpFragmentationCapabilities, TcpFlagOverrides, TcpPayloadSegment};
 pub fn probe_ip_fragmentation_capabilities(protect_path: Option<&str>) -> io::Result<IpFragmentationCapabilities> {
@@ -131,9 +131,7 @@ pub fn send_ip_fragmented_tcp(
         queue_payload_as_sent(stream, payload).map_err(|error| fragment_send_error(error, true))
     })();
 
-    let queue_restoration = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    let repair_restoration = disable_tcp_repair(fd);
-    finish_fragment_send(result, queue_restoration.and(repair_restoration))
+    finish_fragment_send(result, leave_tcp_repair(fd))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -185,12 +183,10 @@ pub fn send_multi_disorder_tcp(
             inter_segment_delay_ms,
         )?;
         queue_payload_as_sent(stream, payload)?;
-        set_tcp_repair_queue(fd, TCP_NO_QUEUE)?;
-        disable_tcp_repair(fd)
+        leave_tcp_repair(fd)
     })();
 
-    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    finish_tcp_repair(result, disable_tcp_repair(fd))
+    finish_tcp_repair(fd, result)
 }
 
 #[allow(clippy::too_many_arguments)]

@@ -19,8 +19,8 @@ use crate::linux::raw_packet::raw_socket::{open_raw_socket, raw_send_target, sen
 use crate::linux::socket_options::{get_stream_ttl, get_u32_sockopt};
 use crate::linux::tcp_info::{read_tcp_info, wait_tcp_stage_fd};
 use crate::linux::tcp_repair::{
-    TCP_NO_QUEUE, TCP_REPAIR_ON, disable_tcp_repair, finish_tcp_repair, queue_payload_as_sent, set_tcp_repair,
-    set_tcp_repair_queue, snapshot_tcp_repair_state,
+    TCP_REPAIR_ON, finish_tcp_repair, leave_tcp_repair, queue_payload_as_sent, set_tcp_repair,
+    snapshot_tcp_repair_state,
 };
 use crate::{OrderedTcpSegment, TcpFlagOverrides, TcpStageWait};
 
@@ -57,9 +57,7 @@ pub fn send_fake_rst(
         apply_tcp_flag_overrides_to_packet(&mut packet, source, target, 0, flags)?;
         send_raw_packets(target, [packet.as_slice()], protect_path, stream.as_fd())
     })();
-    let queue_restoration = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    let repair_restoration = disable_tcp_repair(fd);
-    finish_fragment_send(result, queue_restoration.and(repair_restoration))
+    finish_fragment_send(result, leave_tcp_repair(fd))
 }
 
 /// The RST carries the exact live sequence numbers, so a copy that reaches
@@ -133,14 +131,12 @@ pub fn send_ordered_tcp_segments(
             if original_payload_len != 0 {
                 queue_payload_as_sent(stream, &genuine_payload)?;
             }
-            set_tcp_repair_queue(fd, TCP_NO_QUEUE)?;
-            disable_tcp_repair(fd)?;
+            leave_tcp_repair(fd)?;
             wait_tcp_stage_fd(fd, wait.0, wait.1)
         })()
         .map_err(io::Error::other)
     })();
-    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    finish_tcp_repair(result, disable_tcp_repair(fd))
+    finish_tcp_repair(fd, result)
 }
 
 /// Rebuilds the real `[0, len)` bytes from the genuine segments, the ones
@@ -220,12 +216,10 @@ pub fn send_flagged_tcp_payload(
         )?;
         send_raw_packets(target, std::iter::once(packet.as_slice()), protect_path, stream.as_fd())?;
         queue_payload_as_sent(stream, payload)?;
-        set_tcp_repair_queue(fd, TCP_NO_QUEUE)?;
-        disable_tcp_repair(fd)
+        leave_tcp_repair(fd)
     })();
 
-    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    finish_tcp_repair(result, disable_tcp_repair(fd))
+    finish_tcp_repair(fd, result)
 }
 
 pub fn send_seqovl_tcp(
@@ -271,22 +265,15 @@ pub fn send_seqovl_tcp(
         emission_possible = true;
         socket.send_to(&packet, &destination).map_err(|error| seqovl_send_error(error, &mut emission_possible))?;
         queue_payload_as_sent(stream, real_chunk)?;
-        set_tcp_repair_queue(fd, TCP_NO_QUEUE)?;
-        disable_tcp_repair(fd)
+        leave_tcp_repair(fd)
     })();
 
-    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    finish_seqovl_send(result, disable_tcp_repair(fd), emission_possible)
+    finish_tcp_repair(fd, seqovl_outcome(result, emission_possible))
 }
 
-fn finish_seqovl_send(
-    operation: io::Result<()>,
-    repair_restoration: io::Result<()>,
-    emission_possible: bool,
-) -> io::Result<()> {
+fn seqovl_outcome(operation: io::Result<()>, emission_possible: bool) -> io::Result<()> {
     // A raw attempt or repair-queue write can leave genuine bytes committed.
-    let operation = if emission_possible { operation.map_err(io::Error::other) } else { operation };
-    finish_tcp_repair(operation, repair_restoration)
+    if emission_possible { operation.map_err(io::Error::other) } else { operation }
 }
 
 fn seqovl_send_error(error: io::Error, emission_possible: &mut bool) -> io::Error {
@@ -301,7 +288,16 @@ fn seqovl_send_error(error: io::Error, emission_possible: &mut bool) -> io::Erro
 
 #[cfg(test)]
 mod tests {
-    use super::{build_ordered_tcp_packets, finish_seqovl_send, genuine_ordered_payload, seqovl_send_error};
+    use super::{build_ordered_tcp_packets, genuine_ordered_payload, seqovl_outcome, seqovl_send_error};
+    use crate::linux::tcp_repair::with_restoration;
+
+    fn finish_seqovl_send(
+        operation: std::io::Result<()>,
+        repair_restoration: std::io::Result<()>,
+        emission_possible: bool,
+    ) -> std::io::Result<()> {
+        with_restoration(seqovl_outcome(operation, emission_possible), repair_restoration)
+    }
     use crate::linux::tcp_repair::{TcpRepairOptionsSnapshot, TcpRepairSnapshot, TcpRepairWindow};
     use crate::{OrderedTcpSegment, TcpFlagOverrides};
 

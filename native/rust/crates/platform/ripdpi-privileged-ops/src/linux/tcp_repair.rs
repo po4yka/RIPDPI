@@ -14,7 +14,9 @@ use std::io;
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::os::fd::AsRawFd;
 
-pub(crate) use finish::finish_tcp_repair;
+#[cfg(test)]
+pub(crate) use finish::with_restoration;
+pub(crate) use finish::{finish_tcp_repair, leave_tcp_repair};
 pub(crate) use options::TcpTimestampSnapshot;
 #[cfg(test)]
 pub(crate) use options::{TcpRepairOptionsSnapshot, TcpWindowScaleSnapshot, decode_tcp_repair_options};
@@ -22,7 +24,9 @@ pub(crate) use send_queue::{queue_payload_as_sent, sequence_after_payload};
 pub(crate) use snapshot::{TcpRepairSnapshot, snapshot_tcp_repair_state};
 #[cfg(test)]
 pub(crate) use sockopt::test_support::repair_fault;
-pub(crate) use sockopt::{TCP_NO_QUEUE, TCP_REPAIR_ON, disable_tcp_repair, set_tcp_repair, set_tcp_repair_queue};
+#[cfg(test)]
+pub(crate) use sockopt::{TCP_NO_QUEUE, disable_tcp_repair, set_tcp_repair_queue};
+pub(crate) use sockopt::{TCP_REPAIR_ON, set_tcp_repair};
 #[cfg(test)]
 pub(crate) use sockopt::{TcpRepairWindow, read_tcp_timestamp};
 
@@ -35,8 +39,7 @@ pub(crate) fn probe_tcp_repair(protect_path: Option<&str>) -> io::Result<()> {
         snapshot_tcp_repair_state(fd).map(|_| ())
     })();
 
-    let _ = set_tcp_repair_queue(fd, TCP_NO_QUEUE);
-    let _ = disable_tcp_repair(fd);
+    let _ = leave_tcp_repair(fd);
     result
 }
 
