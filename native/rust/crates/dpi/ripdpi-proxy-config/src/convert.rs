@@ -120,7 +120,9 @@ pub fn runtime_config_from_command_line(mut args: Vec<String>) -> Result<Runtime
             #[cfg(not(feature = "privileged-packets"))]
             let config = {
                 let mut config = config;
-                config.groups.iter_mut().for_each(chain::normalize_command_line_group);
+                for group in &mut config.groups {
+                    chain::normalize_command_line_group(group);
+                }
                 config
             };
             Ok(*config)
