@@ -50,7 +50,7 @@ async fn cancelling_one_of_two_identical_queries_preserves_the_pending_endpoint_
         doh_url: Some(format!("http://127.0.0.1:{port}/dns-query")),
         ..google_doh_endpoint()
     };
-    let pool = ResolverPool::builder().add_endpoint(endpoint, EncryptedDnsTransport::Direct).build().unwrap();
+    let pool = ResolverPoolBuilder::new().add_endpoint(endpoint, EncryptedDnsTransport::Direct).build().unwrap();
     let key = &pool.inner.keys[0];
     let first = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x04pool\x04test\x00\x00\x01\x00\x01";
     let mut second = *first;
@@ -79,7 +79,7 @@ fn blocking_pool_call_and_overlapping_waiter_count_one_upstream_outcome() {
         doh_url: Some(format!("http://127.0.0.1:{port}/dns-query")),
         ..google_doh_endpoint()
     };
-    let pool = ResolverPool::builder().add_endpoint(endpoint, EncryptedDnsTransport::Direct).build().unwrap();
+    let pool = ResolverPoolBuilder::new().add_endpoint(endpoint, EncryptedDnsTransport::Direct).build().unwrap();
     let first = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x04pool\x04test\x00\x00\x01\x00\x01";
     let mut second = *first;
     second[0] = 0xab;
@@ -114,7 +114,7 @@ fn blocking_pool_call_and_overlapping_waiter_count_one_upstream_outcome() {
 
 #[test]
 fn builder_creates_pool_with_correct_length() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .build()
@@ -125,7 +125,7 @@ fn builder_creates_pool_with_correct_length() {
 
 #[test]
 fn empty_pool_returns_error_from_exchange_blocking() {
-    let pool = ResolverPool::builder().build().unwrap();
+    let pool = ResolverPoolBuilder::new().build().unwrap();
     assert!(pool.is_empty());
     let query = b"\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";
     assert!(pool.exchange_blocking(query).is_err());
@@ -134,7 +134,7 @@ fn empty_pool_returns_error_from_exchange_blocking() {
 #[test]
 fn shared_health_registry_has_same_arc_identity() {
     let pool =
-        ResolverPool::builder().add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct).build().unwrap();
+        ResolverPoolBuilder::new().add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct).build().unwrap();
     pool.health_registry().record_endpoint_outcome("test", true, 100);
     assert_eq!(pool.health_registry().observation_count("test"), 1);
 }
@@ -143,7 +143,7 @@ fn shared_health_registry_has_same_arc_identity() {
 fn external_health_registry_is_used_when_provided() {
     let shared = HealthRegistry::new(Duration::from_secs(60));
     shared.record_endpoint_outcome("https://dns.google/dns-query", true, 30);
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared.clone())
         .build()
@@ -153,7 +153,7 @@ fn external_health_registry_is_used_when_provided() {
 
 #[test]
 fn try_order_prefers_cold_start_fallback_when_no_health_data() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .build()
@@ -174,7 +174,7 @@ fn try_order_prefers_cold_start_fallback_when_no_health_data() {
 fn cold_start_fallback_cache_is_network_scoped() {
     let wifi = ResolverNetworkScope::new("wifi:alpha");
     let cellular = ResolverNetworkScope::new("cell:beta");
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .network_scope(cellular)
@@ -194,7 +194,7 @@ fn cold_start_fallback_cache_is_network_scoped() {
 
 #[test]
 fn try_order_prefers_healthier_endpoint_over_fallback() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .build()
@@ -215,7 +215,7 @@ fn try_order_prefers_healthier_endpoint_over_fallback() {
 
 #[test]
 fn oracle_quarantine_changes_pool_selection_order() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .network_scope(ResolverNetworkScope::new("wifi:lab"))
@@ -261,7 +261,7 @@ fn doq_endpoint(host: &str) -> EncryptedDnsEndpoint {
 }
 
 fn doh_and_doq_pool() -> ResolverPool {
-    ResolverPool::builder()
+    ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(doq_endpoint("dns.adguard-dns.com"), EncryptedDnsTransport::Direct)
         .build()
@@ -308,7 +308,7 @@ async fn doq_query_level_failures_do_not_demote() {
 
 #[tokio::test]
 async fn quarantined_cached_success_is_not_promoted_to_rank_zero() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .build()
@@ -346,7 +346,7 @@ async fn doq_demotion_does_not_cross_pools() {
 
 #[tokio::test]
 async fn cached_success_for_demoted_doq_is_not_promoted() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(doq_endpoint("dns.adguard-dns.com"), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
@@ -368,7 +368,7 @@ async fn cached_success_for_demoted_doq_is_not_promoted() {
 
 #[tokio::test]
 async fn exchange_without_eligible_resolver_reports_it() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(doq_endpoint("dns.adguard-dns.com"), EncryptedDnsTransport::Direct)
         .add_endpoint(doq_endpoint("dns.example.net"), EncryptedDnsTransport::Direct)
         .build()
@@ -383,7 +383,7 @@ async fn exchange_without_eligible_resolver_reports_it() {
 
 #[tokio::test]
 async fn dot_and_doq_on_one_host_port_keep_separate_health() {
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(
             tls_endpoint(EncryptedDnsProtocol::Dot, "dns.adguard-dns.com", 853),
             EncryptedDnsTransport::Direct,
@@ -413,7 +413,7 @@ fn quarantined_endpoint_is_never_injected_by_round_robin() {
         host: "dns.quad9.net".to_string(),
         ..google_doh_endpoint()
     };
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(quad9, EncryptedDnsTransport::Direct)
@@ -454,7 +454,7 @@ async fn dropped_attempts_are_recorded_as_failures() {
             }
         }));
     }
-    let mut builder = ResolverPool::builder().timeout(Duration::from_secs(2));
+    let mut builder = ResolverPoolBuilder::new().timeout(Duration::from_secs(2));
     for endpoint in endpoints {
         builder = builder.add_endpoint(endpoint, EncryptedDnsTransport::Direct);
     }
@@ -496,7 +496,7 @@ fn ranking_persists_only_within_the_same_network_scope() {
         shared.record_endpoint_outcome_in_scope(&wifi, cloudflare_label, true, 20);
     }
 
-    let wifi_pool = ResolverPool::builder()
+    let wifi_pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared.clone())
@@ -505,7 +505,7 @@ fn ranking_persists_only_within_the_same_network_scope() {
         .unwrap();
     assert_eq!(wifi_pool.try_order()[0], 1);
 
-    let rebuilt_wifi_pool = ResolverPool::builder()
+    let rebuilt_wifi_pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared.clone())
@@ -514,7 +514,7 @@ fn ranking_persists_only_within_the_same_network_scope() {
         .unwrap();
     assert_eq!(rebuilt_wifi_pool.try_order()[0], 1);
 
-    let cellular_pool = ResolverPool::builder()
+    let cellular_pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .add_endpoint(cloudflare_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared)
@@ -537,7 +537,7 @@ fn bootstrap_ip_ranking_persists_only_within_the_same_network_scope() {
         shared.record_bootstrap_outcome_in_scope(&wifi, secondary, 443, false, true, 20);
     }
 
-    let wifi_pool = ResolverPool::builder()
+    let wifi_pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared.clone())
         .network_scope(wifi.clone())
@@ -545,7 +545,7 @@ fn bootstrap_ip_ranking_persists_only_within_the_same_network_scope() {
         .unwrap();
     assert_eq!(wifi_pool.inner.resolvers[0].ranked_bootstrap_ips_for_test()[0], secondary);
 
-    let rebuilt_wifi_pool = ResolverPool::builder()
+    let rebuilt_wifi_pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared.clone())
         .network_scope(wifi)
@@ -553,7 +553,7 @@ fn bootstrap_ip_ranking_persists_only_within_the_same_network_scope() {
         .unwrap();
     assert_eq!(rebuilt_wifi_pool.inner.resolvers[0].ranked_bootstrap_ips_for_test()[0], secondary);
 
-    let cellular_pool = ResolverPool::builder()
+    let cellular_pool = ResolverPoolBuilder::new()
         .add_endpoint(google_doh_endpoint(), EncryptedDnsTransport::Direct)
         .health_registry(shared)
         .network_scope(cellular)

@@ -10,7 +10,6 @@ use tokio::runtime::Runtime;
 use tokio::sync::Mutex as AsyncMutex;
 
 use super::connection::ConnectionPool;
-use super::doh::DohH2Connection;
 use super::doq::DoqState;
 use super::dot_connection::DotConnection;
 use crate::health::HealthRegistry;
@@ -22,6 +21,14 @@ use crate::types::{
     DnsCryptCachedCertificate, EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsError, EncryptedDnsProtocol,
     EncryptedDnsTransport, ResolverNetworkScope,
 };
+
+#[derive(Clone, Debug)]
+pub(in crate::resolver) struct DohH2Connection {
+    pub(super) id: u64,
+    pub(super) authority: String,
+    pub(super) runtime: tokio::runtime::Id,
+    pub(super) sender: hyper::client::conn::http2::SendRequest<http_body_util::Full<bytes::Bytes>>,
+}
 
 /// A DNSCrypt certificate and its fetch time as (monotonic, Unix seconds).
 pub(crate) type DnsCryptCacheEntry = (DnsCryptCachedCertificate, Option<(Instant, u32)>);

@@ -1,74 +1,72 @@
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
 
-use super::{MAX_DOH_RESPONSE_BYTES, http1_exchange};
-use crate::resolver::EncryptedDnsResolver;
+use super::DohExchange;
+use super::MAX_DOH_RESPONSE_BYTES;
 use crate::transport::{DNS_MESSAGE_MEDIA_TYPE, format_error_chain, tls_version_refused};
 use crate::types::EncryptedDnsError;
 
-/// # Cancel safety:
-/// cancel-safe: cancellation drops local request state; the remote outcome can remain unknown.
-pub(super) async fn exchange_doh(
-    resolver: &EncryptedDnsResolver,
-    query_bytes: &[u8],
-) -> Result<Vec<u8>, EncryptedDnsError> {
-    let body = match &resolver.inner.doh_client {
-        None => http1_exchange::exchange_doh_with_connector(resolver, query_bytes).await?,
-        Some(client) => {
-            let base_url = resolver.inner.endpoint.doh_url.as_ref().ok_or(EncryptedDnsError::MissingDohUrl)?;
-            post_reqwest(resolver, client, base_url, query_bytes, DNS_MESSAGE_MEDIA_TYPE, DNS_MESSAGE_MEDIA_TYPE)
-                .await?
+impl DohExchange<'_> {
+    /// # Cancel safety:
+    /// cancel-safe: cancellation drops local request state; the remote outcome can remain unknown.
+    pub(in crate::resolver) async fn exchange_doh(&self, query_bytes: &[u8]) -> Result<Vec<u8>, EncryptedDnsError> {
+        let body = match &self.inner.doh_client {
+            None => self.exchange_doh_with_connector(query_bytes).await?,
+            Some(client) => {
+                let base_url = self.inner.endpoint.doh_url.as_ref().ok_or(EncryptedDnsError::MissingDohUrl)?;
+                self.post_reqwest(client, base_url, query_bytes, DNS_MESSAGE_MEDIA_TYPE, DNS_MESSAGE_MEDIA_TYPE).await?
+            }
+        };
+        // RFC 8484 section 4.2: the body must answer this query.
+        crate::transport::ensure_response_matches_query(query_bytes, &body)?;
+        Ok(body)
+    }
+
+    /// # Cancel safety:
+    /// cancel-safe: cancellation drops local request state; the remote outcome can remain unknown.
+    pub(super) async fn exchange_binary_post(
+        &self,
+        url: &str,
+        body: &[u8],
+        content_type: &str,
+        accept: &str,
+    ) -> Result<Vec<u8>, EncryptedDnsError> {
+        match &self.inner.doh_client {
+            None => self.exchange_binary_post_with_connector(url, body, content_type, accept).await,
+            Some(client) => self.post_reqwest(client, url, body, content_type, accept).await,
         }
-    };
-    // RFC 8484 section 4.2: the body must answer this query.
-    crate::transport::ensure_response_matches_query(query_bytes, &body)?;
-    Ok(body)
-}
-
-/// # Cancel safety:
-/// cancel-safe: cancellation drops local request state; the remote outcome can remain unknown.
-pub(super) async fn exchange_binary_post(
-    resolver: &EncryptedDnsResolver,
-    url: &str,
-    body: &[u8],
-    content_type: &str,
-    accept: &str,
-) -> Result<Vec<u8>, EncryptedDnsError> {
-    match &resolver.inner.doh_client {
-        None => http1_exchange::exchange_binary_post_with_connector(resolver, url, body, content_type, accept).await,
-        Some(client) => post_reqwest(resolver, client, url, body, content_type, accept).await,
-    }
-}
-
-/// Sends one POST through reqwest. A server that refuses the TLS 1.3-only
-/// (GREASE ECH) handshake gets one retry on the client that also allows TLS 1.2.
-///
-/// # Cancel safety:
-/// cancel-safe: a drop at either `send().await` or in the body read discards the request;
-/// hyper returns a connection to the pool only when idle. The TLS 1.2 retry runs only after a
-/// handshake refusal, before request bytes were sent. A cancelled POST outcome stays unknown.
-async fn post_reqwest(
-    resolver: &EncryptedDnsResolver,
-    client: &reqwest::Client,
-    url: &str,
-    body: &[u8],
-    content_type: &str,
-    accept: &str,
-) -> Result<Vec<u8>, EncryptedDnsError> {
-    let send = |client: &reqwest::Client| {
-        client.post(url).header(CONTENT_TYPE, content_type).header(ACCEPT, accept).body(body.to_vec()).send()
-    };
-    let first = send(client).await;
-    let result = match (first, &resolver.inner.doh_fallback_client) {
-        (Err(err), Some(fallback)) if tls_version_refused(&err) => send(fallback).await,
-        (result, _) => result,
-    };
-    let response = result.map_err(|err| EncryptedDnsError::Request(format_error_chain(&err)))?;
-
-    if !response.status().is_success() {
-        return Err(EncryptedDnsError::HttpStatus(response.status()));
     }
 
-    read_limited_response_body(response, accept).await
+    /// Sends one POST through reqwest. A server that refuses the TLS 1.3-only
+    /// (GREASE ECH) handshake gets one retry on the client that also allows TLS 1.2.
+    ///
+    /// # Cancel safety:
+    /// cancel-safe: a drop at either `send().await` or in the body read discards the request;
+    /// hyper returns a connection to the pool only when idle. The TLS 1.2 retry runs only after a
+    /// handshake refusal, before request bytes were sent. A cancelled POST outcome stays unknown.
+    async fn post_reqwest(
+        &self,
+        client: &reqwest::Client,
+        url: &str,
+        body: &[u8],
+        content_type: &str,
+        accept: &str,
+    ) -> Result<Vec<u8>, EncryptedDnsError> {
+        let send = |client: &reqwest::Client| {
+            client.post(url).header(CONTENT_TYPE, content_type).header(ACCEPT, accept).body(body.to_vec()).send()
+        };
+        let first = send(client).await;
+        let result = match (first, &self.inner.doh_fallback_client) {
+            (Err(err), Some(fallback)) if tls_version_refused(&err) => send(fallback).await,
+            (result, _) => result,
+        };
+        let response = result.map_err(|err| EncryptedDnsError::Request(format_error_chain(&err)))?;
+
+        if !response.status().is_success() {
+            return Err(EncryptedDnsError::HttpStatus(response.status()));
+        }
+
+        read_limited_response_body(response, accept).await
+    }
 }
 
 /// # Cancel safety:

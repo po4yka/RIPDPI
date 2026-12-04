@@ -119,7 +119,7 @@ fn pipeline_with_fixture(
     secondary: EncryptedDnsEndpoint,
     certificate: CertificateDer<'static>,
 ) -> DohResolverPipeline {
-    DohResolverPipeline::builder()
+    DohResolverPipelineBuilder::new()
         .primary_endpoint(primary)
         .secondary_endpoint(secondary)
         .tls_roots(vec![certificate])
@@ -321,7 +321,7 @@ fn doh_pipeline_falls_back_when_primary_returns_no_usable_addresses() {
     let (secondary_port, secondary_certificate, secondary_query_count, secondary_server) =
         spawn_batched_doh_fixture("fixture.test.", &expected_types, secondary_responses);
     let pipeline =
-        DohResolverPipeline::builder()
+        DohResolverPipelineBuilder::new()
             .primary_endpoint(fixture_endpoint(primary_port, "primary"))
             .secondary_endpoint(fixture_endpoint(secondary_port, "secondary"))
             .tls_roots(vec![primary_certificate, secondary_certificate])

@@ -65,7 +65,7 @@ impl EncryptedDnsResolver {
             ));
         }
         let connector = self.dot_tls_connector()?;
-        let ips = self.ranked_bootstrap_ips();
+        let ips = self.dialer().ranked_bootstrap_ips();
         // Over SOCKS5 without bootstrap IPs the proxy resolves the host: one attempt.
         let candidates: Vec<Option<IpAddr>> =
             if ips.is_empty() { vec![None] } else { ips.into_iter().map(Some).collect() };
@@ -73,7 +73,7 @@ impl EncryptedDnsResolver {
         for ip in candidates {
             let started = Instant::now();
             // The TCP stage records only its failures; one outcome per IP covers TCP and TLS.
-            let tcp_stream = match self.connect_plain_tcp_to(ip.into_iter().collect(), false).await {
+            let tcp_stream = match self.dialer().connect_plain_tcp_to(ip.into_iter().collect(), false).await {
                 Ok(stream) => stream,
                 Err(error) => {
                     last_error = Some(error);
@@ -82,7 +82,7 @@ impl EncryptedDnsResolver {
             };
             let result = self.dot_tls_handshake(&connector, tcp_stream).await;
             if let Some(ip) = ip {
-                self.record_bootstrap_outcome(ip, result.is_ok(), started.elapsed());
+                self.dialer().record_bootstrap_outcome(ip, result.is_ok(), started.elapsed());
             }
             match result {
                 Ok(stream) => return Ok(stream),

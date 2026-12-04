@@ -12,9 +12,24 @@ use tokio::net::TcpStream as TokioTcpStream;
 
 use super::EncryptedDnsResolver;
 use super::proxy_stream::ResolverStream;
+use super::state::ResolverInner;
 use crate::types::{BoxedDnsTcpStream, EncryptedDnsError, EncryptedDnsTransport};
 
 impl EncryptedDnsResolver {
+    pub(super) fn dialer(&self) -> TcpDialer<'_> {
+        TcpDialer::new(&self.inner)
+    }
+}
+
+pub(super) struct TcpDialer<'a> {
+    inner: &'a ResolverInner,
+}
+
+impl<'a> TcpDialer<'a> {
+    pub(super) fn new(inner: &'a ResolverInner) -> Self {
+        Self { inner }
+    }
+
     /// # Cancel safety:
     /// cancel-safe: it only delegates to `connect_plain_tcp_to`.
     pub(super) async fn connect_plain_tcp(&self) -> Result<ResolverStream, EncryptedDnsError> {
@@ -41,7 +56,7 @@ impl EncryptedDnsResolver {
                 self.connect_socks5_tcp(ips, record_success, host, *port).await.map(ResolverStream::Tcp)
             }
             EncryptedDnsTransport::Socks5Unix { path, .. } => {
-                unix::connect_socks5_unix(&self.inner, ips, record_success, path.as_path())
+                unix::connect_socks5_unix(self.inner, ips, record_success, path.as_path())
                     .await
                     .map(ResolverStream::Unix)
             }
@@ -49,11 +64,11 @@ impl EncryptedDnsResolver {
     }
 
     pub(super) fn ranked_bootstrap_ips(&self) -> Vec<IpAddr> {
-        health::ranked_bootstrap_ips(&self.inner)
+        health::ranked_bootstrap_ips(self.inner)
     }
 
     pub(super) fn record_bootstrap_outcome(&self, ip: IpAddr, success: bool, latency: std::time::Duration) {
-        health::record_bootstrap_outcome(&self.inner, ip, success, latency);
+        health::record_bootstrap_outcome(self.inner, ip, success, latency);
     }
 
     async fn connect_direct_tcp(
@@ -62,12 +77,12 @@ impl EncryptedDnsResolver {
         record_success: bool,
     ) -> Result<TokioTcpStream, EncryptedDnsError> {
         if let Some(connector) = &self.inner.connect_hooks.direct_tcp_connector {
-            return hooks::connect_tokio_tcp_with_hook(&self.inner, ips, record_success, connector.clone()).await;
+            return hooks::connect_tokio_tcp_with_hook(self.inner, ips, record_success, connector.clone()).await;
         }
         if self.inner.connect_hooks.requires_direct_tcp_connector() {
             return Err(EncryptedDnsError::Request("direct TCP connector is required".to_string()));
         }
-        bootstrap::connect_direct_tcp_with(&self.inner, ips, record_success, tokio_connect::connect).await
+        bootstrap::connect_direct_tcp_with(self.inner, ips, record_success, tokio_connect::connect).await
     }
 
     /// # Cancel safety:
@@ -76,7 +91,7 @@ impl EncryptedDnsResolver {
         match &self.inner.transport {
             EncryptedDnsTransport::Direct => {
                 if let Some(connector) = &self.inner.connect_hooks.direct_tcp_connector {
-                    hooks::connect_boxed_tcp_with_hook(&self.inner, connector.clone()).await
+                    hooks::connect_boxed_tcp_with_hook(self.inner, connector.clone()).await
                 } else if self.inner.connect_hooks.requires_direct_tcp_connector() {
                     Err(EncryptedDnsError::Request("direct TCP connector is required".to_string()))
                 } else {
@@ -88,7 +103,7 @@ impl EncryptedDnsResolver {
                 .await
                 .map(|stream| Box::new(stream) as BoxedDnsTcpStream),
             EncryptedDnsTransport::Socks5Unix { path, .. } => {
-                unix::connect_socks5_unix_target(&self.inner, path.as_path())
+                unix::connect_socks5_unix_target(self.inner, path.as_path())
                     .await
                     .map(|stream| Box::new(stream) as BoxedDnsTcpStream)
             }
@@ -102,7 +117,7 @@ impl EncryptedDnsResolver {
         C: FnMut(std::net::SocketAddr) -> F,
         F: std::future::Future<Output = std::io::Result<S>>,
     {
-        bootstrap::connect_direct_tcp_with(&self.inner, self.ranked_bootstrap_ips(), true, connect).await
+        bootstrap::connect_direct_tcp_with(self.inner, self.ranked_bootstrap_ips(), true, connect).await
     }
 
     async fn connect_socks5_tcp(
@@ -121,7 +136,7 @@ impl EncryptedDnsResolver {
         if let Some(connector) = &self.inner.connect_hooks.direct_tcp_connector {
             let connector = connector.clone();
             let timeout = self.inner.timeout;
-            return socks5::connect_socks5_tcp_with(&self.inner, ips, record_success, proxy_target, move |target| {
+            return socks5::connect_socks5_tcp_with(self.inner, ips, record_success, proxy_target, move |target| {
                 hooks::connect_tokio_tcp_target_with_hook(connector.clone(), target, timeout)
             })
             .await;
@@ -131,7 +146,7 @@ impl EncryptedDnsResolver {
                 "direct TCP connector is required for non-loopback SOCKS5 proxy".to_string(),
             ));
         }
-        socks5::connect_socks5_tcp_with(&self.inner, ips, record_success, proxy_target, tokio_connect::connect).await
+        socks5::connect_socks5_tcp_with(self.inner, ips, record_success, proxy_target, tokio_connect::connect).await
     }
 
     #[cfg(test)]
@@ -145,7 +160,7 @@ impl EncryptedDnsResolver {
         C: FnMut(std::net::SocketAddr) -> F,
         F: std::future::Future<Output = std::io::Result<S>>,
     {
-        socks5::connect_socks5_tcp_with(&self.inner, self.ranked_bootstrap_ips(), true, proxy_target, connect).await
+        socks5::connect_socks5_tcp_with(self.inner, self.ranked_bootstrap_ips(), true, proxy_target, connect).await
     }
 }
 
@@ -378,6 +393,7 @@ mod tests {
             .expect("resolver builds");
 
             let mut stream = resolver
+                .dialer()
                 .connect_direct_tcp_with(turmoil::net::TcpStream::connect)
                 .await
                 .expect("resolver should fall back to the second bootstrap address");
@@ -416,6 +432,7 @@ mod tests {
 
             let started = tokio::time::Instant::now();
             let err = resolver
+                .dialer()
                 .connect_socks5_tcp_with(SocketAddr::new(proxy_ip, 1080), turmoil::net::TcpStream::connect)
                 .await
                 .expect_err("stalled SOCKS5 proxy should time out");
@@ -476,6 +493,7 @@ mod tests {
             .expect("resolver builds");
 
             resolver
+                .dialer()
                 .connect_socks5_tcp_with(SocketAddr::new(proxy_ip, 1080), turmoil::net::TcpStream::connect)
                 .await
                 .expect("second bootstrap target should connect");
@@ -544,6 +562,7 @@ mod tests {
             .expect("resolver builds");
 
             resolver
+                .dialer()
                 .connect_socks5_tcp_with(SocketAddr::new(proxy_ip, 1080), turmoil::net::TcpStream::connect)
                 .await
                 .expect("authenticated SOCKS5 connection");

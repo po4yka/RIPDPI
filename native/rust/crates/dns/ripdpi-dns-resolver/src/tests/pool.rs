@@ -162,7 +162,7 @@ fn pool_cold_start_with_empty_cache_uses_rank_zero() {
     let query = build_query("fixture.test");
     let (port, cert_der, handles) = spawn_doh_fixture(&query, Ipv4Addr::new(198, 18, 0, 50), 1);
     let health = HealthRegistry::new(Duration::from_secs(60));
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .add_endpoint(fixture_doh_endpoint(port), EncryptedDnsTransport::Direct)
         .add_endpoint(
             EncryptedDnsEndpoint {
@@ -195,7 +195,7 @@ fn pool_records_success_in_shared_health_registry() {
     let query = build_query("fixture.test");
     let (port, cert_der, handles) = spawn_doh_fixture(&query, Ipv4Addr::new(198, 18, 0, 51), 2);
     let shared_health = HealthRegistry::new(Duration::from_secs(60));
-    let pool1 = ResolverPool::builder()
+    let pool1 = ResolverPoolBuilder::new()
         .add_endpoint(fixture_doh_endpoint(port), EncryptedDnsTransport::Direct)
         .tls_roots(vec![cert_der.clone()])
         .health_registry(shared_health.clone())
@@ -205,7 +205,7 @@ fn pool_records_success_in_shared_health_registry() {
     assert!(result.is_ok(), "first pool exchange should succeed");
     let label = format!("doh|https://fixture.test:{port}/dns-query");
     assert!(shared_health.observation_count(&label) > 0, "health registry should have observations after success");
-    let pool2 = ResolverPool::builder()
+    let pool2 = ResolverPoolBuilder::new()
         .add_endpoint(fixture_doh_endpoint(port), EncryptedDnsTransport::Direct)
         .tls_roots(vec![cert_der])
         .health_registry(shared_health.clone())

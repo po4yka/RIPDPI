@@ -8,26 +8,36 @@ mod request_exchange;
 #[cfg(test)]
 mod tests;
 
-pub(super) use self::h2_exchange::DohH2Connection;
 use super::EncryptedDnsResolver;
+use super::state::ResolverInner;
 use crate::odoh::ODOH_MESSAGE_MEDIA_TYPE;
 use crate::transport::unix_time_secs;
 use crate::types::EncryptedDnsError;
 
+impl EncryptedDnsResolver {
+    pub(super) fn doh(&self) -> DohExchange<'_> {
+        DohExchange { inner: &self.inner }
+    }
+
+    #[cfg(test)]
+    pub(crate) async fn post_dns_message_to_url(&self, url: &str, body: &[u8]) -> Result<Vec<u8>, EncryptedDnsError> {
+        self.doh().post_dns_message_to_url(url, body).await
+    }
+}
+
+pub(super) struct DohExchange<'a> {
+    inner: &'a ResolverInner,
+}
+
 const MAX_DOH_RESPONSE_BYTES: usize = 65_535;
 const MAX_DOH_HEADER_BYTES: usize = 8 * 1024;
 
-impl EncryptedDnsResolver {
-    pub(super) async fn exchange_doh(&self, query_bytes: &[u8]) -> Result<Vec<u8>, EncryptedDnsError> {
-        request_exchange::exchange_doh(self, query_bytes).await
-    }
-
+impl DohExchange<'_> {
     /// # Cancel safety:
     /// cancel-safe: cancellation drops local request state; the remote outcome can remain unknown.
     #[cfg(test)]
     pub(crate) async fn post_dns_message_to_url(&self, url: &str, body: &[u8]) -> Result<Vec<u8>, EncryptedDnsError> {
-        request_exchange::exchange_binary_post(
-            self,
+        self.exchange_binary_post(
             url,
             body,
             crate::transport::DNS_MESSAGE_MEDIA_TYPE,
@@ -53,14 +63,14 @@ impl EncryptedDnsResolver {
             .map_err(|err| EncryptedDnsError::Request(err.to_string()))?;
         let proxy_url = odoh_proxy_url(&odoh.proxy_url, &odoh.target_host, &odoh.target_path)?;
 
-        let response = request_exchange::exchange_binary_post(
-            self,
-            proxy_url.as_str(),
-            encrypted.wire_message(),
-            ODOH_MESSAGE_MEDIA_TYPE,
-            ODOH_MESSAGE_MEDIA_TYPE,
-        )
-        .await?;
+        let response = self
+            .exchange_binary_post(
+                proxy_url.as_str(),
+                encrypted.wire_message(),
+                ODOH_MESSAGE_MEDIA_TYPE,
+                ODOH_MESSAGE_MEDIA_TYPE,
+            )
+            .await?;
         let plaintext = encrypted
             .decrypt_response(&response)
             .map(|plaintext| plaintext.dns_message().to_vec())

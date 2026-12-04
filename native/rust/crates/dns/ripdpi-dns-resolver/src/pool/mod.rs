@@ -59,10 +59,6 @@ pub struct ResolverPool {
 }
 
 impl ResolverPool {
-    pub fn builder() -> ResolverPoolBuilder {
-        ResolverPoolBuilder::new()
-    }
-
     /// Returns the shared `HealthRegistry` used by this pool.
     ///
     /// Callers can pass this to a future pool via `ResolverPoolBuilder::health_registry` to

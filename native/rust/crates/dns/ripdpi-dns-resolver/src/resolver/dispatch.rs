@@ -18,11 +18,11 @@ impl EncryptedDnsResolver {
         let (prepared, change) = prepare_query(query_bytes, pad);
         let query = prepared.as_ref();
         let response = match protocol {
-            EncryptedDnsProtocol::Doh => self.exchange_doh(query).await,
+            EncryptedDnsProtocol::Doh => self.doh().exchange_doh(query).await,
             EncryptedDnsProtocol::Dot => self.exchange_dot(query).await,
             EncryptedDnsProtocol::DnsCrypt => self.exchange_dnscrypt(query).await,
             EncryptedDnsProtocol::Doq => self.exchange_doq(query, doq_deadline).await,
-            EncryptedDnsProtocol::Odoh => self.exchange_odoh(query).await,
+            EncryptedDnsProtocol::Odoh => self.doh().exchange_odoh(query).await,
         }?;
         Ok(restore_response(response, change))
     }

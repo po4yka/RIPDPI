@@ -132,7 +132,7 @@ impl EncryptedDnsResolver {
     /// # Cancel safety:
     /// cancel-safe: cancellation drops the partially connected stream.
     async fn connect_dnscrypt_session(&self) -> Result<ResolverStream, EncryptedDnsError> {
-        self.connect_plain_tcp().await
+        self.dialer().connect_plain_tcp().await
     }
 
     /// The cached certificate while it is fresh; otherwise one query refreshes
@@ -222,7 +222,7 @@ impl EncryptedDnsResolver {
             format!("2.dnscrypt-cert.{provider_name}")
         };
         let request = build_dns_query(&query_name, RecordType::TXT)?;
-        let mut stream = self.connect_plain_tcp().await?;
+        let mut stream = self.dialer().connect_plain_tcp().await?;
         let response = match timeout(self.inner.timeout, async {
             write_length_prefixed_frame_async(&mut stream, &request).await?;
             read_length_prefixed_frame_async(&mut stream).await

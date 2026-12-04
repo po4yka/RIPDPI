@@ -25,12 +25,6 @@ pub struct DohResolverPipelineBuilder {
     connect_hooks: EncryptedDnsConnectHooks,
 }
 
-impl DohResolverPipeline {
-    pub fn builder() -> DohResolverPipelineBuilder {
-        DohResolverPipelineBuilder::new()
-    }
-}
-
 impl Default for DohResolverPipelineBuilder {
     fn default() -> Self {
         Self::new()

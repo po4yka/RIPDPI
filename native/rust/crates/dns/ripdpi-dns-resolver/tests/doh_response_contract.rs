@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use ripdpi_dns_resolver::{
     EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsProtocol, EncryptedDnsResolver, EncryptedDnsTransport,
-    ResolverPool,
+    ResolverPoolBuilder,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -197,7 +197,7 @@ async fn empty_truncated_echoed_and_mismatched_replies_are_rejected() {
 async fn pool_fails_over_from_a_garbage_200() {
     let (bad_port, _bad) = spawn_server(V4, http_response("200 OK", Some("text/html"), b"<html/>")).await;
     let (good_port, _good) = spawn_server(V4, http_response("200 OK", Some(DNS_MESSAGE), GOOD_REPLY)).await;
-    let pool = ResolverPool::builder()
+    let pool = ResolverPoolBuilder::new()
         .timeout(Duration::from_secs(2))
         .add_endpoint(endpoint(V4, bad_port), EncryptedDnsTransport::Direct)
         .add_endpoint(endpoint(V4, good_port), EncryptedDnsTransport::Direct)
