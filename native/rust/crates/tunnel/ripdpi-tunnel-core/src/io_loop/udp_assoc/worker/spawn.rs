@@ -171,7 +171,9 @@ pub(super) fn spawn_udp_worker(
                         result = session.send_tagged(&outbound.destination.target, &outbound.payload, id) => result,
                     };
                     if let Err(err) = sent {
-                        if err.raw_os_error() == Some(libc::EMSGSIZE) {
+                        if ripdpi_runtime_platform::socket::OsError::of(&err)
+                            == Some(ripdpi_runtime_platform::socket::OsError::MessageTooLong)
+                        {
                             continue;
                         }
                         debug!(association_id, io_error_kind = ?err.kind(), os_error_code = err.raw_os_error(), "UDP association send failed");
@@ -205,7 +207,9 @@ pub(super) fn spawn_udp_worker(
                             result = session.send_tagged(&outbound.destination.target, &outbound.payload, id) => result,
                         };
                         if let Err(retry_err) = retried {
-                            if retry_err.raw_os_error() == Some(libc::EMSGSIZE) {
+                            if ripdpi_runtime_platform::socket::OsError::of(&retry_err)
+                                == Some(ripdpi_runtime_platform::socket::OsError::MessageTooLong)
+                            {
                                 continue;
                             }
                             debug!(association_id, io_error_kind = ?retry_err.kind(), os_error_code = retry_err.raw_os_error(), "UDP association retry failed");

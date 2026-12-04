@@ -2,7 +2,7 @@
 
 use std::fs::File;
 use std::io::{self, Read, Write};
-use std::os::fd::{AsRawFd, OwnedFd};
+use std::os::fd::OwnedFd;
 
 use tokio::io::Interest;
 use tokio::io::unix::AsyncFd;
@@ -19,17 +19,7 @@ pub struct PacketFd {
 impl PacketFd {
     pub fn new(fd: OwnedFd) -> io::Result<Self> {
         let file = File::from(fd);
-        // SAFETY: File owns this open descriptor. F_GETFL takes no third argument
-        // and does not change descriptor ownership.
-        let flags = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_GETFL) };
-        if flags == -1 {
-            return Err(io::Error::last_os_error());
-        }
-        // SAFETY: File keeps the descriptor open. F_SETFL takes the integer flag
-        // mask; existing status flags are preserved and ownership is unchanged.
-        if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK) } == -1 {
-            return Err(io::Error::last_os_error());
-        }
+        ripdpi_runtime_platform::socket::set_nonblocking(&file)?;
         // SAFETY: File owns a stable open descriptor. The private AsyncFd keeps
         // File alive, and no method exposes or replaces its owned descriptor.
         let io = unsafe { AsyncFd::register(file) }.map_err(io::Error::from)?;
@@ -73,6 +63,7 @@ impl PacketFd {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::fd::AsRawFd;
     use std::os::unix::net::UnixDatagram;
     use std::time::Duration;
 

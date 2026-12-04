@@ -149,7 +149,9 @@ impl Datagrams {
             Self::Udp(socket) => socket.send(frame).await,
             Self::Unix(socket) => match socket.try_send(frame) {
                 Err(error)
-                    if error.kind() == io::ErrorKind::WouldBlock || error.raw_os_error() == Some(libc::ENOBUFS) =>
+                    if error.kind() == io::ErrorKind::WouldBlock
+                        || ripdpi_runtime_platform::socket::OsError::of(&error)
+                            == Some(ripdpi_runtime_platform::socket::OsError::NoBufferSpace) =>
                 {
                     Ok(frame.len())
                 }
@@ -293,7 +295,7 @@ impl UdpSession {
                 if frame.len()
                     > ripdpi_socks5_core::udp_feedback::MAX_WIRE_LEN - ripdpi_socks5_core::udp_feedback::HEADER_LEN
                 {
-                    return Err(io::Error::from_raw_os_error(libc::EMSGSIZE));
+                    return Err(ripdpi_runtime_platform::socket::OsError::MessageTooLong.into());
                 }
                 ripdpi_socks5_core::udp_feedback::encode_request(nonce, id, &frame)?
             }

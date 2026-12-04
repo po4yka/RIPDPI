@@ -10,7 +10,6 @@ workspace = true
 [dependencies]
 getrandom = "0.4"
 ipnet = { workspace = true }
-libc = { workspace = true }
 ripdpi-tunnel-config = { workspace = true }
 ripdpi-tunnel-intercept = { workspace = true }
 ripdpi-flow-app-attribution = { workspace = true }
@@ -38,6 +37,7 @@ default = ["privileged-packets"]
 privileged-packets = ["ripdpi-tunnel-intercept/privileged-packets"]
 
 [dev-dependencies]
+libc = { workspace = true }
 nix = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "test-util", "time"] }
 tokio-test = "0.4"

@@ -61,7 +61,13 @@ pub(super) async fn write_tun_packet(
 /// The kernel had no memory for this packet. The descriptor is still valid, so the packet is
 /// lost like any other dropped packet and the tunnel keeps running.
 fn is_packet_drop(error: &io::Error) -> bool {
-    matches!(error.raw_os_error(), Some(libc::ENOBUFS | libc::ENOMEM))
+    matches!(
+        ripdpi_runtime_platform::socket::OsError::of(error),
+        Some(
+            ripdpi_runtime_platform::socket::OsError::NoBufferSpace
+                | ripdpi_runtime_platform::socket::OsError::NoMemory
+        )
+    )
 }
 
 /// # Cancel safety:
