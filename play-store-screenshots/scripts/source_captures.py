@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 from pathlib import Path
 
@@ -32,6 +33,11 @@ INPUT_PATHS = (
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_source_manifest(metadata: dict) -> None:
+    # Keep the generated receipt within the repository file size limit.
+    MANIFEST.write_text(json.dumps(metadata, ensure_ascii=False, indent=1) + "\n")
 
 
 def input_hashes(root: Path = ROOT) -> dict[str, str]:

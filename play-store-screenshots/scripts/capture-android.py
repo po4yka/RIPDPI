@@ -20,6 +20,7 @@ from xml.etree import ElementTree
 
 from capture_build import OUTPUT_METADATA, check_play_apk, check_play_output, verify
 from source_captures import FRAME_SIZE, DENSITY_DPI, DISPLAY_PROFILES, DISPLAY_OVERRIDES, DNS_CONTROLS, BACKUP_CONTROLS, RELAY_ADVANCED, RELAY_EDGE_CONTROLS, RELAY_SECTIONS, display_profile, STATUS_BAR, HOME_SCROLL_PIXELS, LOCALES, MANIFEST, PROJECT, ROOT, SCREENS, PACKAGE, VARIANT, SOURCE_SCHEMA_VERSION, input_hashes, inputs_sha256, sha256, whole_control_in_viewport, matches_control_size
+from source_captures import write_source_manifest
 
 
 
@@ -701,7 +702,7 @@ def record_manifest(device: CaptureDevice, apk: Path, xray_artifacts: Path, buil
         "runReceipts": device.receipts,
         "uiInputsSha256": inputs_sha256(inputs), "uiInputs": inputs, "images": images,
     }
-    MANIFEST.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
+    write_source_manifest(metadata)
 
 
 def show_capture_route(device: CaptureDevice, locale: str, name: str, route: str, *,
