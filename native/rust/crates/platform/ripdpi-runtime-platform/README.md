@@ -41,8 +41,8 @@ helper and a local path at call time.
 
 ## Dependencies
 
-- **Upstream:** `ripdpi-capabilities`, `ripdpi-config`, `ripdpi-desync`,
-  `ripdpi-ipfrag`, `ripdpi-native-protect`, `ripdpi-privileged-ops`,
+- **Upstream:** `ripdpi-capabilities`, `ripdpi-ipfrag`,
+  `ripdpi-native-protect`, `ripdpi-packets`, `ripdpi-privileged-ops`,
   `ripdpi-root-helper-protocol`; plus `libc`, `nix`,
   `serde`, `serde_json`, `tracing`.
 - **Downstream (10 direct consumers):** `ripdpi-proxy-runtime-adapter`,

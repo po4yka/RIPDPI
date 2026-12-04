@@ -19,7 +19,7 @@ pub fn send_multi_disorder_tcp(
     inter_segment_delay_ms: u32,
     md5sig: bool,
     original_flags: DesyncTcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     let runtime_segments = to_runtime_payload_segments(segments);
     runtime_platform::raw_packet::send_multi_disorder_tcp(

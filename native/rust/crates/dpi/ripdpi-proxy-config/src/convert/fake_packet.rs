@@ -1,7 +1,8 @@
 use ripdpi_config::{
-    EntropyMode, FM_DUPSID, FM_ORIG, FM_PADENCAP, FM_RAND, FM_RNDSNI, FakePacketSource, IpIdMode, SeqOverlapFakeMode,
+    EntropyMode, FM_DUPSID, FM_ORIG, FM_PADENCAP, FM_RAND, FM_RNDSNI, FakePacketSource, SeqOverlapFakeMode,
     TcpChainStepKind, WsizeConfig,
 };
+use ripdpi_packets::IpIdMode;
 use ripdpi_packets::{HttpFakeProfile, TlsFakeProfile, UdpFakeProfile};
 
 use crate::types::{

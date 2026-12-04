@@ -1,4 +1,5 @@
 pub use ripdpi_config::*;
+pub use ripdpi_packets::IpIdMode;
 
 mod cache;
 mod delayed_connect;

@@ -5,7 +5,7 @@ use std::net::TcpStream;
 use std::os::fd::AsRawFd;
 use std::time::Duration;
 
-use ripdpi_desync::TcpSegmentHint;
+use ripdpi_packets::TcpSegmentHint;
 
 use super::r#trait::{TcpFakeSender, TcpFragmentSender, TcpPayloadSender, TcpPlatformCapabilities, TcpSocketOptions};
 use super::types::{
@@ -80,7 +80,7 @@ impl TcpFakeSender for TestTcpDesyncPlatform {
         _default_ttl: u8,
         _protect_path: Option<&str>,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
@@ -100,7 +100,7 @@ impl TcpFakeSender for TestTcpDesyncPlatform {
         _md5sig: bool,
         _default_ttl: u8,
         options: FakeTcpOptions<'_>,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         _wait: TcpStageWait,
     ) -> io::Result<()> {
         if !options.fake_flags.is_empty() || !options.orig_flags.is_empty() {
@@ -121,7 +121,7 @@ impl TcpPayloadSender for TestTcpDesyncPlatform {
         _protect_path: Option<&str>,
         _md5sig: bool,
         _timestamp_delta_ticks: Option<i32>,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         _wait: TcpStageWait,
     ) -> io::Result<()> {
         let mut stream = stream;
@@ -139,7 +139,7 @@ impl TcpPayloadSender for TestTcpDesyncPlatform {
         _protect_path: Option<&str>,
         _md5sig: bool,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         Err(io::Error::new(io::ErrorKind::Unsupported, "flagged tcp payload unsupported"))
     }
@@ -153,7 +153,7 @@ impl TcpPayloadSender for TestTcpDesyncPlatform {
         _protect_path: Option<&str>,
         _md5sig: bool,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         Err(io::Error::new(io::ErrorKind::Unsupported, "packet-owned TCP desync requires TCP_INFO support"))
     }
@@ -170,7 +170,7 @@ impl TcpFragmentSender for TestTcpDesyncPlatform {
         _disorder: bool,
         _ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
@@ -191,7 +191,7 @@ impl TcpFragmentSender for TestTcpDesyncPlatform {
         _inter_segment_delay_ms: u32,
         _md5sig: bool,
         _original_flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         Err(io::Error::new(io::ErrorKind::Unsupported, "packet-owned TCP desync requires TCP_INFO support"))
     }

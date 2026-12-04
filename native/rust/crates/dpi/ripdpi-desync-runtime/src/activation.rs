@@ -11,7 +11,7 @@ pub fn activation_context_from_progress(
     progress: OutboundProgress,
     transport: ActivationTransport,
     payload: Option<&[u8]>,
-    tcp_segment_hint: Option<ripdpi_desync::TcpSegmentHint>,
+    tcp_segment_hint: Option<ripdpi_packets::TcpSegmentHint>,
     tcp_activation_state: Option<platform::TcpActivationState>,
     resolved_fake_ttl: Option<u8>,
     adaptive: AdaptivePlannerHints,

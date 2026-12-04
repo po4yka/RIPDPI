@@ -6,10 +6,10 @@ use crate::{ProxyUiConfig, ProxyUiUdpChainStep, runtime_config_from_ui};
 #[test]
 fn udp_group_applies_edition_ipv4_id_policy() {
     for (name, expected) in [
-        ("seq", ripdpi_config::IpIdMode::Seq),
-        ("seqgroup", ripdpi_config::IpIdMode::SeqGroup),
-        ("rnd", ripdpi_config::IpIdMode::Rnd),
-        ("zero", ripdpi_config::IpIdMode::Zero),
+        ("seq", ripdpi_packets::IpIdMode::Seq),
+        ("seqgroup", ripdpi_packets::IpIdMode::SeqGroup),
+        ("rnd", ripdpi_packets::IpIdMode::Rnd),
+        ("zero", ripdpi_packets::IpIdMode::Zero),
     ] {
         let mut ui = ProxyUiConfig::default();
         ui.protocols.desync_udp = true;

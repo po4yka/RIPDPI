@@ -43,7 +43,7 @@ fn activation_context_from_progress_maps_tcp_state_and_ech_from_payload() {
         progress,
         ActivationTransport::Tcp,
         Some(&payload),
-        Some(ripdpi_desync::TcpSegmentHint {
+        Some(ripdpi_packets::TcpSegmentHint {
             snd_mss: Some(1300),
             advmss: Some(1400),
             pmtu: Some(1500),

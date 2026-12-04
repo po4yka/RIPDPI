@@ -1,7 +1,7 @@
-use ripdpi_packets::{HttpFakeProfile, TlsFakeProfile, UdpFakeProfile};
+use ripdpi_packets::{HttpFakeProfile, IpIdMode, TlsFakeProfile, UdpFakeProfile};
 
 use super::{
-    ActivationFilter, FakePacketSource, FilterSet, IpIdMode, NumericRange, OffsetExpr, RotationPolicy, TcpChainStep,
+    ActivationFilter, FakePacketSource, FilterSet, NumericRange, OffsetExpr, RotationPolicy, TcpChainStep,
     UdpChainStep, UpstreamSocksConfig, WsizeConfig,
 };
 

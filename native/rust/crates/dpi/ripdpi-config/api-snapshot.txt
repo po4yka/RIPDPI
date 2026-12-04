@@ -92,11 +92,6 @@ pub ripdpi_config::FakePacketSource::Profile
 #[non_exhaustive] pub enum ripdpi_config::FakeSeqMode
 pub ripdpi_config::FakeSeqMode::Duplicate
 pub ripdpi_config::FakeSeqMode::Sequential
-#[non_exhaustive] pub enum ripdpi_config::IpIdMode
-pub ripdpi_config::IpIdMode::Rnd
-pub ripdpi_config::IpIdMode::Seq
-pub ripdpi_config::IpIdMode::SeqGroup
-pub ripdpi_config::IpIdMode::Zero
 pub enum ripdpi_config::OffsetBase
 pub ripdpi_config::OffsetBase::Abs
 pub ripdpi_config::OffsetBase::AutoBalanced
@@ -297,7 +292,7 @@ pub ripdpi_config::DesyncGroupActionSettings::fake_tls_secondary_profile: core::
 pub ripdpi_config::DesyncGroupActionSettings::fake_tls_size: i32
 pub ripdpi_config::DesyncGroupActionSettings::fake_tls_source: ripdpi_config::FakePacketSource
 pub ripdpi_config::DesyncGroupActionSettings::http_fake_profile: ripdpi_packets::fake_profiles::HttpFakeProfile
-pub ripdpi_config::DesyncGroupActionSettings::ip_id_mode: core::option::Option<ripdpi_config::IpIdMode>
+pub ripdpi_config::DesyncGroupActionSettings::ip_id_mode: core::option::Option<ripdpi_packets::types::IpIdMode>
 pub ripdpi_config::DesyncGroupActionSettings::md5sig: bool
 pub ripdpi_config::DesyncGroupActionSettings::mod_http: u32
 pub ripdpi_config::DesyncGroupActionSettings::oob_data: core::option::Option<u8>

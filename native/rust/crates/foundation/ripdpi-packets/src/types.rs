@@ -184,6 +184,41 @@ impl OracleRng {
     }
 }
 
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IpIdMode {
+    Seq,
+    SeqGroup,
+    Rnd,
+    Zero,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TcpSegmentHint {
+    pub snd_mss: Option<i64>,
+    pub advmss: Option<i64>,
+    pub pmtu: Option<i64>,
+    pub ip_header_overhead: i64,
+}
+
+impl TcpSegmentHint {
+    pub fn adaptive_budget(self) -> i64 {
+        if self.snd_mss.is_some_and(|value| value >= 64) {
+            return self.snd_mss.unwrap_or(1448);
+        }
+        if self.advmss.is_some_and(|value| value >= 64) {
+            return self.advmss.unwrap_or(1448);
+        }
+        if let Some(value) = self.pmtu {
+            let adjusted = value.saturating_sub(self.ip_header_overhead);
+            if adjusted > 0 {
+                return adjusted;
+            }
+        }
+        1448
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -192,5 +227,28 @@ mod tests {
     fn oracle_rng_next_mod_zero_returns_zero() {
         let mut rng = OracleRng::seeded(42);
         assert_eq!(rng.next_mod(0), 0);
+    }
+
+    #[test]
+    fn tcp_segment_hint_budget_uses_fallback_order() {
+        assert_eq!(
+            TcpSegmentHint { snd_mss: Some(96), advmss: Some(120), pmtu: Some(1500), ip_header_overhead: 40 }
+                .adaptive_budget(),
+            96,
+        );
+        assert_eq!(
+            TcpSegmentHint { snd_mss: Some(63), advmss: Some(120), pmtu: Some(1500), ip_header_overhead: 40 }
+                .adaptive_budget(),
+            120,
+        );
+        assert_eq!(
+            TcpSegmentHint { snd_mss: None, advmss: Some(63), pmtu: Some(1500), ip_header_overhead: 40 }
+                .adaptive_budget(),
+            1460,
+        );
+        assert_eq!(
+            TcpSegmentHint { snd_mss: None, advmss: None, pmtu: None, ip_header_overhead: 40 }.adaptive_budget(),
+            1448,
+        );
     }
 }

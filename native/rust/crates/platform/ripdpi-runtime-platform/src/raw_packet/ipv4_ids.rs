@@ -1,7 +1,7 @@
 //! Runtime-adaptation — process-global IPv4 identification allocator.
 //!
 //! Proposes IPv4 IP-ID values for locally crafted packets, keyed per flow,
-//! honouring the configured [`IpIdMode`](ripdpi_config::IpIdMode) (sequential,
+//! honouring the configured [`IpIdMode`](ripdpi_packets::IpIdMode) (sequential,
 //! grouped, random, zero). State is a process-global `OnceLock<Mutex<...>>`
 //! shared across all flows. The `fake_send` / `ip_fragmentation` modules use
 //! these proposals for local and root-helper sends.
@@ -12,7 +12,7 @@ use std::io;
 use std::net::{SocketAddr, SocketAddrV4, TcpStream, UdpSocket};
 use std::sync::OnceLock;
 
-use ripdpi_config::IpIdMode;
+use ripdpi_packets::IpIdMode;
 use std::sync::Mutex;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

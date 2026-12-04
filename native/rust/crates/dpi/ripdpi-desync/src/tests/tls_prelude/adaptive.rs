@@ -1,4 +1,5 @@
 use super::*;
+use ripdpi_packets::TcpSegmentHint;
 
 pub(in crate::tests) fn captured_hellos() -> [(&'static [u8], usize); 2] {
     // Payload coordinates from the captured ClientHello field layouts.

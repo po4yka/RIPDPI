@@ -19,7 +19,7 @@ impl TcpPayloadSender for RuntimeTcpDesyncPlatform {
         protect_path: Option<&str>,
         md5sig: bool,
         timestamp_delta_ticks: Option<i32>,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         wait: TcpStageWait,
     ) -> io::Result<()> {
         ordered_segments::send_ordered_tcp_segments(
@@ -44,7 +44,7 @@ impl TcpPayloadSender for RuntimeTcpDesyncPlatform {
         protect_path: Option<&str>,
         md5sig: bool,
         flags: DesyncTcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         flagged_payload::send_flagged_tcp_payload(stream, payload, default_ttl, protect_path, md5sig, flags, ip_id_mode)
     }
@@ -59,7 +59,7 @@ impl TcpPayloadSender for RuntimeTcpDesyncPlatform {
         protect_path: Option<&str>,
         md5sig: bool,
         flags: DesyncTcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         seq_overlap::send_seqovl_tcp(
             stream,

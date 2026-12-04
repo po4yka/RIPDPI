@@ -70,7 +70,7 @@ pub struct UdpActionExecContext<'a> {
     pub target: SocketAddr,
     pub default_ttl: u8,
     pub protect_path: Option<&'a str>,
-    pub ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    pub ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     /// When `true`, the upstream socket is connected to a SOCKS5 UDP relay
     /// endpoint (not the final target directly). Every datagram written to it
     /// must therefore be wrapped in an RFC 1928 UDP request header addressing

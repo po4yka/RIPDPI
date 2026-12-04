@@ -73,7 +73,7 @@ impl TcpPlatformCapabilities for ReceiptTestPlatform {
         true
     }
 
-    fn tcp_segment_hint(&self, _stream: &TcpStream) -> io::Result<Option<ripdpi_desync::TcpSegmentHint>> {
+    fn tcp_segment_hint(&self, _stream: &TcpStream) -> io::Result<Option<ripdpi_packets::TcpSegmentHint>> {
         Ok(None)
     }
 
@@ -112,7 +112,7 @@ impl TcpFakeSender for ReceiptTestPlatform {
         _default_ttl: u8,
         protect_path: Option<&str>,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         self.fake_rst_ttls.lock().expect("fake rst ttl log").push(stream.ttl().expect("read socket ttl"));
         self.fake_rst_protect_paths.lock().expect("fake rst protect log").push(protect_path.map(str::to_owned));
@@ -150,7 +150,7 @@ impl TcpFakeSender for ReceiptTestPlatform {
         _md5sig: bool,
         _default_ttl: u8,
         options: FakeTcpOptions<'_>,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         _wait: TcpStageWait,
     ) -> io::Result<()> {
         if self.raw_unavailable && _fake_prefix.len() > original_prefix.len() {
@@ -196,7 +196,7 @@ impl TcpPayloadSender for ReceiptTestPlatform {
         _protect_path: Option<&str>,
         _md5sig: bool,
         _timestamp_delta_ticks: Option<i32>,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         _wait: TcpStageWait,
     ) -> io::Result<()> {
         let mut faults = self.faults.lock().expect("receipt fault queue");
@@ -235,7 +235,7 @@ impl TcpPayloadSender for ReceiptTestPlatform {
         _protect_path: Option<&str>,
         _md5sig: bool,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         if let Some(result) = self.flagged_fault(_stream, _payload) {
             return result;
@@ -252,7 +252,7 @@ impl TcpPayloadSender for ReceiptTestPlatform {
         _protect_path: Option<&str>,
         _md5sig: bool,
         _flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         let mut faults = self.faults.lock().expect("receipt fault queue");
         if let Some(FaultSpec::SeqOverlap(kind)) = faults.front() {

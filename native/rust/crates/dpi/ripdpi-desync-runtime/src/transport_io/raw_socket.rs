@@ -13,7 +13,7 @@ pub(crate) fn send_fake_tcp(
     md5sig: bool,
     default_ttl: u8,
     options: platform::FakeTcpOptions<'_>,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     wait: platform::TcpStageWait,
 ) -> io::Result<()> {
     platform::send_fake_tcp(stream, original_prefix, fake_prefix, ttl, md5sig, default_ttl, options, ip_id_mode, wait)
@@ -28,7 +28,7 @@ pub(crate) fn send_ordered_tcp_segments(
     protect_path: Option<&str>,
     md5sig: bool,
     timestamp_delta_ticks: Option<i32>,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     wait: platform::TcpStageWait,
 ) -> io::Result<()> {
     platform::send_ordered_tcp_segments(
@@ -51,7 +51,7 @@ pub(crate) fn send_flagged_tcp_payload(
     protect_path: Option<&str>,
     md5sig: bool,
     flags: platform::TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     platform::send_flagged_tcp_payload(stream, payload, default_ttl, protect_path, md5sig, flags, ip_id_mode)
 }
@@ -66,7 +66,7 @@ pub(crate) fn send_ip_fragmented_tcp(
     disorder: bool,
     ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
     flags: platform::TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     platform::send_ip_fragmented_tcp(
         stream,

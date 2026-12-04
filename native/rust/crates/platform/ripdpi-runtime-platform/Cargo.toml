@@ -13,8 +13,7 @@ privileged-packets = ["ripdpi-capabilities/privileged-packets", "dep:ripdpi-root
 
 [dependencies]
 ripdpi-capabilities = { workspace = true }
-ripdpi-config = { workspace = true }
-ripdpi-desync = { workspace = true }
+ripdpi-packets = { workspace = true }
 ripdpi-ipfrag = { workspace = true }
 ripdpi-native-protect = { workspace = true }
 ripdpi-privileged-ops = { workspace = true }

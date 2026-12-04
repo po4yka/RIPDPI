@@ -15,7 +15,7 @@ pub fn send_flagged_tcp_payload(
     protect_path: Option<&str>,
     md5sig: bool,
     flags: DesyncTcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     runtime_platform::raw_packet::send_flagged_tcp_payload(
         stream,

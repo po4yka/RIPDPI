@@ -16,7 +16,7 @@ pub fn send_ordered_tcp_segments(
     protect_path: Option<&str>,
     md5sig: bool,
     timestamp_delta_ticks: Option<i32>,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     wait: TcpStageWait,
 ) -> io::Result<()> {
     let runtime_segments = to_runtime_ordered_segments(segments);

@@ -13,8 +13,7 @@ a replacement fd, swapped in by the caller via `dup2()`.
 
 ## Dependency direction
 
-**Upstream:** `ripdpi-capabilities`, `ripdpi-config`, `ripdpi-desync`,
-`ripdpi-ipfrag`. **Downstream:** `ripdpi-root-helper`, `ripdpi-runtime-platform`.
+**Upstream:** `ripdpi-capabilities`, `ripdpi-ipfrag`, `ripdpi-packets`. **Downstream:** `ripdpi-root-helper`, `ripdpi-runtime-platform`.
 
 ## Non-root fallback
 

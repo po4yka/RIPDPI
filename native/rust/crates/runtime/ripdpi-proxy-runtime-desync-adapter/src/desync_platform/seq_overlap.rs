@@ -16,7 +16,7 @@ pub fn send_seqovl_tcp(
     protect_path: Option<&str>,
     md5sig: bool,
     flags: DesyncTcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     runtime_platform::raw_packet::send_seqovl_tcp(
         stream,

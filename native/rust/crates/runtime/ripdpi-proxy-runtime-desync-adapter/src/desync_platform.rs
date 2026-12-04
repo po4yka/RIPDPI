@@ -65,7 +65,7 @@ pub struct TcpActivationProbe {
     pub mss: Option<i64>,
 }
 
-pub fn tcp_segment_hint(stream: &TcpStream) -> Option<ripdpi_desync::TcpSegmentHint> {
+pub fn tcp_segment_hint(stream: &TcpStream) -> Option<ripdpi_packets::TcpSegmentHint> {
     capability::tcp_segment_hint(stream)
 }
 
@@ -259,7 +259,7 @@ pub fn activation_context_from_progress(
     progress: OutboundProgress,
     transport: ripdpi_desync::ActivationTransport,
     payload: Option<&[u8]>,
-    tcp_segment_hint: Option<ripdpi_desync::TcpSegmentHint>,
+    tcp_segment_hint: Option<ripdpi_packets::TcpSegmentHint>,
     tcp_activation_state: Option<TcpActivationProbe>,
     resolved_fake_ttl: Option<u8>,
     adaptive: ripdpi_desync::AdaptivePlannerHints,

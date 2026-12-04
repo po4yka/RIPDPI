@@ -1,7 +1,7 @@
 use std::io;
 use std::net::TcpStream;
 
-use ripdpi_config::IpIdMode;
+use ripdpi_packets::IpIdMode;
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
 #[cfg(feature = "privileged-packets")]

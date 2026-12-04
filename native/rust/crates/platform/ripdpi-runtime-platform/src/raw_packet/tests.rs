@@ -1,7 +1,7 @@
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::path::Path;
 
-use ripdpi_config::IpIdMode;
+use ripdpi_packets::IpIdMode;
 
 use super::ipv4_ids::{Ipv4IdAllocator, reserve_ipv4_identifications};
 

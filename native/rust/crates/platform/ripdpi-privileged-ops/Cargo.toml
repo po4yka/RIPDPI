@@ -16,8 +16,7 @@ etherparse = { workspace = true, optional = true }
 libc = { workspace = true }
 nix = { workspace = true }
 ripdpi-capabilities = { workspace = true }
-ripdpi-config = { workspace = true }
-ripdpi-desync = { workspace = true }
+ripdpi-packets = { workspace = true }
 ripdpi-ipfrag = { workspace = true }
 serde = { workspace = true }
 socket2 = { workspace = true, features = ["all"] }

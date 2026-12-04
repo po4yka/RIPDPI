@@ -15,6 +15,7 @@ metrics = { workspace = true }
 nix = { workspace = true }
 ripdpi-failure-classifier = { workspace = true }
 ripdpi-config = { workspace = true }
+ripdpi-packets = { workspace = true }
 ripdpi-proxy-config = { workspace = true }
 ripdpi-proxy-runtime-desync-adapter = { workspace = true }
 ripdpi-runtime-api = { workspace = true }

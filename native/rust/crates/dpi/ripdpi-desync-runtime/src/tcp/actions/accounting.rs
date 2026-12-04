@@ -4,7 +4,7 @@ pub(super) struct ActionContext {
     pub(super) strategy_family: Option<&'static str>,
     pub(super) default_ttl: u8,
     pub(super) md5sig: bool,
-    pub(super) ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    pub(super) ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 }
 
 pub(super) struct FallbackAccounting {

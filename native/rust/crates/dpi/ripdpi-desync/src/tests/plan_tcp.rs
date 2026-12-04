@@ -1,4 +1,5 @@
 use super::*;
+use ripdpi_packets::TcpSegmentHint;
 
 fn tcp_context_with_hint(payload: &[u8], tcp_segment_hint: TcpSegmentHint) -> ActivationContext {
     ActivationContext { tcp_segment_hint: Some(tcp_segment_hint), ..tcp_context(payload) }
@@ -30,28 +31,6 @@ fn plan_tcp_rejects_send_offset_before_cursor() {
     ];
 
     assert!(plan_tcp(&group, payload, 7, 64, tcp_context(payload)).is_err());
-}
-
-#[test]
-fn tcp_segment_hint_budget_uses_fallback_order() {
-    assert_eq!(
-        TcpSegmentHint { snd_mss: Some(96), advmss: Some(120), pmtu: Some(1500), ip_header_overhead: 40 }
-            .adaptive_budget(),
-        96,
-    );
-    assert_eq!(
-        TcpSegmentHint { snd_mss: Some(63), advmss: Some(120), pmtu: Some(1500), ip_header_overhead: 40 }
-            .adaptive_budget(),
-        120,
-    );
-    assert_eq!(
-        TcpSegmentHint { snd_mss: None, advmss: Some(63), pmtu: Some(1500), ip_header_overhead: 40 }.adaptive_budget(),
-        1460,
-    );
-    assert_eq!(
-        TcpSegmentHint { snd_mss: None, advmss: None, pmtu: None, ip_header_overhead: 40 }.adaptive_budget(),
-        1448,
-    );
 }
 
 #[test]

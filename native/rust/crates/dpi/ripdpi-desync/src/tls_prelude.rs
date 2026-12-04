@@ -2,11 +2,11 @@ use crate::offset::{gen_offset, insert_boundary, random_tail_fragment_lengths, r
 use crate::proto::init_proto_info;
 use crate::types::{
     ActivationContext, ActivationTcpState, ActivationTransport, AdaptivePlannerHints, AdaptiveTlsRandRecProfile,
-    DesyncError, ProtoInfo, TamperResult, TcpSegmentHint, TlsPreludeApplication, activation_filter_matches,
+    DesyncError, ProtoInfo, TamperResult, TlsPreludeApplication, activation_filter_matches,
 };
 use ripdpi_config::{DesyncGroup, TcpChainStep, TcpChainStepKind, TcpTlsRandRecPayload};
 use ripdpi_packets::{
-    IS_HTTP, OracleRng, is_complete_tls_client_hello, is_tls_client_hello, mod_http_inplace,
+    IS_HTTP, OracleRng, TcpSegmentHint, is_complete_tls_client_hello, is_tls_client_hello, mod_http_inplace,
     parse_tls_client_hello_layout,
 };
 use ripdpi_tls_profiles::{TlsTemplateFirstFlightPlan, apply_record_choreography, plan_first_flight};

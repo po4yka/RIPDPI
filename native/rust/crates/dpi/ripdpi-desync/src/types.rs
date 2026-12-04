@@ -4,7 +4,7 @@ use ripdpi_config::{
     ActivationFilter, DesyncGroup, EntropyMode, NumericRange, OffsetBase, QuicFakeProfile, TcpChainStepKind,
 };
 use ripdpi_ipfrag::Ipv6ExtHeaders;
-use ripdpi_packets::{HttpMarkerInfo, TlsMarkerInfo};
+use ripdpi_packets::{HttpMarkerInfo, TcpSegmentHint, TlsMarkerInfo};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct TlsProtoInfo {
@@ -44,32 +44,6 @@ impl ProtoInfo {
 pub enum ActivationTransport {
     Tcp,
     Udp,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TcpSegmentHint {
-    pub snd_mss: Option<i64>,
-    pub advmss: Option<i64>,
-    pub pmtu: Option<i64>,
-    pub ip_header_overhead: i64,
-}
-
-impl TcpSegmentHint {
-    pub fn adaptive_budget(self) -> i64 {
-        if self.snd_mss.is_some_and(|value| value >= 64) {
-            return self.snd_mss.unwrap_or(1448);
-        }
-        if self.advmss.is_some_and(|value| value >= 64) {
-            return self.advmss.unwrap_or(1448);
-        }
-        if let Some(value) = self.pmtu {
-            let adjusted = value.saturating_sub(self.ip_header_overhead);
-            if adjusted > 0 {
-                return adjusted;
-            }
-        }
-        1448
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

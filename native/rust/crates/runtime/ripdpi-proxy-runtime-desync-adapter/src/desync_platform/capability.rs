@@ -20,7 +20,7 @@ impl TcpPlatformCapabilities for RuntimeTcpDesyncPlatform {
         supports_fake_retransmit()
     }
 
-    fn tcp_segment_hint(&self, stream: &TcpStream) -> io::Result<Option<ripdpi_desync::TcpSegmentHint>> {
+    fn tcp_segment_hint(&self, stream: &TcpStream) -> io::Result<Option<ripdpi_packets::TcpSegmentHint>> {
         tcp_segment_hint_result(stream)
     }
 
@@ -41,7 +41,7 @@ pub fn supports_fake_retransmit() -> bool {
     runtime_platform::tcp::supports_fake_retransmit()
 }
 
-pub fn tcp_segment_hint_result(stream: &TcpStream) -> io::Result<Option<ripdpi_desync::TcpSegmentHint>> {
+pub fn tcp_segment_hint_result(stream: &TcpStream) -> io::Result<Option<ripdpi_packets::TcpSegmentHint>> {
     runtime_platform::tcp::tcp_segment_hint(stream)
 }
 
@@ -55,7 +55,7 @@ pub fn tcp_activation_state_result(stream: &TcpStream) -> io::Result<Option<Desy
     })
 }
 
-pub fn tcp_segment_hint(stream: &TcpStream) -> Option<ripdpi_desync::TcpSegmentHint> {
+pub fn tcp_segment_hint(stream: &TcpStream) -> Option<ripdpi_packets::TcpSegmentHint> {
     runtime_platform::tcp::tcp_segment_hint(stream).ok().flatten()
 }
 

@@ -2,7 +2,7 @@ use std::io;
 use std::net::TcpStream;
 use std::time::Duration;
 
-use ripdpi_desync::TcpSegmentHint;
+use ripdpi_packets::TcpSegmentHint;
 
 use super::registry::with_current;
 use super::types::{
@@ -46,7 +46,7 @@ pub fn send_fake_rst(
     default_ttl: u8,
     protect_path: Option<&str>,
     flags: TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     with_current(|platform| platform.send_fake_rst(stream, default_ttl, protect_path, flags, ip_id_mode))
         .map_err(super::TcpFragmentSendError::classify)
@@ -61,7 +61,7 @@ pub fn send_fake_tcp(
     md5sig: bool,
     default_ttl: u8,
     options: FakeTcpOptions<'_>,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     wait: TcpStageWait,
 ) -> io::Result<()> {
     with_current(|platform| {
@@ -88,7 +88,7 @@ pub fn send_ordered_tcp_segments(
     protect_path: Option<&str>,
     md5sig: bool,
     timestamp_delta_ticks: Option<i32>,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     wait: TcpStageWait,
 ) -> io::Result<()> {
     with_current(|platform| {
@@ -114,7 +114,7 @@ pub fn send_flagged_tcp_payload(
     protect_path: Option<&str>,
     md5sig: bool,
     flags: TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     with_current(|platform| {
         platform.send_flagged_tcp_payload(stream, payload, default_ttl, protect_path, md5sig, flags, ip_id_mode)
@@ -130,7 +130,7 @@ pub fn send_seqovl_tcp(
     protect_path: Option<&str>,
     md5sig: bool,
     flags: TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     with_current(|platform| {
         platform.send_seqovl_tcp(stream, real_chunk, fake_prefix, default_ttl, protect_path, md5sig, flags, ip_id_mode)
@@ -147,7 +147,7 @@ pub fn send_ip_fragmented_tcp(
     disorder: bool,
     ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
     flags: TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     with_current(|platform| {
         platform.send_ip_fragmented_tcp(
@@ -174,7 +174,7 @@ pub fn send_multi_disorder_tcp(
     inter_segment_delay_ms: u32,
     md5sig: bool,
     original_flags: TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     with_current(|platform| {
         platform.send_multi_disorder_tcp(

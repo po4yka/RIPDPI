@@ -2,7 +2,8 @@ use std::io;
 use std::net::SocketAddr;
 use std::time::Duration;
 
-use ripdpi_config::{IpIdMode, RuntimeConfig, UdpChainStepKind};
+use ripdpi_config::{RuntimeConfig, UdpChainStepKind};
+use ripdpi_packets::IpIdMode;
 
 use super::shared::connect_timeout;
 
@@ -137,7 +138,8 @@ pub fn ensure_default_ttl(
 
 #[cfg(test)]
 mod tests {
-    use ripdpi_config::{DesyncGroup, IpIdMode, RuntimeConfig};
+    use ripdpi_config::{DesyncGroup, RuntimeConfig};
+    use ripdpi_packets::IpIdMode;
 
     use super::*;
 

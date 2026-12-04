@@ -22,7 +22,7 @@ impl TcpFragmentSender for RuntimeTcpDesyncPlatform {
         disorder: bool,
         ipv6_ext: crate::ip_fragmentation::Ipv6ExtHeaders,
         flags: DesyncTcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         send_ip_fragmented_tcp(
             stream,
@@ -48,7 +48,7 @@ impl TcpFragmentSender for RuntimeTcpDesyncPlatform {
         inter_segment_delay_ms: u32,
         md5sig: bool,
         original_flags: DesyncTcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         super::multi_disorder::send_multi_disorder_tcp(
             stream,
@@ -74,7 +74,7 @@ pub fn send_ip_fragmented_tcp(
     disorder: bool,
     ipv6_ext: crate::ip_fragmentation::Ipv6ExtHeaders,
     flags: DesyncTcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     runtime_platform::raw_packet::send_ip_fragmented_tcp(
         stream,

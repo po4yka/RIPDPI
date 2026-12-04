@@ -10,7 +10,7 @@ use std::os::fd::AsRawFd;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use ripdpi_desync::TcpSegmentHint;
+use ripdpi_packets::TcpSegmentHint;
 
 use crate::linux::socket_options::getsockopt_raw;
 use crate::{TcpAckProgress, TcpActivationState};

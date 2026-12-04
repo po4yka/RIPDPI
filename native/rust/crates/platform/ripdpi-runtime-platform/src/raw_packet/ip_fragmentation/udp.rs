@@ -13,7 +13,7 @@ use std::net::{SocketAddr, UdpSocket};
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use std::os::fd::AsFd;
 
-use ripdpi_config::IpIdMode;
+use ripdpi_packets::IpIdMode;
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use super::super::ipv4_ids::{fragment_identification, reserve_udp_ipv4_identifications};

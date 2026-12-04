@@ -17,7 +17,7 @@ impl TcpFakeSender for RuntimeTcpDesyncPlatform {
         default_ttl: u8,
         protect_path: Option<&str>,
         flags: DesyncTcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         send_fake_rst(stream, default_ttl, protect_path, flags, ip_id_mode)
     }
@@ -32,7 +32,7 @@ impl TcpFakeSender for RuntimeTcpDesyncPlatform {
         md5sig: bool,
         default_ttl: u8,
         options: DesyncFakeTcpOptions<'_>,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         wait: TcpStageWait,
     ) -> io::Result<()> {
         send_fake_tcp(stream, original_prefix, fake_prefix, ttl, md5sig, default_ttl, options, ip_id_mode, wait)
@@ -44,7 +44,7 @@ pub fn send_fake_rst(
     default_ttl: u8,
     protect_path: Option<&str>,
     flags: DesyncTcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
 ) -> io::Result<()> {
     runtime_platform::raw_packet::send_fake_rst(stream, default_ttl, protect_path, to_runtime_flags(flags), ip_id_mode)
         .map_err(super::fragmentation::project_fragment_error)
@@ -59,7 +59,7 @@ pub fn send_fake_tcp(
     md5sig: bool,
     default_ttl: u8,
     options: DesyncFakeTcpOptions<'_>,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     wait: TcpStageWait,
 ) -> io::Result<()> {
     runtime_platform::raw_packet::send_fake_tcp(

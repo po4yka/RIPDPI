@@ -8,7 +8,7 @@ use std::io;
 use std::net::TcpStream;
 use std::os::fd::AsRawFd;
 
-use ripdpi_desync::TcpSegmentHint;
+use ripdpi_packets::TcpSegmentHint;
 
 pub use crate::raw_packet::retransmit::{seqovl_supported, supports_fake_retransmit};
 pub use ripdpi_privileged_ops::{TcpAckProgress, TcpActivationState, TcpStageWait};

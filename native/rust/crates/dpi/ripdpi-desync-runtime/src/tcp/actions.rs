@@ -34,7 +34,7 @@ pub(crate) fn execute_tcp_actions(
     strategy_family: Option<&'static str>,
     session_ttl_unavailable: &AtomicBool,
     md5sig: bool,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     pcap_hook: Option<&PcapHook>,
 ) -> Result<usize, OutboundSendError> {
     execute_tcp_actions_with_ttl_state(
@@ -69,7 +69,7 @@ pub(crate) fn execute_tcp_actions_with_ttl_state(
     strategy_family: Option<&'static str>,
     session_ttl_unavailable: &AtomicBool,
     md5sig: bool,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     pcap_hook: Option<&PcapHook>,
 ) -> Result<TcpActionsOutcome, OutboundSendError> {
     // Snapshot the per-connection TTL lowering capabilities once so action

@@ -20,7 +20,7 @@ use std::net::TcpStream;
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use std::os::fd::{AsFd, AsRawFd, IntoRawFd};
 
-use ripdpi_config::IpIdMode;
+use ripdpi_packets::IpIdMode;
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use super::super::ipv4_ids::reserve_stream_ipv4_identifications;

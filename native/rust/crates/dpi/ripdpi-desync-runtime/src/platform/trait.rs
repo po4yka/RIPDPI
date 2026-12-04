@@ -2,7 +2,7 @@ use std::io;
 use std::net::TcpStream;
 use std::time::Duration;
 
-use ripdpi_desync::TcpSegmentHint;
+use ripdpi_packets::TcpSegmentHint;
 
 use super::types::{
     FakeTcpOptions, OrderedTcpSegment, TcpActivationState, TcpFlagOverrides, TcpPayloadSegment, TcpStageWait,
@@ -31,7 +31,7 @@ pub trait TcpFakeSender {
         default_ttl: u8,
         protect_path: Option<&str>,
         flags: TcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()>;
     fn send_fake_tcp(
         &self,
@@ -42,7 +42,7 @@ pub trait TcpFakeSender {
         md5sig: bool,
         default_ttl: u8,
         options: FakeTcpOptions<'_>,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         wait: TcpStageWait,
     ) -> io::Result<()>;
 }
@@ -58,7 +58,7 @@ pub trait TcpPayloadSender {
         protect_path: Option<&str>,
         md5sig: bool,
         timestamp_delta_ticks: Option<i32>,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
         wait: TcpStageWait,
     ) -> io::Result<()>;
     fn send_flagged_tcp_payload(
@@ -69,7 +69,7 @@ pub trait TcpPayloadSender {
         protect_path: Option<&str>,
         md5sig: bool,
         flags: TcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()>;
     fn send_seqovl_tcp(
         &self,
@@ -80,7 +80,7 @@ pub trait TcpPayloadSender {
         protect_path: Option<&str>,
         md5sig: bool,
         flags: TcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()>;
 }
 
@@ -98,7 +98,7 @@ pub trait TcpFragmentSender {
         disorder: bool,
         ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
         flags: TcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()>;
     fn send_multi_disorder_tcp(
         &self,
@@ -110,7 +110,7 @@ pub trait TcpFragmentSender {
         inter_segment_delay_ms: u32,
         md5sig: bool,
         original_flags: TcpFlagOverrides,
-        ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()>;
 }
 

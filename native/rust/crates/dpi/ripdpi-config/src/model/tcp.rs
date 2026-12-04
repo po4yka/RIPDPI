@@ -177,15 +177,6 @@ pub enum FakeSeqMode {
     Sequential,
 }
 
-#[non_exhaustive]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IpIdMode {
-    Seq,
-    SeqGroup,
-    Rnd,
-    Zero,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TcpChainStep {
     common: TcpStepCommon,

@@ -1,8 +1,9 @@
 use std::io;
 use std::net::TcpStream;
 
-use ripdpi_config::{IpIdMode, RuntimeConfig, TcpChainStep, TcpChainStepKind};
+use ripdpi_config::{RuntimeConfig, TcpChainStep, TcpChainStepKind};
 use ripdpi_desync::DesyncPlan;
+use ripdpi_packets::IpIdMode;
 
 use super::flags::step_original_tcp_flags;
 use crate::platform;

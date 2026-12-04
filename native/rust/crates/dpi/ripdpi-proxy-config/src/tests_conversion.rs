@@ -545,7 +545,7 @@ fn ui_payload_maps_ip_id_mode_seqgroup() {
 
     assert_eq!(
         config.groups[0].actions.ip_id_mode,
-        cfg!(feature = "privileged-packets").then_some(ripdpi_config::IpIdMode::SeqGroup)
+        cfg!(feature = "privileged-packets").then_some(ripdpi_packets::IpIdMode::SeqGroup)
     );
 }
 

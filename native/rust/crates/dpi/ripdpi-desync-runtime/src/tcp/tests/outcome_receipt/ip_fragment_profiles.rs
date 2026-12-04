@@ -43,7 +43,7 @@ impl TcpFragmentSender for ReceiptTestPlatform {
         disorder: bool,
         ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
         flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         if let Some(result) = self.fragment_fault(stream, payload) {
             return result;
@@ -82,7 +82,7 @@ impl TcpFragmentSender for ReceiptTestPlatform {
         _inter_segment_delay_ms: u32,
         _md5sig: bool,
         _original_flags: TcpFlagOverrides,
-        _ip_id_mode: Option<ripdpi_config::IpIdMode>,
+        _ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     ) -> io::Result<()> {
         let fault = self.faults.lock().expect("receipt fault queue").pop_front();
         if let Some(FaultSpec::MultiDisorderAfterPrefix { written, report_progress }) = fault {

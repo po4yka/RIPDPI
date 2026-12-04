@@ -118,7 +118,7 @@ fn seqovl_packet_keeps_flags_payload_wraparound_and_independent_checksums() {
                     b"ABC",
                     b"XYXY",
                     md5,
-                    TcpFlagOverrides { set: ripdpi_config::TCP_FLAG_ECE, unset: ripdpi_config::TCP_FLAG_PSH },
+                    TcpFlagOverrides { set: ripdpi_ipfrag::TCP_FLAG_ECE, unset: ripdpi_ipfrag::TCP_FLAG_PSH },
                     (ip_len == 20).then_some(0x1234),
                     Some(1500),
                 )

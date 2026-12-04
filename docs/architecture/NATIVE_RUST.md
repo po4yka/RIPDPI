@@ -88,8 +88,8 @@ crates of a group, list its directory.
 | `protocols` | Relay and tunnel protocol clients |
 | `wireguard` | The WireGuard, WARP, and AmneziaWG data plane |
 | `relay` | Relay multiplexing, TLS transports, and the relay core that composes the protocols |
-| `dpi` | Desync configuration, strategies, the desync planner and its runtime, protocol detection |
 | `platform` | The platform port, privileged operations, the root-helper protocol, device capabilities |
+| `dpi` | Desync configuration, strategies, the desync planner and its runtime, protocol detection |
 | `runtime` | The runtime API and decision ports, policy, the proxy runtime and its adapters, telemetry |
 | `tunnel` | The TUN-to-SOCKS tunnel, its configuration, interception, and the TUN driver port |
 | `diagnostics` | Diagnostics contracts, probe lanes, the runner, and the monitor engine |

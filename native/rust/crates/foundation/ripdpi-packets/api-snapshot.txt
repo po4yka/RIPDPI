@@ -77,6 +77,11 @@ pub enum ripdpi_packets::HttpFakeProfile
 pub ripdpi_packets::HttpFakeProfile::CloudflareGet
 pub ripdpi_packets::HttpFakeProfile::CompatDefault
 pub ripdpi_packets::HttpFakeProfile::IanaGet
+#[non_exhaustive] pub enum ripdpi_packets::IpIdMode
+pub ripdpi_packets::IpIdMode::Rnd
+pub ripdpi_packets::IpIdMode::Seq
+pub ripdpi_packets::IpIdMode::SeqGroup
+pub ripdpi_packets::IpIdMode::Zero
 pub enum ripdpi_packets::QuicInitialBrowserProfile
 pub ripdpi_packets::QuicInitialBrowserProfile::ChromeAndroid
 pub ripdpi_packets::QuicInitialBrowserProfile::FirefoxAndroid
@@ -189,6 +194,13 @@ pub ripdpi_packets::ReassembledTlsSni::ext_len_start: usize
 pub ripdpi_packets::ReassembledTlsSni::host: alloc::vec::Vec<u8>
 pub ripdpi_packets::ReassembledTlsSni::host_offsets: alloc::vec::Vec<usize>
 pub ripdpi_packets::ReassembledTlsSni::sni_ext_start: usize
+pub struct ripdpi_packets::TcpSegmentHint
+pub ripdpi_packets::TcpSegmentHint::advmss: core::option::Option<i64>
+pub ripdpi_packets::TcpSegmentHint::ip_header_overhead: i64
+pub ripdpi_packets::TcpSegmentHint::pmtu: core::option::Option<i64>
+pub ripdpi_packets::TcpSegmentHint::snd_mss: core::option::Option<i64>
+impl ripdpi_packets::TcpSegmentHint
+pub fn ripdpi_packets::TcpSegmentHint::adaptive_budget(self) -> i64
 pub struct ripdpi_packets::TlsAlertPrefix
 pub ripdpi_packets::TlsAlertPrefix::messages: alloc::vec::Vec<[u8; 2]>
 pub ripdpi_packets::TlsAlertPrefix::record_bytes: usize

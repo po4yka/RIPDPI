@@ -214,7 +214,7 @@ pub(crate) fn write_ttl_sensitive_payload_with_optional_flags_named(
     protect_path: Option<&str>,
     md5sig: bool,
     flags: platform::TcpFlagOverrides,
-    ip_id_mode: Option<ripdpi_config::IpIdMode>,
+    ip_id_mode: Option<ripdpi_packets::IpIdMode>,
     action: &'static str,
     strategy_family: &'static str,
     fallback: Option<&'static str>,

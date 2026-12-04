@@ -1,7 +1,7 @@
 use std::io;
 use std::net::{SocketAddr, TcpStream};
 
-use ripdpi_config::IpIdMode;
+use ripdpi_packets::IpIdMode;
 
 use crate::FakeTcpOptions;
 use crate::raw_packet::ipv4_ids::{reserve_ipv4_identifications, reserve_stream_ipv4_identifications};
