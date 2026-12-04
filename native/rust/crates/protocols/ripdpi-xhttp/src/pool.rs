@@ -243,8 +243,12 @@ impl PooledConnection {
         self.closed.load(Ordering::SeqCst)
     }
 
-    pub(crate) async fn lock_sender(&self) -> MutexGuard<'_, http2::SendRequest<XhttpBody>> {
-        self.sender.lock().await
+    pub(crate) async fn lock_submission(&self) -> CarrierSubmission<'_> {
+        CarrierSubmission { sender: self.sender.lock().await }
+    }
+
+    pub(crate) async fn clone_sender(&self) -> http2::SendRequest<XhttpBody> {
+        self.sender.lock().await.clone()
     }
 
     /// NOT cancel-safe: cancellation may reset a partially submitted H2
@@ -255,6 +259,22 @@ impl PooledConnection {
     ) -> Result<http::Response<hyper::body::Incoming>, hyper::Error> {
         let mut sender = self.sender.lock().await.clone();
         sender.send_request(request).await
+    }
+}
+
+type ResponseResult = Result<http::Response<hyper::body::Incoming>, hyper::Error>;
+
+pub(crate) struct CarrierSubmission<'a> {
+    sender: MutexGuard<'a, http2::SendRequest<XhttpBody>>,
+}
+
+impl CarrierSubmission<'_> {
+    pub(crate) fn submit(&mut self, request: http::Request<XhttpBody>) -> impl Future<Output = ResponseResult> + use<> {
+        self.sender.send_request(request)
+    }
+
+    pub(crate) fn clone_sender(&self) -> http2::SendRequest<XhttpBody> {
+        self.sender.clone()
     }
 }
 

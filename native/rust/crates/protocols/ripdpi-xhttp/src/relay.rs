@@ -250,12 +250,12 @@ impl XhttpStream {
         // per request; X-Padding is a response header.
         let get_request = build_get_request(&stream_path, &host_header, &referer_padding(&host_header, &stream_path))?;
         // Submit each GET/POST pair in order so concurrent GETs cannot consume every peer stream.
-        let mut sender = carrier.lock_sender().await;
+        let mut submission = carrier.lock_submission().await;
         if carrier.active_at_peer_capacity() {
             // Another opening learned the peer SETTINGS after our permit was reserved.
             return Err(io::ErrorKind::WouldBlock.into());
         }
-        let get_response = sender.send_request(get_request).await.map_err(|error| {
+        let get_response = submission.submit(get_request).await.map_err(|error| {
             io::Error::new(io::ErrorKind::ConnectionRefused, format!("xHTTP GET request failed: {error}"))
         })?;
         if get_response.status() != StatusCode::OK {
@@ -277,10 +277,10 @@ impl XhttpStream {
             // The upload task submits POSTs through its own sender clone, so it
             // never waits for this lock while another session opens.
             let post_sender = match &upload_carrier {
-                Some((_, split)) => split.0.lock_sender().await.clone(),
-                None => sender.clone(),
+                Some((_, split)) => split.0.clone_sender().await,
+                None => submission.clone_sender(),
             };
-            drop(sender);
+            drop(submission);
             return Self::finish_packet_up(
                 carrier,
                 get_response,
@@ -326,8 +326,8 @@ impl XhttpStream {
         open_tasks.push(download);
         // Request submission is synchronous; upload response headers may wait for application payload.
         let response = match &upload_carrier {
-            Some((_, split)) => split.0.lock_sender().await.send_request(post_request),
-            None => sender.send_request(post_request),
+            Some((_, split)) => split.0.lock_submission().await.submit(post_request),
+            None => submission.submit(post_request),
         };
         let dropped = open_tasks.dropped();
         open_tasks.linger(
@@ -354,7 +354,7 @@ impl XhttpStream {
             flush_deadline: None,
             shutdown_result: None,
         };
-        drop(sender);
+        drop(submission);
         Ok(stream)
     }
 
