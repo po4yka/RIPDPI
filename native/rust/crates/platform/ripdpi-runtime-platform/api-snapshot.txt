@@ -86,6 +86,17 @@ impl ripdpi_runtime_platform::root_helper_client::RootHelperClient
 pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_seqovl_tcp(&self, std::os::fd::owned::BorrowedFd<'_>, &[u8], &[u8], u8, bool, ripdpi_privileged_ops::types::TcpFlagOverrides, core::option::Option<u16>) -> std::io::error::Result<core::option::Option<std::os::fd::owned::OwnedFd>>
 pub fn ripdpi_runtime_platform::root_helper_client::capability_outcome_from_probe_json(&str) -> alloc::vec::Vec<(ripdpi_capabilities::RuntimeCapability, ripdpi_capabilities::CapabilityOutcome<bool>)>
 pub mod ripdpi_runtime_platform::socket
+pub mod ripdpi_runtime_platform::socket::udp_error_queue
+pub struct ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError
+pub ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError::icmp_code: u8
+pub ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError::icmp_type: u8
+pub ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError::info: u32
+pub ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError::payload_prefix: alloc::vec::Vec<u8>
+pub ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError::source: core::net::ip_addr::IpAddr
+pub ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError::target: core::net::socket_addr::SocketAddr
+pub fn ripdpi_runtime_platform::socket::udp_error_queue::drain(&std::net::udp::UdpSocket) -> std::io::error::Result<alloc::vec::Vec<ripdpi_runtime_platform::socket::udp_error_queue::RemoteIcmpError>>
+pub fn ripdpi_runtime_platform::socket::udp_error_queue::enable(&std::net::udp::UdpSocket) -> std::io::error::Result<()>
+pub const fn ripdpi_runtime_platform::socket::udp_error_queue::supported() -> bool
 pub enum ripdpi_runtime_platform::socket::AddressFamily
 pub ripdpi_runtime_platform::socket::AddressFamily::Any
 pub ripdpi_runtime_platform::socket::AddressFamily::Ipv4

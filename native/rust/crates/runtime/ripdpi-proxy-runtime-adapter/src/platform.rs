@@ -1,7 +1,5 @@
 pub use ripdpi_runtime_platform::*;
 
-pub mod udp_error_queue;
-
 pub mod relay {
     use std::io;
     use std::net::TcpStream;
@@ -226,9 +224,16 @@ pub mod connect {
     }
 
     pub fn should_ignore_android_tfo_error(err: &io::Error) -> bool {
+        use ripdpi_runtime_platform::socket::OsError;
         matches!(
-            err.raw_os_error(),
-            Some(libc::ENOPROTOOPT | libc::EOPNOTSUPP | libc::EPERM | libc::EACCES | libc::EINVAL)
+            OsError::of(err),
+            Some(
+                OsError::ProtocolOptionUnavailable
+                    | OsError::OperationNotSupported
+                    | OsError::PermissionDenied
+                    | OsError::AccessDenied
+                    | OsError::InvalidArgument
+            )
         )
     }
 
@@ -276,9 +281,8 @@ pub mod connect {
 
     /// True when `TCP_FASTOPEN_CONNECT` is set on the socket, so the first write
     /// can carry the SYN payload. Always false where the option does not exist.
-    #[cfg(any(target_os = "linux", target_os = "android"))]
     pub fn tcp_fast_open_connect_active(stream: &TcpStream) -> bool {
-        nix::sys::socket::getsockopt(stream, nix::sys::socket::sockopt::TcpFastOpenConnect).unwrap_or(false)
+        ripdpi_runtime_platform::socket::tcp_fastopen_connect_active(stream)
     }
 
     /// True for a TCP Fast Open socket whose connect returned before any SYN went out: the
@@ -288,11 +292,6 @@ pub mod connect {
     pub fn tcp_fast_open_deferred(stream: &TcpStream) -> bool {
         tcp_fast_open_connect_active(stream)
             && stream.peer_addr().is_err_and(|err| err.kind() == io::ErrorKind::NotConnected)
-    }
-
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
-    pub fn tcp_fast_open_connect_active(_stream: &TcpStream) -> bool {
-        false
     }
 
     fn bind_socket(socket: &Socket, bind_ip: IpAddr, target: SocketAddr) -> io::Result<()> {
@@ -354,7 +353,8 @@ pub mod udp {
     }
 
     pub fn is_connection_refused(err: &io::Error) -> bool {
-        err.raw_os_error() == Some(libc::ECONNREFUSED)
+        ripdpi_runtime_platform::socket::OsError::of(err)
+            == Some(ripdpi_runtime_platform::socket::OsError::ConnectionRefused)
     }
 
     pub fn build_udp_upstream_socket(
@@ -546,7 +546,7 @@ pub mod handshake {
     }
 
     pub fn peek(socket: &impl std::os::fd::AsRawFd, buf: &mut [u8]) -> io::Result<usize> {
-        nix::sys::socket::recv(socket.as_raw_fd(), buf, nix::sys::socket::MsgFlags::MSG_PEEK).map_err(io::Error::from)
+        ripdpi_runtime_platform::socket::peek(socket, buf)
     }
 
     #[cfg(test)]
@@ -633,8 +633,6 @@ pub mod process {
     use std::io::Write;
     use std::path::{Path, PathBuf};
 
-    use nix::fcntl::{Flock, FlockArg};
-
     use crate::model::config::ProcessSettings;
 
     pub struct ProcessGuard {
@@ -686,15 +684,15 @@ pub mod process {
     }
 
     struct PidFileGuard {
-        file: Option<Flock<File>>,
+        file: Option<File>,
         path: PathBuf,
     }
 
     impl PidFileGuard {
         fn create(path: &Path) -> io::Result<Self> {
             let mut file = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path)?;
-            let lock = Flock::lock(file.try_clone()?, FlockArg::LockExclusiveNonblock)
-                .map_err(|(_, error)| io::Error::from(error))?;
+            let lock = file.try_clone()?;
+            lock.try_lock()?;
 
             file.set_len(0)?;
             write!(file, "{}", std::process::id())?;
@@ -711,11 +709,12 @@ pub mod process {
             // not UB, but it leaves a small window in which another process
             // may `open(path, CREATE)` + `flock` on a fresh inode while we
             // still hold the lock on the orphaned one. Dropping the
-            // `Flock<File>` first closes that window: any new claimant
+            // locked `File` first closes that window: any new claimant
             // observes either the live pid file (we still hold it) or
             // post-unlink emptiness (we're fully gone).
             if let Some(mut file) = self.file.take() {
                 let _ = file.flush();
+                let _ = file.unlock();
                 drop(file);
             }
             let _ = fs::remove_file(&self.path);
@@ -725,7 +724,7 @@ pub mod process {
     #[cfg(all(test, unix))]
     mod pid_file_guard_tests {
         //! Regressions for soundness issue #31 (incorrect field/drop
-        //! order). `PidFileGuard::drop` MUST release the `Flock<File>`
+        //! order). `PidFileGuard::drop` MUST release the locked `File`
         //! before unlinking the pid file so the lock-release-then-unlink
         //! teardown order matches the create-then-lock build order.
         //! Without this discipline, a sibling process could acquire a

@@ -21,7 +21,7 @@ one interface:
 | `experimental` | — | tier-3 raw IP, SYN-hide, ICMP-wrapped UDP (root helper or local) |
 | `protect` | — | re-export of the `ripdpi-native-protect` callback registry |
 | `raw_packet` | `fake_send`, `ip_fragmentation`, `ipv4_ids`, `retransmit` | fake-packet and IP-fragment emission (root helper or local), IPv4 ID allocation, seqovl capability |
-| `socket` | `bpf_timestamp`, `name_lookup`, `original_destination`, `os_error`, `readiness`, `socket_options` | socket-option syscalls, TCP Fast Open state, `MSG_PEEK` reads, `poll` readiness and the nonblocking flag, host-name and interface lookup, and `OsError`: named outcomes of an `io::Error` in place of errno numbers |
+| `socket` | `bpf_timestamp`, `name_lookup`, `original_destination`, `os_error`, `readiness`, `socket_options`, `udp_error_queue` | socket-option syscalls, TCP Fast Open state, `MSG_PEEK` reads, bounded UDP ICMP feedback from the socket error queue, `poll` readiness and the nonblocking flag, host-name and interface lookup, and `OsError`: named outcomes of an `io::Error` in place of errno numbers |
 | `tcp` | — | `TCP_INFO` introspection; re-exports the retransmit capability from `raw_packet` |
 | `ttl_ops` | — | receive-side TTL operations |
 | `vpn` | — | `VpnService.protect` dispatch (`protect_socket`) |

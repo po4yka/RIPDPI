@@ -4,6 +4,8 @@ use std::time::{Duration, Instant};
 
 use socket2::{SockAddr, Socket};
 
+use ripdpi_runtime_platform::socket::OsError;
+
 pub(super) fn connect(
     socket: &Socket,
     target: SocketAddr,
@@ -20,7 +22,8 @@ pub(super) fn connect(
             socket.set_nonblocking(false)?;
             return Ok(());
         }
-        Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.raw_os_error() == Some(libc::EINPROGRESS) => {}
+        Err(error) if error.kind() == io::ErrorKind::WouldBlock || OsError::of(&error) == Some(OsError::InProgress) => {
+        }
         Err(error) => return Err(error),
     }
     wait_for_connect(socket, deadline, cancelled)

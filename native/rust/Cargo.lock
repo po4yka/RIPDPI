@@ -6361,7 +6361,6 @@ dependencies = [
  "constant_time_eq 0.6.2",
  "libc",
  "metrics",
- "nix 0.32.0",
  "ripdpi-config",
  "ripdpi-failure-classifier",
  "ripdpi-packets",

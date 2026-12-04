@@ -16,7 +16,7 @@ use crate::runtime::state::model::udp::{
 };
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
-use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
+use ripdpi_proxy_runtime_adapter::platform::socket::udp_error_queue;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 /// A flow is one client endpoint talking to one target. The payload-derived host is

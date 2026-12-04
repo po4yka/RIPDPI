@@ -11,6 +11,7 @@ mod original_destination;
 mod os_error;
 mod readiness;
 mod socket_options;
+pub mod udp_error_queue;
 
 pub use self::bpf_timestamp::attach_strip_timestamps;
 pub use self::name_lookup::{AddressFamily, LookupError, interface_index, lookup_host};
