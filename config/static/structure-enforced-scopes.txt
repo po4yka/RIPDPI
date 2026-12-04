@@ -22,6 +22,7 @@ native/rust/crates/platform
 native/rust/crates/protocols
 native/rust/crates/relay
 native/rust/crates/runtime/ripdpi-geo
+native/rust/crates/runtime/ripdpi-proxy-runtime
 native/rust/crates/runtime/ripdpi-proxy-runtime-adapter
 native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter
 native/rust/crates/runtime/ripdpi-runtime-adaptive

@@ -1,5 +1,5 @@
 {
- "total": 45000,
+ "total": 44969,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2795,7 +2795,7 @@
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/connect/post_connect.rs": 15,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/failure/feedback.rs": 19,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/retry.rs": 4,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state.rs": 34,
+  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state.rs": 10,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/failure.rs": 6,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/handshake.rs": 8,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/learning/adaptive/tests.rs": 2,
@@ -2806,11 +2806,7 @@
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/lua_tests.rs": 1,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/model/udp.rs": 4,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/model/ws.rs": 2,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/routing.rs": 2,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/telemetry.rs": 2,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/test_support.rs": 1,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/warmup.rs": 1,
-  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/ws.rs": 3,
+  "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/state/route_selection.rs": 2,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/udp.rs": 7,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/udp/client_receive.rs": 4,
   "native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/udp/feedback.rs": 26,
