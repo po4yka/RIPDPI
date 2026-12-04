@@ -38,14 +38,14 @@ use ripdpi_android_proxy_adapter::{
     proxy_update_network_snapshot_entry,
 };
 
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_jniCreate(
-    env: jni::EnvUnowned<'_>,
-    bindings: JObject<'_>,
-    config_json: JString<'_>,
-) -> jlong {
-    android_support::ffi_boundary(0, move || proxy_create_entry(env, bindings, config_json))
-}
+export_jni!(
+    Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_jniCreate,
+    receiver bindings,
+    (config_json: JString<'_>),
+    jlong,
+    proxy_create_entry,
+    0,
+);
 
 export_jni!(
     Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_jniStart,

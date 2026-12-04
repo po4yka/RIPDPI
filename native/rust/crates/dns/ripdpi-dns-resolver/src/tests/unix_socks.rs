@@ -255,21 +255,33 @@ async fn doh_over_a_unix_socks_route_rejects_a_reply_with_the_wrong_content_type
 
 #[tokio::test]
 /// # Cancel safety:
-/// cancel-safe: the test owns the resolver, listener thread, and socket path; cancellation drops them.
+/// cancel-safe: cancellation drops the resolver and socket path; the test runtime stops the proxy task.
 async fn doh_over_a_stalled_unix_socks_proxy_times_out() {
     let socket = SocketPath::new();
-    let listener = UnixListener::bind(&socket.0).expect("proxy listener");
-    let proxy = thread::spawn(move || {
-        let (mut client, _) = listener.accept().expect("proxy accept");
-        let _ = std::io::copy(&mut client, &mut std::io::sink());
+    let listener = tokio::net::UnixListener::bind(&socket.0).expect("proxy listener");
+    let proxy = tokio::spawn(async move {
+        let (mut client, _) = listener.accept().await.expect("proxy accept");
+        tokio::io::copy(&mut client, &mut tokio::io::sink()).await.expect("read proxy handshake")
     });
 
     let resolver = doh_resolver(443, unix_transport(&socket, None), Vec::new(), Duration::from_millis(300));
-    let error = resolver.exchange(&build_query("fixture.test")).await.expect_err("a stalled proxy must time out");
+    let query = build_query("fixture.test");
+    let error = tokio::time::timeout(Duration::from_secs(2), resolver.exchange(&query))
+        .await
+        .expect("the resolver must enforce its timeout")
+        .expect_err("a stalled proxy must time out");
 
-    assert!(matches!(&error, EncryptedDnsError::Socks5(message) if message.contains("timed out")), "{error:?}");
+    assert!(
+        matches!(&error, EncryptedDnsError::Socks5(message) if message == "SOCKS5 handshake timed out")
+            || matches!(&error, EncryptedDnsError::Request(message) if message == "DoH exchange timed out"),
+        "{error:?}"
+    );
     drop(resolver);
-    proxy.join().expect("proxy completes");
+    let bytes = tokio::time::timeout(Duration::from_secs(2), proxy)
+        .await
+        .expect("the resolver must close the proxy connection")
+        .expect("proxy task completes");
+    assert!(bytes > 0, "the resolver must send the SOCKS handshake");
 }
 
 fn dot_server(config: Arc<ServerConfig>, query: Vec<u8>, response: Vec<u8>) -> (u16, thread::JoinHandle<()>) {

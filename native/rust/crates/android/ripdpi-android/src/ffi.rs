@@ -15,13 +15,19 @@
 
 macro_rules! export_jni {
     ($name:ident, ($($arg:ident: $arg_ty:ty),* $(,)?), $ret:ty, $entry:ident, $panic_default:expr_2021 $(,)?) => {
+        export_jni!(@receiver $name, _thiz, ($($arg: $arg_ty),*), $ret, $entry, $panic_default, ());
+    };
+    ($name:ident, receiver $receiver:ident, ($($arg:ident: $arg_ty:ty),* $(,)?), $ret:ty, $entry:ident, $panic_default:expr_2021 $(,)?) => {
+        export_jni!(@receiver $name, $receiver, ($($arg: $arg_ty),*), $ret, $entry, $panic_default, ($receiver,));
+    };
+    (@receiver $name:ident, $receiver:ident, ($($arg:ident: $arg_ty:ty),*), $ret:ty, $entry:ident, $panic_default:expr_2021, ($($forward:ident,)?)) => {
         #[unsafe(no_mangle)]
         pub extern "system" fn $name(
             env: jni::EnvUnowned<'_>,
-            _thiz: jni::objects::JObject<'_>,
+            $receiver: jni::objects::JObject<'_>,
             $($arg: $arg_ty),*
         ) -> $ret {
-            ::android_support::ffi_boundary::<$ret, _>($panic_default, move || $entry(env, $($arg),*))
+            ::android_support::ffi_boundary::<$ret, _>($panic_default, move || $entry(env, $($forward,)? $($arg),*))
         }
     };
 }
