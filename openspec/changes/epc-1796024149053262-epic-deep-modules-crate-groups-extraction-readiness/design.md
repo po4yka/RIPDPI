@@ -41,7 +41,7 @@ The directory `native/rust/crates/<group>/<crate>` is the record of the group. T
 
 A script checked this table against `cargo metadata --locked`. Each group has 15 crates or fewer. One edge pair is against the table: `ripdpi-ech-dns` depends on `ripdpi-diagnostics-contracts` and `ripdpi-diagnostics-transport`. Step B removes it before the move.
 
-Wave 2 decision (2026-12-04): `platform` moves above `dpi` so that the `dpi` crates can use the platform port. Wave 1 had `platform` depend on `dpi` only for `IpIdMode`, `TcpSegmentHint`, and two TCP flags; lane W2-2a moves them to `foundation` and changes the edge table in `native/rust/Cargo.toml`.
+Wave 2 decision (2026-12-04): `platform` moves above `dpi` so that the `dpi` crates can use the platform port. Wave 1 had `platform` depend on `dpi` only for `IpIdMode`, `TcpSegmentHint`, and the TCP flags; lane W2-2a moves the two types to `foundation/ripdpi-packets`, takes the flags from `foundation/ripdpi-ipfrag`, and changes the edge table in `native/rust/Cargo.toml`.
 
 The network set is `foundation`, `dns`, `protocols`, `wireguard`, and `relay`. All other groups are the engine set.
 
