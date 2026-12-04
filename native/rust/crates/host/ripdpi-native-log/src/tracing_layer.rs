@@ -59,17 +59,7 @@ where
 
     fn on_event(&self, event: &tracing::Event<'_>, ctx: Context<'_, S>) {
         let mut visitor = MessageFieldFormatter::default();
-        let attempt_sequence = visitor.record_span_fields(event, &ctx);
-        event.record(&mut visitor);
-        let is_relay_attempt_stage = visitor.kind.as_deref() == Some("relay_attempt_stage");
-        if is_relay_attempt_stage && visitor.attempt_id.is_some() && visitor.attempt_sequence.is_none() {
-            // Ordering: sequence values only need unique monotonic numbering for one attempt.
-            // The event record carries all published state separately.
-            visitor.attempt_sequence =
-                attempt_sequence.map(|sequence| sequence.fetch_add(1, Ordering::Relaxed).saturating_add(1));
-        } else if !is_relay_attempt_stage {
-            visitor.attempt_sequence = None;
-        }
+        visitor.record_ring_event(event, &ctx);
         let metadata = event.metadata();
         let Some(ring) = visitor.ring().as_deref().and_then(EventRing::from_routing_field) else {
             return;
@@ -255,6 +245,23 @@ impl MessageFieldFormatter {
             return None;
         }
         Some(self.finish(target))
+    }
+
+    fn record_ring_event<S>(&mut self, event: &tracing::Event<'_>, ctx: &Context<'_, S>)
+    where
+        S: Subscriber + for<'span> LookupSpan<'span>,
+    {
+        let attempt_sequence = self.record_span_fields(event, ctx);
+        event.record(self);
+        let is_relay_attempt_stage = self.kind.as_deref() == Some("relay_attempt_stage");
+        if is_relay_attempt_stage && self.attempt_id.is_some() && self.attempt_sequence.is_none() {
+            // Ordering: sequence values only need unique monotonic numbering for one attempt.
+            // The event record carries all published state separately.
+            self.attempt_sequence =
+                attempt_sequence.map(|sequence| sequence.fetch_add(1, Ordering::Relaxed).saturating_add(1));
+        } else if !is_relay_attempt_stage {
+            self.attempt_sequence = None;
+        }
     }
 
     fn record_span_fields<S>(&mut self, event: &tracing::Event<'_>, ctx: &Context<'_, S>) -> Option<Arc<AtomicU64>>
