@@ -88,7 +88,7 @@ fn startup_without_backend_assets_does_not_owe_nfqueue_cleanup() {
     let mut backend = backend(dir.clone());
     backend.reap_stale_state();
     assert!(!backend.status().cleanup_pending);
-    backend.request_shutdown();
+    backend.shutdown_requested = true;
     backend.poll();
     assert!(backend.shutdown_complete());
     fs::remove_dir_all(dir).expect("remove test dir");
@@ -119,7 +119,7 @@ fn failed_discovery_and_partial_legacy_cleanup_are_retried_before_activation_and
         let rejected = backend.start(requested);
         assert!(rejected.cleanup_pending);
         assert_eq!(rejected.capability_error, status.capability_error, "activation bypassed pending recovery");
-        backend.request_shutdown();
+        backend.shutdown_requested = true;
         assert!(!backend.shutdown_complete());
 
         if held_phase == "listing" {
@@ -155,7 +155,7 @@ fn initial_program_discovery_failure_keeps_recovery_pending() {
     let mut backend = backend(dir.clone());
     backend.stale_cleanup = Some(cleanup);
     assert!(backend.status().cleanup_pending);
-    backend.request_shutdown();
+    backend.shutdown_requested = true;
     assert!(!backend.shutdown_complete());
     backend
         .stale_cleanup

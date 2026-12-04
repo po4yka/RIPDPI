@@ -126,13 +126,7 @@ fn main() {
     loop {
         let stopping = !running.load(Ordering::Relaxed) || !RUNNING.load(Ordering::SeqCst);
         if let Some(backend) = backend.as_mut() {
-            if stopping {
-                backend.request_shutdown();
-                backend.poll();
-            } else {
-                backend.poll();
-            }
-            if backend.shutdown_complete() {
+            if backend.poll_for_exit(stopping) {
                 break;
             }
         } else if stopping {

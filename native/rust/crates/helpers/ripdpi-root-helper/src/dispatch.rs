@@ -164,8 +164,7 @@ pub(crate) fn dispatch_command_with_backend(
         }
         CMD_SHUTDOWN => {
             if let Some(backend) = backend {
-                backend.request_shutdown();
-                let status = backend.stop();
+                let status = backend.shut_down();
                 if status.cleanup_pending {
                     let data = serde_json::to_value(&status).unwrap_or(serde_json::Value::Null);
                     let mut response =
