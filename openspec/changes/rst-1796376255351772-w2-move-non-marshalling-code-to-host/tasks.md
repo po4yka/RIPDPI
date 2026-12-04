@@ -6,7 +6,7 @@ Each `android` crate holds only JNI entry points, conversions, and port adapters
 
 ## Ownership
 
-This lane owns `native/rust/crates/android/` and the new crates in `native/rust/crates/host/`. `native/rust/Cargo.toml`, `Cargo.lock`, and `config/static/structure-enforced-scopes.txt` are serialized through the integrator.
+This lane owns `native/rust/crates/android/` and the new crates in `native/rust/crates/host/`. `native/rust/Cargo.toml`, `Cargo.lock`, and `config/static/boundary-enforced-scopes.txt` are serialized through the integrator.
 
 ## Execution
 

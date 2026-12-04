@@ -126,7 +126,7 @@ Decisions (owner, 2026-12-04):
 
 Lanes:
 
-- W2-0, gate lane, first. Report mode for `REQ-STRUCT-PLATFORM-PORT` (no `libc` or `nix` in `[dependencies]` of the `dpi`, `runtime`, `tunnel`, and `diagnostics` crates) and `REQ-STRUCT-JNI-THIN` (no `jni` dependency in `host` and the groups above it; each production module of an `android` crate uses `jni` types or holds only port `impl` blocks and `From`/`TryFrom` conversions). Both use `structure-enforced-scopes.txt`. The semantic report adds counts for each group and runs in a nightly CI job.
+- W2-0, gate lane, first. Report mode for `REQ-STRUCT-PLATFORM-PORT` (no `libc` or `nix` in `[dependencies]` of the `dpi`, `runtime`, `tunnel`, and `diagnostics` crates) and `REQ-STRUCT-JNI-THIN` (no `jni` dependency in `host` and the groups above it; each production module of an `android` crate uses `jni` types or holds only port `impl` blocks and `From`/`TryFrom` conversions). Both are in `check_structure_boundary.py` with its own `boundary-enforced-scopes.txt`. The semantic report adds counts for each group and runs in a nightly CI job.
 - W2-1, `proxy-runtime` state. `RuntimeState` is split into sub-contexts with private fields (listener and handshake, desync, UDP, relay and WS, limits, telemetry and control). Each behavior module owns its sub-context, and `RuntimeState` composes them. `warmup` moves next to `routing`, which removes the cycle. `state/routing.rs` gets one name or merges into its owner. The lane writes the before and after structure first.
 - W2-2a, edge table. `IpIdMode` and `TcpSegmentHint` move to `foundation/ripdpi-packets`; the platform crates take the TCP flags from `foundation/ripdpi-ipfrag`. The table becomes `platform = ["foundation"]` and `dpi = ["foundation", "platform"]`; the other rows do not change.
 - W2-2b, platform port, after W2-2a. A socket and OS port in `platform`: socket options, `poll`, and `io::Error` classification in place of `libc::E*` comparisons. Order: `diagnostics-probes`, `proxy-runtime-desync-adapter`, `tunnel-core`, `desync-runtime`, `proxy-runtime-adapter`, `diagnostics-transport`, `proxy-runtime`. Review: `unsafe-code-auditor`.
@@ -134,6 +134,14 @@ Lanes:
 - W2-4, semantic findings for each group, after W2-1 to W2-3. A fresh index gives the counts for each group; each group owner fixes its findings and adds its scope to the enforced list.
 
 Order: W2-0 and W2-2a first; then W2-1, W2-2b, and W2-3 in parallel worktrees, with `Cargo.toml` and `Cargo.lock` merged by the integrator one branch at a time; then W2-4.
+
+## Wave 2 gate lane results (2026-12-04)
+
+- `scripts/ci/check_structure_boundary.py` reports `platform-port` and `jni-thin`; lefthook, `just ci-gates`, and the CI structure step run it with `--check`. Each structure report reads its own `config/static/<report>-enforced-scopes.txt`; the boundary and semantic lists start empty.
+- Counts on `dc1964cacb`: 8 `platform-port` findings in the 7 crates of lane W2-2b (`ripdpi-proxy-runtime-adapter` has `libc` and `nix`). 76 `jni-thin` modules: `ripdpi-tunnel-android` 28, `ripdpi-android-fetch-adapter` 21, `ripdpi-android-telemetry-adapter` 12, `android-support` 7, two each in `ripdpi-android-platform-adapter`, `ripdpi-android-proxy-adapter`, and `ripdpi-relay-android`, one each in `ripdpi-android-bridge-support` and `ripdpi-android-diagnostics-adapter`.
+- Semantic counts on `dc1964cacb` (Linux index), `tangle`/`shallow-module`/`field-leak`: `android` 1/3/14, `dev` 0/0/1, `diagnostics` 5/8/4, `dns` 3/2/0, `dpi` 1/7/7, `foundation` 0/5/0, `helpers` 0/1/1, `platform` 0/1/0, `protocols` 2/0/6, `relay` 2/1/5, `runtime` 3/12/19, `tunnel` 3/4/9, `wireguard` 0/0/5; total 20/44/71.
+- The `structure-semantic` CI job runs only in the `23 3 * * *` schedule, with `--check`.
+- Not verified: a manual run of the nightly workflow.
 
 ## Child tasks
 

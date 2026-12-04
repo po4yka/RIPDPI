@@ -6,7 +6,7 @@ The crates in `dpi`, `runtime`, `tunnel`, and `diagnostics` reach socket options
 
 ## Ownership
 
-This lane owns the port crate in `native/rust/crates/platform/` and the `libc` and `nix` call sites in `ripdpi-diagnostics-probes`, `ripdpi-proxy-runtime-desync-adapter`, `ripdpi-tunnel-core`, `ripdpi-desync-runtime`, `ripdpi-proxy-runtime-adapter`, `ripdpi-diagnostics-transport`, and `ripdpi-proxy-runtime`. `native/rust/Cargo.toml`, `Cargo.lock`, and `config/static/structure-enforced-scopes.txt` are serialized through the integrator.
+This lane owns the port crate in `native/rust/crates/platform/` and the `libc` and `nix` call sites in `ripdpi-diagnostics-probes`, `ripdpi-proxy-runtime-desync-adapter`, `ripdpi-tunnel-core`, `ripdpi-desync-runtime`, `ripdpi-proxy-runtime-adapter`, `ripdpi-diagnostics-transport`, and `ripdpi-proxy-runtime`. `native/rust/Cargo.toml`, `Cargo.lock`, and `config/static/boundary-enforced-scopes.txt` are serialized through the integrator.
 
 ## Execution
 

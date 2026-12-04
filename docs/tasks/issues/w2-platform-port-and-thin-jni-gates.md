@@ -2,7 +2,7 @@
 id: CIC-1796376194545083
 title: Add platform-port and thin-JNI structure gates
 kind: chore
-status: backlog
+status: doing
 area: ci
 priority: high
 owner: unassigned
@@ -26,8 +26,9 @@ The wave 2 lanes `RST-1796376195151323` and `RST-1796376255351772` need a gate t
 ## Rules
 
 - Platform port: no `libc` or `nix` in `[dependencies]` of a crate in `dpi`, `runtime`, `tunnel`, or `diagnostics`. `dev-dependencies` can keep them.
-- Thin JNI: no `jni` dependency in `host` or the groups above it. Each production module of an `android` crate uses `jni` types, or holds only `impl` blocks of port traits from other groups and `From` or `TryFrom` conversions.
-- Both rules use the enforced-scope mechanism of `config/static/structure-enforced-scopes.txt`: no baseline, no allowlist.
+- Thin JNI: no `jni` dependency in `host` or the groups above it. Each production module of an `android` crate uses `jni` types, or holds only `mod` and `use` declarations, types, constants, `impl` blocks of traits from crates outside `android`, and `From` or `TryFrom` conversions.
+- Both rules live in `scripts/ci/check_structure_boundary.py`, report `boundary`. Rule 5 of `check_native_architecture_contracts.py` already keeps `jni` out of every group but `android`.
+- Each structure report has its own enforced-scope file, `config/static/<report>-enforced-scopes.txt`: no baseline, no allowlist. The structure and semantic reports no longer share one list, because the semantic findings are not fixed in the scopes that the structure report enforces.
 
 ## Acceptance criteria
 
@@ -35,3 +36,7 @@ The wave 2 lanes `RST-1796376195151323` and `RST-1796376255351772` need a gate t
 - The semantic report lists counts for each Rust group.
 - A nightly CI job runs the semantic gate and fails on a finding in an enforced scope.
 - The script tests and `just ci-gates` pass.
+
+## Results
+
+The counts are in the epic, section "Wave 2 gate lane results". A manual run of the nightly workflow is not done yet.
