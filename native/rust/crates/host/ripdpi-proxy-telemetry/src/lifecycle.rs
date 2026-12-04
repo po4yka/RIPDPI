@@ -96,6 +96,8 @@ impl ProxyTelemetryState {
     }
 
     pub fn on_upstream_connected(&self, upstream_address: String, upstream_rtt_ms: Option<u64>) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.upstream_opened.fetch_add(1, Ordering::Relaxed);
         if let Some(rtt_ms) = upstream_rtt_ms {
             self.tcp_connect_histogram.record(rtt_ms);
         }
@@ -103,6 +105,48 @@ impl ProxyTelemetryState {
             s.upstream_address = Some(upstream_address.clone());
             s.upstream_rtt_ms = upstream_rtt_ms;
         });
+    }
+
+    pub(super) fn on_client_slot_exhausted(&self) {
+        // Ordering: Relaxed -- counter read for display only, no happens-before needed.
+        self.slot_exhaustions.fetch_add(1, Ordering::Relaxed);
+        self.push_event("proxy", "warn", "client rejected: at capacity".to_string());
+    }
+
+    pub(super) fn on_upstream_connect_failed(&self) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.upstream_open_failures.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn on_upstream_socket_created(&self) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.upstream_socket_created.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn on_upstream_protect_attempted(&self) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.protect_attempted.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn on_upstream_protect_succeeded(&self) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.protect_succeeded.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn on_upstream_protect_rejected(&self) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.protect_rejected.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn on_upstream_protect_error(&self) {
+        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+        self.protect_errors.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn on_application_traffic(&self, sent: u64, received: u64) {
+        // Ordering: Relaxed -- cumulative display counters, no happens-before required.
+        self.application_bytes_sent.fetch_add(sent, Ordering::Relaxed);
+        self.application_bytes_received.fetch_add(received, Ordering::Relaxed);
     }
 
     pub fn on_tls_handshake_completed(&self, latency_ms: u64) {

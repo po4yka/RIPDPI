@@ -1,3 +1,4 @@
+use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::Ordering;
 
 use ripdpi_failure_classifier::{ClassifiedFailure, FailureClass};
@@ -29,12 +30,16 @@ impl ProxyTelemetryState {
 
     pub fn on_route_advanced(
         &self,
-        target: String,
+        target: SocketAddr,
         from_group: usize,
         to_group: usize,
         trigger: u32,
         host: Option<String>,
     ) {
+        if is_internet_target(target.ip()) {
+            self.route_changes.fetch_add(1, Ordering::Relaxed);
+        }
+        let target = target.to_string();
         // Ordering: Relaxed -- display-only field; readers tolerate stale group index.
         self.last_route_group.store(to_group.try_into().unwrap_or(i64::MAX), Ordering::Relaxed);
         let message = format!(
@@ -58,7 +63,7 @@ impl ProxyTelemetryState {
     }
 
     /// Counts one failure toward the warning its family raises.
-    pub(super) fn count_failure_family(&self, class: FailureClass) {
+    fn count_failure_family(&self, class: FailureClass) {
         match class {
             FailureClass::DnsTampering | FailureClass::DnsResolutionFailure => {
                 // Ordering: Relaxed -- counter read for display only, no happens-before needed.
@@ -88,7 +93,17 @@ impl ProxyTelemetryState {
         }
     }
 
-    pub fn on_failure_classified(&self, target: String, failure: &ClassifiedFailure, host: Option<String>) {
+    pub fn on_failure_classified(&self, target: SocketAddr, failure: &ClassifiedFailure, host: Option<String>) {
+        // Ordering: Relaxed -- counter read for display only, no happens-before needed.
+        self.total_errors.fetch_add(1, Ordering::Relaxed);
+        if failure.action.as_str() == "retry_with_matching_group" {
+            // Ordering: Relaxed -- counter read for display only, no happens-before needed.
+            self.network_errors.fetch_add(1, Ordering::Relaxed);
+        }
+        if is_internet_target(target.ip()) {
+            self.count_failure_family(failure.class);
+        }
+        let target = target.to_string();
         let level = if failure.action.as_str() == "retry_with_matching_group" { "warn" } else { "info" };
         let message = format!(
             "failure classified target={} class={} stage={} action={} host={} evidence={}",
@@ -149,6 +164,15 @@ impl ProxyTelemetryState {
                 s.last_target = Some(target.clone());
                 s.last_retry_reason = Some(reason_str.clone());
             });
+        }
+    }
+}
+
+fn is_internet_target(ip: IpAddr) -> bool {
+    match ip.to_canonical() {
+        IpAddr::V4(ip) => !(ip.is_private() || ip.is_loopback() || ip.is_link_local() || ip.is_unspecified()),
+        IpAddr::V6(ip) => {
+            !(ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local() || ip.is_unspecified())
         }
     }
 }

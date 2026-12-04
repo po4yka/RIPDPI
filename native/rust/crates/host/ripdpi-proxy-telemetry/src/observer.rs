@@ -1,6 +1,4 @@
-use std::net::IpAddr;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 use ripdpi_failure_classifier::ClassifiedFailure;
 use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
@@ -13,9 +11,7 @@ pub struct ProxyTelemetryObserver {
 
 impl RuntimeTelemetrySink for ProxyTelemetryObserver {
     fn on_client_slot_exhausted(&self) {
-        // Ordering: Relaxed -- counter read for display only, no happens-before needed.
-        self.state.slot_exhaustions.fetch_add(1, Ordering::Relaxed);
-        self.state.push_event("proxy", "warn", "client rejected: at capacity".to_string());
+        self.state.on_client_slot_exhausted();
     }
 
     fn on_listener_started(&self, bind_addr: ListenerAddress, max_clients: usize, group_count: usize) {
@@ -49,53 +45,35 @@ impl RuntimeTelemetrySink for ProxyTelemetryObserver {
     }
 
     fn on_failure_classified(&self, target: std::net::SocketAddr, failure: &ClassifiedFailure, host: Option<&str>) {
-        // Ordering: Relaxed -- counter read for display only, no happens-before needed.
-        self.state.total_errors.fetch_add(1, Ordering::Relaxed);
-        if failure.action.as_str() == "retry_with_matching_group" {
-            // Ordering: Relaxed -- counter read for display only, no happens-before needed.
-            self.state.network_errors.fetch_add(1, Ordering::Relaxed);
-        }
-        if is_internet_target(target.ip()) {
-            self.state.count_failure_family(failure.class);
-        }
-        self.state.on_failure_classified(target.to_string(), failure, host.map(ToOwned::to_owned));
+        self.state.on_failure_classified(target, failure, host.map(ToOwned::to_owned));
     }
 
     fn on_upstream_connected(&self, upstream_addr: std::net::SocketAddr, rtt_ms: Option<u64>) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.upstream_opened.fetch_add(1, Ordering::Relaxed);
         self.state.on_upstream_connected(upstream_addr.to_string(), rtt_ms);
     }
 
-    fn on_upstream_connect_failed(&self, _addr: std::net::SocketAddr, rtt_ms: u64, kind: std::io::ErrorKind) {
-        let _ = (rtt_ms, kind);
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.upstream_open_failures.fetch_add(1, Ordering::Relaxed);
+    fn on_upstream_connect_failed(&self, _addr: std::net::SocketAddr, _rtt_ms: u64, _kind: std::io::ErrorKind) {
+        self.state.on_upstream_connect_failed();
     }
 
     fn on_upstream_socket_created(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.upstream_socket_created.fetch_add(1, Ordering::Relaxed);
+        self.state.on_upstream_socket_created();
     }
 
     fn on_upstream_protect_attempted(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.protect_attempted.fetch_add(1, Ordering::Relaxed);
+        self.state.on_upstream_protect_attempted();
     }
 
     fn on_upstream_protect_succeeded(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.protect_succeeded.fetch_add(1, Ordering::Relaxed);
+        self.state.on_upstream_protect_succeeded();
     }
 
     fn on_upstream_protect_rejected(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.protect_rejected.fetch_add(1, Ordering::Relaxed);
+        self.state.on_upstream_protect_rejected();
     }
 
     fn on_upstream_protect_error(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.state.protect_errors.fetch_add(1, Ordering::Relaxed);
+        self.state.on_upstream_protect_error();
     }
 
     fn on_upstream_application_bytes_forwarded(&self, bytes: u64, epoch_ms: u64) {
@@ -103,9 +81,7 @@ impl RuntimeTelemetrySink for ProxyTelemetryObserver {
     }
 
     fn on_application_traffic(&self, sent: u64, received: u64) {
-        // Ordering: Relaxed -- cumulative display counters, no happens-before required.
-        self.state.application_bytes_sent.fetch_add(sent, Ordering::Relaxed);
-        self.state.application_bytes_received.fetch_add(received, Ordering::Relaxed);
+        self.state.on_application_traffic(sent, received);
     }
 
     fn on_tls_handshake_completed(&self, _target: std::net::SocketAddr, latency_ms: u64) {
@@ -120,10 +96,7 @@ impl RuntimeTelemetrySink for ProxyTelemetryObserver {
         trigger: u32,
         host: Option<&str>,
     ) {
-        if is_internet_target(target.ip()) {
-            self.state.route_changes.fetch_add(1, Ordering::Relaxed);
-        }
-        self.state.on_route_advanced(target.to_string(), from_group, to_group, trigger, host.map(ToOwned::to_owned));
+        self.state.on_route_advanced(target, from_group, to_group, trigger, host.map(ToOwned::to_owned));
     }
 
     fn on_adaptive_override(
@@ -205,15 +178,5 @@ impl RuntimeTelemetrySink for ProxyTelemetryObserver {
         app_scope: Option<&str>,
     ) {
         self.state.on_direct_path_learning_signal(authority, ip_set_digest, event, strategy_family, app_scope);
-    }
-}
-
-/// A closed port on a LAN device says nothing about the path to the internet.
-fn is_internet_target(ip: IpAddr) -> bool {
-    match ip.to_canonical() {
-        IpAddr::V4(ip) => !(ip.is_private() || ip.is_loopback() || ip.is_link_local() || ip.is_unspecified()),
-        IpAddr::V6(ip) => {
-            !(ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local() || ip.is_unspecified())
-        }
     }
 }
