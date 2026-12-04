@@ -17,7 +17,7 @@ use ripdpi_android_bridge_support::test_support::{
     assert_no_exception, decode_jstring, env_to_unowned, lock_jni_tests, take_exception, with_env,
 };
 use ripdpi_android_bridge_support::to_handle;
-use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
+use ripdpi_proxy_telemetry::ProxyTelemetryState;
 
 use super::lifecycle::open_proxy_listener;
 use super::session::{

@@ -11,7 +11,7 @@ use crate::config::{parse_proxy_config_json, runtime_config_envelope_from_payloa
 use crate::entry_error::proxy_error;
 use crate::session::{ProxySession, ProxySessionState, SESSIONS};
 use ripdpi_android_bridge_support::{JniProxyError, throw_illegal_argument_env_with_payload};
-use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
+use ripdpi_proxy_telemetry::ProxyTelemetryState;
 
 pub(crate) fn create_session(
     env: &mut Env<'_>,

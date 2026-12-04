@@ -30,8 +30,8 @@ use std::sync::Arc;
 
 use std::sync::LazyLock;
 
-use ripdpi_android_telemetry_adapter::ProxyTelemetryObserver;
 use ripdpi_failure_classifier::ClassifiedFailure;
+use ripdpi_proxy_telemetry::ProxyTelemetryObserver;
 use ripdpi_quality::{QualitySample, QualityWindow, TransportKind};
 use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use ripdpi_runtime_decision_ports::snapshots::RuntimeDecisionSnapshot;
@@ -378,7 +378,7 @@ impl RuntimeTelemetrySink for CompositeProxyTelemetrySink {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
+    use ripdpi_proxy_telemetry::ProxyTelemetryState;
     use serde_json::Value;
     use std::net::{IpAddr, Ipv4Addr};
 

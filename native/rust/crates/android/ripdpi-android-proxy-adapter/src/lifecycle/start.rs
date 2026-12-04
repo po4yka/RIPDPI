@@ -12,7 +12,7 @@ use crate::session::{
     ProxySessionState, ProxyStartTransition, clear_proxy_stop_request, lookup_proxy_session, try_mark_proxy_running,
 };
 use ripdpi_android_bridge_support::{throw_illegal_state_env_with_payload, throw_io_exception_env_with_payload};
-use ripdpi_android_telemetry_adapter::{ProxyTelemetryObserver, ProxyTelemetryState};
+use ripdpi_proxy_telemetry::{ProxyTelemetryObserver, ProxyTelemetryState};
 
 pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     let session = match lookup_proxy_session(handle) {

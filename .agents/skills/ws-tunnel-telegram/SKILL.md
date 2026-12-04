@@ -196,7 +196,7 @@ TLS+WS handshake to DC2 without sending MTProto data. Reports `wsTunnelStatus`,
 DC 1x, WS 1x). Wrapped in `catch_unwind` for panic recovery.
 
 Telemetry: `on_ws_tunnel_escalation(target, dc, success)` fires on fallback
-escalation (`ripdpi-android-telemetry-adapter/src/{observer,adaptive}.rs`); runtime emission lives in `ripdpi-proxy-runtime/src/runtime/state/relay.rs`.
+escalation (`ripdpi-proxy-telemetry/src/{observer,adaptive}.rs`); runtime emission lives in `ripdpi-proxy-runtime/src/runtime/state/relay.rs`.
 
 ## 10. Updating Telegram DC Ranges
 

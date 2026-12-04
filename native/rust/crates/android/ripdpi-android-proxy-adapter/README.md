@@ -15,7 +15,7 @@ exports. The `ripdpi-android` facade forwards to it.
 `ripdpi-proxy-runtime` (the proxy runtime), `ripdpi-runtime-api` (the
 `EmbeddedProxyControl` / telemetry-sink ports), `ripdpi-proxy-config` (config
 translation), `ripdpi-config`,
-`ripdpi-android-telemetry-adapter`, `ripdpi-android-bridge-support`,
+`ripdpi-proxy-telemetry`, `ripdpi-android-bridge-support`,
 `ripdpi-failure-classifier`, `ripdpi-quality`, `ripdpi-runtime-decision-ports`,
 and `android-support`.
 

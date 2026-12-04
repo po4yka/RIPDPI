@@ -11,7 +11,7 @@ use ripdpi_runtime_api::EmbeddedProxyControl;
 
 use ripdpi_android_bridge_support::JniProxyError;
 use ripdpi_android_bridge_support::to_handle;
-use ripdpi_android_telemetry_adapter::ProxyTelemetryState;
+use ripdpi_proxy_telemetry::ProxyTelemetryState;
 
 pub(crate) static SESSIONS: std::sync::LazyLock<HandleRegistry<ProxySession>> =
     std::sync::LazyLock::new(HandleRegistry::new);

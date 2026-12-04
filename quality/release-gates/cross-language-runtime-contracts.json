@@ -310,7 +310,7 @@
         "Service or diagnostics archive telemetry export field changes"
       ],
       "sourcePaths": [
-        "native/rust/crates/android/ripdpi-android-telemetry-adapter/src/types.rs",
+        "native/rust/crates/host/ripdpi-proxy-telemetry/src/types.rs",
         "native/rust/crates/android/ripdpi-tunnel-android/src/telemetry/types.rs",
         "native/rust/crates/android/ripdpi-relay-android/src/telemetry.rs",
         "native/rust/crates/android/ripdpi-warp-android/src/telemetry.rs",
@@ -332,10 +332,10 @@
         "core/engine/src/test/resources/golden/proxy_running_second_poll.json",
         "core/engine/src/test/resources/golden/proxy_running_telegram_ws_events.json",
         "core/engine/src/test/resources/golden/tunnel_ready.json",
-        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_idle.json",
-        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_running_degraded_first_poll.json",
-        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_running_degraded_second_poll.json",
-        "native/rust/crates/android/ripdpi-android-telemetry-adapter/tests/golden/proxy_stopped.json",
+        "native/rust/crates/host/ripdpi-proxy-telemetry/tests/golden/proxy_idle.json",
+        "native/rust/crates/host/ripdpi-proxy-telemetry/tests/golden/proxy_running_degraded_first_poll.json",
+        "native/rust/crates/host/ripdpi-proxy-telemetry/tests/golden/proxy_running_degraded_second_poll.json",
+        "native/rust/crates/host/ripdpi-proxy-telemetry/tests/golden/proxy_stopped.json",
         "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_ready.json",
         "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_running_degraded_first_poll.json",
         "native/rust/crates/android/ripdpi-tunnel-android/tests/golden/tunnel_running_degraded_second_poll.json",
@@ -359,8 +359,8 @@
         },
         {
           "id": "rust-android-telemetry-contracts",
-          "path": "native/rust/crates/android/ripdpi-android-telemetry-adapter/src/tests.rs",
-          "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-android-telemetry-adapter"
+          "path": "native/rust/crates/host/ripdpi-proxy-telemetry/src/tests.rs",
+          "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-proxy-telemetry"
         },
         {
           "id": "rust-tunnel-telemetry-contracts",

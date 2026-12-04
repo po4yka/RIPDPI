@@ -27,7 +27,7 @@ static JVM: OnceLock<JavaVM> = OnceLock::new();
 
 fn jni_on_load_impl() -> jint {
     let version = android_support::on_load("ripdpi-native");
-    ripdpi_android_telemetry_adapter::install_recorder();
+    ripdpi_proxy_telemetry::install_recorder();
     version
 }
 

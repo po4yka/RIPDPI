@@ -72,7 +72,7 @@ REQUIRED_SOURCE_HINTS = {
         "RipDpiVpnServiceConfigTest.kt",
     },
     "native-jni-behavior": {"JNI_CONTRACT.md", "ripdpi-android", "check_ffi_panic_boundary.py"},
-    "runtime-telemetry-json": {"NativeRuntimeSnapshot.kt", "NativeTelemetryGoldenTest.kt", "ripdpi-android-telemetry-adapter"},
+    "runtime-telemetry-json": {"NativeRuntimeSnapshot.kt", "NativeTelemetryGoldenTest.kt", "ripdpi-proxy-telemetry"},
 }
 
 REQUIRED_TRIGGER_TERMS = {

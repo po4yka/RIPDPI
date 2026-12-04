@@ -2,10 +2,10 @@
 #[path = "support/stalled_dns.rs"]
 mod stalled_dns;
 
-use ripdpi_android_telemetry_adapter::{ProxyTelemetryObserver, ProxyTelemetryState};
 use ripdpi_proxy_runtime::{create_listener, prepare_embedded, run_proxy_with_embedded_control_receipt};
 use ripdpi_proxy_runtime_adapter::model::config::{RuntimeConfig, UpstreamSocksAuth, UpstreamSocksConfig};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+use ripdpi_proxy_telemetry::{ProxyTelemetryObserver, ProxyTelemetryState};
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::Arc;

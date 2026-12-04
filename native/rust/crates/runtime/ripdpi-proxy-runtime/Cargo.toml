@@ -26,7 +26,7 @@ loom = ["dep:loom", "ripdpi-proxy-runtime-adapter/loom"]
 
 [dev-dependencies]
 libc = { workspace = true }
-ripdpi-android-telemetry-adapter = { workspace = true }
+ripdpi-proxy-telemetry = { workspace = true }
 ripdpi-tunnel-config = { workspace = true }
 tokio-util = { workspace = true }
 smoltcp = { workspace = true }

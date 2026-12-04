@@ -5475,9 +5475,9 @@ dependencies = [
  "ripdpi-android-fetch-adapter",
  "ripdpi-android-platform-adapter",
  "ripdpi-android-proxy-adapter",
- "ripdpi-android-telemetry-adapter",
  "ripdpi-android-vpn-protect-adapter",
  "ripdpi-ffi-support",
+ "ripdpi-proxy-telemetry",
  "ripdpi-strategy-config",
  "ripdpi-strategy-lua",
  "serde_json",
@@ -5576,13 +5576,13 @@ dependencies = [
  "loom",
  "proptest",
  "ripdpi-android-bridge-support",
- "ripdpi-android-telemetry-adapter",
  "ripdpi-config",
  "ripdpi-failure-classifier",
  "ripdpi-ffi-support",
  "ripdpi-native-log",
  "ripdpi-proxy-config",
  "ripdpi-proxy-runtime",
+ "ripdpi-proxy-telemetry",
  "ripdpi-quality",
  "ripdpi-runtime-api",
  "ripdpi-runtime-decision-ports",
@@ -5590,24 +5590,6 @@ dependencies = [
  "ripdpi-ws-tunnel",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "ripdpi-android-telemetry-adapter"
-version = "0.1.0"
-dependencies = [
- "arc-swap",
- "golden-test-support",
- "libc",
- "ripdpi-failure-classifier",
- "ripdpi-native-log",
- "ripdpi-proxy-config",
- "ripdpi-runtime-api",
- "ripdpi-telemetry",
- "serde",
- "serde_json",
- "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]
@@ -6355,10 +6337,10 @@ dependencies = [
  "quinn",
  "rcgen",
  "ring",
- "ripdpi-android-telemetry-adapter",
  "ripdpi-geo",
  "ripdpi-packets",
  "ripdpi-proxy-runtime-adapter",
+ "ripdpi-proxy-telemetry",
  "ripdpi-runtime-api",
  "ripdpi-session-limit",
  "ripdpi-tunnel-config",
@@ -6424,6 +6406,24 @@ dependencies = [
  "ripdpi-strategy-trait",
  "socket2",
  "tracing",
+]
+
+[[package]]
+name = "ripdpi-proxy-telemetry"
+version = "0.1.0"
+dependencies = [
+ "arc-swap",
+ "golden-test-support",
+ "libc",
+ "ripdpi-failure-classifier",
+ "ripdpi-native-log",
+ "ripdpi-proxy-config",
+ "ripdpi-runtime-api",
+ "ripdpi-telemetry",
+ "serde",
+ "serde_json",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
