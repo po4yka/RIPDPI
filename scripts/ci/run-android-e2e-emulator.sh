@@ -22,7 +22,7 @@ PREFLIGHT_CLASS="com.poyka.ripdpi.e2e.EnvironmentPreflightE2ETest"
 PREFLIGHT_TEST="$PREFLIGHT_CLASS#environmentSupportsFixtureReachabilityAndVpnConsent"
 STRATEGY_ENGINE_JNI_CLASS="com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest"
 STRATEGY_ENGINE_JNI_TEST="$STRATEGY_ENGINE_JNI_CLASS#strategyConfigValidationAcceptsRegistryYaml"
-STRATEGY_ENGINE_JNI_TEST_COUNT=5
+STRATEGY_ENGINE_JNI_TEST_COUNT=6
 
 bash scripts/ci/wait-for-android-package-manager.sh
 

@@ -2880,7 +2880,7 @@ jobs:
             app/build/outputs/androidTest-results/connected/debug/flavors/github \
             --require-test com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest#strategyConfigValidationAcceptsRegistryYaml \
             --expected-count 1 \
-            --expected-total-count 5 \
+            --expected-total-count 6 \
             --forbid-skips
 
       - name: Preserve JNI strategy instrumentation evidence

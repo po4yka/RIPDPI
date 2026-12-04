@@ -59,7 +59,9 @@ if count == 1:
 """
 else:
     xml = """<?xml version="1.0" encoding="UTF-8"?>
-<testsuite tests="5" skipped="0" failures="0" errors="0">
+<testsuite tests="6" skipped="0" failures="0" errors="0">
+  <testcase classname="com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest"
+      name="importedProfileReportsDifferentSocketAndPacketGuarantees" />
   <testcase classname="com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest"
       name="luaLoadScriptLoadsBundledZapretScriptsAfterExtraction" />
   <testcase classname="com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest"
@@ -134,7 +136,7 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
             (self.runner_temp / "gradle-count").read_text(encoding="utf-8"), "2"
         )
         self.assertIn("validated 1 testcases", completed.stdout)
-        self.assertIn("validated 5 testcases", completed.stdout)
+        self.assertIn("validated 6 testcases", completed.stdout)
         self.assertTrue(wrong_variant.is_file())
 
     def test_runner_uses_ci_native_abi_override(self) -> None:
@@ -251,7 +253,7 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
         self.assertIn("Validate JNI strategy instrumentation evidence", job)
         self.assertIn("if: matrix.api == 35", job)
         self.assertIn("StrategyEngineJniInstrumentedTest", job)
-        self.assertIn("--expected-total-count 5", job)
+        self.assertIn("--expected-total-count 6", job)
         self.assertIn("--minimum-total-count 54", job)
         self.assertIn("Preserve GitHub instrumentation evidence", job)
         self.assertIn("Preserve JNI strategy instrumentation evidence", job)
