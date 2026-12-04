@@ -211,7 +211,7 @@ impl AwgParams {
     }
 
     fn transport_padding(&self, plaintext_len: usize, udp_window: &UdpWindow) -> usize {
-        self.v3.transport_padding(plaintext_len, self.size_padding[3] as usize, udp_window)
+        self.v3.transport_padding(plaintext_len, self.transport_prefix_len() as usize, udp_window)
     }
 
     fn seal(&self, packet: Vec<u8>, index: usize, udp_window: &UdpWindow) -> Option<Vec<u8>> {
