@@ -29,8 +29,8 @@ The directory `native/rust/crates/<group>/<crate>` is the record of the group. T
 | `protocols` | vless, xhttp, trojan, shadowtls, anytls, mieru, snell, ssh, shadowsocks, tor, hysteria2, tuic, masque, apps-script-core, ws-tunnel | foundation, dns |
 | `wireguard` | warp-core, wireguard-ws | foundation |
 | `relay` | relay-mux, relay-tls-transports, relay-core | foundation, protocols |
-| `dpi` | config, proxy-config, strategy-config, strategy-trait, strategy-core, strategy-http, strategy-ipv6, strategy-lua, strategy-udp, strategy-window, strategy-registry, desync, desync-runtime, protocol-detect, shared-priors | foundation |
-| `platform` | runtime-platform, privileged-ops, root-helper-protocol, capabilities | foundation, dpi |
+| `platform` | runtime-platform, privileged-ops, root-helper-protocol, capabilities | foundation |
+| `dpi` | config, proxy-config, strategy-config, strategy-trait, strategy-core, strategy-http, strategy-ipv6, strategy-lua, strategy-udp, strategy-window, strategy-registry, desync, desync-runtime, protocol-detect, shared-priors | foundation, platform |
 | `runtime` | runtime-api, runtime-policy, runtime-adaptive, runtime-strategy, runtime-services, runtime-decision-ports, runtime-decision-engine, proxy-runtime, proxy-runtime-adapter, proxy-runtime-desync-adapter, ws-bootstrap, runtime-dns-cache, telemetry, geo | foundation, dns, dpi, platform |
 | `tunnel` | tunnel-core, tunnel-config, tunnel-intercept, tun-driver, flow-app-attribution, pcap | foundation, dns, dpi, platform, runtime |
 | `diagnostics` | all `diagnostics-*` and `monitor-*` crates | foundation, dns, dpi, platform, runtime |
@@ -40,6 +40,8 @@ The directory `native/rust/crates/<group>/<crate>` is the record of the group. T
 | `dev` | `feature-contract-harness`, `golden-test-support`, `native-soak-support`, `quic-mtu-test-util`, `local-network-fixture`, `soundness-canaries`, bench, protocol-loopback, cli | any, as a development dependency only |
 
 A script checked this table against `cargo metadata --locked`. Each group has 15 crates or fewer. One edge pair is against the table: `ripdpi-ech-dns` depends on `ripdpi-diagnostics-contracts` and `ripdpi-diagnostics-transport`. Step B removes it before the move.
+
+Wave 2 decision (2026-12-04): `platform` moves above `dpi` so that the `dpi` crates can use the platform port. Wave 1 had `platform` depend on `dpi` only for `IpIdMode`, `TcpSegmentHint`, and two TCP flags; lane W2-2a moves them to `foundation` and changes the edge table in `native/rust/Cargo.toml`.
 
 The network set is `foundation`, `dns`, `protocols`, `wireguard`, and `relay`. All other groups are the engine set.
 
@@ -76,7 +78,7 @@ A gate starts in report mode. One file lists the enforced scopes (a group or a G
 - Wave 0: A report-mode gate and index check; B remove the `ech-dns` edge; C move the crates into groups; D probe an `aarch64-apple-ios` build. B then C are serial. A and D run in parallel with them.
 - Wave 1: one session for each Rust group set and each Kotlin module: remove cycles and wide directories, merge crates, add the scope to the enforced list. The semantic gate is written in parallel.
 - Wave 2: platform ports, the `host` group and thin JNI crates, semantic fixes for each group.
-- Wave 3: `scripts/` layout, engine AAR by version, Apple platform. Child tasks with their own changes.
+- Wave 3: `scripts/` layout, engine AAR by version, Apple platform (with socket protection that fails closed on a target without a protect callback). Child tasks with their own changes.
 
 ## Contracts and ownership
 
