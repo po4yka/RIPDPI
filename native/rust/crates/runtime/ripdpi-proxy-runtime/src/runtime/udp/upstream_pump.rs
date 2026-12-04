@@ -3,9 +3,12 @@ use std::io;
 use std::net::{IpAddr, SocketAddr};
 #[cfg(unix)]
 use std::os::fd::{AsRawFd, RawFd};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use ripdpi_proxy_runtime_adapter::model::session::parse_upstream_socks5_udp_packet;
+use ripdpi_proxy_runtime_adapter::platform::socket::OsError;
+#[cfg(unix)]
+use ripdpi_proxy_runtime_adapter::platform::socket::{Interest, PollFd, poll};
 use ripdpi_proxy_runtime_adapter::platform::udp as udp_platform;
 
 use super::encode_socks5_udp_packet_with_resolved_host_into;
@@ -29,7 +32,7 @@ pub(super) struct UdpUpstreamPollScratch {
     #[cfg(unix)]
     entries: Vec<(UdpFlowKey, RawFd)>,
     #[cfg(unix)]
-    pollfds: Vec<libc::pollfd>,
+    pollfds: Vec<PollFd>,
     ready_keys: Vec<UdpFlowKey>,
 }
 
@@ -103,7 +106,8 @@ pub(super) fn pump_udp_upstream_responses(
                 match client_relay.send_client(encoded, key.client) {
                     Ok(_) => state.note_application_traffic(0, response.len() as u64),
                     Err(err)
-                        if err.kind() != io::ErrorKind::WouldBlock && err.raw_os_error() != Some(libc::EMSGSIZE) =>
+                        if err.kind() != io::ErrorKind::WouldBlock
+                            && OsError::of(&err) != Some(OsError::MessageTooLong) =>
                     {
                         return Err(err);
                     }
@@ -169,7 +173,7 @@ fn ready_udp_flow_keys<'a>(
 #[cfg(unix)]
 pub(super) fn ready_udp_poll_keys(
     entries: &[(UdpFlowKey, RawFd)],
-    pollfds: &mut Vec<libc::pollfd>,
+    pollfds: &mut Vec<PollFd>,
     ready_keys: &mut Vec<UdpFlowKey>,
 ) -> io::Result<()> {
     pollfds.clear();
@@ -178,24 +182,13 @@ pub(super) fn ready_udp_poll_keys(
         return Ok(());
     }
 
-    pollfds.extend(entries.iter().map(|(_, fd)| libc::pollfd { fd: *fd, events: libc::POLLIN, revents: 0 }));
-    // SAFETY: `pollfds` is a live mutable buffer for the full call, and
-    // `libc::poll` only reads/writes within the pointer plus exact length.
-    let result = unsafe { libc::poll(pollfds.as_mut_ptr(), pollfds.len() as libc::nfds_t, 0) };
-    if result < 0 {
-        return Err(io::Error::last_os_error());
-    }
-    if result == 0 {
+    pollfds.extend(entries.iter().map(|(_, fd)| PollFd::new(*fd, Interest::Read)));
+    if poll(pollfds, Duration::ZERO)? == 0 {
         return Ok(());
     }
 
-    const READY_EVENTS: libc::c_short = libc::POLLIN | libc::POLLERR | libc::POLLHUP | libc::POLLNVAL;
     ready_keys.extend(
-        entries
-            .iter()
-            .zip(pollfds.iter())
-            .filter(|(_, pollfd)| pollfd.revents & READY_EVENTS != 0)
-            .map(|((key, _), _)| key.clone()),
+        entries.iter().zip(pollfds.iter()).filter(|(_, pollfd)| pollfd.is_ready()).map(|((key, _), _)| key.clone()),
     );
     Ok(())
 }

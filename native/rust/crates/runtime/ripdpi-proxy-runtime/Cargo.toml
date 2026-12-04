@@ -15,7 +15,6 @@ ripdpi-geo = { workspace = true }
 ripdpi-session-limit = { workspace = true }
 ripdpi-ws-transport-port = { workspace = true }
 tracing = { workspace = true }
-libc = { workspace = true }
 loom = { workspace = true, optional = true }
 constant_time_eq = { workspace = true }
 
@@ -26,6 +25,7 @@ daemonize = ["ripdpi-proxy-runtime-adapter/daemonize"]
 loom = ["dep:loom", "ripdpi-proxy-runtime-adapter/loom"]
 
 [dev-dependencies]
+libc = { workspace = true }
 ripdpi-android-telemetry-adapter = { workspace = true }
 ripdpi-tunnel-config = { workspace = true }
 tokio-util = { workspace = true }

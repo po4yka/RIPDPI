@@ -117,7 +117,11 @@ impl Drop for FlowFeedback {
 pub(super) fn send_frame(socket: &impl ClientDatagrams, client: SocketAddr, frame: &[u8]) -> io::Result<()> {
     match socket.send_client(frame, client) {
         Ok(_) => Ok(()),
-        Err(error) if error.kind() == io::ErrorKind::WouldBlock || error.raw_os_error() == Some(libc::EMSGSIZE) => {
+        Err(error)
+            if error.kind() == io::ErrorKind::WouldBlock
+                || ripdpi_proxy_runtime_adapter::platform::socket::OsError::of(&error)
+                    == Some(ripdpi_proxy_runtime_adapter::platform::socket::OsError::MessageTooLong) =>
+        {
             Ok(())
         }
         Err(error) => Err(error),

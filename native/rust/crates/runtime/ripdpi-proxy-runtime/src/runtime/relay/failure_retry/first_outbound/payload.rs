@@ -153,26 +153,18 @@ fn wait_for_first_readable(
 ) -> io::Result<FirstReadable> {
     use std::os::fd::AsRawFd;
 
-    const READY_EVENTS: libc::c_short = libc::POLLIN | libc::POLLERR | libc::POLLHUP | libc::POLLNVAL;
-    let mut pollfds = [
-        libc::pollfd { fd: client.as_raw_fd(), events: libc::POLLIN, revents: 0 },
-        libc::pollfd { fd: upstream.as_raw_fd(), events: libc::POLLIN, revents: 0 },
-    ];
-    // Truncate to whole milliseconds, but never below 1 ms, so that a
-    // sub-millisecond timeout does not spin.
-    let timeout_ms = libc::c_int::try_from(timeout.as_millis().max(1)).unwrap_or(libc::c_int::MAX);
-    // SAFETY: `pollfds` is a live, mutable, two-element array for the whole
-    // call, and `libc::poll` only reads/writes within the pointer plus the
-    // exact length passed. Both fds stay open because `client` and
-    // `upstream` are borrowed for the duration of the call.
-    let ready = unsafe { libc::poll(pollfds.as_mut_ptr(), pollfds.len() as libc::nfds_t, timeout_ms) };
-    if ready < 0 {
-        let err = io::Error::last_os_error();
-        return if err.kind() == io::ErrorKind::Interrupted { Ok(FirstReadable::Neither) } else { Err(err) };
+    use ripdpi_proxy_runtime_adapter::platform::socket::{Interest, PollFd, poll};
+
+    let mut pollfds =
+        [PollFd::new(client.as_raw_fd(), Interest::Read), PollFd::new(upstream.as_raw_fd(), Interest::Read)];
+    match poll(&mut pollfds, timeout.max(Duration::from_millis(1))) {
+        Err(err) if err.kind() == io::ErrorKind::Interrupted => return Ok(FirstReadable::Neither),
+        Err(err) => return Err(err),
+        Ok(_) => {}
     }
-    if pollfds[0].revents & READY_EVENTS != 0 {
+    if pollfds[0].is_ready() {
         Ok(FirstReadable::Client)
-    } else if pollfds[1].revents & READY_EVENTS != 0 {
+    } else if pollfds[1].is_ready() {
         Ok(FirstReadable::Upstream)
     } else {
         Ok(FirstReadable::Neither)

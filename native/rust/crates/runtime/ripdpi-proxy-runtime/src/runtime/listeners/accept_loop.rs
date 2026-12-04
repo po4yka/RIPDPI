@@ -137,7 +137,17 @@ fn accept_ready_clients_with<T>(
 }
 
 fn listener_unusable(err: &io::Error) -> bool {
-    matches!(err.raw_os_error(), Some(libc::EBADF | libc::EINVAL | libc::ENOTSOCK | libc::EOPNOTSUPP | libc::EFAULT))
+    use ripdpi_proxy_runtime_adapter::platform::socket::OsError;
+    matches!(
+        OsError::of(err),
+        Some(
+            OsError::BadDescriptor
+                | OsError::InvalidArgument
+                | OsError::NotSocket
+                | OsError::OperationNotSupported
+                | OsError::BadAddress
+        )
+    )
 }
 
 fn accept_client(
