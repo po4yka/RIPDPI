@@ -4,7 +4,7 @@ use ripdpi_failure_classifier::{
 };
 use ripdpi_packets::is_http;
 use ripdpi_runtime_decision_ports::policy_ports::DnsTamperingEvidence;
-use ripdpi_session::{TriggerEvent, detect_response_trigger};
+use ripdpi_session::TriggerEvent;
 
 use super::matching::is_tls_client_hello_payload;
 
@@ -34,7 +34,7 @@ pub fn classify_response_failure(
             response
         }
     };
-    let trigger = detect_response_trigger(request, response);
+    let trigger = TriggerEvent::detect(request, response);
     if let Some(http_block) = classify_http_response_block(response)
         && !block_stub_redirect_stays_on_site(request, &http_block, trigger)
     {

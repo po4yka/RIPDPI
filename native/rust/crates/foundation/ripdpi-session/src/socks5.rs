@@ -6,61 +6,64 @@ use crate::types::{
     TargetAddr, read_be_u16,
 };
 
-pub fn parse_socks5_request(
-    buffer: &[u8],
-    socket_type: SocketType,
-    config: SessionConfig,
-    resolver: &dyn NameResolver,
-) -> Result<ClientRequest, SessionError> {
-    if buffer.len() < 4 || buffer[0] != 0x05 || buffer[2] != 0 {
-        return Err(SessionError::socks5(S_ER_GEN));
-    }
-    let atyp = buffer[3];
-    let (target, offset) = match atyp {
-        S_ATP_I4 => {
-            if buffer.len() < S_SIZE_I4 {
-                return Err(SessionError::socks5(S_ER_GEN));
-            }
-            let ip = std::net::Ipv4Addr::new(buffer[4], buffer[5], buffer[6], buffer[7]);
-            (TargetAddr { addr: SocketAddr::new(IpAddr::V4(ip), 0), host: None }, S_SIZE_I4)
+impl ClientRequest {
+    pub fn parse_socks5(
+        buffer: &[u8],
+        socket_type: SocketType,
+        config: SessionConfig,
+        resolver: &dyn NameResolver,
+    ) -> Result<ClientRequest, SessionError> {
+        if buffer.len() < 4 || buffer[0] != 0x05 || buffer[2] != 0 {
+            return Err(SessionError::socks5(S_ER_GEN));
         }
-        S_ATP_ID => {
-            let name_len = *buffer.get(4).ok_or_else(|| SessionError::socks5(S_ER_GEN))? as usize;
-            let offset = name_len + S_SIZE_ID;
-            if buffer.len() < offset {
-                return Err(SessionError::socks5(S_ER_GEN));
+        let atyp = buffer[3];
+        let (target, offset) = match atyp {
+            S_ATP_I4 => {
+                if buffer.len() < S_SIZE_I4 {
+                    return Err(SessionError::socks5(S_ER_GEN));
+                }
+                let ip = std::net::Ipv4Addr::new(buffer[4], buffer[5], buffer[6], buffer[7]);
+                (TargetAddr { addr: SocketAddr::new(IpAddr::V4(ip), 0), host: None }, S_SIZE_I4)
             }
-            if !config.resolve {
-                return Err(SessionError::socks5(S_ER_ATP));
+            S_ATP_ID => {
+                let name_len = *buffer.get(4).ok_or_else(|| SessionError::socks5(S_ER_GEN))? as usize;
+                let offset = name_len + S_SIZE_ID;
+                if buffer.len() < offset {
+                    return Err(SessionError::socks5(S_ER_GEN));
+                }
+                if !config.resolve {
+                    return Err(SessionError::socks5(S_ER_ATP));
+                }
+                if name_len == 0 {
+                    return Err(SessionError::socks5(S_ER_HOST));
+                }
+                let domain =
+                    std::str::from_utf8(&buffer[5..5 + name_len]).map_err(|_| SessionError::socks5(S_ER_HOST))?;
+                let resolved = resolver.resolve(domain, socket_type).ok_or_else(|| SessionError::socks5(S_ER_HOST))?;
+                (TargetAddr { addr: SocketAddr::new(resolved.ip(), 0), host: Some(domain.to_string()) }, offset)
             }
-            if name_len == 0 {
-                return Err(SessionError::socks5(S_ER_HOST));
+            S_ATP_RESOLVED_ID => parse_resolved_domain_target(buffer)?,
+            S_ATP_I6 => {
+                if !config.ipv6 {
+                    return Err(SessionError::socks5(S_ER_ATP));
+                }
+                if buffer.len() < S_SIZE_I6 {
+                    return Err(SessionError::socks5(S_ER_GEN));
+                }
+                let mut raw = [0u8; 16];
+                raw.copy_from_slice(&buffer[4..20]);
+                (TargetAddr { addr: SocketAddr::new(IpAddr::V6(Ipv6Addr::from(raw)), 0), host: None }, S_SIZE_I6)
             }
-            let domain = std::str::from_utf8(&buffer[5..5 + name_len]).map_err(|_| SessionError::socks5(S_ER_HOST))?;
-            let resolved = resolver.resolve(domain, socket_type).ok_or_else(|| SessionError::socks5(S_ER_HOST))?;
-            (TargetAddr { addr: SocketAddr::new(resolved.ip(), 0), host: Some(domain.to_string()) }, offset)
+            _ => return Err(SessionError::socks5(S_ER_ATP)),
+        };
+        let port = read_be_u16(buffer, offset - 2).ok_or_else(|| SessionError::socks5(S_ER_GEN))?;
+        let target = TargetAddr { addr: SocketAddr::new(target.addr.ip(), port), host: target.host };
+        match buffer[1] {
+            S_CMD_CONN => Ok(ClientRequest::Socks5Connect(target)),
+            S_CMD_AUDP if socket_type == SocketType::Datagram => Ok(ClientRequest::Socks5UdpAssociate(target)),
+            S_CMD_AUDP => Ok(ClientRequest::Socks5UdpAssociate(target)),
+            _ => Err(SessionError::socks5(S_ER_CMD)),
         }
-        S_ATP_RESOLVED_ID => parse_resolved_domain_target(buffer)?,
-        S_ATP_I6 => {
-            if !config.ipv6 {
-                return Err(SessionError::socks5(S_ER_ATP));
-            }
-            if buffer.len() < S_SIZE_I6 {
-                return Err(SessionError::socks5(S_ER_GEN));
-            }
-            let mut raw = [0u8; 16];
-            raw.copy_from_slice(&buffer[4..20]);
-            (TargetAddr { addr: SocketAddr::new(IpAddr::V6(Ipv6Addr::from(raw)), 0), host: None }, S_SIZE_I6)
-        }
-        _ => return Err(SessionError::socks5(S_ER_ATP)),
-    };
-    let port = read_be_u16(buffer, offset - 2).ok_or_else(|| SessionError::socks5(S_ER_GEN))?;
-    let target = TargetAddr { addr: SocketAddr::new(target.addr.ip(), port), host: target.host };
-    match buffer[1] {
-        S_CMD_CONN => Ok(ClientRequest::Socks5Connect(target)),
-        S_CMD_AUDP if socket_type == SocketType::Datagram => Ok(ClientRequest::Socks5UdpAssociate(target)),
-        S_CMD_AUDP => Ok(ClientRequest::Socks5UdpAssociate(target)),
-        _ => Err(SessionError::socks5(S_ER_CMD)),
     }
 }
 
@@ -115,7 +118,7 @@ mod tests {
             let resolver = |_: &str, _: SocketType| -> Option<SocketAddr> {
                 panic!("malformed headers must not resolve a domain")
             };
-            let error = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver)
+            let error = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver)
                 .expect_err("malformed header must fail");
             assert_eq!(error.code, S_ER_GEN);
         }
@@ -127,7 +130,7 @@ mod tests {
         request.extend_from_slice(b"example.net");
         request.extend_from_slice(&8080u16.to_be_bytes());
 
-        let parsed = parse_socks5_request(&request, SocketType::Datagram, SessionConfig::default(), &resolver)
+        let parsed = ClientRequest::parse_socks5(&request, SocketType::Datagram, SessionConfig::default(), &resolver)
             .expect("parse socks5");
 
         assert_eq!(
@@ -147,8 +150,9 @@ mod tests {
         request.extend_from_slice(&443u16.to_be_bytes());
         let panic_resolver = |_: &str, _: SocketType| -> Option<SocketAddr> { panic!("resolver must not run") };
 
-        let parsed = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &panic_resolver)
-            .expect("resolved domain request");
+        let parsed =
+            ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &panic_resolver)
+                .expect("resolved domain request");
 
         assert_eq!(
             parsed,
@@ -167,7 +171,7 @@ mod tests {
         request.extend_from_slice(&ipv6_bytes);
         request.extend_from_slice(&443u16.to_be_bytes());
 
-        let parsed = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver)
+        let parsed = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver)
             .expect("parse socks5 ipv6");
 
         let expected_ip = IpAddr::V6(Ipv6Addr::new(0, 0, 0, 0, 0, 0, 0, 1));
@@ -185,15 +189,19 @@ mod tests {
         request.extend_from_slice(&443u16.to_be_bytes());
 
         let config = SessionConfig { resolve: true, ipv6: false };
-        let result = parse_socks5_request(&request, SocketType::Stream, config, &resolver);
+        let result = ClientRequest::parse_socks5(&request, SocketType::Stream, config, &resolver);
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_ATP);
     }
 
     #[test]
     fn parse_socks5_request_too_short() {
-        let result =
-            parse_socks5_request(&[0x05, 0x01, 0, 0x01], SocketType::Stream, SessionConfig::default(), &resolver);
+        let result = ClientRequest::parse_socks5(
+            &[0x05, 0x01, 0, 0x01],
+            SocketType::Stream,
+            SessionConfig::default(),
+            &resolver,
+        );
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_GEN);
     }
@@ -203,7 +211,7 @@ mod tests {
         let mut request = vec![S_VER5, S_CMD_CONN, 0, S_ATP_I4, 192, 168, 1, 1];
         request.extend_from_slice(&443u16.to_be_bytes());
 
-        let parsed = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver)
+        let parsed = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver)
             .expect("parse socks5 ipv4");
 
         assert_eq!(
@@ -219,7 +227,7 @@ mod tests {
         request.extend_from_slice(&443u16.to_be_bytes());
 
         let config = SessionConfig { resolve: false, ipv6: true };
-        let result = parse_socks5_request(&request, SocketType::Stream, config, &resolver);
+        let result = ClientRequest::parse_socks5(&request, SocketType::Stream, config, &resolver);
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_ATP);
     }
@@ -229,7 +237,7 @@ mod tests {
         let mut request = vec![S_VER5, S_CMD_CONN, 0, S_ATP_ID, 0];
         request.extend_from_slice(&443u16.to_be_bytes());
 
-        let result = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver);
+        let result = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver);
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_HOST);
     }
@@ -238,7 +246,7 @@ mod tests {
     fn parse_socks5_request_accepts_short_absolute_domain() {
         let request = [5, 1, 0, 3, 2, b'a', b'.', 0x01, 0xbb];
         let resolver = |host: &str, _: SocketType| (host == "a.").then_some(SocketAddr::from(([127, 0, 0, 1], 0)));
-        let parsed = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver)
+        let parsed = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver)
             .expect("short absolute domain");
         assert_eq!(
             parsed,
@@ -256,7 +264,7 @@ mod tests {
         request.extend_from_slice(domain);
         request.extend_from_slice(&443u16.to_be_bytes());
 
-        let result = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver);
+        let result = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver);
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_HOST);
     }
@@ -272,8 +280,13 @@ mod tests {
         for request in requests {
             for end in 0..request.len() {
                 assert!(
-                    parse_socks5_request(&request[..end], SocketType::Stream, SessionConfig::default(), &resolver)
-                        .is_err(),
+                    ClientRequest::parse_socks5(
+                        &request[..end],
+                        SocketType::Stream,
+                        SessionConfig::default(),
+                        &resolver
+                    )
+                    .is_err(),
                     "truncated request {request:?} at {end} must fail"
                 );
             }
@@ -282,7 +295,7 @@ mod tests {
 
     #[test]
     fn unsupported_address_header_is_rejected_without_an_address_body() {
-        let error = parse_socks5_request(&[5, 1, 0, 9], SocketType::Stream, SessionConfig::default(), &resolver)
+        let error = ClientRequest::parse_socks5(&[5, 1, 0, 9], SocketType::Stream, SessionConfig::default(), &resolver)
             .expect_err("unknown address type must not require a body");
         assert_eq!(error.code, S_ER_ATP);
     }
@@ -290,7 +303,7 @@ mod tests {
     #[test]
     fn parse_socks5_request_unknown_address_type() {
         let request = vec![S_VER5, S_CMD_CONN, 0, 0xff, 0, 0, 0, 0, 0, 0];
-        let result = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver);
+        let result = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver);
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_ATP);
     }
@@ -300,7 +313,7 @@ mod tests {
         let mut request = vec![S_VER5, S_CMD_BIND, 0, S_ATP_I4, 1, 2, 3, 4];
         request.extend_from_slice(&80u16.to_be_bytes());
 
-        let result = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver);
+        let result = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver);
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().code, S_ER_CMD);
     }
@@ -310,7 +323,7 @@ mod tests {
         let mut request = vec![S_VER5, S_CMD_AUDP, 0, S_ATP_I4, 0, 0, 0, 0];
         request.extend_from_slice(&0u16.to_be_bytes());
 
-        let parsed = parse_socks5_request(&request, SocketType::Stream, SessionConfig::default(), &resolver)
+        let parsed = ClientRequest::parse_socks5(&request, SocketType::Stream, SessionConfig::default(), &resolver)
             .expect("udp assoc with stream");
         assert!(matches!(parsed, ClientRequest::Socks5UdpAssociate(_)));
     }

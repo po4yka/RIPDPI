@@ -65,21 +65,6 @@ pub enum ClientRequest {
     HttpConnect(TargetAddr),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ProxyReply {
-    Socks4(Vec<u8>),
-    Socks5(Vec<u8>),
-    Http(Vec<u8>),
-}
-
-impl ProxyReply {
-    pub fn as_bytes(&self) -> &[u8] {
-        match self {
-            Self::Socks4(bytes) | Self::Socks5(bytes) | Self::Http(bytes) => bytes,
-        }
-    }
-}
-
 /// Resolves a host name to a [`SocketAddr`] for the SOCKS/HTTP request parsers.
 ///
 /// # Non-extensibility (semver)
@@ -165,18 +150,6 @@ mod tests {
         let config = SessionConfig::default();
         assert!(config.resolve);
         assert!(config.ipv6);
-    }
-
-    #[test]
-    fn proxy_reply_as_bytes_returns_inner_vec() {
-        let socks4 = ProxyReply::Socks4(vec![1, 2, 3]);
-        assert_eq!(socks4.as_bytes(), &[1, 2, 3]);
-
-        let socks5 = ProxyReply::Socks5(vec![4, 5]);
-        assert_eq!(socks5.as_bytes(), &[4, 5]);
-
-        let http = ProxyReply::Http(vec![6]);
-        assert_eq!(http.as_bytes(), &[6]);
     }
 
     #[test]
