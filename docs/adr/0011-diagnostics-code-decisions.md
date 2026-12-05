@@ -124,7 +124,7 @@ A capability-skipped probe is not a network failure. A required platform feature
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/DiagnosticsOutcomeTaxonomy.kt#eventLevelOverride
 
-Some Failed outcomes are expected censorship or policy findings, not infrastructure faults. At ERROR level they make logcat look like a crash, so they log at WARN. This mirrors ripdpi-diagnostics-contracts/src/util/outcome_policy.rs::event_level_override.
+Some Failed outcomes are expected censorship or policy findings, not infrastructure faults. At ERROR level they make logcat look like a crash, so they log at WARN. This mirrors ripdpi-monitor-engine/src/engine/report/outcome_policy.rs::event_level_override.
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/model/scan/DiagnosticsScanStartRejectedException.kt#ProfileUnreadable
 
@@ -544,7 +544,7 @@ Domains run in parallel and each UDP leg has a budget. On a network that drops U
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/dns/DnsIntegrityChecker.kt#dnsAnswersOverlap
 
-IPv4 answers match when they share an address or a /24. This is the same rule as native classify_dns_answer_overlap. Different resolvers often steer to different edges of one CDN block.
+IPv4 answers match when they share an address or a /24. This is the same rule as native DnsAnswerOverlap::classify. Different resolvers often steer to different edges of one CDN block.
 
 ### core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/dns/DnsJsonResponseParser.kt#DnsJsonResponseParser.negativeTtl
 

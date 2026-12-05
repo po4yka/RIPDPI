@@ -426,13 +426,13 @@ The caller supplies the `ripdpi-packets` builders and the DIA-07 Initial-respons
 
 ### native/rust/crates/diagnostics/ripdpi-diagnostics-transport/src/transport/udp/quic_version_matrix.rs#residual and status types
 
-`residual_state_suspected` means that the fresh-socket controls for the version were valid, but the control after the test timed out. An `Other` control is not counted, because leftover Handshake datagrams of the test flow can cause it. `Inconclusive` says nothing about blocking. `quic_version_status` counts a cell that is missing after a stop as a failed control.
+`residual_state_suspected` means that the fresh-socket controls for the version were valid, but the control after the test timed out. An `Other` control is not counted, because leftover Handshake datagrams of the test flow can cause it. `Inconclusive` says nothing about blocking. `QuicVersionStatus::of` counts a cell that is missing after a stop as a failed control.
 
 ### native/rust/crates/diagnostics/ripdpi-diagnostics-transport/src/transport/udp/quic_version_matrix.rs#QuicMatrixConfig::cell_byte_budget
 
 The budget is bytes sent plus bytes received for one Initial exchange. Receiving stops when a datagram crosses the budget, so the total can exceed it by at most that one datagram.
 
-### native/rust/crates/diagnostics/ripdpi-diagnostics-transport/src/transport/udp/quic_version_matrix.rs#run_quic_version_matrix
+### native/rust/crates/diagnostics/ripdpi-diagnostics-transport/src/transport/udp/quic_version_matrix.rs#QuicVersionMatrixRequest::run
 
 Each repetition alternates the version order. Every cell uses a new protected socket. All sockets stay open until the run ends, so no two cells share a local port. The code checks cancellation and the scan deadline between cells and while a cell waits. A cell that does not complete is dropped, and `stopped` says why.
 
