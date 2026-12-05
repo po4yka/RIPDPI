@@ -10,11 +10,11 @@ One session owns `native/rust/crates/foundation/` and `native/rust/crates/dns/ri
 
 ## Execution
 
-- [ ] RST-1796407509881780 Replace the ripdpi-ech-dns resolve variants with one request API #chore @item:RST-1796407475082009
-- [ ] RST-1796407510446244 Narrow the ripdpi-packets tls and tls mutation APIs #chore @item:RST-1796407475082009
-- [ ] RST-1796407511092680 Narrow the ripdpi-session crate root API #chore @item:RST-1796407475082009
-- [ ] RST-1796407511685202 Narrow the ripdpi-tls-profiles ech API #chore @item:RST-1796407475082009
-- [ ] RST-1796407512170296 Narrow the ripdpi-ws-transport-port contract and its API snapshot #chore @item:RST-1796407475082009
+- [x] RST-1796407509881780 Replace the ripdpi-ech-dns resolve variants with one request API #chore @item:RST-1796407475082009
+- [x] RST-1796407510446244 Narrow the ripdpi-packets tls and tls mutation APIs #chore @item:RST-1796407475082009
+- [x] RST-1796407511092680 Narrow the ripdpi-session crate root API #chore @item:RST-1796407475082009
+- [x] RST-1796407511685202 Narrow the ripdpi-tls-profiles ech API #chore @item:RST-1796407475082009
+- [x] RST-1796407512170296 Narrow the ripdpi-ws-transport-port contract and its API snapshot #chore @item:RST-1796407475082009
 
 ## Verification
 
