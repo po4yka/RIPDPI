@@ -5,7 +5,7 @@ pub(super) fn add_group(groups: &mut Vec<DesyncGroup>) -> Result<&mut DesyncGrou
         return Err(ConfigError::invalid("groups", Some("too many groups")));
     }
     groups.push(DesyncGroup::new(groups.len()));
-    Ok(groups.last_mut().expect("new group"))
+    Ok(groups.last_mut().expect("the push above leaves a last group"))
 }
 
 pub(super) fn validate_seqovl_terminal(config: RuntimeConfig) -> Result<RuntimeConfig, ConfigError> {

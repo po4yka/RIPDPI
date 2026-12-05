@@ -48,7 +48,6 @@ impl<'a> RawPath<'a> {
         .map(|()| step.committed() + bytes.len())
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn send_fake_tcp(
         self,
         step: SendStep,
@@ -98,7 +97,6 @@ impl<'a> RawPath<'a> {
         .map(|()| step.committed() + original_payload_len)
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn send_ip_fragmented(
         self,
         step: SendStep,
