@@ -1,14 +1,10 @@
 use super::*;
+use crate::transport_io::SendStep;
 
 #[test]
 fn outbound_send_error_preserves_strategy_execution_metadata() {
-    let err = strategy_execution_error(
-        "set_ttl_disorder",
-        "disorder",
-        Some("split"),
-        0,
-        io::Error::from_raw_os_error(libc::EINVAL),
-    );
+    let err = SendStep::strategy("set_ttl_disorder", "disorder", Some("split"), 0)
+        .error(io::Error::from_raw_os_error(libc::EINVAL));
 
     assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
     match err {
@@ -33,13 +29,8 @@ fn outbound_send_error_preserves_strategy_execution_metadata() {
 
 #[test]
 fn outbound_send_error_into_io_error_preserves_fallback_details() {
-    let err = strategy_execution_error(
-        "write_disorder",
-        "disorder",
-        Some("split"),
-        0,
-        io::Error::from_raw_os_error(libc::EROFS),
-    );
+    let err = SendStep::strategy("write_disorder", "disorder", Some("split"), 0)
+        .error(io::Error::from_raw_os_error(libc::EROFS));
     let io_error = err.into_io_error();
 
     assert_eq!(io_error.kind(), io::ErrorKind::ReadOnlyFilesystem);
@@ -62,13 +53,8 @@ fn android_ttl_fallback_filter_matches_capability_errors_only() {
 
 #[test]
 fn android_ttl_fallback_filter_matches_strategy_execution_source_errors() {
-    let err = strategy_execution_error(
-        "set_ttl_disorder",
-        "disorder",
-        Some("split"),
-        0,
-        io::Error::from_raw_os_error(libc::EROFS),
-    );
+    let err = SendStep::strategy("set_ttl_disorder", "disorder", Some("split"), 0)
+        .error(io::Error::from_raw_os_error(libc::EROFS));
     assert!(should_ignore_android_ttl_error(err.source_error()));
 }
 
@@ -78,19 +64,15 @@ fn android_ttl_fallback_filter_matches_strategy_execution_source_errors() {
 
 #[test]
 fn strategy_result_ok_passes_through() {
-    let result: Result<i32, OutboundSendError> = strategy_result(Ok(42), "action", "family", Some("fallback"), 0);
+    let result: Result<i32, OutboundSendError> =
+        SendStep::strategy("action", "family", Some("fallback"), 0).result(Ok(42));
     assert_eq!(result.unwrap(), 42);
 }
 
 #[test]
 fn strategy_result_err_wraps_metadata() {
-    let result: Result<i32, OutboundSendError> = strategy_result(
-        Err(io::Error::new(io::ErrorKind::BrokenPipe, "broken")),
-        "write_split",
-        "split",
-        Some("disorder"),
-        100,
-    );
+    let result: Result<i32, OutboundSendError> = SendStep::strategy("write_split", "split", Some("disorder"), 100)
+        .result(Err(io::Error::new(io::ErrorKind::BrokenPipe, "broken")));
     match result.unwrap_err() {
         OutboundSendError::StrategyExecution { action, strategy_family, fallback, bytes_committed, .. } => {
             assert_eq!(action, "write_split");
@@ -104,14 +86,14 @@ fn strategy_result_err_wraps_metadata() {
 
 #[test]
 fn transport_result_ok_passes_through() {
-    let result: Result<i32, OutboundSendError> = transport_result(Ok(42));
+    let result: Result<i32, OutboundSendError> = SendStep::TRANSPORT.result(Ok(42));
     assert_eq!(result.unwrap(), 42);
 }
 
 #[test]
 fn transport_result_err_wraps_as_transport() {
     let result: Result<i32, OutboundSendError> =
-        transport_result(Err(io::Error::new(io::ErrorKind::BrokenPipe, "broken")));
+        SendStep::TRANSPORT.result(Err(io::Error::new(io::ErrorKind::BrokenPipe, "broken")));
     assert!(matches!(result.unwrap_err(), OutboundSendError::Transport { .. }));
 }
 
@@ -148,19 +130,19 @@ fn write_payload_progress_closed_stream_errors() {
 
 #[test]
 fn write_transport_payload_returns_byte_count() {
-    let (mut client, _server) = connected_pair();
-    let result = write_transport_payload(&mut client, b"hello");
+    let (client, _server) = connected_pair();
+    let result = SendStep::TRANSPORT.write(&client, b"hello");
     assert_eq!(result.unwrap(), 5);
 }
 
 #[test]
 fn write_transport_payload_error_is_transport() {
-    let (mut client, server) = connected_pair();
+    let (client, server) = connected_pair();
     drop(server);
     let big = vec![0u8; 1024 * 1024];
     let mut last_err = None;
     for _ in 0..16 {
-        if let Err(err) = write_transport_payload(&mut client, &big) {
+        if let Err(err) = SendStep::TRANSPORT.write(&client, &big) {
             last_err = Some(err);
             break;
         }
@@ -171,20 +153,19 @@ fn write_transport_payload_error_is_transport() {
 
 #[test]
 fn write_strategy_named_accumulates_committed() {
-    let (mut client, _server) = connected_pair();
-    let result = write_strategy_payload_named(&mut client, b"hello world", "write_split", "split", None, 50);
+    let (client, _server) = connected_pair();
+    let result = SendStep::strategy("write_split", "split", None, 50).write(&client, b"hello world");
     assert_eq!(result.unwrap(), 61); // 50 + 11
 }
 
 #[test]
 fn write_strategy_named_error_has_metadata() {
-    let (mut client, server) = connected_pair();
+    let (client, server) = connected_pair();
     drop(server);
     let big = vec![0u8; 1024 * 1024];
     let mut last_err = None;
     for _ in 0..16 {
-        if let Err(err) = write_strategy_payload_named(&mut client, &big, "write_split", "split", Some("disorder"), 50)
-        {
+        if let Err(err) = SendStep::strategy("write_split", "split", Some("disorder"), 50).write(&client, &big) {
             last_err = Some(err);
             break;
         }
@@ -205,7 +186,8 @@ fn write_strategy_named_error_has_metadata() {
 
 #[test]
 fn possible_payload_commit_survives_error_conversions_without_inventing_bytes() {
-    let error = strategy_execution_error("send_fake", "fake", None, 0, io::Error::other("opaque send failure"))
+    let error = SendStep::strategy("send_fake", "fake", None, 0)
+        .error(io::Error::other("opaque send failure"))
         .with_possible_payload_commit();
     let receipt = error.execution_receipt().expect("failure receipt").clone();
     let error = error.with_execution_receipt(receipt);
@@ -222,12 +204,12 @@ fn possible_payload_commit_survives_error_conversions_without_inventing_bytes() 
 fn partial_transport_write_preserves_bytes_received_by_peer() {
     use std::io::Read;
     use std::net::Shutdown;
-    let (mut client, mut server) = connected_pair();
+    let (client, mut server) = connected_pair();
     socket2::SockRef::from(&client).set_send_buffer_size(1024).expect("small send buffer");
     client.set_nonblocking(true).expect("nonblocking sender");
     server.set_read_timeout(Some(Duration::from_secs(2))).expect("peer deadline");
     let payload: Vec<u8> = (0..8 * 1024 * 1024).map(|index| (index % 251) as u8).collect();
-    let error = write_transport_payload(&mut client, &payload).expect_err("peer does not drain send buffer");
+    let error = SendStep::TRANSPORT.write(&client, &payload).expect_err("peer does not drain send buffer");
     client.shutdown(Shutdown::Write).expect("finish queued prefix");
     let mut received = Vec::new();
     server.read_to_end(&mut received).expect("read queued prefix");
@@ -259,16 +241,15 @@ fn transport_progress_remains_exact_when_receipt_count_is_bounded() {
 fn cancelled_first_write_keeps_peer_bytes_as_an_original_prefix() {
     use std::io::Read;
     use std::net::Shutdown;
-    let (mut client, mut peer) = connected_pair();
+    let (client, mut peer) = connected_pair();
     socket2::SockRef::from(&client).set_send_buffer_size(1024).expect("small send buffer");
     client.set_write_timeout(Some(Duration::from_secs(2))).expect("sender deadline");
     peer.set_read_timeout(Some(Duration::from_secs(2))).expect("peer deadline");
     let cancel = client.try_clone().expect("shutdown handle");
     let original: Vec<u8> = (0..8 * 1024 * 1024).map(|index| (index % 251) as u8).collect();
     let payload = original.clone();
-    let sender = std::thread::spawn(move || {
-        write_strategy_payload_named(&mut client, &payload, "write_split", "split", None, 0)
-    });
+    let sender =
+        std::thread::spawn(move || SendStep::strategy("write_split", "split", None, 0).write(&client, &payload));
     let mut first = [0];
     peer.read_exact(&mut first).expect("wait for in-flight write");
     cancel.shutdown(Shutdown::Write).expect("cancel write");

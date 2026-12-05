@@ -3,7 +3,7 @@ use std::net::TcpStream;
 use super::accounting::{ActionContext, FallbackAccounting};
 
 use crate::strategy_family::write_action_name;
-use crate::transport_io::{write_strategy_payload_named, write_transport_payload};
+use crate::transport_io::SendStep;
 use crate::types::OutboundSendError;
 
 pub(super) struct RawWriteActionExecutor;
@@ -17,17 +17,11 @@ impl RawWriteActionExecutor {
     ) -> Result<(), OutboundSendError> {
         if let Some(strategy_family) = context.strategy_family {
             accounting.commit_named(|fallback, prior| {
-                write_strategy_payload_named(
-                    writer,
-                    bytes,
-                    write_action_name(strategy_family),
-                    strategy_family,
-                    fallback,
-                    prior,
-                )
+                SendStep::strategy(write_action_name(strategy_family), strategy_family, fallback, prior)
+                    .write(writer, bytes)
             })?;
         } else {
-            accounting.add_transport_write(write_transport_payload(writer, bytes))?;
+            accounting.add_transport_write(SendStep::TRANSPORT.write(writer, bytes))?;
         }
         Ok(())
     }

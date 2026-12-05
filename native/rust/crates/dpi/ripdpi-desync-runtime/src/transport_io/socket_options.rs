@@ -3,8 +3,6 @@ use std::net::TcpStream;
 
 use socket2::SockRef;
 
-use crate::types::OutboundSendError;
-
 use super::progress::{WriteProgressError, write_payload_progress};
 
 /// Writes `prefix` as ordinary data, then sends only `urgent_byte` with MSG_OOB.
@@ -43,15 +41,4 @@ fn stream_uses_ipv4_ttl(stream: &TcpStream) -> io::Result<bool> {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     let peer = peer.to_canonical();
     Ok(peer.is_ipv4())
-}
-
-pub(crate) fn send_transport_oob_payload(
-    writer: &TcpStream,
-    prefix: &[u8],
-    urgent_byte: u8,
-) -> Result<usize, OutboundSendError> {
-    // The inserted urgent byte is not application data, so it is not counted.
-    send_out_of_band(writer, prefix, urgent_byte)
-        .map(|()| prefix.len())
-        .map_err(|progress| OutboundSendError::transport_with_progress(progress.source, progress.written))
 }

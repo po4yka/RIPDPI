@@ -1,5 +1,6 @@
 use super::*;
 
+use crate::transport_io::SendStep;
 use crate::{TcpStrategyFamily, TcpTerminalReason};
 
 #[test]
@@ -591,14 +592,14 @@ fn set_stream_ttl_uses_ipv4_ttl_for_mapped_ipv6_peer() {
 #[test]
 fn send_out_of_band_sends_prefix_plus_byte() {
     let (client, _server) = connected_pair();
-    let result = send_out_of_band(&client, b"abc", b'!');
-    assert!(result.is_ok(), "send_out_of_band should succeed on loopback: {:?}", result.err());
+    let result = SendStep::TRANSPORT.send_oob(&client, b"abc", b'!');
+    assert_eq!(result.expect("send_oob should succeed on loopback"), 3);
 }
 
 #[test]
 fn send_oob_action_named_accumulates() {
     let (client, _server) = connected_pair();
-    let result = send_oob_action_named(&client, b"ab", b'!', "send_oob", "oob", None, 10);
+    let result = SendStep::strategy("send_oob", "oob", None, 10).send_oob(&client, b"ab", b'!');
     assert_eq!(result.unwrap(), 12); // 10 + 2; the urgent byte is not application data
 }
 
@@ -645,7 +646,8 @@ fn oob_partial_prefix_preserves_peer_bytes_and_reports_accepted_progress() {
     client.set_nonblocking(true).expect("nonblocking sender");
     server.set_read_timeout(Some(Duration::from_secs(1))).expect("peer timeout");
     let payload = (0..1024 * 1024).map(|index| (index % 251) as u8).collect::<Vec<_>>();
-    let err = send_oob_action_named(&client, &payload, b'!', "send_oob", "oob", None, 10)
+    let err = SendStep::strategy("send_oob", "oob", None, 10)
+        .send_oob(&client, &payload, b'!')
         .expect_err("a stalled peer must leave an incomplete prefix");
     client.shutdown(std::net::Shutdown::Write).expect("finish partial outbound");
     let mut received = Vec::new();
@@ -678,7 +680,8 @@ fn oob_blocking_prefix_under_send_buffer_pressure_keeps_every_source_byte() {
         }
     });
 
-    let committed = send_oob_action_named(&client, &payload, b'!', "send_oob", "oob", None, 0).expect("send urgent");
+    let committed =
+        SendStep::strategy("send_oob", "oob", None, 0).send_oob(&client, &payload, b'!').expect("send urgent");
     client.shutdown(std::net::Shutdown::Write).expect("finish outbound");
 
     assert_eq!(committed, payload.len());

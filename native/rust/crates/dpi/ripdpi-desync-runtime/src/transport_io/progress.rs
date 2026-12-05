@@ -1,10 +1,6 @@
 use std::io::{self, Write};
 use std::net::TcpStream;
 
-use crate::types::OutboundSendError;
-
-use super::errors::strategy_execution_error;
-
 #[derive(Debug)]
 /// A write failed after the socket accepted the reported bytes.
 pub struct WriteProgressError {
@@ -47,41 +43,6 @@ pub(crate) fn write_payload_progress(stream: &TcpStream, bytes: &[u8]) -> Result
     Ok(())
 }
 
-pub(crate) fn write_transport_payload(stream: &mut TcpStream, bytes: &[u8]) -> Result<usize, OutboundSendError> {
-    write_payload_progress(stream, bytes)
-        .map(|()| bytes.len())
-        .map_err(|progress| OutboundSendError::transport_with_progress(progress.source, progress.written))
-}
-
-pub(crate) fn write_strategy_payload_named(
-    stream: &mut TcpStream,
-    bytes: &[u8],
-    action: &'static str,
-    strategy_family: &'static str,
-    fallback: Option<&'static str>,
-    bytes_committed: usize,
-) -> Result<usize, OutboundSendError> {
-    write_payload_progress(stream, bytes).map(|()| bytes_committed + bytes.len()).map_err(|progress| {
-        strategy_execution_error(action, strategy_family, fallback, bytes_committed + progress.written, progress.source)
-    })
-}
-
-pub(crate) fn strategy_result<T>(
-    result: io::Result<T>,
-    action: &'static str,
-    strategy_family: &'static str,
-    fallback: Option<&'static str>,
-    bytes_committed: usize,
-) -> Result<T, OutboundSendError> {
-    result.map_err(|source| {
-        let written = source
-            .get_ref()
-            .and_then(|error| error.downcast_ref::<WriteProgressError>())
-            .map_or(0, |progress| progress.written);
-        strategy_execution_error(action, strategy_family, fallback, bytes_committed.saturating_add(written), source)
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -98,7 +59,8 @@ mod tests {
             io::ErrorKind::BrokenPipe,
             WriteProgressError { written: 3, source: io::Error::from_raw_os_error(libc::EPIPE) },
         );
-        let error = strategy_result::<()>(Err(source), "send_fake", "fakeddisorder", None, 7)
+        let error = super::super::SendStep::strategy("send_fake", "fakeddisorder", None, 7)
+            .result::<()>(Err(source))
             .expect_err("send failed after committing bytes")
             .with_possible_payload_commit();
         assert!(error.payload_commit_uncertain());

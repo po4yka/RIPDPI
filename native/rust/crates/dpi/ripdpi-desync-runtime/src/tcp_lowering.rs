@@ -5,8 +5,7 @@ use crate::platform;
 use crate::strategy_family::restore_ttl_action_name;
 use crate::sync::{AtomicBool, Ordering};
 use crate::transport_io::{
-    get_stream_ttl, log_android_desync_fallback, send_oob_action_named, set_stream_ttl, strategy_execution_error,
-    write_payload_progress, write_strategy_payload_named, write_strategy_payload_with_optional_flags_named,
+    RawPath, SendStep, get_stream_ttl, log_android_desync_fallback, set_stream_ttl, write_payload_progress,
 };
 
 use super::OutboundSendError;
@@ -125,7 +124,7 @@ impl TcpLoweringCapabilities {
                 tracing::warn!("TTL desync action unavailable on this Android build: {}", source);
                 Ok(false)
             }
-            Err(source) => Err(strategy_execution_error(action, strategy_family, fallback, bytes_committed, source)),
+            Err(source) => Err(SendStep::strategy(action, strategy_family, fallback, bytes_committed).error(source)),
         }
     }
 
@@ -144,7 +143,7 @@ impl TcpLoweringCapabilities {
 
         match set_stream_ttl(stream, ttl) {
             Ok(()) => Ok(true),
-            Err(source) => Err(strategy_execution_error(action, strategy_family, fallback, bytes_committed, source)),
+            Err(source) => Err(SendStep::strategy(action, strategy_family, fallback, bytes_committed).error(source)),
         }
     }
 }
@@ -196,19 +195,14 @@ pub(crate) fn write_payload_with_android_ttl_fallback(
                 bytes_committed,
             )?;
             lowering.ttl_write = TcpTtlCapabilityState::Unavailable;
-            let err = strategy_execution_error(action, strategy_family, fallback, bytes_committed, progress.source);
+            let err = SendStep::strategy(action, strategy_family, fallback, bytes_committed).error(progress.source);
             log_android_desync_fallback(action, fallback.unwrap_or("none"), &err);
             let committed =
-                write_strategy_payload_named(writer, bytes, action, strategy_family, fallback, bytes_committed)?;
+                SendStep::strategy(action, strategy_family, fallback, bytes_committed).write(writer, bytes)?;
             Ok((false, committed))
         }
-        Err(progress) => Err(strategy_execution_error(
-            action,
-            strategy_family,
-            fallback,
-            bytes_committed + progress.written,
-            progress.source,
-        )),
+        Err(progress) => Err(SendStep::strategy(action, strategy_family, fallback, bytes_committed + progress.written)
+            .error(progress.source)),
     }
 }
 
@@ -241,18 +235,11 @@ pub(crate) fn write_ttl_sensitive_payload_with_optional_flags_named(
             bytes_committed,
         )
     } else {
-        let committed = write_strategy_payload_with_optional_flags_named(
+        let committed = RawPath { default_ttl, protect_path, md5sig, ip_id_mode }.write(
+            SendStep::strategy(action, strategy_family, fallback, bytes_committed),
             writer,
             bytes,
-            default_ttl,
-            protect_path,
-            md5sig,
             flags,
-            ip_id_mode,
-            action,
-            strategy_family,
-            fallback,
-            bytes_committed,
         )?;
         Ok((ttl_modified, committed))
     }
@@ -271,7 +258,7 @@ pub(crate) fn send_oob_with_android_ttl_fallback(
     fallback: Option<&'static str>,
     bytes_committed: usize,
 ) -> Result<(bool, usize), OutboundSendError> {
-    match send_oob_action_named(writer, prefix, urgent_byte, action, strategy_family, fallback, bytes_committed) {
+    match SendStep::strategy(action, strategy_family, fallback, bytes_committed).send_oob(writer, prefix, urgent_byte) {
         Ok(committed) => Ok((ttl_modified, committed)),
         // Retry only before any prefix byte was accepted: a replay after progress or after an
         // attempted urgent send could duplicate peer bytes or set a second urgent mark.
@@ -293,8 +280,11 @@ pub(crate) fn send_oob_with_android_ttl_fallback(
             )?;
             lowering.ttl_write = TcpTtlCapabilityState::Unavailable;
             log_android_desync_fallback(action, fallback.unwrap_or("none"), &err);
-            let committed =
-                send_oob_action_named(writer, prefix, urgent_byte, action, strategy_family, fallback, bytes_committed)?;
+            let committed = SendStep::strategy(action, strategy_family, fallback, bytes_committed).send_oob(
+                writer,
+                prefix,
+                urgent_byte,
+            )?;
             Ok((false, committed))
         }
         Err(err) => Err(err),

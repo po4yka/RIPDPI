@@ -18,7 +18,7 @@ use crate::sync::AtomicBool;
 use crate::tcp_plan::{
     TcpPlanStrategyContext, execute_tcp_plan, requires_special_tcp_execution, validate_multi_disorder_tcp_settings,
 };
-use crate::transport_io::{write_strategy_payload_named, write_transport_payload};
+use crate::transport_io::SendStep;
 use crate::types::{
     OutboundSendError, OutboundSendOutcome, PcapHook, TcpExecutionDisposition, TcpExecutionReceipt, TcpFallbackReason,
     TcpTerminalReason,
@@ -37,12 +37,12 @@ pub fn send_payload_segments(
     receipt.planned_steps = usize::from(!segments.is_empty());
     for bytes in segments {
         receipt.attempted_actions += 1;
-        receipt.payload_bytes_committed =
-            write_strategy_payload_named(writer, bytes, "lua_write", "lua", None, receipt.payload_bytes_committed)
-                .map_err(|error| {
-                    receipt.payload_bytes_committed = error.bytes_committed();
-                    error.with_execution_receipt(receipt.clone())
-                })?;
+        receipt.payload_bytes_committed = SendStep::strategy("lua_write", "lua", None, receipt.payload_bytes_committed)
+            .write(writer, bytes)
+            .map_err(|error| {
+                receipt.payload_bytes_committed = error.bytes_committed();
+                error.with_execution_receipt(receipt.clone())
+            })?;
         receipt.completed_actions += 1;
         receipt.real_writes_committed += 1;
         if let Some(hook) = pcap_hook {
@@ -206,7 +206,7 @@ pub fn send_prepared_with_group<P: platform::TcpDesyncPlatform + 'static>(
                     })
                 }
                 Err(_) => {
-                    let bytes_committed = write_transport_payload(writer, payload).map_err(|error| {
+                    let bytes_committed = SendStep::TRANSPORT.write(writer, payload).map_err(|error| {
                         let receipt =
                             TcpExecutionReceipt::failed_plain(group, strategy_family, error.bytes_committed());
                         error.with_execution_receipt(receipt)
@@ -224,7 +224,7 @@ pub fn send_prepared_with_group<P: platform::TcpDesyncPlatform + 'static>(
                 }
             }
         } else {
-            let bytes_committed = write_transport_payload(writer, payload).map_err(|error| {
+            let bytes_committed = SendStep::TRANSPORT.write(writer, payload).map_err(|error| {
                 let receipt = TcpExecutionReceipt::failed_plain(group, strategy_family, error.bytes_committed());
                 error.with_execution_receipt(receipt)
             })?;

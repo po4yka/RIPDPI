@@ -17,7 +17,7 @@ use self::real_write::{write_hostfake_payload, write_hostfake_payload_with_optio
 use crate::platform;
 use crate::tcp_plan::decision::TcpStepControl;
 use crate::tcp_plan::flags::{step_fake_tcp_flags, step_original_tcp_flags};
-use crate::transport_io::strategy_execution_error;
+use crate::transport_io::SendStep;
 use crate::types::OutboundSendError;
 
 pub(crate) struct TcpHostFakeExecContext<'a> {
@@ -58,13 +58,8 @@ pub(crate) fn execute_tcp_hostfake_step(
     let raw_available = platform::seqovl_supported();
     let original_flags = step_original_tcp_flags(configured_step);
     if !raw_available && !original_flags.is_empty() {
-        return Err(strategy_execution_error(
-            "send_fake_hostfake",
-            step_family,
-            step_fallback,
-            bytes_committed,
-            io::Error::new(io::ErrorKind::Unsupported, "original TCP flags require the raw path"),
-        ));
+        return Err(SendStep::strategy("send_fake_hostfake", step_family, step_fallback, bytes_committed)
+            .error(io::Error::new(io::ErrorKind::Unsupported, "original TCP flags require the raw path")));
     }
     let mut bytes_committed = bytes_committed;
     if start < span.host_start {

@@ -2,7 +2,7 @@ use super::{TcpPlanStepExecContext, TcpPlanStepInput};
 use crate::platform;
 use crate::tcp_plan::decision::TcpStepControl;
 use crate::tcp_plan::flags::{step_fake_tcp_flags, step_original_tcp_flags};
-use crate::transport_io::{strategy_execution_error, write_strategy_payload_with_optional_flags_named};
+use crate::transport_io::{RawPath, SendStep};
 use crate::types::OutboundSendError;
 
 pub(super) fn execute(
@@ -42,13 +42,13 @@ pub(super) fn execute(
             Ok(()) => true,
             Err(error) if platform::TcpFragmentSendError::before_send(&error) => false,
             Err(error) => {
-                return Err(strategy_execution_error(
+                return Err(SendStep::strategy(
                     "send_fakerst",
                     input.step_family,
                     input.step_fallback,
                     input.bytes_committed,
-                    error,
-                ));
+                )
+                .error(error));
             }
         };
         if rst_sent {
@@ -59,18 +59,11 @@ pub(super) fn execute(
     if !rst_sent {
         ctx.lowering.mark_fake_rst_unsent();
     }
-    let bytes_committed = write_strategy_payload_with_optional_flags_named(
+    let bytes_committed = RawPath::new(ctx.config, ctx.group, ctx.md5sig).write(
+        SendStep::strategy("write_fakerst", input.step_family, input.step_fallback, input.bytes_committed),
         ctx.writer,
         input.chunk,
-        ctx.config.network.default_ttl,
-        ctx.config.process.protect_path.as_deref(),
-        ctx.md5sig,
         step_original_tcp_flags(input.configured_step),
-        ctx.group.actions.ip_id_mode,
-        "write_fakerst",
-        input.step_family,
-        input.step_fallback,
-        input.bytes_committed,
     )?;
     Ok((bytes_committed, TcpStepControl::ContinueAt(input.end)))
 }

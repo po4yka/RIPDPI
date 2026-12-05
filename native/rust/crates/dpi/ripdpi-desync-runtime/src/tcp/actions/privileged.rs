@@ -7,10 +7,7 @@ use crate::strategy_family::{
     log_ipfrag2_flow_fallback, should_fallback_ipfrag2_tcp_error, should_fallback_seqovl_error_kind,
 };
 use crate::tcp_lowering::should_ignore_android_ttl_error;
-use crate::transport_io::{
-    log_android_desync_fallback, send_ip_fragmented_tcp_action_named, set_md5sig_action_named,
-    set_md5sig_transport_action, write_strategy_payload_named, write_transport_payload,
-};
+use crate::transport_io::{RawPath, SendStep, log_android_desync_fallback};
 use crate::types::OutboundSendError;
 
 pub(super) struct PrivilegedActionExecutor;
@@ -23,16 +20,10 @@ impl PrivilegedActionExecutor {
         accounting: &FallbackAccounting,
     ) -> Result<(), OutboundSendError> {
         let result = if let Some(strategy_family) = context.strategy_family {
-            set_md5sig_action_named(
-                writer,
-                key_len,
-                "set_md5sig",
-                strategy_family,
-                accounting.fallback(),
-                accounting.bytes_committed(),
-            )
+            SendStep::strategy("set_md5sig", strategy_family, accounting.fallback(), accounting.bytes_committed())
+                .set_md5sig(writer, key_len)
         } else {
-            set_md5sig_transport_action(writer, key_len)
+            SendStep::TRANSPORT.set_md5sig(writer, key_len)
         };
 
         match result {
@@ -70,20 +61,20 @@ impl PrivilegedActionExecutor {
     ) -> Result<(), OutboundSendError> {
         if let Some(strategy_family) = context.strategy_family {
             let sent = accounting.commit_named(|fallback, prior| {
-                send_ip_fragmented_tcp_action_named(
+                RawPath {
+                    default_ttl: context.default_ttl,
+                    protect_path: None,
+                    md5sig: false,
+                    ip_id_mode: context.ip_id_mode,
+                }
+                .send_ip_fragmented(
+                    SendStep::strategy("write_ipfrag2", strategy_family, fallback, prior),
                     writer,
                     bytes,
                     split_offset,
-                    context.default_ttl,
-                    None,
                     disorder,
                     ipv6_ext,
                     platform::TcpFlagOverrides::default(),
-                    context.ip_id_mode,
-                    "write_ipfrag2",
-                    strategy_family,
-                    fallback,
-                    prior,
                 )
             });
             match sent {
@@ -91,7 +82,7 @@ impl PrivilegedActionExecutor {
                 Err(err) if strategy_family == "ipfrag2" && should_fallback_ipfrag2_tcp_error(err.source_error()) => {
                     log_ipfrag2_flow_fallback(&err);
                     accounting.commit_named(|fallback, prior| {
-                        write_strategy_payload_named(writer, bytes, "write_ipfrag2", strategy_family, fallback, prior)
+                        SendStep::strategy("write_ipfrag2", strategy_family, fallback, prior).write(writer, bytes)
                     })?;
                 }
                 Err(err) => return Err(err),
@@ -113,7 +104,7 @@ impl PrivilegedActionExecutor {
                 Ok(()) => accounting.add_bytes_committed(bytes.len()),
                 Err(err) if should_fallback_ipfrag2_tcp_error(&err) => {
                     log_ipfrag2_flow_fallback(&err);
-                    accounting.add_transport_write(write_transport_payload(writer, bytes))?;
+                    accounting.add_transport_write(SendStep::TRANSPORT.write(writer, bytes))?;
                 }
                 Err(err) => return Err(OutboundSendError::transport(err)),
             }
@@ -149,7 +140,7 @@ impl PrivilegedActionExecutor {
             }
             Err(err) if should_fallback_seqovl_error_kind(err.kind()) => {
                 tracing::warn!("seqovl fallback to split: {err}");
-                accounting.fall_back_from_seq_overlap(write_transport_payload(writer, real_chunk))?;
+                accounting.fall_back_from_seq_overlap(SendStep::TRANSPORT.write(writer, real_chunk))?;
                 if !real_chunk.is_empty() {
                     accounting.record_real_write(real_chunk.len());
                 }
@@ -182,7 +173,7 @@ impl PrivilegedActionExecutor {
         accounting: &mut FallbackAccounting,
     ) -> Result<(), OutboundSendError> {
         if !remainder.is_empty() {
-            accounting.add_transport_write(write_transport_payload(writer, remainder))?;
+            accounting.add_transport_write(SendStep::TRANSPORT.write(writer, remainder))?;
             accounting.record_real_write(remainder.len());
         }
         Ok(())

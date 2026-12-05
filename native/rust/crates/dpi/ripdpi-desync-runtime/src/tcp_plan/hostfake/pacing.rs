@@ -1,5 +1,5 @@
 use super::TcpHostFakeExecContext;
-use crate::transport_io::await_writable_action_named;
+use crate::transport_io::SendStep;
 use crate::types::OutboundSendError;
 
 pub(super) const AWAIT_WRITABLE_HOSTFAKE_ACTION: &str = "await_writable_hostfake";
@@ -15,13 +15,9 @@ pub(super) fn await_hostfake_writable(
     bytes_committed: usize,
 ) -> Result<(), OutboundSendError> {
     let (wait_send, await_interval) = hostfake_pacing(ctx);
-    await_writable_action_named(
+    SendStep::strategy(AWAIT_WRITABLE_HOSTFAKE_ACTION, step_family, step_fallback, bytes_committed).await_writable(
         ctx.writer,
         wait_send,
         await_interval,
-        AWAIT_WRITABLE_HOSTFAKE_ACTION,
-        step_family,
-        step_fallback,
-        bytes_committed,
     )
 }

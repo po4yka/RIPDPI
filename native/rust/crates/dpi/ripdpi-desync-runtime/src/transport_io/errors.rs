@@ -35,7 +35,3 @@ pub(crate) fn strategy_execution_error(
 pub(crate) fn log_android_desync_fallback(action: &'static str, fallback: &'static str, error: &OutboundSendError) {
     tracing::warn!("Android desync fallback applied: action={action} fallback={fallback}: {error}");
 }
-
-pub(crate) fn transport_result<T>(result: io::Result<T>) -> Result<T, OutboundSendError> {
-    result.map_err(OutboundSendError::transport)
-}

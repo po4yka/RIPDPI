@@ -8,7 +8,7 @@ use ripdpi_packets::IpIdMode;
 use super::flags::step_original_tcp_flags;
 use crate::platform;
 use crate::strategy_family::strategy_fallback_family;
-use crate::transport_io::strategy_result;
+use crate::transport_io::SendStep;
 use crate::types::OutboundSendError;
 
 pub(crate) fn execute_multi_disorder_tcp_plan(
@@ -21,8 +21,8 @@ pub(crate) fn execute_multi_disorder_tcp_plan(
     ip_id_mode: Option<IpIdMode>,
 ) -> Result<usize, OutboundSendError> {
     let prepared = prepare_multi_disorder_tcp_plan(send_steps, plan, strategy_family)?;
-    strategy_result(
-        platform::send_multi_disorder_tcp(
+    SendStep::strategy("write_multidisorder", prepared.strategy_family, prepared.fallback, 0)
+        .result(platform::send_multi_disorder_tcp(
             writer,
             &plan.tampered,
             &prepared.segments,
@@ -32,14 +32,9 @@ pub(crate) fn execute_multi_disorder_tcp_plan(
             md5sig,
             prepared.original_flags,
             ip_id_mode,
-        ),
-        "write_multidisorder",
-        prepared.strategy_family,
-        prepared.fallback,
-        0,
-    )
-    .map_err(OutboundSendError::with_possible_payload_commit)
-    .map(|()| plan.tampered.len())
+        ))
+        .map_err(OutboundSendError::with_possible_payload_commit)
+        .map(|()| plan.tampered.len())
 }
 
 pub(crate) struct PreparedMultiDisorderTcpPlan {

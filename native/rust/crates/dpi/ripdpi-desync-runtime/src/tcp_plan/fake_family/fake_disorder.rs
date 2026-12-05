@@ -4,10 +4,7 @@ use ripdpi_desync::build_fake_region_bytes;
 
 use crate::tcp_lowering::{should_ignore_android_ttl_error, write_ttl_sensitive_payload_with_optional_flags_named};
 use crate::tcp_plan::emissions::{FakeEmission, FakeEmissionRole, ordered_segments_from_emissions};
-use crate::transport_io::{
-    await_writable_action_named, log_android_desync_fallback, send_fake_tcp_action_named,
-    send_ordered_fake_segments_action_named, set_stream_ttl, strategy_execution_error,
-};
+use crate::transport_io::{RawPath, SendStep, log_android_desync_fallback, set_stream_ttl};
 use crate::types::OutboundSendError;
 
 use super::TcpFakeFamilyExecContext;
@@ -76,20 +73,13 @@ pub(crate) fn execute(
         emissions.retain(|emission| !emission.payload.is_empty());
         let ordered_segments = ordered_segments_from_emissions(&emissions, ordering.seq_mode);
         ctx.lowering.note_ordered_fake_ttl_attempt(&ordered_segments);
-        send_ordered_fake_segments_action_named(
+        RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_ordered_fake_segments(
+            SendStep::strategy("send_fake_fakeddisorder", step_family, step_fallback, bytes_committed),
             ctx.writer,
             &ordered_segments,
             chunk.len() + second.len(),
-            ctx.config.network.default_ttl,
-            ctx.config.process.protect_path.as_deref(),
-            ctx.md5sig,
             opts.timestamp_delta_ticks,
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake_fakeddisorder",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?
     } else {
         let (bytes_committed, lowered_to_fake_split) = if chunk.is_empty() {
@@ -109,20 +99,14 @@ pub(crate) fn execute(
         if !second.is_empty() && !second_fake.is_empty() {
             ctx.lowering.note_fake_ttl_attempt(opts.fake_ttl);
         }
-        let bytes_committed = send_fake_tcp_action_named(
+        let bytes_committed = RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_fake_tcp(
+            SendStep::strategy("send_fake_fakesplit", "fakedsplit", None, bytes_committed),
             ctx.writer,
             second,
             &second_fake,
             opts.fake_ttl,
-            ctx.md5sig,
-            ctx.config.network.default_ttl,
             opts.tcp_options(ctx.config.process.protect_path.as_deref(), second_secondary_fake.as_deref()),
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake_fakesplit",
-            "fakedsplit",
-            None,
-            bytes_committed,
         )?;
         if lowered_to_fake_split {
             return Ok((bytes_committed, TcpStepControl::BreakPlanWithFallback(Some("fakedsplit"))));
@@ -169,27 +153,20 @@ fn execute_boundary_fallback(
             step_fallback,
             bytes_committed,
         )?;
-        await_writable_action_named(
-            ctx.writer,
-            opts.wait.0,
-            opts.wait.1,
-            "await_writable_fakeddisorder",
-            step_family,
-            step_fallback,
-            bytes_committed,
-        )?;
+        SendStep::strategy("await_writable_fakeddisorder", step_family, step_fallback, bytes_committed)
+            .await_writable(ctx.writer, opts.wait.0, opts.wait.1)?;
         let effective_family = ttl_preserved.then_some("disorder");
         Ok((bytes_committed, TcpStepControl::BreakPlanWithFallback(effective_family)))
     })();
     if ttl_modified && let Err(source) = set_stream_ttl(ctx.writer, ctx.lowering.restore_ttl) {
         if let Ok((committed, _)) = &result {
-            return Err(strategy_execution_error(
+            return Err(SendStep::strategy(
                 "restore_default_ttl_fakeddisorder",
                 step_family,
                 step_fallback,
                 *committed,
-                source,
-            ));
+            )
+            .error(source));
         }
         tracing::warn!("failed to restore boundary TTL after send failure: {source}");
     }
@@ -215,22 +192,17 @@ fn send_first_disorder_segment(
     if !chunk.is_empty() && !first_fake.is_empty() {
         ctx.lowering.note_fake_ttl_attempt(ttl);
     }
-    send_fake_tcp_action_named(
-        ctx.writer,
-        chunk,
-        first_fake,
-        ttl,
-        ctx.md5sig,
-        ctx.config.network.default_ttl,
-        options,
-        ctx.group.actions.ip_id_mode,
-        opts.wait,
-        "send_fake_fakeddisorder",
-        step_family,
-        step_fallback,
-        bytes_committed,
-    )
-    .map(|committed| (committed, lower_to_fake_split))
+    RawPath::new(ctx.config, ctx.group, ctx.md5sig)
+        .send_fake_tcp(
+            SendStep::strategy("send_fake_fakeddisorder", step_family, step_fallback, bytes_committed),
+            ctx.writer,
+            chunk,
+            first_fake,
+            ttl,
+            options,
+            opts.wait,
+        )
+        .map(|committed| (committed, lower_to_fake_split))
 }
 
 fn probe_disorder_ttl(
@@ -246,34 +218,26 @@ fn probe_disorder_ttl(
     if let Err(source) = set_stream_ttl(ctx.writer, ctx.lowering.restore_ttl) {
         // A socket with an unrestored TTL must not carry later real writes.
         let _ = ctx.writer.shutdown(std::net::Shutdown::Both);
-        return Err(strategy_execution_error(
+        return Err(SendStep::strategy(
             "restore_default_ttl_fakeddisorder",
             step_family,
             step_fallback,
             bytes_committed,
-            source,
-        ));
+        )
+        .error(source));
     }
     match probe {
         Ok(()) => Ok(true),
         Err(source) if should_ignore_android_ttl_error(&source) => {
-            let error = strategy_execution_error(
-                "probe_ttl_fakeddisorder",
-                step_family,
-                step_fallback,
-                bytes_committed,
-                source,
-            );
+            let error = SendStep::strategy("probe_ttl_fakeddisorder", step_family, step_fallback, bytes_committed)
+                .error(source);
             log_android_desync_fallback("probe_ttl_fakeddisorder", "fakedsplit", &error);
             Ok(false)
         }
-        Err(source) => Err(strategy_execution_error(
-            "probe_ttl_fakeddisorder",
-            step_family,
-            step_fallback,
-            bytes_committed,
-            source,
-        )),
+        Err(source) => {
+            Err(SendStep::strategy("probe_ttl_fakeddisorder", step_family, step_fallback, bytes_committed)
+                .error(source))
+        }
     }
 }
 

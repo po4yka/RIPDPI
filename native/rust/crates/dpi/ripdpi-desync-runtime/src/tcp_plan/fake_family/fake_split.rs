@@ -3,10 +3,7 @@ use ripdpi_config::TcpChainStep;
 use ripdpi_desync::build_fake_region_bytes;
 
 use crate::tcp_plan::emissions::{build_ordered_fake_split_emissions, ordered_segments_from_emissions};
-use crate::transport_io::{
-    await_writable_action_named, send_fake_tcp_action_named, send_ordered_fake_segments_action_named,
-    write_strategy_payload_with_optional_flags_named,
-};
+use crate::transport_io::{RawPath, SendStep};
 use crate::types::OutboundSendError;
 
 use super::TcpFakeFamilyExecContext;
@@ -27,27 +24,16 @@ pub(crate) fn execute(
     let second = &ctx.plan.tampered[end..];
     let opts = FakeStepOptions::new(ctx, configured_step);
     if second.is_empty() {
-        let bytes_committed = write_strategy_payload_with_optional_flags_named(
+        let bytes_committed = RawPath::new(ctx.config, ctx.group, ctx.md5sig).write(
+            SendStep::strategy("write_fakesplit", step_family, step_fallback, bytes_committed),
             ctx.writer,
             chunk,
-            ctx.config.network.default_ttl,
-            ctx.config.process.protect_path.as_deref(),
-            ctx.md5sig,
             opts.original_flags,
-            ctx.group.actions.ip_id_mode,
-            "write_fakesplit",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?;
-        await_writable_action_named(
+        SendStep::strategy("await_writable_fakesplit", step_family, step_fallback, bytes_committed).await_writable(
             ctx.writer,
             opts.wait.0,
             opts.wait.1,
-            "await_writable_fakesplit",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?;
         return Ok((bytes_committed, TcpStepControl::ContinueAt(end)));
     }
@@ -96,57 +82,38 @@ pub(crate) fn execute(
         );
         let ordered_segments = ordered_segments_from_emissions(&emissions, ordering.seq_mode);
         ctx.lowering.note_ordered_fake_ttl_attempt(&ordered_segments);
-        send_ordered_fake_segments_action_named(
+        RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_ordered_fake_segments(
+            SendStep::strategy("send_fake_fakesplit", step_family, step_fallback, bytes_committed),
             ctx.writer,
             &ordered_segments,
             chunk.len() + second.len(),
-            ctx.config.network.default_ttl,
-            ctx.config.process.protect_path.as_deref(),
-            ctx.md5sig,
             opts.timestamp_delta_ticks,
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake_fakesplit",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?
     } else {
         if !chunk.is_empty() && !first_fake.is_empty() {
             ctx.lowering.note_fake_ttl_attempt(opts.fake_ttl);
         }
-        let bytes_committed = send_fake_tcp_action_named(
+        let bytes_committed = RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_fake_tcp(
+            SendStep::strategy("send_fake_fakesplit", step_family, step_fallback, bytes_committed),
             ctx.writer,
             chunk,
             &first_fake,
             opts.fake_ttl,
-            ctx.md5sig,
-            ctx.config.network.default_ttl,
             opts.tcp_options(ctx.config.process.protect_path.as_deref(), first_secondary_fake.as_deref()),
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake_fakesplit",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?;
         if !second.is_empty() && !second_fake.is_empty() {
             ctx.lowering.note_fake_ttl_attempt(opts.fake_ttl);
         }
-        send_fake_tcp_action_named(
+        RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_fake_tcp(
+            SendStep::strategy("send_fake_fakesplit", step_family, step_fallback, bytes_committed),
             ctx.writer,
             second,
             &second_fake,
             opts.fake_ttl,
-            ctx.md5sig,
-            ctx.config.network.default_ttl,
             opts.tcp_options(ctx.config.process.protect_path.as_deref(), second_secondary_fake.as_deref()),
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake_fakesplit",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?
     };
     Ok((bytes_committed, TcpStepControl::BreakPlan))

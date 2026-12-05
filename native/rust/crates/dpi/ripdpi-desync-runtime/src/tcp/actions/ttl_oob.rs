@@ -8,7 +8,7 @@ use crate::strategy_family::{restore_ttl_action_name, set_ttl_action_name, write
 use crate::tcp_lowering::{
     TcpLoweringCapabilities, send_oob_with_android_ttl_fallback, write_payload_with_android_ttl_fallback,
 };
-use crate::transport_io::{send_oob_action_named, send_transport_oob_payload};
+use crate::transport_io::SendStep;
 use crate::types::OutboundSendError;
 
 pub(super) struct TtlOobActionExecutor;
@@ -87,11 +87,15 @@ impl TtlOobActionExecutor {
                 *ttl_modified = should_restore_ttl;
             } else {
                 accounting.commit_named(|fallback, prior| {
-                    send_oob_action_named(writer, prefix, urgent_byte, action_name, strategy_family, fallback, prior)
+                    SendStep::strategy(action_name, strategy_family, fallback, prior).send_oob(
+                        writer,
+                        prefix,
+                        urgent_byte,
+                    )
                 })?;
             }
         } else {
-            accounting.add_transport_write(send_transport_oob_payload(writer, prefix, urgent_byte))?;
+            accounting.add_transport_write(SendStep::TRANSPORT.send_oob(writer, prefix, urgent_byte))?;
         }
         Ok(())
     }

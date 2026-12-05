@@ -3,7 +3,7 @@ use ripdpi_config::TcpChainStep;
 use ripdpi_desync::FakePacketPlan;
 
 use crate::tcp_plan::emissions::{build_plain_fake_emissions, ordered_segments_from_emissions};
-use crate::transport_io::{send_fake_tcp_action_named, send_ordered_fake_segments_action_named};
+use crate::transport_io::{RawPath, SendStep};
 use crate::types::OutboundSendError;
 
 use super::TcpFakeFamilyExecContext;
@@ -59,39 +59,26 @@ pub(crate) fn execute(
         );
         let ordered_segments = ordered_segments_from_emissions(&emissions, ordering.seq_mode);
         ctx.lowering.note_ordered_fake_ttl_attempt(&ordered_segments);
-        send_ordered_fake_segments_action_named(
+        RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_ordered_fake_segments(
+            SendStep::strategy("send_fake", step_family, step_fallback, bytes_committed),
             ctx.writer,
             &ordered_segments,
             chunk.len(),
-            ctx.config.network.default_ttl,
-            ctx.config.process.protect_path.as_deref(),
-            ctx.md5sig,
             opts.timestamp_delta_ticks,
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?
     } else {
         if !chunk.is_empty() && !fake_chunk.is_empty() {
             ctx.lowering.note_fake_ttl_attempt(opts.fake_ttl);
         }
-        send_fake_tcp_action_named(
+        RawPath::new(ctx.config, ctx.group, ctx.md5sig).send_fake_tcp(
+            SendStep::strategy("send_fake", step_family, step_fallback, bytes_committed),
             ctx.writer,
             chunk,
             &fake_chunk,
             opts.fake_ttl,
-            ctx.md5sig,
-            ctx.config.network.default_ttl,
             opts.tcp_options(ctx.config.process.protect_path.as_deref(), secondary_fake_chunk.as_deref()),
-            ctx.group.actions.ip_id_mode,
             opts.wait,
-            "send_fake",
-            step_family,
-            step_fallback,
-            bytes_committed,
         )?
     };
     Ok((bytes_committed, TcpStepControl::ContinueAt(end)))

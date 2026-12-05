@@ -13,6 +13,7 @@ use crate::types::OutboundSendError;
 
 use super::decision::TcpStepControl;
 use super::fake_packets::BuiltFakePackets;
+use crate::transport_io::{RawPath, SendStep};
 
 pub(crate) struct TcpFakeFamilyExecContext<'a> {
     pub(crate) writer: &'a mut TcpStream,
@@ -59,41 +60,23 @@ fn write_entropy_fallback(
     step_family: &'static str,
     bytes_committed: usize,
 ) -> Result<usize, OutboundSendError> {
-    let mut committed = crate::transport_io::write_strategy_payload_with_optional_flags_named(
+    let mut committed = RawPath::new(ctx.config, ctx.group, ctx.md5sig).write(
+        SendStep::strategy("write_entropy_split", step_family, Some("split"), bytes_committed),
         ctx.writer,
         first,
-        ctx.config.network.default_ttl,
-        ctx.config.process.protect_path.as_deref(),
-        ctx.md5sig,
         super::flags::step_original_tcp_flags(configured_step),
-        ctx.group.actions.ip_id_mode,
-        "write_entropy_split",
-        step_family,
-        Some("split"),
-        bytes_committed,
     )?;
     if !second.is_empty() {
-        crate::transport_io::await_writable_action_named(
+        SendStep::strategy("await_entropy_split", step_family, Some("split"), committed).await_writable(
             ctx.writer,
             ctx.config.timeouts.wait_send,
             std::time::Duration::from_millis(ctx.config.timeouts.await_interval.max(1) as u64),
-            "await_entropy_split",
-            step_family,
-            Some("split"),
-            committed,
         )?;
-        committed = crate::transport_io::write_strategy_payload_with_optional_flags_named(
+        committed = RawPath::new(ctx.config, ctx.group, ctx.md5sig).write(
+            SendStep::strategy("write_entropy_split", step_family, Some("split"), committed),
             ctx.writer,
             second,
-            ctx.config.network.default_ttl,
-            ctx.config.process.protect_path.as_deref(),
-            ctx.md5sig,
             super::flags::step_original_tcp_flags(configured_step),
-            ctx.group.actions.ip_id_mode,
-            "write_entropy_split",
-            step_family,
-            Some("split"),
-            committed,
         )?;
     }
     Ok(committed)

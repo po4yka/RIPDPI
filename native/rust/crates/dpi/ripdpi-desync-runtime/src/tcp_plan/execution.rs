@@ -23,7 +23,7 @@ use crate::strategy_family::{
 use crate::sync::AtomicBool;
 use crate::tcp_lowering::TcpLoweringCapabilities;
 use crate::tcp_plan::decision::TcpStepControl;
-use crate::transport_io::{set_stream_ttl, write_strategy_payload_named};
+use crate::transport_io::{SendStep, set_stream_ttl};
 use crate::types::OutboundSendError;
 
 #[derive(Debug)]
@@ -278,14 +278,13 @@ fn execute_tcp_plan_steps(
     }
 
     if cursor < plan.tampered.len() {
-        bytes_committed = write_strategy_payload_named(
-            writer,
-            &plan.tampered[cursor..],
+        bytes_committed = SendStep::strategy(
             write_action_name(strategy_family.unwrap_or("split")),
             strategy_family.unwrap_or("split"),
             strategy_family.and_then(strategy_fallback_family),
             bytes_committed,
-        )?;
+        )
+        .write(writer, &plan.tampered[cursor..])?;
         real_writes_committed = real_writes_committed.saturating_add(1);
         completed_actions = completed_actions.saturating_add(1);
     }

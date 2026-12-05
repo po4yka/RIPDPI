@@ -18,7 +18,7 @@ use crate::platform;
 use crate::strategy_family::{await_writable_action_name, strategy_fallback_family};
 use crate::sync::AtomicBool;
 use crate::tcp_lowering::TcpLoweringCapabilities;
-use crate::transport_io::{await_transport_writable_action, await_writable_action_named, set_stream_ttl};
+use crate::transport_io::{SendStep, set_stream_ttl};
 use crate::types::{OutboundSendError, PcapHook, TcpTerminalReason};
 
 const RESTORE_WINDOW_CLAMP: u32 = 1_000_000;
@@ -177,17 +177,15 @@ pub(crate) fn execute_tcp_actions_with_ttl_state(
                 }
                 DesyncAction::AwaitWritable => {
                     if let Some(strategy_family) = context.strategy_family {
-                        await_writable_action_named(
-                            writer,
-                            wait_send,
-                            await_interval,
+                        SendStep::strategy(
                             await_writable_action_name(strategy_family),
                             strategy_family,
                             accounting.fallback(),
                             accounting.bytes_committed(),
-                        )?;
+                        )
+                        .await_writable(writer, wait_send, await_interval)?;
                     } else {
-                        await_transport_writable_action(writer, wait_send, await_interval)?;
+                        SendStep::TRANSPORT.await_writable(writer, wait_send, await_interval)?;
                     }
                     accounting.complete_await();
                 }

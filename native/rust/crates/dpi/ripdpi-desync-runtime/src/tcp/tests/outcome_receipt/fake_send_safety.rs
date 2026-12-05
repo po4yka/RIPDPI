@@ -1,4 +1,5 @@
 use super::*;
+use crate::transport_io::{RawPath, SendStep};
 
 #[test]
 fn inactive_fake_group_preserves_payload_before_entropy_padding() {
@@ -59,44 +60,33 @@ fn opaque_fake_and_ordered_failures_mark_payload_commit_as_uncertain() {
     let (client, _peer) = connected_pair();
     let platform = ReceiptTestPlatform::default();
     let fake_error = crate::platform::with_tcp_desync_platform(&platform, || {
-        crate::transport_io::send_fake_tcp_action_named(
-            &client,
-            b"real",
-            b"fake",
-            1,
-            false,
-            64,
-            FakeTcpOptions::default(),
-            None,
-            (false, Duration::ZERO),
-            "send_fake",
-            "fake",
-            None,
-            0,
-        )
-        .expect_err("opaque fake operation fails")
+        RawPath { default_ttl: 64, protect_path: None, md5sig: false, ip_id_mode: None }
+            .send_fake_tcp(
+                SendStep::strategy("send_fake", "fake", None, 0),
+                &client,
+                b"real",
+                b"fake",
+                1,
+                FakeTcpOptions::default(),
+                (false, Duration::ZERO),
+            )
+            .expect_err("opaque fake operation fails")
     });
     assert_eq!(fake_error.bytes_committed(), 0);
     assert!(fake_error.payload_commit_uncertain());
 
     platform.faults.lock().expect("fault queue").push_back(FaultSpec::OrderedSegments(io::ErrorKind::PermissionDenied));
     let ordered_error = crate::platform::with_tcp_desync_platform(&platform, || {
-        crate::transport_io::send_ordered_fake_segments_action_named(
-            &client,
-            &[],
-            4,
-            64,
-            None,
-            false,
-            None,
-            None,
-            (false, Duration::ZERO),
-            "send_fake",
-            "fake",
-            None,
-            0,
-        )
-        .expect_err("opaque ordered operation fails")
+        RawPath { default_ttl: 64, protect_path: None, md5sig: false, ip_id_mode: None }
+            .send_ordered_fake_segments(
+                SendStep::strategy("send_fake", "fake", None, 0),
+                &client,
+                &[],
+                4,
+                None,
+                (false, Duration::ZERO),
+            )
+            .expect_err("opaque ordered operation fails")
     });
     assert_eq!(ordered_error.bytes_committed(), 0);
     assert!(ordered_error.payload_commit_uncertain());

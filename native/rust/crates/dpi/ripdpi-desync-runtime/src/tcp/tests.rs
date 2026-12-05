@@ -28,10 +28,7 @@ use crate::tcp_lowering::should_ignore_android_ttl_error;
 use crate::tcp_plan::{
     FakeEmissionRole, build_ordered_fake_split_emissions, build_plain_fake_emissions, ordered_segments_from_emissions,
 };
-use crate::transport_io::{
-    send_oob_action_named, send_out_of_band, set_stream_ttl, strategy_execution_error, strategy_result,
-    transport_result, write_payload_progress, write_strategy_payload_named, write_transport_payload,
-};
+use crate::transport_io::{set_stream_ttl, write_payload_progress};
 
 mod rust_packet_seeds {
     include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../foundation/ripdpi-packets/tests/rust_packet_seeds.rs"));
