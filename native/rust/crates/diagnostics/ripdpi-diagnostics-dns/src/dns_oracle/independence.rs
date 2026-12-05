@@ -1,7 +1,7 @@
 use std::net::IpAddr;
 
 use ripdpi_dns_resolver::EncryptedDnsEndpoint;
-use ripdpi_ech_dns::{bootstrap_ips_for_resolver, parse_url_host};
+use ripdpi_dns_resolver::{bootstrap_ips_for_resolver, parse_url_host};
 
 pub(super) fn independent_endpoints(
     primary: EncryptedDnsEndpoint,
@@ -75,7 +75,7 @@ mod tests {
     use super::*;
     use crate::dns_oracle::{DnsOracleConfig, DnsOracleTrust, evaluate_dns_oracles};
     use ripdpi_dns_resolver::EncryptedDnsProtocol;
-    use ripdpi_ech_dns::encrypted_dns_endpoint_for_resolver_id;
+    use ripdpi_dns_resolver::encrypted_dns_endpoint_for_resolver_id;
 
     fn assessment(
         primary: EncryptedDnsEndpoint,

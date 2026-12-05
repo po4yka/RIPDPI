@@ -15,12 +15,11 @@ pub use encrypted::{
     resolve_https_service_bindings_via_encrypted_dns_with_endpoint, resolve_via_encrypted_dns_with_cancel,
 };
 
-pub use ripdpi_ech_dns::{
-    EchResolutionOutcome, bootstrap_ips_for_resolver, build_dns_query_with_type,
-    build_fallback_encrypted_dns_endpoints, ech_public_name, encrypted_dns_endpoint_for_resolver_id,
-    encrypted_dns_protocol, extract_ech_config_list_from_https_response, parse_bootstrap_ips, parse_dns_response,
-    parse_dns_response_for_query, parse_url_host, skip_dns_name,
+pub use ripdpi_dns_resolver::{
+    bootstrap_ips_for_resolver, build_fallback_encrypted_dns_endpoints, encrypted_dns_endpoint_for_resolver_id,
+    encrypted_dns_protocol, parse_bootstrap_ips, parse_url_host,
 };
+pub use ripdpi_ech_dns::{EchResolutionOutcome, build_dns_query_with_type, parse_dns_response_for_query};
 
 pub use udp::{
     UdpDnsResolution, is_retryable_udp_dns_error, resolve_via_udp_with_observations, resolve_via_udp_with_raw,

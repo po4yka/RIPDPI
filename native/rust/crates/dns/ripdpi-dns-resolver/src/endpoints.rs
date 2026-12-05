@@ -1,9 +1,11 @@
 mod builder;
 mod catalog;
+mod fallback;
 mod parse;
 
 pub use builder::{EncryptedDnsEndpointSpec, encrypted_dns_endpoint_for_resolver_id, encrypted_dns_endpoint_from_spec};
 pub use catalog::bootstrap_ips_for_resolver;
+pub use fallback::build_fallback_encrypted_dns_endpoints;
 pub use parse::{encrypted_dns_protocol, parse_bootstrap_ips, parse_url_host};
 
 /// Returns hardcoded bootstrap IPs for well-known DoH resolver identifiers.
@@ -16,7 +18,7 @@ mod tests {
     use super::*;
     use std::net::IpAddr;
 
-    use ripdpi_dns_resolver::EncryptedDnsProtocol;
+    use crate::EncryptedDnsProtocol;
 
     #[test]
     fn encrypted_dns_protocol_defaults_to_doh() {
@@ -98,7 +100,7 @@ mod tests {
         let catalog = ["cloudflare", "adguard", "google", "google_ip", "quad9", "dnssb", "mullvad"]
             .into_iter()
             .map(encrypted_dns_endpoint_for_resolver_id);
-        for endpoint in catalog.chain(crate::build_fallback_encrypted_dns_endpoints(None)) {
+        for endpoint in catalog.chain(build_fallback_encrypted_dns_endpoints(None)) {
             let url_host = parse_url_host(endpoint.doh_url.as_deref().expect("DoH URL"));
             assert_eq!(url_host.as_deref(), Some(endpoint.host.as_str()), "{:?}", endpoint.resolver_id);
         }

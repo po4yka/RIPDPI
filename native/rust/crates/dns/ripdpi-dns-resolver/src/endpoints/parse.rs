@@ -1,6 +1,6 @@
 use std::net::IpAddr;
 
-use ripdpi_dns_resolver::EncryptedDnsProtocol;
+use crate::EncryptedDnsProtocol;
 use url::{Host, Url};
 
 pub fn encrypted_dns_protocol(value: Option<&str>) -> EncryptedDnsProtocol {

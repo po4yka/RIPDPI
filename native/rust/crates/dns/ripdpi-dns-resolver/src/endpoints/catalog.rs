@@ -1,6 +1,6 @@
 use std::net::{IpAddr, Ipv4Addr};
 
-use ripdpi_dns_resolver::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
+use crate::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
 
 pub(super) const DEFAULT_DOH_URL: &str = "https://dns.adguard-dns.com/dns-query";
 pub(super) const DEFAULT_DOH_HOST: &str = "dns.adguard-dns.com";

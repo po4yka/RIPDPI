@@ -64,18 +64,17 @@ impl EchConfigSource for RemoteEchConfigSource {
         use crate::dns::encrypted_dns_endpoint_for_resolver_id;
         use ripdpi_diagnostics_contracts::util::bounded_scan_io_timeout;
         use ripdpi_dns_resolver::{EncryptedDnsConnectHooks, EncryptedDnsTransport};
-        use ripdpi_ech_dns::resolve_https_ech_configs_via_encrypted_dns_with_hooks;
+        use ripdpi_ech_dns::EncryptedDnsLookup;
 
         let endpoint = encrypted_dns_endpoint_for_resolver_id(&self.resolver_id);
         let hooks = EncryptedDnsConnectHooks::new()
             .require_direct_tcp_connector()
             .with_direct_tcp_socket(ripdpi_diagnostics_transport::transport::protected_tcp_socket);
-        let outcome = resolve_https_ech_configs_via_encrypted_dns_with_hooks(
+        let transport = EncryptedDnsTransport::Direct;
+        let outcome = EncryptedDnsLookup::new(endpoint, &transport, &bounded_scan_io_timeout, hooks).https_ech(
             &self.domain,
-            endpoint,
-            &EncryptedDnsTransport::Direct,
-            &bounded_scan_io_timeout,
-            hooks,
+            None,
+            &|| None,
         );
         let bytes = match outcome {
             EchResolutionOutcome::Available(bytes) => bytes,

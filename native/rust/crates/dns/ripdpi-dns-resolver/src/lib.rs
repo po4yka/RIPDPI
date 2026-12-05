@@ -2,6 +2,7 @@
 
 mod dnscrypt;
 mod doh_pipeline;
+mod endpoints;
 mod health;
 mod https_service_binding;
 mod odoh;
@@ -18,6 +19,11 @@ mod tests;
 pub use doh_pipeline::{
     DohBatchLookup, DohBatchRecordResponse, DohBatchRecordType, DohIpAnswerCandidate, DohIpFamily, DohResolverPipeline,
     DohResolverPipelineBuilder, DohResolverRole, doh_ip_answer_candidates,
+};
+pub use endpoints::{
+    EncryptedDnsEndpointSpec, bootstrap_ips_for_resolver, build_fallback_encrypted_dns_endpoints,
+    encrypted_dns_endpoint_for_resolver_id, encrypted_dns_endpoint_from_spec, encrypted_dns_protocol,
+    parse_bootstrap_ips, parse_url_host,
 };
 pub use health::{HealthRegistry, HealthScoreSnapshot};
 pub use https_service_binding::{

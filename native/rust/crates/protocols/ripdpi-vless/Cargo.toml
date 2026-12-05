@@ -12,7 +12,6 @@ foreign-types-shared = "0.3.1"
 futures = { workspace = true }
 ripdpi-session-limit = { workspace = true }
 ripdpi-dns-resolver = { workspace = true }
-ripdpi-ech-dns = { workspace = true }
 ripdpi-tls-profiles = { workspace = true }
 # VpnService.protect() callback registry — keeps the outbound VLESS socket out
 # of the TUN route (vpnservice-protect-invariant.md). Depend on the

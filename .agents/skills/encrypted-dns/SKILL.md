@@ -158,7 +158,7 @@ detect DNS tampering by the ISP/middlebox.
 
 **Detection flow** (`native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy.rs:detect_strategy_probe_dns_tampering()`):
 1. For each target domain, resolve via system DNS (`resolve_addresses()`)
-2. Resolve the same domain via encrypted DNS (`resolve_via_encrypted_dns()`)
+2. Resolve the same domain via encrypted DNS (`resolve_via_encrypted_dns_with_cancel()`)
 3. Compare results:
    - System returns NXDOMAIN but encrypted returns IPs -> `DnsTampering`
    - System returns different IPs than encrypted -> `DnsTampering`
@@ -166,11 +166,11 @@ detect DNS tampering by the ISP/middlebox.
 4. Results feed into `diagnosis.rs` which emits `dns_tampering` diagnostic codes
 
 **Diagnostics DNS helper** (`ripdpi-diagnostics-dns/src/dns.rs`, consumed through `ripdpi-diagnostics-runner`):
-- `resolve_via_encrypted_dns()` creates a one-shot `EncryptedDnsResolver` with
-  a preconfigured endpoint and calls `exchange_blocking()`
+- `resolve_via_encrypted_dns_with_cancel()` builds a `ripdpi_ech_dns::EncryptedDnsLookup`,
+  whose `addresses()` creates a one-shot `EncryptedDnsResolver` per exchange
 - `extract_ip_answers()` (re-exported from ripdpi-dns-resolver) parses A/AAAA
   records from the response bytes
-- `build_fallback_encrypted_dns_endpoints()` in `dns.rs` provides 3-4 fallback
+- `build_fallback_encrypted_dns_endpoints()` (resolver catalog in `ripdpi-dns-resolver`) provides 3-4 fallback
   DoH resolvers when the primary fails. Used in both
   `detect_strategy_probe_dns_tampering()` and `run_dns_probe()`.
 
