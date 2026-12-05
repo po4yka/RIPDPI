@@ -223,6 +223,10 @@ pub ripdpi_packets::TlsMarkerInfo::ext_len_start: usize
 pub ripdpi_packets::TlsMarkerInfo::host_end: usize
 pub ripdpi_packets::TlsMarkerInfo::host_start: usize
 pub ripdpi_packets::TlsMarkerInfo::sni_ext_start: usize
+pub struct ripdpi_packets::TlsRandomization<'a>
+pub ripdpi_packets::TlsRandomization::fields: bool
+pub ripdpi_packets::TlsRandomization::session_id_from: core::option::Option<&'a [u8]>
+pub ripdpi_packets::TlsRandomization::sni: bool
 pub struct ripdpi_packets::TlsRecordCursor
 impl ripdpi_packets::TlsRecordCursor
 pub fn ripdpi_packets::TlsRecordCursor::expects_more(&self) -> bool
@@ -262,7 +266,6 @@ pub fn ripdpi_packets::canonical_quic_probe_host(&str) -> core::option::Option<&
 pub fn ripdpi_packets::change_tls_sni_seeded_like_c(&[u8], &[u8], usize, u32) -> ripdpi_packets::PacketMutation
 pub fn ripdpi_packets::classify_quic_initial_response_context(&ripdpi_packets::QuicInitialResponseContext, &[u8]) -> ripdpi_packets::QuicInitialResponseDisposition
 pub fn ripdpi_packets::default_fake_quic_compat() -> alloc::vec::Vec<u8>
-pub fn ripdpi_packets::duplicate_tls_session_id_inplace(&mut [u8], &[u8]) -> isize
 pub fn ripdpi_packets::http_fake_profile_bytes(ripdpi_packets::HttpFakeProfile) -> &'static [u8]
 pub fn ripdpi_packets::http_marker_info(&[u8]) -> core::option::Option<ripdpi_packets::HttpMarkerInfo>
 pub fn ripdpi_packets::http_request_authority(&[u8]) -> core::option::Option<ripdpi_packets::HttpHost<'_>>
@@ -277,7 +280,6 @@ pub fn ripdpi_packets::is_tls_server_hello(&[u8]) -> bool
 pub fn ripdpi_packets::mod_http_inplace(&mut alloc::vec::Vec<u8>, u32) -> isize
 pub fn ripdpi_packets::mod_http_like_c(&[u8], u32) -> ripdpi_packets::PacketMutation
 pub fn ripdpi_packets::packetize_quic_initial(&ripdpi_packets::QuicInitialSeed, &ripdpi_packets::QuicInitialPacketLayout) -> core::option::Option<alloc::vec::Vec<u8>>
-pub fn ripdpi_packets::padencap_tls_into(&mut alloc::vec::Vec<u8>, usize) -> isize
 pub fn ripdpi_packets::padencap_tls_like_c(&[u8], usize) -> ripdpi_packets::PacketMutation
 pub fn ripdpi_packets::parse_http(&[u8]) -> core::option::Option<ripdpi_packets::HttpHost<'_>>
 pub fn ripdpi_packets::parse_quic_initial(&[u8]) -> core::option::Option<ripdpi_packets::QuicInitialInfo>
@@ -288,8 +290,7 @@ pub fn ripdpi_packets::parse_tls(&[u8]) -> core::option::Option<&[u8]>
 pub fn ripdpi_packets::parse_tls_alert_prefix(&[u8]) -> core::option::Option<ripdpi_packets::TlsAlertPrefix>
 pub fn ripdpi_packets::parse_tls_client_hello_handshake_layout(&[u8]) -> core::option::Option<ripdpi_packets::TlsClientHelloLayout>
 pub fn ripdpi_packets::parse_tls_client_hello_layout(&[u8]) -> core::option::Option<ripdpi_packets::TlsClientHelloLayout>
-pub fn ripdpi_packets::randomize_tls_seeded_inplace(&mut [u8], u32) -> isize
-pub fn ripdpi_packets::randomize_tls_sni_seeded_inplace(&mut [u8], u32) -> isize
+pub fn ripdpi_packets::randomize_tls_client_hello(&mut [u8], u32, ripdpi_packets::TlsRandomization<'_>) -> bool
 pub fn ripdpi_packets::reassembled_tls_sni(&[u8]) -> core::option::Option<ripdpi_packets::ReassembledTlsSni>
 pub fn ripdpi_packets::remove_tls_key_share_group_like_c(&[u8], u16) -> ripdpi_packets::PacketMutation
 pub fn ripdpi_packets::second_level_domain_span(&[u8]) -> core::option::Option<(usize, usize)>
@@ -299,8 +300,8 @@ pub fn ripdpi_packets::tamper_quic_version(&[u8], u32) -> core::option::Option<a
 pub fn ripdpi_packets::tls_alert_record_len(&[u8]) -> core::option::Option<usize>
 pub fn ripdpi_packets::tls_fake_profile_bytes(ripdpi_packets::TlsFakeProfile) -> &'static [u8]
 pub fn ripdpi_packets::tls_marker_info(&[u8]) -> core::option::Option<ripdpi_packets::TlsMarkerInfo>
+pub fn ripdpi_packets::tls_server_hello_mismatch(&[u8], &[u8]) -> bool
 pub fn ripdpi_packets::tls_server_hello_version(&[u8]) -> core::option::Option<u16>
-pub fn ripdpi_packets::tls_session_id_mismatch(&[u8], &[u8]) -> bool
 pub fn ripdpi_packets::tune_tls_padding_size_into(&mut alloc::vec::Vec<u8>, usize) -> isize
 pub fn ripdpi_packets::tune_tls_padding_size_like_c(&[u8], usize) -> ripdpi_packets::PacketMutation
 pub fn ripdpi_packets::udp_fake_profile_bytes(ripdpi_packets::UdpFakeProfile) -> &'static [u8]
