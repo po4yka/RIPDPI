@@ -21,7 +21,7 @@ pub(in crate::engine::runners::strategy) fn strategy_probe_live_progress_with_ta
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "candidate progress events carry the full probe identity")]
 pub(in crate::engine::runners::strategy) fn publish_strategy_probe_candidate_started(
     runtime: &ExecutionRuntime,
     plan: &ExecutionPlan,
@@ -52,7 +52,7 @@ pub(in crate::engine::runners::strategy) fn publish_strategy_probe_candidate_sta
     );
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "candidate progress events carry the full probe identity")]
 pub(in crate::engine::runners::strategy) fn record_skipped_strategy_probe_candidate(
     runtime: &mut ExecutionRuntime,
     plan: &ExecutionPlan,

@@ -433,10 +433,6 @@
       "maxProductionLoc": 56
     },
     {
-      "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime_artifacts.rs",
-      "maxProductionLoc": 52
-    },
-    {
       "path": "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime_tests.rs",
       "maxProductionLoc": 83
     },
