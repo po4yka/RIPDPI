@@ -68,7 +68,7 @@ fn accepted_continuation_enables_rotation_for_the_next_real_request() {
     client.read_exact(&mut body).expect("continuation retained for outbound owner");
     copy_halves::flush_outbound_payload(&mut prepared.upstream, &state, 0, &session, &host, Some(&rotation), &body)
         .expect("forward body while observation is pending");
-    assert!(rotation.lock().expect("rotation").observed_round().is_none());
+    assert!(rotation.lock().expect("rotation").round_verdict().is_none());
     let pending_state = state.clone();
     let pending_session = session.clone();
     let mut pending_upstream = prepared.upstream.try_clone().expect("response reader");
@@ -92,7 +92,7 @@ fn accepted_continuation_enables_rotation_for_the_next_real_request() {
     client.read_exact(&mut later).expect("read later request");
     copy_halves::flush_outbound_payload(&mut prepared.upstream, &state, 0, &session, &host, Some(&rotation), &later)
         .expect("forward later request with rotation");
-    assert!(rotation.lock().expect("rotation").observed_round().is_some(), "later round lost rotation observation");
+    assert!(rotation.lock().expect("rotation").round_verdict().is_some(), "later round lost rotation observation");
     prepared.upstream.read_exact(&mut received).expect("later response");
     observers::observe_rotation_inbound_chunk(
         &state,
@@ -103,7 +103,7 @@ fn accepted_continuation_enables_rotation_for_the_next_real_request() {
         &received,
     );
     assert!(
-        rotation.lock().expect("rotation").observed_round().is_none(),
+        rotation.lock().expect("rotation").round_verdict().is_none(),
         "accepted later response must finish its observation"
     );
     assert_eq!(received, response);
