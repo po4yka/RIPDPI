@@ -1,10 +1,4 @@
-use crate::candidates::config_builders::{
-    build_disoob_host_candidate, build_disorder_host_candidate, build_tlsrandrec_disorder_candidate,
-    build_tlsrec_disoob_candidate, build_tlsrec_disorder_candidate, build_tlsrec_fake_approx_candidate,
-    build_tlsrec_fake_hrr_candidate, build_tlsrec_fake_rich_candidate,
-};
-#[cfg(feature = "privileged-packets")]
-use crate::candidates::config_builders::{build_tlsrec_fake_seqgroup_candidate, build_tlsrec_hostfake_candidate};
+use crate::candidates::config_builders::TcpCandidate;
 use crate::candidates::spec::{candidate_spec, candidate_spec_with_notes};
 use crate::candidates::types::StrategyCandidateSpec;
 use ripdpi_proxy_config::ProxyUiConfig;
@@ -19,35 +13,35 @@ use ripdpi_proxy_config::ProxyUiConfig;
 /// where the capability is available. Use [`enumerate_capable_candidates`]
 /// with a live capability lookup before promoting a winner from this set.
 pub fn build_opportunistic_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSpec> {
-    let disorder_host = build_disorder_host_candidate(base);
-    let tlsrec_disorder = build_tlsrec_disorder_candidate(base);
-    let tlsrec_fake_rich = build_tlsrec_fake_rich_candidate(base);
-    let tlsrec_fake_hrr = build_tlsrec_fake_hrr_candidate(base);
+    let disorder_host = TcpCandidate::DisorderHost.config(base);
+    let tlsrec_disorder = TcpCandidate::TlsrecDisorder.config(base);
+    let tlsrec_fake_rich = TcpCandidate::TlsrecFakeRich.config(base);
+    let tlsrec_fake_hrr = TcpCandidate::TlsrecFakeHrr.config(base);
     #[cfg(feature = "privileged-packets")]
-    let tlsrec_fake_seqgroup = build_tlsrec_fake_seqgroup_candidate(base);
-    let tlsrec_fakedsplit = build_tlsrec_fake_approx_candidate(base, "fakedsplit");
-    let tlsrec_fakeddisorder = build_tlsrec_fake_approx_candidate(base, "fakeddisorder");
+    let tlsrec_fake_seqgroup = TcpCandidate::TlsrecFakeSeqgroup.config(base);
+    let tlsrec_fakedsplit = TcpCandidate::TlsrecFakeApprox("fakedsplit").config(base);
+    let tlsrec_fakeddisorder = TcpCandidate::TlsrecFakeApprox("fakeddisorder").config(base);
     // Fixed-duplicate HostFake (no follow-up split, no random host): demoted
     // from primary because it needs root, relies on TTL expiry of the fake segment, and
     // produces no differentiation over tlsrec_hostfake_split on capable hosts.
     #[cfg(feature = "privileged-packets")]
-    let tlsrec_hostfake = build_tlsrec_hostfake_candidate(base, false);
+    let tlsrec_hostfake = TcpCandidate::TlsrecHostfake(false).config(base);
 
     vec![
         candidate_spec("disorder_host", "Disorder host", "disorder", disorder_host),
         candidate_spec("tlsrec_disorder", "TLS record + disorder", "tlsrec_disorder", tlsrec_disorder),
-        candidate_spec("disoob_host", "Disorder + OOB host", "disoob", build_disoob_host_candidate(base)),
+        candidate_spec("disoob_host", "Disorder + OOB host", "disoob", TcpCandidate::DisoobHost.config(base)),
         candidate_spec(
             "tlsrec_disoob",
             "TLS record + disorder OOB",
             "tlsrec_disoob",
-            build_tlsrec_disoob_candidate(base),
+            TcpCandidate::TlsrecDisoob.config(base),
         ),
         candidate_spec(
             "tlsrandrec_disorder",
             "TLS random record + disorder",
             "tlsrandrec_disorder",
-            build_tlsrandrec_disorder_candidate(base),
+            TcpCandidate::TlsrandrecDisorder.config(base),
         ),
         candidate_spec_with_notes(
             "tlsrec_fake_rich",

@@ -1,15 +1,5 @@
 use crate::candidates::config_builders::{
-    build_ech_split_candidate, build_ech_tlsrec_candidate, build_oob_host_candidate,
-    build_parser_host_extra_space_candidate, build_parser_host_tab_candidate, build_parser_hostpad_candidate,
-    build_parser_methodeol_candidate, build_parser_methodspace_candidate, build_parser_only_candidate,
-    build_parser_unixeol_candidate, build_split_delayed_candidate, build_split_host_candidate, build_tfo_variant,
-    build_tlsrandrec_split_candidate, build_tlsrec_oob_candidate, build_tlsrec_split_host_candidate,
-    plain_direct_probe_config, sanitize_current_probe_config,
-};
-#[cfg(feature = "privileged-packets")]
-use crate::candidates::config_builders::{
-    build_ipfrag_candidate, build_tlsrec_hostfake_candidate, build_tlsrec_hostfake_random_candidate,
-    build_tlsrec_seqovl_candidate,
+    ParserCandidate, TcpCandidate, build_tfo_variant, plain_direct_probe_config, sanitize_current_probe_config,
 };
 use crate::candidates::platform::probe_tcp_fast_open_capability;
 #[cfg(feature = "privileged-packets")]
@@ -26,19 +16,19 @@ pub fn build_primary_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSp
     let mut baseline = candidate_spec("baseline_current", "Current strategy", "baseline", baseline_config);
     baseline.preserve_adaptive_fake_ttl = true;
     baseline.active_snapshot_faithful = !base.host_autolearn.enabled;
-    let parser_only = build_parser_only_candidate(base);
-    let parser_unixeol = build_parser_unixeol_candidate(base);
-    let parser_methodeol = build_parser_methodeol_candidate(base);
-    let parser_methodspace = build_parser_methodspace_candidate(base);
-    let parser_hostpad = build_parser_hostpad_candidate(base);
-    let parser_host_extra_space = build_parser_host_extra_space_candidate(base);
-    let parser_host_tab = build_parser_host_tab_candidate(base);
-    let split_host = build_split_host_candidate(base);
-    let ech_split = build_ech_split_candidate(base);
-    let ech_tlsrec = build_ech_tlsrec_candidate(base);
-    let tlsrec_split_host = build_tlsrec_split_host_candidate(base);
+    let parser_only = ParserCandidate::Only.config(base);
+    let parser_unixeol = ParserCandidate::UnixEol.config(base);
+    let parser_methodeol = ParserCandidate::MethodEol.config(base);
+    let parser_methodspace = ParserCandidate::MethodSpace.config(base);
+    let parser_hostpad = ParserCandidate::HostPad.config(base);
+    let parser_host_extra_space = ParserCandidate::HostExtraSpace.config(base);
+    let parser_host_tab = ParserCandidate::HostTab.config(base);
+    let split_host = TcpCandidate::SplitHost.config(base);
+    let ech_split = TcpCandidate::EchSplit.config(base);
+    let ech_tlsrec = TcpCandidate::EchTlsrec.config(base);
+    let tlsrec_split_host = TcpCandidate::TlsrecSplitHost.config(base);
     #[cfg(feature = "privileged-packets")]
-    let tlsrec_hostfake_split = build_tlsrec_hostfake_candidate(base, true);
+    let tlsrec_hostfake_split = TcpCandidate::TlsrecHostfake(true).config(base);
     #[cfg(feature = "privileged-packets")]
     let ipfrag_capable = supports_tcp_ip_fragmentation();
 
@@ -59,24 +49,24 @@ pub fn build_primary_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSp
             "tlsrec_hostfake_random",
             "TLS record + hostfake (random)",
             "hostfake",
-            build_tlsrec_hostfake_random_candidate(base),
+            TcpCandidate::TlsrecHostfakeRandom.config(base),
             vec!["Random domain per connection defeats DPI fake-SNI caching"],
         ),
         candidate_spec("split_host", "Split Host", "split", split_host.clone()),
-        candidate_spec("oob_host", "OOB host", "oob", build_oob_host_candidate(base)),
-        candidate_spec("tlsrec_oob", "TLS record + OOB", "tlsrec_oob", build_tlsrec_oob_candidate(base)),
+        candidate_spec("oob_host", "OOB host", "oob", TcpCandidate::OobHost.config(base)),
+        candidate_spec("tlsrec_oob", "TLS record + OOB", "tlsrec_oob", TcpCandidate::TlsrecOob.config(base)),
         candidate_spec(
             "tlsrandrec_split",
             "TLS random record + split",
             "tlsrandrec_split",
-            build_tlsrandrec_split_candidate(base),
+            TcpCandidate::TlsrandrecSplit.config(base),
         ),
         #[cfg(feature = "privileged-packets")]
         candidate_spec_with_notes(
             "tlsrec_seqovl_midsld",
             "TLS record + seq overlap (midsld)",
             "tlsrec_seqovl",
-            build_tlsrec_seqovl_candidate(base, "midsld"),
+            TcpCandidate::TlsrecSeqovl("midsld").config(base),
             vec!["Sequence overlap at midsld; falls back to split if TCP_REPAIR unavailable"],
         ),
         #[cfg(feature = "privileged-packets")]
@@ -84,21 +74,21 @@ pub fn build_primary_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSp
             "tlsrec_seqovl_sniext",
             "TLS record + seq overlap (sniext)",
             "tlsrec_seqovl",
-            build_tlsrec_seqovl_candidate(base, "sniext"),
+            TcpCandidate::TlsrecSeqovl("sniext").config(base),
             vec!["Sequence overlap at sniext; falls back to split if TCP_REPAIR unavailable"],
         ),
         candidate_spec_with_notes(
             "split_delayed_50ms",
             "Split host + 50ms delay",
             "split_delayed",
-            build_split_delayed_candidate(base, 50),
+            TcpCandidate::SplitDelayed(50).config(base),
             vec!["50ms inter-segment delay exploits DPI timeout windows"],
         ),
         candidate_spec_with_notes(
             "split_delayed_150ms",
             "Split host + 150ms delay",
             "split_delayed",
-            build_split_delayed_candidate(base, 150),
+            TcpCandidate::SplitDelayed(150).config(base),
             vec!["150ms inter-segment delay for longer DPI timeout windows"],
         ),
         candidate_spec("parser_only", "Parser-only", "parser", parser_only),
@@ -152,7 +142,7 @@ pub fn build_primary_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSp
             "ipfrag2",
             "IP fragmentation",
             "ipfrag2",
-            build_ipfrag_candidate(base),
+            TcpCandidate::Ipfrag.config(base),
             vec!["VPN-only raw-socket TCP fragmentation of the first application-data segment"],
         ));
     }

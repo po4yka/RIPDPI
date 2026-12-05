@@ -1,8 +1,4 @@
-#[cfg(feature = "privileged-packets")]
-use super::config_builders::build_tlsrec_hostfake_candidate;
-use super::config_builders::{
-    build_circular_tlsrec_split_candidate, build_split_host_candidate, build_tlsrec_fake_rich_candidate,
-};
+use super::config_builders::TcpCandidate;
 use super::spec::{candidate_spec_with_notes, config_requires_capabilities, config_requires_fake_ttl};
 use super::types::{CandidateEligibility, CandidateWarmup, StrategyCandidateSpec};
 use ripdpi_diagnostics_contracts::types::StrategyEmitterTier;
@@ -19,7 +15,7 @@ pub fn build_circular_tlsrec_split_spec(base: &ProxyUiConfig) -> StrategyCandida
         "circular_tlsrec_split",
         "Circular TLS record split",
         "circular_tlsrec_split",
-        build_circular_tlsrec_split_candidate(base),
+        TcpCandidate::CircularTlsrecSplit.config(base),
         vec![
             "Rotates TLS record strategies between outbound rounds on the same TCP socket",
             #[cfg(feature = "privileged-packets")]
@@ -31,7 +27,7 @@ pub fn build_circular_tlsrec_split_spec(base: &ProxyUiConfig) -> StrategyCandida
 }
 
 pub fn build_activation_window_split_spec(base: &ProxyUiConfig) -> StrategyCandidateSpec {
-    let mut config = build_split_host_candidate(base);
+    let mut config = TcpCandidate::SplitHost.config(base);
     config.chains.group_activation_filter = Some(default_audit_activation_filter());
     candidate_spec_with_notes(
         "activation_window_split",
@@ -44,7 +40,7 @@ pub fn build_activation_window_split_spec(base: &ProxyUiConfig) -> StrategyCandi
 
 #[cfg(feature = "privileged-packets")]
 pub fn build_activation_window_hostfake_spec(base: &ProxyUiConfig) -> StrategyCandidateSpec {
-    let mut config = build_tlsrec_hostfake_candidate(base, false);
+    let mut config = TcpCandidate::TlsrecHostfake(false).config(base);
     config.chains.group_activation_filter = Some(default_audit_activation_filter());
     candidate_spec_with_notes(
         "activation_window_hostfake",
@@ -56,7 +52,7 @@ pub fn build_activation_window_hostfake_spec(base: &ProxyUiConfig) -> StrategyCa
 }
 
 pub fn build_adaptive_fake_ttl_spec(base: &ProxyUiConfig) -> StrategyCandidateSpec {
-    let mut config = build_tlsrec_fake_rich_candidate(base);
+    let mut config = TcpCandidate::TlsrecFakeRich.config(base);
     config.fake_packets.adaptive_fake_ttl_enabled = true;
     config.fake_packets.adaptive_fake_ttl_delta = ADAPTIVE_FAKE_TTL_DEFAULT_DELTA;
     config.fake_packets.adaptive_fake_ttl_min = ADAPTIVE_FAKE_TTL_DEFAULT_MIN;
@@ -89,7 +85,7 @@ pub fn build_adaptive_fake_ttl_spec(base: &ProxyUiConfig) -> StrategyCandidateSp
 }
 
 pub fn build_fake_payload_library_spec(base: &ProxyUiConfig) -> StrategyCandidateSpec {
-    let mut config = build_tlsrec_fake_rich_candidate(base);
+    let mut config = TcpCandidate::TlsrecFakeRich.config(base);
     config.fake_packets.http_fake_profile = HTTP_FAKE_PROFILE_CLOUDFLARE_GET.to_string();
     config.fake_packets.tls_fake_profile = TLS_FAKE_PROFILE_GOOGLE_CHROME.to_string();
     config.fake_packets.udp_fake_profile = UDP_FAKE_PROFILE_DNS_QUERY.to_string();

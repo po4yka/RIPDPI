@@ -160,10 +160,10 @@ fn build_strategy_probe_suite_full_matrix_has_extra_candidates() {
 
 #[test]
 fn circular_tlsrec_split_candidate_uses_expected_rotation_defaults() {
-    let candidate = build_circular_tlsrec_split_candidate(&minimal_ui_config());
+    let candidate = TcpCandidate::CircularTlsrecSplit.config(&minimal_ui_config());
     let rotation = candidate.chains.tcp_rotation.as_ref().expect("tcp rotation");
 
-    assert_eq!(candidate.chains.tcp_steps, build_tlsrec_split_host_candidate(&minimal_ui_config()).chains.tcp_steps);
+    assert_eq!(candidate.chains.tcp_steps, TcpCandidate::TlsrecSplitHost.config(&minimal_ui_config()).chains.tcp_steps);
     assert_eq!(rotation.fails, 3);
     assert_eq!(rotation.retrans, 3);
     assert_eq!(rotation.seq, 65_536);
@@ -171,9 +171,9 @@ fn circular_tlsrec_split_candidate_uses_expected_rotation_defaults() {
     assert_eq!(rotation.time_secs, 60);
     let expected = [
         #[cfg(feature = "privileged-packets")]
-        build_tlsrec_hostfake_candidate(&minimal_ui_config(), true).chains.tcp_steps,
-        build_tlsrec_fake_rich_candidate(&minimal_ui_config()).chains.tcp_steps,
-        build_split_host_candidate(&minimal_ui_config()).chains.tcp_steps,
+        TcpCandidate::TlsrecHostfake(true).config(&minimal_ui_config()).chains.tcp_steps,
+        TcpCandidate::TlsrecFakeRich.config(&minimal_ui_config()).chains.tcp_steps,
+        TcpCandidate::SplitHost.config(&minimal_ui_config()).chains.tcp_steps,
     ];
     assert_eq!(
         rotation.candidates.iter().map(|candidate| &candidate.tcp_steps).collect::<Vec<_>>(),
@@ -183,24 +183,24 @@ fn circular_tlsrec_split_candidate_uses_expected_rotation_defaults() {
 
 #[test]
 fn tlsrec_fake_seqgroup_candidate_sets_seqgroup_ip_id_mode() {
-    let candidate = build_tlsrec_fake_seqgroup_candidate(&minimal_ui_config());
+    let candidate = TcpCandidate::TlsrecFakeSeqgroup.config(&minimal_ui_config());
 
     assert_eq!(candidate.fake_packets.ip_id_mode, "seqgroup");
-    assert_eq!(candidate.chains.tcp_steps, build_tlsrec_fake_rich_candidate(&minimal_ui_config()).chains.tcp_steps);
+    assert_eq!(candidate.chains.tcp_steps, TcpCandidate::TlsrecFakeRich.config(&minimal_ui_config()).chains.tcp_steps);
 }
 
 #[test]
 fn tlsrec_fake_hrr_candidate_uses_dedicated_profile_without_changing_step_shape() {
-    let candidate = build_tlsrec_fake_hrr_candidate(&minimal_ui_config());
+    let candidate = TcpCandidate::TlsrecFakeHrr.config(&minimal_ui_config());
 
     assert_eq!(candidate.fake_packets.tls_fake_profile, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR);
     assert_eq!(candidate.fake_packets.fake_sni, "www.google.com");
-    assert_eq!(candidate.chains.tcp_steps, build_tlsrec_fake_rich_candidate(&minimal_ui_config()).chains.tcp_steps);
+    assert_eq!(candidate.chains.tcp_steps, TcpCandidate::TlsrecFakeRich.config(&minimal_ui_config()).chains.tcp_steps);
 }
 
 #[test]
 fn production_fake_candidates_use_coherent_chrome_profile_bytes() {
-    let candidate = build_tlsrec_fake_rich_candidate(&minimal_ui_config());
+    let candidate = TcpCandidate::TlsrecFakeRich.config(&minimal_ui_config());
 
     assert_eq!(candidate.fake_packets.tls_fake_profile, TLS_FAKE_PROFILE_GOOGLE_CHROME);
     assert_eq!(candidate.fake_packets.fake_sni, "www.google.com");
@@ -241,7 +241,7 @@ fn seqovl_candidates_follow_build_feature() {
 
 #[test]
 fn build_tlsrec_seqovl_candidate_sets_hard_gate_and_fields() {
-    let config = build_tlsrec_seqovl_candidate(&minimal_ui_config(), "midsld");
+    let config = TcpCandidate::TlsrecSeqovl("midsld").config(&minimal_ui_config());
     let steps = &config.chains.tcp_steps;
 
     assert_eq!(steps.len(), 2);
@@ -298,8 +298,8 @@ fn build_full_matrix_tcp_candidates_keeps_fake_flag_variants_lab_only() {
 
 #[test]
 fn fakedsplit_altorder_candidates_set_expected_order() {
-    let alt1 = build_tlsrec_fakedsplit_altorder_candidate(&minimal_ui_config(), "1");
-    let alt2 = build_tlsrec_fakedsplit_altorder_candidate(&minimal_ui_config(), "2");
+    let alt1 = TcpCandidate::TlsrecFakedsplitAltorder("1").config(&minimal_ui_config());
+    let alt2 = TcpCandidate::TlsrecFakedsplitAltorder("2").config(&minimal_ui_config());
 
     assert_eq!(alt1.chains.tcp_steps[1].kind, "fakedsplit");
     assert_eq!(alt1.chains.tcp_steps[1].fake_order, "1");
@@ -425,7 +425,7 @@ fn quic_ipfrag_candidate_records_udp_raw_capability_requirement() {
         "quic_ipfrag2",
         "QUIC IP fragmentation",
         "quic_ipfrag2",
-        build_quic_ipfrag_candidate(&minimal_ui_config()),
+        QuicCandidate::Ipfrag.config(&minimal_ui_config()),
     );
 
     assert_eq!(spec.config.chains.udp_steps[0].kind, "ipfrag2_udp");
