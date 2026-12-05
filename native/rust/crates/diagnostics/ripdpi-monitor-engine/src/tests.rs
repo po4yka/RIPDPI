@@ -118,6 +118,7 @@ impl CandidateProbeRuntime for DirectCandidateRuntime {
             99,
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 1, ..Default::default() },
             self.terminal_evidence(),
+            false,
         )
         .expect("valid forced receipt")
     }
@@ -127,6 +128,7 @@ impl CandidateProbeRuntime for DirectCandidateRuntime {
             99,
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
             self.terminal_evidence(),
+            false,
         )
         .expect("valid clean receipt")
     }
@@ -166,6 +168,7 @@ impl CandidateProbeRuntime for RuntimeFailedTerminalCandidateRuntime {
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 1, ..Default::default() },
             crate::CandidateRuntimeShutdownMode::ForcedAbort,
             Vec::new(),
+            false,
         )
         .expect("valid forced runtime failure")
     }
@@ -176,6 +179,7 @@ impl CandidateProbeRuntime for RuntimeFailedTerminalCandidateRuntime {
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
             crate::CandidateRuntimeShutdownMode::CleanShutdown,
             Vec::new(),
+            false,
         )
         .expect("valid runtime failure")
     }

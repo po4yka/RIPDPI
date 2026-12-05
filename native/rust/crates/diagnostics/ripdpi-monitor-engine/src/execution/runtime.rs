@@ -122,6 +122,7 @@ mod tests {
                 1,
                 CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 1, ..Default::default() },
                 Vec::new(),
+                false,
             )
             .expect("valid forced receipt")
         }
@@ -131,6 +132,7 @@ mod tests {
                 1,
                 CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
                 Vec::new(),
+                false,
             )
             .expect("valid clean receipt")
         }
