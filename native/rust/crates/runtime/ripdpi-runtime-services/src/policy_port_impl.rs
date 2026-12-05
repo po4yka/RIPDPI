@@ -169,10 +169,7 @@ impl DirectPathLearningPort for ServicesStateHandle {
         transport: TransportProtocol,
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_transport_attempt(host, targets, transport, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_transport_attempt(host, targets, transport, app_scope);
     }
 
     fn note_direct_path_udp_suppressed(
@@ -182,17 +179,11 @@ impl DirectPathLearningPort for ServicesStateHandle {
         now_ms: u64,
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_udp_suppressed(host, targets, now_ms, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_udp_suppressed(host, targets, now_ms, app_scope);
     }
 
     fn note_direct_path_udp_failure(&self, host: Option<&str>, targets: &[SocketAddr], app_scope: Option<&str>) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_udp_failure(host, targets, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_udp_failure(host, targets, app_scope);
     }
 
     fn note_direct_path_owned_stack_required(
@@ -202,10 +193,7 @@ impl DirectPathLearningPort for ServicesStateHandle {
         observer: Option<&dyn DirectPathLearningObserver>,
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_owned_stack_required(observer, host, targets, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_owned_stack_required(host, targets, observer, app_scope);
     }
 
     fn note_direct_path_quic_success(
@@ -215,10 +203,7 @@ impl DirectPathLearningPort for ServicesStateHandle {
         observer: Option<&dyn DirectPathLearningObserver>,
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_quic_success(observer, host, targets, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_quic_success(host, targets, observer, app_scope);
     }
 
     fn note_direct_path_tcp_success(
@@ -229,10 +214,13 @@ impl DirectPathLearningPort for ServicesStateHandle {
         observer: Option<&dyn DirectPathLearningObserver>,
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_tcp_success(observer, host, targets, strategy_family, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_tcp_success(
+            host,
+            targets,
+            strategy_family,
+            observer,
+            app_scope,
+        );
     }
 
     fn note_direct_path_tls_post_client_hello_failure(
@@ -241,10 +229,7 @@ impl DirectPathLearningPort for ServicesStateHandle {
         targets: &[SocketAddr],
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_tls_post_client_hello_failure(host, targets, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_tls_post_client_hello_failure(host, targets, app_scope);
     }
 
     fn note_direct_path_all_ips_failed(
@@ -254,21 +239,11 @@ impl DirectPathLearningPort for ServicesStateHandle {
         observer: Option<&dyn DirectPathLearningObserver>,
         app_scope: Option<&str>,
     ) {
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.note_all_ips_failed(observer, host, targets, app_scope);
+        self.0.policy.direct_path_learning.note_direct_path_all_ips_failed(host, targets, observer, app_scope);
     }
 
     fn emit_due_direct_path_learning_timeouts(&self, now_ms: u64, observer: Option<&dyn DirectPathLearningObserver>) {
-        // Every UDP-associate loop iteration calls this; skip the exclusive lock when nothing is due.
-        if !self.0.policy.direct_path_learning.read().is_ok_and(|dpl| dpl.has_due_timeouts(now_ms)) {
-            return;
-        }
-        let Ok(mut dpl) = self.0.policy.direct_path_learning.write() else {
-            return;
-        };
-        dpl.emit_due_timeouts(observer, now_ms);
+        self.0.policy.direct_path_learning.emit_due_direct_path_learning_timeouts(now_ms, observer);
     }
 }
 
