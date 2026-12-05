@@ -18,7 +18,7 @@ use super::freeze::FreezeDetector;
 use super::half_close::RelayActivity;
 use super::pending_response::finish_pending_first_response;
 use super::platform as relay_platform;
-use super::session::RelaySession;
+use super::session::{RelaySession, ResponseVerdict};
 use crate::runtime::state::model::failure::RuntimeFreezeStallPoint;
 use crate::runtime::state::model::types::{RuntimeRelayGroupSettings, RuntimeRelayRotationSeed};
 
@@ -175,7 +175,7 @@ pub(super) fn relay_streams(
 
     let relay_result = up_result.and(down_result);
     if relay_result.is_err() || frozen.is_some() {
-        session_state.finish_evolution_response(state, false)?;
+        session_state.finish_response(state, ResponseVerdict::Unanswered)?;
     }
     if let Some(stall) = frozen {
         return Err(io::Error::new(io::ErrorKind::TimedOut, RelayFreeze(stall)));
@@ -183,7 +183,7 @@ pub(super) fn relay_streams(
     relay_result?;
     let final_state = session_state.snapshot()?;
     if !final_state.permits_success() || !final_state.has_inbound_payload() {
-        session_state.finish_evolution_response(state, false)?;
+        session_state.finish_response(state, ResponseVerdict::Unanswered)?;
     }
     Ok(final_state)
 }

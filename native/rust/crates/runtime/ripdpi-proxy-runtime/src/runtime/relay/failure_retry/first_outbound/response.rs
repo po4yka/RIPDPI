@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use crate::runtime::relay::first_exchange::PendingFirstResponse;
 use crate::runtime::relay::first_exchange::{FirstResponse, FirstResponseReader};
-use crate::runtime::relay::session::FirstOutboundSession;
+use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseVerdict};
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 
@@ -57,22 +57,19 @@ pub(super) fn handle_first_response(
             client.write_all(&bytes)?;
             context.state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
             if has_inbound_payload {
-                session_state.accept_first_response(server_ttl);
-                context.state.note_evolver_answered(session_state.evolution_attempt);
+                session_state.record_first_response(context.state, FirstResponseVerdict::Accepted { server_ttl });
             }
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::Neutral(bytes) => {
-            session_state.neutral_first_response();
-            context.state.discard_evolver_attempt(session_state.evolution_attempt);
+            session_state.record_first_response(context.state, FirstResponseVerdict::Neutral);
             session_state.observe_retry_response_payload(&bytes);
             client.write_all(&bytes)?;
             context.state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::NoData => {
-            session_state.neutral_first_response();
-            context.state.discard_evolver_attempt(session_state.evolution_attempt);
+            session_state.record_first_response(context.state, FirstResponseVerdict::Neutral);
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::Failure { failure, response_bytes } => {
@@ -137,8 +134,6 @@ mod tests {
             }
             // Without a response, the bounded fallback deadline produces NoData,
             // because timeout failure reporting is disabled in this configuration.
-            let mut session = FirstOutboundSession::new();
-            session.observe_first_outbound_payload(request);
             let resolve = |attempt| {
                 state
                     .test_services()
@@ -158,7 +153,8 @@ mod tests {
             assert!(expected_hint.is_some(), "TLS attempt differs from group fallback");
             let canceled = selected.evolution_attempt.unwrap();
             let other = resolve(None).evolution_attempt.unwrap();
-            session.evolution_attempt = Some(canceled);
+            let mut session = FirstOutboundSession::with_evolution_attempt(canceled);
+            session.observe_first_outbound_payload(request);
             let result = handle_first_response(
                 &mut client,
                 &mut upstream,

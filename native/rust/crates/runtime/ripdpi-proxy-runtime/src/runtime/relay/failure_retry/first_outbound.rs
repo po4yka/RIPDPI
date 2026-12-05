@@ -13,7 +13,7 @@ use crate::runtime::relay::failure_retry::first_outbound::route_retry::{
     handle_first_write_failure,
 };
 use crate::runtime::relay::first_exchange::needs_first_exchange;
-use crate::runtime::relay::session::{FirstOutboundSession, RelaySession};
+use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseVerdict, RelaySession};
 use crate::runtime::routing::reconnect_target_without_tfo;
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
@@ -21,7 +21,6 @@ use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_connect_active;
 use ripdpi_session_limit::ExitIpSessionGuard;
 
-mod execution;
 pub(super) mod payload;
 mod response;
 mod route_retry;
@@ -186,8 +185,8 @@ impl<'a> FirstOutboundCoordinator<'a> {
                             original_request: &first_payload.original_request,
                             upstream: &upstream,
                             err,
-                            fake_ttl_attempt: session_state.fake_ttl_attempt,
-                            evolution_attempt: session_state.evolution_attempt,
+                            fake_ttl_attempt: session_state.fake_ttl_attempt(),
+                            evolution_attempt: session_state.evolution_attempt(),
                         },
                         &mut retry_state,
                     )?;
@@ -216,12 +215,12 @@ impl<'a> FirstOutboundCoordinator<'a> {
                     tls_send_start,
                 },
             )
-            .inspect_err(|_| self.state.discard_evolver_attempt(session_state.evolution_attempt))?
+            .inspect_err(|_| session_state.record_first_response(self.state, FirstResponseVerdict::Abandoned))?
             {
                 FirstResponseDecision::Continue(pending) => {
                     // No route retry can run after this move. The outbound copy may
                     // now commit continuation bytes that this coordinator cannot replay.
-                    session_state.defer_first_response(*pending);
+                    session_state.record_first_response(self.state, FirstResponseVerdict::Deferred(pending));
                     break;
                 }
                 FirstResponseDecision::Complete => break,
@@ -242,7 +241,7 @@ impl<'a> FirstOutboundCoordinator<'a> {
                         },
                     )?
                     else {
-                        session_state.reject_first_response();
+                        session_state.record_first_response(self.state, FirstResponseVerdict::Rejected);
                         break;
                     };
                     // The registry owns a cloned descriptor for the old socket.

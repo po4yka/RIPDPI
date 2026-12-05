@@ -8,7 +8,7 @@ use ripdpi_session_limit::ExitIpSessionGuard;
 use crate::runtime::relay::failure_retry::retry_logic::{
     classify_bounded_first_write_failure, classify_first_write_failure, should_retry_syn_data_without_tfo,
 };
-use crate::runtime::relay::session::FirstOutboundSession;
+use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseVerdict};
 use crate::runtime::routing::{
     advance_route_for_failure, emit_failure_classified, reconnect_target, reconnect_target_without_tfo,
 };
@@ -113,7 +113,7 @@ pub(super) fn handle_first_response_failure(
     if !context.state.automatic_retries_paused()
         && should_retry_syn_data(context.socket_used_tfo, context.failure, retry_state)
     {
-        session_state.discard_evolution_attempt(context.state);
+        session_state.record_first_response(context.state, FirstResponseVerdict::Abandoned);
         tracing::debug!(
             group_index = context.route.group_index,
             "retrying first response path without TCP Fast Open for SynData"
@@ -138,8 +138,8 @@ pub(super) fn handle_first_response_failure(
         context.host.clone(),
         Some(context.original_request),
         context.failure,
-        session_state.fake_ttl_attempt,
-        session_state.evolution_attempt,
+        session_state.fake_ttl_attempt(),
+        session_state.evolution_attempt(),
     )? {
         return reconnect_route(context.state, context.target, next_route, context.host, context.original_request)
             .map(Some);

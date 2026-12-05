@@ -231,6 +231,10 @@ impl CircularTcpRotationController {
         self.observed_round.as_mut().is_some_and(|observed| observed.tls_tracker.finish_http_on_eof())
     }
 
+    pub fn observed_round_retrans_baseline(&self) -> Option<Option<u32>> {
+        self.observed_round.as_ref().map(|observed| observed.retrans_baseline)
+    }
+
     pub fn round_verdict(&self) -> Option<RoundVerdict> {
         let observed = self.observed_round.as_ref()?;
         let inconclusive = observed.response_is_inconclusive();

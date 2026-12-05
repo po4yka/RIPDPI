@@ -1,6 +1,6 @@
 use super::*;
 use crate::runtime::relay::first_exchange::FirstResponseReader;
-use crate::runtime::relay::session::FirstOutboundSession;
+use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseVerdict};
 use crate::runtime::state::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
 use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
@@ -69,14 +69,14 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         let neutral_attempt = selected.evolution_attempt.unwrap();
         let other = resolve(None).evolution_attempt.unwrap();
         let mut outbound = FirstOutboundSession::new();
-        outbound.defer_first_response(pending);
+        outbound.record_first_response(&state, FirstResponseVerdict::Deferred(Box::new(pending)));
         let mut seed = outbound.into_relay_session();
         let pending = seed.take_pending_response().expect("actual pending response owner");
         let session = seed.into_shared();
         session.begin_evolution_send().unwrap();
         if client_canceled {
             // Explicitly revoke ownership as the real client-error path does. This unit branch is not an RST oracle.
-            session.finish_first_response(FirstResponseOutcome::Neutral).unwrap();
+            session.finish_response(&state, ResponseVerdict::Neutral).unwrap();
             app.shutdown(std::net::Shutdown::Both).unwrap();
             origin.shutdown(std::net::Shutdown::Write).unwrap();
         } else {
@@ -92,8 +92,7 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         )
         .expect("finish neutral closure");
         session.finish_evolution_send(&state, Some(neutral_attempt)).unwrap();
-        session.finish_first_response(FirstResponseOutcome::Accepted).unwrap();
-        session.finish_evolution_response(&state, true).unwrap();
+        session.finish_response(&state, ResponseVerdict::Forwarded { payload: b"late", server_ttl: None }).unwrap();
         let expected: &[u8] = if client_canceled { &[] } else { &response };
         let mut bytes = vec![0; expected.len()];
         app.read_exact(&mut bytes).expect("forwarded closure");
@@ -155,7 +154,7 @@ fn dpi38_pending_close_delimited_body_distinguishes_real_client_rst_from_write_f
             tls_send_start: None,
         };
         let mut seed = FirstOutboundSession::new();
-        seed.defer_first_response(pending);
+        seed.record_first_response(&state, FirstResponseVerdict::Deferred(Box::new(pending)));
         let settings = RelayStreamSettings { group: state.relay_group(0).expect("group"), rotation_seed: None };
         let (continuation_tx, continuation_rx) = mpsc::sync_channel(1);
         let (release_tx, release_rx) = mpsc::sync_channel(1);

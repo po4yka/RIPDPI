@@ -5,13 +5,17 @@ use std::io;
 use crate::runtime::state::model::desync::{
     DesyncSendRequest, EvolutionAttempt, FakeTtlAttempt, OutboundSendError, OutboundSendOutcome,
 };
-use std::net::TcpStream;
+use std::net::{SocketAddr, TcpStream};
 
+use ripdpi_proxy_runtime_adapter::model::config::DesyncGroup;
+use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
 
 use super::first_exchange::{PendingFirstResponse, ResponseOwner};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::state::model::types::{RuntimeOutboundProgress, RuntimeRelayRotationSeed, RuntimeSessionState};
+use crate::runtime::state::model::types::{
+    RuntimeConnectionRoute, RuntimeOutboundProgress, RuntimeRelayRotationSeed, RuntimeSessionState,
+};
 
 mod evolution_feedback;
 mod fake_ttl_feedback;
@@ -43,6 +47,36 @@ impl FirstResponseOutcome {
     }
 }
 
+pub(super) enum FirstResponseVerdict {
+    Accepted { server_ttl: Option<u8> },
+    Deferred(Box<PendingFirstResponse>),
+    Rejected,
+    Neutral,
+    Abandoned,
+}
+
+pub(super) enum ResponseVerdict<'a> {
+    Forwarded { payload: &'a [u8], server_ttl: Option<u8> },
+    Neutral,
+    Rejected,
+    Unanswered,
+}
+
+pub(super) struct SteadyStateSend<'a> {
+    pub(super) group_index: usize,
+    pub(super) group_override: Option<&'a DesyncGroup>,
+    pub(super) payload: &'a [u8],
+    pub(super) progress: RuntimeOutboundProgress,
+    pub(super) host: Option<&'a str>,
+    pub(super) target: SocketAddr,
+}
+
+pub(super) struct OutboundObservation {
+    pub(super) is_new_round: bool,
+    pub(super) progress: RuntimeOutboundProgress,
+    pub(super) rotation_eligible: bool,
+}
+
 /// Adaptive observations owned by one relay success.
 pub(crate) struct AdaptiveFeedbackAttempts {
     pub(super) fake_ttl: Option<FakeTtlAttempt>,
@@ -64,10 +98,10 @@ pub(super) struct FirstOutboundSession {
     state: RuntimeSessionState,
     first_response: FirstResponseOutcome,
     pending_response: Option<PendingFirstResponse>,
-    pub(super) fake_ttl_attempt: Option<FakeTtlAttempt>,
-    pub(super) server_ttl: Option<u8>,
-    pub(super) evolution_attempt: Option<EvolutionAttempt>,
-    pub(super) lua_flow: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>>,
+    fake_ttl_attempt: Option<FakeTtlAttempt>,
+    server_ttl: Option<u8>,
+    evolution_attempt: Option<EvolutionAttempt>,
+    lua_flow: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>>,
 }
 
 impl FirstOutboundSession {
@@ -99,26 +133,41 @@ impl FirstOutboundSession {
         self.lua_flow = state.new_lua_flow();
     }
 
-    pub(super) fn discard_evolution_attempt(&mut self, state: &RuntimeState) {
+    #[cfg(test)]
+    pub(super) fn with_evolution_attempt(attempt: EvolutionAttempt) -> Self {
+        Self { evolution_attempt: Some(attempt), ..Self::new() }
+    }
+
+    pub(super) fn fake_ttl_attempt(&self) -> Option<FakeTtlAttempt> {
+        self.fake_ttl_attempt
+    }
+
+    pub(super) fn evolution_attempt(&self) -> Option<EvolutionAttempt> {
+        self.evolution_attempt
+    }
+
+    fn discard_evolution_attempt(&mut self, state: &RuntimeState) {
         state.discard_evolver_attempt(self.evolution_attempt.take());
     }
 
-    pub(super) fn defer_first_response(&mut self, pending: PendingFirstResponse) {
-        self.first_response = FirstResponseOutcome::Pending;
-        self.pending_response = Some(pending);
-    }
-
-    pub(super) fn reject_first_response(&mut self) {
-        self.first_response = FirstResponseOutcome::Rejected;
-    }
-
-    pub(super) fn accept_first_response(&mut self, server_ttl: Option<u8>) {
-        self.first_response = FirstResponseOutcome::Accepted;
-        self.server_ttl = server_ttl;
-    }
-
-    pub(super) fn neutral_first_response(&mut self) {
-        self.first_response = FirstResponseOutcome::Neutral;
+    pub(super) fn record_first_response(&mut self, state: &RuntimeState, verdict: FirstResponseVerdict) {
+        match verdict {
+            FirstResponseVerdict::Accepted { server_ttl } => {
+                self.first_response = FirstResponseOutcome::Accepted;
+                self.server_ttl = server_ttl;
+                state.note_evolver_answered(self.evolution_attempt);
+            }
+            FirstResponseVerdict::Deferred(pending) => {
+                self.first_response = FirstResponseOutcome::Pending;
+                self.pending_response = Some(*pending);
+            }
+            FirstResponseVerdict::Rejected => self.first_response = FirstResponseOutcome::Rejected,
+            FirstResponseVerdict::Neutral => {
+                self.first_response = FirstResponseOutcome::Neutral;
+                state.discard_evolver_attempt(self.evolution_attempt);
+            }
+            FirstResponseVerdict::Abandoned => self.discard_evolution_attempt(state),
+        }
     }
 
     pub(super) fn observe_first_outbound_payload(&mut self, original_request: &[u8]) -> RuntimeOutboundProgress {
@@ -131,6 +180,50 @@ impl FirstOutboundSession {
 
     pub(super) fn observe_retry_response_payload(&mut self, bytes: &[u8]) {
         RuntimeState::observe_session_retry_response_payload(&mut self.state, bytes);
+    }
+
+    pub(super) fn execute_first_write(
+        &mut self,
+        upstream: &mut TcpStream,
+        state: &RuntimeState,
+        target: SocketAddr,
+        route: &RuntimeConnectionRoute,
+        original_request: &[u8],
+        host: Option<&str>,
+        attempt_token: Option<&AttemptCorrelationId>,
+    ) -> Result<Option<&'static str>, OutboundSendError> {
+        self.discard_evolution_attempt(state);
+        self.start_lua_flow(state);
+        let progress = self.observe_first_outbound_payload(original_request);
+        let send_result = state.send_tcp_desync_payload(
+            upstream,
+            DesyncSendRequest {
+                fake_ttl_attempt: Some(&mut self.fake_ttl_attempt),
+                evolution_attempt: Some(&mut self.evolution_attempt),
+                lua_flow: self.lua_flow.as_deref(),
+                group_index: route.group_index,
+                group_override: None,
+                payload: original_request,
+                progress: progress.into_adapter(),
+                host,
+                target,
+            },
+        );
+        state.note_upstream_application_send_result(&send_result);
+        let execution_receipt = match &send_result {
+            Ok(outcome) => Some(&outcome.execution_receipt),
+            Err(error) => error.execution_receipt(),
+        };
+        if let Some(execution_receipt) = execution_receipt {
+            state.record_desync_execution_evidence(attempt_token, execution_receipt);
+        }
+        let send_outcome = send_result?;
+        tracing::debug!(
+            strategy_family = send_outcome.strategy_family.unwrap_or("plain"),
+            bytes_committed = send_outcome.bytes_committed,
+            "first outbound payload forwarded"
+        );
+        Ok(send_outcome.strategy_family)
     }
 }
 
@@ -191,11 +284,8 @@ impl RelaySharedSession {
         &self,
         state: &RuntimeState,
         writer: &mut TcpStream,
-        request: DesyncSendRequest<'_>,
+        send: SteadyStateSend<'_>,
     ) -> io::Result<Result<OutboundSendOutcome, OutboundSendError>> {
-        debug_assert!(
-            request.fake_ttl_attempt.is_none() && request.evolution_attempt.is_none() && request.lua_flow.is_none()
-        );
         let mut fake_ttl_attempt = self.begin_fake_ttl_send()?;
         let mut evolution_attempt = self.begin_evolution_send()?;
         let send_result = state.send_tcp_desync_payload(
@@ -204,12 +294,39 @@ impl RelaySharedSession {
                 fake_ttl_attempt: Some(&mut fake_ttl_attempt),
                 evolution_attempt: Some(&mut evolution_attempt),
                 lua_flow: self.lua_flow.as_deref(),
-                ..request
+                group_index: send.group_index,
+                group_override: send.group_override,
+                payload: send.payload,
+                progress: send.progress.into_adapter(),
+                host: send.host,
+                target: send.target,
             },
         );
         let _ = self.finish_fake_ttl_send(fake_ttl_attempt)?;
         self.finish_evolution_send(state, evolution_attempt)?;
         Ok(send_result)
+    }
+
+    pub(super) fn finish_response(&self, state: &RuntimeState, verdict: ResponseVerdict<'_>) -> io::Result<()> {
+        match verdict {
+            ResponseVerdict::Forwarded { payload, server_ttl } => {
+                let has_payload = self.observe_first_response_payload(payload)?;
+                if has_payload {
+                    let _ = self.accept_fake_ttl_response(server_ttl)?;
+                }
+                self.finish_evolution_response(state, has_payload)?;
+                self.finish_first_response(FirstResponseOutcome::Accepted)
+            }
+            ResponseVerdict::Neutral => {
+                self.finish_first_response(FirstResponseOutcome::Neutral)?;
+                self.finish_evolution_response(state, false)
+            }
+            ResponseVerdict::Rejected => {
+                self.finish_evolution_response(state, false)?;
+                self.finish_first_response(FirstResponseOutcome::Rejected)
+            }
+            ResponseVerdict::Unanswered => self.finish_evolution_response(state, false),
+        }
     }
 
     pub(super) fn begin_evolution_send(&self) -> io::Result<Option<EvolutionAttempt>> {
@@ -230,7 +347,7 @@ impl RelaySharedSession {
         Ok(())
     }
 
-    pub(super) fn finish_evolution_response(&self, state: &RuntimeState, success: bool) -> io::Result<()> {
+    fn finish_evolution_response(&self, state: &RuntimeState, success: bool) -> io::Result<()> {
         let feedback = self
             .evolution_feedback
             .lock()
@@ -251,7 +368,7 @@ impl RelaySharedSession {
             .finish_send(attempt)
     }
 
-    pub(super) fn accept_fake_ttl_response(&self, server_ttl: Option<u8>) -> io::Result<Option<FakeTtlFeedback>> {
+    fn accept_fake_ttl_response(&self, server_ttl: Option<u8>) -> io::Result<Option<FakeTtlFeedback>> {
         let mut ledger =
             self.fake_ttl_feedback.lock().map_err(|_| io::Error::other("fake TTL feedback mutex poisoned"))?;
         Ok(ledger.accept_response(server_ttl))
@@ -280,7 +397,7 @@ impl RelaySharedSession {
         })
     }
 
-    pub(super) fn finish_first_response(&self, outcome: FirstResponseOutcome) -> io::Result<()> {
+    fn finish_first_response(&self, outcome: FirstResponseOutcome) -> io::Result<()> {
         if matches!(outcome, FirstResponseOutcome::Neutral) {
             // Close the feedback ledger before publishing Neutral. A delayed
             // send receipt must not claim an earlier queued success after it.
@@ -313,7 +430,7 @@ impl RelaySharedSession {
             && self.state.lock().is_ok_and(|state| RuntimeState::session_has_inbound_payload(&state))
     }
 
-    pub(super) fn observe_first_response_payload(&self, payload: &[u8]) -> io::Result<bool> {
+    fn observe_first_response_payload(&self, payload: &[u8]) -> io::Result<bool> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
         Ok(RuntimeState::observe_session_first_response_payload(&mut state, payload))
     }
@@ -324,17 +441,20 @@ impl RelaySharedSession {
         Ok(())
     }
 
-    pub(super) fn observe_inbound_payload(&self, payload: &[u8]) {
+    pub(super) fn observe_inbound_payload(&self, payload: &[u8]) -> bool {
         if let Ok(mut state) = self.state.lock() {
             RuntimeState::observe_session_inbound_payload(&mut state, payload);
         }
+        self.rotation_eligible()
     }
 
-    pub(super) fn observe_outbound_payload(&self, payload: &[u8]) -> io::Result<(bool, RuntimeOutboundProgress)> {
-        let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        let is_new_round = RuntimeState::outbound_payload_count_this_round(&state) == 0;
-        let progress = RuntimeState::observe_session_outbound_payload(&mut state, payload);
-        Ok((is_new_round, progress))
+    pub(super) fn observe_outbound_payload(&self, payload: &[u8]) -> io::Result<OutboundObservation> {
+        let (is_new_round, progress) = {
+            let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
+            let is_new_round = RuntimeState::outbound_payload_count_this_round(&state) == 0;
+            (is_new_round, RuntimeState::observe_session_outbound_payload(&mut state, payload))
+        };
+        Ok(OutboundObservation { is_new_round, progress, rotation_eligible: self.rotation_eligible() })
     }
 }
 

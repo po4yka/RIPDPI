@@ -100,12 +100,8 @@ pub(super) fn observe_rotation_transport_failure(
     }
     // Content inspection limits do not hide EOF/RST/I/O errors of a still-owned round.
     // A content-neutral round already removed its observation and cannot be revived here.
-    let retrans_baseline = match rotation.lock() {
-        Ok(rotation) => match rotation.round_verdict() {
-            Some(verdict) => verdict.retrans_baseline,
-            None => return,
-        },
-        Err(_) => return,
+    let Ok(Some(retrans_baseline)) = rotation.lock().map(|rotation| rotation.observed_round_retrans_baseline()) else {
+        return;
     };
     let host = remembered_host_value(remembered_host);
     let failure = RuntimeState::classify_first_response_transport_error(&err);
@@ -251,7 +247,7 @@ mod tests {
 
     #[test]
     fn dpi38_owned_eof_after_window_stays_typed_and_neutral_round_cannot_revive() {
-        use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseOutcome};
+        use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseVerdict};
         use std::io::{Read, Write};
         use std::net::Shutdown;
         use std::time::{Duration, Instant};
@@ -313,8 +309,9 @@ mod tests {
                 }
                 origin.shutdown(Shutdown::Write).expect("real upstream EOF");
             });
-            let session = FirstOutboundSession::new().into_relay_session().into_shared();
-            session.finish_first_response(FirstResponseOutcome::Accepted).expect("previous accepted exchange");
+            let mut accepted = FirstOutboundSession::new();
+            accepted.record_first_response(&state, FirstResponseVerdict::Accepted { server_ttl: None });
+            let session = accepted.into_relay_session().into_shared();
             super::super::copy_halves::copy_inbound_half(
                 &mut upstream,
                 &mut writer,
@@ -342,7 +339,7 @@ mod tests {
 
     #[test]
     fn dpi38_rotating_http_observer_uses_complete_bounded_body_and_exact_forwarding() {
-        use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseOutcome};
+        use crate::runtime::relay::session::{FirstOutboundSession, FirstResponseVerdict};
         use std::io::{Read, Write};
         use std::net::Shutdown;
         use std::time::{Duration, Instant};
@@ -410,8 +407,9 @@ mod tests {
                 origin.write_all(&source[split..]).expect("remaining real HTTP bytes");
                 origin.shutdown(Shutdown::Write).expect("graceful source EOF");
             });
-            let session = FirstOutboundSession::new().into_relay_session().into_shared();
-            session.finish_first_response(FirstResponseOutcome::Accepted).expect("earlier exchange");
+            let mut accepted = FirstOutboundSession::new();
+            accepted.record_first_response(&state, FirstResponseVerdict::Accepted { server_ttl: None });
+            let session = accepted.into_relay_session().into_shared();
             super::super::copy_halves::copy_inbound_half(
                 &mut upstream,
                 &mut writer,

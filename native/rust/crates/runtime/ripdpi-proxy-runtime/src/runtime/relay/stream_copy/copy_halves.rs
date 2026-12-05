@@ -11,11 +11,11 @@ use super::super::super::state::{RuntimeState, close_rejected_client};
 use super::super::freeze::FreezeDetector;
 use super::super::half_close::{HalfCloseLinger, RelayActivity, RelayIdleEnd};
 use super::super::platform as relay_platform;
-use super::super::session::{FirstResponseOutcome, RelaySharedSession};
+use super::super::session::{OutboundObservation, RelaySharedSession, ResponseVerdict, SteadyStateSend};
 use super::RELAY_IDLE_TIMEOUT;
 use super::RelayOutboundContext;
 use super::observers::{observe_rotation_inbound_chunk, observe_rotation_transport_failure};
-use crate::runtime::state::model::desync::{DesyncSendRequest, OutboundSendError};
+use crate::runtime::state::model::desync::OutboundSendError;
 use crate::runtime::state::model::failure::RuntimeFreezeStallPoint;
 
 fn retire_local_observation(
@@ -30,8 +30,7 @@ fn retire_local_observation(
             RoundOutcome::Inconclusive,
         );
     }
-    session.finish_first_response(FirstResponseOutcome::Neutral)?;
-    session.finish_evolution_response(state, false)
+    session.finish_response(state, ResponseVerdict::Neutral)
 }
 
 pub(super) struct RelayHalfSignals {
@@ -92,8 +91,8 @@ pub(super) fn copy_inbound_half(
                 if track_replies {
                     state.note_target_reply(&mut witness);
                 }
-                session.observe_inbound_payload(&buffer[..n]);
-                if rotation.is_some() && session.rotation_eligible() {
+                let rotation_eligible = session.observe_inbound_payload(&buffer[..n]);
+                if rotation.is_some() && rotation_eligible {
                     observe_rotation_inbound_chunk(
                         state,
                         target,
@@ -185,7 +184,8 @@ pub(super) fn flush_outbound_payload(
     rotation: Option<&Arc<Mutex<CircularTcpRotationController>>>,
     payload: &[u8],
 ) -> io::Result<()> {
-    let (is_new_round, progress) = session.observe_outbound_payload(payload)?;
+    let OutboundObservation { is_new_round, progress, rotation_eligible } =
+        session.observe_outbound_payload(payload)?;
     let mut remembered = remembered_host.lock().map_err(|_| io::Error::other("remembered host mutex poisoned"))?;
     if progress.stream_start == 0
         && let Some(host) = state.extract_relay_payload_host(payload)
@@ -195,7 +195,7 @@ pub(super) fn flush_outbound_payload(
     let host = remembered.clone();
     drop(remembered);
     let peer_addr = writer.peer_addr()?;
-    let group = if let Some(rotation) = rotation.filter(|_| session.rotation_eligible()) {
+    let group = if let Some(rotation) = rotation.filter(|_| rotation_eligible) {
         let mut rotation = rotation.lock().map_err(|_| io::Error::other("rotation mutex poisoned"))?;
         let retrans_baseline =
             if is_new_round { relay_platform::relay_tcp_total_retransmissions(writer).ok().flatten() } else { None };
@@ -218,14 +218,11 @@ pub(super) fn flush_outbound_payload(
     let send_result = session.send_desync_payload(
         state,
         writer,
-        DesyncSendRequest {
-            fake_ttl_attempt: None,
-            evolution_attempt: None,
-            lua_flow: None,
+        SteadyStateSend {
             group_index,
             group_override: group.as_ref(),
             payload,
-            progress: progress.into_adapter(),
+            progress,
             host: host.as_deref(),
             target: peer_addr,
         },
