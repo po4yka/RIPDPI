@@ -1,5 +1,5 @@
 {
- "total": 44651,
+ "total": 44649,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -1920,7 +1920,6 @@
   "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime/stage.rs": 4,
   "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime/stage/recording.rs": 2,
   "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime/state/strategy_state.rs": 2,
-  "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime_artifacts.rs": 2,
   "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime_tests.rs": 17,
   "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runtime_tests/exhaustive.rs": 2,
   "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/execution/lanes/http.rs": 3,
