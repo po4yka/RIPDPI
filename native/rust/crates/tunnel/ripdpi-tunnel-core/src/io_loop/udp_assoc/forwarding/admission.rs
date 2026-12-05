@@ -6,8 +6,8 @@ use std::time::Duration;
 use crate::dns::DnsCache;
 use crate::session::TargetAddr;
 
-use super::super::association_state::{UDP_DESTINATION_CAPACITY, UdpAssociationKey, UdpDestination};
-use super::super::destination_expiry::expire_udp_source_destinations_at;
+use super::super::association_state::{UDP_DESTINATION_CAPACITY, UdpDestination};
+use super::super::registry::UdpAssociationKey;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn prepare_udp_destination(
@@ -30,11 +30,7 @@ pub(super) fn prepare_udp_destination(
             !current.is_live() || current.is_idle_at(idle_timeout, now)
         });
     if needs_expiry {
-        let association_id = association.id;
-        let expired = expire_udp_source_destinations_at(key.src, association, cache, idle_timeout, now);
-        for request in expired {
-            associations.forget_destination(&request, association_id);
-        }
+        associations.expire_source_destinations_at(&key, cache, idle_timeout, now);
     }
     let association = associations.get_mut(&key)?;
     if let Some(current) = association.destinations.get(&response_source) {

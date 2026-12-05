@@ -14,7 +14,7 @@ mod replies;
 mod spawn;
 
 use super::association_state::{
-    OutboundDatagram, UDP_ATTRIBUTION_ID_CAPACITY, UDP_OUTBOUND_QUEUE_CAPACITY, UdpAssociation, now_millis,
+    ActivityClock, OutboundDatagram, UDP_ATTRIBUTION_ID_CAPACITY, UDP_OUTBOUND_QUEUE_CAPACITY, UdpAssociation,
 };
 use super::event_handling::UdpEvent;
 use spawn::{UdpWorkerConfig, spawn_udp_worker};
@@ -42,7 +42,7 @@ pub(super) fn spawn_udp_association(
     cancel: CancellationToken,
     udp_tx: tokio::sync::mpsc::Sender<UdpEvent>,
 ) -> UdpAssociation {
-    let last_activity = Arc::new(std::sync::atomic::AtomicU64::new(now_millis()));
+    let last_activity = Arc::new(ActivityClock::new());
     let (outbound, outbound_rx) = tokio::sync::mpsc::channel::<OutboundDatagram>(UDP_OUTBOUND_QUEUE_CAPACITY);
     let worker = spawn_udp_worker(
         UdpWorkerConfig {

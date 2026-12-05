@@ -1,10 +1,9 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 use crate::session::ProxyUpstream;
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -17,13 +16,10 @@ use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 use crate::{Stats, TunDevice};
 
-use super::association_state::{
-    OutboundDatagram, UdpAssociation, UdpDestination, activity_is_idle_at, now_millis, touch_activity_at,
-    udp_association_is_idle,
-};
+use super::association_state::{ActivityClock, OutboundDatagram, UdpAssociation, UdpDestination};
 use super::event_handling::{UdpEvent, handle_udp_event};
-use super::eviction::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry, evict_if_at_capacity, record_udp_activity};
 use super::forwarding::lease_udp_mapping;
+use super::registry::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
 use super::shutdown::shutdown_udp_associations;
 use super::worker::spawn_udp_association;
 
@@ -55,7 +51,7 @@ fn stalled_udp_association(
         pending_error: None,
         outbound,
         cancel,
-        last_activity: Arc::new(AtomicU64::new(now_millis())),
+        last_activity: Arc::new(ActivityClock::new()),
         worker,
         leased_synthetic_ips: std::collections::HashSet::new(),
         destinations: std::collections::HashMap::new(),
@@ -355,13 +351,11 @@ async fn handle_udp_event_queues_matching_association_packet() {
     associations.get_mut(src).unwrap().destinations.insert(dst, Arc::clone(&destination));
     let mut device = TunDevice::new(1500);
     let stats = Stats::new();
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
 
     handle_udp_event(
         &mut device,
         &stats,
         &mut associations,
-        &mut eviction_heap,
         &mut None,
         &mut Vec::new(),
         UdpEvent::Packet { src, association_id: 7, destination, raw: vec![1, 2, 3, 4] },
@@ -404,13 +398,11 @@ async fn handle_udp_event_ignores_stale_association_id() {
     associations.get_mut(src).unwrap().destinations.insert(dst, Arc::clone(&destination));
     let mut device = TunDevice::new(1500);
     let stats = Stats::new();
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
 
     handle_udp_event(
         &mut device,
         &stats,
         &mut associations,
-        &mut eviction_heap,
         &mut None,
         &mut Vec::new(),
         UdpEvent::Packet { src, association_id: 99, destination, raw: vec![5, 6, 7] },
@@ -449,14 +441,12 @@ async fn handle_udp_event_removes_closed_association() {
     let mut associations = UdpAssociations::from([(src, association)]);
     let mut device = TunDevice::new(1500);
     let stats = Stats::new();
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
     let mut closed_sources = Vec::new();
 
     handle_udp_event(
         &mut device,
         &stats,
         &mut associations,
-        &mut eviction_heap,
         &mut None,
         &mut closed_sources,
         UdpEvent::Closed { src, association_id: 20 },
@@ -493,13 +483,11 @@ async fn handle_udp_event_ignores_stale_close() {
     let mut associations = UdpAssociations::from([(src, association)]);
     let mut device = TunDevice::new(1500);
     let stats = Stats::new();
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
 
     handle_udp_event(
         &mut device,
         &stats,
         &mut associations,
-        &mut eviction_heap,
         &mut None,
         &mut Vec::new(),
         UdpEvent::Closed { src, association_id: 999 },
@@ -526,14 +514,13 @@ async fn udp_forwarding_budget_rejection_records_queue_drop_evidence() {
         pending_error: None,
         outbound,
         cancel: CancellationToken::new(),
-        last_activity: Arc::new(AtomicU64::new(now_millis())),
+        last_activity: Arc::new(ActivityClock::new()),
         worker: tokio::spawn(std::future::pending()),
         leased_synthetic_ips: std::collections::HashSet::new(),
         destinations: std::collections::HashMap::new(),
         attribution_ids: lru::LruCache::new(super::association_state::UDP_ATTRIBUTION_ID_CAPACITY),
     };
     let mut associations = UdpAssociations::from([(src, association)]);
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
     let memory_budget = UdpMemoryBudget::for_tunnel_mtu(1500);
     let _reserved = memory_budget.try_reserve_queued_bytes(4 * 1024 * 1024).expect("reserve full queued-byte budget");
     let (udp_tx, _udp_rx) = tokio::sync::mpsc::channel(1);
@@ -553,7 +540,6 @@ async fn udp_forwarding_budget_rejection_records_queue_drop_evidence() {
         &mut None,
         &mut Vec::new(),
         &mut associations,
-        &mut eviction_heap,
         &memory_budget,
         &mut next_id,
         Duration::from_secs(1),
@@ -589,14 +575,13 @@ async fn udp_forwarding_full_association_channel_records_queue_drop_evidence() {
         pending_error: None,
         outbound,
         cancel: CancellationToken::new(),
-        last_activity: Arc::new(AtomicU64::new(now_millis())),
+        last_activity: Arc::new(ActivityClock::new()),
         worker: tokio::spawn(std::future::pending()),
         leased_synthetic_ips: std::collections::HashSet::new(),
         destinations: std::collections::HashMap::new(),
         attribution_ids: lru::LruCache::new(super::association_state::UDP_ATTRIBUTION_ID_CAPACITY),
     };
     let mut associations = UdpAssociations::from([(src, association)]);
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
     let (udp_tx, _udp_rx) = tokio::sync::mpsc::channel(1);
     let stats = Arc::new(Stats::new());
     let mut next_id = 1;
@@ -614,7 +599,6 @@ async fn udp_forwarding_full_association_channel_records_queue_drop_evidence() {
         &mut None,
         &mut Vec::new(),
         &mut associations,
-        &mut eviction_heap,
         &memory_budget,
         &mut next_id,
         Duration::from_secs(1),
@@ -646,14 +630,13 @@ async fn udp_association_replacement_keeps_source_strategy_state() {
         pending_error: None,
         outbound,
         cancel: CancellationToken::new(),
-        last_activity: Arc::new(AtomicU64::new(now_millis())),
+        last_activity: Arc::new(ActivityClock::new()),
         worker: tokio::spawn(std::future::pending()),
         leased_synthetic_ips: std::collections::HashSet::new(),
         destinations: std::collections::HashMap::new(),
         attribution_ids: lru::LruCache::new(super::association_state::UDP_ATTRIBUTION_ID_CAPACITY),
     };
     let mut associations = UdpAssociations::from([(src, association)]);
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
     let (udp_tx, _udp_rx) = tokio::sync::mpsc::channel(1);
     let stats = Arc::new(Stats::new());
     let mut next_id = 13;
@@ -675,7 +658,6 @@ async fn udp_association_replacement_keeps_source_strategy_state() {
         &mut None,
         &mut closed_sources,
         &mut associations,
-        &mut eviction_heap,
         &memory_budget,
         &mut next_id,
         Duration::from_secs(1),
@@ -698,7 +680,6 @@ async fn udp_association_replacement_keeps_source_strategy_state() {
         &mut device,
         &stats,
         &mut associations,
-        &mut eviction_heap,
         &mut None,
         &mut closed_sources,
         UdpEvent::SetupFailed { src, association_id: 13 },
@@ -710,18 +691,18 @@ async fn udp_association_replacement_keeps_source_strategy_state() {
 
 #[test]
 fn touch_udp_activity_updates_timestamp() {
-    let last_activity = Arc::new(AtomicU64::new(10_000));
+    let last_activity = Arc::new(ActivityClock::at(10_000));
     // Ordering: Relaxed -- timestamp staleness of <1ms is acceptable; no happens-before needed.
-    let before = last_activity.load(Ordering::Relaxed);
+    let before = last_activity.last();
 
-    touch_activity_at(&last_activity, 70_000);
+    last_activity.touch_at(70_000);
 
     // Ordering: Relaxed -- timestamp staleness of <1ms is acceptable; no happens-before needed.
-    let after = last_activity.load(Ordering::Relaxed);
+    let after = last_activity.last();
     assert!(after > before, "timestamp should be refreshed after touch");
     assert_eq!(after, 70_000);
-    touch_activity_at(&last_activity, 30_000);
-    assert_eq!(last_activity.load(Ordering::Relaxed), 70_000, "an older concurrent update must not move activity back");
+    last_activity.touch_at(30_000);
+    assert_eq!(last_activity.last(), 70_000, "an older concurrent update must not move activity back");
 }
 
 /// # Cancel safety:
@@ -747,12 +728,10 @@ async fn udp_association_holds_one_lease_per_synthetic_mapping_until_close() {
 
     let mut device = TunDevice::new(1500);
     let stats = Stats::new();
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
     handle_udp_event(
         &mut device,
         &stats,
         &mut associations,
-        &mut eviction_heap,
         &mut dns_cache,
         &mut Vec::new(),
         UdpEvent::Closed { src, association_id: 41 },
@@ -780,20 +759,19 @@ async fn capacity_eviction_skips_stale_activity_generations() {
     newer_started.await.expect("newer worker started");
     older_association.activity_generation = 1;
     let mut associations = UdpAssociations::from([(older, older_association), (newer, newer_association)]);
-    let mut eviction_heap = BinaryHeap::with_capacity(4);
-    eviction_heap.push(Reverse(UdpEvictionEntry {
+    associations.eviction_heap().push(Reverse(UdpEvictionEntry {
         last_activity_epoch: 1,
         association_id: 51,
         activity_generation: 0,
         addr: older,
     }));
-    eviction_heap.push(Reverse(UdpEvictionEntry {
+    associations.eviction_heap().push(Reverse(UdpEvictionEntry {
         last_activity_epoch: 2,
         association_id: 52,
         activity_generation: 0,
         addr: newer,
     }));
-    eviction_heap.push(Reverse(UdpEvictionEntry {
+    associations.eviction_heap().push(Reverse(UdpEvictionEntry {
         last_activity_epoch: 3,
         association_id: 51,
         activity_generation: 1,
@@ -801,7 +779,7 @@ async fn capacity_eviction_skips_stale_activity_generations() {
     }));
 
     let mut closed_sources = Vec::new();
-    evict_if_at_capacity(&mut associations, &mut eviction_heap, &mut None, &mut closed_sources, 2);
+    associations.evict_if_at_capacity(&mut None, &mut closed_sources, 2);
 
     assert!(associations.contains_key(&older), "refreshed association must survive its stale heap entry");
     assert!(!associations.contains_key(&newer), "least-recent current association should be evicted");
@@ -823,29 +801,28 @@ async fn activity_history_stays_bounded_and_skips_reused_source_ids() {
     replacement_started.await.unwrap();
     older_started.await.unwrap();
     // Logical timestamps keep the eviction order independent of the clock origin and test speed.
-    replacement.last_activity.store(1, Ordering::Relaxed);
-    older.last_activity.store(0, Ordering::Relaxed);
+    replacement.last_activity.set(1);
+    older.last_activity.set(0);
     let mut associations = UdpAssociations::from([(reused, replacement), (oldest, older)]);
-    let mut heap = BinaryHeap::with_capacity(UDP_EVICTION_HEAP_CAPACITY);
     for _ in 0..UDP_EVICTION_HEAP_CAPACITY * 3 {
-        record_udp_activity(&mut associations, &mut heap, reused);
-        assert!(heap.len() <= UDP_EVICTION_HEAP_CAPACITY);
+        associations.record_activity(reused);
+        assert!(associations.eviction_heap().len() <= UDP_EVICTION_HEAP_CAPACITY);
     }
     // The old source address belonged to a different association ID.
-    heap.push(Reverse(UdpEvictionEntry {
+    associations.eviction_heap().push(Reverse(UdpEvictionEntry {
         last_activity_epoch: 0,
         association_id: 61,
         activity_generation: 0,
         addr: reused,
     }));
-    heap.push(Reverse(UdpEvictionEntry {
+    associations.eviction_heap().push(Reverse(UdpEvictionEntry {
         last_activity_epoch: 0,
         association_id: 63,
         activity_generation: 0,
         addr: oldest,
     }));
     let mut closed = Vec::new();
-    evict_if_at_capacity(&mut associations, &mut heap, &mut None, &mut closed, 2);
+    associations.evict_if_at_capacity(&mut None, &mut closed, 2);
     assert_eq!(closed, vec![oldest]);
     assert!(associations.contains_key(&reused));
     let survivor = associations.remove(reused).unwrap();
@@ -855,17 +832,14 @@ async fn activity_history_stays_bounded_and_skips_reused_source_ids() {
 
 #[test]
 fn idle_detection_true_after_timeout() {
-    let last_activity = AtomicU64::new(10_000);
-    assert!(activity_is_idle_at(&last_activity, Duration::from_secs(30), 70_000), "should be idle after timeout");
+    let last_activity = ActivityClock::at(10_000);
+    assert!(last_activity.is_idle_at(Duration::from_secs(30), 70_000), "should be idle after timeout");
 }
 
 #[test]
 fn idle_detection_false_when_fresh() {
-    let last_activity = Arc::new(AtomicU64::new(now_millis()));
-    assert!(
-        !udp_association_is_idle(&last_activity, Duration::from_secs(30)),
-        "should not be idle when recently active"
-    );
+    let last_activity = Arc::new(ActivityClock::new());
+    assert!(!last_activity.is_idle(Duration::from_secs(30)), "should not be idle when recently active");
 }
 
 /// # Cancel safety:
@@ -950,12 +924,11 @@ fn record_quic_sni_records_only_complete_hellos_on_the_same_registration() {
         "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
     ));
     let stats = crate::Stats::new();
-    let mut tracker = ripdpi_packets::QuicClientHelloTracker::default();
+    let mut associations = UdpAssociations::new();
     let src = "127.0.0.1:45237".parse().unwrap();
     let a = ripdpi_flow_app_attribution::note_flow(17, src, "192.0.2.1:443".parse().unwrap()).registration_id;
     let b = ripdpi_flow_app_attribution::note_flow(17, src, "192.0.2.2:443".parse().unwrap()).registration_id;
-    let mut observe =
-        |id, payload: &[u8]| super::forwarding::record_quic_sni_if_present(&mut tracker, id, &stats, payload);
+    let mut observe = |id, payload: &[u8]| associations.record_quic_hello(id, &stats, payload);
     observe(a, b"ordinary UDP");
     observe(a, &wire[..600]);
     observe(b, &wire[600..]);
@@ -968,6 +941,7 @@ fn record_quic_sni_records_only_complete_hellos_on_the_same_registration() {
     ripdpi_flow_app_attribution::evict_flow_if_current(b);
 }
 
+mod association_scope;
 mod capacity;
 mod control_lifetime;
 mod destination_lifetime;

@@ -160,8 +160,7 @@ pub(in crate::io_loop) async fn flush_tun(tun: &PacketFd, state: &mut LoopState)
 
 #[cfg(test)]
 mod tests {
-    use std::cmp::Reverse;
-    use std::collections::{BinaryHeap, HashMap, HashSet};
+    use std::collections::{HashMap, HashSet};
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
     use std::os::fd::RawFd;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -193,7 +192,6 @@ mod tests {
     };
     use crate::io_loop::driver::wait::{WaitEvent, WaitOutcome, handle_wait_event};
     use crate::io_loop::packet::{build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, tcp_seq_ack};
-    use crate::io_loop::udp_assoc::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
 
     mod checksum_validation;
     mod ipv6_extensions;
@@ -956,7 +954,6 @@ mod tests {
             udp_rx,
             udp_associations: crate::io_loop::udp_assoc::UdpAssociations::new(),
             closed_udp_sources: Vec::new(),
-            udp_eviction_heap: BinaryHeap::<Reverse<UdpEvictionEntry>>::with_capacity(UDP_EVICTION_HEAP_CAPACITY),
             udp_memory_budget: crate::session::udp::UdpMemoryBudget::for_tunnel_mtu(1500),
             next_udp_association_id: 1,
             pending_uid_packets: PendingUidPackets::new(1564),

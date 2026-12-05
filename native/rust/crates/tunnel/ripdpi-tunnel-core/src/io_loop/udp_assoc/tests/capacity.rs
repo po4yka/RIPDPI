@@ -1,9 +1,8 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 use crate::session::ProxyUpstream;
-use std::collections::{BinaryHeap, HashSet};
+use std::collections::HashSet;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 
 use lru::LruCache;
@@ -11,7 +10,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::Stats;
 use crate::dns::DnsCache;
-use crate::io_loop::udp_assoc::association_state::{UDP_ATTRIBUTION_ID_CAPACITY, UdpAssociation, now_millis};
+use crate::io_loop::udp_assoc::association_state::{ActivityClock, UDP_ATTRIBUTION_ID_CAPACITY, UdpAssociation};
 use crate::io_loop::udp_assoc::forward_udp_payload;
 use crate::io_loop::udp_assoc::shutdown::shutdown_udp_associations;
 use crate::session::Auth;
@@ -31,7 +30,7 @@ async fn excess_destination_is_rejected_before_queueing_or_pinning() {
         pending_error: None,
         outbound,
         cancel: CancellationToken::new(),
-        last_activity: Arc::new(AtomicU64::new(now_millis())),
+        last_activity: Arc::new(ActivityClock::new()),
         worker,
         leased_synthetic_ips: HashSet::new(),
         destinations: std::collections::HashMap::new(),
@@ -39,7 +38,6 @@ async fn excess_destination_is_rejected_before_queueing_or_pinning() {
     };
     let mut associations = UdpAssociations::from([(src, association)]);
     let mut cache = Some(DnsCache::new(0xc612_0000, 0xfffe_0000, 300).unwrap());
-    let mut heap = BinaryHeap::new();
     let budget = UdpMemoryBudget::for_tunnel_mtu(1500);
     let (events, _events_rx) = tokio::sync::mpsc::channel(1);
     let cancel = CancellationToken::new();
@@ -66,7 +64,6 @@ async fn excess_destination_is_rejected_before_queueing_or_pinning() {
             &mut cache,
             &mut Vec::new(),
             &mut associations,
-            &mut heap,
             &budget,
             &mut next_id,
             Duration::from_secs(60),

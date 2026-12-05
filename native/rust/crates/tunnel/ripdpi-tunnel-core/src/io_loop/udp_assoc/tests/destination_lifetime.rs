@@ -1,15 +1,12 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 use crate::session::ProxyUpstream;
-use std::collections::BinaryHeap;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 
 use crate::dns::DnsCache;
-use crate::io_loop::udp_assoc::destination_expiry::expire_udp_destinations_at;
 use crate::io_loop::udp_assoc::event_handling::{UdpEvent, handle_udp_event};
 use crate::io_loop::udp_assoc::forward_udp_payload;
 use crate::io_loop::udp_assoc::shutdown::shutdown_udp_associations;
@@ -43,7 +40,6 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
     );
     let mut associations = UdpAssociations::from([(src, association)]);
     let mut cache = Some(DnsCache::new(0xc612_0000, 0xfffe_0000, 2).unwrap());
-    let mut heap = BinaryHeap::new();
     let stats = Arc::new(Stats::new());
     let mut next_id = 2;
     let mut destinations = Vec::new();
@@ -67,7 +63,6 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
                 &mut cache,
                 &mut Vec::new(),
                 &mut associations,
-                &mut heap,
                 &budget,
                 &mut next_id,
                 Duration::from_secs(60),
@@ -83,10 +78,10 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
     }
     let idle = Arc::clone(&associations[&src].destinations[&destinations[0]]);
     let active = Arc::clone(&associations[&src].destinations[&destinations[1]]);
-    idle.last_activity.store(100, Ordering::Relaxed);
-    active.last_activity.store(150, Ordering::Relaxed);
+    idle.last_activity.set(100);
+    active.last_activity.set(150);
 
-    expire_udp_destinations_at(&mut associations, &mut cache, Duration::from_millis(75), 200);
+    associations.expire_destinations_at(&mut cache, Duration::from_millis(75), 200);
 
     let idle_ip = u32::from(match destinations[0].ip() {
         std::net::IpAddr::V4(ip) => ip,
@@ -109,7 +104,6 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         &mut device,
         &stats,
         &mut associations,
-        &mut heap,
         &mut cache,
         &mut Vec::new(),
         UdpEvent::Packet { src, association_id: 1, destination: idle, raw: old_response },
@@ -123,28 +117,10 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         destination: Arc::clone(&active),
         raw: crate::io_loop::reply::build_udp_response(destinations[1], src, b"new"),
     };
-    handle_udp_event(
-        &mut device,
-        &stats,
-        &mut associations,
-        &mut heap,
-        &mut cache,
-        &mut Vec::new(),
-        active_reply(),
-        |_| true,
-    );
+    handle_udp_event(&mut device, &stats, &mut associations, &mut cache, &mut Vec::new(), active_reply(), |_| true);
     assert_eq!(stats.tun.forwarding_evidence().socks_payload_returns, 1);
     while device.tx_queue.push_back(vec![1]) {}
-    handle_udp_event(
-        &mut device,
-        &stats,
-        &mut associations,
-        &mut heap,
-        &mut cache,
-        &mut Vec::new(),
-        active_reply(),
-        |_| true,
-    );
+    handle_udp_event(&mut device, &stats, &mut associations, &mut cache, &mut Vec::new(), active_reply(), |_| true);
     assert_eq!(stats.tun.forwarding_evidence().socks_payload_returns, 1, "a dropped reply does not count");
     shutdown_udp_associations(&mut associations, &mut cache).await;
 }
@@ -184,14 +160,14 @@ async fn mapping_stays_leased_until_its_last_live_destination_expires() {
             dst,
             Some(ip),
         ));
-        destination.last_activity.store(last, Ordering::Relaxed);
+        destination.last_activity.set(last);
         associations.get_mut(src).unwrap().destinations.insert(dst, destination);
     }
 
-    expire_udp_destinations_at(&mut associations, &mut cache, Duration::from_millis(75), 200);
+    associations.expire_destinations_at(&mut cache, Duration::from_millis(75), 200);
     assert_eq!(cache.as_ref().unwrap().lease_count(ip), 1, "the other port still owns the same mapping");
     assert!(cache.as_mut().unwrap().find("unrelated.example", 0xcb00_7102).is_err());
-    expire_udp_destinations_at(&mut associations, &mut cache, Duration::from_millis(75), 225);
+    associations.expire_destinations_at(&mut cache, Duration::from_millis(75), 225);
     assert_eq!(cache.as_ref().unwrap().lease_count(ip), 0, "release the one shared pin after the last port expires");
     assert!(cache.as_mut().unwrap().find("unrelated.example", 0xcb00_7102).is_ok());
     shutdown_udp_associations(&mut associations, &mut cache).await;

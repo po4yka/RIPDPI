@@ -310,7 +310,6 @@ fn route_registered_udp_packet(
             &mut state.dns_cache,
             &mut state.closed_udp_sources,
             &mut state.udp_associations,
-            &mut state.udp_eviction_heap,
             &state.udp_memory_budget,
             &mut state.next_udp_association_id,
             state.runtime.udp_idle_timeout,

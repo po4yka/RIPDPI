@@ -1,4 +1,4 @@
-use std::collections::{BinaryHeap, HashMap};
+use std::collections::HashMap;
 use std::io;
 use std::sync::Arc;
 
@@ -19,7 +19,6 @@ use crate::io_loop::dns_intercept::{parse_dns_cache, parse_mapdns_runtime};
 use crate::io_loop::driver::retransmit::RetransmitTracker;
 use crate::io_loop::driver::state::{LoopState, PendingUidPackets};
 use crate::io_loop::tcp_accept::make_auth;
-use crate::io_loop::udp_assoc::UDP_EVICTION_HEAP_CAPACITY;
 use dns::{build_dns_worker, configure_resolver_fallback};
 
 mod dns;
@@ -80,7 +79,6 @@ pub(in crate::io_loop) fn setup_io_loop(
         udp_rx,
         udp_associations: crate::io_loop::udp_assoc::UdpAssociations::new(),
         closed_udp_sources: Vec::new(),
-        udp_eviction_heap: BinaryHeap::with_capacity(UDP_EVICTION_HEAP_CAPACITY),
         udp_memory_budget: UdpMemoryBudget::for_tunnel_mtu(mtu),
         next_udp_association_id: 1,
         pending_uid_packets: PendingUidPackets::new(mtu + 64),

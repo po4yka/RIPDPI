@@ -1,6 +1,4 @@
 use crate::session::ProxyUpstream;
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
@@ -14,16 +12,15 @@ use crate::Stats;
 use crate::session::Auth;
 use crate::session::udp::UdpMemoryBudget;
 
+use super::super::association_state::UdpDestination;
 use super::super::event_handling::UdpEvent;
-use super::super::eviction::UdpEvictionEntry;
+use super::super::registry::UdpAssociations;
 use super::super::shutdown::shutdown_udp_associations;
-use super::{UdpAssociations, UdpDestination};
 
 type Associations = UdpAssociations;
 
 struct Fixture {
     associations: Associations,
-    heap: BinaryHeap<Reverse<UdpEvictionEntry>>,
     budget: UdpMemoryBudget,
     next_id: u64,
     cancel: CancellationToken,
@@ -36,7 +33,6 @@ impl Fixture {
         let (tx, _rx) = tokio::sync::mpsc::channel(16);
         Self {
             associations: Associations::new(),
-            heap: BinaryHeap::new(),
             budget: UdpMemoryBudget::for_tunnel_mtu(1500),
             next_id: 1,
             cancel: CancellationToken::new(),
@@ -71,7 +67,6 @@ impl Fixture {
                 cache,
                 &mut Vec::new(),
                 &mut self.associations,
-                &mut self.heap,
                 &self.budget,
                 &mut self.next_id,
                 Duration::from_secs(60),
@@ -191,7 +186,6 @@ async fn refreshing_same_app_tuple_retires_old_responses_without_replacing_other
         &mut device,
         &fixture.stats,
         &mut fixture.associations,
-        &mut fixture.heap,
         &mut None,
         &mut closed,
         UdpEvent::Packet { src, association_id, destination: old_destination.clone(), raw: b"obsolete".to_vec() },
@@ -235,7 +229,6 @@ async fn closing_one_scope_preserves_another_scope_with_the_same_source() {
         &mut crate::TunDevice::new(1500),
         &fixture.stats,
         &mut fixture.associations,
-        &mut fixture.heap,
         &mut None,
         &mut closed,
         UdpEvent::Closed { src, association_id: first_id },
@@ -284,7 +277,6 @@ async fn destination_index_survives_uid_lease_eviction_and_shrinks_on_close() {
         &mut crate::TunDevice::new(1500),
         &fixture.stats,
         &mut fixture.associations,
-        &mut fixture.heap,
         &mut None,
         &mut closed,
         UdpEvent::Closed { src, association_id },

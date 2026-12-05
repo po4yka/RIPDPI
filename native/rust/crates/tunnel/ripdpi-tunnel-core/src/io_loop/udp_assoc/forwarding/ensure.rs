@@ -1,6 +1,4 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::time::Duration;
 
@@ -10,15 +8,13 @@ use crate::dns::DnsCache;
 use crate::session::udp::UdpMemoryBudget;
 use crate::session::{Auth, ProxyUpstream};
 
-use super::super::association_state::UdpAssociationKey;
 use super::super::event_handling::UdpEvent;
-use super::super::eviction::{UdpEvictionEntry, evict_if_over_capacity, record_udp_activity};
+use super::super::registry::UdpAssociationKey;
 use super::allocation::alloc_association;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn ensure_udp_association(
     associations: &mut UdpAssociations,
-    eviction_heap: &mut BinaryHeap<Reverse<UdpEvictionEntry>>,
     memory_budget: &UdpMemoryBudget,
     next_id: &mut u64,
     proxy_addr: &ProxyUpstream,
@@ -38,7 +34,7 @@ pub(super) fn ensure_udp_association(
     }
 
     let src = key.src;
-    evict_if_over_capacity(associations, eviction_heap, dns_cache, closed_sources);
+    associations.evict_if_over_capacity(dns_cache, closed_sources);
     let association = alloc_association(
         next_id,
         memory_budget,
@@ -53,5 +49,5 @@ pub(super) fn ensure_udp_association(
         udp_tx,
     );
     associations.insert(key, association);
-    record_udp_activity(associations, eviction_heap, key);
+    associations.record_activity(key);
 }

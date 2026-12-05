@@ -17,7 +17,6 @@ pub(in crate::io_loop) fn handle_wait_event(state: &mut LoopState, event: WaitEv
                 &mut state.device,
                 &state.stats,
                 &mut state.udp_associations,
-                &mut state.udp_eviction_heap,
                 &mut state.dns_cache,
                 &mut state.closed_udp_sources,
                 event,

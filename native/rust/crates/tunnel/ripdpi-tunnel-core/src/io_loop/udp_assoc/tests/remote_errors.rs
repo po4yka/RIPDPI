@@ -52,7 +52,6 @@ async fn remote_error_requires_live_destination_registration_uid_and_session() {
             &mut device,
             &Stats::new(),
             &mut associations,
-            &mut BinaryHeap::new(),
             &mut None,
             &mut Vec::new(),
             UdpEvent::RemoteError {

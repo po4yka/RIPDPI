@@ -1,20 +1,16 @@
-mod association_removal;
 mod association_state;
-mod destination_expiry;
 mod error_originator;
 mod event_handling;
-mod eviction;
 mod forwarding;
+mod registry;
 mod shutdown;
 mod worker;
 
-pub(super) use association_state::UdpAssociations;
-pub(super) use destination_expiry::expire_udp_destinations;
 pub(super) use error_originator::UdpErrorOriginator;
 pub(super) use event_handling::{UdpEvent, handle_udp_event};
-pub(super) use eviction::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
 pub(super) use forwarding::{forward_udp_payload, retire_obsolete_udp_registration};
-pub(super) use shutdown::{drain_udp_association_tasks, take_udp_association_tasks};
+pub(super) use registry::UdpAssociations;
+pub(super) use shutdown::drain_udp_association_tasks;
 
 #[cfg(test)]
 mod tests;

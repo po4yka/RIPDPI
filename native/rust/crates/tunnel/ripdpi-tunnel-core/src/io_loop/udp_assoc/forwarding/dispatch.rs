@@ -1,7 +1,5 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 use crate::stats::TunFault;
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
@@ -14,9 +12,9 @@ use crate::session::TargetAddr;
 use crate::session::udp::UdpMemoryBudget;
 use crate::session::{Auth, ProxyUpstream};
 
-use super::super::association_state::{UdpAssociationKey, now_millis};
+use super::super::association_state::ActivityClock;
 use super::super::event_handling::UdpEvent;
-use super::super::eviction::{UdpEvictionEntry, record_udp_activity};
+use super::super::registry::UdpAssociationKey;
 use super::admission::prepare_udp_destination;
 use super::delivery::deliver_udp_datagram;
 use super::ensure::ensure_udp_association;
@@ -36,7 +34,6 @@ pub(in crate::io_loop) fn forward_udp_payload(
     dns_cache: &mut Option<DnsCache>,
     closed_sources: &mut Vec<SocketAddr>,
     associations: &mut UdpAssociations,
-    eviction_heap: &mut BinaryHeap<Reverse<UdpEvictionEntry>>,
     memory_budget: &UdpMemoryBudget,
     next_id: &mut u64,
     idle_timeout: Duration,
@@ -53,7 +50,6 @@ pub(in crate::io_loop) fn forward_udp_payload(
     // Do not resolve again: cache churn must not replay an already-admitted packet.
     ensure_udp_association(
         associations,
-        eviction_heap,
         memory_budget,
         next_id,
         proxy_addr,
@@ -80,7 +76,7 @@ pub(in crate::io_loop) fn forward_udp_payload(
         attribution_dst,
         synthetic_ip,
         idle_timeout,
-        now_millis(),
+        ActivityClock::now(),
     ) else {
         release_replaced_pin(dns_cache, held_pin);
         super::super::release_unowned_udp_attribution(associations, src, admitted_id);
@@ -98,7 +94,6 @@ pub(in crate::io_loop) fn forward_udp_payload(
         dns_cache,
         closed_sources,
         associations,
-        eviction_heap,
         memory_budget,
         next_id,
         idle_timeout,
@@ -113,12 +108,12 @@ pub(in crate::io_loop) fn forward_udp_payload(
         super::super::release_unowned_udp_attribution(associations, src, admitted_id);
         return None;
     };
-    super::quic_sni::record_quic_sni_if_present(&mut associations.quic_hellos, registration_id, stats, payload);
+    associations.record_quic_hello(registration_id, stats, payload);
     destination.touch();
     if let Some(association) = associations.get_mut(&key) {
         association.destinations.insert(attribution_dst, destination);
     }
-    record_udp_activity(associations, eviction_heap, &key);
+    associations.record_activity(&key);
     lease_udp_attribution(associations, &key, registration_id);
     lease_udp_mapping(associations, dns_cache, &key, synthetic_ip);
     associations.record_destination(&key, registration_id);

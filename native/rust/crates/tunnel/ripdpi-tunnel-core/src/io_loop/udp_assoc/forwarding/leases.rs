@@ -6,7 +6,7 @@ use crate::dns::DnsCache;
 
 #[cfg(test)]
 use super::super::association_state::UdpAssociation;
-use super::super::association_state::UdpAssociationKey;
+use super::super::registry::UdpAssociationKey;
 
 pub(super) fn lease_udp_attribution(
     associations: &mut UdpAssociations,
@@ -109,7 +109,7 @@ pub(super) fn retire_previous_udp_registration(
     }
     if remove_transport {
         // A replacement for the same source is about to be allocated.
-        super::super::association_removal::remove_association(associations, cache, &mut Vec::new(), previous_key);
+        associations.retire(previous_key, cache, &mut Vec::new());
     }
     held_pin
 }
@@ -219,7 +219,7 @@ mod tests {
             pending_error: None,
             outbound,
             cancel: tokio_util::sync::CancellationToken::new(),
-            last_activity: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            last_activity: std::sync::Arc::new(crate::io_loop::udp_assoc::association_state::ActivityClock::at(0)),
             worker: tokio::spawn(std::future::pending()),
             leased_synthetic_ips: std::collections::HashSet::new(),
             destinations: std::collections::HashMap::new(),

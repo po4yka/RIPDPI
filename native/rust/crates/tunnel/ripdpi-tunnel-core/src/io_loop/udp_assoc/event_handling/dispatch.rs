@@ -1,6 +1,4 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
@@ -8,8 +6,6 @@ use crate::dns::DnsCache;
 use crate::{Stats, TunDevice};
 
 use super::super::super::bridge::enqueue_tun_packet;
-use super::super::association_removal::remove_association;
-use super::super::eviction::{UdpEvictionEntry, record_udp_activity};
 use super::event::UdpEvent;
 
 #[allow(clippy::too_many_arguments)]
@@ -17,7 +13,6 @@ pub(in crate::io_loop) fn handle_udp_event(
     device: &mut TunDevice,
     stats: &Stats,
     associations: &mut UdpAssociations,
-    eviction_heap: &mut BinaryHeap<Reverse<UdpEvictionEntry>>,
     dns_cache: &mut Option<DnsCache>,
     closed_sources: &mut Vec<SocketAddr>,
     event: UdpEvent,
@@ -37,7 +32,7 @@ pub(in crate::io_loop) fn handle_udp_event(
             {
                 destination.touch();
                 if let Some(key) = associations.key_by_id(association_id).cloned() {
-                    record_udp_activity(associations, eviction_heap, key);
+                    associations.record_activity(key);
                 }
                 if enqueue_tun_packet(device, stats, raw) {
                     stats.tun.record_socks_payload_return();
@@ -79,13 +74,13 @@ pub(in crate::io_loop) fn handle_udp_event(
                     enqueue_tun_packet(device, stats, raw);
                 }
                 if let Some(key) = associations.key_by_id(association_id).cloned() {
-                    remove_association(associations, dns_cache, closed_sources, key);
+                    associations.retire(key, dns_cache, closed_sources);
                 }
             }
         }
         UdpEvent::Closed { src, association_id } => {
             if let Some(key) = associations.key_by_id(association_id).filter(|key| key.src == src).cloned() {
-                remove_association(associations, dns_cache, closed_sources, key);
+                associations.retire(key, dns_cache, closed_sources);
             }
         }
     }

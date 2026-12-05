@@ -2,14 +2,13 @@ use crate::session::ProxyUpstream;
 use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, UdpSocket};
-use std::sync::atomic::Ordering;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, mpsc};
 use std::thread::ThreadId;
 use std::time::{Duration, Instant};
 
 use tokio_util::sync::CancellationToken;
 
-use crate::io_loop::udp_assoc::association_state::{OutboundDatagram, UDP_OUTBOUND_QUEUE_CAPACITY, now_millis};
+use crate::io_loop::udp_assoc::association_state::{ActivityClock, OutboundDatagram, UDP_OUTBOUND_QUEUE_CAPACITY};
 use crate::io_loop::udp_assoc::event_handling::UdpEvent;
 use crate::io_loop::udp_assoc::worker::spawn_udp_association;
 use crate::session::udp::UdpMemoryBudget;
@@ -164,12 +163,12 @@ fn ready_udp_reply_progresses_while_the_outbound_queue_remains_ready() {
     let udp_source = probe_rx.recv_timeout(DEADLINE).expect("real SOCKS UDP request");
     let initial_pause = gate.pause_idle();
     // The scheduler lock orders the prior send before this reset; Relaxed publishes no UDP payload.
-    wait_until(|| now_millis() != 0);
-    association.last_activity.store(0, Ordering::Relaxed);
+    wait_until(|| ActivityClock::now() != 0);
+    association.last_activity.set(0);
     relay.send_to(&literal_frame(b"first"), udp_source).expect("first incoming reply");
     relay.send_to(&literal_frame(b"second"), udp_source).expect("second incoming reply");
     drop(initial_pause);
-    wait_until(|| association.last_activity.load(Ordering::Relaxed) != 0);
+    wait_until(|| association.last_activity.last() != 0);
 
     // The first reply waits for the reserved event permit. Its successor is already on the socket.
     let paused = gate.pause_idle();

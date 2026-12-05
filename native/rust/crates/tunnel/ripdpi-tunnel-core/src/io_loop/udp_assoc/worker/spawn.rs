@@ -11,7 +11,7 @@ use crate::session::udp::{UdpMemoryBudget, UdpSessionEvent};
 use crate::session::{Auth, ProxyUpstream, UdpSession};
 
 use super::super::super::reply::build_udp_response_fragments;
-use super::super::association_state::{OutboundDatagram, touch_udp_activity, udp_association_is_idle};
+use super::super::association_state::{ActivityClock, OutboundDatagram};
 use super::super::event_handling::UdpEvent;
 use super::replies::{destination_for_target, remember_destination};
 
@@ -76,7 +76,7 @@ async fn send_event(udp_tx: &tokio::sync::mpsc::Sender<UdpEvent>, cancel: &Cance
 pub(super) fn spawn_udp_worker(
     config: UdpWorkerConfig,
     mut outbound_rx: tokio::sync::mpsc::Receiver<OutboundDatagram>,
-    last_activity: Arc<std::sync::atomic::AtomicU64>,
+    last_activity: Arc<ActivityClock>,
     cancel: CancellationToken,
     udp_tx: tokio::sync::mpsc::Sender<UdpEvent>,
 ) -> tokio::task::JoinHandle<()> {
@@ -161,7 +161,7 @@ pub(super) fn spawn_udp_worker(
                     let Some(next) = next_datagram_id.checked_add(1) else { break };
                     next_datagram_id = next;
                     outbound.destination.touch();
-                    touch_udp_activity(&last_activity);
+                    last_activity.touch();
                     // send_to is message-atomic and cancel-safe. The explicit
                     // cancellation arm keeps shutdown bounded if the socket is
                     // not currently writable.
@@ -238,7 +238,7 @@ pub(super) fn spawn_udp_worker(
                             continue;
                         };
                         destination.touch();
-                        touch_udp_activity(&last_activity);
+                        last_activity.touch();
                         let mut delivery_failed = false;
                         for raw in build_udp_response_fragments(
                             destination.response_source,
@@ -262,7 +262,7 @@ pub(super) fn spawn_udp_worker(
                         }
                     }
                     Ok(None) => {
-                        if cancel.is_cancelled() || udp_association_is_idle(&last_activity, idle_timeout) {
+                        if cancel.is_cancelled() || last_activity.is_idle(idle_timeout) {
                             break;
                         }
                     }

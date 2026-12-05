@@ -1,7 +1,5 @@
 use crate::io_loop::udp_assoc::UdpAssociations;
 use crate::stats::TunFault;
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,10 +13,9 @@ use crate::dns::DnsCache;
 use crate::session::udp::UdpMemoryBudget;
 use crate::session::{Auth, ProxyUpstream};
 
-use super::super::association_removal::remove_association;
-use super::super::association_state::{OutboundDatagram, UdpAssociationKey, UdpDestination};
+use super::super::association_state::{OutboundDatagram, UdpDestination};
 use super::super::event_handling::UdpEvent;
-use super::super::eviction::UdpEvictionEntry;
+use super::super::registry::UdpAssociationKey;
 use super::ensure::ensure_udp_association;
 
 #[allow(clippy::too_many_arguments)]
@@ -32,7 +29,6 @@ pub(super) fn deliver_udp_datagram(
     dns_cache: &mut Option<DnsCache>,
     closed_sources: &mut Vec<SocketAddr>,
     associations: &mut UdpAssociations,
-    eviction_heap: &mut BinaryHeap<Reverse<UdpEvictionEntry>>,
     memory_budget: &UdpMemoryBudget,
     next_id: &mut u64,
     idle_timeout: Duration,
@@ -74,10 +70,9 @@ pub(super) fn deliver_udp_datagram(
             if let Some(association) = associations.get_mut(key) {
                 association.attribution_ids.pop(&admitted_id.request());
             }
-            remove_association(associations, dns_cache, &mut Vec::new(), key);
+            associations.retire(key, dns_cache, &mut Vec::new());
             ensure_udp_association(
                 associations,
-                eviction_heap,
                 memory_budget,
                 next_id,
                 proxy_addr,

@@ -1,5 +1,4 @@
-use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
@@ -15,7 +14,7 @@ use crate::{ActiveSessions, Stats, TunDevice};
 use super::retransmit::RetransmitTracker;
 use crate::io_loop::dns_intercept::{DnsRequest, DnsResponse};
 use crate::io_loop::packet::TcpFlowKey;
-use crate::io_loop::udp_assoc::{UdpAssociations, UdpEvent, UdpEvictionEntry};
+use crate::io_loop::udp_assoc::{UdpAssociations, UdpEvent};
 
 pub(super) mod pending_uid;
 mod runtime;
@@ -41,7 +40,6 @@ pub(in crate::io_loop) struct LoopState {
     pub(in crate::io_loop) udp_rx: Receiver<UdpEvent>,
     pub(in crate::io_loop) udp_associations: UdpAssociations,
     pub(in crate::io_loop) closed_udp_sources: Vec<SocketAddr>,
-    pub(in crate::io_loop) udp_eviction_heap: BinaryHeap<Reverse<UdpEvictionEntry>>,
     pub(in crate::io_loop) udp_memory_budget: UdpMemoryBudget,
     pub(in crate::io_loop) next_udp_association_id: u64,
     pub(in crate::io_loop) pending_uid_packets: PendingUidPackets,
