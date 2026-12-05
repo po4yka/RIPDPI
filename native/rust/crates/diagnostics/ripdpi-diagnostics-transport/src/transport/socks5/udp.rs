@@ -7,10 +7,9 @@ use std::os::unix::net::UnixDatagram;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
+use crate::transport::abort::{cancellation_reason, poll_wait};
 use crate::transport::protect::protected_udp_bind;
-use crate::transport::udp::{
-    cancellation_reason, matched_udp_result, poll_wait, send_udp_before, udp_exchange_deadline, udp_remaining,
-};
+use crate::transport::udp::UdpExchange;
 use crate::transport::watchdog::run_with_socket_abort_watchdog;
 use crate::types::InPathUnixPath;
 use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
@@ -36,14 +35,15 @@ pub(crate) fn relay_udp_via_socks5_matching(
     accept_response: &dyn Fn(&[u8]) -> bool,
     cancel: Option<&AtomicBool>,
 ) -> Result<(Vec<u8>, SocketAddr), TransportError> {
-    let deadline = udp_exchange_deadline(cancel)?;
-    let mut control = connect_control(proxy_host, proxy_port, credentials, deadline, cancel)?;
+    let exchange = UdpExchange::start(cancel)?;
+    let deadline = exchange.deadline();
+    let mut control = connect_control(proxy_host, proxy_port, credentials, exchange)?;
     let mut prebound = None;
     let mut nonce = None;
     let relay = if credentials.is_some() && tcp(&control)?.peer_addr()?.ip().is_loopback() {
         let udp = UdpSocket::bind(SocketAddr::new(tcp(&control)?.local_addr()?.ip(), 0))?;
         let source = udp.local_addr()?;
-        match guard_control(&mut control, deadline, cancel, |control| private_associate(control, source, deadline))? {
+        match guard_control(&mut control, exchange, |control| private_associate(control, source, deadline))? {
             Some((relay, session_nonce)) => {
                 prebound = Some(udp);
                 nonce = Some(session_nonce);
@@ -51,12 +51,12 @@ pub(crate) fn relay_udp_via_socks5_matching(
             }
             None => {
                 drop(control);
-                control = connect_control(proxy_host, proxy_port, credentials, deadline, cancel)?;
-                standard_association(&mut control, deadline, cancel)?
+                control = connect_control(proxy_host, proxy_port, credentials, exchange)?;
+                standard_association(&mut control, exchange)?
             }
         }
     } else {
-        standard_association(&mut control, deadline, cancel)?
+        standard_association(&mut control, exchange)?
     };
     let udp = match prebound {
         Some(udp) => udp,
@@ -76,11 +76,11 @@ pub(crate) fn relay_udp_via_socks5_matching(
     };
     control.set_nonblocking(true)?;
     check_control(&control)?;
-    send_udp_before(&udp, &frame, deadline, cancel)?;
+    exchange.send(&udp, &frame)?;
     let mut bytes = [0; 65_535];
     let mut saw_unmatched = false;
     loop {
-        let timeout = matched_udp_result(udp_remaining(deadline, cancel), saw_unmatched)?;
+        let timeout = UdpExchange::matched(exchange.remaining(), saw_unmatched)?;
         check_control(&control).map_err(TransportError::udp_recv_error)?;
         udp.set_read_timeout(Some(poll_wait(timeout, true)))?;
         let size = match udp.recv(&mut bytes) {
@@ -95,11 +95,11 @@ pub(crate) fn relay_udp_via_socks5_matching(
             }
             Err(error) => return Err(TransportError::udp_recv_error(error)),
         };
-        matched_udp_result(udp_remaining(deadline, cancel), saw_unmatched)?;
+        UdpExchange::matched(exchange.remaining(), saw_unmatched)?;
         check_control(&control).map_err(TransportError::udp_recv_error)?;
         match classify_reply(&bytes[..size], nonce.as_ref(), destination, accept_response)? {
             Reply::Accepted(payload) => {
-                udp_remaining(deadline, cancel)?;
+                exchange.remaining()?;
                 return Ok((payload, udp.local_addr()?));
             }
             Reply::Unmatched => saw_unmatched = true,
@@ -156,31 +156,32 @@ pub(crate) fn relay_udp_via_socks5_unix_matching(
     accept_response: &dyn Fn(&[u8]) -> bool,
     cancel: Option<&AtomicBool>,
 ) -> Result<Vec<u8>, TransportError> {
-    let deadline = udp_exchange_deadline(cancel)?;
-    control_remaining(deadline, cancel)?;
+    let exchange = UdpExchange::start(cancel)?;
+    let deadline = exchange.deadline();
+    control_remaining(exchange)?;
     let check_abort = || cancellation_reason(cancel);
     let mut control = with_scan_io_deadline(Some(deadline), || connect_unix(path, Some(&check_abort)))
         .map_err(|error| TransportError::ConnectFailed { stage: error.stage, message: error.message })?;
-    control_remaining(deadline, cancel)?;
-    guard_control(&mut control, deadline, cancel, |control| socks5_handshake(control, credentials))?;
-    let nonce = guard_control(&mut control, deadline, cancel, |control| private_unix_associate(control, deadline))?;
+    control_remaining(exchange)?;
+    guard_control(&mut control, exchange, |control| socks5_handshake(control, credentials))?;
+    let nonce = guard_control(&mut control, exchange, |control| private_unix_associate(control, deadline))?;
     let (local, remote) = UnixDatagram::pair()?;
     for end in [&local, &remote] {
         let socket = socket2::SockRef::from(end);
         let _ = socket.set_send_buffer_size(UNIX_DATAGRAM_BUFFER);
         let _ = socket.set_recv_buffer_size(UNIX_DATAGRAM_BUFFER);
     }
-    guard_control(&mut control, deadline, cancel, |control| Ok(send_fd(control.as_fd(), remote.as_fd())?))?;
+    guard_control(&mut control, exchange, |control| Ok(send_fd(control.as_fd(), remote.as_fd())?))?;
     drop(remote);
     let frame = udp_feedback::encode_request(&nonce, 1, &encode_socks5_udp_frame(destination, payload))?;
     control.set_nonblocking(true)?;
     check_control(&control)?;
-    local.set_write_timeout(Some(poll_wait(udp_remaining(deadline, cancel)?, cancel.is_some())))?;
+    local.set_write_timeout(Some(poll_wait(exchange.remaining()?, cancel.is_some())))?;
     local.send(&frame)?;
     let mut bytes = [0; 65_535];
     let mut saw_unmatched = false;
     loop {
-        let timeout = matched_udp_result(udp_remaining(deadline, cancel), saw_unmatched)?;
+        let timeout = UdpExchange::matched(exchange.remaining(), saw_unmatched)?;
         check_control(&control).map_err(TransportError::udp_recv_error)?;
         local.set_read_timeout(Some(poll_wait(timeout, true)))?;
         let size = match local.recv(&mut bytes) {
@@ -195,11 +196,11 @@ pub(crate) fn relay_udp_via_socks5_unix_matching(
             }
             Err(error) => return Err(TransportError::udp_recv_error(error)),
         };
-        matched_udp_result(udp_remaining(deadline, cancel), saw_unmatched)?;
+        UdpExchange::matched(exchange.remaining(), saw_unmatched)?;
         check_control(&control).map_err(TransportError::udp_recv_error)?;
         match classify_reply(&bytes[..size], Some(&nonce), destination, accept_response)? {
             Reply::Accepted(payload) => {
-                udp_remaining(deadline, cancel)?;
+                exchange.remaining()?;
                 return Ok(payload);
             }
             Reply::Unmatched => saw_unmatched = true,
@@ -228,52 +229,47 @@ fn connect_control(
     host: &str,
     port: u16,
     credentials: Option<&Socks5Credentials>,
-    deadline: Instant,
-    cancel: Option<&AtomicBool>,
+    exchange: UdpExchange<'_>,
 ) -> Result<ProbeStream, TransportError> {
-    control_remaining(deadline, cancel)?;
-    let check_abort = || cancellation_reason(cancel);
-    let result = with_scan_io_deadline(Some(deadline), || {
+    control_remaining(exchange)?;
+    let check_abort = || cancellation_reason(exchange.cancel());
+    let result = with_scan_io_deadline(Some(exchange.deadline()), || {
         connect_direct_observed(&[TargetAddress::Host(host.to_string())], port, None, Some(&check_abort))
     });
-    control_remaining(deadline, cancel)?;
+    control_remaining(exchange)?;
     let mut control =
         result.map_err(|error| TransportError::ConnectFailed { stage: error.stage, message: error.message })?.stream;
-    guard_control(&mut control, deadline, cancel, |control| socks5_handshake(control, credentials))?;
+    guard_control(&mut control, exchange, |control| socks5_handshake(control, credentials))?;
     Ok(control)
 }
 
-fn standard_association(
-    control: &mut ProbeStream,
-    deadline: Instant,
-    cancel: Option<&AtomicBool>,
-) -> Result<SocketAddr, TransportError> {
-    let check_abort = || cancellation_reason(cancel);
-    let relay = guard_control(control, deadline, cancel, |control| {
-        socks5_udp_associate_with_abort(control, Some(&check_abort))
-    })?;
+fn standard_association(control: &mut ProbeStream, exchange: UdpExchange<'_>) -> Result<SocketAddr, TransportError> {
+    let check_abort = || cancellation_reason(exchange.cancel());
+    let relay =
+        guard_control(control, exchange, |control| socks5_udp_associate_with_abort(control, Some(&check_abort)))?;
     normalize_udp_relay_addr(relay, control)
 }
 
 fn guard_control<T>(
     control: &mut ProbeStream,
-    deadline: Instant,
-    cancel: Option<&AtomicBool>,
+    exchange: UdpExchange<'_>,
     operation: impl FnOnce(&mut ProbeStream) -> Result<T, TransportError>,
 ) -> Result<T, TransportError> {
-    let wait = poll_wait(control_remaining(deadline, cancel)?, false);
+    let wait = poll_wait(control_remaining(exchange)?, false);
     control.set_read_timeout(Some(wait))?;
     control.set_write_timeout(Some(wait))?;
     let clone = control.try_clone()?;
-    let result = with_scan_io_deadline(Some(deadline), || {
-        run_with_socket_abort_watchdog(clone, &|| cancellation_reason(cancel).is_some(), || Ok(operation(control)))
+    let result = with_scan_io_deadline(Some(exchange.deadline()), || {
+        run_with_socket_abort_watchdog(clone, &|| cancellation_reason(exchange.cancel()).is_some(), || {
+            Ok(operation(control))
+        })
     });
-    control_remaining(deadline, cancel)?;
+    control_remaining(exchange)?;
     result?
 }
 
-fn control_remaining(deadline: Instant, cancel: Option<&AtomicBool>) -> Result<Duration, TransportError> {
-    udp_remaining(deadline, cancel).map_err(|error| match error {
+fn control_remaining(exchange: UdpExchange<'_>) -> Result<Duration, TransportError> {
+    exchange.remaining().map_err(|error| match error {
         TransportError::UdpRecvTimeout => TransportError::SocksNegotiationTimedOut,
         other => other,
     })

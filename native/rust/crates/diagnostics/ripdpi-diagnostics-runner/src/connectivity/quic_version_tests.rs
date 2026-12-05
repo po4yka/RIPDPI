@@ -1,7 +1,5 @@
 use super::*;
-use ripdpi_diagnostics_transport::transport::{
-    QUIC_MATRIX_LIMITS, QuicCellOutcome, QuicMatrixCell, QuicResidualCell, quic_version_difference, quic_version_status,
-};
+use ripdpi_diagnostics_transport::transport::{QUIC_MATRIX_LIMITS, QuicCellOutcome, QuicMatrixCell, QuicResidualCell};
 
 fn config() -> QuicVersionMatrixConfig {
     QuicVersionMatrixConfig {
@@ -37,15 +35,15 @@ fn report(
             }
         }
     }
-    let v1 = quic_version_status(&cells, QuicMatrixVersion::V1);
-    let v2 = quic_version_status(&cells, QuicMatrixVersion::V2);
+    let v1 = QuicVersionStatus::of(&cells, QuicMatrixVersion::V1);
+    let v2 = QuicVersionStatus::of(&cells, QuicMatrixVersion::V2);
     QuicVersionMatrixReport {
         cells,
         residual,
         stopped: None,
         v1,
         v2,
-        version_difference: quic_version_difference(v1, v2),
+        version_difference: QuicVersionStatus::differs(v1, v2),
         limits: QUIC_MATRIX_LIMITS,
     }
 }

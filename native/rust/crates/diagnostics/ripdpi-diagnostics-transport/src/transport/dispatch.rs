@@ -2,6 +2,7 @@ use std::net::SocketAddr;
 use std::sync::atomic::AtomicBool;
 
 use super::abort::AbortCheck;
+use super::abort::cancellation_reason;
 use super::address::{candidate_address_groups, resolve_addresses_with_timeout_and_abort};
 use super::route_experiment::{relay_udp_direct_with_route_experiment, route_identity};
 use super::socks5::{
@@ -12,10 +13,7 @@ use super::tcp::connect_direct_observed;
 use super::types::{
     TargetAddress, TransportConfig, TransportConnectError, TransportConnectResult, TransportError, UdpRelayResult,
 };
-use super::udp::{
-    ProbeExchange, UdpDatagrams, UdpProbe, cancellation_reason, check_udp_attempt, relay_udp_direct_exchange,
-    remember_udp_failure,
-};
+use super::udp::{ProbeExchange, UdpDatagrams, UdpExchange, UdpProbe, relay_udp_direct_exchange};
 
 pub fn connect_transport_observed(
     targets: &[TargetAddress],
@@ -110,7 +108,7 @@ fn relay_udp_with_cancel(
     accept_response: &dyn Fn(&[u8]) -> bool,
     cancel: Option<&AtomicBool>,
 ) -> Result<UdpRelayResult, TransportError> {
-    check_udp_attempt(cancel)?;
+    UdpExchange::check_attempt(cancel)?;
     relay_udp_candidates(resolve_udp_candidates(targets, port, cancel), transport, payload, accept_response, cancel)
 }
 
@@ -135,11 +133,11 @@ fn relay_udp_probe<'a>(
     probe: &mut UdpProbe<'a>,
 ) -> Result<ProbeExchange<'a>, TransportError> {
     let cancel = probe.cancel;
-    check_udp_attempt(cancel)?;
+    UdpExchange::check_attempt(cancel)?;
     let mut last_error = TransportError::NoSocketAddrs;
     let mut attempted = false;
     for group in groups {
-        check_udp_attempt(cancel)?;
+        UdpExchange::check_attempt(cancel)?;
         let destinations = match group {
             Ok(destinations) => destinations,
             Err(error) => {
@@ -156,8 +154,8 @@ fn relay_udp_probe<'a>(
                 Ok(result) => return Ok(result),
                 Err(TransportError::InvalidProbePayload) => return Err(TransportError::InvalidProbePayload),
                 Err(error) => {
-                    check_udp_attempt(cancel)?;
-                    remember_udp_failure(&mut last_error, error);
+                    UdpExchange::check_attempt(cancel)?;
+                    last_error.keep_stronger_udp_failure(error);
                     continue;
                 }
             }
@@ -204,11 +202,11 @@ fn relay_udp_probe<'a>(
                     };
                     return Ok((reply, packets.initial));
                 }
-                Err(error) => remember_udp_failure(&mut last_error, error),
+                Err(error) => last_error.keep_stronger_udp_failure(error),
             }
         }
     }
-    check_udp_attempt(cancel)?;
+    UdpExchange::check_attempt(cancel)?;
     Err(last_error)
 }
 

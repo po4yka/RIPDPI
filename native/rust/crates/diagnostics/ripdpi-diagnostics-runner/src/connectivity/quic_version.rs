@@ -6,7 +6,7 @@ use ripdpi_diagnostics_contracts::{
 use ripdpi_diagnostics_transport::transport::{
     QuicCellStage, QuicInitialCodec, QuicMatrixLimit, QuicMatrixSni, QuicMatrixStop, QuicMatrixVersion, QuicReply,
     QuicVersionMatrixReport, QuicVersionMatrixRequest, QuicVersionStatus, TargetAddress, TransportConfig,
-    TransportError, first_routable_address, resolve_addresses_with_cancel, run_quic_version_matrix,
+    TransportError, first_routable_address, resolve_addresses_with_cancel,
 };
 use ripdpi_packets::{QuicProbeResponseKind, build_probe_quic_initial, validate_quic_probe_response};
 use std::io;
@@ -90,7 +90,7 @@ pub fn run_quic_version_matrix_probe(
             _ => QuicMatrixVersion::V1,
         }),
     };
-    match run_quic_version_matrix(&request, &PacketsQuicCodec, cancel) {
+    match request.run(&PacketsQuicCodec, cancel) {
         Ok(report) => summarize(config, &report),
         Err(TransportError::Io(error)) if error.kind() == io::ErrorKind::PermissionDenied => {
             vec![matrix_row(config, "UNSUPPORTED", "protect")]

@@ -36,8 +36,7 @@ pub use types::{
 pub use udp::quic_version_matrix::{
     QUIC_MATRIX_LIMITS, QUIC_MATRIX_REPETITIONS, QuicCellOutcome, QuicCellStage, QuicInitialCodec, QuicMatrixCell,
     QuicMatrixLimit, QuicMatrixSni, QuicMatrixStop, QuicMatrixVersion, QuicReply, QuicResidualCell,
-    QuicVersionMatrixReport, QuicVersionMatrixRequest, QuicVersionStatus, quic_version_difference, quic_version_status,
-    run_quic_version_matrix,
+    QuicVersionMatrixReport, QuicVersionMatrixRequest, QuicVersionStatus,
 };
 pub use udp::relay_udp_direct;
 pub use watchdog::{run_with_socket_abort_watchdog, run_with_socket_watchdog};
