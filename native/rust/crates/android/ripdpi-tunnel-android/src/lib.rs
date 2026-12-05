@@ -14,7 +14,9 @@ mod bind_to_device_probe;
 mod direct_dns_binding;
 mod entry;
 mod flow_attribution;
+mod pcap;
 mod session;
+mod session_result;
 mod tun_kernel_identity;
 
 pub use entry::{

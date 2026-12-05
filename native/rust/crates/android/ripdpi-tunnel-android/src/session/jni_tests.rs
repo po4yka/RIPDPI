@@ -410,7 +410,7 @@ fn exported_jni_forwarding_evidence_panic_returns_null_without_exception() {
     let _serial = JNI_TEST_MUTEX.lock().expect("lock tunnel JNI tests");
 
     with_env(|env| {
-        let raw = super::entries::tunnel_forwarding_evidence_panic_entry(env_to_unowned(env));
+        let raw = super::tunnel_forwarding_evidence_panic_entry(env_to_unowned(env));
         assert!(decode_jstring(env, raw).is_none());
         assert_no_exception(env);
     });
