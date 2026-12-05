@@ -11,8 +11,8 @@ One session owns `native/rust/crates/runtime/`. `native/rust/Cargo.toml`, `Cargo
 ## Execution
 
 - [ ] RST-1796407393237671 Fix the ripdpi-proxy-runtime state, routing tangle, and field leaks #chore @item:RST-1796407335377565
-- [ ] RST-1796407393999611 Fix the ripdpi-runtime-policy selection tangle, shallow modules, and leaks #chore @item:RST-1796407335377565
-- [ ] RST-1796407394566338 Replace the desync-adapter observed_round leak with a round outcome #chore @item:RST-1796407335377565
+- [x] RST-1796407393999611 Fix the ripdpi-runtime-policy selection tangle, shallow modules, and leaks #chore @item:RST-1796407335377565
+- [x] RST-1796407394566338 Replace the desync-adapter observed_round leak with a round outcome #chore @item:RST-1796407335377565
 - [ ] RST-1796407395169860 Fix the shallow modules in proxy-runtime-adapter, runtime-adaptive, and runtime-api #chore @item:RST-1796407335377565
 
 ## Verification
