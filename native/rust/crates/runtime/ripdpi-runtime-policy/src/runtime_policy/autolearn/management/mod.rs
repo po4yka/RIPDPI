@@ -47,7 +47,7 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             drop(registry);
             let active = owner.probe().and_then(|probe| probe.network_identity()).map(|_| scope);
             let cache = owner.cache.read().map_err(|_| "failed")?;
-            cache.learned_host_page(&owner.fingerprint, active, &query, cursor(&after_scope_key, &after_host)?)
+            page(cache.learned_host_rows(), &owner.fingerprint, active, &query, cursor(&after_scope_key, &after_host)?)
         }
         Request::Forget(row) => mutate(&owner, &row, None),
         Request::Recheck(row) => {
@@ -58,7 +58,7 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             let probe = owner.probe().ok_or("unavailable")?;
             let network = probe.network_identity().ok_or("unavailable")?;
             let epoch = owner.edit_epoch.load(Ordering::Relaxed);
-            owner.cache.read().map_err(|_| "failed")?.verify_learned_host(&owner.fingerprint, &row)?;
+            verify(&*owner.cache.read().map_err(|_| "failed")?, &owner.fingerprint, &row)?;
             let deadline = Instant::now() + Duration::from_secs(8);
             let group = bounded_check(probe.clone(), row.host.clone(), deadline)?;
             let registry = ACTIVE.lock().map_err(|_| "failed")?;
@@ -68,7 +68,7 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             {
                 return Err("stale");
             }
-            owner.cache.read().map_err(|_| "failed")?.verify_learned_host(&owner.fingerprint, &row)?;
+            verify(&*owner.cache.read().map_err(|_| "failed")?, &owner.fingerprint, &row)?;
             let group = group.map_err(|error| match error.kind() {
                 std::io::ErrorKind::Unsupported | std::io::ErrorKind::PermissionDenied => "unavailable",
                 _ => "inconclusive",
@@ -135,43 +135,39 @@ fn valid_recheck_name(host: &str) -> bool {
 }
 
 fn mutate(owner: &Owner, row: &Selection, replacement: Option<LearnedHostRecord>) -> Result<Value, &'static str> {
-    owner.cache.write().map_err(|_| "failed")?.replace_learned_host(
-        &owner.config,
-        &owner.fingerprint,
-        row,
-        replacement,
-    )?;
+    let mut cache = owner.cache.write().map_err(|_| "failed")?;
+    verify(&cache, &owner.fingerprint, row)?;
+    cache.replace_learned_host(&owner.config, row, replacement)?;
+    drop(cache);
     owner.edit_epoch.fetch_add(1, Ordering::Relaxed);
     Ok(json!({"status":"ok"}))
 }
 
+fn verify(cache: &RuntimePolicy, fingerprint: &str, row: &Selection) -> Result<(), &'static str> {
+    let record = cache.learned_host(&row.scope_key, &row.host).ok_or("stale")?;
+    if revision(fingerprint, &row.scope_key, &row.host, record)? != row.revision {
+        return Err("stale");
+    }
+    Ok(())
+}
+
 impl RuntimePolicy {
-    fn learned_host_page(
-        &self,
-        fingerprint: &str,
-        active: Option<&str>,
-        query: &str,
-        after: Option<(&str, &str)>,
-    ) -> Result<Value, &'static str> {
-        page(self.learned_hosts_by_scope.iter(), fingerprint, active, query, after)
+    fn learned_host_rows(&self) -> impl Iterator<Item = (&String, &String, &LearnedHostRecord)> {
+        self.learned_hosts_by_scope
+            .iter()
+            .flat_map(|(scope, hosts)| hosts.iter().map(move |(host, record)| (scope, host, record)))
     }
 
-    fn verify_learned_host(&self, fingerprint: &str, row: &Selection) -> Result<(), &'static str> {
-        let record = self.learned_hosts_by_scope.get(&row.scope_key).and_then(|s| s.get(&row.host)).ok_or("stale")?;
-        if revision(fingerprint, &row.scope_key, &row.host, record)? != row.revision {
-            return Err("stale");
-        }
-        Ok(())
+    fn learned_host(&self, scope: &str, host: &str) -> Option<&LearnedHostRecord> {
+        self.learned_hosts_by_scope.get(scope).and_then(|hosts| hosts.get(host))
     }
 
     fn replace_learned_host(
         &mut self,
         config: &RuntimeConfig,
-        fingerprint: &str,
         row: &Selection,
         replacement: Option<LearnedHostRecord>,
     ) -> Result<(), &'static str> {
-        self.verify_learned_host(fingerprint, row)?;
         let hosts = self.learned_hosts_by_scope.get_mut(&row.scope_key).ok_or("stale")?;
         let old = hosts.remove(&row.host).ok_or("stale")?;
         if let Some(record) = replacement {

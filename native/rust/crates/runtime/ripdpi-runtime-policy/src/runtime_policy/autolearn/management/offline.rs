@@ -41,7 +41,7 @@ pub(super) fn manage(path: &Path, request: Request) -> Result<Value, &'static st
     }
     match request {
         Request::List { query, after_scope_key, after_host } => page(
-            store.scopes.iter().map(|(k, v)| (k, &v.hosts)),
+            store.scopes.iter().flat_map(|(k, v)| v.hosts.iter().map(move |(host, record)| (k, host, record))),
             &store.fingerprint,
             None,
             &query,
