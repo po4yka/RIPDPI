@@ -3,6 +3,7 @@
 mod cache;
 mod constants;
 mod error;
+mod host_rules;
 mod model;
 mod parse;
 

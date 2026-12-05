@@ -1,5 +1,8 @@
 use crate::{ConfigError, ParseResult, StartupEnv};
 
+mod args;
+mod filters;
+mod groups;
 mod options;
 mod parser;
 mod shadow;
@@ -7,6 +10,7 @@ mod state;
 #[cfg(test)]
 mod tests;
 
+pub use filters::{parse_hosts_spec, parse_ipset_spec, parse_profile_entries};
 use parser::parse_options;
 pub use shadow::shadowed_cli_groups;
 use state::CliState;

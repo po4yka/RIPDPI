@@ -1,7 +1,7 @@
 use crate::ConfigError;
 
+use super::super::super::args::next_value;
 use super::super::super::state::CliState;
-use super::super::next_value;
 
 pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut CliState) -> Result<bool, ConfigError> {
     match arg {

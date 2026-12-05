@@ -3,8 +3,8 @@ mod quic_sni_split;
 
 use crate::{ConfigError, MAX_FAKE_BURST_COUNT, UdpChainStep, UdpChainStepKind};
 
+use super::super::args::next_value;
 use super::super::state::CliState;
-use super::next_value;
 use crate::parse::fake_profiles::{normalize_quic_fake_host, parse_quic_fake_profile};
 
 pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut CliState) -> Result<bool, ConfigError> {

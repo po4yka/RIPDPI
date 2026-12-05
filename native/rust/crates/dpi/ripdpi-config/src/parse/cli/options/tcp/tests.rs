@@ -1,4 +1,4 @@
-use super::apply_fake_tls_mod_token;
+use super::fake_tls_mod::apply_fake_tls_mod_token;
 
 #[test]
 fn apply_fake_tls_mod_all_tokens() {

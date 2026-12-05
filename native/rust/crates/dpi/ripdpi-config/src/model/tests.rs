@@ -1,5 +1,5 @@
-use super::filters::common_suffix_match;
 use super::*;
+use crate::host_rules::common_suffix_match;
 use ipnet::IpNet;
 use std::net::{IpAddr, SocketAddr};
 use std::str::FromStr;

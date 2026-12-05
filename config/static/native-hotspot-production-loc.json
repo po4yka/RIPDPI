@@ -177,11 +177,11 @@
       "maxProductionLoc": 107
     },
     {
-      "path": "native/rust/crates/dpi/ripdpi-config/src/model/tcp/payload/fake.rs",
+      "path": "native/rust/crates/dpi/ripdpi-config/src/model/tcp/step/fake.rs",
       "maxProductionLoc": 32
     },
     {
-      "path": "native/rust/crates/dpi/ripdpi-config/src/model/tcp/payload.rs",
+      "path": "native/rust/crates/dpi/ripdpi-config/src/model/tcp/step.rs",
       "maxProductionLoc": 170
     },
     {
@@ -191,10 +191,6 @@
     {
       "path": "native/rust/crates/dpi/ripdpi-config/src/model/udp.rs",
       "maxProductionLoc": 60
-    },
-    {
-      "path": "native/rust/crates/dpi/ripdpi-config/src/parse/cli/helpers.rs",
-      "maxProductionLoc": 163
     },
     {
       "path": "native/rust/crates/dpi/ripdpi-config/src/parse/cli/options/filters.rs",
@@ -235,10 +231,6 @@
     {
       "path": "native/rust/crates/dpi/ripdpi-config/src/parse/fake_profiles/profiles.rs",
       "maxProductionLoc": 43
-    },
-    {
-      "path": "native/rust/crates/dpi/ripdpi-config/src/parse/fake_profiles/tls_modifiers.rs",
-      "maxProductionLoc": 32
     },
     {
       "path": "native/rust/crates/dpi/ripdpi-config/src/parse/mod.rs",

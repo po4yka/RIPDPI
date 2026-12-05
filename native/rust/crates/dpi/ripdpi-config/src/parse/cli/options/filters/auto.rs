@@ -4,8 +4,8 @@ use crate::{
     DETECT_TLS_ERR, DETECT_TLS_HANDSHAKE_FAILURE, DETECT_TORST,
 };
 
+use super::super::super::args::next_value;
 use super::super::super::state::CliState;
-use super::super::next_value;
 
 pub(super) fn handle_auto_mode(
     arg: &str,
@@ -38,7 +38,7 @@ pub(super) fn handle_auto(
     state: &mut CliState,
 ) -> Result<(), ConfigError> {
     let value = next_value(args, idx, arg)?;
-    if state.config.groups.get(state.current_group_index).is_some_and(super::super::unrestricted) {
+    if state.config.groups.get(state.current_group_index).is_some_and(super::super::super::groups::unrestricted) {
         state.all_limited = false;
     }
     state.add_current_group()?;

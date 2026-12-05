@@ -25,7 +25,7 @@ fn parse_hosts_spec_trims_whitespace() {
 
 #[test]
 fn parse_host_filter_spec_extracts_geo_rules() {
-    let filters = crate::parse::parse_host_filter_spec("Example.COM geoip:RU geosite:YouTube bad^host")
+    let filters = super::filters::parse_host_filter_spec("Example.COM geoip:RU geosite:YouTube bad^host")
         .expect("parse host filters");
 
     assert_eq!(filters.hosts, vec!["example.com"]);
@@ -56,7 +56,7 @@ fn parse_ipset_spec_defaults_and_rejects_oversized_prefixes() {
 
 #[test]
 fn host_scope_uses_the_closest_applicable_label_and_first_duplicate() {
-    let filters = crate::parse::parse_host_filter_spec(
+    let filters = super::filters::parse_host_filter_spec(
         "Example.COM !branch.example.com ^Leaf.Branch.Example.Com !^one.example.com ^!two.example.com ^only.test only.test _svc.example.org",
     ).unwrap();
     for (host, expected) in [
@@ -81,7 +81,7 @@ fn host_scope_uses_the_closest_applicable_label_and_first_duplicate() {
 
 #[test]
 fn exclusion_networks_veto_even_a_more_specific_include() {
-    let filters = crate::parse::parse_host_filter_spec(
+    let filters = super::filters::parse_host_filter_spec(
         "example.test 192.0.2.0/24 !192.0.2.0/25 192.0.2.42/32 2001:db8::/32 !2001:db8:1::/48",
     )
     .unwrap();
@@ -111,14 +111,14 @@ fn repeated_cli_filters_keep_the_first_domain_scope_and_all_ip_exclusions() {
     assert!(filters.ipset_match("192.0.2.2".parse().unwrap()));
     assert!(filters.ipset_match("2001:db9::1".parse().unwrap()));
     for bad in ["!", "^^host", "!bad?host", "!2001:db8::/129"] {
-        assert!(crate::parse::parse_host_filter_spec(&format!("ok.test {bad}")).is_err(), "{bad}");
+        assert!(super::filters::parse_host_filter_spec(&format!("ok.test {bad}")).is_err(), "{bad}");
     }
 }
 
 #[test]
 fn parse_hosts_spec_rejects_only_invalid_tokens() {
     assert!(parse_hosts_spec("bad^host").is_err());
-    assert!(crate::parse::parse_host_filter_spec("bad^host").is_err());
+    assert!(super::filters::parse_host_filter_spec("bad^host").is_err());
     assert_eq!(parse_hosts_spec("  ").expect("empty host filter"), Vec::<String>::new());
 }
 
