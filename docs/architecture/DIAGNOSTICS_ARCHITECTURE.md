@@ -333,7 +333,7 @@ non-root baseline applies: degrade to an approximate or inconclusive verdict,
 never crash. `ProbeVerdict::Inconclusive` exists for exactly this and must
 not drive an automatic strategy change. Classification itself consults the
 path mode: `classify_probe_outcome(probe_type, path_mode, outcome)`
-(`ripdpi-diagnostics-contracts/src/util/outcome_policy.rs`) can map the same
+(`ripdpi-monitor-engine/src/engine/report/outcome_policy.rs`) can map the same
 raw outcome to a different diagnosis on `RAW_PATH` vs `IN_PATH`.
 
 ---
