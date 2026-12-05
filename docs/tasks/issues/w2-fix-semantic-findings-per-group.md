@@ -2,7 +2,7 @@
 id: RST-1796376283462360
 title: Fix semantic structure findings in each Rust group
 kind: chore
-status: review
+status: done
 area: rust-native
 priority: medium
 owner: unassigned
@@ -11,7 +11,10 @@ blocked_by: [CIC-1796376194545083, RST-1796376194777347, RST-1796376195151323, R
 spec_mode: required
 openspec_change: rst-1796376283462360-w2-fix-semantic-findings-per-group
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
+closed_at: "2026-12-05T11:36:16Z"
+closed_reason: All acceptance criteria and required evidence passed.
+evidence_summary: check_structure_semantic.py --check passes on the wave-3 tree with android, dev, diagnostics, helpers, host, platform, protocols, relay, tunnel, and wireguard enforced (total 0/12/0); remaining findings are owned by RST-1796407335377565, RST-1796407446172123, and RST-1796407475082009; Rust CI on b8546443f4 green; owner accepted local evidence in place of the nightly semantic job
 ---
 
 ## Goal

@@ -1,0 +1,11 @@
+{
+  "change": "rst-1796376283462360-w2-fix-semantic-findings-per-group",
+  "evidence_summary": "check_structure_semantic.py --check passes on the wave-3 tree with android, dev, diagnostics, helpers, host, platform, protocols, relay, tunnel, and wireguard enforced (total 0/12/0); remaining findings are owned by RST-1796407335377565, RST-1796407446172123, and RST-1796407475082009; Rust CI on b8546443f4 green; owner accepted local evidence in place of the nightly semantic job",
+  "execution_sha256": "2ddead23904446d1486f8a9b4a97cfa50316be513fa35dff16ff8504b53d792e",
+  "issue_sha256": "48fd4a1536ad410f4de5f3ad86d69bf2e617c8c3d13f2cea90a108676e05d2ad",
+  "outcome": "done",
+  "prepared_at": "2026-12-05T11:36:16Z",
+  "reason": "All acceptance criteria and required evidence passed.",
+  "schema": 1,
+  "task_id": "RST-1796376283462360"
+}
