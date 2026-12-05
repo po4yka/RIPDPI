@@ -2,16 +2,16 @@
 id: RST-1796407475082009
 title: Narrow foundation and dns shared APIs for the semantic gate
 kind: chore
-status: backlog
+status: doing
 area: rust-native
 priority: medium
-owner: unassigned
+owner: Architecture integrator
 parent: EPC-1796024149053262
 blocked_by: []
 spec_mode: required
 openspec_change: rst-1796407475082009-narrow-foundation-and-dns-shared-apis-for-the-semantic-gate
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 ## Goal
