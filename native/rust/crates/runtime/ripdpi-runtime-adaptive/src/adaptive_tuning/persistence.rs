@@ -19,7 +19,8 @@ use super::types::{AdaptiveFlowKind, AdaptivePlannerTarget};
 use file_io::{read_store, write_store};
 use location::adaptive_store_fingerprint;
 use schema::{
-    ADAPTIVE_TUNING_STORE_VERSION, StoredAdaptiveNetworkScope, StoredAdaptivePlannerEntry, StoredAdaptivePlannerStore,
+    ADAPTIVE_TUNING_STORE_VERSION, StoredAdaptiveNetworkScope, StoredAdaptivePlannerEntry, StoredAdaptivePlannerState,
+    StoredAdaptivePlannerStore,
 };
 
 pub(super) fn load_adaptive_store(
@@ -50,7 +51,7 @@ pub(super) fn load_adaptive_store(
                 target: entry.target,
             };
             let seed = adaptive_seed(&key);
-            let mut state = AdaptivePlannerState::from_persisted(entry.state, seed);
+            let mut state = entry.state.into_state(seed);
             if !cacheable_key(&key)
                 || !state.has_candidates()
                 || (states.len() == MAX_ADAPTIVE_STATES && !states.contains_key(&key))
@@ -78,7 +79,7 @@ pub(super) fn write_adaptive_store(
             group_index: key.group_index,
             flow_kind: key.flow_kind,
             target: key.target.clone(),
-            state: state.to_persisted(),
+            state: StoredAdaptivePlannerState::from_state(state),
         });
     }
     for scope in scopes.values_mut() {

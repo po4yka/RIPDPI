@@ -17,59 +17,53 @@ use udp_burst_profile::restore_udp_burst_profile;
 pub(in crate::adaptive_tuning) use offset_base::restore_offset_base;
 pub(in crate::adaptive_tuning) use stored::StoredOffsetBase;
 pub(super) use stored::{
-    ADAPTIVE_TUNING_STORE_VERSION, StoredAdaptiveNetworkScope, StoredAdaptivePlannerEntry, StoredAdaptivePlannerStore,
+    ADAPTIVE_TUNING_STORE_VERSION, StoredAdaptiveNetworkScope, StoredAdaptivePlannerEntry, StoredAdaptivePlannerState,
+    StoredAdaptivePlannerStore,
 };
 
-impl AdaptivePlannerState {
-    pub(super) fn to_persisted(&self) -> stored::StoredAdaptivePlannerState {
-        stored::StoredAdaptivePlannerState {
-            split_offset_base: self
+impl stored::StoredAdaptivePlannerState {
+    pub(super) fn from_state(state: &AdaptivePlannerState) -> Self {
+        Self {
+            split_offset_base: state
                 .split_offset_base
                 .as_ref()
                 .map(|choice| store_choice(choice, StoredOffsetBase::from)),
-            tls_record_offset_base: self
+            tls_record_offset_base: state
                 .tls_record_offset_base
                 .as_ref()
                 .map(|choice| store_choice(choice, StoredOffsetBase::from)),
-            tlsrandrec_profile: self
+            tlsrandrec_profile: state
                 .tlsrandrec_profile
                 .as_ref()
                 .map(|choice| store_choice(choice, StoredAdaptiveTlsRandRecProfile::from)),
-            udp_burst_profile: self
+            udp_burst_profile: state
                 .udp_burst_profile
                 .as_ref()
                 .map(|choice| store_choice(choice, StoredAdaptiveUdpBurstProfile::from)),
-            quic_fake_profile: self
+            quic_fake_profile: state
                 .quic_fake_profile
                 .as_ref()
                 .map(|choice| store_choice(choice, StoredQuicFakeProfile::from)),
-            dimension_order: self.dimension_order.clone(),
-            dimension_cursor: self.dimension_cursor,
+            dimension_order: state.dimension_order.clone(),
+            dimension_cursor: state.dimension_cursor,
         }
     }
 
-    pub(super) fn from_persisted(state: stored::StoredAdaptivePlannerState, seed: u64) -> Self {
-        let dimension_order = if valid_dimension_order(&state.dimension_order) {
-            state.dimension_order
-        } else {
-            shuffled_dimensions(seed)
-        };
-        let dimension_cursor = if state.dimension_cursor < dimension_order.len() { state.dimension_cursor } else { 0 };
-        Self {
+    pub(super) fn into_state(self, seed: u64) -> AdaptivePlannerState {
+        let dimension_order =
+            if valid_dimension_order(&self.dimension_order) { self.dimension_order } else { shuffled_dimensions(seed) };
+        let dimension_cursor = if self.dimension_cursor < dimension_order.len() { self.dimension_cursor } else { 0 };
+        AdaptivePlannerState {
             last_used_seq: 0,
-            split_offset_base: state.split_offset_base.and_then(|choice| load_choice(choice, restore_offset_base)),
-            tls_record_offset_base: state
+            split_offset_base: self.split_offset_base.and_then(|choice| load_choice(choice, restore_offset_base)),
+            tls_record_offset_base: self
                 .tls_record_offset_base
                 .and_then(|choice| load_choice(choice, restore_offset_base)),
-            tlsrandrec_profile: state
+            tlsrandrec_profile: self
                 .tlsrandrec_profile
                 .and_then(|choice| load_choice(choice, restore_tlsrandrec_profile)),
-            udp_burst_profile: state
-                .udp_burst_profile
-                .and_then(|choice| load_choice(choice, restore_udp_burst_profile)),
-            quic_fake_profile: state
-                .quic_fake_profile
-                .and_then(|choice| load_choice(choice, restore_quic_fake_profile)),
+            udp_burst_profile: self.udp_burst_profile.and_then(|choice| load_choice(choice, restore_udp_burst_profile)),
+            quic_fake_profile: self.quic_fake_profile.and_then(|choice| load_choice(choice, restore_quic_fake_profile)),
             dimension_order,
             dimension_cursor,
         }
