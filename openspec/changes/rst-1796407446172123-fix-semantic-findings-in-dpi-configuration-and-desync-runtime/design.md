@@ -29,9 +29,17 @@ Fresh indexes on Linux: the `dpi` group went from 1/7/0 (tangle/shallow-module/f
 - `ripdpi-config` 1/5/0 → 0/1/0. Filter parsing moved to `parse/cli/filters.rs`, which builds `FilterSet` (option a; option b is blocked by the native architecture contract that keeps `parse_*` and `normalize_*` under `src/parse`). The CLI helpers moved to the parsers that use them, or to `parse/cli/args.rs` and `parse/cli/groups.rs` when several parsers share one. `TcpChainStep` is defined in `model/tcp/step.rs` beside its payload storage. `TcpPayloadField::check_for` owns the per-kind payload-field rules.
 - `ripdpi-desync-runtime` 0/2/0 → 0/0/0. `transport_io` has two entry types, `SendStep` and `RawPath`. The platform port module is `contract.rs` (it was `r#trait`, which the checkers could not read), and fragment-send errors are classified in dispatch.
 
-## Residual finding
+## Residual finding (closed)
 
-`ripdpi-config`, module `crate::model`, shallow-module: it shows 53 of its 100 functions. The model is the value-type layer of ten crates. About eight shown functions are constructors and mutators that only `parse` calls (`UdpChainStep::new`, `TcpSeqOverlapPayload::profile`, `OffsetExpr::adaptive`, `OffsetExpr::with_repeat_skip`, `OffsetExpr::absolute_positive`, `TcpChainStep::with_seq_overlap_payload`, `FilterSet::has_ipset`, and the sequence-overlap setter). The native architecture contract keeps parsing outside `model`. Closing the gap needs either a contract change that the owner must approve (parsing inside `model`) or a redesign of the typed payload projections that ten crates and their tests use. The group therefore stays out of `config/static/semantic-enforced-scopes.txt`. ADR 0031 records the decisions.
+The first session left `ripdpi-config` `crate::model` shallow: it showed 53 of its 100 functions. The native architecture contract keeps parsing outside `model`, so the fix is a redesign of the typed payload projections (ADR 0034):
+
+- `TcpChainStep::typed_payload()` is the one read projection of a payload family. The per-family getters `seq_overlap_payload`, `host_fake_payload`, `tls_randrec_payload`, and `ip_frag_payload` are removed; callers match the `TcpStepPayload` variant.
+- `TcpChainStep::from_typed_step` is the one production write entry. The CLI parser builds and updates `--seqovl` steps through it, with `TcpChainStep::common()` carrying the step's common settings.
+- `TcpFlagOverrides::disabled()` and `TcpFakeOrdering::before_each_duplicate()` are crate-private; code outside the model uses `Default::default()`.
+
+Fresh index: `crate::model` shows 48 of its 97 functions, so it is no longer shallow, and the `dpi` group is 0/0/0. Callers outside `ripdpi-config` changed at call sites only: `ripdpi-desync`, `ripdpi-desync-runtime`, `ripdpi-proxy-config`, and the tests of `ripdpi-android-proxy-adapter`. No caller outside the `dpi` group needed a production change.
+
+Review follow-ups from the first session: ADR 0031's multidisorder statement matches the code (`ripdpi-proxy-config` `validate_tcp_chain` and `ripdpi-desync-runtime` `validate_multi_disorder_tcp_settings` both reject markers that do not inherit the first marker's settings). The `send_ip_fragmented_tcp` dispatch classification is already pinned by `ipfrag2_opaque_partial_failure_never_falls_back_or_reports_safe_zero` (strategy plan path, plain `io::Error`) and `ipfrag2_action_partial_failure_is_uncertain_with_or_without_family`: both fail when the `classify` call is removed, so no new test was added. `SendStep::failed_after` saturates in both arms, and the ipfrag paths name their md5sig setting.
 
 ## Risks / Trade-offs
 

@@ -11,7 +11,7 @@ One session owns `native/rust/crates/dpi/`. Model consumers in `runtime` and `tu
 ## Execution
 
 - [x] RST-1796407472347377 Remove the ripdpi-config FilterSet and profile parsing tangle #chore @item:RST-1796407446172123
-- [ ] RST-1796407472840640 Fix the shallow ripdpi-config model and parse modules #chore @item:RST-1796407446172123
+- [x] RST-1796407472840640 Fix the shallow ripdpi-config model and parse modules #chore @item:RST-1796407446172123
 - [x] RST-1796407473332004 Fix the shallow desync-runtime platform and transport_io modules #chore @item:RST-1796407446172123
 
 ## Verification
