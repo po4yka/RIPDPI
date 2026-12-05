@@ -491,8 +491,7 @@ fn tcp_chain_step_new_defaults() {
     assert_eq!(step.kind(), TcpChainStepKind::Fake);
     assert_eq!(step.offset(), OffsetExpr::absolute(5));
     assert_eq!(step.activation_filter(), None);
-    assert_eq!(step.midhost_offset(), None);
-    assert_eq!(step.fake_host_template(), None);
+    assert_eq!(step.host_fake_payload(), None);
     assert_eq!(step.tls_randrec_payload(), None);
     assert_eq!(step.ip_frag_payload(), None);
 }

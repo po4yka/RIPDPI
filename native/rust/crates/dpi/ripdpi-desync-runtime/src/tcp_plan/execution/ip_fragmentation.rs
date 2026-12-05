@@ -10,7 +10,7 @@ pub(super) fn execute(
     input: &TcpPlanStepInput<'_>,
 ) -> Result<(usize, TcpStepControl), OutboundSendError> {
     let payload = input.configured_step.ip_frag_payload();
-    let extensions = input.configured_step.ipv6_extension_payload();
+    let extensions = payload.map_or_else(Default::default, |payload| payload.ipv6_extensions);
     let (bytes_committed, control) = match send_ip_fragmented_tcp_action_named(
         ctx.writer,
         &ctx.plan.tampered,

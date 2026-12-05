@@ -9,11 +9,48 @@ pub struct TcpStepPayloadInvariantError {
     field: &'static str,
 }
 
-impl TcpStepPayloadInvariantError {
-    pub const fn new(kind: TcpChainStepKind, field: &'static str) -> Self {
-        Self { kind, field }
-    }
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TcpPayloadField {
+    HostFake,
+    FakeOrdering,
+    FakeTcpFlags,
+    OriginalTcpFlags,
+    SeqOverlap,
+    Fragmentation,
+    Ipv6Fragmentation,
+}
 
+impl TcpPayloadField {
+    const fn label(self) -> &'static str {
+        match self {
+            Self::HostFake => "hostfake",
+            Self::FakeOrdering => "fake ordering",
+            Self::FakeTcpFlags => "fake TCP flags",
+            Self::OriginalTcpFlags => "original TCP flags",
+            Self::SeqOverlap => "sequence-overlap",
+            Self::Fragmentation => "fragmentation",
+            Self::Ipv6Fragmentation => "IPv6 fragmentation",
+        }
+    }
+}
+
+impl TcpChainStepKind {
+    pub fn check_payload_field(self, field: TcpPayloadField) -> Result<(), TcpStepPayloadInvariantError> {
+        let accepted = match field {
+            TcpPayloadField::HostFake => matches!(self, Self::HostFake),
+            TcpPayloadField::FakeOrdering => self.supports_fake_ordering(),
+            TcpPayloadField::FakeTcpFlags => self.supports_fake_tcp_flags(),
+            TcpPayloadField::OriginalTcpFlags => self.supports_orig_tcp_flags(),
+            TcpPayloadField::SeqOverlap => matches!(self, Self::SeqOverlap),
+            TcpPayloadField::Fragmentation => matches!(self, Self::TlsRandRec | Self::IpFrag2),
+            TcpPayloadField::Ipv6Fragmentation => matches!(self, Self::IpFrag2),
+        };
+        if accepted { Ok(()) } else { Err(TcpStepPayloadInvariantError { kind: self, field: field.label() }) }
+    }
+}
+
+impl TcpStepPayloadInvariantError {
     pub const fn kind(&self) -> TcpChainStepKind {
         self.kind
     }
@@ -34,26 +71,26 @@ impl std::error::Error for TcpStepPayloadInvariantError {}
 impl TcpChainStep {
     pub fn validate_payload_family(&self) -> Result<(), TcpStepPayloadInvariantError> {
         let kind = self.kind();
-        if !kind.supports_fake_ordering() && self.fake_ordering() != TcpFakeOrdering::before_each_duplicate() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "fake ordering"));
+        if self.fake_ordering() != TcpFakeOrdering::before_each_duplicate() {
+            kind.check_payload_field(TcpPayloadField::FakeOrdering)?;
         }
-        if !kind.supports_fake_tcp_flags() && self.fake_flag_overrides() != TcpFlagOverrides::disabled() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "fake TCP flags"));
+        if self.fake_flag_overrides() != TcpFlagOverrides::disabled() {
+            kind.check_payload_field(TcpPayloadField::FakeTcpFlags)?;
         }
-        if !kind.supports_orig_tcp_flags() && self.original_flag_overrides() != TcpFlagOverrides::disabled() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "original TCP flags"));
+        if self.original_flag_overrides() != TcpFlagOverrides::disabled() {
+            kind.check_payload_field(TcpPayloadField::OriginalTcpFlags)?;
         }
-        if kind != TcpChainStepKind::SeqOverlap && self.seq_overlap_storage_active() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "sequence-overlap"));
+        if self.seq_overlap_storage_active() {
+            kind.check_payload_field(TcpPayloadField::SeqOverlap)?;
         }
-        if kind != TcpChainStepKind::HostFake && self.hostfake_storage_active() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "hostfake"));
+        if self.hostfake_storage_active() {
+            kind.check_payload_field(TcpPayloadField::HostFake)?;
         }
-        if kind != TcpChainStepKind::TlsRandRec && kind != TcpChainStepKind::IpFrag2 && self.fragment_storage_active() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "fragmentation"));
+        if self.fragment_storage_active() {
+            kind.check_payload_field(TcpPayloadField::Fragmentation)?;
         }
-        if kind != TcpChainStepKind::IpFrag2 && self.ipv6_extension_payload() != TcpIpv6ExtensionPayload::default() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "IPv6 fragmentation"));
+        if self.ipv6_extension_payload() != TcpIpv6ExtensionPayload::default() {
+            kind.check_payload_field(TcpPayloadField::Ipv6Fragmentation)?;
         }
         Ok(())
     }

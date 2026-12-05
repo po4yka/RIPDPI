@@ -97,14 +97,14 @@ impl TcpChainStepKind {
         matches!(self, Self::TlsRec | Self::TlsRandRec)
     }
 
-    pub const fn supports_fake_tcp_flags(self) -> bool {
+    const fn supports_fake_tcp_flags(self) -> bool {
         matches!(
             self,
             Self::SeqOverlap | Self::Fake | Self::FakeSplit | Self::FakeDisorder | Self::HostFake | Self::FakeRst
         )
     }
 
-    pub const fn supports_orig_tcp_flags(self) -> bool {
+    const fn supports_orig_tcp_flags(self) -> bool {
         matches!(
             self,
             Self::Split
@@ -119,7 +119,7 @@ impl TcpChainStepKind {
         )
     }
 
-    pub const fn supports_fake_ordering(self) -> bool {
+    const fn supports_fake_ordering(self) -> bool {
         matches!(self, Self::Fake | Self::FakeSplit | Self::FakeDisorder | Self::HostFake)
     }
 
@@ -210,26 +210,14 @@ impl TcpChainStep {
         self
     }
 
-    pub const fn midhost_offset(&self) -> Option<OffsetExpr> {
-        self.payload.midhost_offset()
-    }
-
     pub fn with_midhost_offset(mut self, midhost_offset: Option<OffsetExpr>) -> Self {
         self.payload.set_midhost_offset(midhost_offset);
         self
     }
 
-    pub fn fake_host_template(&self) -> Option<&str> {
-        self.payload.fake_host_template()
-    }
-
     pub fn with_fake_host_template(mut self, fake_host_template: Option<String>) -> Self {
         self.payload.set_fake_host_template(fake_host_template);
         self
-    }
-
-    pub const fn random_fake_host(&self) -> bool {
-        self.payload.random_fake_host()
     }
 
     pub fn with_random_fake_host(mut self, random_fake_host: bool) -> Self {

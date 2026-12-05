@@ -12,7 +12,7 @@ pub use fake::{TcpFakeOrdering, TcpFakePayload};
 pub use flags::TcpFlagOverrides;
 pub use fragments::{TcpIpFragPayload, TcpIpv6ExtensionPayload};
 pub use host_fake::TcpHostFakePayload;
-pub use invariant::TcpStepPayloadInvariantError;
+pub use invariant::{TcpPayloadField, TcpStepPayloadInvariantError};
 pub use seq_overlap::TcpSeqOverlapPayload;
 pub use tls_prelude::TcpTlsRandRecPayload;
 pub(crate) use typed::TcpStepPayloadStorage;
@@ -150,6 +150,6 @@ mod tests {
         });
         drop(template);
 
-        assert_eq!(step.fake_host_template(), Some("cdn.example"));
+        assert_eq!(step.host_fake_payload().and_then(|payload| payload.fake_host_template), Some("cdn.example"));
     }
 }

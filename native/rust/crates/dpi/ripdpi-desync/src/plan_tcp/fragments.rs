@@ -3,7 +3,7 @@ use ripdpi_config::TcpChainStep;
 use ripdpi_ipfrag::Ipv6ExtHeaders;
 
 fn ipv6_ext_from_tcp_step(step: &TcpChainStep) -> Ipv6ExtHeaders {
-    let extensions = step.ipv6_extension_payload();
+    let extensions = step.ip_frag_payload().map_or_else(Default::default, |payload| payload.ipv6_extensions);
     Ipv6ExtHeaders {
         hop_by_hop: extensions.hop_by_hop,
         dest_opt: extensions.dest_opt,

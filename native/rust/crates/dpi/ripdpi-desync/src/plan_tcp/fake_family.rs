@@ -51,15 +51,16 @@ pub(super) fn push_fake_chunk_actions(
 }
 
 pub(super) fn push_hostfake_actions(actions: &mut Vec<DesyncAction>, plan: HostfakePlan<'_>) -> TcpChainStepKind {
+    let host_fake = plan.step.host_fake_payload();
     let resolved =
         resolve_hostfake_span(plan.step, plan.tampered, plan.step_start as usize, plan.step_end as usize, plan.seed)
             .and_then(|span| {
                 let fake = build_hostfake_region_bytes(
                     plan.tampered,
                     span,
-                    plan.step.fake_host_template(),
+                    host_fake.as_ref().and_then(|payload| payload.fake_host_template),
                     plan.seed,
-                    plan.step.random_fake_host(),
+                    host_fake.as_ref().is_some_and(|payload| payload.random_fake_host),
                 )?;
                 Some((span, fake))
             });

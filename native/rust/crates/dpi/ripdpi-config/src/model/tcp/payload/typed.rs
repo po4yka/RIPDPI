@@ -145,36 +145,15 @@ impl TcpStepPayloadStorage {
         }
     }
 
-    pub(crate) const fn midhost_offset(&self) -> Option<OffsetExpr> {
-        match self {
-            Self::HostFake(payload) => payload.midhost_offset,
-            _ => None,
-        }
-    }
-
     pub(crate) fn set_midhost_offset(&mut self, midhost_offset: Option<OffsetExpr>) {
         if let Self::HostFake(payload) = self {
             payload.midhost_offset = midhost_offset;
         }
     }
 
-    pub(crate) fn fake_host_template(&self) -> Option<&str> {
-        match self {
-            Self::HostFake(payload) => payload.fake_host_template.as_deref(),
-            _ => None,
-        }
-    }
-
     pub(crate) fn set_fake_host_template(&mut self, fake_host_template: Option<String>) {
         if let Self::HostFake(payload) = self {
             payload.fake_host_template = fake_host_template;
-        }
-    }
-
-    pub(crate) const fn random_fake_host(&self) -> bool {
-        match self {
-            Self::HostFake(payload) => payload.random_fake_host,
-            _ => false,
         }
     }
 

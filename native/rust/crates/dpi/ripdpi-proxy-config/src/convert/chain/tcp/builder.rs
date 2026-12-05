@@ -1,6 +1,6 @@
 use ripdpi_config::{
     ActivationFilter, FakeOrder, FakeSeqMode, OffsetExpr, TcpChainStep, TcpChainStepKind, TcpFakeOrdering,
-    TcpFakePayload, TcpFlagOverrides, TcpHostFakePayload, TcpIpFragPayload, TcpIpv6ExtensionPayload,
+    TcpFakePayload, TcpFlagOverrides, TcpHostFakePayload, TcpIpFragPayload, TcpIpv6ExtensionPayload, TcpPayloadField,
     TcpSeqOverlapPayload, TcpStepCommon, TcpStepPayloadInvariantError, TcpTlsRandRecPayload, TcpTypedChainStep,
 };
 
@@ -117,19 +117,17 @@ struct LegacyTcpPayloadFields {
 
 impl LegacyTcpPayloadFields {
     fn validate(&self, kind: TcpChainStepKind) -> Result<(), TcpStepPayloadInvariantError> {
-        if kind != TcpChainStepKind::HostFake
-            && (self.midhost_offset.is_some() || self.fake_host_template.is_some() || self.random_fake_host)
-        {
-            return Err(TcpStepPayloadInvariantError::new(kind, "hostfake"));
+        if self.midhost_offset.is_some() || self.fake_host_template.is_some() || self.random_fake_host {
+            kind.check_payload_field(TcpPayloadField::HostFake)?;
         }
-        if !kind.supports_fake_ordering() && self.fake_ordering != TcpFakeOrdering::before_each_duplicate() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "fake ordering"));
+        if self.fake_ordering != TcpFakeOrdering::before_each_duplicate() {
+            kind.check_payload_field(TcpPayloadField::FakeOrdering)?;
         }
-        if !kind.supports_fake_tcp_flags() && self.fake_flags != TcpFlagOverrides::disabled() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "fake TCP flags"));
+        if self.fake_flags != TcpFlagOverrides::disabled() {
+            kind.check_payload_field(TcpPayloadField::FakeTcpFlags)?;
         }
-        if !kind.supports_orig_tcp_flags() && self.original_flags != TcpFlagOverrides::disabled() {
-            return Err(TcpStepPayloadInvariantError::new(kind, "original TCP flags"));
+        if self.original_flags != TcpFlagOverrides::disabled() {
+            kind.check_payload_field(TcpPayloadField::OriginalTcpFlags)?;
         }
         Ok(())
     }

@@ -16,12 +16,13 @@ impl HostFakePayload {
         span: HostFakeSpan,
         seed: u32,
     ) -> Result<Self, OutboundSendError> {
+        let host_fake = configured_step.host_fake_payload();
         let fake_host = build_hostfake_region_bytes(
             buffer,
             span,
-            configured_step.fake_host_template(),
+            host_fake.as_ref().and_then(|payload| payload.fake_host_template),
             seed,
-            configured_step.random_fake_host(),
+            host_fake.as_ref().is_some_and(|payload| payload.random_fake_host),
         )
         .ok_or_else(|| {
             OutboundSendError::transport(io::Error::new(

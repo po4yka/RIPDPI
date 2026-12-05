@@ -32,7 +32,7 @@ impl TcpChainStep {
         self.payload.ip_frag_payload()
     }
 
-    pub const fn ipv6_extension_payload(&self) -> TcpIpv6ExtensionPayload {
+    pub(crate) const fn ipv6_extension_payload(&self) -> TcpIpv6ExtensionPayload {
         self.payload.ipv6_extension_payload()
     }
 

@@ -573,11 +573,9 @@ fn parses_hostfake_tcp_chain_step_payload() {
         ripdpi_config::OffsetExpr::tls_marker(ripdpi_config::OffsetBase::ExtLen, 0)
     );
     assert!(matches!(group.actions.tcp_chain[1].kind(), TcpChainStepKind::HostFake));
-    assert_eq!(
-        group.actions.tcp_chain[1].midhost_offset(),
-        Some(ripdpi_config::OffsetExpr::marker(ripdpi_config::OffsetBase::MidSld, 0))
-    );
-    assert_eq!(group.actions.tcp_chain[1].fake_host_template(), Some("googlevideo.com"));
+    let host_fake = group.actions.tcp_chain[1].host_fake_payload().expect("hostfake payload");
+    assert_eq!(host_fake.midhost_offset, Some(ripdpi_config::OffsetExpr::marker(ripdpi_config::OffsetBase::MidSld, 0)));
+    assert_eq!(host_fake.fake_host_template, Some("googlevideo.com"));
 }
 
 #[test]

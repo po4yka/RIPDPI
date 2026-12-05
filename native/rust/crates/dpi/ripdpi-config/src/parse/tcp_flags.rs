@@ -1,4 +1,4 @@
-use crate::{ConfigError, TcpChainStepKind};
+use crate::{ConfigError, TcpChainStepKind, TcpPayloadField};
 
 pub const TCP_FLAG_FIN: u16 = 0x001;
 pub const TCP_FLAG_SYN: u16 = 0x002;
@@ -77,13 +77,13 @@ pub fn validate_tcp_flag_masks(
     if (orig_set & orig_unset) != 0 {
         return Err(ConfigError::invalid(field_name, Some("overlapping original set/unset masks")));
     }
-    if (fake_set != 0 || fake_unset != 0) && !kind.supports_fake_tcp_flags() {
+    if (fake_set != 0 || fake_unset != 0) && kind.check_payload_field(TcpPayloadField::FakeTcpFlags).is_err() {
         return Err(ConfigError::invalid(field_name, Some("fake TCP flag masks are not supported for this step kind")));
     }
     if kind == TcpChainStepKind::FakeRst && (fake_unset & TCP_FLAG_RST) != 0 {
         return Err(ConfigError::invalid(field_name, Some("fakerst must not unset the rst flag")));
     }
-    if (orig_set != 0 || orig_unset != 0) && !kind.supports_orig_tcp_flags() {
+    if (orig_set != 0 || orig_unset != 0) && kind.check_payload_field(TcpPayloadField::OriginalTcpFlags).is_err() {
         return Err(ConfigError::invalid(
             field_name,
             Some("original TCP flag masks are not supported for this step kind"),
