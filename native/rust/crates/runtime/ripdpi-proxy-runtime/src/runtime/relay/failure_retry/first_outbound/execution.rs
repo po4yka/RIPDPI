@@ -7,7 +7,6 @@ use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 impl FirstOutboundSession {
-    #[allow(clippy::too_many_arguments)]
     pub(super) fn execute_first_write(
         &mut self,
         upstream: &mut TcpStream,

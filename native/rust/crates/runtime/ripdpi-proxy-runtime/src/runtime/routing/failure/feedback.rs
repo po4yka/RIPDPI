@@ -26,12 +26,6 @@ pub(super) fn record_failure_feedback(
 
     if matches!(failure.class, RuntimeFailureClass::TlsAlert | RuntimeFailureClass::TlsHandshakeFailure) {
         let targets = preferred_targets_for_transport(state, target, host, RuntimeTransportProtocol::Tcp);
-        // The learner update is the side effect of this call (the wrapper is
-        // currently infallible, so the TLS post-client-hello failure already
-        // reaches the learner). Propagate its result with `?` to match the
-        // sibling adaptive calls below and the UDP-path feedback — the last
-        // feedback call still using `let _ =` — so that if the wrapper ever
-        // becomes fallible the error surfaces instead of being silently dropped.
         // The recorded failure lets a later TCP success emit
         // `TCP_POST_CLIENT_HELLO_FAILURE_TCP_OK`.
         state.note_direct_path_tls_post_client_hello_failure(host, &targets);

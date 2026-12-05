@@ -182,7 +182,7 @@ fn block_signal_requires_two_confirmations_within_window() {
     assert_eq!(state.last_block_provider.as_deref(), Some("rkn"));
 
     let record = policy.learned_hosts(&config).get("example.org").expect("blocked host");
-    assert!(record.host_has_active_block(now_millis()));
+    assert!(record.has_active_block(now_millis()));
     assert_eq!(record.last_block_signal, Some(BlockSignal::TcpReset));
     assert_eq!(record.last_block_provider.as_deref(), Some("rkn"));
 
@@ -441,33 +441,33 @@ fn normalize_allows_real_user_domains() {
     assert_eq!(normalize_learned_host("signal.org"), Some("signal.org".to_string()));
 }
 
-// ---- host_has_active_penalty tests ----
+// ---- has_active_penalty tests ----
 
 #[test]
 fn penalty_active_when_expiry_in_future() {
     let mut record = LearnedHostRecord::default();
     record.group_stats.insert(0, LearnedGroupStats { penalty_until_ms: 1000, ..Default::default() });
-    assert!(record.host_has_active_penalty(500));
+    assert!(record.has_active_penalty(500));
 }
 
 #[test]
 fn penalty_expired_when_expiry_equals_now() {
     let mut record = LearnedHostRecord::default();
     record.group_stats.insert(0, LearnedGroupStats { penalty_until_ms: 1000, ..Default::default() });
-    assert!(!record.host_has_active_penalty(1000));
+    assert!(!record.has_active_penalty(1000));
 }
 
 #[test]
 fn penalty_expired_when_expiry_in_past() {
     let mut record = LearnedHostRecord::default();
     record.group_stats.insert(0, LearnedGroupStats { penalty_until_ms: 500, ..Default::default() });
-    assert!(!record.host_has_active_penalty(1000));
+    assert!(!record.has_active_penalty(1000));
 }
 
 #[test]
 fn no_penalty_when_group_stats_empty() {
     let record = LearnedHostRecord::default();
-    assert!(!record.host_has_active_penalty(1000));
+    assert!(!record.has_active_penalty(1000));
 }
 
 #[test]
@@ -475,7 +475,7 @@ fn penalty_active_when_any_group_has_future_expiry() {
     let mut record = LearnedHostRecord::default();
     record.group_stats.insert(0, LearnedGroupStats { penalty_until_ms: 100, ..Default::default() });
     record.group_stats.insert(1, LearnedGroupStats { penalty_until_ms: 2000, ..Default::default() });
-    assert!(record.host_has_active_penalty(500));
+    assert!(record.has_active_penalty(500));
 }
 
 // ---- persist debounce tests ----
