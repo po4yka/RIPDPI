@@ -441,20 +441,20 @@ impl RelaySharedSession {
         Ok(())
     }
 
-    pub(super) fn observe_inbound_payload(&self, payload: &[u8]) -> bool {
+    pub(super) fn observe_inbound_payload(&self, payload: &[u8], rotates: bool) -> bool {
         if let Ok(mut state) = self.state.lock() {
             RuntimeState::observe_session_inbound_payload(&mut state, payload);
         }
-        self.rotation_eligible()
+        rotates && self.rotation_eligible()
     }
 
-    pub(super) fn observe_outbound_payload(&self, payload: &[u8]) -> io::Result<OutboundObservation> {
+    pub(super) fn observe_outbound_payload(&self, payload: &[u8], rotates: bool) -> io::Result<OutboundObservation> {
         let (is_new_round, progress) = {
             let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
             let is_new_round = RuntimeState::outbound_payload_count_this_round(&state) == 0;
             (is_new_round, RuntimeState::observe_session_outbound_payload(&mut state, payload))
         };
-        Ok(OutboundObservation { is_new_round, progress, rotation_eligible: self.rotation_eligible() })
+        Ok(OutboundObservation { is_new_round, progress, rotation_eligible: rotates && self.rotation_eligible() })
     }
 }
 

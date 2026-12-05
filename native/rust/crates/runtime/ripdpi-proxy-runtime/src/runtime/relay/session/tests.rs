@@ -13,7 +13,7 @@ fn first_outbound_attempt_survives_duplex_handoff() {
 #[test]
 fn neutral_response_cannot_reward_a_delayed_send_or_become_accepted() {
     let shared = FirstOutboundSession::new().into_relay_session().into_shared();
-    shared.observe_inbound_payload(b"received closure");
+    shared.observe_inbound_payload(b"received closure", false);
     shared.begin_fake_ttl_send().expect("begin overlapping send");
     shared.finish_first_response(FirstResponseOutcome::Neutral).expect("neutral first response");
     let attempt = FakeTtlAttempt { ttl: 7, generation: 12, revision: 3 };

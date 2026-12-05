@@ -91,8 +91,7 @@ pub(super) fn copy_inbound_half(
                 if track_replies {
                     state.note_target_reply(&mut witness);
                 }
-                let rotation_eligible = session.observe_inbound_payload(&buffer[..n]);
-                if rotation.is_some() && rotation_eligible {
+                if session.observe_inbound_payload(&buffer[..n], rotation.is_some()) {
                     observe_rotation_inbound_chunk(
                         state,
                         target,
@@ -185,7 +184,7 @@ pub(super) fn flush_outbound_payload(
     payload: &[u8],
 ) -> io::Result<()> {
     let OutboundObservation { is_new_round, progress, rotation_eligible } =
-        session.observe_outbound_payload(payload)?;
+        session.observe_outbound_payload(payload, rotation.is_some())?;
     let mut remembered = remembered_host.lock().map_err(|_| io::Error::other("remembered host mutex poisoned"))?;
     if progress.stream_start == 0
         && let Some(host) = state.extract_relay_payload_host(payload)
