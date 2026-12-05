@@ -32,7 +32,7 @@ Repair the five confirmed VPN-03 findings with independent regression evidence a
 
 - Coordinator: portfolio, OpenSpec, integration, `classify.rs` and ingress validation, final combined gates.
 - Association worker: `ripdpi-tunnel-core/src/io_loop/udp_assoc/**` and DNS lease housekeeping. F2 and F3 remain separate commits.
-- Datagram worker: `ripdpi-tunnel-core/src/session/udp.rs`, its tests, and `io_loop/packet/udp_response.rs` plus fragmentation helpers.
+- Datagram worker: `ripdpi-tunnel-core/src/session/udp.rs`, its tests, and `io_loop/reply/udp_response.rs` plus fragmentation helpers.
 - Provider worker: Xray/local-hop configuration and provider regression tests. Coordinate `worker/spawn.rs` changes with the association owner; do not write it concurrently.
 - Cargo.lock, dependency versions, proto, locale sets, generated baselines and golden files have no planned changes. Coordinator owns any required contract snapshot regeneration.
 - Each writer uses a separate worktree. Review agents are read-only. No worker pushes or integrates main.

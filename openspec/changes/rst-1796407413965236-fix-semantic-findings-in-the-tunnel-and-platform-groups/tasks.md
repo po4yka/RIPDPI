@@ -10,9 +10,9 @@ One session owns `native/rust/crates/tunnel/ripdpi-tunnel-core` and `native/rust
 
 ## Execution
 
-- [ ] RST-1796407441184206 Re-lay out tunnel-core io_loop and split the packet module #chore @item:RST-1796407413965236
-- [ ] RST-1796407441840214 Move UDP association state and eviction into the registry #chore @item:RST-1796407413965236
-- [ ] RST-1796407442441887 Re-lay out or narrow the runtime-platform socket module #chore @item:RST-1796407413965236
+- [x] RST-1796407441184206 Re-lay out tunnel-core io_loop and split the packet module #chore @item:RST-1796407413965236
+- [x] RST-1796407441840214 Move UDP association state and eviction into the registry #chore @item:RST-1796407413965236
+- [x] RST-1796407442441887 Re-lay out or narrow the runtime-platform socket module #chore @item:RST-1796407413965236
 
 ## Verification
 
