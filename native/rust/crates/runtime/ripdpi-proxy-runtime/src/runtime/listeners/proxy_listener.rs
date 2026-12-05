@@ -23,6 +23,14 @@ impl UnixProxyListener {
         let listener = listener_platform::bind_unix_listener(path)?;
         Ok(Self { listener, path: path.to_owned() })
     }
+
+    fn set_nonblocking(&self, nonblocking: bool) -> io::Result<()> {
+        self.listener.set_nonblocking(nonblocking)
+    }
+
+    fn accept(&self) -> io::Result<ClientStream> {
+        self.listener.accept().map(|(stream, _addr)| ClientStream::Unix(stream))
+    }
 }
 
 impl std::fmt::Debug for UnixProxyListener {
@@ -54,14 +62,14 @@ impl ProxyListener {
     pub(super) fn set_nonblocking(&self, nonblocking: bool) -> io::Result<()> {
         match self {
             Self::Tcp(listener) => listener.set_nonblocking(nonblocking),
-            Self::Unix(listener) => listener.listener.set_nonblocking(nonblocking),
+            Self::Unix(listener) => listener.set_nonblocking(nonblocking),
         }
     }
 
     pub(super) fn accept(&self) -> io::Result<ClientStream> {
         match self {
             Self::Tcp(listener) => listener.accept().map(|(stream, _addr)| ClientStream::Tcp(stream)),
-            Self::Unix(listener) => listener.listener.accept().map(|(stream, _addr)| ClientStream::Unix(stream)),
+            Self::Unix(listener) => listener.accept(),
         }
     }
 

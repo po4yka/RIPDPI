@@ -36,16 +36,10 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         let target = upstream.peer_addr().expect("target");
         origin.write_all(&response[..3]).expect("partial closure header");
         app.write_all(b"x").expect("unread client continuation");
-        let FirstResponse::Continuation(reader) = read_first_response(
-            &state,
-            target,
-            HOST,
-            &mut upstream,
-            request,
-            Some(&client),
-            FirstResponseReader::new(&state, request),
-        )
-        .expect("pending closure") else {
+        let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, request))
+            .read_first_response(&state, target, HOST, &mut upstream, request, Some(&client))
+            .expect("pending closure")
+        else {
             panic!("partial closure retains its response owner");
         };
         let pending = PendingFirstResponse {
@@ -163,16 +157,10 @@ fn dpi38_pending_close_delimited_body_distinguishes_real_client_rst_from_write_f
         let target = upstream.peer_addr().expect("target");
         origin.write_all(RESPONSE).expect("retained close-delimited body source");
         app.write_all(b"x").expect("owned outbound continuation");
-        let FirstResponse::Continuation(reader) = read_first_response(
-            &state,
-            target,
-            HOST,
-            &mut upstream,
-            REQUEST,
-            Some(&client),
-            FirstResponseReader::new(&state, REQUEST),
-        )
-        .expect("pending HTTP response") else {
+        let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, REQUEST))
+            .read_first_response(&state, target, HOST, &mut upstream, REQUEST, Some(&client))
+            .expect("pending HTTP response")
+        else {
             panic!("close-delimited body remains incomplete before EOF");
         };
         let pending = PendingFirstResponse {

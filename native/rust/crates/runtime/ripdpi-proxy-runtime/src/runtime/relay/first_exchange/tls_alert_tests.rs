@@ -172,22 +172,16 @@ fn dpi38_tls12_warning_survives_each_first_record_split() {
             let target = upstream.peer_addr().expect("target");
             origin.write_all(&response[..split]).expect("response prefix");
             app.write_all(b"x").expect("owned client continuation");
-            let FirstResponse::Continuation(reader) = read_first_response(
-                &state,
-                target,
-                None,
-                &mut upstream,
-                &request,
-                Some(&client),
-                FirstResponseReader::new(&state, &request),
-            )
-            .expect("read split response") else {
+            let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, &request))
+                .read_first_response(&state, target, None, &mut upstream, &request, Some(&client))
+                .expect("read split response")
+            else {
                 panic!("TLS 1.2 warning or partial ServerHello must wait at split {split}");
             };
             origin.write_all(&response[split..]).expect("response remainder");
-            let FirstResponse::Forward(mut bytes, _) =
-                read_first_response(&state, target, None, &mut upstream, &request, None, *reader)
-                    .expect("complete split response")
+            let FirstResponse::Forward(mut bytes, _) = (*reader)
+                .read_first_response(&state, target, None, &mut upstream, &request, None)
+                .expect("complete split response")
             else {
                 panic!("valid independent TLS 1.2 flight must be forwarded at split {split}");
             };
@@ -214,14 +208,13 @@ fn dpi38_alert_window_includes_the_initial_response_wait() {
         let _ = released.recv_timeout(Duration::from_secs(2));
     });
     let started = Instant::now();
-    let result = read_first_response(
+    let result = (FirstResponseReader::new(&state, RUNTIME_DEFAULT_FAKE_TLS)).read_first_response(
         &state,
         target,
         None,
         &mut upstream,
         RUNTIME_DEFAULT_FAKE_TLS,
         None,
-        FirstResponseReader::new(&state, RUNTIME_DEFAULT_FAKE_TLS),
     );
     let elapsed = started.elapsed();
     let _ = release.send(());
@@ -272,16 +265,11 @@ fn dpi38_tls12_alert_messages_follow_wire_order_before_closure() {
         origin.write_all(&response).expect("original source records");
         let target = upstream.peer_addr().expect("target");
         upstream.set_read_timeout(Some(Duration::from_secs(2))).expect("bounded oracle read");
-        let FirstResponse::Failure { failure, response_bytes: Some(mut bytes) } = read_first_response(
-            &state,
-            target,
-            None,
-            &mut upstream,
-            &request,
-            None,
-            FirstResponseReader::new(&state, &request),
-        )
-        .expect("classify actual alert records") else {
+        let FirstResponse::Failure { failure, response_bytes: Some(mut bytes) } =
+            (FirstResponseReader::new(&state, &request))
+                .read_first_response(&state, target, None, &mut upstream, &request, None)
+                .expect("classify actual alert records")
+        else {
             panic!("fatal before close_notify must not be hidden by a warning");
         };
         assert_eq!(failure.class.as_str(), "tls_alert");
@@ -304,16 +292,10 @@ fn dpi38_tls12_record_fragmented_warning_retains_exact_flight() {
     upstream.set_read_timeout(Some(Duration::from_secs(2))).expect("bounded oracle read");
     origin.write_all(&response).expect("fragmented alert and ServerHello");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Forward(mut bytes, _) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        &request,
-        None,
-        FirstResponseReader::new(&state, &request),
-    )
-    .expect("observe exact source bytes") else {
+    let FirstResponse::Forward(mut bytes, _) = (FirstResponseReader::new(&state, &request))
+        .read_first_response(&state, target, None, &mut upstream, &request, None)
+        .expect("observe exact source bytes")
+    else {
         panic!("complete TLS 1.2 warning before a valid ServerHello is not a DPI failure");
     };
     assert_eq!(bytes, response[..bytes.len()]);
@@ -335,22 +317,16 @@ fn dpi38_partial_outbound_header_keeps_alert_observation() {
     origin.write_all(&response[..7]).expect("warning prefix");
     app.write_all(b"x").expect("owned continuation");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        partial_request,
-        Some(&client),
-        FirstResponseReader::new(&state, partial_request),
-    )
-    .expect("inspect a TLS header flushed before the rest of its ClientHello") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, partial_request))
+        .read_first_response(&state, target, None, &mut upstream, partial_request, Some(&client))
+        .expect("inspect a TLS header flushed before the rest of its ClientHello")
+    else {
         panic!("a partial outbound TLS header must retain warning observation");
     };
     origin.write_all(&response[7..]).expect("ServerHello flight");
-    let FirstResponse::Forward(mut bytes, _) =
-        read_first_response(&state, target, None, &mut upstream, partial_request, None, *reader)
-            .expect("finish independently accepted TLS flight")
+    let FirstResponse::Forward(mut bytes, _) = (*reader)
+        .read_first_response(&state, target, None, &mut upstream, partial_request, None)
+        .expect("finish independently accepted TLS flight")
     else {
         panic!("valid continuation must forward");
     };
@@ -382,16 +358,9 @@ fn dpi38_partial_header_malformed_alert_cannot_succeed() {
     let (mut upstream, mut origin) = pair();
     origin.write_all(alert).expect("malformed alert source bytes");
     let target = upstream.peer_addr().expect("target");
-    let result = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        request,
-        None,
-        FirstResponseReader::new(&state, request),
-    )
-    .expect("malformed response observation");
+    let result = (FirstResponseReader::new(&state, request))
+        .read_first_response(&state, target, None, &mut upstream, request, None)
+        .expect("malformed response observation");
     let FirstResponse::Neutral(bytes) = result else {
         panic!("an unconfirmed partial request requires exact neutral forwarding");
     };
@@ -406,16 +375,10 @@ fn dpi38_complete_malformed_alert_after_full_hello_is_a_generic_failure() {
     let (mut upstream, mut origin) = pair();
     origin.write_all(alert).expect("complete malformed alert source bytes");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Failure { failure, response_bytes: Some(bytes) } = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        &request,
-        None,
-        FirstResponseReader::new(&state, &request),
-    )
-    .expect("recognized ClientHello error contract") else {
+    let FirstResponse::Failure { failure, response_bytes: Some(bytes) } = (FirstResponseReader::new(&state, &request))
+        .read_first_response(&state, target, None, &mut upstream, &request, None)
+        .expect("recognized ClientHello error contract")
+    else {
         panic!("a complete malformed response to a recognized ClientHello keeps its generic failure");
     };
     assert_eq!(failure.class.as_str(), "tls_handshake_failure");
@@ -439,16 +402,10 @@ fn dpi38_sni_free_client_hello_retains_configured_tls_observation() {
     origin.write_all(&response[..7]).expect("warning before ServerHello");
     app.write_all(b"x").expect("owned continuation");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        &request,
-        Some(&client),
-        FirstResponseReader::new(&state, &request),
-    )
-    .expect("inspect a ClientHello without SNI") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, &request))
+        .read_first_response(&state, target, None, &mut upstream, &request, Some(&client))
+        .expect("inspect a ClientHello without SNI")
+    else {
         panic!("SNI is not a TLS framing requirement");
     };
     let rest = response[7..].to_vec();
@@ -456,7 +413,7 @@ fn dpi38_sni_free_client_hello_retains_configured_tls_observation() {
         std::thread::sleep(Duration::from_millis(500));
         origin.write_all(&rest).expect("remaining independently accepted flight");
     });
-    let result = read_first_response(&state, target, None, &mut upstream, &request, None, *reader);
+    let result = (*reader).read_first_response(&state, target, None, &mut upstream, &request, None);
     origin_worker.join().expect("owned origin worker");
     let FirstResponse::Forward(mut bytes, _) = result.expect("configured partial timeout applies without SNI") else {
         panic!("SNI-free TLS must keep its configured 1000ms budget");
@@ -479,14 +436,13 @@ fn dpi38_alert_window_exhaustion_is_neutral_with_exact_bytes() {
     let started = Instant::now();
     let (sent, received) = std::sync::mpsc::sync_channel(1);
     let worker = std::thread::spawn(move || {
-        let result = read_first_response(
+        let result = (FirstResponseReader::new(&state, RUNTIME_DEFAULT_FAKE_TLS)).read_first_response(
             &state,
             target,
             None,
             &mut upstream,
             RUNTIME_DEFAULT_FAKE_TLS,
             None,
-            FirstResponseReader::new(&state, RUNTIME_DEFAULT_FAKE_TLS),
         );
         sent.send(result).expect("inspection result");
     });
@@ -512,16 +468,10 @@ fn dpi38_alert_cap_retains_collected_and_unread_bytes() {
     upstream.set_read_timeout(Some(Duration::from_secs(2))).expect("bounded fixture read");
     origin.write_all(&response).expect("complete independently accepted TLS flight");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Neutral(mut bytes) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        &request,
-        None,
-        FirstResponseReader::new(&state, &request),
-    )
-    .expect("capped inspection") else {
+    let FirstResponse::Neutral(mut bytes) = (FirstResponseReader::new(&state, &request))
+        .read_first_response(&state, target, None, &mut upstream, &request, None)
+        .expect("capped inspection")
+    else {
         panic!("configured cap cannot manufacture failure or success");
     };
     assert_eq!(bytes, response[..8], "the lower configured limit is effective");
@@ -544,29 +494,23 @@ fn dpi38_alert_chunks_do_not_extend_the_absolute_window() {
     app.write_all(b"x").expect("owned continuation");
     let target = upstream.peer_addr().expect("target");
     let started = Instant::now();
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        request,
-        Some(&client),
-        FirstResponseReader::new(&state, request),
-    )
-    .expect("first handoff") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, request))
+        .read_first_response(&state, target, None, &mut upstream, request, Some(&client))
+        .expect("first handoff")
+    else {
         panic!("warning awaits its ServerHello");
     };
     std::thread::sleep(Duration::from_millis(125));
     origin.write_all(b"\x16").expect("next record prefix");
-    let FirstResponse::Continuation(reader) =
-        read_first_response(&state, target, None, &mut upstream, request, Some(&client), *reader)
-            .expect("second handoff")
+    let FirstResponse::Continuation(reader) = (*reader)
+        .read_first_response(&state, target, None, &mut upstream, request, Some(&client))
+        .expect("second handoff")
     else {
         panic!("partial ServerHello retains its owner");
     };
-    let FirstResponse::Neutral(bytes) =
-        read_first_response(&state, target, None, &mut upstream, request, None, *reader)
-            .expect("absolute inspection deadline")
+    let FirstResponse::Neutral(bytes) = (*reader)
+        .read_first_response(&state, target, None, &mut upstream, request, None)
+        .expect("absolute inspection deadline")
     else {
         panic!("window exhaustion is inconclusive");
     };
@@ -585,21 +529,16 @@ fn dpi38_alert_window_owner_stop_stays_interrupted() {
     origin.write_all(b"\x15\x03\x03\x00\x02\x01\x70").expect("warning prefix");
     app.write_all(b"x").expect("owned continuation");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        request,
-        Some(&client),
-        FirstResponseReader::new(&state, request),
-    )
-    .expect("pending alert window") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, request))
+        .read_first_response(&state, target, None, &mut upstream, request, Some(&client))
+        .expect("pending alert window")
+    else {
         panic!("warning remains incomplete");
     };
     control.request_shutdown();
     assert!(
-        read_first_response(&state, target, None, &mut upstream, request, None, *reader)
+        (*reader)
+            .read_first_response(&state, target, None, &mut upstream, request, None)
             .is_err_and(|error| error.kind() == io::ErrorKind::Interrupted),
         "cancellation is not window exhaustion"
     );

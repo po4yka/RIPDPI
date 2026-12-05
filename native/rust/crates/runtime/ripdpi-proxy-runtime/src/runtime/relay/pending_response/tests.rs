@@ -88,16 +88,10 @@ fn pending_response_feedback(delayed_publication: bool) {
     origin.read_exact(&mut received).expect("origin gets inactive request");
     assert_eq!(received, request);
     app.write_all(b"BODY").expect("client continuation");
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        HOST,
-        &mut upstream,
-        request,
-        Some(&client),
-        FirstResponseReader::new(&state, request),
-    )
-    .expect("handoff pending response") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, request))
+        .read_first_response(&state, target, HOST, &mut upstream, request, Some(&client))
+        .expect("handoff pending response")
+    else {
         panic!("expected unread continuation handoff");
     };
     let pending = PendingFirstResponse {

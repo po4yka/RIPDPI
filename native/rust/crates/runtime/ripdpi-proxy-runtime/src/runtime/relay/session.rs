@@ -2,7 +2,10 @@ use crate::sync::{Arc, Mutex};
 
 use std::io;
 
-use crate::runtime::state::model::desync::{EvolutionAttempt, FakeTtlAttempt};
+use crate::runtime::state::model::desync::{
+    DesyncSendRequest, EvolutionAttempt, FakeTtlAttempt, OutboundSendError, OutboundSendOutcome,
+};
+use std::net::TcpStream;
 
 use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
 
@@ -92,6 +95,14 @@ impl FirstOutboundSession {
         }
     }
 
+    pub(super) fn start_lua_flow(&mut self, state: &RuntimeState) {
+        self.lua_flow = state.new_lua_flow();
+    }
+
+    pub(super) fn discard_evolution_attempt(&mut self, state: &RuntimeState) {
+        state.discard_evolver_attempt(self.evolution_attempt.take());
+    }
+
     pub(super) fn defer_first_response(&mut self, pending: PendingFirstResponse) {
         self.first_response = FirstResponseOutcome::Pending;
         self.pending_response = Some(pending);
@@ -172,10 +183,32 @@ pub(super) struct RelaySharedSession {
     evolution_feedback: Arc<Mutex<EvolutionFeedbackLedger>>,
     state: Arc<Mutex<RuntimeSessionState>>,
     first_response: Arc<Mutex<FirstResponseOutcome>>,
-    pub(super) lua_flow: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>>,
+    lua_flow: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>>,
 }
 
 impl RelaySharedSession {
+    pub(super) fn send_desync_payload(
+        &self,
+        state: &RuntimeState,
+        writer: &mut TcpStream,
+        request: DesyncSendRequest<'_>,
+    ) -> io::Result<Result<OutboundSendOutcome, OutboundSendError>> {
+        let mut fake_ttl_attempt = self.begin_fake_ttl_send()?;
+        let mut evolution_attempt = self.begin_evolution_send()?;
+        let send_result = state.send_tcp_desync_payload(
+            writer,
+            DesyncSendRequest {
+                fake_ttl_attempt: Some(&mut fake_ttl_attempt),
+                evolution_attempt: Some(&mut evolution_attempt),
+                lua_flow: self.lua_flow.as_deref(),
+                ..request
+            },
+        );
+        let _ = self.finish_fake_ttl_send(fake_ttl_attempt)?;
+        self.finish_evolution_send(state, evolution_attempt)?;
+        Ok(send_result)
+    }
+
     pub(super) fn begin_evolution_send(&self) -> io::Result<Option<EvolutionAttempt>> {
         self.evolution_feedback.lock().map_err(|_| io::Error::other("evolution feedback mutex poisoned"))?.begin_send()
     }
@@ -204,11 +237,11 @@ impl RelaySharedSession {
         Ok(())
     }
 
-    pub(super) fn begin_fake_ttl_send(&self) -> io::Result<Option<FakeTtlAttempt>> {
+    fn begin_fake_ttl_send(&self) -> io::Result<Option<FakeTtlAttempt>> {
         self.fake_ttl_feedback.lock().map_err(|_| io::Error::other("fake TTL feedback mutex poisoned"))?.begin_send()
     }
 
-    pub(super) fn finish_fake_ttl_send(&self, attempt: Option<FakeTtlAttempt>) -> io::Result<Option<FakeTtlFeedback>> {
+    fn finish_fake_ttl_send(&self, attempt: Option<FakeTtlAttempt>) -> io::Result<Option<FakeTtlFeedback>> {
         self.fake_ttl_feedback
             .lock()
             .map_err(|_| io::Error::other("fake TTL feedback mutex poisoned"))?

@@ -214,14 +214,13 @@ pub(super) fn flush_outbound_payload(
     } else {
         None
     };
-    let mut fake_ttl_attempt = session.begin_fake_ttl_send()?;
-    let mut evolution_attempt = session.begin_evolution_send()?;
-    let send_result = state.send_tcp_desync_payload(
+    let send_result = session.send_desync_payload(
+        state,
         writer,
         DesyncSendRequest {
-            fake_ttl_attempt: Some(&mut fake_ttl_attempt),
-            evolution_attempt: Some(&mut evolution_attempt),
-            lua_flow: session.lua_flow.as_deref(),
+            fake_ttl_attempt: None,
+            evolution_attempt: None,
+            lua_flow: None,
             group_index,
             group_override: group.as_ref(),
             payload,
@@ -229,9 +228,7 @@ pub(super) fn flush_outbound_payload(
             host: host.as_deref(),
             target: peer_addr,
         },
-    );
-    let _ = session.finish_fake_ttl_send(fake_ttl_attempt)?;
-    session.finish_evolution_send(state, evolution_attempt)?;
+    )?;
     state.note_upstream_application_send_result(&send_result);
     let send_outcome = send_result.map_err(OutboundSendError::into_io_error)?;
     state.note_application_traffic(send_outcome.bytes_committed as u64, 0);
