@@ -1,0 +1,4 @@
+schema: ripdpi-change
+created: 2026-12-05
+goal: RTE-1796459435769886 Apply domestic destination route rules from the
+  bundle payload
