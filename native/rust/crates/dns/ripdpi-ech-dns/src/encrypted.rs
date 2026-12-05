@@ -92,7 +92,7 @@ fn outbound_ech_config(
 ) -> Result<Option<ripdpi_tls_profiles::OutboundEchConfig>, ripdpi_tls_profiles::EchFacadeError> {
     let request =
         ripdpi_tls_profiles::EchLookupRequest::new(inner_name, ripdpi_tls_profiles::EchLookupTransport::EncryptedDns);
-    match ripdpi_tls_profiles::resolve_outbound_ech(&request, ripdpi_tls_profiles::EchPolicy::default(), resolver)? {
+    match ripdpi_tls_profiles::EchSetup::resolve(&request, ripdpi_tls_profiles::EchPolicy::default(), resolver)? {
         ripdpi_tls_profiles::EchSetup::Real(config) => Ok(Some(config)),
         ripdpi_tls_profiles::EchSetup::Grease | ripdpi_tls_profiles::EchSetup::OptedOut => Ok(None),
     }

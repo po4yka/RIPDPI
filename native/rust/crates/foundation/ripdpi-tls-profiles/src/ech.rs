@@ -163,127 +163,116 @@ pub enum EchFacadeError {
     RetryAlreadyAttempted,
 }
 
-pub fn require_ech_backend_support(
-    backend: OutboundEchBackend,
-    config: Option<&OutboundEchConfig>,
-) -> Result<(), EchOutboundError> {
-    if config.is_none() {
-        return Ok(());
+impl EchSetup {
+    pub fn resolve(
+        request: &EchLookupRequest<'_>,
+        policy: EchPolicy,
+        resolver: &impl OutboundEchResolver,
+    ) -> Result<Self, EchFacadeError> {
+        if policy.backend_opt_out == Some(request.backend) {
+            return Ok(Self::OptedOut);
+        }
+        if !policy.enabled {
+            return Err(EchFacadeError::Disabled);
+        }
+        if request.transport != EchLookupTransport::EncryptedDns {
+            return Err(EchFacadeError::PlainDnsForbidden);
+        }
+
+        match resolver.resolve_https_ech_config_list(request)? {
+            EchLookupOutcome::Available { public_name, config_list } => {
+                Ok(Self::Real(OutboundEchConfig::new(public_name, config_list)?))
+            }
+            EchLookupOutcome::NotPublished if policy.grease_when_unavailable => Ok(Self::Grease),
+            EchLookupOutcome::NotPublished => Err(EchFacadeError::NotPublished),
+            EchLookupOutcome::ResolutionFailed(_) if policy.grease_when_unavailable => {
+                // Opportunistic ECH: a blocked or failed lookup must not stop the
+                // connection, but the downgrade to GREASE must be visible.
+                tracing::warn!("ech.lookup_failed: sending ECH GREASE, the real SNI is not encrypted");
+                Ok(Self::Grease)
+            }
+            EchLookupOutcome::ResolutionFailed(error) => Err(EchFacadeError::LookupFailed(error)),
+        }
     }
-    match backend {
-        OutboundEchBackend::Rustls => Ok(()),
-        OutboundEchBackend::Boring => Ok(()),
+
+    pub fn configure_boring(&self, config: &mut boring::ssl::ConnectConfiguration) -> Result<(), EchFacadeError> {
+        match self {
+            EchSetup::Real(ech_config) => ech_config.configure_boring(config)?,
+            EchSetup::Grease => config.set_enable_ech_grease(true),
+            EchSetup::OptedOut => {}
+        }
+        Ok(())
+    }
+
+    pub fn configure_rustls(
+        &self,
+        builder: rustls::ConfigBuilder<rustls::ClientConfig, rustls::WantsVersions>,
+    ) -> Result<rustls::ConfigBuilder<rustls::ClientConfig, rustls::WantsVerifier>, EchFacadeError> {
+        match self {
+            EchSetup::Real(ech_config) => {
+                let config = rustls::client::EchConfig::new(
+                    rustls::pki_types::EchConfigListBytes::from(ech_config.config_list.clone()),
+                    rustls::crypto::aws_lc_rs::hpke::ALL_SUPPORTED_SUITES,
+                )
+                .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()))?;
+                builder
+                    .with_ech(rustls::client::EchMode::Enable(config))
+                    .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()).into())
+            }
+            EchSetup::Grease => {
+                // Chrome's GREASE ECH uses X25519, HKDF-SHA256 and AES-128-GCM.
+                let suite: &dyn rustls::crypto::hpke::Hpke =
+                    rustls::crypto::aws_lc_rs::hpke::DH_KEM_X25519_HKDF_SHA256_AES_128;
+                let (placeholder_key, _) =
+                    suite.generate_key_pair().map_err(|error| EchOutboundError::ConfigRejected(error.to_string()))?;
+                let grease = rustls::client::EchGreaseConfig::new(suite, placeholder_key);
+                builder
+                    .with_ech(rustls::client::EchMode::Grease(grease))
+                    .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()).into())
+            }
+            EchSetup::OptedOut => builder
+                .with_safe_default_protocol_versions()
+                .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()).into()),
+        }
     }
 }
 
-pub fn resolve_outbound_ech(
-    request: &EchLookupRequest<'_>,
-    policy: EchPolicy,
-    resolver: &impl OutboundEchResolver,
-) -> Result<EchSetup, EchFacadeError> {
-    if policy.backend_opt_out == Some(request.backend) {
-        return Ok(EchSetup::OptedOut);
-    }
-    if !policy.enabled {
-        return Err(EchFacadeError::Disabled);
-    }
-    if request.transport != EchLookupTransport::EncryptedDns {
-        return Err(EchFacadeError::PlainDnsForbidden);
-    }
-
-    match resolver.resolve_https_ech_config_list(request)? {
-        EchLookupOutcome::Available { public_name, config_list } => {
-            Ok(EchSetup::Real(OutboundEchConfig::new(public_name, config_list)?))
-        }
-        EchLookupOutcome::NotPublished if policy.grease_when_unavailable => Ok(EchSetup::Grease),
-        EchLookupOutcome::NotPublished => Err(EchFacadeError::NotPublished),
-        EchLookupOutcome::ResolutionFailed(_) if policy.grease_when_unavailable => {
-            // Opportunistic ECH: a blocked or failed lookup must not stop the
-            // connection, but the downgrade to GREASE must be visible.
-            tracing::warn!("ech.lookup_failed: sending ECH GREASE, the real SNI is not encrypted");
-            Ok(EchSetup::Grease)
-        }
-        EchLookupOutcome::ResolutionFailed(error) => Err(EchFacadeError::LookupFailed(error)),
-    }
-}
-
-pub fn configure_boring_ech(
-    config: &mut boring::ssl::ConnectConfiguration,
-    ech_config: Option<&OutboundEchConfig>,
-) -> Result<(), EchOutboundError> {
-    if let Some(ech_config) = ech_config {
+impl OutboundEchConfig {
+    pub fn configure_boring(&self, config: &mut boring::ssl::ConnectConfiguration) -> Result<(), EchOutboundError> {
         config
-            .set_ech_config_list(&ech_config.config_list)
-            .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()))?;
+            .set_ech_config_list(&self.config_list)
+            .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()))
     }
-    Ok(())
 }
 
-pub fn configure_ech(config: &mut boring::ssl::ConnectConfiguration, setup: &EchSetup) -> Result<(), EchFacadeError> {
-    match setup {
-        EchSetup::Real(ech_config) => configure_boring_ech(config, Some(ech_config))?,
-        EchSetup::Grease => config.set_enable_ech_grease(true),
-        EchSetup::OptedOut => {}
-    }
-    Ok(())
-}
-
-pub fn configure_rustls_ech(
-    builder: rustls::ConfigBuilder<rustls::ClientConfig, rustls::WantsVersions>,
-    setup: &EchSetup,
-) -> Result<rustls::ConfigBuilder<rustls::ClientConfig, rustls::WantsVerifier>, EchFacadeError> {
-    match setup {
-        EchSetup::Real(ech_config) => {
-            let config = rustls::client::EchConfig::new(
-                rustls::pki_types::EchConfigListBytes::from(ech_config.config_list.clone()),
-                rustls::crypto::aws_lc_rs::hpke::ALL_SUPPORTED_SUITES,
-            )
-            .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()))?;
-            builder
-                .with_ech(rustls::client::EchMode::Enable(config))
-                .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()).into())
+impl EchRetryState {
+    pub fn prepare(
+        &mut self,
+        rejected: &EchRejectedHandshake,
+        verifier: &impl EchPublicNameVerifier,
+    ) -> Result<EchSetup, EchFacadeError> {
+        if self.retry_attempted {
+            return Err(EchFacadeError::RetryAlreadyAttempted);
         }
-        EchSetup::Grease => {
-            // Chrome's GREASE ECH uses X25519, HKDF-SHA256 and AES-128-GCM.
-            let suite: &dyn rustls::crypto::hpke::Hpke =
-                rustls::crypto::aws_lc_rs::hpke::DH_KEM_X25519_HKDF_SHA256_AES_128;
-            let (placeholder_key, _) =
-                suite.generate_key_pair().map_err(|error| EchOutboundError::ConfigRejected(error.to_string()))?;
-            let grease = rustls::client::EchGreaseConfig::new(suite, placeholder_key);
-            builder
-                .with_ech(rustls::client::EchMode::Grease(grease))
-                .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()).into())
+        let public_name_bytes = rejected.public_name.as_deref().ok_or(EchFacadeError::MissingRetryPublicName)?;
+        let public_name = std::str::from_utf8(public_name_bytes)
+            .map_err(|_| EchFacadeError::PublicNameVerificationFailed(String::from("<invalid utf8>")))?;
+        if !verifier.verify_ech_public_name(public_name) {
+            return Err(EchFacadeError::PublicNameVerificationFailed(public_name.to_string()));
         }
-        EchSetup::OptedOut => builder
-            .with_safe_default_protocol_versions()
-            .map_err(|error| EchOutboundError::ConfigRejected(error.to_string()).into()),
+        let retry_config_list = rejected.retry_config_list.clone().ok_or(EchFacadeError::MissingRetryConfig)?;
+        let setup = EchSetup::Real(OutboundEchConfig::new(public_name, retry_config_list)?);
+        self.retry_attempted = true;
+        Ok(setup)
     }
 }
 
-pub fn prepare_ech_retry(
-    rejected: &EchRejectedHandshake,
-    verifier: &impl EchPublicNameVerifier,
-    state: &mut EchRetryState,
-) -> Result<EchSetup, EchFacadeError> {
-    if state.retry_attempted {
-        return Err(EchFacadeError::RetryAlreadyAttempted);
+impl EchRejectedHandshake {
+    pub fn from_boring<S>(failed: &boring::ssl::MidHandshakeSslStream<S>) -> Option<Self> {
+        let retry_config_list = failed.ssl().get_ech_retry_configs()?.to_vec();
+        let public_name = failed.ssl().get_ech_name_override().map(ToOwned::to_owned);
+        Some(Self::new(public_name, Some(retry_config_list)))
     }
-    let public_name_bytes = rejected.public_name.as_deref().ok_or(EchFacadeError::MissingRetryPublicName)?;
-    let public_name = std::str::from_utf8(public_name_bytes)
-        .map_err(|_| EchFacadeError::PublicNameVerificationFailed(String::from("<invalid utf8>")))?;
-    if !verifier.verify_ech_public_name(public_name) {
-        return Err(EchFacadeError::PublicNameVerificationFailed(public_name.to_string()));
-    }
-    let retry_config_list = rejected.retry_config_list.clone().ok_or(EchFacadeError::MissingRetryConfig)?;
-    let setup = EchSetup::Real(OutboundEchConfig::new(public_name, retry_config_list)?);
-    state.retry_attempted = true;
-    Ok(setup)
-}
-
-pub fn extract_boring_ech_rejection<S>(failed: &boring::ssl::MidHandshakeSslStream<S>) -> Option<EchRejectedHandshake> {
-    let retry_config_list = failed.ssl().get_ech_retry_configs()?.to_vec();
-    let public_name = failed.ssl().get_ech_name_override().map(ToOwned::to_owned);
-    Some(EchRejectedHandshake::new(public_name, Some(retry_config_list)))
 }
 
 #[cfg(test)]
@@ -341,20 +330,10 @@ mod tests {
     }
 
     #[test]
-    fn boring_backend_accepts_configured_ech_contract() {
-        require_ech_backend_support(OutboundEchBackend::Boring, Some(&config())).expect("boring contract");
-    }
-
-    #[test]
-    fn rustls_backend_accepts_configured_ech_contract() {
-        require_ech_backend_support(OutboundEchBackend::Rustls, Some(&config())).expect("rustls contract");
-    }
-
-    #[test]
     fn boring_ech_config_is_applied_to_connect_configuration() {
         let connector = crate::build_connector("native_default", true).expect("connector");
         let mut tls_config = connector.configure().expect("connect config");
-        configure_boring_ech(&mut tls_config, Some(&config())).expect("configured");
+        config().configure_boring(&mut tls_config).expect("configured");
     }
 
     #[test]
@@ -363,7 +342,7 @@ mod tests {
         let request = EchLookupRequest::new("inner.example", EchLookupTransport::PlainDns);
 
         assert_eq!(
-            resolve_outbound_ech(&request, EchPolicy::default(), &resolver).expect_err("plain DNS is forbidden"),
+            EchSetup::resolve(&request, EchPolicy::default(), &resolver).expect_err("plain DNS is forbidden"),
             EchFacadeError::PlainDnsForbidden
         );
         assert_eq!(resolver.calls(), 0, "plain DNS must be rejected before resolver I/O");
@@ -375,13 +354,13 @@ mod tests {
         let real_request = EchLookupRequest::new("inner.example", EchLookupTransport::EncryptedDns);
 
         assert_eq!(
-            resolve_outbound_ech(&real_request, EchPolicy::default(), &real).expect("real ECH config"),
+            EchSetup::resolve(&real_request, EchPolicy::default(), &real).expect("real ECH config"),
             EchSetup::Real(OutboundEchConfig::new("public.example", BORING_ECH_CONFIG_LIST.to_vec()).expect("config"))
         );
         assert_eq!(real.calls(), 1);
 
         let unpublished = FakeEchResolver::not_published();
-        let grease = resolve_outbound_ech(&real_request, EchPolicy::default(), &unpublished).expect("GREASE fallback");
+        let grease = EchSetup::resolve(&real_request, EchPolicy::default(), &unpublished).expect("GREASE fallback");
 
         assert_eq!(grease, EchSetup::Grease);
         assert_eq!(unpublished.calls(), 1);
@@ -396,9 +375,9 @@ mod tests {
         };
         let strict = EchPolicy { grease_when_unavailable: false, ..EchPolicy::default() };
 
-        assert_eq!(resolve_outbound_ech(&request, EchPolicy::default(), &failed), Ok(EchSetup::Grease));
+        assert_eq!(EchSetup::resolve(&request, EchPolicy::default(), &failed), Ok(EchSetup::Grease));
         assert_eq!(
-            resolve_outbound_ech(&request, strict, &failed),
+            EchSetup::resolve(&request, strict, &failed),
             Err(EchFacadeError::LookupFailed("timeout".to_string()))
         );
     }
@@ -413,7 +392,7 @@ mod tests {
             OutboundEchBackend::Rustls,
         );
 
-        assert_eq!(resolve_outbound_ech(&rustls_request, policy, &rustls).expect("Rustls opt-out"), EchSetup::OptedOut);
+        assert_eq!(EchSetup::resolve(&rustls_request, policy, &rustls).expect("Rustls opt-out"), EchSetup::OptedOut);
         assert_eq!(rustls.calls(), 0, "opt-out must skip HTTPS RR resolution");
 
         let boring = FakeEchResolver::available("public.example", BORING_ECH_CONFIG_LIST);
@@ -424,7 +403,7 @@ mod tests {
         );
 
         assert_eq!(
-            resolve_outbound_ech(&boring_request, policy, &boring).expect("Boring remains in scope"),
+            EchSetup::resolve(&boring_request, policy, &boring).expect("Boring remains in scope"),
             EchSetup::Real(OutboundEchConfig::new("public.example", BORING_ECH_CONFIG_LIST.to_vec()).expect("config"))
         );
         assert_eq!(boring.calls(), 1);
@@ -441,7 +420,7 @@ mod tests {
         let actual = cases
             .into_iter()
             .map(|(name, resolver)| {
-                let setup = resolve_outbound_ech(&request, EchPolicy::default(), &resolver).expect(name);
+                let setup = EchSetup::resolve(&request, EchPolicy::default(), &resolver).expect(name);
                 match setup {
                     EchSetup::Real(config) => json!({
                         "name": name,
@@ -505,13 +484,13 @@ mod tests {
         let mut state = EchRetryState::default();
         let verifier = FakePublicNameVerifier::allow("ech.com");
 
-        let retry = prepare_ech_retry(&rejected, &verifier, &mut state).expect("retry config");
+        let retry = state.prepare(&rejected, &verifier).expect("retry config");
 
         assert_eq!(retry, EchSetup::Real(config()));
         assert!(state.retry_attempted(), "retry configs are only safe for one follow-up connection");
         assert_eq!(verifier.verified_names(), vec!["ech.com".to_string()]);
         assert_eq!(
-            prepare_ech_retry(&rejected, &verifier, &mut state).expect_err("single retry only"),
+            state.prepare(&rejected, &verifier).expect_err("single retry only"),
             EchFacadeError::RetryAlreadyAttempted
         );
     }
@@ -523,7 +502,7 @@ mod tests {
         let verifier = FakePublicNameVerifier::deny("ech.com");
 
         assert_eq!(
-            prepare_ech_retry(&rejected, &verifier, &mut state).expect_err("public name verification required"),
+            state.prepare(&rejected, &verifier).expect_err("public name verification required"),
             EchFacadeError::PublicNameVerificationFailed("ech.com".to_string())
         );
         assert!(!state.retry_attempted(), "do not consume retry budget until public_name verification passes");
@@ -537,11 +516,10 @@ mod tests {
         let boring::ssl::HandshakeError::Failure(failed) = initial_failure else {
             panic!("ECH rejection must be a Boring handshake failure");
         };
-        let rejected = extract_boring_ech_rejection(&failed).expect("Boring exposes ECH rejection metadata");
+        let rejected = EchRejectedHandshake::from_boring(&failed).expect("Boring exposes ECH rejection metadata");
         assert!(rejected.retry_config_list.is_some(), "Boring ECH rejection must expose retry configs");
         let mut state = EchRetryState::default();
-        let retry_setup =
-            prepare_ech_retry(&rejected, &FakePublicNameVerifier::allow("ech.com"), &mut state).expect("retry setup");
+        let retry_setup = state.prepare(&rejected, &FakePublicNameVerifier::allow("ech.com")).expect("retry setup");
 
         assert_eq!(retry_setup, EchSetup::Real(config_2()));
 
@@ -570,7 +548,7 @@ mod tests {
             panic!("handshake failure");
         };
         assert!(failed.ssl().get_ech_retry_configs().is_none());
-        assert!(extract_boring_ech_rejection(&failed).is_none());
+        assert!(EchRejectedHandshake::from_boring(&failed).is_none());
     }
 
     #[test]
@@ -578,7 +556,7 @@ mod tests {
         let server = BoringEchServer::start(BORING_ECH_CONFIG_2, BORING_ECH_KEY_2);
         let connector = crate::build_connector("native_default", true).expect("verified connector");
         let mut config = connector.configure().expect("TLS config");
-        configure_ech(&mut config, &EchSetup::Real(self::config())).expect("real ECH");
+        EchSetup::Real(self::config()).configure_boring(&mut config).expect("real ECH");
         let stream = TcpStream::connect(server.addr()).expect("connect");
         stream.set_read_timeout(Some(Duration::from_secs(5))).expect("timeout");
         let failed = config.connect("foobar.com", stream).expect_err("untrusted outer certificate");
@@ -587,7 +565,7 @@ mod tests {
         };
         assert!(failed.ssl().get_ech_name_override().is_some(), "rejected ECH is not yet authenticated");
         assert!(failed.ssl().get_ech_retry_configs().is_none());
-        assert!(extract_boring_ech_rejection(&failed).is_none());
+        assert!(EchRejectedHandshake::from_boring(&failed).is_none());
     }
 
     #[test]
@@ -632,7 +610,7 @@ mod tests {
 
         let connector = crate::build_connector("native_default", false).expect("connector");
         let mut tls_config = connector.configure().expect("connect config");
-        configure_ech(&mut tls_config, &setup).expect("configure ECH");
+        setup.configure_boring(&mut tls_config).expect("configure ECH");
         let stream = TcpStream::connect(addr).expect("connect loopback socket");
         stream.set_read_timeout(Some(Duration::from_secs(5))).expect("set client read timeout");
         stream.set_write_timeout(Some(Duration::from_secs(5))).expect("set client write timeout");
@@ -643,13 +621,13 @@ mod tests {
     fn capture_rustls_client_hello_with_ech_setup(setup: EchSetup) -> Vec<u8> {
         let mut roots = rustls::RootCertStore::empty();
         roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let mut config = configure_rustls_ech(
-            rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()),
-            &setup,
-        )
-        .expect("configure rustls ECH")
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+        let mut config = setup
+            .configure_rustls(rustls::ClientConfig::builder_with_provider(
+                rustls::crypto::aws_lc_rs::default_provider().into(),
+            ))
+            .expect("configure rustls ECH")
+            .with_root_certificates(roots)
+            .with_no_client_auth();
         config.alpn_protocols = vec![b"h2".to_vec()];
         let server_name = rustls::pki_types::ServerName::try_from("inner.example").expect("server name");
         let mut conn = rustls::ClientConnection::new(std::sync::Arc::new(config), server_name).expect("client conn");
@@ -796,7 +774,7 @@ mod tests {
         });
         let connector = connector.build();
         let mut tls_config = connector.configure().expect("connect config");
-        configure_ech(&mut tls_config, &setup).expect("configure ECH");
+        setup.configure_boring(&mut tls_config).expect("configure ECH");
         let stream = TcpStream::connect(addr).expect("connect ECH fixture");
         stream.set_read_timeout(Some(Duration::from_secs(5))).expect("client read timeout");
         stream.set_write_timeout(Some(Duration::from_secs(5))).expect("client write timeout");

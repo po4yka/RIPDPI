@@ -18,8 +18,8 @@
 //! ADR 0001 Implementation Sketch; `ripdpi-vless::reality` calls it after
 //! `connector.configure()` and before `into_ssl(&config.server_name)`, applying
 //! BoringSSL GREASE (`set_enable_ech_grease(true)`) only on
-//! [`RealityEchParity::Grease`]. The real-ECH facade (`configure_ech`,
-//! `resolve_outbound_ech`, `prepare_ech_retry`) is deliberately NOT used on the
+//! [`RealityEchParity::Grease`]. The real-ECH facade (`EchSetup::configure_boring`,
+//! `EchSetup::resolve`, `EchRetryState::prepare`) is deliberately NOT used on the
 //! REALITY path.
 
 use crate::profile::ProfileConfig;

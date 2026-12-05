@@ -1,4 +1,4 @@
-use ripdpi_tls_profiles::{EchSetup, OutboundEchConfig, configure_rustls_ech};
+use ripdpi_tls_profiles::{EchSetup, OutboundEchConfig};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
@@ -59,13 +59,13 @@ fn authenticated_rustls_rejection_reconnects_with_fresh_ech() {
     let mut configs = BORING_ECH_CONFIG_LIST.to_vec();
     for attempt in 0..2 {
         let setup = EchSetup::Real(OutboundEchConfig::new("ech.com", configs).unwrap());
-        let config = configure_rustls_ech(
-            rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()),
-            &setup,
-        )
-        .unwrap()
-        .with_root_certificates(roots.clone())
-        .with_no_client_auth();
+        let config = setup
+            .configure_rustls(rustls::ClientConfig::builder_with_provider(
+                rustls::crypto::aws_lc_rs::default_provider().into(),
+            ))
+            .unwrap()
+            .with_root_certificates(roots.clone())
+            .with_no_client_auth();
         let mut connection = rustls::ClientConnection::new(
             Arc::new(config),
             rustls::pki_types::ServerName::try_from("inner.example").unwrap(),

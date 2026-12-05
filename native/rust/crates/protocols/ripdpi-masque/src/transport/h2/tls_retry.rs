@@ -33,7 +33,8 @@ pub(super) async fn connect<S: AsyncIo + 'static>(
             .build()
             .configure()
             .map_err(|error| io::Error::other(format!("failed to configure H2 TLS profile: {error}")))?;
-        ripdpi_tls_profiles::configure_ech(&mut ssl, &setup)
+        setup
+            .configure_boring(&mut ssl)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("MASQUE H2 ECH: {error}")))?;
         match tokio_boring::connect(ssl, &origin.host, carrier).await {
             Ok(tls) => {

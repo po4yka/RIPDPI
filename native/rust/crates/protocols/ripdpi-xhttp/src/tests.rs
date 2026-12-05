@@ -248,5 +248,7 @@ fn xhttp_tls_config_accepts_ech_and_boring_backend_can_apply_it() {
 
     let connector = ripdpi_tls_profiles::build_connector(&cfg.tls_fingerprint_profile, true).expect("connector");
     let mut ssl = connector.configure().expect("connect config");
-    ripdpi_tls_profiles::configure_boring_ech(&mut ssl, cfg.ech_config.as_ref()).expect("ECH applied");
+    if let Some(ech) = &cfg.ech_config {
+        ech.configure_boring(&mut ssl).expect("ECH applied");
+    }
 }

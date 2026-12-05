@@ -14,11 +14,11 @@ pub(crate) const H3_MTU_DISCOVERY_UPPER_BOUND: u16 = 1_452;
 pub(crate) const H3_KEEP_ALIVE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(10);
 
 pub(crate) fn h3_tls_config(config: &MasqueConfig, roots: RootCertStore) -> io::Result<rustls::ClientConfig> {
-    let ech_builder = ripdpi_tls_profiles::configure_rustls_ech(
-        rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()),
-        &ech_setup(config),
-    )
-    .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("invalid MASQUE ECH config: {error}")))?;
+    let ech_builder = ech_setup(config)
+        .configure_rustls(rustls::ClientConfig::builder_with_provider(
+            rustls::crypto::aws_lc_rs::default_provider().into(),
+        ))
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("invalid MASQUE ECH config: {error}")))?;
     let builder = ripdpi_tls_profiles::cert_blocklist::with_blocklisted_roots(ech_builder, roots)
         .map_err(|error| io::Error::other(format!("failed to build MASQUE certificate verifier: {error}")))?;
     let mut tls_config = if let Some((certificates, private_key)) = load_client_identity(config)? {

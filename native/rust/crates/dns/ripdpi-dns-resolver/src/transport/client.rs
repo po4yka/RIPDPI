@@ -165,11 +165,9 @@ fn doh_tls_config_with_ech_setup(
     tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     setup: &EchSetup,
 ) -> Result<ClientConfig, EncryptedDnsError> {
-    let builder = ripdpi_tls_profiles::configure_rustls_ech(
-        ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()),
-        setup,
-    )
-    .map_err(|err| EncryptedDnsError::ClientBuild(format!("DoH ECH setup: {err}")))?;
+    let builder = setup
+        .configure_rustls(ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()))
+        .map_err(|err| EncryptedDnsError::ClientBuild(format!("DoH ECH setup: {err}")))?;
     let mut config = if let Some(verifier) = tls_verifier {
         builder.dangerous().with_custom_certificate_verifier(verifier.clone()).with_no_client_auth()
     } else {

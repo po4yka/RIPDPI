@@ -21,8 +21,7 @@ pub use builder::{build_connector, configure_builder};
 pub use ech::{
     EchConfigError, EchFacadeError, EchLookupOutcome, EchLookupRequest, EchLookupTransport, EchOutboundError,
     EchPolicy, EchPublicNameVerifier, EchRejectedHandshake, EchRetryState, EchSetup, OutboundEchBackend,
-    OutboundEchConfig, OutboundEchResolver, configure_boring_ech, configure_ech, configure_rustls_ech,
-    extract_boring_ech_rejection, prepare_ech_retry, require_ech_backend_support, resolve_outbound_ech,
+    OutboundEchConfig, OutboundEchResolver,
 };
 pub use pq_kem::{
     SECP256R1_GROUP_ID, X25519_GROUP_ID, X25519MLKEM768_GROUP_ID, apply_kem_groups, normalize_kem_groups,
