@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use super::{resolve_via_encrypted_dns_with_observations, resolve_via_udp_with_observations};
 use crate::transport::TransportConfig;
 use ripdpi_diagnostics_contracts::types::DnsResponseOutcome;
-use ripdpi_ech_dns::encrypted_dns_endpoint_for_resolver_id;
+use ripdpi_dns_resolver::encrypted_dns_endpoint_for_resolver_id;
 
 const QUESTION_END: usize = 29;
 

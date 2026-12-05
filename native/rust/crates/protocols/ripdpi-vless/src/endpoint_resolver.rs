@@ -191,9 +191,9 @@ async fn resolve_hostname_via_doh(
     let primary_id = resolver_ids.first().ok_or_else(|| {
         io::Error::new(io::ErrorKind::InvalidInput, "protected relay DNS needs a primary resolver id")
     })?;
-    let secondary = resolver_ids.get(1).map(|id| ripdpi_ech_dns::encrypted_dns_endpoint_for_resolver_id(id));
+    let secondary = resolver_ids.get(1).map(|id| ripdpi_dns_resolver::encrypted_dns_endpoint_for_resolver_id(id));
     let mut builder = DohResolverPipelineBuilder::new()
-        .primary_endpoint(ripdpi_ech_dns::encrypted_dns_endpoint_for_resolver_id(primary_id));
+        .primary_endpoint(ripdpi_dns_resolver::encrypted_dns_endpoint_for_resolver_id(primary_id));
     if let Some(secondary) = secondary {
         builder = builder.secondary_endpoint(secondary);
     }

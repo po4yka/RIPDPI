@@ -1,6 +1,6 @@
 use std::net::IpAddr;
 
-use ripdpi_dns_resolver::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
+use crate::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
 
 /// Returns a short list of fallback encrypted DNS endpoints to try when the
 /// primary resolver is blocked. The list intentionally uses providers from

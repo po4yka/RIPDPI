@@ -1,7 +1,8 @@
 use ripdpi_dns_resolver::{
-    EncryptedDnsEndpoint, EncryptedDnsSocks5Credentials, EncryptedDnsTransport, EncryptedDnsUnixPath, HttpsRr,
+    EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsEndpointSpec, EncryptedDnsSocks5Credentials,
+    EncryptedDnsTransport, EncryptedDnsUnixPath, HttpsRr,
 };
-use ripdpi_ech_dns::{EchResolutionOutcome, EncryptedDnsEndpointSpec};
+use ripdpi_ech_dns::{EchResolutionOutcome, EncryptedDnsLookup};
 
 use crate::transport::TransportConfig;
 use crate::types::DnsTarget;
@@ -28,7 +29,7 @@ pub(crate) fn encrypted_dns_transport(transport: &TransportConfig) -> EncryptedD
 }
 
 pub fn encrypted_dns_endpoint_for_target(target: &DnsTarget) -> Result<(EncryptedDnsEndpoint, Vec<String>), String> {
-    ripdpi_ech_dns::encrypted_dns_endpoint_from_spec(&EncryptedDnsEndpointSpec {
+    ripdpi_dns_resolver::encrypted_dns_endpoint_from_spec(&EncryptedDnsEndpointSpec {
         resolver_id: target.encrypted_resolver_id.as_deref(),
         protocol: target.encrypted_protocol.as_deref(),
         host: target.encrypted_host.as_deref(),
@@ -47,13 +48,9 @@ pub fn resolve_via_encrypted_dns_with_cancel(
     transport: &TransportConfig,
     should_cancel: &dyn Fn() -> bool,
 ) -> Result<Vec<String>, String> {
-    ripdpi_ech_dns::resolve_via_encrypted_dns_with_cancel(
-        domain,
-        endpoint,
-        &encrypted_dns_transport(transport),
-        &bounded_scan_io_timeout,
-        should_cancel,
-    )
+    let transport = encrypted_dns_transport(transport);
+    EncryptedDnsLookup::new(endpoint, &transport, &bounded_scan_io_timeout, EncryptedDnsConnectHooks::new())
+        .addresses(domain, should_cancel)
 }
 
 pub fn resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(
@@ -63,12 +60,10 @@ pub fn resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(
     transport: &TransportConfig,
     should_abort: &dyn Fn() -> Option<&'static str>,
 ) -> EchResolutionOutcome {
-    ripdpi_ech_dns::resolve_https_ech_configs_via_encrypted_dns_with_endpoint_and_abort(
+    let transport = encrypted_dns_transport(transport);
+    EncryptedDnsLookup::new(endpoint, &transport, &bounded_scan_io_timeout, EncryptedDnsConnectHooks::new()).https_ech(
         domain,
         port,
-        endpoint,
-        &encrypted_dns_transport(transport),
-        &bounded_scan_io_timeout,
         should_abort,
     )
 }
@@ -78,12 +73,9 @@ pub fn resolve_https_service_bindings_via_encrypted_dns_with_endpoint(
     endpoint: EncryptedDnsEndpoint,
     transport: &TransportConfig,
 ) -> Result<Vec<HttpsRr>, String> {
-    ripdpi_ech_dns::resolve_https_service_bindings_via_encrypted_dns_with_endpoint(
-        domain,
-        endpoint,
-        &encrypted_dns_transport(transport),
-        &bounded_scan_io_timeout,
-    )
+    let transport = encrypted_dns_transport(transport);
+    EncryptedDnsLookup::new(endpoint, &transport, &bounded_scan_io_timeout, EncryptedDnsConnectHooks::new())
+        .https_service_bindings(domain)
 }
 
 #[cfg(test)]

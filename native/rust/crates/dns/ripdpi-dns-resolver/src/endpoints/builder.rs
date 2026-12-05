@@ -1,4 +1,4 @@
-use ripdpi_dns_resolver::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
+use crate::{EncryptedDnsEndpoint, EncryptedDnsProtocol};
 
 use super::catalog::{
     DEFAULT_DOH_HOST, DEFAULT_DOH_URL, bootstrap_strings_for_resolver, default_port, resolver_catalog_entry,

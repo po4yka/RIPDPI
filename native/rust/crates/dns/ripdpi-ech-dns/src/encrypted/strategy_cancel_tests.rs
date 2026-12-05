@@ -59,14 +59,10 @@ fn strategy_dns_exchange_honors_deadline_and_cancellation_during_io() {
         let timeout = |default: Duration| {
             Ok(if cancel_during_exchange { default } else { default.min(Duration::from_millis(500)) })
         };
-        let error = resolve_via_encrypted_dns_with_cancel(
-            "probe.fixture.test",
-            endpoint,
-            &EncryptedDnsTransport::Direct,
-            &timeout,
-            &should_cancel,
-        )
-        .expect_err("silent resolver did not complete");
+        let transport = EncryptedDnsTransport::Direct;
+        let error = EncryptedDnsLookup::new(endpoint, &transport, &timeout, EncryptedDnsConnectHooks::new())
+            .addresses("probe.fixture.test", &should_cancel)
+            .expect_err("silent resolver did not complete");
 
         assert!(started.elapsed() < Duration::from_secs(2), "{error}");
         let expected_error = if cancel_during_exchange { "cancelled" } else { "timed out" };
