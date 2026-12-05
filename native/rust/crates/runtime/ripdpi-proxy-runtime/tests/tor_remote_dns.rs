@@ -5,7 +5,7 @@ mod stalled_dns;
 use ripdpi_proxy_runtime::{create_listener, prepare_embedded, run_proxy_with_embedded_control_receipt};
 use ripdpi_proxy_runtime_adapter::model::config::{RuntimeConfig, UpstreamSocksAuth, UpstreamSocksConfig};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
-use ripdpi_proxy_telemetry::{ProxyTelemetryObserver, ProxyTelemetryState};
+use ripdpi_proxy_telemetry::ProxyTelemetryState;
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::Arc;
@@ -33,8 +33,7 @@ fn tor_domain_inputs_reach_upstream_without_direct_dns() {
         let listener = create_listener(&config).unwrap();
         let address = listener.local_addr().unwrap();
         let traffic = Arc::new(ProxyTelemetryState::new(None));
-        let sink = Arc::new(ProxyTelemetryObserver { state: traffic.clone() });
-        let control = Arc::new(EmbeddedProxyControl::new_with_context(Some(sink), Some(dns.context())));
+        let control = Arc::new(EmbeddedProxyControl::new_with_context(Some(traffic.clone()), Some(dns.context())));
         let worker_control = control.clone();
         let worker = thread::spawn(move || {
             run_proxy_with_embedded_control_receipt(

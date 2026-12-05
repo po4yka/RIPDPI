@@ -12,14 +12,14 @@
 //! un-installed window remains a no-op on the wire).
 //!
 //! Why this crate hosts the sink: it already owns the proxy
-//! `RuntimeTelemetrySink` ([`ProxyTelemetryObserver`]), and
+//! `RuntimeTelemetrySink` ([`ProxyTelemetryState`]), and
 //! `ripdpi-android-proxy-adapter` installs both at the
 //! `ripdpi-proxy-runtime` startup site. Hosting it in `ripdpi-relay-core` /
 //! `ripdpi-warp-core` would push those crates past their
 //! `DEPENDENCY_HUB_LIMITS` ceiling and violate their dependency boundary.
 //!
 //! Composition: [`CompositeProxyTelemetrySink`] wraps the pre-existing
-//! [`ProxyTelemetryObserver`] and the new [`QualityWindowSink`], forwarding
+//! [`ProxyTelemetryState`] and the new [`QualityWindowSink`], forwarding
 //! every `RuntimeTelemetrySink` callback to both. `EmbeddedProxyControl`
 //! only accepts one sink, so composition lives at the call-site rather
 //! than the API.
@@ -30,7 +30,7 @@ use std::sync::Arc;
 
 use std::sync::LazyLock;
 
-use crate::ProxyTelemetryObserver;
+use crate::ProxyTelemetryState;
 use ripdpi_failure_classifier::ClassifiedFailure;
 use ripdpi_quality::{QualitySample, QualityWindow, TransportKind};
 use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
@@ -148,7 +148,7 @@ impl RuntimeTelemetrySink for QualityWindowSink {
 }
 
 /// Composite `RuntimeTelemetrySink` that forwards every callback to two
-/// inner sinks: the primary [`ProxyTelemetryObserver`] (which drives the
+/// inner sinks: the primary [`ProxyTelemetryState`] (which drives the
 /// proxy `NativeRuntimeSnapshot`) and the [`QualityWindowSink`] (which
 /// feeds [`QualityWindow`]).
 ///
@@ -157,19 +157,19 @@ impl RuntimeTelemetrySink for QualityWindowSink {
 /// site is the minimum-diff way to add a second observer without touching
 /// `ripdpi-runtime-api` or `ripdpi-proxy-runtime`.
 pub struct CompositeProxyTelemetrySink {
-    primary: ProxyTelemetryObserver,
+    primary: Arc<ProxyTelemetryState>,
     quality: QualityWindowSink,
 }
 
 impl CompositeProxyTelemetrySink {
-    pub fn new(primary: ProxyTelemetryObserver) -> Self {
+    pub fn new(primary: Arc<ProxyTelemetryState>) -> Self {
         Self { primary, quality: QualityWindowSink::new() }
     }
 
     /// Test-only constructor that injects a private `QualityWindow` so
     /// tests do not race on the shared process-wide static.
     #[cfg(test)]
-    pub(crate) fn with_quality_window(primary: ProxyTelemetryObserver, window: Arc<QualityWindow>) -> Self {
+    pub(crate) fn with_quality_window(primary: Arc<ProxyTelemetryState>, window: Arc<QualityWindow>) -> Self {
         Self { primary, quality: QualityWindowSink::with_window(window) }
     }
 }
@@ -382,8 +382,8 @@ mod tests {
     use serde_json::Value;
     use std::net::{IpAddr, Ipv4Addr};
 
-    fn test_observer() -> ProxyTelemetryObserver {
-        ProxyTelemetryObserver { state: Arc::new(ProxyTelemetryState::new(None)) }
+    fn test_observer() -> Arc<ProxyTelemetryState> {
+        Arc::new(ProxyTelemetryState::new(None))
     }
 
     // Each test owns its own `QualityWindow` so cargo's default parallel

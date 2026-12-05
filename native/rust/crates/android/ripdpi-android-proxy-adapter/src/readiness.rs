@@ -3,7 +3,7 @@
 //! Mirrors the warp/relay readiness callback and the `vpn_protect` shape: a
 //! `(JavaVM, Global<JObject>)` pair stored behind an `Arc`, invoked once from
 //! the proxy runtime thread the moment the listener is bound (right after
-//! `ProxyTelemetryState::mark_running` emits `runtime_ready`), replacing the
+//! `ProxyTelemetryState::on_listener_started` emits `runtime_ready`), replacing the
 //! 50 ms Kotlin telemetry poll. The poll stays as a graceful-degradation
 //! fallback on the Kotlin side.
 //!

@@ -3,12 +3,12 @@ use std::sync::atomic::Ordering;
 use ripdpi_native_log::drain_proxy_events;
 use ripdpi_telemetry::LatencyDistributions;
 
-use super::state::ProxyTelemetryState;
-use super::types::{
+use super::ProxyTelemetryState;
+use crate::types::{
     NativeRuntimeEvent, NativeRuntimeSnapshot, ProxyForwardingEvidenceSnapshot, SNAPSHOT_SCHEMA_VERSION,
     TunnelStatsSnapshot,
 };
-use super::util::now_ms;
+use crate::util::now_ms;
 
 impl ProxyTelemetryState {
     pub fn forwarding_evidence_snapshot(&self) -> ProxyForwardingEvidenceSnapshot {
@@ -53,7 +53,7 @@ impl ProxyTelemetryState {
         // Drain readiness events before dependent fields: an event observed here was
         // emitted after listener publication, and its channel receive synchronizes that write.
         let native_events = drain_proxy_events().into_iter().map(NativeRuntimeEvent::from).collect();
-        // Ordering: Acquire -- pairs with mark_running's Release after listener metadata.
+        // Ordering: Acquire -- pairs with on_listener_started's Release after listener metadata.
         // Read dependent strings afterward and use one lifecycle observation for state/health.
         let running = self.running.load(Ordering::Acquire);
         let strings = self.strings.load();
@@ -126,7 +126,7 @@ impl ProxyTelemetryState {
             },
             last_failure_class,
             last_fallback_action,
-            // Ordering: Acquire -- pairs with Release stores in mark_running/mark_stopped/on_adaptive_override.
+            // Ordering: Acquire -- pairs with Release stores in on_listener_started/on_listener_stopped/on_adaptive_override.
             adaptive_override_active: self.adaptive_override_active.load(Ordering::Acquire),
             adaptive_trigger_mask,
             adaptive_last_trigger,

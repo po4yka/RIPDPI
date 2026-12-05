@@ -13,7 +13,7 @@ use crate::session::{
 use android_support::{throw_illegal_state_env, throw_io_exception_env};
 use ripdpi_ffi_support::decorate_message;
 use ripdpi_proxy_telemetry::CompositeProxyTelemetrySink;
-use ripdpi_proxy_telemetry::{ProxyTelemetryObserver, ProxyTelemetryState};
+use ripdpi_proxy_telemetry::ProxyTelemetryState;
 
 pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     let session = match lookup_proxy_session(handle) {
@@ -50,14 +50,13 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     };
 
     session.telemetry.clear_last_error();
-    // Install the QualityWindowSink alongside the existing
-    // ProxyTelemetryObserver so producer-side TCP-connect timing in
+    // Install the QualityWindowSink alongside the session's
+    // ProxyTelemetryState so producer-side TCP-connect timing in
     // ripdpi-proxy-runtime feeds the process-wide QualityWindow. See
     // `ripdpi-proxy-telemetry` `quality_sink.rs` for the composition rationale.
-    let observer = ProxyTelemetryObserver { state: session.telemetry.clone() };
     let control = Arc::new(
         EmbeddedProxyControl::new_with_context(
-            Some(Arc::new(CompositeProxyTelemetrySink::new(observer))),
+            Some(Arc::new(CompositeProxyTelemetrySink::new(session.telemetry.clone()))),
             session.runtime_context.clone(),
         )
         .with_local_name_resolver(session.local_resolver.clone()),
@@ -105,7 +104,7 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     DropGuard::dismiss(guard);
 
     if let Err(err) = &result {
-        session.telemetry.on_client_error(err.to_string());
+        session.telemetry.record_client_error(err.to_string());
     }
     result.map_or_else(|err| positive_os_error(&err, libc::EINVAL), |_| 0)
 }
@@ -119,7 +118,7 @@ pub(crate) fn open_proxy_listener(
     telemetry: &ProxyTelemetryState,
 ) -> Result<ripdpi_proxy_runtime::ProxyListener, std::io::Error> {
     ripdpi_proxy_runtime::create_listener(config).map_err(|err| {
-        telemetry.on_client_error(format!("listener open failed: {err}"));
+        telemetry.record_client_error(format!("listener open failed: {err}"));
         err
     })
 }

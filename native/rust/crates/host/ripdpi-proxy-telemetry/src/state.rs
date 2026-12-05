@@ -6,75 +6,79 @@ use ripdpi_native_log::clear_proxy_events;
 use ripdpi_proxy_config::ProxyLogContext;
 use ripdpi_telemetry::LatencyHistogram;
 
-use super::types::DirectPathLearningSignal;
+use crate::types::DirectPathLearningSignal;
+
+mod events;
+mod sink;
+mod snapshot;
 
 static NEXT_PROXY_SESSION_ID: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Clone)]
-pub(super) struct TelemetryStrings {
-    pub(super) listener_address: Option<String>,
-    pub(super) upstream_address: Option<String>,
-    pub(super) upstream_rtt_ms: Option<u64>,
-    pub(super) last_target: Option<String>,
-    pub(super) last_host: Option<String>,
-    pub(super) last_error: Option<String>,
-    pub(super) last_failure_class: Option<String>,
-    pub(super) last_fallback_action: Option<String>,
-    pub(super) adaptive_trigger_mask: Option<u64>,
-    pub(super) adaptive_last_trigger: Option<String>,
-    pub(super) adaptive_override_reason: Option<String>,
-    pub(super) morph_hint_family: Option<String>,
-    pub(super) morph_rollback_reason: Option<String>,
-    pub(super) quic_migration_status: Option<String>,
-    pub(super) quic_migration_reason: Option<String>,
-    pub(super) last_retry_reason: Option<String>,
-    pub(super) last_autolearn_host: Option<String>,
-    pub(super) last_autolearn_action: Option<String>,
-    pub(super) last_block_signal: Option<String>,
-    pub(super) last_block_provider: Option<String>,
+struct TelemetryStrings {
+    listener_address: Option<String>,
+    upstream_address: Option<String>,
+    upstream_rtt_ms: Option<u64>,
+    last_target: Option<String>,
+    last_host: Option<String>,
+    last_error: Option<String>,
+    last_failure_class: Option<String>,
+    last_fallback_action: Option<String>,
+    adaptive_trigger_mask: Option<u64>,
+    adaptive_last_trigger: Option<String>,
+    adaptive_override_reason: Option<String>,
+    morph_hint_family: Option<String>,
+    morph_rollback_reason: Option<String>,
+    quic_migration_status: Option<String>,
+    quic_migration_reason: Option<String>,
+    last_retry_reason: Option<String>,
+    last_autolearn_host: Option<String>,
+    last_autolearn_action: Option<String>,
+    last_block_signal: Option<String>,
+    last_block_provider: Option<String>,
 }
 
 pub struct ProxyTelemetryState {
-    pub(super) session_id: String,
-    pub(super) log_scope: String,
-    pub(super) log_context: Option<ProxyLogContext>,
-    pub(super) running: AtomicBool,
-    pub(super) active_sessions: AtomicU64,
-    pub(super) total_sessions: AtomicU64,
-    pub(super) total_errors: AtomicU64,
-    pub(super) network_errors: AtomicU64,
-    pub(super) route_changes: AtomicU64,
-    pub(super) dns_failure_events: AtomicU64,
-    pub(super) tls_failure_events: AtomicU64,
-    pub(super) connection_failure_events: AtomicU64,
-    pub(super) retry_paced_count: AtomicU64,
-    pub(super) last_retry_backoff_ms: AtomicU64,
-    pub(super) candidate_diversification_count: AtomicU64,
-    pub(super) last_route_group: AtomicI64,
-    pub(super) adaptive_override_active: AtomicBool,
-    pub(super) autolearn_enabled: AtomicBool,
-    pub(super) learned_host_count: AtomicU64,
-    pub(super) penalized_host_count: AtomicU64,
-    pub(super) blocked_host_count: AtomicU64,
-    pub(super) last_autolearn_group: AtomicI64,
-    pub(super) slot_exhaustions: AtomicU64,
-    pub(super) ws_tunnel_fake_sni_active: AtomicU64,
-    pub(super) upstream_socket_created: AtomicU64,
-    pub(super) upstream_opened: AtomicU64,
-    pub(super) upstream_open_failures: AtomicU64,
-    pub(super) protect_attempted: AtomicU64,
-    pub(super) protect_succeeded: AtomicU64,
-    pub(super) protect_rejected: AtomicU64,
-    pub(super) protect_errors: AtomicU64,
-    pub(super) upstream_application_bytes: AtomicU64,
-    pub(super) application_bytes_sent: AtomicU64,
-    pub(super) application_bytes_received: AtomicU64,
-    pub(super) first_upstream_application_forwarded_at: AtomicU64,
-    pub(super) last_upstream_application_forwarded_at: AtomicU64,
-    pub(super) strings: ArcSwap<TelemetryStrings>,
-    pub(super) direct_path_learning_signals: Mutex<Vec<DirectPathLearningSignal>>,
-    pub(super) tcp_connect_histogram: LatencyHistogram,
-    pub(super) tls_handshake_histogram: LatencyHistogram,
+    session_id: String,
+    log_scope: String,
+    log_context: Option<ProxyLogContext>,
+    running: AtomicBool,
+    active_sessions: AtomicU64,
+    total_sessions: AtomicU64,
+    total_errors: AtomicU64,
+    network_errors: AtomicU64,
+    route_changes: AtomicU64,
+    dns_failure_events: AtomicU64,
+    tls_failure_events: AtomicU64,
+    connection_failure_events: AtomicU64,
+    retry_paced_count: AtomicU64,
+    last_retry_backoff_ms: AtomicU64,
+    candidate_diversification_count: AtomicU64,
+    last_route_group: AtomicI64,
+    adaptive_override_active: AtomicBool,
+    autolearn_enabled: AtomicBool,
+    learned_host_count: AtomicU64,
+    penalized_host_count: AtomicU64,
+    blocked_host_count: AtomicU64,
+    last_autolearn_group: AtomicI64,
+    slot_exhaustions: AtomicU64,
+    ws_tunnel_fake_sni_active: AtomicU64,
+    upstream_socket_created: AtomicU64,
+    upstream_opened: AtomicU64,
+    upstream_open_failures: AtomicU64,
+    protect_attempted: AtomicU64,
+    protect_succeeded: AtomicU64,
+    protect_rejected: AtomicU64,
+    protect_errors: AtomicU64,
+    upstream_application_bytes: AtomicU64,
+    application_bytes_sent: AtomicU64,
+    application_bytes_received: AtomicU64,
+    first_upstream_application_forwarded_at: AtomicU64,
+    last_upstream_application_forwarded_at: AtomicU64,
+    strings: ArcSwap<TelemetryStrings>,
+    direct_path_learning_signals: Mutex<Vec<DirectPathLearningSignal>>,
+    tcp_connect_histogram: LatencyHistogram,
+    tls_handshake_histogram: LatencyHistogram,
     readiness_observer: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
 }
 
@@ -155,7 +159,7 @@ impl ProxyTelemetryState {
         &self.log_scope
     }
 
-    pub(super) fn update_strings<F: Fn(&mut TelemetryStrings)>(&self, f: F) {
+    fn update_strings<F: Fn(&mut TelemetryStrings)>(&self, f: F) {
         self.strings.rcu(|current| {
             let mut next = (**current).clone();
             f(&mut next);
@@ -163,7 +167,7 @@ impl ProxyTelemetryState {
         });
     }
 
-    pub(super) fn record_upstream_application_forward(&self, bytes: u64, epoch_ms: u64) {
+    fn record_upstream_application_forward(&self, bytes: u64, epoch_ms: u64) {
         if bytes == 0 {
             return;
         }
@@ -195,7 +199,7 @@ impl ProxyTelemetryState {
     }
 
     /// Install a readiness observer fired exactly once from
-    /// [`ProxyTelemetryState::mark_running`], at the same point the
+    /// `on_listener_started`, at the same point the
     /// `runtime_ready` event is emitted. Replaces any previously installed
     /// observer. The adapter layer wires this to a native readiness push so
     /// the Kotlin wrapper no longer polls telemetry (see ADR 0003).
@@ -211,7 +215,7 @@ impl ProxyTelemetryState {
     /// lock, release the lock, then invoke — reentrancy-safe.
     ///
     /// Cancel-safety: synchronous; no `.await` inside.
-    pub(super) fn notify_ready(&self) {
+    fn notify_ready(&self) {
         let observer = match self.readiness_observer.lock() {
             Ok(guard) => guard.as_ref().map(Arc::clone),
             Err(_) => None,
@@ -226,6 +230,8 @@ impl ProxyTelemetryState {
 mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicU64, Ordering};
+
+    use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 
     use super::ProxyTelemetryState;
 
@@ -242,21 +248,21 @@ mod tests {
         assert_eq!(count.load(Ordering::Relaxed), 1);
     }
 
-    /// `mark_running` fires the readiness observer exactly once.
+    /// `on_listener_started` fires the readiness observer exactly once.
     #[test]
-    fn mark_running_fires_readiness_observer_once() {
+    fn listener_start_fires_readiness_observer_once() {
         let state = ProxyTelemetryState::new(None);
         let count = Arc::new(AtomicU64::new(0));
         let count_clone = Arc::clone(&count);
         state.set_readiness_observer(Arc::new(move || {
             count_clone.fetch_add(1, Ordering::Relaxed);
         }));
-        state.mark_running("127.0.0.1:1080".to_string(), 64, 1);
+        state.on_listener_started(ListenerAddress::Tcp("127.0.0.1:1080".parse().expect("address")), 64, 1);
         assert_eq!(count.load(Ordering::Relaxed), 1);
     }
 
     #[test]
-    fn readiness_observer_sees_published_listener_before_mark_running_returns() {
+    fn readiness_observer_sees_published_listener_before_listener_start_returns() {
         let state = Arc::new(ProxyTelemetryState::new(None));
         let observer_state = Arc::downgrade(&state);
         let observed = Arc::new(std::sync::Mutex::new(None));
@@ -266,7 +272,7 @@ mod tests {
             *callback_observed.lock().expect("observation lock") = Some(snapshot);
         }));
 
-        state.mark_running("127.0.0.1:18080".to_string(), 64, 1);
+        state.on_listener_started(ListenerAddress::Tcp("127.0.0.1:18080".parse().expect("address")), 64, 1);
 
         let snapshot = observed.lock().expect("observation lock").take().expect("readiness callback ran");
         assert_eq!(snapshot.state, "running");
@@ -274,14 +280,14 @@ mod tests {
         assert_eq!(snapshot.listener_address.as_deref(), Some("127.0.0.1:18080"));
     }
 
-    /// No readiness observer installed: `mark_running`/`notify_ready` is a
+    /// No readiness observer installed: `on_listener_started`/`notify_ready` is a
     /// no-op (no panic).
     #[test]
     fn no_readiness_observer_is_noop() {
         let state = ProxyTelemetryState::new(None);
         state.notify_ready();
         // Must not panic without an observer installed.
-        state.mark_running("127.0.0.1:1080".to_string(), 64, 1);
+        state.on_listener_started(ListenerAddress::Tcp("127.0.0.1:1080".parse().expect("address")), 64, 1);
     }
 
     /// `set_readiness_observer` replaces the previous observer.

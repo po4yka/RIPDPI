@@ -60,9 +60,8 @@ fn snapshot_with_captured_events(state: &ProxyTelemetryState, buffers: &EventRin
 #[test]
 fn unix_listener_reports_only_the_unix_marker() {
     let state = Arc::new(ProxyTelemetryState::new(None));
-    let observer = ProxyTelemetryObserver { state: state.clone() };
 
-    observer.on_listener_started(ListenerAddress::Unix, 256, 1);
+    state.on_listener_started(ListenerAddress::Unix, 256, 1);
 
     assert_eq!(state.snapshot().listener_address.as_deref(), Some("unix"));
 }
@@ -71,19 +70,18 @@ fn unix_listener_reports_only_the_unix_marker() {
 fn proxy_telemetry_observer_updates_snapshot_and_drains_events() {
     with_proxy_event_capture(|buffers| {
         let state = Arc::new(ProxyTelemetryState::new(None));
-        let observer = ProxyTelemetryObserver { state: state.clone() };
         let listener = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 1080)));
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-        observer.on_listener_started(listener, 256, 3);
-        observer.on_client_accepted();
-        observer.on_route_selected(target, 1, Some("example.org"), "connect");
-        observer.on_upstream_connected(target, Some(87));
-        observer.on_route_advanced(target, 1, 2, 7, Some("example.org"));
-        observer.on_host_autolearn_state(true, 4, 1, 2, Some("tcp_reset"), Some("rkn"));
-        observer.on_host_autolearn_event("host_promoted", Some("example.org"), Some(2));
-        observer.on_client_error(&std::io::Error::other("boom"));
-        observer.on_client_finished();
+        state.on_listener_started(listener, 256, 3);
+        state.on_client_accepted();
+        state.on_route_selected(target, 1, Some("example.org"), "connect");
+        state.on_upstream_connected(target, Some(87));
+        state.on_route_advanced(target, 1, 2, 7, Some("example.org"));
+        state.on_host_autolearn_state(true, 4, 1, 2, Some("tcp_reset"), Some("rkn"));
+        state.on_host_autolearn_event("host_promoted", Some("example.org"), Some(2));
+        state.on_client_error(&std::io::Error::other("boom"));
+        state.on_client_finished();
 
         let first = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(first.state, "running");
@@ -115,7 +113,7 @@ fn proxy_telemetry_observer_updates_snapshot_and_drains_events() {
         assert!(second.native_events.is_empty());
         assert_eq!(second.total_sessions, 1);
 
-        observer.on_listener_stopped();
+        state.on_listener_stopped();
         let stopped = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(stopped.state, "idle");
         assert_eq!(stopped.active_sessions, 0);
@@ -127,27 +125,26 @@ fn proxy_telemetry_observer_updates_snapshot_and_drains_events() {
 #[test]
 fn proxy_forwarding_evidence_counts_protect_outcomes_and_bytes_without_sensitive_fields() {
     let state = Arc::new(ProxyTelemetryState::new(None));
-    let observer = ProxyTelemetryObserver { state: state.clone() };
     let listener = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 1080)));
     let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-    observer.on_listener_started(listener, 256, 1);
-    observer.on_client_accepted();
-    observer.on_upstream_socket_created();
-    observer.on_upstream_protect_attempted();
-    observer.on_upstream_protect_succeeded();
-    observer.on_upstream_connected(target, Some(42));
-    observer.on_upstream_socket_created();
-    observer.on_upstream_protect_attempted();
-    observer.on_upstream_protect_rejected();
-    observer.on_upstream_connect_failed(target, 7, std::io::ErrorKind::PermissionDenied);
-    observer.on_upstream_socket_created();
-    observer.on_upstream_protect_attempted();
-    observer.on_upstream_protect_error();
-    observer.on_upstream_connect_failed(target, 9, std::io::ErrorKind::ConnectionRefused);
-    observer.on_upstream_application_bytes_forwarded(128, 1_000);
-    observer.on_upstream_application_bytes_forwarded(0, 1_100);
-    observer.on_upstream_application_bytes_forwarded(384, 1_200);
+    state.on_listener_started(listener, 256, 1);
+    state.on_client_accepted();
+    state.on_upstream_socket_created();
+    state.on_upstream_protect_attempted();
+    state.on_upstream_protect_succeeded();
+    state.on_upstream_connected(target, Some(42));
+    state.on_upstream_socket_created();
+    state.on_upstream_protect_attempted();
+    state.on_upstream_protect_rejected();
+    state.on_upstream_connect_failed(target, 7, std::io::ErrorKind::PermissionDenied);
+    state.on_upstream_socket_created();
+    state.on_upstream_protect_attempted();
+    state.on_upstream_protect_error();
+    state.on_upstream_connect_failed(target, 9, std::io::ErrorKind::ConnectionRefused);
+    state.on_upstream_application_bytes_forwarded(128, 1_000);
+    state.on_upstream_application_bytes_forwarded(0, 1_100);
+    state.on_upstream_application_bytes_forwarded(384, 1_200);
 
     let evidence = state.forwarding_evidence_snapshot();
     assert_eq!(evidence.proxy_client_sockets_accepted, 1);
@@ -171,11 +168,10 @@ fn proxy_forwarding_evidence_counts_protect_outcomes_and_bytes_without_sensitive
 #[test]
 fn application_traffic_reaches_proxy_tunnel_stats() {
     let state = Arc::new(ProxyTelemetryState::new(None));
-    let observer = ProxyTelemetryObserver { state: state.clone() };
 
-    observer.on_application_traffic(1_200, 0);
-    observer.on_application_traffic(0, 3_400);
-    observer.on_application_traffic(800, 600);
+    state.on_application_traffic(1_200, 0);
+    state.on_application_traffic(0, 3_400);
+    state.on_application_traffic(800, 600);
 
     let stats = state.snapshot().tunnel_stats;
     assert_eq!(stats.tx_bytes, 2_000);
@@ -220,9 +216,8 @@ fn proxy_forwarding_evidence_concurrent_byte_publication_preserves_timestamp_bou
         let state = state.clone();
         let start = start.clone();
         writers.push(thread::spawn(move || {
-            let observer = ProxyTelemetryObserver { state };
             start.wait();
-            observer.on_upstream_application_bytes_forwarded(100, timestamp);
+            state.on_upstream_application_bytes_forwarded(100, timestamp);
         }));
     }
 
@@ -256,10 +251,9 @@ fn proxy_forwarding_evidence_concurrent_byte_publication_preserves_timestamp_bou
 fn proxy_retry_pacing_telemetry_tracks_backoff_and_diversification_separately() {
     with_proxy_event_capture(|buffers| {
         let state = Arc::new(ProxyTelemetryState::new(None));
-        let observer = ProxyTelemetryObserver { state: state.clone() };
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-        observer.on_retry_paced(target, 1, "same_signature_retry", 700);
+        state.on_retry_paced(target, 1, "same_signature_retry", 700);
         let paced = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(paced.retry_paced_count, 1);
         assert_eq!(paced.last_retry_backoff_ms, Some(700));
@@ -267,7 +261,7 @@ fn proxy_retry_pacing_telemetry_tracks_backoff_and_diversification_separately() 
         assert_eq!(paced.candidate_diversification_count, 0);
         assert_eq!(paced.native_events.len(), 1);
 
-        observer.on_retry_paced(target, 2, "candidate_order_diversified", 0);
+        state.on_retry_paced(target, 2, "candidate_order_diversified", 0);
         let diversified = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(diversified.retry_paced_count, 1);
         assert_eq!(diversified.last_retry_backoff_ms, None);
@@ -281,11 +275,10 @@ fn proxy_retry_pacing_telemetry_tracks_backoff_and_diversification_separately() 
 fn proxy_ws_tunnel_events_preserve_proxy_snapshot_contract() {
     with_proxy_event_capture(|buffers| {
         let state = Arc::new(ProxyTelemetryState::new(None));
-        let observer = ProxyTelemetryObserver { state: state.clone() };
         let target = SocketAddr::from(([149, 154, 167, 51], 443));
 
-        observer.on_telegram_dc_detected(target, 2);
-        observer.on_ws_tunnel_escalation(target, 2, false);
+        state.on_telegram_dc_detected(target, 2);
+        state.on_ws_tunnel_escalation(target, 2, false);
 
         let snapshot = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(snapshot.last_target.as_deref(), Some("149.154.167.51:443"));
@@ -301,13 +294,12 @@ fn proxy_ws_tunnel_events_preserve_proxy_snapshot_contract() {
 fn proxy_ws_tunnel_fake_sni_counter_increments_and_surfaces_in_snapshot() {
     with_proxy_event_capture(|buffers| {
         let state = Arc::new(ProxyTelemetryState::new(None));
-        let observer = ProxyTelemetryObserver { state: state.clone() };
         let target = SocketAddr::from(([149, 154, 167, 51], 443));
 
         assert_eq!(snapshot_with_captured_events(&state, &buffers).ws_tunnel_fake_sni_active, 0);
 
-        observer.on_ws_tunnel_fake_sni_active(target, 2);
-        observer.on_ws_tunnel_fake_sni_active(target, 2);
+        state.on_ws_tunnel_fake_sni_active(target, 2);
+        state.on_ws_tunnel_fake_sni_active(target, 2);
 
         let snapshot = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(snapshot.ws_tunnel_fake_sni_active, 2);
@@ -319,7 +311,6 @@ fn proxy_ws_tunnel_fake_sni_counter_increments_and_surfaces_in_snapshot() {
 #[test]
 fn failure_classification_counts_each_failure_family_separately() {
     let state = Arc::new(ProxyTelemetryState::new(None));
-    let observer = ProxyTelemetryObserver { state: state.clone() };
     let target = SocketAddr::from(([203, 0, 113, 10], 443));
     for class in [
         FailureClass::DnsTampering,
@@ -335,7 +326,7 @@ fn failure_classification_counts_each_failure_family_separately() {
     ] {
         let failure =
             ClassifiedFailure::new(class, FailureStage::FirstWrite, FailureAction::RetryWithMatchingGroup, "evidence");
-        observer.on_failure_classified(target, &failure, None);
+        state.on_failure_classified(target, &failure, None);
     }
 
     let snapshot = state.snapshot();
@@ -347,7 +338,6 @@ fn failure_classification_counts_each_failure_family_separately() {
 #[test]
 fn failures_on_local_targets_do_not_count_toward_warnings() {
     let state = Arc::new(ProxyTelemetryState::new(None));
-    let observer = ProxyTelemetryObserver { state: state.clone() };
     let failure = ClassifiedFailure::new(
         FailureClass::ConnectFailure,
         FailureStage::Connect,
@@ -357,24 +347,23 @@ fn failures_on_local_targets_do_not_count_toward_warnings() {
     for target in
         ["192.168.1.20:80", "169.254.1.1:80", "127.0.0.1:80", "0.0.0.0:80", "[::]:80", "[fe80::1]:80", "[fd00::1]:80"]
     {
-        observer.on_failure_classified(target.parse().unwrap(), &failure, None);
+        state.on_failure_classified(target.parse().unwrap(), &failure, None);
     }
     assert_eq!(state.snapshot().connection_failure_events, 0);
 
-    observer.on_failure_classified("203.0.113.10:443".parse().unwrap(), &failure, None);
+    state.on_failure_classified("203.0.113.10:443".parse().unwrap(), &failure, None);
     assert_eq!(state.snapshot().connection_failure_events, 1);
 }
 
 #[test]
 fn route_advances_on_local_targets_do_not_count_toward_warnings() {
     let state = Arc::new(ProxyTelemetryState::new(None));
-    let observer = ProxyTelemetryObserver { state: state.clone() };
     for target in ["127.0.0.1:443", "0.0.0.0:443", "[::]:443", "192.168.1.20:443", "[fe80::1]:443", "[fd00::1]:443"] {
-        observer.on_route_advanced(target.parse().unwrap(), 0, 6, 32, None);
+        state.on_route_advanced(target.parse().unwrap(), 0, 6, 32, None);
     }
     assert_eq!(state.snapshot().route_changes, 0);
 
-    observer.on_route_advanced("203.0.113.10:443".parse().unwrap(), 0, 6, 32, None);
+    state.on_route_advanced("203.0.113.10:443".parse().unwrap(), 0, 6, 32, None);
     assert_eq!(state.snapshot().route_changes, 1);
 }
 
@@ -382,7 +371,6 @@ fn route_advances_on_local_targets_do_not_count_toward_warnings() {
 fn failure_classification_telemetry_records_strategy_execution_context() {
     with_proxy_event_capture(|buffers| {
         let state = Arc::new(ProxyTelemetryState::new(None));
-        let observer = ProxyTelemetryObserver { state: state.clone() };
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
         let failure = ClassifiedFailure::new(
             FailureClass::StrategyExecutionFailure,
@@ -393,7 +381,7 @@ fn failure_classification_telemetry_records_strategy_execution_context() {
         .with_tag("action", "set_ttl")
         .with_tag("errno", "22");
 
-        observer.on_failure_classified(target, &failure, Some("example.org"));
+        state.on_failure_classified(target, &failure, Some("example.org"));
 
         let snapshot = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(snapshot.last_failure_class.as_deref(), Some("strategy_execution_failure"));
@@ -415,19 +403,18 @@ fn proxy_telemetry_snapshots_match_goldens() {
         assert_proxy_snapshot_golden("proxy_idle", &idle);
 
         let state = Arc::new(ProxyTelemetryState::new(None));
-        let observer = ProxyTelemetryObserver { state: state.clone() };
         let listener = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 1080)));
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-        observer.on_listener_started(listener, 256, 3);
-        observer.on_client_accepted();
-        observer.on_route_selected(target, 1, Some("example.org"), "connect");
-        observer.on_upstream_connected(target, Some(87));
-        observer.on_route_advanced(target, 1, 2, 7, Some("example.org"));
-        observer.on_host_autolearn_state(true, 4, 1, 2, Some("tcp_reset"), Some("rkn"));
-        observer.on_host_autolearn_event("host_promoted", Some("example.org"), Some(2));
-        observer.on_client_error(&std::io::Error::other("boom"));
-        observer.on_client_finished();
+        state.on_listener_started(listener, 256, 3);
+        state.on_client_accepted();
+        state.on_route_selected(target, 1, Some("example.org"), "connect");
+        state.on_upstream_connected(target, Some(87));
+        state.on_route_advanced(target, 1, 2, 7, Some("example.org"));
+        state.on_host_autolearn_state(true, 4, 1, 2, Some("tcp_reset"), Some("rkn"));
+        state.on_host_autolearn_event("host_promoted", Some("example.org"), Some(2));
+        state.on_client_error(&std::io::Error::other("boom"));
+        state.on_client_finished();
 
         let running = snapshot_with_captured_events(&state, &buffers);
         assert_proxy_snapshot_golden("proxy_running_degraded_first_poll", &running);
@@ -435,7 +422,7 @@ fn proxy_telemetry_snapshots_match_goldens() {
         let drained = snapshot_with_captured_events(&state, &buffers);
         assert_proxy_snapshot_golden("proxy_running_degraded_second_poll", &drained);
 
-        observer.on_listener_stopped();
+        state.on_listener_stopped();
         let stopped = snapshot_with_captured_events(&state, &buffers);
         assert_proxy_snapshot_golden("proxy_stopped", &stopped);
     });
@@ -444,7 +431,7 @@ fn proxy_telemetry_snapshots_match_goldens() {
 #[test]
 fn clear_last_error_resets_field_via_arc_swap() {
     let state = ProxyTelemetryState::new(None);
-    state.on_client_error("first failure".to_string());
+    state.record_client_error("first failure".to_string());
     assert_eq!(state.snapshot().last_error.as_deref(), Some("first failure"));
 
     state.clear_last_error();
@@ -463,7 +450,7 @@ fn events_and_strings_are_independent_after_split() {
         assert!(snap.last_error.is_none());
 
         // Update a string field without pushing an event
-        state.on_upstream_connected("10.0.0.1:443".to_string(), Some(42));
+        state.on_upstream_connected("10.0.0.1:443".parse().expect("address"), Some(42));
         let snap2 = snapshot_with_captured_events(&state, &buffers);
         assert!(snap2.native_events.is_empty(), "events were drained in previous snapshot");
         assert_eq!(snap2.upstream_address.as_deref(), Some("10.0.0.1:443"));
@@ -485,7 +472,7 @@ fn concurrent_writers_do_not_lose_string_updates() {
     let thread_a = std::thread::spawn(move || {
         barrier_a.wait();
         for i in 0..iterations {
-            state_a.on_client_error(format!("error-{i}"));
+            state_a.record_client_error(format!("error-{i}"));
         }
     });
 
@@ -495,7 +482,12 @@ fn concurrent_writers_do_not_lose_string_updates() {
     let thread_b = std::thread::spawn(move || {
         barrier_b.wait();
         for i in 0..iterations {
-            state_b.on_route_selected(format!("target-{i}"), i % 3, Some(format!("host-{i}")), "connect");
+            state_b.on_route_selected(
+                SocketAddr::from(([10, 0, 0, 1], 443)),
+                i % 3,
+                Some(&format!("host-{i}")),
+                "connect",
+            );
         }
     });
 
@@ -510,12 +502,12 @@ fn concurrent_writers_do_not_lose_string_updates() {
 
     // Verify values are from the last iterations (rcu ensures no lost updates)
     assert!(
-        snap.last_error.as_ref().unwrap().starts_with("error-"),
+        snap.last_error.as_deref() == Some("error-499"),
         "last_error should be from thread_a: {:?}",
         snap.last_error,
     );
     assert!(
-        snap.last_target.as_ref().unwrap().starts_with("target-"),
+        snap.last_target.as_deref() == Some("10.0.0.1:443") && snap.last_host.as_deref() == Some("host-499"),
         "last_target should be from thread_b: {:?}",
         snap.last_target,
     );
@@ -534,7 +526,7 @@ fn snapshot_reads_do_not_block_under_concurrent_writes() {
     let writer = std::thread::spawn(move || {
         writer_barrier.wait();
         for i in 0..iterations {
-            writer_state.on_client_error(format!("err-{i}"));
+            writer_state.record_client_error(format!("err-{i}"));
         }
     });
 

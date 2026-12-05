@@ -1,6 +1,6 @@
 # ripdpi-proxy-telemetry
 
-`ripdpi-proxy-telemetry` projects the proxy runtime's telemetry into the deterministic `NativeRuntimeSnapshot` that the host polls. `ProxyTelemetryObserver` is the `RuntimeTelemetrySink` of a proxy session; `ProxyTelemetryState` holds the session counters, the adaptive, autolearn, direct-path, and routing state, and drains the `proxy` event ring of `ripdpi-native-log`. `install_recorder` installs the process-wide runtime telemetry recorder once at library load.
+`ripdpi-proxy-telemetry` projects the proxy runtime's telemetry into the deterministic `NativeRuntimeSnapshot` that the host polls. `ProxyTelemetryState` is the `RuntimeTelemetrySink` of a proxy session; it holds the session counters, the adaptive, autolearn, direct-path, and routing state, and drains the `proxy` event ring of `ripdpi-native-log`. `install_recorder` installs the process-wide runtime telemetry recorder once at library load.
 
 ## Boundaries
 
