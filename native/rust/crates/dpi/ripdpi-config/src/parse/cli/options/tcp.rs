@@ -186,7 +186,6 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
     Ok(true)
 }
 
-/// Returns whether `offset` asks for more than one split point: a repeat count above 1 or a skip.
 fn repeats_or_skips(offset: crate::OffsetExpr) -> bool {
     offset.repeats > 1 || offset.skip != 0
 }
