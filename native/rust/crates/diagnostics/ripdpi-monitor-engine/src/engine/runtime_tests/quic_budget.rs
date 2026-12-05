@@ -37,14 +37,14 @@ fn quic_blackhole_stops_at_stage_or_global_deadline() {
         plan.total_steps = coordinator.total_steps(&plan);
         let mut runtime = runtime();
         let started = Instant::now();
-        runtime.set_scan_deadline(started + Duration::from_millis(600));
+        runtime.scan_deadline = Some(started + Duration::from_millis(600));
 
         let outcome = coordinator.run(&plan, &mut runtime, None);
 
         assert!(started.elapsed() < Duration::from_secs(1), "elapsed {:?}", started.elapsed());
         let mut initial = [0u8; 2048];
         assert!(listener.recv(&mut initial).unwrap() >= 1200);
-        let stages = runtime.stage_executions();
+        let stages = runtime.stages.snapshots();
         let stage = &stages[0];
         assert_eq!(stage.planned_steps, 1);
         assert_eq!(stage.executed_steps, 0);
@@ -77,9 +77,8 @@ fn quic_receive_stops_on_user_cancel() {
     let (coordinator, _) = execution_coordinator(Arc::new(DirectCandidateRuntimeLauncher));
     plan.total_steps = coordinator.total_steps(&plan);
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::clone(&cancel));
     let started = Instant::now();
-    runtime.set_scan_deadline(started + Duration::from_secs(4));
+    let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::clone(&cancel), Some(started + Duration::from_secs(4)));
     let outcome = std::thread::scope(|scope| {
         scope.spawn(|| {
             let mut initial = [0u8; 2048];

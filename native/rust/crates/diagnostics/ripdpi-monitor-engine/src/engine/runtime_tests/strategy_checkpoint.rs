@@ -25,7 +25,7 @@ fn checkpoint_keeps_completed_candidate_evidence_without_a_recommendation() {
     strategy.suite.tcp_candidates.retain(|spec| matches!(spec.id, "baseline_plain_direct" | "parser_only"));
     plan.stage_order = vec![ExecutionStageId::StrategyTcpCandidates];
     plan.total_steps = 2;
-    let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)));
+    let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)), None);
     let (coordinator, _) = execution_coordinator(Arc::new(DirectCandidateRuntimeLauncher));
 
     assert!(matches!(coordinator.run(&plan, &mut runtime, None), RunnerOutcome::Completed));

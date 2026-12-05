@@ -5,7 +5,9 @@ use rustls::client::danger::ServerCertVerifier;
 
 use super::panic_recovery::{self, JoinedStageOutcome};
 use super::plan::{ExecutionPlan, ExecutionStageId};
-use super::stage::{CollectedStageOutcome, ExecutionStageRunner, RunnerOutcome, record_steps};
+use super::stage::{
+    CollectedStageOutcome, ExecutionStageRunner, RunnerOutcome, record_stage_budget_skips, record_steps,
+};
 use super::state::ExecutionRuntime;
 
 type RunnerMap = BTreeMap<ExecutionStageId, Box<dyn ExecutionStageRunner + Send + Sync>>;
@@ -50,7 +52,7 @@ pub(super) fn run_connectivity_group(
         for stage in stages {
             let runner = runners.get(stage).expect("runner present");
             let cancel = runtime.cancel_token();
-            let deadline = match (runtime.scan_deadline(), runtime.stage_deadline()) {
+            let deadline = match (runtime.scan_deadline(), runtime.stages.deadline()) {
                 (Some(scan), Some(stage)) => Some(scan.min(stage)),
                 (scan, stage) => scan.or(stage),
             };
@@ -70,7 +72,7 @@ pub(super) fn run_connectivity_group(
         let runner = runners.get(stage).expect("runner present");
         let planned_steps = runner.total_steps(plan);
         let completed_before_stage = runtime.completed_steps;
-        runtime.begin_stage(stage.as_str(), planned_steps);
+        runtime.stages.begin_stage(stage.as_str(), planned_steps);
         let (steps, stage_cancelled) = match joined {
             JoinedStageOutcome::Collected(CollectedStageOutcome::Completed(steps)) => (steps, false),
             JoinedStageOutcome::Collected(CollectedStageOutcome::Cancelled(steps)) => (steps, true),
@@ -81,24 +83,25 @@ pub(super) fn run_connectivity_group(
         };
         record_steps(plan, runtime, steps);
         let stage_budget_exhausted =
-            !runtime.is_cancelled() && runtime.is_past_stage_deadline() && !runtime.is_past_deadline();
+            !runtime.is_cancelled() && runtime.stages.is_past_deadline() && !runtime.is_past_deadline();
         if stage_budget_exhausted {
-            runtime.record_stage_budget_skips(
+            record_stage_budget_skips(
                 plan,
+                runtime,
                 runner.phase(),
                 stage.as_str(),
                 planned_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
             );
         } else if stage_cancelled {
             if runtime.is_past_deadline() && !runtime.is_cancelled() {
-                runtime.record_active_global_deadline_skips(
+                runtime.stages.record_active_global_deadline_skips(
                     planned_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
                 );
                 runtime.publish_partial_run_checkpoint(plan);
             }
             cancelled = true;
         }
-        runtime.finish_stage();
+        runtime.stages.finish_stage();
     }
     if cancelled {
         RunnerOutcome::Cancelled

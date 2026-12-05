@@ -13,7 +13,8 @@ pub(in crate::engine::runners::strategy) use super::capabilities::{
 };
 pub(in crate::engine::runners::strategy) use super::pilot_targets::{pilot_bucket_label, stratified_pilot_targets};
 pub(in crate::engine::runners::strategy) use super::progress::{
-    record_not_applicable_tcp_candidate, strategy_probe_live_progress_with_targets,
+    publish_strategy_probe_candidate_started, record_not_applicable_tcp_candidate,
+    record_skipped_strategy_probe_candidate, strategy_probe_live_progress_with_targets,
 };
 #[cfg(test)]
 pub(in crate::engine::runners::strategy) use super::recommendation_config::{

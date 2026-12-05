@@ -13,7 +13,7 @@ pub(super) fn record_telegram_probe(
     phase: &'static str,
 ) {
     let key_log = plan.request.diagnostic_tls_keylog_path.as_deref().map(tls_key_log_callback_for_path);
-    let deadline = [runtime.stage_deadline(), runtime.scan_deadline()].into_iter().flatten().min();
+    let deadline = [runtime.stages.deadline(), runtime.scan_deadline()].into_iter().flatten().min();
     let cancel = runtime.cancel_token();
     let should_abort = || telegram_abort_reason(cancel, deadline);
     let probe = ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {

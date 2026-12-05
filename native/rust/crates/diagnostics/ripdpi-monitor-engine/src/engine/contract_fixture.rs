@@ -120,7 +120,7 @@ pub(crate) fn connectivity_partial_report_contract_fixture() -> crate::types::Sc
     let coordinator = runtime::ExecutionCoordinator::new(contract_runners());
     plan.total_steps = coordinator.total_steps(&plan);
 
-    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel);
+    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel, None);
     let outcome = coordinator.run(&plan, &mut runtime, None);
     assert!(matches!(outcome, RunnerOutcome::Cancelled));
     publish_cancelled_run(&plan, &shared, runtime, None, None);

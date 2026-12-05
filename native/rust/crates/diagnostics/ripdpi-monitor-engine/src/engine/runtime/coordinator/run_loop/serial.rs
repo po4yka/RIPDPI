@@ -4,6 +4,7 @@ use std::sync::Arc;
 use rustls::client::danger::ServerCertVerifier;
 
 use crate::engine::runtime::coordinator::stage_budget::stage_budget_deadline;
+use crate::engine::runtime::stage::record_stage_budget_skips;
 use crate::engine::runtime::{ExecutionPlan, ExecutionRuntime, ExecutionStageId, RunnerOutcome};
 
 use super::super::ExecutionCoordinator;
@@ -30,17 +31,18 @@ impl ExecutionCoordinator {
         }
         let completed_before_stage = runtime.completed_steps;
         let planned_stage_steps = runner.total_steps(plan);
-        runtime.begin_stage(stage.as_str(), planned_stage_steps);
-        runtime.set_stage_deadline(stage_budget_deadline(plan, &self.runners, stage, runtime));
+        runtime.stages.begin_stage(stage.as_str(), planned_stage_steps);
+        runtime.stages.set_deadline(stage_budget_deadline(plan, &self.runners, stage, runtime));
         let outcome = runner.run(plan, runtime, tls_verifier);
         let stage_exhausted =
-            !runtime.is_cancelled() && runtime.is_past_stage_deadline() && !runtime.is_past_deadline();
-        runtime.set_stage_deadline(None);
+            !runtime.is_cancelled() && runtime.stages.is_past_deadline() && !runtime.is_past_deadline();
+        runtime.stages.set_deadline(None);
         let outcome = match outcome {
             RunnerOutcome::Cancelled if stage_exhausted => {
                 runtime.strategy.stage_interrupted = true;
-                runtime.record_stage_budget_skips(
+                record_stage_budget_skips(
                     plan,
+                    runtime,
                     runner.phase(),
                     stage.as_str(),
                     planned_stage_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
@@ -49,7 +51,7 @@ impl ExecutionCoordinator {
             }
             RunnerOutcome::Cancelled => {
                 if runtime.is_past_deadline() && !runtime.is_cancelled() {
-                    runtime.record_active_global_deadline_skips(
+                    runtime.stages.record_active_global_deadline_skips(
                         planned_stage_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
                     );
                     self.record_deadline_skips(plan, runtime, &plan.stage_order[stage_index + 1..], &HashSet::new());
@@ -59,7 +61,7 @@ impl ExecutionCoordinator {
             }
             outcome => outcome,
         };
-        runtime.finish_stage();
+        runtime.stages.finish_stage();
         outcome
     }
 }

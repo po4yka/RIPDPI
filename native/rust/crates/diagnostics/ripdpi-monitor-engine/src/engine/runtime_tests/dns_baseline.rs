@@ -18,7 +18,7 @@ fn dns_baseline_completes_its_step_for_a_numeric_target() {
     }];
     plan.stage_order = vec![ExecutionStageId::StrategyDnsBaseline];
     plan.total_steps = 1;
-    let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)));
+    let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)), None);
     let (coordinator, _) = execution_coordinator(Arc::new(DirectCandidateRuntimeLauncher));
     assert!(matches!(coordinator.run(&plan, &mut runtime, None), RunnerOutcome::Completed));
     assert_eq!(runtime.completed_steps, 1);

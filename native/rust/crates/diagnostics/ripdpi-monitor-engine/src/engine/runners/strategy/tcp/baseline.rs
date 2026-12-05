@@ -9,7 +9,7 @@ use crate::execution::{DefaultStrategyLaneExecutor, StrategyLaneExecutor};
 use crate::types::{DomainTarget, ProbeResult, StrategyProbeProgressLane};
 
 use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime, RunnerArtifacts};
-use super::super::support::strategy_probe_live_progress_with_targets;
+use super::super::support::{publish_strategy_probe_candidate_started, strategy_probe_live_progress_with_targets};
 
 pub(super) struct BaselineRun<'a> {
     pub(super) spec: &'a StrategyCandidateSpec,
@@ -28,7 +28,8 @@ pub(super) fn run_baseline_candidate<'a>(
 ) -> Option<BaselineRun<'a>> {
     let strategy_plan = plan.strategy.as_ref().expect("strategy plan");
     let baseline_spec = tcp_specs.first().expect("tcp candidate");
-    runtime.publish_strategy_probe_candidate_started(
+    publish_strategy_probe_candidate_started(
+        runtime,
         plan,
         phase,
         StrategyProbeProgressLane::Tcp,

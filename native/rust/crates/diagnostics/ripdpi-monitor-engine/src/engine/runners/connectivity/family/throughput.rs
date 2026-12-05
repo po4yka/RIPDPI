@@ -92,7 +92,7 @@ mod tests {
         plan.total_steps = 1;
         let shared = Arc::new(Mutex::new(SharedState::default()));
         let cancel = Arc::new(AtomicBool::new(false));
-        let mut runtime = ExecutionRuntime::new(shared.clone(), cancel.clone());
+        let mut runtime = ExecutionRuntime::new(shared.clone(), cancel.clone(), None);
         let worker = std::thread::spawn(move || {
             let outcome = ThroughputRunner.run(&plan, &mut runtime, None);
             assert!(matches!(outcome, RunnerOutcome::Cancelled));

@@ -5,7 +5,7 @@ use crate::execution::skipped_candidate_summary;
 use crate::types::StrategyProbeProgressLane;
 
 use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime};
-use super::super::support::record_not_applicable_tcp_candidate;
+use super::super::support::{record_not_applicable_tcp_candidate, record_skipped_strategy_probe_candidate};
 use super::capability_gating::NotApplicableReason;
 
 pub(super) use executed::record_executed_candidate;
@@ -26,7 +26,8 @@ pub(super) fn record_hostfake_short_circuit(
         "Earlier hostfake candidate already achieved full success",
     );
     runtime.strategy.tcp_candidates.push(summary.clone());
-    runtime.record_skipped_strategy_probe_candidate(
+    record_skipped_strategy_probe_candidate(
+        runtime,
         plan,
         phase,
         StrategyProbeProgressLane::Tcp,

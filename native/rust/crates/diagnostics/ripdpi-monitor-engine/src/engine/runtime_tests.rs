@@ -26,7 +26,7 @@ use crate::execution::{CandidateProbeRuntime, CandidateRuntimeError, CandidateRu
 use crate::transport::direct_transport;
 use crate::types::{
     DiagnosticProfileFamily, ProbeResult, ScanKind, ScanPathMode, ScanRequest, SharedState,
-    StrategyEmitterTier, StrategyProbeCandidateSummary, StrategyProbeCompletionKind, StrategyProbeProgressLane,
+    StrategyEmitterTier, StrategyProbeCandidateSummary, StrategyProbeCompletionKind, StrategyProbeLiveProgress, StrategyProbeProgressLane,
     StrategyProbeRequest,
 };
 use ripdpi_proxy_config::ProxyUiConfig;
@@ -350,8 +350,7 @@ fn connectivity_parallel_plan() -> ExecutionPlan {
 fn slow_early_stages_leave_budget_for_all_configured_late_probe_families() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
-    runtime.set_scan_deadline(std::time::Instant::now() + Duration::from_millis(250));
+    let mut runtime = ExecutionRuntime::new(shared, cancel, Some(std::time::Instant::now() + Duration::from_millis(250)));
     let mut plan = connectivity_parallel_plan();
     plan.stage_order = vec![
         ExecutionStageId::Dns,
@@ -380,8 +379,7 @@ fn slow_early_stages_leave_budget_for_all_configured_late_probe_families() {
 fn stage_budget_exhaustion_skips_only_its_stage_and_advances_progress() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
-    runtime.set_scan_deadline(std::time::Instant::now() + Duration::from_millis(250));
+    let mut runtime = ExecutionRuntime::new(shared, cancel, Some(std::time::Instant::now() + Duration::from_millis(250)));
     let mut plan = connectivity_parallel_plan();
     plan.total_steps = 2;
     plan.stage_order = vec![ExecutionStageId::Dns, ExecutionStageId::Service];
@@ -395,18 +393,17 @@ fn stage_budget_exhaustion_skips_only_its_stage_and_advances_progress() {
     assert_eq!(runtime.completed_steps, plan.total_steps, "skipped stage work must consume planned progress");
     assert!(runtime.results.iter().any(|result| result.probe_type == "service"));
     assert!(runtime.results.iter().any(|result| result.outcome == "skipped_by_stage_budget"));
-    assert_eq!(runtime.stage_executions()[0].executed_steps, 0);
-    assert_eq!(runtime.stage_executions()[0].skipped_by_stage_budget_steps, 1);
-    assert_eq!(runtime.stage_executions()[1].executed_steps, 1);
+    assert_eq!(runtime.stages.snapshots()[0].executed_steps, 0);
+    assert_eq!(runtime.stages.snapshots()[0].skipped_by_stage_budget_steps, 1);
+    assert_eq!(runtime.stages.snapshots()[1].executed_steps, 1);
 }
 
 #[test]
 fn strategy_tcp_runner_enforces_stage_deadline_before_global_deadline() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
     let global_deadline = std::time::Instant::now() + Duration::from_millis(300);
-    runtime.set_scan_deadline(global_deadline);
+    let mut runtime = ExecutionRuntime::new(shared, cancel, Some(global_deadline));
     let mut plan = strategy_test_plan();
     plan.request.domain_targets.push(crate::types::DomainTarget {
         host: "example.test".to_string(),
@@ -434,7 +431,7 @@ fn strategy_tcp_runner_enforces_stage_deadline_before_global_deadline() {
         observed.first().copied().flatten().is_some_and(|deadline| deadline < global_deadline),
         "TCP candidate I/O must inherit the stage deadline, observed={observed:?}"
     );
-    let stages = runtime.stage_executions();
+    let stages = runtime.stages.snapshots();
     let tcp = stages
         .iter()
         .find(|stage| stage.stage_id == ExecutionStageId::StrategyTcpCandidates.as_str())
@@ -451,8 +448,7 @@ fn strategy_tcp_runner_enforces_stage_deadline_before_global_deadline() {
 fn global_deadline_records_every_unstarted_stage_as_skipped() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
-    runtime.set_scan_deadline(std::time::Instant::now() - Duration::from_millis(1));
+    let mut runtime = ExecutionRuntime::new(shared, cancel, Some(std::time::Instant::now() - Duration::from_millis(1)));
     let mut plan = connectivity_parallel_plan();
     plan.stage_order = vec![ExecutionStageId::Dns, ExecutionStageId::Service];
     let coordinator = ExecutionCoordinator::new(vec![
@@ -461,7 +457,7 @@ fn global_deadline_records_every_unstarted_stage_as_skipped() {
     ]);
 
     let outcome = coordinator.run(&plan, &mut runtime, None);
-    let snapshots = runtime.stage_executions();
+    let snapshots = runtime.stages.snapshots();
 
     assert!(matches!(outcome, RunnerOutcome::Cancelled));
     assert_eq!(
@@ -477,8 +473,7 @@ fn global_deadline_records_every_unstarted_stage_as_skipped() {
 fn small_executable_budget_is_fair_to_every_configured_late_stage() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
-    runtime.set_scan_deadline(std::time::Instant::now() + Duration::from_millis(360));
+    let mut runtime = ExecutionRuntime::new(shared, cancel, Some(std::time::Instant::now() + Duration::from_millis(360)));
     let mut plan = connectivity_parallel_plan();
     plan.stage_order = vec![
         ExecutionStageId::Dns, ExecutionStageId::Web, ExecutionStageId::Service,
@@ -502,8 +497,7 @@ fn small_executable_budget_is_fair_to_every_configured_late_stage() {
 fn parallel_connectivity_group_reserves_budget_and_provenance_for_late_stage() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
-    runtime.set_scan_deadline(std::time::Instant::now() + Duration::from_millis(300));
+    let mut runtime = ExecutionRuntime::new(shared, cancel, Some(std::time::Instant::now() + Duration::from_millis(300)));
     let mut plan = connectivity_parallel_plan();
     plan.total_steps = 4;
     plan.stage_order = vec![
@@ -520,7 +514,7 @@ fn parallel_connectivity_group_reserves_budget_and_provenance_for_late_stage() {
     ]);
 
     let outcome = coordinator.run(&plan, &mut runtime, None);
-    let snapshots = runtime.stage_executions();
+    let snapshots = runtime.stages.snapshots();
 
     assert!(
         matches!(outcome, RunnerOutcome::Completed)
@@ -539,7 +533,7 @@ fn parallel_runner_panic_terminates_scan_after_recording_sibling_results() {
     // all requested probes ran successfully.
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared, cancel);
+    let mut runtime = ExecutionRuntime::new(shared, cancel, None);
     let plan = connectivity_parallel_plan();
 
     let coordinator = ExecutionCoordinator::new(vec![
@@ -571,7 +565,7 @@ fn parallel_runner_panic_terminates_scan_after_recording_sibling_results() {
 fn cancelled_strategy_probe_preserves_partial_strategy_report() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(true));
-    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel);
+    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel, None);
     let plan = strategy_test_plan();
     runtime.results.push(ProbeResult {
         probe_type: "strategy_https".to_string(),
@@ -606,7 +600,7 @@ fn cancelled_strategy_probe_preserves_partial_report_when_one_transport_lane_is_
     for populated_lane in [StrategyProbeProgressLane::Tcp, StrategyProbeProgressLane::Quic] {
         let shared = Arc::new(Mutex::new(SharedState::default()));
         let cancel = Arc::new(AtomicBool::new(true));
-        let mut runtime = ExecutionRuntime::new(shared.clone(), cancel);
+        let mut runtime = ExecutionRuntime::new(shared.clone(), cancel, None);
         let plan = strategy_test_plan();
         match populated_lane {
             StrategyProbeProgressLane::Tcp => {
@@ -629,22 +623,28 @@ fn cancelled_strategy_probe_preserves_partial_report_when_one_transport_lane_is_
 }
 
 #[test]
-fn skipped_strategy_probe_candidate_publishes_live_progress_and_increments_step() {
+fn recorded_step_publishes_live_progress_and_increments_step() {
     let shared = Arc::new(Mutex::new(SharedState::default()));
     let cancel = Arc::new(AtomicBool::new(false));
-    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel);
+    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel, None);
     let plan = test_plan();
 
-    runtime.record_skipped_strategy_probe_candidate(
+    runtime.record_step(
         &plan,
         "tcp",
-        StrategyProbeProgressLane::Tcp,
-        3,
-        14,
-        "tcp_fake_tls",
-        "TCP fake TLS",
-        Some("skipped".to_string()),
         "Skipped TCP fake TLS".to_string(),
+        Some("TCP fake TLS".to_string()),
+        Some("skipped".to_string()),
+        Some(StrategyProbeLiveProgress {
+            lane: StrategyProbeProgressLane::Tcp,
+            candidate_index: 3,
+            candidate_total: 14,
+            candidate_id: "tcp_fake_tls".to_string(),
+            candidate_label: "TCP fake TLS".to_string(),
+            succeeded_targets: 0,
+            total_targets: 0,
+        }),
+        RunnerArtifacts::empty(),
     );
 
     let progress = shared.lock().expect("shared").progress.clone().expect("progress");

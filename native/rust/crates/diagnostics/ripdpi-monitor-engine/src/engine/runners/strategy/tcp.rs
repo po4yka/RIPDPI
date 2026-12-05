@@ -51,7 +51,7 @@ impl ExecutionStageRunner for StrategyTcpRunner {
         runtime: &mut ExecutionRuntime,
         tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = runtime.stage_deadline().or_else(|| runtime.scan_deadline());
+        let deadline = runtime.stages.deadline().or_else(|| runtime.scan_deadline());
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             self.run_with_deadline(plan, runtime, tls_verifier)
         })
@@ -114,7 +114,7 @@ impl StrategyTcpRunner {
             strategy_plan.max_candidates,
             capabilities,
         );
-        runtime.record_candidate_cap_omissions(omitted);
+        runtime.stages.record_candidate_cap_omissions(omitted);
         pending_tcp_specs = qualify_pilot_candidates(
             &self.lane_executor,
             plan,
@@ -217,7 +217,7 @@ impl StrategyTcpRunner {
 }
 
 pub(super) fn execution_should_stop(runtime: &ExecutionRuntime) -> bool {
-    runtime.is_cancelled() || runtime.is_past_deadline() || runtime.is_past_stage_deadline()
+    runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline()
 }
 
 /// Probes cut short by a stop fail with a local deadline error, so only their failures are
@@ -268,10 +268,10 @@ mod deadline_pacing_tests {
         let mut success = failed.clone();
         (success.outcome, success.succeeded_targets) = ("success".to_string(), 2);
         let shared = Arc::new(std::sync::Mutex::new(crate::types::SharedState::default()));
-        let mut runtime = ExecutionRuntime::new(shared, Arc::new(std::sync::atomic::AtomicBool::new(false)));
+        let mut runtime = ExecutionRuntime::new(shared, Arc::new(std::sync::atomic::AtomicBool::new(false)), None);
         assert!(!deadline_truncated(&runtime, &failed), "a failure before any deadline is evidence");
 
-        runtime.set_stage_deadline(Some(Instant::now() - Duration::from_millis(1)));
+        runtime.stages.set_deadline(Some(Instant::now() - Duration::from_millis(1)));
         assert!(deadline_truncated(&runtime, &failed));
         assert!(!deadline_truncated(&runtime, &partial));
         assert!(!deadline_truncated(&runtime, &success));

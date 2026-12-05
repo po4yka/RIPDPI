@@ -49,7 +49,7 @@ pub(super) fn qualify_pilot_candidates(
     // Test in parallel batches of up to 3, grouped by family so each
     // family gets at least one representative tested early.
     for batch in testable_specs.chunks(3) {
-        if runtime.is_cancelled() || runtime.is_past_deadline() || runtime.is_past_stage_deadline() {
+        if runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline() {
             // Don't eliminate untested candidates on cancellation/deadline.
             for spec in batch {
                 qualified_specs.push(spec.clone());
@@ -58,7 +58,7 @@ pub(super) fn qualify_pilot_candidates(
         }
         let batch_results = execute_pilot_batch(lane_executor, plan, runtime, batch, qualifier_targets, tls_verifier);
         // A deadline that fired during the batch truncated its probes; keep those candidates.
-        let interrupted = runtime.is_cancelled() || runtime.is_past_deadline() || runtime.is_past_stage_deadline();
+        let interrupted = runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline();
 
         for (spec, maybe_execution) in batch_results {
             let Some(execution) = maybe_execution else {

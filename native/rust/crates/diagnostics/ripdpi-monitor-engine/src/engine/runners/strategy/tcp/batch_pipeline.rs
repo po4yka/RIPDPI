@@ -8,7 +8,7 @@ use crate::execution::CandidateExecution;
 use crate::types::StrategyProbeProgressLane;
 
 use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime};
-use super::super::support::FamilyFailureTracker;
+use super::super::support::{FamilyFailureTracker, publish_strategy_probe_candidate_started};
 use super::capability_gating::{TcpCapabilities, candidate_not_applicable};
 use super::result_recording::{
     record_executed_candidate, record_hostfake_short_circuit, record_not_applicable_candidate,
@@ -35,7 +35,8 @@ pub(super) fn select_executable_candidates(
     let mut to_execute = Vec::new();
     for (candidate_index, spec) in batch {
         tracing::debug!(candidate = spec.id, label = spec.label, "strategy probe: testing TCP candidate");
-        runtime.publish_strategy_probe_candidate_started(
+        publish_strategy_probe_candidate_started(
+            runtime,
             context.plan,
             context.phase,
             StrategyProbeProgressLane::Tcp,

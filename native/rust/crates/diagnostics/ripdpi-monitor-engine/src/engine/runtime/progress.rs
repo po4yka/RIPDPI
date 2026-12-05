@@ -1,5 +1,5 @@
 use crate::connectivity::{push_event, set_progress};
-use crate::types::{ScanProgress, StrategyProbeLiveProgress, StrategyProbeProgressLane};
+use crate::types::{ScanProgress, StrategyProbeLiveProgress};
 
 use super::artifacts::RunnerArtifacts;
 use super::plan::ExecutionPlan;
@@ -59,9 +59,9 @@ impl ExecutionRuntime {
         }
         self.completed_steps += 1;
         match latest_probe_outcome.as_deref() {
-            Some("skipped_by_stage_budget") => self.record_stage_step(true),
+            Some("skipped_by_stage_budget") => self.stages.record_stage_step(true),
             Some("eliminated" | "not_applicable" | "skipped") if plan.strategy.is_some() => {}
-            _ => self.record_stage_step(false),
+            _ => self.stages.record_stage_step(false),
         }
         self.publish_progress(
             plan,
@@ -73,38 +73,5 @@ impl ExecutionRuntime {
             strategy_probe_progress,
         );
         self.publish_partial_run_checkpoint(plan);
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    pub(in crate::engine) fn record_skipped_strategy_probe_candidate(
-        &mut self,
-        plan: &ExecutionPlan,
-        phase: &str,
-        lane: StrategyProbeProgressLane,
-        candidate_index: usize,
-        candidate_total: usize,
-        candidate_id: &str,
-        candidate_label: &str,
-        latest_probe_outcome: Option<String>,
-        message: String,
-    ) {
-        let progress = StrategyProbeLiveProgress {
-            lane,
-            candidate_index,
-            candidate_total,
-            candidate_id: candidate_id.to_string(),
-            candidate_label: candidate_label.to_string(),
-            succeeded_targets: 0,
-            total_targets: 0,
-        };
-        self.record_step(
-            plan,
-            phase,
-            message,
-            Some(candidate_label.to_string()),
-            latest_probe_outcome,
-            Some(progress),
-            RunnerArtifacts::empty(),
-        );
     }
 }

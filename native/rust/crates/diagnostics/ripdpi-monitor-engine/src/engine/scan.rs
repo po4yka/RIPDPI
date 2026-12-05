@@ -91,8 +91,7 @@ pub fn run_engine_scan(
         ),
     );
 
-    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel);
-    runtime.set_scan_deadline(scan_deadline);
+    let mut runtime = ExecutionRuntime::new(shared.clone(), cancel, Some(scan_deadline));
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         coordinator.run(&plan, &mut runtime, tls_verifier.as_ref())
     }))
@@ -104,7 +103,7 @@ pub fn run_engine_scan(
                 session_id: plan.session_id.clone(),
                 request: plan.request.clone(),
                 started_at: plan.started_at,
-                execution_plan: Some(plan.snapshot(runtime.stage_executions())),
+                execution_plan: Some(plan.snapshot(runtime.stages.snapshots())),
             },
             message.clone(),
             runtime.results,
@@ -179,7 +178,7 @@ pub fn run_engine_scan(
                 session_id: plan.session_id.clone(),
                 request: plan.request.clone(),
                 started_at: plan.started_at,
-                execution_plan: Some(plan.snapshot(runtime.stage_executions())),
+                execution_plan: Some(plan.snapshot(runtime.stages.snapshots())),
             },
             message.clone(),
             runtime.results,
@@ -254,7 +253,7 @@ pub fn run_engine_scan(
                     session_id: plan.session_id.clone(),
                     request: plan.request.clone(),
                     started_at: plan.started_at,
-                    execution_plan: Some(plan.snapshot(runtime.stage_executions())),
+                    execution_plan: Some(plan.snapshot(runtime.stages.snapshots())),
                 },
                 message.clone(),
                 runtime.results,
@@ -305,7 +304,7 @@ pub fn run_engine_scan(
                     session_id: plan.session_id.clone(),
                     request: plan.request.clone(),
                     started_at: plan.started_at,
-                    execution_plan: Some(plan.snapshot(runtime.stage_executions())),
+                    execution_plan: Some(plan.snapshot(runtime.stages.snapshots())),
                 },
                 summary,
                 runtime.results,

@@ -78,10 +78,12 @@ fn run_pair(short: (&[u8], bool), long: (&[u8], bool), collect: bool) -> Vec<Pro
     roots.add(certificate).unwrap();
     let verifier: Arc<dyn ServerCertVerifier> =
         WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider).build().unwrap();
-    let mut runtime =
-        ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)));
     let deadline = Instant::now() + Duration::from_millis(1_800);
-    runtime.set_scan_deadline(deadline);
+    let mut runtime = ExecutionRuntime::new(
+        Arc::new(Mutex::new(SharedState::default())),
+        Arc::new(AtomicBool::new(false)),
+        Some(deadline),
+    );
     thread::scope(|scope| {
         let server = scope.spawn(|| {
             let config = Arc::new(config);

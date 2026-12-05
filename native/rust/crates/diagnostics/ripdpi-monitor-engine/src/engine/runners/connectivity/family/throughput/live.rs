@@ -16,7 +16,7 @@ pub(super) fn run(
     runtime: &mut ExecutionRuntime,
     tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
 ) -> RunnerOutcome {
-    let deadline = ThroughputFamily::deadline(plan, runtime.stage_deadline().or_else(|| runtime.scan_deadline()));
+    let deadline = ThroughputFamily::deadline(plan, runtime.stages.deadline().or_else(|| runtime.scan_deadline()));
     for target in &plan.request.throughput_targets {
         if runtime.is_cancelled() || deadline.is_some_and(|deadline| Instant::now() >= deadline) {
             return RunnerOutcome::Cancelled;
@@ -61,7 +61,7 @@ pub(super) fn run(
             None,
             RunnerArtifacts::from_probe(probe, ThroughputFamily::ARTIFACT_SOURCE, &plan.request.path_mode),
         );
-        if runtime.is_cancelled() || runtime.is_past_deadline() || runtime.is_past_stage_deadline() {
+        if runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline() {
             return RunnerOutcome::Cancelled;
         }
     }

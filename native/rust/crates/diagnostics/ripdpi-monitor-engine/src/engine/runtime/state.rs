@@ -5,6 +5,7 @@ mod stage_tracking;
 mod strategy_state;
 
 use crate::types::{ProbeObservation, ProbeResult, ScanReport, SharedState};
+pub(in crate::engine) use stage_tracking::StageLedger;
 pub(in crate::engine) use strategy_state::StrategyExecutionState;
 
 pub(in crate::engine) struct ExecutionRuntime {
@@ -16,13 +17,15 @@ pub(in crate::engine) struct ExecutionRuntime {
     pub(in crate::engine) final_report: Option<ScanReport>,
     pub(in crate::engine) strategy: StrategyExecutionState,
     pub(in crate::engine) scan_deadline: Option<std::time::Instant>,
-    stage_deadline: Option<std::time::Instant>,
-    active_stage: Option<usize>,
-    stage_executions: Vec<ripdpi_diagnostics_contracts::types::ExecutionStageSnapshot>,
+    pub(in crate::engine) stages: StageLedger,
 }
 
 impl ExecutionRuntime {
-    pub(in crate::engine) fn new(shared: Arc<Mutex<SharedState>>, cancel: Arc<AtomicBool>) -> Self {
+    pub(in crate::engine) fn new(
+        shared: Arc<Mutex<SharedState>>,
+        cancel: Arc<AtomicBool>,
+        scan_deadline: Option<std::time::Instant>,
+    ) -> Self {
         Self {
             shared,
             cancel,
@@ -31,10 +34,8 @@ impl ExecutionRuntime {
             observations: Vec::new(),
             final_report: None,
             strategy: StrategyExecutionState::default(),
-            scan_deadline: None,
-            stage_deadline: None,
-            active_stage: None,
-            stage_executions: Vec::new(),
+            scan_deadline,
+            stages: StageLedger::default(),
         }
     }
 
@@ -44,10 +45,6 @@ impl ExecutionRuntime {
 
     pub(in crate::engine) fn cancel_token(&self) -> &AtomicBool {
         &self.cancel
-    }
-
-    pub(in crate::engine) fn set_scan_deadline(&mut self, deadline: std::time::Instant) {
-        self.scan_deadline = Some(deadline);
     }
 
     pub(in crate::engine) fn is_past_deadline(&self) -> bool {

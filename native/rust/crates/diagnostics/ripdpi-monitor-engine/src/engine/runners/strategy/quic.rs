@@ -16,7 +16,8 @@ use super::super::super::runtime::{
 };
 use super::support::{
     FamilyFailureTracker, annotate_emitter_execution, capability_available, capability_suffix,
-    missing_capability_rationale, strategy_probe_live_progress_with_targets,
+    missing_capability_rationale, publish_strategy_probe_candidate_started, record_skipped_strategy_probe_candidate,
+    strategy_probe_live_progress_with_targets,
 };
 use super::tcp::execution_should_stop;
 
@@ -54,7 +55,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
         runtime: &mut ExecutionRuntime,
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = [runtime.stage_deadline(), runtime.scan_deadline()].into_iter().flatten().min();
+        let deadline = [runtime.stages.deadline(), runtime.scan_deadline()].into_iter().flatten().min();
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             let Some(strategy_plan) = plan.strategy.as_ref() else {
                 return RunnerOutcome::Completed;
@@ -71,7 +72,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                 quic_candidate_total,
                 candidate_ids_omitted_by_cap,
             } = prepared;
-            runtime.record_candidate_cap_omissions(candidate_ids_omitted_by_cap);
+            runtime.stages.record_candidate_cap_omissions(candidate_ids_omitted_by_cap);
             if quic_candidate_total == 0 {
                 return RunnerOutcome::Completed;
             }
@@ -84,7 +85,8 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                 let candidate_index = runtime.strategy.quic_candidates.len() + 1;
                 let spec = pending_quic_specs
                     .remove(next_candidate_index(&pending_quic_specs, quic_failure_tracker.blocked_family()));
-                runtime.publish_strategy_probe_candidate_started(
+                publish_strategy_probe_candidate_started(
+                    runtime,
                     plan,
                     self.phase(),
                     StrategyProbeProgressLane::Quic,
@@ -103,7 +105,8 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                         "Earlier QUIC burst candidate already achieved full success",
                     );
                     runtime.strategy.quic_candidates.push(summary.clone());
-                    runtime.record_skipped_strategy_probe_candidate(
+                    record_skipped_strategy_probe_candidate(
+                        runtime,
                         plan,
                         self.phase(),
                         StrategyProbeProgressLane::Quic,
@@ -125,7 +128,8 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                     let rationale = format!("{}{}", missing_capability_rationale(&spec), capability_suffix(capability));
                     let summary = skipped_candidate_summary(&spec, quic_targets.len(), 2, &rationale);
                     runtime.strategy.quic_candidates.push(summary.clone());
-                    runtime.record_skipped_strategy_probe_candidate(
+                    record_skipped_strategy_probe_candidate(
+                        runtime,
                         plan,
                         self.phase(),
                         StrategyProbeProgressLane::Quic,
