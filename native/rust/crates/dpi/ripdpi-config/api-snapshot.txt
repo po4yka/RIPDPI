@@ -2,8 +2,6 @@ pub mod ripdpi_config
 pub use ripdpi_config::parse_cidr
 pub mod ripdpi_config::cli
 pub fn ripdpi_config::cli::parse_cli(&[alloc::string::String], &ripdpi_config::startup_env::StartupEnv) -> core::result::Result<ripdpi_config::ParseResult, ripdpi_config::ConfigError>
-pub fn ripdpi_config::cli::parse_hosts_spec(&str) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, ripdpi_config::ConfigError>
-pub fn ripdpi_config::cli::parse_ipset_spec(&str) -> core::result::Result<alloc::vec::Vec<ipnet::ipnet::IpNet>, ripdpi_config::ConfigError>
 pub fn ripdpi_config::cli::shadowed_cli_groups(&[alloc::string::String]) -> alloc::vec::Vec<usize>
 pub mod ripdpi_config::fake_profiles
 pub fn ripdpi_config::fake_profiles::data_from_str(&str) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_config::ConfigError>
@@ -157,9 +155,16 @@ pub const fn ripdpi_config::TcpChainStepKind::as_mode(self) -> core::option::Opt
 pub const fn ripdpi_config::TcpChainStepKind::emitter_tier(self) -> ripdpi_config::EmitterTier
 pub const fn ripdpi_config::TcpChainStepKind::from_mode(ripdpi_config::DesyncMode) -> core::option::Option<Self>
 pub const fn ripdpi_config::TcpChainStepKind::is_tls_prelude(self) -> bool
-pub const fn ripdpi_config::TcpChainStepKind::supports_fake_ordering(self) -> bool
-pub const fn ripdpi_config::TcpChainStepKind::supports_fake_tcp_flags(self) -> bool
-pub const fn ripdpi_config::TcpChainStepKind::supports_orig_tcp_flags(self) -> bool
+#[non_exhaustive] pub enum ripdpi_config::TcpPayloadField
+pub ripdpi_config::TcpPayloadField::FakeOrdering
+pub ripdpi_config::TcpPayloadField::FakeTcpFlags
+pub ripdpi_config::TcpPayloadField::Fragmentation
+pub ripdpi_config::TcpPayloadField::HostFake
+pub ripdpi_config::TcpPayloadField::Ipv6Fragmentation
+pub ripdpi_config::TcpPayloadField::OriginalTcpFlags
+pub ripdpi_config::TcpPayloadField::SeqOverlap
+impl ripdpi_config::TcpPayloadField
+pub fn ripdpi_config::TcpPayloadField::check_for(self, ripdpi_config::TcpChainStepKind) -> core::result::Result<(), ripdpi_config::TcpStepPayloadInvariantError>
 pub enum ripdpi_config::TcpStepPayload<'a>
 pub ripdpi_config::TcpStepPayload::Fake(ripdpi_config::TcpFakePayload)
 pub ripdpi_config::TcpStepPayload::HostFake(ripdpi_config::TcpHostFakePayload<'a>)
@@ -336,8 +341,6 @@ pub ripdpi_config::FilterSet::geosite_categories: alloc::vec::Vec<alloc::string:
 pub ripdpi_config::FilterSet::hosts: alloc::vec::Vec<alloc::string::String>
 pub ripdpi_config::FilterSet::ipset: alloc::vec::Vec<ipnet::ipnet::IpNet>
 impl ripdpi_config::FilterSet
-pub fn ripdpi_config::FilterSet::from_profile_entries(&str) -> core::result::Result<Self, ripdpi_config::ConfigError>
-impl ripdpi_config::FilterSet
 pub fn ripdpi_config::FilterSet::has_ipset(&self) -> bool
 pub fn ripdpi_config::FilterSet::host_filters_empty(&self) -> bool
 pub fn ripdpi_config::FilterSet::ip_filters_empty(&self) -> bool
@@ -495,14 +498,11 @@ pub fn ripdpi_config::startup_env::StartupEnv::from_env_and_cwd(&std::path::Path
 pub struct ripdpi_config::TcpChainStep
 impl ripdpi_config::TcpChainStep
 pub const fn ripdpi_config::TcpChainStep::activation_filter(&self) -> core::option::Option<ripdpi_config::ActivationFilter>
-pub fn ripdpi_config::TcpChainStep::fake_host_template(&self) -> core::option::Option<&str>
 pub fn ripdpi_config::TcpChainStep::inherits_multidisorder_settings(&self, &Self) -> bool
 pub const fn ripdpi_config::TcpChainStep::inter_segment_delay_ms(&self) -> u32
 pub const fn ripdpi_config::TcpChainStep::kind(&self) -> ripdpi_config::TcpChainStepKind
-pub const fn ripdpi_config::TcpChainStep::midhost_offset(&self) -> core::option::Option<ripdpi_config::OffsetExpr>
 pub const fn ripdpi_config::TcpChainStep::new(ripdpi_config::TcpChainStepKind, ripdpi_config::OffsetExpr) -> Self
 pub const fn ripdpi_config::TcpChainStep::offset(&self) -> ripdpi_config::OffsetExpr
-pub const fn ripdpi_config::TcpChainStep::random_fake_host(&self) -> bool
 pub fn ripdpi_config::TcpChainStep::with_activation_filter(self, core::option::Option<ripdpi_config::ActivationFilter>) -> Self
 pub fn ripdpi_config::TcpChainStep::with_fake_host_template(self, core::option::Option<alloc::string::String>) -> Self
 pub fn ripdpi_config::TcpChainStep::with_inter_segment_delay_ms(self, u32) -> Self
@@ -525,7 +525,6 @@ impl ripdpi_config::TcpChainStep
 pub fn ripdpi_config::TcpChainStep::host_fake_payload(&self) -> core::option::Option<ripdpi_config::TcpHostFakePayload<'_>>
 impl ripdpi_config::TcpChainStep
 pub fn ripdpi_config::TcpChainStep::ip_frag_payload(&self) -> core::option::Option<ripdpi_config::TcpIpFragPayload>
-pub const fn ripdpi_config::TcpChainStep::ipv6_extension_payload(&self) -> ripdpi_config::TcpIpv6ExtensionPayload
 pub fn ripdpi_config::TcpChainStep::with_ip_frag_payload(self, ripdpi_config::TcpIpFragPayload) -> Self
 impl ripdpi_config::TcpChainStep
 pub fn ripdpi_config::TcpChainStep::seq_overlap_payload(&self) -> core::option::Option<ripdpi_config::TcpSeqOverlapPayload>
@@ -586,7 +585,6 @@ pub struct ripdpi_config::TcpStepPayloadInvariantError
 impl ripdpi_config::TcpStepPayloadInvariantError
 pub const fn ripdpi_config::TcpStepPayloadInvariantError::field(&self) -> &'static str
 pub const fn ripdpi_config::TcpStepPayloadInvariantError::kind(&self) -> ripdpi_config::TcpChainStepKind
-pub const fn ripdpi_config::TcpStepPayloadInvariantError::new(ripdpi_config::TcpChainStepKind, &'static str) -> Self
 impl core::error::Error for ripdpi_config::TcpStepPayloadInvariantError
 impl core::fmt::Display for ripdpi_config::TcpStepPayloadInvariantError
 pub fn ripdpi_config::TcpStepPayloadInvariantError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
@@ -677,6 +675,7 @@ pub fn ripdpi_config::parse_http_fake_profile(&str) -> core::result::Result<ripd
 pub fn ripdpi_config::parse_ipset_spec(&str) -> core::result::Result<alloc::vec::Vec<ipnet::ipnet::IpNet>, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_offset_expr(&str) -> core::result::Result<ripdpi_config::OffsetExpr, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_payload_size_range_spec(&str) -> core::result::Result<ripdpi_config::NumericRange<i64>, ripdpi_config::ConfigError>
+pub fn ripdpi_config::parse_profile_entries(&str) -> core::result::Result<ripdpi_config::FilterSet, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_quic_fake_profile(&str) -> core::result::Result<ripdpi_config::QuicFakeProfile, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_round_range_spec(&str) -> core::result::Result<ripdpi_config::NumericRange<i64>, ripdpi_config::ConfigError>
 pub fn ripdpi_config::parse_stream_byte_range_spec(&str) -> core::result::Result<ripdpi_config::NumericRange<i64>, ripdpi_config::ConfigError>
