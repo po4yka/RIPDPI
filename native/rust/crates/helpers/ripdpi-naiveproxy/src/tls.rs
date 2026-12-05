@@ -45,10 +45,7 @@ pub(crate) fn tls_config_with_ech_setup(
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
 
     let provider = Arc::new(chrome_ordered_provider());
-    let builder = ripdpi_tls_profiles::configure_rustls_ech(
-        RustlsClientConfig::builder_with_provider(Arc::clone(&provider)),
-        setup,
-    )?;
+    let builder = setup.configure_rustls(RustlsClientConfig::builder_with_provider(Arc::clone(&provider)))?;
     let mut config = match pin {
         Some(pin) => builder
             .dangerous()

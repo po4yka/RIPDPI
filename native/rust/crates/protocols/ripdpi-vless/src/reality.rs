@@ -359,8 +359,8 @@ where
     // is known to carry ECH. No per-cover evidence table exists yet (future
     // profile-catalog data work, ADR 0001 § Consequences), so we pass
     // `Unknown`, which resolves to `Off` and preserves the documented no-ECH
-    // baseline. The real-ECH facade (`configure_ech` / `resolve_outbound_ech`
-    // / `prepare_ech_retry`) is intentionally NOT used on the REALITY path.
+    // baseline. The real-ECH facade (`EchSetup::configure_boring` / `EchSetup::resolve`
+    // / `EchRetryState::prepare`) is intentionally NOT used on the REALITY path.
     match ripdpi_tls_profiles::reality_ech_parity(
         ripdpi_tls_profiles::selected_profile_config(profile_name),
         &server_name,

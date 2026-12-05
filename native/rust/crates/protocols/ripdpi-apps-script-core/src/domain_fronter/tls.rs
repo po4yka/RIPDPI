@@ -17,10 +17,8 @@ pub(super) fn connector() -> TlsConnector {
 pub(super) fn client_config_with_ech_setup(setup: &EchSetup) -> Result<ClientConfig, EchFacadeError> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let builder = ripdpi_tls_profiles::configure_rustls_ech(
-        ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()),
-        setup,
-    )?;
+    let builder = setup
+        .configure_rustls(ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into()))?;
     // Infallible: the store is seeded from webpki_roots::TLS_SERVER_ROOTS and no CRLs are set.
     let mut config = ripdpi_tls_profiles::cert_blocklist::with_blocklisted_roots(builder, roots)
         .expect("bundled webpki roots are non-empty")

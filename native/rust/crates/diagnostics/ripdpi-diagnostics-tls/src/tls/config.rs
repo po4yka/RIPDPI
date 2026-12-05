@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use ripdpi_tls_profiles::ech::{EchSetup, configure_rustls_ech};
+use ripdpi_tls_profiles::ech::EchSetup;
 use ripdpi_tls_profiles::{ProfileMetadata, selected_profile_config, selected_profile_metadata};
 use rustls::client::danger::ServerCertVerifier;
 use rustls::client::{EchConfig, EchMode};
@@ -66,7 +66,7 @@ pub(super) fn build_ech_comparison_control_config(
 ) -> Result<Arc<ClientConfig>, String> {
     let builder = ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into());
     let builder = if matches!(profile, TlsClientProfile::ComparisonEchGrease) {
-        configure_rustls_ech(builder, &EchSetup::Grease).map_err(|error| error.to_string())?
+        EchSetup::Grease.configure_rustls(builder).map_err(|error| error.to_string())?
     } else {
         builder.with_protocol_versions(&[&rustls::version::TLS13]).map_err(|error| error.to_string())?
     };

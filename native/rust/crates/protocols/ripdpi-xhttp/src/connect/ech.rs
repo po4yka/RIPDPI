@@ -68,8 +68,10 @@ async fn connect_attempts(
         }
         let mut ssl =
             builder.build().configure().map_err(|error| io::Error::other(format!("TLS configure: {error}")))?;
-        ripdpi_tls_profiles::configure_boring_ech(&mut ssl, current.as_ref())
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("xHTTP ECH: {error}")))?;
+        if let Some(ech) = &current {
+            ech.configure_boring(&mut ssl)
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, format!("xHTTP ECH: {error}")))?;
+        }
         match tokio_boring::connect(ssl, server_name, transport).await {
             Ok(tls) => {
                 if current.is_some() && !tls.ssl().ech_accepted() {
