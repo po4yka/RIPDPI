@@ -193,6 +193,9 @@ impl RelaySharedSession {
         writer: &mut TcpStream,
         request: DesyncSendRequest<'_>,
     ) -> io::Result<Result<OutboundSendOutcome, OutboundSendError>> {
+        debug_assert!(
+            request.fake_ttl_attempt.is_none() && request.evolution_attempt.is_none() && request.lua_flow.is_none()
+        );
         let mut fake_ttl_attempt = self.begin_fake_ttl_send()?;
         let mut evolution_attempt = self.begin_evolution_send()?;
         let send_result = state.send_tcp_desync_payload(

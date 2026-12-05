@@ -138,7 +138,6 @@ fn mutate(owner: &Owner, row: &Selection, replacement: Option<LearnedHostRecord>
     let mut cache = owner.cache.write().map_err(|_| "failed")?;
     verify(&cache, &owner.fingerprint, row)?;
     cache.replace_learned_host(&owner.config, row, replacement)?;
-    drop(cache);
     owner.edit_epoch.fetch_add(1, Ordering::Relaxed);
     Ok(json!({"status":"ok"}))
 }
