@@ -1,6 +1,6 @@
 use std::io;
 use std::net::{IpAddr, SocketAddr};
-use std::os::fd::{BorrowedFd, RawFd};
+use std::os::fd::{BorrowedFd, OwnedFd};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -9,11 +9,11 @@ use ripdpi_privileged_ops::{IcmpWrappedUdpRecvFilter, IcmpWrappedUdpSpec, SynHid
 use ripdpi_root_helper_protocol::{HelperResponse, RawIpPacketParams};
 use tracing::{debug, error};
 
-pub fn handle_send_syn_hide_tcp(
+pub(super) fn handle_send_syn_hide_tcp(
     params: SynHideTcpSpec,
     route_source: BorrowedFd<'_>,
     require_route_mark: bool,
-) -> (HelperResponse, Option<RawFd>) {
+) -> (HelperResponse, Option<OwnedFd>) {
     if let Err(reason) = check_syn_hide_source(params.source, params.target, has_local_address) {
         return (HelperResponse::error(reason), None);
     }
@@ -43,11 +43,11 @@ fn check_syn_hide_source(
     Ok(())
 }
 
-pub fn handle_send_icmp_wrapped_udp(
+pub(super) fn handle_send_icmp_wrapped_udp(
     params: IcmpWrappedUdpSpec,
     route_source: BorrowedFd<'_>,
     require_route_mark: bool,
-) -> (HelperResponse, Option<RawFd>) {
+) -> (HelperResponse, Option<OwnedFd>) {
     debug!(
         peer = %params.peer,
         service_port = params.service_port,
@@ -66,8 +66,8 @@ pub fn handle_send_icmp_wrapped_udp(
     }
 }
 
-pub fn handle_recv_icmp_wrapped_udp(mut params: IcmpWrappedUdpRecvFilter) -> (HelperResponse, Option<RawFd>) {
-    params.timeout_ms = super::bounded_icmp_recv_timeout_ms(params.timeout_ms);
+pub(super) fn handle_recv_icmp_wrapped_udp(mut params: IcmpWrappedUdpRecvFilter) -> (HelperResponse, Option<OwnedFd>) {
+    params.timeout_ms = super::wait_bounds::bounded_icmp_recv_timeout_ms(params.timeout_ms);
     debug!(
         bind_ip = %params.bind_ip,
         session_id = ?params.session_id,
@@ -90,11 +90,11 @@ pub fn handle_recv_icmp_wrapped_udp(mut params: IcmpWrappedUdpRecvFilter) -> (He
     }
 }
 
-pub fn handle_send_raw_ip_packet(
+pub(super) fn handle_send_raw_ip_packet(
     params: RawIpPacketParams,
     route_source: BorrowedFd<'_>,
     require_route_mark: bool,
-) -> (HelperResponse, Option<RawFd>) {
+) -> (HelperResponse, Option<OwnedFd>) {
     let target: std::net::SocketAddr = match params.target_addr.parse() {
         Ok(addr) => addr,
         Err(error) => return (HelperResponse::error(format!("invalid target_addr: {error}")), None),

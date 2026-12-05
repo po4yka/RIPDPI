@@ -28,7 +28,7 @@ never be on the critical path for a non-rooted device.
 
 ## Extension checklist
 
-1. Add a handler under `handlers/` for the new `CMD_*`, routed by `dispatch/`.
+1. Add a handler under `dispatch/` for the new `CMD_*` and its arm in `dispatch.rs`, which owns the received descriptor.
 2. Implement the actual primitive in `ripdpi-privileged-ops`.
 3. **Security:** the helper is a uid-0 process boundary — validate every
    request field; treat all input as untrusted; route through security review.

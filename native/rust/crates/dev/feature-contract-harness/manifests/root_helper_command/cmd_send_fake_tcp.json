@@ -26,15 +26,15 @@
     {
       "id": "dispatch_handler",
       "path": "native/rust/crates/helpers/ripdpi-root-helper/src/dispatch.rs",
-      "marker": "CMD_SEND_FAKE_TCP => tcp_payload::dispatch_send_fake_tcp",
-      "fixHint": "Add a `CMD_<NAME> => <module>::dispatch_<name>(request, received_fd)` arm in dispatch.rs. The `every_command_descriptor_has_a_dispatch_handler` test pins this against COMMAND_DESCRIPTORS."
+      "marker": "CMD_SEND_FAKE_TCP => with_socket::<TcpStream, _>(",
+      "fixHint": "Add a `CMD_<NAME> => with_socket::<TcpStream, _>(request, received_fd, \"<name> requires a stream fd\", <module>::handle_<name>)` arm in dispatch.rs (or `routed`/`without_fd`), with the handler in dispatch/<module>.rs. The `every_command_descriptor_has_a_dispatch_handler` test pins this against COMMAND_DESCRIPTORS."
     }
   ],
   "checklist": [
     "native/rust/crates/platform/ripdpi-root-helper-protocol/src/commands.rs — add the CMD_<NAME> constant (frozen wire string).",
     "native/rust/crates/platform/ripdpi-root-helper-protocol/src/params.rs — add the serde-deserializable params struct if the command carries params.",
     "native/rust/crates/platform/ripdpi-root-helper-protocol/src/command_descriptor.rs — add a CommandDescriptor row including the SCM_RIGHTS fd metadata, and extend ALL_COMMANDS / FD_CARRYING_COMMANDS in the same file.",
-    "native/rust/crates/helpers/ripdpi-root-helper/src/dispatch.rs — add the dispatch arm and the matching handler module.",
+    "native/rust/crates/helpers/ripdpi-root-helper/src/dispatch.rs — add the dispatch arm, and the handler in the matching dispatch/<module>.rs.",
     "Existing tests: command_descriptor.rs tests (`every_command_constant_has_exactly_one_descriptor`, `scm_rights_commands_are_marked_fd_carrying`, `validate_request_*`)."
   ]
 }

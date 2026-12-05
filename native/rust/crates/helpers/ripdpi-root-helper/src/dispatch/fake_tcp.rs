@@ -1,4 +1,5 @@
-use std::os::fd::{IntoRawFd, RawFd};
+use std::net::TcpStream;
+use std::os::fd::{AsRawFd, OwnedFd};
 
 use ripdpi_privileged_ops as platform;
 use ripdpi_privileged_ops::TcpPayloadSegment;
@@ -8,17 +9,10 @@ use ripdpi_root_helper_protocol::{
 };
 use tracing::{debug, error};
 
-use super::fd_adoption::adopt_tcp_stream;
 use super::fragment_error::fragment_error_response;
 
-pub fn handle_send_fake_rst(fd: RawFd, params: FakeRstParams) -> (HelperResponse, Option<RawFd>) {
-    debug!(fd, ttl = params.default_ttl, "send_fake_rst");
-    // SAFETY: `fd` was just received over SCM_RIGHTS by the helper dispatch
-    // loop, which guarantees a live TCP socket exclusively owned by this
-    // handler. This command never returns a reply fd, so the adopted `stream`
-    // drops on every exit path below, closing the descriptor exactly once —
-    // never leaked or double-closed.
-    let stream = unsafe { adopt_tcp_stream(fd) };
+pub(super) fn handle_send_fake_rst(stream: TcpStream, params: FakeRstParams) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), ttl = params.default_ttl, "send_fake_rst");
     match platform::send_fake_rst(
         &stream,
         params.default_ttl,
@@ -40,14 +34,8 @@ pub fn handle_send_fake_rst(fd: RawFd, params: FakeRstParams) -> (HelperResponse
     }
 }
 
-pub fn handle_send_fake_tcp(fd: RawFd, params: FakeTcpParams) -> (HelperResponse, Option<RawFd>) {
-    debug!(fd, len = params.original_prefix.len(), "send_fake_tcp");
-    // SAFETY: `fd` was just received over SCM_RIGHTS by the helper dispatch
-    // loop, which guarantees a live TCP socket exclusively owned by this
-    // handler. The success path releases the fd via `into_raw_fd` to return it
-    // to the caller; the error path drops the adopted `stream`, closing the
-    // descriptor exactly once — so it is never leaked or double-closed.
-    let stream = unsafe { adopt_tcp_stream(fd) };
+pub(super) fn handle_send_fake_tcp(stream: TcpStream, params: FakeTcpParams) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), len = params.original_prefix.len(), "send_fake_tcp");
     let options = platform::FakeTcpOptions {
         original_ttl: params.original_ttl,
         secondary_fake_prefix: params.secondary_fake_prefix.as_deref(),
@@ -67,12 +55,9 @@ pub fn handle_send_fake_tcp(fd: RawFd, params: FakeTcpParams) -> (HelperResponse
         params.md5sig,
         params.default_ttl,
         options,
-        (params.wait_enabled, super::bounded_wait_poll(params.wait_poll_ms)),
+        (params.wait_enabled, super::wait_bounds::bounded_wait_poll(params.wait_poll_ms)),
     ) {
-        Ok(()) => {
-            let out_fd = stream.into_raw_fd();
-            (HelperResponse::success(serde_json::Value::Null), Some(out_fd))
-        }
+        Ok(()) => (HelperResponse::success(serde_json::Value::Null), Some(OwnedFd::from(stream))),
         Err(e) => {
             // Drop `stream` to close the socket exactly once on the error path.
             error!(%e, "send_fake_tcp failed");
@@ -90,14 +75,11 @@ fn fake_tcp_error_response(error: std::io::Error) -> HelperResponse {
     response
 }
 
-pub fn handle_send_flagged_tcp_payload(fd: RawFd, params: FlaggedTcpPayloadParams) -> (HelperResponse, Option<RawFd>) {
-    debug!(fd, len = params.payload.len(), "send_flagged_tcp_payload");
-    // SAFETY: `fd` was just received over SCM_RIGHTS by the helper dispatch
-    // loop, which guarantees a live TCP socket exclusively owned by this
-    // handler. The success path releases the fd via `into_raw_fd` to return it
-    // to the caller; the error path drops the adopted `stream`, closing the
-    // descriptor exactly once — so it is never leaked or double-closed.
-    let stream = unsafe { adopt_tcp_stream(fd) };
+pub(super) fn handle_send_flagged_tcp_payload(
+    stream: TcpStream,
+    params: FlaggedTcpPayloadParams,
+) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), len = params.payload.len(), "send_flagged_tcp_payload");
     match platform::send_flagged_tcp_payload(
         &stream,
         &params.payload,
@@ -107,10 +89,7 @@ pub fn handle_send_flagged_tcp_payload(fd: RawFd, params: FlaggedTcpPayloadParam
         platform::TcpFlagOverrides { set: params.tcp_flags_set, unset: params.tcp_flags_unset },
         params.ipv4_identification,
     ) {
-        Ok(()) => {
-            let out_fd = stream.into_raw_fd();
-            (HelperResponse::success(serde_json::Value::Null), Some(out_fd))
-        }
+        Ok(()) => (HelperResponse::success(serde_json::Value::Null), Some(OwnedFd::from(stream))),
         Err(e) => {
             // Drop `stream` to close the socket exactly once on the error path.
             error!(%e, "send_flagged_tcp_payload failed");
@@ -119,14 +98,8 @@ pub fn handle_send_flagged_tcp_payload(fd: RawFd, params: FlaggedTcpPayloadParam
     }
 }
 
-pub fn handle_send_seqovl_tcp(fd: RawFd, params: SeqOvlParams) -> (HelperResponse, Option<RawFd>) {
-    debug!(fd, "send_seqovl_tcp");
-    // SAFETY: `fd` was just received over SCM_RIGHTS by the helper dispatch
-    // loop, which guarantees a live TCP socket exclusively owned by this
-    // handler. The success path releases the fd via `into_raw_fd` to return it
-    // to the caller; the error path drops the adopted `stream`, closing the
-    // descriptor exactly once — so it is never leaked or double-closed.
-    let stream = unsafe { adopt_tcp_stream(fd) };
+pub(super) fn handle_send_seqovl_tcp(stream: TcpStream, params: SeqOvlParams) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), "send_seqovl_tcp");
     match platform::send_seqovl_tcp(
         &stream,
         &params.real_chunk,
@@ -137,12 +110,7 @@ pub fn handle_send_seqovl_tcp(fd: RawFd, params: SeqOvlParams) -> (HelperRespons
         platform::TcpFlagOverrides { set: params.tcp_flags_set, unset: params.tcp_flags_unset },
         params.ipv4_identification,
     ) {
-        Ok(()) => {
-            // The stream fd may have been replaced via dup2 internally.
-            // Return whatever fd the stream now holds.
-            let out_fd = stream.into_raw_fd();
-            (HelperResponse::success(serde_json::Value::Null), Some(out_fd))
-        }
+        Ok(()) => (HelperResponse::success(serde_json::Value::Null), Some(OwnedFd::from(stream))),
         Err(e) => {
             // Drop `stream` to close the socket exactly once on the error path.
             error!(%e, "send_seqovl_tcp failed");
@@ -151,14 +119,11 @@ pub fn handle_send_seqovl_tcp(fd: RawFd, params: SeqOvlParams) -> (HelperRespons
     }
 }
 
-pub fn handle_send_multi_disorder_tcp(fd: RawFd, params: MultiDisorderParams) -> (HelperResponse, Option<RawFd>) {
-    debug!(fd, segments = params.segments.len(), "send_multi_disorder_tcp");
-    // SAFETY: `fd` was just received over SCM_RIGHTS by the helper dispatch
-    // loop, which guarantees a live TCP socket exclusively owned by this
-    // handler. The success path releases the fd via `into_raw_fd` to return it
-    // to the caller; the error path drops the adopted `stream`, closing the
-    // descriptor exactly once — so it is never leaked or double-closed.
-    let stream = unsafe { adopt_tcp_stream(fd) };
+pub(super) fn handle_send_multi_disorder_tcp(
+    stream: TcpStream,
+    params: MultiDisorderParams,
+) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), segments = params.segments.len(), "send_multi_disorder_tcp");
     let segments: Vec<TcpPayloadSegment> =
         params.segments.iter().map(|s| TcpPayloadSegment { start: s.start, end: s.end }).collect();
 
@@ -168,15 +133,12 @@ pub fn handle_send_multi_disorder_tcp(fd: RawFd, params: MultiDisorderParams) ->
         &segments,
         params.default_ttl,
         None,
-        super::bounded_inter_segment_delay_ms(params.inter_segment_delay_ms, segments.len()),
+        super::wait_bounds::bounded_inter_segment_delay_ms(params.inter_segment_delay_ms, segments.len()),
         params.md5sig,
         platform::TcpFlagOverrides { set: params.tcp_flags_set, unset: params.tcp_flags_unset },
         &params.ipv4_identifications,
     ) {
-        Ok(()) => {
-            let out_fd = stream.into_raw_fd();
-            (HelperResponse::success(serde_json::Value::Null), Some(out_fd))
-        }
+        Ok(()) => (HelperResponse::success(serde_json::Value::Null), Some(OwnedFd::from(stream))),
         Err(e) => {
             // Drop `stream` to close the socket exactly once on the error path.
             error!(%e, "send_multi_disorder_tcp failed");
@@ -185,17 +147,11 @@ pub fn handle_send_multi_disorder_tcp(fd: RawFd, params: MultiDisorderParams) ->
     }
 }
 
-pub fn handle_send_ordered_tcp_segments(
-    fd: RawFd,
+pub(super) fn handle_send_ordered_tcp_segments(
+    stream: TcpStream,
     params: OrderedTcpSegmentsParams,
-) -> (HelperResponse, Option<RawFd>) {
-    debug!(fd, segments = params.segments.len(), "send_ordered_tcp_segments");
-    // SAFETY: `fd` was just received over SCM_RIGHTS by the helper dispatch
-    // loop, which guarantees a live TCP socket exclusively owned by this
-    // handler. The success path releases the fd via `into_raw_fd` to return it
-    // to the caller; the error path drops the adopted `stream`, closing the
-    // descriptor exactly once — so it is never leaked or double-closed.
-    let stream = unsafe { adopt_tcp_stream(fd) };
+) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), segments = params.segments.len(), "send_ordered_tcp_segments");
     let segments: Vec<platform::OrderedTcpSegment<'_>> = params
         .segments
         .iter()
@@ -217,12 +173,9 @@ pub fn handle_send_ordered_tcp_segments(
         params.md5sig,
         params.timestamp_delta_ticks,
         &params.ipv4_identifications,
-        (params.wait_enabled, super::bounded_wait_poll(params.wait_poll_ms)),
+        (params.wait_enabled, super::wait_bounds::bounded_wait_poll(params.wait_poll_ms)),
     ) {
-        Ok(()) => {
-            let out_fd = stream.into_raw_fd();
-            (HelperResponse::success(serde_json::Value::Null), Some(out_fd))
-        }
+        Ok(()) => (HelperResponse::success(serde_json::Value::Null), Some(OwnedFd::from(stream))),
         Err(e) => {
             // Drop `stream` to close the socket exactly once on the error path.
             error!(%e, "send_ordered_tcp_segments failed");
@@ -248,5 +201,57 @@ mod progress_tests {
         assert_eq!(encoded["ok"], false);
         assert_eq!(encoded["error"], "send queue did not drain");
         assert_eq!(encoded["data"], serde_json::json!({ "bytes_committed": 3 }));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[test]
+    fn impossible_ordered_length_closes_the_received_socket_and_keeps_the_handler_usable() {
+        use std::io::Read;
+        use std::net::{TcpListener, TcpStream};
+        use std::os::fd::AsFd;
+        use std::os::unix::net::UnixStream;
+        use std::time::Duration;
+
+        use ripdpi_root_helper_protocol::{HelperResponse, PROTOCOL_VERSION, recv_message, send_message};
+
+        let nonce = "abcdefghijklmnopqrstuvwxyzABCDEF";
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind payload listener");
+        let passed = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect payload");
+        let (mut peer, _) = listener.accept().expect("accept payload");
+        peer.set_read_timeout(Some(Duration::from_secs(1))).expect("set payload timeout");
+        let (sender, receiver) = UnixStream::pair().expect("IPC pair");
+        let request = serde_json::json!({
+            "protocol_version": PROTOCOL_VERSION,
+            "command": "v4/send_ordered_tcp_segments",
+            "session_nonce": nonce,
+            "params": {
+                "segments": [{"payload": [], "ttl": 64, "sequence_offset": 0}],
+                "original_payload_len": usize::MAX,
+                "default_ttl": 64,
+            },
+        });
+        let bytes = serde_json::to_vec(&request).expect("encode request");
+        send_message(&sender, &bytes, Some(passed.as_fd())).expect("pass payload socket");
+        drop(passed);
+
+        crate::handle_connection(&receiver, nonce).expect("reject malformed request without unwinding");
+        let (bytes, reply_fd) = recv_message(&sender, "helper closed").expect("error response");
+        let response: HelperResponse = serde_json::from_slice(&bytes).expect("decode error response");
+        assert!(!response.ok);
+        assert!(reply_fd.is_none());
+        assert_eq!(peer.read(&mut [0_u8]).expect("all received copies must close"), 0);
+
+        let (sender, receiver) = UnixStream::pair().expect("next IPC pair");
+        let request = serde_json::json!({
+            "protocol_version": PROTOCOL_VERSION,
+            "command": "v4/protocol_preflight",
+            "session_nonce": nonce,
+        });
+        send_message(&sender, &serde_json::to_vec(&request).expect("encode preflight"), None).expect("send preflight");
+        crate::handle_connection(&receiver, nonce).expect("handle next request");
+        let (bytes, reply_fd) = recv_message(&sender, "helper closed").expect("preflight response");
+        let response: HelperResponse = serde_json::from_slice(&bytes).expect("decode preflight response");
+        assert!(response.ok);
+        assert!(reply_fd.is_none());
     }
 }

@@ -1,5 +1,5 @@
-// Lint floor for a crate that contains `unsafe` (raw-fd adoption over
-// SCM_RIGHTS, `libc::close`/`libc::chown`/`libc::signal` syscall wrappers).
+// Lint floor for a crate that contains `unsafe` (`libc::poll`,
+// `libc::getsockopt`, and `nix::sys::signal::signal` syscall wrappers).
 // Mirrors the convention adopted by ripdpi-vless / ripdpi-privileged-ops /
 // ripdpi-proxy-runtime: re-enable the workspace-deferred
 // unsafe-documentation lints locally so every `unsafe` block in this crate
@@ -9,7 +9,6 @@
 #![warn(clippy::multiple_unsafe_ops_per_block)]
 
 mod dispatch;
-mod handlers;
 mod nfqws2;
 #[cfg(test)]
 mod request_deadline_tests;
@@ -19,7 +18,7 @@ mod socket_access;
 
 use std::fs;
 use std::io;
-use std::os::fd::{AsFd, AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
+use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -214,26 +213,11 @@ fn handle_connection_with_backend(
 
     info!(command = %request.command, "received command");
 
-    // `dispatch_command` takes sole, total ownership of `received_fd`: it
-    // either closes the inbound fd on every rejection / decode-error / handler
-    // path, or returns it in `reply_fd`. A returned reply descriptor is
-    // immediately adopted here and borrowed only for the SCM_RIGHTS transfer.
-    // So `handle_connection` must NOT close `received_fd` here — doing so would
-    // double-close a descriptor dispatch already released (the previous
-    // dead/inverted accounting block, audit F17).
-    let dispatch = dispatch::dispatch_command_with_backend(&request, received_fd.map(IntoRawFd::into_raw_fd), backend);
+    let dispatch = dispatch::dispatch_command_with_backend(&request, received_fd, backend);
     if dispatch.shutdown_requested {
         RUNNING.store(false, Ordering::SeqCst);
     }
-    let response = dispatch.response;
-    let reply_fd = dispatch.reply_fd.map(|fd| {
-        // SAFETY: dispatch transfers unique ownership of every returned reply
-        // descriptor to this call; no other path retains it, it remains live,
-        // and this `OwnedFd` adopts it exactly once.
-        unsafe { OwnedFd::from_raw_fd(fd) }
-    });
-
-    send_response(stream, &request.command, response, reply_fd)?;
+    send_response(stream, &request.command, dispatch.response, dispatch.reply_fd)?;
 
     Ok(())
 }

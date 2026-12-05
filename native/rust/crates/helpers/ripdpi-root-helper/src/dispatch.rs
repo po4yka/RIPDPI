@@ -1,11 +1,13 @@
 mod capabilities;
-mod experimental;
+mod fake_tcp;
+mod fragment_error;
 mod fragmentation;
-mod shutdown;
+mod raw_send;
 mod socket_validation;
-mod tcp_payload;
+mod wait_bounds;
 
-use std::os::fd::RawFd;
+use std::net::{TcpStream, UdpSocket};
+use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 
 use ripdpi_root_helper_protocol as protocol;
 use ripdpi_root_helper_protocol::{
@@ -13,7 +15,7 @@ use ripdpi_root_helper_protocol::{
     CMD_SEND_FAKE_TCP, CMD_SEND_FLAGGED_TCP_PAYLOAD, CMD_SEND_ICMP_WRAPPED_UDP, CMD_SEND_IP_FRAGMENTED_TCP,
     CMD_SEND_IP_FRAGMENTED_UDP, CMD_SEND_MULTI_DISORDER_TCP, CMD_SEND_ORDERED_TCP_SEGMENTS, CMD_SEND_RAW_IP_PACKET,
     CMD_SEND_SEQOVL_TCP, CMD_SEND_SYN_HIDE_TCP, CMD_SHUTDOWN, CMD_START_NFQWS2, CMD_STOP_NFQWS2,
-    DescriptorValidationError, HelperRequest, validate_request,
+    DescriptorValidationError, HelperRequest, HelperResponse, RoutedSendParams, validate_request,
 };
 
 /// The wire strings the dispatch `match` below has an arm for, in match order.
@@ -49,12 +51,12 @@ pub(crate) const DISPATCH_COMMANDS: &[&str] = &[
 
 pub(crate) struct DispatchOutcome {
     pub(crate) response: protocol::HelperResponse,
-    pub(crate) reply_fd: Option<RawFd>,
+    pub(crate) reply_fd: Option<OwnedFd>,
     pub(crate) shutdown_requested: bool,
 }
 
 impl DispatchOutcome {
-    pub(crate) fn command(response: protocol::HelperResponse, reply_fd: Option<RawFd>) -> Self {
+    pub(crate) fn command(response: protocol::HelperResponse, reply_fd: Option<OwnedFd>) -> Self {
         Self { response, reply_fd, shutdown_requested: false }
     }
 
@@ -74,39 +76,36 @@ impl DispatchOutcome {
 ///    `CommandDescriptor` table — unknown command, missing inbound fd, extra
 ///    inbound fd, missing params. On failure the response is the typed
 ///    error's `Display` form and no per-handler arm runs.
-/// 2. On `UnexpectedFd`, `UnknownCommand`, or `MissingParams` failure we
-///    `close_received_fd(received_fd)` so an inbound fd attached to a
+/// 2. On `UnexpectedFd`, `UnknownCommand`, or `MissingParams` failure the
+///    owned `received_fd` drops, so an inbound fd attached to a
 ///    rejected request never leaks across the uid-0 boundary — the
 ///    pre-validation helper used to silently leak in these paths.
 /// 3. On success the per-command match arm dispatches as before. The
 ///    per-handler `require_fd` / `decode_params` checks remain in place as
 ///    defence-in-depth.
 #[cfg(test)]
-pub(crate) fn dispatch_command(request: &HelperRequest, received_fd: Option<RawFd>) -> DispatchOutcome {
+pub(crate) fn dispatch_command(request: &HelperRequest, received_fd: Option<OwnedFd>) -> DispatchOutcome {
     dispatch_command_with_backend(request, received_fd, None)
 }
 
 pub(crate) fn dispatch_command_with_backend(
     request: &HelperRequest,
-    received_fd: Option<RawFd>,
+    received_fd: Option<OwnedFd>,
     backend: Option<&mut crate::nfqws2::Nfqws2Backend>,
 ) -> DispatchOutcome {
     if let Err(error) = request.validate_protocol_version() {
-        close_received_fd(received_fd);
         return DispatchOutcome::command(protocol::HelperResponse::error(error.to_string()), None);
     }
     match validate_request(&request.command, received_fd.is_some(), !request.params.is_null()) {
         Ok(_) => {}
         Err(error) => {
-            close_received_fd(received_fd);
             return DispatchOutcome::command(protocol::HelperResponse::error(error.to_string()), None);
         }
     }
 
-    if let Some(fd) = received_fd
-        && let Err(error) = socket_validation::validate_socket_fd(fd, &request.command)
+    if let Some(fd) = &received_fd
+        && let Err(error) = socket_validation::validate_socket_fd(fd.as_fd(), &request.command)
     {
-        close_received_fd(received_fd);
         return DispatchOutcome::command(protocol::HelperResponse::error(error.to_string()), None);
     }
 
@@ -114,19 +113,62 @@ pub(crate) fn dispatch_command_with_backend(
         CMD_PROTOCOL_PREFLIGHT => {
             DispatchOutcome::command(protocol::HelperResponse::success(protocol::bulk_tcp_preflight_data()), None)
         }
-        CMD_PROBE_CAPABILITIES => capabilities::dispatch_probe_capabilities(),
-        CMD_SEND_FAKE_TCP => tcp_payload::dispatch_send_fake_tcp(request, received_fd),
-        CMD_SEND_FAKE_RST => tcp_payload::dispatch_send_fake_rst(request, received_fd),
-        CMD_SEND_FLAGGED_TCP_PAYLOAD => tcp_payload::dispatch_send_flagged_tcp_payload(request, received_fd),
-        CMD_SEND_SEQOVL_TCP => tcp_payload::dispatch_send_seqovl_tcp(request, received_fd),
-        CMD_SEND_MULTI_DISORDER_TCP => tcp_payload::dispatch_send_multi_disorder_tcp(request, received_fd),
-        CMD_SEND_ORDERED_TCP_SEGMENTS => tcp_payload::dispatch_send_ordered_tcp_segments(request, received_fd),
-        CMD_SEND_IP_FRAGMENTED_TCP => fragmentation::dispatch_send_ip_fragmented_tcp(request, received_fd),
-        CMD_SEND_IP_FRAGMENTED_UDP => fragmentation::dispatch_send_ip_fragmented_udp(request, received_fd),
-        CMD_SEND_SYN_HIDE_TCP => experimental::dispatch_send_syn_hide_tcp(request, received_fd),
-        CMD_SEND_ICMP_WRAPPED_UDP => experimental::dispatch_send_icmp_wrapped_udp(request, received_fd),
-        CMD_RECV_ICMP_WRAPPED_UDP => experimental::dispatch_recv_icmp_wrapped_udp(request),
-        CMD_SEND_RAW_IP_PACKET => experimental::dispatch_send_raw_ip_packet(request, received_fd),
+        CMD_PROBE_CAPABILITIES => {
+            let (response, reply_fd) = capabilities::handle_probe_capabilities();
+            DispatchOutcome::command(response, reply_fd)
+        }
+        CMD_SEND_FAKE_TCP => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_fake_tcp requires a stream fd",
+            fake_tcp::handle_send_fake_tcp,
+        ),
+        CMD_SEND_FAKE_RST => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_fake_rst requires a stream fd",
+            fake_tcp::handle_send_fake_rst,
+        ),
+        CMD_SEND_FLAGGED_TCP_PAYLOAD => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_flagged_tcp_payload requires a stream fd",
+            fake_tcp::handle_send_flagged_tcp_payload,
+        ),
+        CMD_SEND_SEQOVL_TCP => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_seqovl_tcp requires a stream fd",
+            fake_tcp::handle_send_seqovl_tcp,
+        ),
+        CMD_SEND_MULTI_DISORDER_TCP => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_multi_disorder_tcp requires a stream fd",
+            fake_tcp::handle_send_multi_disorder_tcp,
+        ),
+        CMD_SEND_ORDERED_TCP_SEGMENTS => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_ordered_tcp_segments requires a stream fd",
+            fake_tcp::handle_send_ordered_tcp_segments,
+        ),
+        CMD_SEND_IP_FRAGMENTED_TCP => with_socket::<TcpStream, _>(
+            request,
+            received_fd,
+            "send_ip_fragmented_tcp requires a stream fd",
+            fragmentation::handle_send_ip_fragmented_tcp,
+        ),
+        CMD_SEND_IP_FRAGMENTED_UDP => with_socket::<UdpSocket, _>(
+            request,
+            received_fd,
+            "send_ip_fragmented_udp requires a socket fd",
+            fragmentation::handle_send_ip_fragmented_udp,
+        ),
+        CMD_SEND_SYN_HIDE_TCP => routed(request, received_fd, raw_send::handle_send_syn_hide_tcp),
+        CMD_SEND_ICMP_WRAPPED_UDP => routed(request, received_fd, raw_send::handle_send_icmp_wrapped_udp),
+        CMD_RECV_ICMP_WRAPPED_UDP => without_fd(request, raw_send::handle_recv_icmp_wrapped_udp),
+        CMD_SEND_RAW_IP_PACKET => routed(request, received_fd, raw_send::handle_send_raw_ip_packet),
         CMD_START_NFQWS2 | CMD_STOP_NFQWS2 | CMD_NFQWS2_STATUS => {
             let Some(backend) = backend else {
                 return DispatchOutcome::command(
@@ -173,7 +215,7 @@ pub(crate) fn dispatch_command_with_backend(
                     return DispatchOutcome::command(response, None);
                 }
             }
-            shutdown::dispatch_shutdown()
+            DispatchOutcome::shutdown(HelperResponse::success(serde_json::Value::Null))
         }
         // Unreachable: validate_request above already maps every wire string
         // in DISPATCH_COMMANDS to Ok and every other string to UnknownCommand
@@ -188,24 +230,6 @@ pub(crate) fn dispatch_command_with_backend(
     }
 }
 
-/// Close the inbound `SCM_RIGHTS` fd attached to a request the dispatch path
-/// refused to consume — descriptor-validation rejection paths and the
-/// catch-all.
-///
-/// Mirrors the same helper in `main.rs`; duplicated rather than shared to
-/// keep dispatch self-contained. The fd ownership was transferred to this
-/// process at `recv_message`; if no handler wraps it via `FromRawFd`, it
-/// leaks unless we close here.
-fn close_received_fd(fd: Option<RawFd>) {
-    if let Some(fd) = fd {
-        // SAFETY: `fd` was transferred to this process via `SCM_RIGHTS` and no
-        // handler has consumed it on this rejection path.
-        unsafe {
-            libc::close(fd);
-        }
-    }
-}
-
 fn decode_params<T>(request: &HelperRequest) -> Result<T, protocol::HelperResponse>
 where
     T: serde::de::DeserializeOwned,
@@ -214,15 +238,78 @@ where
         .map_err(|error| protocol::HelperResponse::error(format!("invalid params: {error}")))
 }
 
-fn require_fd(received_fd: Option<RawFd>, error: &'static str) -> Result<RawFd, protocol::HelperResponse> {
+fn require_fd(received_fd: Option<OwnedFd>, error: &'static str) -> Result<OwnedFd, protocol::HelperResponse> {
     received_fd.ok_or_else(|| protocol::HelperResponse::error(error))
+}
+
+fn with_socket<S, T>(
+    request: &HelperRequest,
+    received_fd: Option<OwnedFd>,
+    missing_fd_error: &'static str,
+    handler: fn(S, T) -> (HelperResponse, Option<OwnedFd>),
+) -> DispatchOutcome
+where
+    S: From<OwnedFd>,
+    T: serde::de::DeserializeOwned,
+{
+    let fd = match require_fd(received_fd, missing_fd_error) {
+        Ok(fd) => fd,
+        Err(response) => return DispatchOutcome::command(response, None),
+    };
+    match decode_params(request) {
+        Ok(params) => {
+            let (response, reply_fd) = handler(S::from(fd), params);
+            DispatchOutcome::command(response, reply_fd)
+        }
+        Err(response) => DispatchOutcome::command(response, None),
+    }
+}
+
+fn routed<T>(
+    request: &HelperRequest,
+    received_fd: Option<OwnedFd>,
+    handler: fn(T, BorrowedFd<'_>, bool) -> (HelperResponse, Option<OwnedFd>),
+) -> DispatchOutcome
+where
+    T: serde::de::DeserializeOwned,
+{
+    let route_source = match require_fd(received_fd, "raw send requires a route-source socket") {
+        Ok(fd) => fd,
+        Err(response) => return DispatchOutcome::command(response, None),
+    };
+    match decode_params::<RoutedSendParams<T>>(request) {
+        Ok(params) => {
+            let (response, reply_fd) = handler(params.send, route_source.as_fd(), params.require_route_mark);
+            DispatchOutcome::command(response, reply_fd)
+        }
+        Err(response) => DispatchOutcome::command(response, None),
+    }
+}
+
+fn without_fd<T>(request: &HelperRequest, handler: fn(T) -> (HelperResponse, Option<OwnedFd>)) -> DispatchOutcome
+where
+    T: serde::de::DeserializeOwned,
+{
+    match decode_params(request) {
+        Ok(params) => {
+            let (response, reply_fd) = handler(params);
+            DispatchOutcome::command(response, reply_fd)
+        }
+        Err(response) => DispatchOutcome::command(response, None),
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::os::fd::AsRawFd;
+    use std::io::Read;
+    use std::net::{TcpListener, TcpStream};
+    use std::os::fd::OwnedFd;
+    use std::time::Duration;
 
-    use ripdpi_root_helper_protocol::{CMD_PROTOCOL_PREFLIGHT, COMMAND_DESCRIPTORS, HelperRequest, PROTOCOL_VERSION};
+    use ripdpi_root_helper_protocol::{
+        CMD_PROTOCOL_PREFLIGHT, CMD_SEND_FAKE_RST, CMD_SEND_IP_FRAGMENTED_TCP, COMMAND_DESCRIPTORS, HelperRequest,
+        PROTOCOL_VERSION,
+    };
 
     use super::{DISPATCH_COMMANDS, dispatch_command};
 
@@ -308,17 +395,15 @@ mod tests {
     #[test]
     fn non_fd_commands_reject_an_unexpected_inbound_fd() {
         // `/dev/null` is a cheap, side-effect-free, real fd suitable for
-        // exercising the SCM_RIGHTS rejection path. The dispatcher's
-        // `close_received_fd` closes it; the test re-opening `/dev/null`
+        // exercising the SCM_RIGHTS rejection path. The dispatcher drops
+        // its owned fd; the test re-opening `/dev/null`
         // never observes a stale descriptor.
         for descriptor in COMMAND_DESCRIPTORS {
             if descriptor.requires_inbound_fd {
                 continue;
             }
             let dev_null = std::fs::File::open("/dev/null").expect("open /dev/null");
-            let raw_fd = dev_null.as_raw_fd();
-            std::mem::forget(dev_null); // give ownership to dispatcher.
-            let outcome = dispatch_command(&request_for(descriptor.command), Some(raw_fd));
+            let outcome = dispatch_command(&request_for(descriptor.command), Some(OwnedFd::from(dev_null)));
             assert!(!outcome.response.ok, "{} must reject an unexpected inbound fd", descriptor.command);
             let error = outcome.response.error.unwrap_or_default();
             assert!(
@@ -365,5 +450,24 @@ mod tests {
         let request: HelperRequest = serde_json::from_str(legacy_probe).expect("legacy probe JSON decodes");
         let outcome = dispatch_command(&request, None);
         assert!(!outcome.response.ok, "legacy probe_capabilities request must fail closed");
+    }
+
+    #[test]
+    fn decode_params_failure_closes_inbound_stream_fd() {
+        for command in [CMD_SEND_FAKE_RST, CMD_SEND_IP_FRAGMENTED_TCP] {
+            let listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
+            let inbound = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect");
+            let (mut peer, _) = listener.accept().expect("accept");
+            peer.set_read_timeout(Some(Duration::from_secs(1))).expect("peer timeout");
+            let mut request = request_for(command);
+            request.params = serde_json::json!("not-a-params-object");
+
+            let outcome = dispatch_command(&request, Some(OwnedFd::from(inbound)));
+
+            assert!(!outcome.response.ok, "{command}: malformed params must produce an error response");
+            assert!(outcome.reply_fd.is_none(), "{command}: no reply fd on a decode failure");
+            assert!(outcome.response.error.as_deref().is_some_and(|error| error.starts_with("invalid params")));
+            assert_eq!(peer.read(&mut [0_u8]).expect("inbound descriptor must close after decode failure"), 0);
+        }
     }
 }

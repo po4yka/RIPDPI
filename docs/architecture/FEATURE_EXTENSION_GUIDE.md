@@ -536,7 +536,7 @@ Not root-related.
 | Side | Location |
 |------|----------|
 | Protocol | `native/rust/crates/platform/ripdpi-root-helper-protocol` — `commands.rs` (the `CMD_*` string constants), `params.rs`, `wire.rs`, `scm_rights.rs` |
-| Helper binary | `native/rust/crates/helpers/ripdpi-root-helper` — `src/dispatch.rs` + `dispatch/`, `src/handlers.rs` + `handlers/`, `src/main.rs` |
+| Helper binary | `native/rust/crates/helpers/ripdpi-root-helper` — `src/dispatch.rs` + `dispatch/`, `src/main.rs` |
 | Privileged impl | `native/rust/crates/platform/ripdpi-privileged-ops` — the raw-socket / `TCP_REPAIR` / fragmentation primitives |
 | Runtime dispatch | `native/rust/crates/platform/ripdpi-runtime-platform` — `root_helper.rs`, `root_helper_client.rs`, `fake_send/root_helper_dispatch.rs`, and the relevant op module (`raw_packet.rs`, `ip_fragmentation/`, …) |
 | Kotlin lifecycle | `core/service/.../service/packetbackend/RootHelperManager.kt` (extract/start/stop), `RootDetector.kt` (root test) |
@@ -548,7 +548,7 @@ Not root-related.
    response JSON shape there (the existing constants document theirs inline).
    Add parameter/wire types in `params.rs` / `wire.rs`.
 2. Implement the handler in `ripdpi-root-helper` (`dispatch.rs` routes the
-   command string to a `handlers/` function); implement the actual privileged
+   command string and the received `OwnedFd` to a handler in `dispatch/`); implement the actual privileged
    primitive in `ripdpi-privileged-ops`.
 3. In `ripdpi-runtime-platform`, the dispatch function must check
    `with_root_helper()` first and **fall back to a local non-privileged path**
