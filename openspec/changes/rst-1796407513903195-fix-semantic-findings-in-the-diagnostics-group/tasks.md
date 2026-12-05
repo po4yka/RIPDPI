@@ -10,10 +10,10 @@ One session owns `native/rust/crates/diagnostics/`. The wire schema and golden f
 
 ## Execution
 
-- [ ] RST-1796407540032336 Separate the diagnostics-contracts serialized types from their helpers #chore @item:RST-1796407513903195
-- [ ] RST-1796407540512098 Fix the shallow monitor-engine runtime state and contracts modules #chore @item:RST-1796407513903195
-- [ ] RST-1796407541004165 Fix the shallow diagnostics-candidates config_builders module #chore @item:RST-1796407513903195
-- [ ] RST-1796407541526417 Split the diagnostics-transport UDP dispatch, route experiment, and SOCKS5 code #chore @item:RST-1796407513903195
+- [x] RST-1796407540032336 Separate the diagnostics-contracts serialized types from their helpers #chore @item:RST-1796407513903195
+- [x] RST-1796407540512098 Fix the shallow monitor-engine runtime state and contracts modules #chore @item:RST-1796407513903195
+- [x] RST-1796407541004165 Fix the shallow diagnostics-candidates config_builders module #chore @item:RST-1796407513903195
+- [x] RST-1796407541526417 Split the diagnostics-transport UDP dispatch, route experiment, and SOCKS5 code #chore @item:RST-1796407513903195
 
 ## Verification
 
