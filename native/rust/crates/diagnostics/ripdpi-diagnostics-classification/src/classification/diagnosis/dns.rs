@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 
 use crate::types::{Diagnosis, ProbeResult};
-use crate::util::is_suspected_dns_tampering_outcome;
 
 use super::common::{DiagnosisSink, diagnosis_evidence, normalize_host};
 use super::failure_detail_value;
@@ -209,6 +208,10 @@ fn push_dns_record_divergence(result: &ProbeResult, sink: &mut DiagnosisSink) {
         ),
         control_validated: None,
     });
+}
+
+pub fn is_suspected_dns_tampering_outcome(outcome: &str) -> bool {
+    matches!(outcome, "dns_suspicious_divergence" | "dns_sinkhole_substitution" | "dns_nxdomain_mismatch")
 }
 
 #[cfg(test)]

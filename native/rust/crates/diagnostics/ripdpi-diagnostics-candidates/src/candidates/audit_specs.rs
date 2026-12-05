@@ -5,8 +5,10 @@ use super::config_builders::{
 };
 use super::spec::{candidate_spec_with_notes, config_requires_capabilities, config_requires_fake_ttl};
 use super::types::{CandidateEligibility, CandidateWarmup, StrategyCandidateSpec};
-use crate::util::{HTTP_FAKE_PROFILE_CLOUDFLARE_GET, TLS_FAKE_PROFILE_GOOGLE_CHROME, UDP_FAKE_PROFILE_DNS_QUERY};
 use ripdpi_diagnostics_contracts::types::StrategyEmitterTier;
+use ripdpi_diagnostics_contracts::util::{
+    HTTP_FAKE_PROFILE_CLOUDFLARE_GET, TLS_FAKE_PROFILE_GOOGLE_CHROME, UDP_FAKE_PROFILE_DNS_QUERY,
+};
 use ripdpi_proxy_config::{
     ADAPTIVE_FAKE_TTL_DEFAULT_DELTA, ADAPTIVE_FAKE_TTL_DEFAULT_FALLBACK, ADAPTIVE_FAKE_TTL_DEFAULT_MAX,
     ADAPTIVE_FAKE_TTL_DEFAULT_MIN, ProxyUiActivationFilter, ProxyUiConfig, ProxyUiNumericRange,

@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use crate::transport::{
     TransportConfig, relay_udp_direct, relay_udp_via_socks5, relay_udp_via_socks5_unix, resolve_first_socket_addr,
 };
-use crate::util::{now_ms, ranged_probe_delay};
+use ripdpi_diagnostics_contracts::util::{now_ms, ranged_probe_delay};
 
 use ripdpi_ech_dns::{DNS_RECORD_TYPE_A, build_diagnostic_dns_query};
 

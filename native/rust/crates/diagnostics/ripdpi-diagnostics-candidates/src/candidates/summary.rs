@@ -1,8 +1,8 @@
-use crate::util::STRATEGY_PROBE_SUITE_FULL_MATRIX_V1;
 use ripdpi_diagnostics_contracts::types::{
     StrategyProbeAuditAssessment, StrategyProbeAuditConfidenceLevel, StrategyProbeCandidateSummary,
     StrategyProbeRecommendation,
 };
+use ripdpi_diagnostics_contracts::util::STRATEGY_PROBE_SUITE_FULL_MATRIX_V1;
 
 pub fn build_strategy_probe_summary(
     suite_id: &str,

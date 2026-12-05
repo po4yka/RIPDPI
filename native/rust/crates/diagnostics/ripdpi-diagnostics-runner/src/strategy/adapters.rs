@@ -17,7 +17,3 @@ pub(crate) mod transport {
         DnsResolveError, TargetAddress, domain_connect_target, resolve_addresses_with_cancel,
     };
 }
-
-pub(crate) mod util {
-    pub use ripdpi_diagnostics_contracts::util::{DnsAnswerOverlap, classify_dns_answer_overlap};
-}

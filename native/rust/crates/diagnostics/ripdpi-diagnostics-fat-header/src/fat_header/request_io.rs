@@ -4,8 +4,7 @@ use std::net::IpAddr;
 use crate::http::{parse_http_response_head, read_http_headers_io};
 use crate::transport::ConnectionStream;
 use crate::types::TcpTarget;
-use crate::util::MAX_HTTP_BYTES;
-use ripdpi_diagnostics_contracts::util::is_valid_fat_header_authority;
+use ripdpi_diagnostics_contracts::util::MAX_HTTP_BYTES;
 
 pub(super) fn write_padded_head_request(
     stream: &mut ConnectionStream,
@@ -79,7 +78,7 @@ pub(super) fn effective_host_header(target: &TcpTarget, host_header: &str) -> St
     let is_label_fallback = host_header == target.provider
         && target.host_header.as_deref() != Some(host_header)
         && target.sni.as_deref() != Some(host_header);
-    if !is_label_fallback && is_valid_fat_header_authority(host_header) {
+    if !is_label_fallback && TcpTarget::is_valid_fat_header_authority(host_header) {
         return host_header.to_string();
     }
     match target.ip.parse::<IpAddr>() {

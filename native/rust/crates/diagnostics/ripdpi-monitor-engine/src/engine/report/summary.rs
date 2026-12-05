@@ -1,10 +1,10 @@
+use super::outcome_policy::{ProbeOutcomeBucket, classify_probe_outcome};
 use crate::classification::{classify_mobile_allowlist, pack_versions_from_refs};
 use crate::observations::ENGINE_ANALYSIS_VERSION;
 use crate::types::{
     ConfirmGoodDpiVerdict, ConfirmGoodDpiVerdictStatus, Diagnosis, ExecutionPlanSnapshot, ProbeObservation,
     ProbeResult, ScanCompletionKind, ScanReport, ScanReportDisposition, ScanRequest, StrategyProbeReport,
 };
-use crate::util::{ProbeOutcomeBucket, classify_probe_outcome};
 use ripdpi_telemetry::recorder;
 use std::collections::HashSet;
 

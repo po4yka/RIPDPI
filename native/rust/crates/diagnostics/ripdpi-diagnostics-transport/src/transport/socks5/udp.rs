@@ -13,7 +13,7 @@ use crate::transport::udp::{
 };
 use crate::transport::watchdog::run_with_socket_abort_watchdog;
 use crate::types::InPathUnixPath;
-use crate::util::with_scan_io_deadline;
+use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
 
 const UNIX_DATAGRAM_BUFFER: usize = 1 << 20;
 

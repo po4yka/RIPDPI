@@ -22,7 +22,7 @@
 //! ```
 
 use ripdpi_diagnostics_contracts::ProbeTaskFamily;
-use ripdpi_diagnostics_contracts::util::{DohJsonResponse, parse_doh_json_response};
+use ripdpi_diagnostics_contracts::doh_json::{DohJsonResponse, parse_doh_json_response};
 use ripdpi_diagnostics_http::http::build_doh_json_query_url;
 
 use crate::{Probe, ProbeContext, ProbeOutcome, ProbeVerdict};

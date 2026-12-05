@@ -2,7 +2,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use socket2::Domain;
 
-use crate::util::stable_probe_hash;
+use ripdpi_diagnostics_contracts::util::stable_probe_hash;
 
 const ROUTE_BUCKET_PORT_BASE: u16 = 20_000;
 const ROUTE_BUCKET_PORT_SPAN: u16 = 30_000;

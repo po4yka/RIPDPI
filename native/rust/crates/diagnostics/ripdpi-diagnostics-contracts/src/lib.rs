@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod doh_json;
 pub mod types;
 pub mod util;
 pub mod wire;

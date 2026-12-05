@@ -4,7 +4,7 @@ use std::net::{SocketAddr, UdpSocket};
 
 use socket2::{Protocol, SockAddr, Socket, Type};
 
-use crate::util::stable_probe_hash;
+use ripdpi_diagnostics_contracts::util::stable_probe_hash;
 
 use super::RouteAttemptTracker;
 use super::common::{route_bind_addr, route_bucket_port, socket_domain_for};
@@ -122,7 +122,7 @@ mod tests {
 
     use crate::transport::types::RouteExperimentConfig;
     use crate::transport::udp::{UdpDatagrams, UdpProbe};
-    use crate::util::{stable_probe_hash, with_scan_io_deadline};
+    use ripdpi_diagnostics_contracts::util::{stable_probe_hash, with_scan_io_deadline};
 
     use super::super::common::route_bucket_port;
     use super::{relay_udp_bucket, relay_udp_direct_with_route_experiment};

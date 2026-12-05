@@ -10,7 +10,9 @@ use crate::engine::runtime::ExecutionPlan;
 use crate::http::{HttpRequestError, HttpResponse, execute_doh_json_request};
 use crate::transport::TargetAddress;
 use crate::types::{DnsTarget, ProbeDetail, ProbeResult};
-use crate::util::{DEFAULT_DOH_JSON_RESOLVERS, DohJsonResponse, encode_doh_json_query_name, parse_doh_json_response};
+use ripdpi_diagnostics_contracts::doh_json::{
+    DEFAULT_DOH_JSON_RESOLVERS, DohJsonResponse, encode_doh_json_query_name, parse_doh_json_response,
+};
 
 use super::super::interrupted;
 use super::support::ConnectivityProbeFamily;
@@ -132,7 +134,8 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use crate::http::{HttpRequestError, HttpResponse};
-    use crate::util::{DEFAULT_DOH_JSON_RESOLVERS, encode_doh_json_query_name, with_scan_io_deadline};
+    use crate::util::with_scan_io_deadline;
+    use ripdpi_diagnostics_contracts::doh_json::{DEFAULT_DOH_JSON_RESOLVERS, encode_doh_json_query_name};
 
     use super::{DohJsonSurveyRunner, survey, unique_targets};
 

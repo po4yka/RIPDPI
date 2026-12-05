@@ -1,7 +1,7 @@
 use crate::types::ScanPathMode;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ProbeOutcomeBucket {
+pub(crate) enum ProbeOutcomeBucket {
     Healthy,
     Attention,
     Failed,
@@ -9,13 +9,17 @@ pub enum ProbeOutcomeBucket {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ProbeOutcomeClassification {
-    pub bucket: ProbeOutcomeBucket,
-    pub event_level: &'static str,
-    pub healthy_enough_for_summary: bool,
+pub(crate) struct ProbeOutcomeClassification {
+    pub(crate) bucket: ProbeOutcomeBucket,
+    pub(crate) event_level: &'static str,
+    pub(crate) healthy_enough_for_summary: bool,
 }
 
-pub fn classify_probe_outcome(probe_type: &str, path_mode: &ScanPathMode, outcome: &str) -> ProbeOutcomeClassification {
+pub(crate) fn classify_probe_outcome(
+    probe_type: &str,
+    path_mode: &ScanPathMode,
+    outcome: &str,
+) -> ProbeOutcomeClassification {
     let bucket = probe_outcome_bucket(probe_type, path_mode, outcome);
     let default_level = match bucket {
         ProbeOutcomeBucket::Healthy => "info",
@@ -29,7 +33,7 @@ pub fn classify_probe_outcome(probe_type: &str, path_mode: &ScanPathMode, outcom
     }
 }
 
-pub fn event_level_for_outcome(probe_type: &str, path_mode: &ScanPathMode, outcome: &str) -> &'static str {
+pub(crate) fn event_level_for_outcome(probe_type: &str, path_mode: &ScanPathMode, outcome: &str) -> &'static str {
     classify_probe_outcome(probe_type, path_mode, outcome).event_level
 }
 
@@ -239,5 +243,204 @@ fn legacy_outcome_bucket(outcome: &str) -> ProbeOutcomeBucket {
         }
         "skipped" | "not_applicable" => ProbeOutcomeBucket::Inconclusive,
         _ => ProbeOutcomeBucket::Inconclusive,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use golden_test_support::repo_root;
+    use serde::Deserialize;
+
+    use super::*;
+
+    #[test]
+    fn classify_probe_outcome_marks_expected_health_buckets() {
+        assert_eq!(
+            classify_probe_outcome("network_environment", &ScanPathMode::RawPath, "network_available").bucket,
+            ProbeOutcomeBucket::Healthy,
+        );
+        assert_eq!(
+            classify_probe_outcome("network_environment", &ScanPathMode::RawPath, "vpn_tunnel_down").bucket,
+            ProbeOutcomeBucket::Attention,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "dns_match").bucket,
+            ProbeOutcomeBucket::Healthy,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "dns_expected_mismatch").bucket,
+            ProbeOutcomeBucket::Attention,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "udp_timeout_transient").bucket,
+            ProbeOutcomeBucket::Inconclusive,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "udp_plain_dns_unstable").bucket,
+            ProbeOutcomeBucket::Inconclusive,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "udp_blocked").bucket,
+            ProbeOutcomeBucket::Attention,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::InPath, "udp_skipped_or_blocked").bucket,
+            ProbeOutcomeBucket::Attention,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "dns_oracle_unavailable").bucket,
+            ProbeOutcomeBucket::Inconclusive,
+        );
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "udp_timeout_transient").bucket,
+            ProbeOutcomeBucket::Inconclusive,
+        );
+        assert_eq!(
+            classify_probe_outcome("tcp_fat_header", &ScanPathMode::RawPath, "whitelist_sni_ok").bucket,
+            ProbeOutcomeBucket::Healthy,
+        );
+        assert_eq!(
+            classify_probe_outcome("tcp_fat_header", &ScanPathMode::RawPath, "whitelist_sni_failed").bucket,
+            ProbeOutcomeBucket::Failed,
+        );
+    }
+
+    #[test]
+    fn classify_probe_outcome_returns_inconclusive_for_unknown_token() {
+        assert_eq!(
+            classify_probe_outcome("domain_reachability", &ScanPathMode::RawPath, "tls_experimental").bucket,
+            ProbeOutcomeBucket::Inconclusive,
+        );
+    }
+
+    #[test]
+    fn dns_divergence_classification_is_attention() {
+        let classification =
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "dns_compatible_divergence");
+        assert_eq!(classification.bucket, ProbeOutcomeBucket::Attention);
+        assert_eq!(classification.event_level, "warn");
+    }
+
+    #[test]
+    fn event_level_is_warn_for_censorship_findings() {
+        for (probe, outcome, bucket) in [
+            ("dns_integrity", "dns_sinkhole_substitution", ProbeOutcomeBucket::Failed),
+            ("dns_integrity", "dns_nxdomain_mismatch", ProbeOutcomeBucket::Failed),
+            ("dns_integrity", "dns_system_resolution_failed", ProbeOutcomeBucket::Failed),
+            ("dns_integrity", "dns_suspicious_divergence", ProbeOutcomeBucket::Attention),
+            ("domain_reachability", "tls_cert_invalid", ProbeOutcomeBucket::Failed),
+            ("domain_reachability", "http_blockpage", ProbeOutcomeBucket::Failed),
+            ("service_reachability", "service_blocked", ProbeOutcomeBucket::Failed),
+            ("circumvention_reachability", "circumvention_blocked", ProbeOutcomeBucket::Failed),
+            ("telegram_availability", "blocked", ProbeOutcomeBucket::Failed),
+            ("strategy_failure_classification", "dns_resolution_failure", ProbeOutcomeBucket::Failed),
+        ] {
+            let c = classify_probe_outcome(probe, &ScanPathMode::RawPath, outcome);
+            assert_eq!(c.bucket, bucket, "{probe}/{outcome} should keep its expected bucket");
+            assert_eq!(c.event_level, "warn", "{probe}/{outcome} should log at warn");
+        }
+    }
+
+    #[test]
+    fn dns_unavailable_is_inconclusive_not_interference() {
+        for path_mode in [ScanPathMode::RawPath, ScanPathMode::InPath] {
+            let c = classify_probe_outcome("dns_integrity", &path_mode, "dns_unavailable");
+            assert_eq!(c.bucket, ProbeOutcomeBucket::Inconclusive);
+            assert_eq!(c.event_level, "warn");
+        }
+    }
+
+    #[test]
+    fn event_level_stays_error_for_infra_faults() {
+        for (probe, outcome) in [
+            ("network_environment", "network_unavailable"),
+            ("domain_reachability", "unreachable"),
+            ("quic_reachability", "quic_error"),
+            ("throughput_window", "throughput_failed"),
+        ] {
+            assert_eq!(
+                classify_probe_outcome(probe, &ScanPathMode::RawPath, outcome).event_level,
+                "error",
+                "{probe}/{outcome} should log at error",
+            );
+        }
+    }
+
+    #[test]
+    fn event_level_for_outcome_returns_info_for_success() {
+        assert_eq!(event_level_for_outcome("domain_reachability", &ScanPathMode::RawPath, "tls_ok"), "info");
+    }
+
+    #[test]
+    fn event_level_for_outcome_returns_warn_for_failure() {
+        assert_eq!(
+            event_level_for_outcome("domain_reachability", &ScanPathMode::RawPath, "tls_handshake_failed"),
+            "warn",
+        );
+    }
+
+    #[test]
+    fn fixture_driven_outcome_taxonomy_matches_classifier() {
+        let fixture: OutcomeTaxonomyFixture = serde_json::from_str(
+            &fs::read_to_string(repo_root().join("diagnostics-contract-fixtures/outcome_taxonomy_current.json"))
+                .expect("fixture"),
+        )
+        .expect("outcome taxonomy");
+
+        assert_eq!(fixture.schema_version, 1);
+        for entry in fixture.outcomes {
+            let classification = classify_probe_outcome(&entry.probe_type, &entry.path_mode, &entry.outcome);
+            assert_eq!(bucket_name(classification.bucket), entry.bucket);
+            assert_eq!(ui_tone_name(classification.bucket), entry.ui_tone);
+            assert_eq!(classification.event_level, entry.event_level);
+            assert_eq!(classification.healthy_enough_for_summary, entry.healthy_enough_for_summary);
+        }
+    }
+
+    fn bucket_name(bucket: ProbeOutcomeBucket) -> &'static str {
+        match bucket {
+            ProbeOutcomeBucket::Healthy => "Healthy",
+            ProbeOutcomeBucket::Attention => "Attention",
+            ProbeOutcomeBucket::Failed => "Failed",
+            ProbeOutcomeBucket::Inconclusive => "Inconclusive",
+        }
+    }
+
+    fn ui_tone_name(bucket: ProbeOutcomeBucket) -> &'static str {
+        match bucket {
+            ProbeOutcomeBucket::Healthy => "Positive",
+            ProbeOutcomeBucket::Attention => "Warning",
+            ProbeOutcomeBucket::Failed => "Negative",
+            ProbeOutcomeBucket::Inconclusive => "Neutral",
+        }
+    }
+
+    #[derive(Debug, Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct OutcomeTaxonomyFixture {
+        schema_version: u32,
+        outcomes: Vec<OutcomeTaxonomyFixtureEntry>,
+    }
+
+    #[derive(Debug, Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct OutcomeTaxonomyFixtureEntry {
+        probe_type: String,
+        path_mode: ScanPathMode,
+        outcome: String,
+        bucket: String,
+        ui_tone: String,
+        event_level: String,
+        healthy_enough_for_summary: bool,
+    }
+
+    #[test]
+    fn retired_udp_timeout_transient_token_stays_inconclusive() {
+        assert_eq!(
+            classify_probe_outcome("dns_integrity", &ScanPathMode::RawPath, "udp_timeout_transient").bucket,
+            ProbeOutcomeBucket::Inconclusive,
+        );
     }
 }

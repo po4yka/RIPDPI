@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use ripdpi_runtime_platform::name_lookup::{AddressFamily, LookupError, lookup_host};
 
 use crate::types::{DomainTarget, QuicTarget};
-use crate::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout};
+use ripdpi_diagnostics_contracts::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout};
 
 use super::abort::{AbortCheck, receive_until};
 use super::types::{DnsResolveError, TargetAddress, TransportError};
@@ -381,7 +381,8 @@ fn wait_for_lookup(
 }
 
 pub fn resolve_addresses(target: &TargetAddress, port: u16) -> Result<Vec<SocketAddr>, DnsResolveError> {
-    let timeout = crate::util::bounded_scan_io_timeout(DNS_RESOLVE_TIMEOUT).map_err(|_| DnsResolveError::Timeout)?;
+    let timeout = ripdpi_diagnostics_contracts::util::bounded_scan_io_timeout(DNS_RESOLVE_TIMEOUT)
+        .map_err(|_| DnsResolveError::Timeout)?;
     resolve_addresses_with_timeout(target, port, timeout)
 }
 
@@ -390,7 +391,8 @@ pub fn resolve_addresses_with_cancel(
     port: u16,
     should_cancel: &dyn Fn() -> bool,
 ) -> Result<Vec<SocketAddr>, DnsResolveError> {
-    let timeout = crate::util::bounded_scan_io_timeout(DNS_RESOLVE_TIMEOUT).map_err(|_| DnsResolveError::Timeout)?;
+    let timeout = ripdpi_diagnostics_contracts::util::bounded_scan_io_timeout(DNS_RESOLVE_TIMEOUT)
+        .map_err(|_| DnsResolveError::Timeout)?;
     resolve_addresses_with_timeout_and_abort(target, port, timeout, Some(&|| should_cancel().then_some("cancelled")))
 }
 
@@ -645,7 +647,7 @@ mod tests {
 
     #[test]
     fn public_resolution_rejects_expired_scan_deadline() {
-        let result = crate::util::with_scan_io_deadline(
+        let result = ripdpi_diagnostics_contracts::util::with_scan_io_deadline(
             Some(std::time::Instant::now() - std::time::Duration::from_millis(1)),
             || super::resolve_addresses(&super::TargetAddress::Host("localhost".into()), 443),
         );

@@ -7,7 +7,7 @@ use ripdpi_diagnostics_contracts::util::{FAT_HEADER_MAX_REQUESTS, bounded_scan_i
 use crate::tls::{ProbeStreamFailureStage, ProbeStreamResult, TlsKeyLogCallback};
 use crate::transport::{ConnectionStream, ProbeStream, TargetAddress, TransportConfig, run_with_socket_abort_watchdog};
 use crate::types::TcpTarget;
-use crate::util::{FAT_HEADER_REQUESTS, FAT_HEADER_THRESHOLD_BYTES, IO_TIMEOUT};
+use ripdpi_diagnostics_contracts::util::{FAT_HEADER_REQUESTS, FAT_HEADER_THRESHOLD_BYTES, IO_TIMEOUT};
 
 use super::classification::classify_response_io_error;
 use super::request_io::{

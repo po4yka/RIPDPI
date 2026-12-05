@@ -4,7 +4,7 @@ use std::time::Instant;
 use super::super::types::{CertificateVerification, EchInitialAttempt, ProbeStreamFailureStage, TlsClientProfile};
 use super::capture::{CaptureTlsError, CaptureTlsHandshakeOptions, CapturedTlsHandshake, capture_tls_handshake};
 use crate::transport::{ProbeStream, RouteExperimentReport, TargetAddress, connect_transport_observed_with_abort};
-use crate::util::{IO_TIMEOUT, bounded_scan_io_timeout};
+use ripdpi_diagnostics_contracts::util::{IO_TIMEOUT, bounded_scan_io_timeout};
 use ripdpi_diagnostics_contracts::util::{active_scan_io_deadline, with_scan_io_deadline};
 
 pub(super) struct EchRetryEvidence {

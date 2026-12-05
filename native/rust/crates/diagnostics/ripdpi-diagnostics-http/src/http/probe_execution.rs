@@ -9,7 +9,7 @@ use crate::tls::{
     open_probe_stream_targets_with_options_and_abort,
 };
 use crate::transport::{ConnectionStream, TargetAddress, TransportConfig, run_with_socket_abort_watchdog};
-use crate::util::MAX_HTTP_BYTES;
+use ripdpi_diagnostics_contracts::util::MAX_HTTP_BYTES;
 
 use super::classifier::classify_http_response_with_fingerprints;
 use super::request_error::HttpRequestError;

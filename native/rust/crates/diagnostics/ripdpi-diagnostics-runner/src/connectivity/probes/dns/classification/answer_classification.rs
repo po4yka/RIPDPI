@@ -1,5 +1,5 @@
 use crate::connectivity::adapters::dns_oracle::{DnsOracleAssessment, DnsOracleResponse, DnsOracleTrust};
-use crate::connectivity::adapters::util::{DnsAnswerOverlap, classify_dns_answer_overlap};
+use crate::dns_answer_overlap::DnsAnswerOverlap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum DnsAnswerClass {
@@ -43,7 +43,7 @@ pub(super) fn classify_dns_answer_class(
     }
     match (udp_result, encrypted_result) {
         (Ok(udp_ips), Ok(encrypted_ips)) if udp_ips.is_empty() || encrypted_ips.is_empty() => None,
-        (Ok(udp_ips), Ok(encrypted_ips)) => match classify_dns_answer_overlap(udp_ips, encrypted_ips) {
+        (Ok(udp_ips), Ok(encrypted_ips)) => match DnsAnswerOverlap::classify(udp_ips, encrypted_ips) {
             DnsAnswerOverlap::Match => Some(DnsAnswerClass::Clean),
             DnsAnswerOverlap::CompatibleDivergence => Some(DnsAnswerClass::Divergent),
             DnsAnswerOverlap::SinkholeSubstitution => Some(DnsAnswerClass::Poisoned),

@@ -27,7 +27,7 @@ pub struct InPathProxyCredentials {
 }
 
 impl InPathProxyCredentials {
-    pub fn is_valid(&self) -> bool {
+    fn is_valid(&self) -> bool {
         !self.username.is_empty()
             && self.username.len() <= u8::MAX as usize
             && !self.password.is_empty()
@@ -60,7 +60,17 @@ pub struct InPathRoute {
 }
 
 impl InPathRoute {
-    pub fn is_valid_endpoint(&self) -> bool {
+    pub fn validate(&self) -> Result<(), &'static str> {
+        if !self.is_valid_endpoint() {
+            return Err("inPathRoute requires one valid loopback or Unix listener");
+        }
+        if !self.credentials.is_valid() {
+            return Err("inPathRoute requires bounded SOCKS5 credentials");
+        }
+        Ok(())
+    }
+
+    pub(crate) fn is_valid_endpoint(&self) -> bool {
         match &self.unix_path {
             Some(path) => self.host.is_empty() && self.port == 0 && path.is_valid(),
             None => matches!(self.host.as_str(), "127.0.0.1" | "::1") && self.port != 0,

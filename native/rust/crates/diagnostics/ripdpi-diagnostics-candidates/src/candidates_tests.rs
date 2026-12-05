@@ -1,6 +1,6 @@
 use crate::candidates::*;
-use crate::util::{TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR};
 use ripdpi_diagnostics_contracts::StrategyEmitterTier;
+use ripdpi_diagnostics_contracts::util::{TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR};
 use ripdpi_proxy_config::{
     ProxyEncryptedDnsContext, ProxyUiActivationFilter, ProxyUiConfig, ProxyUiDestinationRoutingAction,
     ProxyUiUdpChainStep,

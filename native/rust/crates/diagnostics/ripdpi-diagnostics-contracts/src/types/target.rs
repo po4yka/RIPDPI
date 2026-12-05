@@ -1,3 +1,5 @@
+use std::net::Ipv6Addr;
+
 use serde::{Deserialize, Serialize};
 
 use super::defaults::*;
@@ -97,6 +99,37 @@ pub struct TcpTarget {
     pub fat_header_requests: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub alt_port: Option<u16>,
+}
+
+impl TcpTarget {
+    pub fn is_valid_fat_header_authority(value: &str) -> bool {
+        if value.len() > 259 {
+            return false;
+        }
+        let suffix = if let Some(literal) = value.strip_prefix('[') {
+            let Some((ip, suffix)) = literal.split_once(']') else { return false };
+            if ip.parse::<Ipv6Addr>().is_err() {
+                return false;
+            }
+            suffix
+        } else {
+            let (host, suffix) = value.split_at(value.find(':').unwrap_or(value.len()));
+            let name = host.strip_suffix('.').unwrap_or(host);
+            if host.len() > 253
+                || !name.split('.').all(|label| {
+                    (1..=63).contains(&label.len())
+                        && label.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+                })
+            {
+                return false;
+            }
+            suffix
+        };
+        suffix.is_empty()
+            || suffix.strip_prefix(':').is_some_and(|port| {
+                port.bytes().all(|byte| byte.is_ascii_digit()) && port.parse::<u16>().is_ok_and(|port| port != 0)
+            })
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -447,5 +480,31 @@ mod tests {
         let target: DomainTarget = serde_json::from_str(json).expect("deserialize");
         assert_eq!(target.connect_ip.as_deref(), Some("1.1.1.1"));
         assert_eq!(target.connect_ips, vec!["1.1.1.1".to_string(), "1.0.0.1".to_string()]);
+    }
+
+    #[test]
+    fn fat_header_authority_checks_host_and_optional_port() {
+        for authority in ["localhost", "edge.test.", "edge.test:65535", "192.0.2.1:80", "[::1]", "[2001:db8::1]:443"] {
+            assert!(TcpTarget::is_valid_fat_header_authority(authority), "{authority}");
+        }
+        for authority in [
+            "",
+            "bad:abc",
+            "example.test:",
+            "example.test:0",
+            "example.test:+80",
+            "example.test:65536",
+            "user@example.test",
+            "bad..test",
+            "example.test/path",
+            "[oops]",
+            "[2001:db8::1]extra",
+            "[::1]:0",
+            "2001:db8::1",
+            "bad\r\nX-Other: injected",
+        ] {
+            assert!(!TcpTarget::is_valid_fat_header_authority(authority), "{authority}");
+        }
+        assert!(!TcpTarget::is_valid_fat_header_authority(&"a".repeat(64)));
     }
 }

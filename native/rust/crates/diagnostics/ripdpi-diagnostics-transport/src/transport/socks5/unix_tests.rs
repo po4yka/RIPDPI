@@ -10,7 +10,7 @@ use ripdpi_socks5_core::descriptor::{is_unix_datagram, recv_fd};
 use ripdpi_socks5_core::udp_feedback::{self, Frame, RemoteError};
 
 use crate::transport::{TransportConfig, connect_transport_observed, relay_udp_payload_matching_observed};
-use crate::util::with_scan_io_deadline;
+use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
 
 const NONCE: [u8; 16] = *b"abcdefghijklmnop";
 const TARGET: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 53)), 53);

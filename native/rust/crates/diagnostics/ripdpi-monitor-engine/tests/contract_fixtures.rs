@@ -331,17 +331,6 @@ fn emitted_native_outcome_tokens() -> BTreeSet<String> {
                     | "quic_version_matrix"
             )
     }));
-    // The current engine no longer emits this token. Retain its taxonomy for
-    // persisted reports from older engines and verify its conservative meaning.
-    assert_eq!(
-        ripdpi_diagnostics_contracts::util::classify_probe_outcome(
-            "dns_integrity",
-            &ripdpi_diagnostics_contracts::ScanPathMode::RawPath,
-            "udp_timeout_transient"
-        )
-        .bucket,
-        ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket::Inconclusive,
-    );
     tokens
 }
 

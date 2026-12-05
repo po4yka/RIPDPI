@@ -11,7 +11,7 @@ use ripdpi_socks5_core::util::target_addr::TargetAddr as Socks5TargetAddr;
 use ripdpi_socks5_core::{AuthenticationMethod, Socks5Command, SocksError, validate_udp_rsv_frag};
 
 use crate::types::InPathUnixPath;
-use crate::util::{CONNECT_TIMEOUT, IO_TIMEOUT, bounded_scan_io_timeout};
+use ripdpi_diagnostics_contracts::util::{CONNECT_TIMEOUT, IO_TIMEOUT, bounded_scan_io_timeout};
 
 use super::abort::{ABORT_POLL_INTERVAL, AbortCheck};
 use super::stream::ProbeStream;
@@ -138,7 +138,8 @@ fn negotiate_socks5_with_credentials(
 ) -> Result<ProbeStream, TransportError> {
     let timeout = bounded_scan_io_timeout(IO_TIMEOUT).map_err(|_| TransportError::ScanDeadlineExceeded)?;
     let deadline = std::time::Instant::now() + timeout;
-    let deadline = crate::util::active_scan_io_deadline().map_or(deadline, |scan| scan.min(deadline));
+    let deadline =
+        ripdpi_diagnostics_contracts::util::active_scan_io_deadline().map_or(deadline, |scan| scan.min(deadline));
     proxy.set_nonblocking(true)?;
     let target = socks5_target(target, port);
     debug_assert!(

@@ -4,7 +4,7 @@ use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use crate::util::{IO_TIMEOUT, active_scan_io_deadline};
+use ripdpi_diagnostics_contracts::util::{IO_TIMEOUT, active_scan_io_deadline};
 
 use super::abort::ABORT_POLL_INTERVAL;
 use super::types::{TransportError, UdpRelayResult};

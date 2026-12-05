@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crate::connectivity::adapters::util::{DnsAnswerOverlap, classify_dns_answer_overlap, ip_set};
+use crate::dns_answer_overlap::{DnsAnswerOverlap, ip_set};
 use crate::types::ScanPathMode;
 
 pub(super) fn classify_dns_probe_outcome(
@@ -16,7 +16,7 @@ pub(super) fn classify_dns_probe_outcome(
         (Ok(udp_ips), Ok(encrypted_ips)) if udp_ips.is_empty() || encrypted_ips.is_empty() => {
             "dns_unavailable".to_string()
         }
-        (Ok(udp_ips), Ok(encrypted_ips)) => match classify_dns_answer_overlap(udp_ips, encrypted_ips) {
+        (Ok(udp_ips), Ok(encrypted_ips)) => match DnsAnswerOverlap::classify(udp_ips, encrypted_ips) {
             DnsAnswerOverlap::Match => {
                 if !expected.is_empty() && ip_set(udp_ips) != expected.clone() {
                     "dns_expected_mismatch".to_string()

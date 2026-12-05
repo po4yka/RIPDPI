@@ -9,8 +9,8 @@ use super::summary::{TriggerFuzzOutcome, append_trigger_fuzzing_summary};
 use crate::connectivity::adapters::transport::{
     TargetAddress, TransportConfig, connect_transport_observed, domain_connect_targets,
 };
-use crate::connectivity::adapters::util::IO_TIMEOUT;
 use crate::types::{DomainTarget, ProbeDetail};
+use ripdpi_diagnostics_contracts::util::IO_TIMEOUT;
 
 const MAX_TLS_FUZZ_VARIANTS: usize = 3;
 

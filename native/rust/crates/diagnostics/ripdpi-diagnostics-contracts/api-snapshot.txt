@@ -1,4 +1,14 @@
 pub mod ripdpi_diagnostics_contracts
+pub mod ripdpi_diagnostics_contracts::doh_json
+pub enum ripdpi_diagnostics_contracts::doh_json::DohJsonResponse
+pub ripdpi_diagnostics_contracts::doh_json::DohJsonResponse::Answer(core::net::ip_addr::IpAddr)
+pub ripdpi_diagnostics_contracts::doh_json::DohJsonResponse::DnsError
+pub ripdpi_diagnostics_contracts::doh_json::DohJsonResponse::DnsError::rcode: u16
+pub ripdpi_diagnostics_contracts::doh_json::DohJsonResponse::NoData
+pub ripdpi_diagnostics_contracts::doh_json::DohJsonResponse::NxDomain
+pub const ripdpi_diagnostics_contracts::doh_json::DEFAULT_DOH_JSON_RESOLVERS: &[(&str, &str, &str)]
+pub fn ripdpi_diagnostics_contracts::doh_json::encode_doh_json_query_name(&str) -> core::option::Option<alloc::string::String>
+pub fn ripdpi_diagnostics_contracts::doh_json::parse_doh_json_response(&[u8], &str, u16) -> core::result::Result<ripdpi_diagnostics_contracts::doh_json::DohJsonResponse, &'static str>
 pub mod ripdpi_diagnostics_contracts::types
 pub enum ripdpi_diagnostics_contracts::types::CandidateRuntimeCleanupOutcome
 pub ripdpi_diagnostics_contracts::types::CandidateRuntimeCleanupOutcome::Aborted
@@ -571,8 +581,6 @@ pub fn ripdpi_diagnostics_contracts::Http3ProbeConfig::default() -> Self
 pub struct ripdpi_diagnostics_contracts::types::InPathProxyCredentials
 pub ripdpi_diagnostics_contracts::types::InPathProxyCredentials::password: alloc::string::String
 pub ripdpi_diagnostics_contracts::types::InPathProxyCredentials::username: alloc::string::String
-impl ripdpi_diagnostics_contracts::types::InPathProxyCredentials
-pub fn ripdpi_diagnostics_contracts::types::InPathProxyCredentials::is_valid(&self) -> bool
 impl core::fmt::Debug for ripdpi_diagnostics_contracts::types::InPathProxyCredentials
 pub fn ripdpi_diagnostics_contracts::types::InPathProxyCredentials::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for ripdpi_diagnostics_contracts::types::InPathProxyCredentials
@@ -583,7 +591,7 @@ pub ripdpi_diagnostics_contracts::types::InPathRoute::host: alloc::string::Strin
 pub ripdpi_diagnostics_contracts::types::InPathRoute::port: u16
 pub ripdpi_diagnostics_contracts::types::InPathRoute::unix_path: core::option::Option<ripdpi_diagnostics_contracts::types::InPathUnixPath>
 impl ripdpi_diagnostics_contracts::types::InPathRoute
-pub fn ripdpi_diagnostics_contracts::types::InPathRoute::is_valid_endpoint(&self) -> bool
+pub fn ripdpi_diagnostics_contracts::types::InPathRoute::validate(&self) -> core::result::Result<(), &'static str>
 pub struct ripdpi_diagnostics_contracts::types::InPathUnixPath(_)
 impl ripdpi_diagnostics_contracts::types::InPathUnixPath
 pub fn ripdpi_diagnostics_contracts::types::InPathUnixPath::as_str(&self) -> &str
@@ -1061,6 +1069,8 @@ pub ripdpi_diagnostics_contracts::types::TcpTarget::ip: alloc::string::String
 pub ripdpi_diagnostics_contracts::types::TcpTarget::port: u16
 pub ripdpi_diagnostics_contracts::types::TcpTarget::provider: alloc::string::String
 pub ripdpi_diagnostics_contracts::types::TcpTarget::sni: core::option::Option<alloc::string::String>
+impl ripdpi_diagnostics_contracts::types::TcpTarget
+pub fn ripdpi_diagnostics_contracts::types::TcpTarget::is_valid_fat_header_authority(&str) -> bool
 pub struct ripdpi_diagnostics_contracts::types::TelegramDcEndpoint
 pub ripdpi_diagnostics_contracts::types::TelegramDcEndpoint::ip: alloc::string::String
 pub ripdpi_diagnostics_contracts::types::TelegramDcEndpoint::label: alloc::string::String
@@ -1210,28 +1220,8 @@ pub const ripdpi_diagnostics_contracts::types::VERIFIED_DOWNLOAD_PROFILE_ID: &st
 pub const ripdpi_diagnostics_contracts::types::VERIFIED_UPLOAD_PROFILE_ID: &str
 pub fn ripdpi_diagnostics_contracts::types::valid_target_class_and_asn(core::option::Option<&str>, core::option::Option<u32>) -> bool
 pub mod ripdpi_diagnostics_contracts::util
-pub enum ripdpi_diagnostics_contracts::util::DnsAnswerOverlap
-pub ripdpi_diagnostics_contracts::util::DnsAnswerOverlap::CompatibleDivergence
-pub ripdpi_diagnostics_contracts::util::DnsAnswerOverlap::Match
-pub ripdpi_diagnostics_contracts::util::DnsAnswerOverlap::SinkholeSubstitution
-pub enum ripdpi_diagnostics_contracts::util::DohJsonResponse
-pub ripdpi_diagnostics_contracts::util::DohJsonResponse::Answer(core::net::ip_addr::IpAddr)
-pub ripdpi_diagnostics_contracts::util::DohJsonResponse::DnsError
-pub ripdpi_diagnostics_contracts::util::DohJsonResponse::DnsError::rcode: u16
-pub ripdpi_diagnostics_contracts::util::DohJsonResponse::NoData
-pub ripdpi_diagnostics_contracts::util::DohJsonResponse::NxDomain
-pub enum ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket::Attention
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket::Failed
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket::Healthy
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket::Inconclusive
-pub struct ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification::bucket: ripdpi_diagnostics_contracts::util::ProbeOutcomeBucket
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification::event_level: &'static str
-pub ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification::healthy_enough_for_summary: bool
 pub const ripdpi_diagnostics_contracts::util::CONNECT_TIMEOUT: core::time::Duration
 pub const ripdpi_diagnostics_contracts::util::DEFAULT_DNS_SERVER: &str
-pub const ripdpi_diagnostics_contracts::util::DEFAULT_DOH_JSON_RESOLVERS: &[(&str, &str, &str)]
 pub const ripdpi_diagnostics_contracts::util::FAT_HEADER_MAX_ALTERNATES: usize
 pub const ripdpi_diagnostics_contracts::util::FAT_HEADER_MAX_REQUESTS: usize
 pub const ripdpi_diagnostics_contracts::util::FAT_HEADER_REQUESTS: usize
@@ -1250,36 +1240,7 @@ pub const ripdpi_diagnostics_contracts::util::TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR
 pub const ripdpi_diagnostics_contracts::util::UDP_FAKE_PROFILE_DNS_QUERY: &str
 pub fn ripdpi_diagnostics_contracts::util::active_scan_io_deadline() -> core::option::Option<std::time::Instant>
 pub fn ripdpi_diagnostics_contracts::util::bounded_scan_io_timeout(core::time::Duration) -> core::result::Result<core::time::Duration, &'static str>
-pub fn ripdpi_diagnostics_contracts::util::classify_dns_answer_overlap(&[alloc::string::String], &[alloc::string::String]) -> ripdpi_diagnostics_contracts::util::DnsAnswerOverlap
-pub fn ripdpi_diagnostics_contracts::util::classify_probe_outcome(&str, &ripdpi_diagnostics_contracts::types::ScanPathMode, &str) -> ripdpi_diagnostics_contracts::util::ProbeOutcomeClassification
-pub fn ripdpi_diagnostics_contracts::util::default_diagnosis_severity() -> alloc::string::String
-pub fn ripdpi_diagnostics_contracts::util::default_diagnostic_profile_family() -> ripdpi_diagnostics_contracts::types::DiagnosticProfileFamily
-pub fn ripdpi_diagnostics_contracts::util::default_http_path() -> alloc::string::String
-pub fn ripdpi_diagnostics_contracts::util::default_quic_port() -> u16
-pub fn ripdpi_diagnostics_contracts::util::default_scan_kind() -> ripdpi_diagnostics_contracts::types::ScanKind
-pub fn ripdpi_diagnostics_contracts::util::default_strategy_probe_suite() -> alloc::string::String
-pub fn ripdpi_diagnostics_contracts::util::default_telegram_dc_port() -> u16
-pub fn ripdpi_diagnostics_contracts::util::default_telegram_stall_timeout_ms() -> u64
-pub fn ripdpi_diagnostics_contracts::util::default_telegram_total_timeout_ms() -> u64
-pub fn ripdpi_diagnostics_contracts::util::default_telegram_upload_size() -> usize
-pub fn ripdpi_diagnostics_contracts::util::default_throughput_runs() -> usize
-pub fn ripdpi_diagnostics_contracts::util::default_throughput_window_bytes() -> usize
-pub fn ripdpi_diagnostics_contracts::util::encode_doh_json_query_name(&str) -> core::option::Option<alloc::string::String>
-pub fn ripdpi_diagnostics_contracts::util::event_level_for_outcome(&str, &ripdpi_diagnostics_contracts::types::ScanPathMode, &str) -> &'static str
-pub fn ripdpi_diagnostics_contracts::util::fat_threshold_reached(usize) -> bool
-pub fn ripdpi_diagnostics_contracts::util::find_headers_end(&[u8]) -> core::option::Option<usize>
-pub fn ripdpi_diagnostics_contracts::util::format_result_set(&core::result::Result<alloc::vec::Vec<alloc::string::String>, alloc::string::String>) -> alloc::string::String
-pub fn ripdpi_diagnostics_contracts::util::format_socket_result(&core::result::Result<alloc::vec::Vec<core::net::socket_addr::SocketAddr>, alloc::string::String>) -> alloc::string::String
-pub fn ripdpi_diagnostics_contracts::util::ip_set(&[alloc::string::String]) -> alloc::collections::btree::set::BTreeSet<alloc::string::String>
-pub fn ripdpi_diagnostics_contracts::util::ipv4_prefix_24(&str) -> core::option::Option<[u8; 3]>
-pub fn ripdpi_diagnostics_contracts::util::ipv6_prefix_48(&str) -> core::option::Option<[u16; 3]>
-pub fn ripdpi_diagnostics_contracts::util::is_suspected_dns_tampering_outcome(&str) -> bool
-pub fn ripdpi_diagnostics_contracts::util::is_valid_fat_header_authority(&str) -> bool
-pub fn ripdpi_diagnostics_contracts::util::late_stage_cutoff(usize, usize) -> bool
-pub fn ripdpi_diagnostics_contracts::util::looks_like_sinkhole(&str) -> bool
 pub fn ripdpi_diagnostics_contracts::util::now_ms() -> u64
-pub fn ripdpi_diagnostics_contracts::util::parse_content_length(&[u8]) -> core::option::Option<usize>
-pub fn ripdpi_diagnostics_contracts::util::parse_doh_json_response(&[u8], &str, u16) -> core::result::Result<ripdpi_diagnostics_contracts::util::DohJsonResponse, &'static str>
 pub fn ripdpi_diagnostics_contracts::util::probe_session_seed(core::option::Option<&str>, &str) -> u64
 pub fn ripdpi_diagnostics_contracts::util::ranged_probe_delay(u64, &str, &str, u64, u64) -> u64
 pub fn ripdpi_diagnostics_contracts::util::stable_probe_hash(u64, &str) -> u64
@@ -2205,6 +2166,8 @@ pub ripdpi_diagnostics_contracts::TcpTarget::ip: alloc::string::String
 pub ripdpi_diagnostics_contracts::TcpTarget::port: u16
 pub ripdpi_diagnostics_contracts::TcpTarget::provider: alloc::string::String
 pub ripdpi_diagnostics_contracts::TcpTarget::sni: core::option::Option<alloc::string::String>
+impl ripdpi_diagnostics_contracts::types::TcpTarget
+pub fn ripdpi_diagnostics_contracts::types::TcpTarget::is_valid_fat_header_authority(&str) -> bool
 pub struct ripdpi_diagnostics_contracts::TelegramDcEndpoint
 pub ripdpi_diagnostics_contracts::TelegramDcEndpoint::ip: alloc::string::String
 pub ripdpi_diagnostics_contracts::TelegramDcEndpoint::label: alloc::string::String

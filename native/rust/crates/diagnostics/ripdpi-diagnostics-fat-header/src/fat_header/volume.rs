@@ -7,7 +7,9 @@ use crate::http::{
     HttpBodyFraming, HttpResponseDecoder, HttpResponseEvent, parse_http_response_head, read_http_headers_io,
 };
 use crate::transport::{ConnectionStream, ProbeStream, run_with_socket_abort_watchdog};
-use crate::util::{MAX_HTTP_BYTES, fat_threshold_reached};
+use ripdpi_diagnostics_contracts::util::MAX_HTTP_BYTES;
+
+use super::fat_threshold_reached;
 
 use super::request_io::write_ordinary_head_request;
 use super::status_types::StallEndMode;

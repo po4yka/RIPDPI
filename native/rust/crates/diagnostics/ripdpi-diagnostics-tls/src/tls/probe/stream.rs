@@ -8,7 +8,7 @@ use crate::platform_ttl;
 use crate::transport::{
     ConnectionStream, ProbeStream, TargetAddress, TransportConfig, connect_transport_observed_with_abort,
 };
-use crate::util::{IO_TIMEOUT, bounded_scan_io_timeout};
+use ripdpi_diagnostics_contracts::util::{IO_TIMEOUT, bounded_scan_io_timeout};
 use ripdpi_diagnostics_dns::cdn_ech::opportunistic_ech_provider_for_ip;
 use std::time::Instant;
 

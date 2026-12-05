@@ -494,7 +494,7 @@ mod correlation_tests {
     use std::time::{Duration, Instant};
 
     use super::{TargetAddress, TransportConfig, relay_udp_payload_observed};
-    use crate::util::with_scan_io_deadline;
+    use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
 
     #[test]
     fn dpi24_filtered_udp_waits_for_matching_payload_and_generic_keeps_first_reply() {

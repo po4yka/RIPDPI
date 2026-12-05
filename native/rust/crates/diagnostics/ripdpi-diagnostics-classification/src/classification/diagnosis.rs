@@ -16,6 +16,7 @@ mod throughput;
 mod transport;
 
 use common::{DiagnosisSink, normalize_host};
+pub use dns::is_suspected_dns_tampering_outcome;
 pub use strategy_probe::{classify_strategy_probe_baseline_results, strategy_probe_failure_weight};
 pub use transport::classify_transport_failure_text;
 

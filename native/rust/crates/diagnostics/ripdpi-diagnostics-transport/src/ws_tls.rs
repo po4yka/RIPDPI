@@ -15,7 +15,7 @@ use crate::transport::{
     ProbeStream, TargetAddress, TransportConfig, connect_direct_address_with_abort,
     connect_transport_observed_with_abort, direct_transport, run_with_socket_abort_watchdog,
 };
-use crate::util::{
+use ripdpi_diagnostics_contracts::util::{
     CONNECT_TIMEOUT, IO_TIMEOUT, active_scan_io_deadline, bounded_scan_io_timeout, with_scan_io_deadline,
 };
 

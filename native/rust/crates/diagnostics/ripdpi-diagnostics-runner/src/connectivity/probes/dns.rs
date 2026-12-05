@@ -6,9 +6,10 @@ use crate::connectivity::adapters::dns::{
 };
 use crate::connectivity::adapters::dns_oracle::{DnsOracleConfig, DnsOracleResponse, evaluate_dns_oracles};
 use crate::connectivity::adapters::transport::TransportConfig;
-use crate::connectivity::adapters::util::{DEFAULT_DNS_SERVER, is_suspected_dns_tampering_outcome};
 use crate::probe_context::ProbeExecutionContext;
 use crate::types::{DnsTarget, ProbeDetail, ProbeResult, ScanPathMode};
+use ripdpi_diagnostics_classification::classification::diagnosis::is_suspected_dns_tampering_outcome;
+use ripdpi_diagnostics_contracts::util::DEFAULT_DNS_SERVER;
 
 use super::super::trigger_fuzzing::append_dns_trigger_fuzzing_details;
 

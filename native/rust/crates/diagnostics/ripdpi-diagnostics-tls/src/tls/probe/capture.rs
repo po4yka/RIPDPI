@@ -12,7 +12,7 @@ use rustls::{ClientConfig, ClientConnection, StreamOwned};
 
 use crate::ja3::{self, RecordingStream};
 use crate::transport::{ConnectionStream, ProbeStream, TargetAddress, TransportConfig};
-use crate::util::{IO_TIMEOUT, bounded_scan_io_timeout};
+use ripdpi_diagnostics_contracts::util::{IO_TIMEOUT, bounded_scan_io_timeout};
 
 use super::super::certs::extract_cert_info;
 use super::super::config::{

@@ -3,7 +3,7 @@ use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use crate::util::with_scan_io_deadline;
+use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
 
 use super::*;
 
