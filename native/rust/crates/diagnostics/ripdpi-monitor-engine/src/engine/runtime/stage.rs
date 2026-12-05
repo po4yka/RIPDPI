@@ -9,7 +9,7 @@ use rustls::client::danger::ServerCertVerifier;
 use super::plan::{ExecutionPlan, ExecutionStageId};
 use super::state::ExecutionRuntime;
 
-pub(in crate::engine) use recording::{CollectedStageOutcome, CollectedStep, record_steps};
+pub(in crate::engine) use recording::{CollectedStageOutcome, CollectedStep, record_stage_budget_skips, record_steps};
 
 pub(in crate::engine) enum RunnerOutcome {
     Completed,
@@ -31,7 +31,7 @@ pub(in crate::engine) trait ExecutionStageRunner {
         runtime: &mut ExecutionRuntime,
         tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = runtime.stage_deadline().or_else(|| runtime.scan_deadline());
+        let deadline = runtime.stages.deadline().or_else(|| runtime.scan_deadline());
         let collected = ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             self.run_collecting(plan, runtime.cancel_token(), tls_verifier)
         });

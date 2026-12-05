@@ -40,7 +40,7 @@ fn target(port: u16) -> DomainTarget {
 }
 
 fn runtime() -> ExecutionRuntime {
-    ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)))
+    ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)), None)
 }
 
 #[test]
@@ -131,7 +131,7 @@ fn exhaustive_audit_stage_budget_remains_active_and_partial_precedes_dns_fallbac
             details: Vec::new(),
         });
         let global_deadline = std::time::Instant::now() + Duration::from_millis(300);
-        runtime.set_scan_deadline(global_deadline);
+        runtime.scan_deadline = Some(global_deadline);
         let launcher = Arc::new(DeadlineObservingRuntimeLauncher {
             observed_deadlines: Mutex::new(Vec::new()),
             work: Duration::from_millis(220),
@@ -140,7 +140,7 @@ fn exhaustive_audit_stage_budget_remains_active_and_partial_precedes_dns_fallbac
         assert!(matches!(coordinator.run(&plan, &mut runtime, None), RunnerOutcome::Completed));
         let observed = launcher.observed_deadlines.lock().expect("observed deadlines");
         assert!(observed.first().copied().flatten().is_some_and(|deadline| deadline < global_deadline));
-        let stages = runtime.stage_executions();
+        let stages = runtime.stages.snapshots();
         assert_eq!(stages[0].skipped_by_stage_budget_steps, 1);
         assert_eq!(stages[1].skipped_by_global_deadline_steps, 0);
         assert_eq!(runtime.strategy.tcp_candidates.len(), 1);
@@ -164,7 +164,7 @@ fn capped_quick_and_full_suites_keep_the_candidate_limit() {
         assert_eq!(plan.total_steps, 2);
         assert!(matches!(coordinator.run(&plan, &mut runtime, None), RunnerOutcome::Completed));
         assert_eq!(runtime.completed_steps, 2);
-        let stages = runtime.stage_executions();
+        let stages = runtime.stages.snapshots();
         assert_eq!(stages.iter().map(|stage| stage.executed_steps).collect::<Vec<_>>(), [1, 1]);
         let tcp = &stages[0];
         let tcp_inventory = &plan.strategy.as_ref().unwrap().suite.tcp_candidates;

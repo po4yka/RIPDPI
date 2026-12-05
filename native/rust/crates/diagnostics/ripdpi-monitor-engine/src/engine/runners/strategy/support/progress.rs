@@ -6,7 +6,10 @@ use super::super::super::super::runtime::{ExecutionPlan, ExecutionRuntime, Runne
 
 mod live;
 
-pub(in crate::engine::runners::strategy) use self::live::strategy_probe_live_progress_with_targets;
+pub(in crate::engine::runners::strategy) use self::live::{
+    publish_strategy_probe_candidate_started, record_skipped_strategy_probe_candidate,
+    strategy_probe_live_progress_with_targets,
+};
 
 pub(in crate::engine::runners::strategy) fn record_not_applicable_tcp_candidate(
     runtime: &mut ExecutionRuntime,

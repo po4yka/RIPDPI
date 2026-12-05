@@ -141,7 +141,7 @@ mod interrupted_probe_tests {
             plan.total_steps = 1;
 
             let cancel = Arc::new(AtomicBool::new(false));
-            let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), cancel.clone());
+            let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), cancel.clone(), None);
             let coordinator = ExecutionCoordinator::new(vec![Box::new(WebRunner)]);
             std::thread::scope(|scope| {
                 let peer = scope.spawn(move || {
@@ -172,7 +172,7 @@ mod interrupted_probe_tests {
                     assert!(matches!(listener.accept(), Err(error) if error.kind() == ErrorKind::WouldBlock));
                     interrupted_at.elapsed()
                 });
-                runtime.set_scan_deadline(
+                runtime.scan_deadline = Some(
                     Instant::now()
                         + if cancel_on_client_hello { Duration::from_secs(3) } else { Duration::from_millis(600) },
                 );
@@ -189,7 +189,7 @@ mod interrupted_probe_tests {
                 assert_eq!(detail("tls12Status"), Some("not_run"));
                 assert_eq!(detail("tlsEchStatus"), Some("not_run"));
                 assert_eq!(detail("httpStatus"), Some("not_run"));
-                let stage = &runtime.stage_executions()[0];
+                let stage = &runtime.stages.snapshots()[0];
                 assert_eq!(stage.executed_steps, 1);
                 if cancel_on_client_hello {
                     assert!(peer_wait < Duration::from_millis(900), "cancel left TLS waiting: {peer_wait:?}");

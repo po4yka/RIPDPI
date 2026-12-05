@@ -7,7 +7,6 @@ mod plan;
 mod progress;
 mod stage;
 mod state;
-mod strategy_progress;
 
 pub(super) use artifacts::RunnerArtifacts;
 #[cfg(test)]

@@ -139,7 +139,7 @@ mod tests {
     fn make_runtime() -> ExecutionRuntime {
         let shared = Arc::new(Mutex::new(SharedState::default()));
         let cancel = Arc::new(AtomicBool::new(false));
-        ExecutionRuntime::new(shared, cancel)
+        ExecutionRuntime::new(shared, cancel, None)
     }
 
     /// G4-a: `network_snapshot is None` → `Completed`, no probe recorded.

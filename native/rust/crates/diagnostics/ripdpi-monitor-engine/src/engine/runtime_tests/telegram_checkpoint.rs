@@ -7,7 +7,7 @@ use crate::types::{ProbeDetail, ProbeResult, ScanCompletionKind, ScanReportDispo
 #[test]
 fn telegram_checkpoint_preserves_completed_legs_without_appending_a_terminal_result() {
     let plan = super::test_plan();
-    let mut state = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)));
+    let mut state = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)), None);
     state.results.push(ProbeResult {
         probe_type: "dns_integrity".into(),
         target: "example.test".into(),

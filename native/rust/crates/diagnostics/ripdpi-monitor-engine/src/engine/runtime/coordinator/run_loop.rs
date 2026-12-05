@@ -58,7 +58,7 @@ impl ExecutionCoordinator {
             };
             let planned_steps = runner.total_steps(plan);
             if planned_steps > 0 {
-                runtime.record_global_deadline_stage(stage.as_str(), planned_steps);
+                runtime.stages.record_global_deadline_stage(stage.as_str(), planned_steps);
             }
         }
     }

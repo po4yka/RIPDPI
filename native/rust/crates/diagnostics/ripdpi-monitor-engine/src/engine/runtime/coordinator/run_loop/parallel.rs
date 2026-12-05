@@ -32,9 +32,9 @@ impl ExecutionCoordinator {
             return Some(RunnerOutcome::Cancelled);
         }
         self.publish_parallel_progress(plan, runtime, &parallel_runners);
-        runtime.set_stage_deadline(stage_budget_deadline(plan, &self.runners, stage, runtime));
+        runtime.stages.set_deadline(stage_budget_deadline(plan, &self.runners, stage, runtime));
         let outcome = parallel::run_connectivity_group(plan, runtime, &self.runners, &parallel_runners, tls_verifier);
-        runtime.set_stage_deadline(None);
+        runtime.stages.set_deadline(None);
         parallel_done.extend(parallel_runners.iter().map(|stage| (*stage).clone()));
         if !matches!(outcome, RunnerOutcome::Completed) {
             self.record_deadline_skips(plan, runtime, &plan.stage_order[stage_index..], parallel_done);

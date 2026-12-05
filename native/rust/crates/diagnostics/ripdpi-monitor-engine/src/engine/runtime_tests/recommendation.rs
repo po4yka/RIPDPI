@@ -20,7 +20,7 @@ fn prepared_recommendation(tcp: bool, quic: bool) -> crate::types::StrategyProbe
     let quic_spec = suite.quic_candidates.iter().find(|spec| spec.id == "quic_disabled").unwrap();
     let mut runtime = ExecutionRuntime::new(
         Arc::new(Mutex::new(SharedState::default())),
-        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicBool::new(false)), None,
     );
     if tcp {
         runtime.strategy.tcp_candidates.push(measured_candidate(tcp_spec));
@@ -64,7 +64,7 @@ fn audit_without_a_winner_still_reports_coverage_and_low_confidence() {
     plan.strategy.as_mut().unwrap().suite_id = crate::util::STRATEGY_PROBE_SUITE_FULL_MATRIX_V1.to_string();
     let mut runtime = ExecutionRuntime::new(
         Arc::new(Mutex::new(SharedState::default())),
-        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicBool::new(false)), None,
     );
     let mut failed = candidate_summary("baseline_plain_direct", "baseline", 0);
     failed.outcome = "failed".to_string();
