@@ -32,18 +32,13 @@ impl RouteContext {
     fn geo(&self) -> Option<&dyn GeoMatcher> {
         self.geo_matcher.as_deref().map(|matcher| matcher as &dyn GeoMatcher)
     }
-}
 
-impl RuntimeState {
-    pub(super) fn upstream_socks_auth(&self, upstream: SocketAddr) -> Option<&UpstreamSocksAuth> {
-        self.routes.connect.upstream_socks_auth(upstream)
+    fn upstream_socks_auth(&self, upstream: SocketAddr) -> Option<&UpstreamSocksAuth> {
+        self.connect.upstream_socks_auth(upstream)
     }
-    pub(in crate::runtime) fn select_recheck_group(&self, target: SocketAddr, payload: &[u8]) -> Option<usize> {
-        self.control.services().select_recheck_group(target, payload, self.routes.geo())
-    }
-    pub(in crate::runtime) fn check_remote_domain_policy(&self, host: &str, port: u16) -> io::Result<()> {
-        self.require_public_name(host)?;
-        let action = self.routes.destination_routing.evaluate_unresolved(host, port, self.routes.geo());
+
+    fn check_unresolved_domain(&self, host: &str, port: u16) -> io::Result<()> {
+        let action = self.destination_routing.evaluate_unresolved(host, port, self.geo());
         if action != DestinationEgress::Tunneled {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
@@ -52,38 +47,27 @@ impl RuntimeState {
         }
         Ok(())
     }
-    pub(in crate::runtime) fn route_requires_delay_payload(&self, group_index: usize) -> io::Result<bool> {
-        route_requires_delay_payload_with(&self.routes.payload_matcher, group_index)
+
+    fn requires_delay_payload(&self, group_index: usize) -> io::Result<bool> {
+        route_requires_delay_payload_with(&self.payload_matcher, group_index)
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "missing desync group"))
     }
-    pub(in crate::runtime) fn delayed_route_matches_payload(
+
+    fn delayed_route_matches_payload(
         &self,
         group_index: usize,
         target: SocketAddr,
         payload: &[u8],
         host_hint: Option<&str>,
     ) -> bool {
-        delayed_route_matches_payload_with(&self.routes.payload_matcher, group_index, target, payload, host_hint)
+        delayed_route_matches_payload_with(&self.payload_matcher, group_index, target, payload, host_hint)
     }
-    pub(in crate::runtime) fn route_uses_direct_syn_data_tfo(
-        &self,
-        route: &RuntimeConnectionRoute,
-        payload: Option<&[u8]>,
-    ) -> bool {
-        connection_route_requests_direct_syn_data_tfo_with(&self.routes.syn_data, route, payload)
+
+    fn uses_direct_syn_data_tfo(&self, route: &RuntimeConnectionRoute, payload: Option<&[u8]>) -> bool {
+        connection_route_requests_direct_syn_data_tfo_with(&self.syn_data, route, payload)
     }
-    /// Policy of the provisional SOCKS5 delayed connect, opened before any payload exists.
-    /// A direct SYN-data group opens it with TFO so the payload can reuse the socket.
-    pub(in crate::runtime) fn route_provisional_connect_policy(
-        &self,
-        route: &RuntimeConnectionRoute,
-        egress: DestinationEgress,
-    ) -> Option<RouteConnectPolicy> {
-        let mut policy = self.route_connect_policy(route.group_index, None, true, egress)?;
-        policy.tfo_enabled |= route_group_uses_direct_syn_data_with(&self.routes.syn_data, route);
-        Some(policy)
-    }
-    pub(in crate::runtime) fn route_connect_policy(
+
+    fn connect_policy(
         &self,
         group_index: usize,
         payload: Option<&[u8]>,
@@ -93,7 +77,7 @@ impl RuntimeState {
         if egress == DestinationEgress::Block {
             return None;
         }
-        let settings = tcp_route_connect_settings_with(&self.routes.connect, group_index, payload, allow_tfo)?;
+        let settings = tcp_route_connect_settings_with(&self.connect, group_index, payload, allow_tfo)?;
         Some(RouteConnectPolicy {
             tfo_enabled: settings.tfo_enabled,
             upstream_socks_addr: (egress == DestinationEgress::Tunneled)
@@ -107,24 +91,97 @@ impl RuntimeState {
             strip_timestamps: settings.strip_timestamps,
         })
     }
-    pub(in crate::runtime) fn destination_egress(
+
+    /// Policy of the provisional SOCKS5 delayed connect, opened before any payload exists.
+    /// A direct SYN-data group opens it with TFO so the payload can reuse the socket.
+    fn provisional_connect_policy(
+        &self,
+        route: &RuntimeConnectionRoute,
+        egress: DestinationEgress,
+    ) -> Option<RouteConnectPolicy> {
+        let mut policy = self.connect_policy(route.group_index, None, true, egress)?;
+        policy.tfo_enabled |= route_group_uses_direct_syn_data_with(&self.syn_data, route);
+        Some(policy)
+    }
+
+    fn destination_egress(
         &self,
         target: SocketAddr,
         host: Option<&str>,
         transport: RuntimeTransportProtocol,
     ) -> DestinationEgress {
-        let policy = self.routes.destination_routing.evaluate(target, host, transport, self.routes.geo());
+        let policy = self.destination_routing.evaluate(target, host, transport, self.geo());
         if policy != DestinationEgress::Block
             && matches!(target.port(), 53 | 853)
-            && self.routes.awg_dns_servers.contains(&target.ip())
+            && self.awg_dns_servers.contains(&target.ip())
         {
             DestinationEgress::Tunneled
         } else {
             policy
         }
     }
+
+    fn may_need_host(&self) -> bool {
+        self.destination_routing.is_active() && self.destination_routing.may_need_host()
+    }
+}
+
+impl RuntimeState {
+    pub(super) fn upstream_socks_auth(&self, upstream: SocketAddr) -> Option<&UpstreamSocksAuth> {
+        self.routes.upstream_socks_auth(upstream)
+    }
+    pub(in crate::runtime) fn select_recheck_group(&self, target: SocketAddr, payload: &[u8]) -> Option<usize> {
+        self.control.services().select_recheck_group(target, payload, self.routes.geo())
+    }
+    pub(in crate::runtime) fn check_remote_domain_policy(&self, host: &str, port: u16) -> io::Result<()> {
+        self.require_public_name(host)?;
+        self.routes.check_unresolved_domain(host, port)
+    }
+    pub(in crate::runtime) fn route_requires_delay_payload(&self, group_index: usize) -> io::Result<bool> {
+        self.routes.requires_delay_payload(group_index)
+    }
+    pub(in crate::runtime) fn delayed_route_matches_payload(
+        &self,
+        group_index: usize,
+        target: SocketAddr,
+        payload: &[u8],
+        host_hint: Option<&str>,
+    ) -> bool {
+        self.routes.delayed_route_matches_payload(group_index, target, payload, host_hint)
+    }
+    pub(in crate::runtime) fn route_uses_direct_syn_data_tfo(
+        &self,
+        route: &RuntimeConnectionRoute,
+        payload: Option<&[u8]>,
+    ) -> bool {
+        self.routes.uses_direct_syn_data_tfo(route, payload)
+    }
+    pub(in crate::runtime) fn route_provisional_connect_policy(
+        &self,
+        route: &RuntimeConnectionRoute,
+        egress: DestinationEgress,
+    ) -> Option<RouteConnectPolicy> {
+        self.routes.provisional_connect_policy(route, egress)
+    }
+    pub(in crate::runtime) fn route_connect_policy(
+        &self,
+        group_index: usize,
+        payload: Option<&[u8]>,
+        allow_tfo: bool,
+        egress: DestinationEgress,
+    ) -> Option<RouteConnectPolicy> {
+        self.routes.connect_policy(group_index, payload, allow_tfo, egress)
+    }
+    pub(in crate::runtime) fn destination_egress(
+        &self,
+        target: SocketAddr,
+        host: Option<&str>,
+        transport: RuntimeTransportProtocol,
+    ) -> DestinationEgress {
+        self.routes.destination_egress(target, host, transport)
+    }
     pub(in crate::runtime) fn destination_policy_may_need_host(&self) -> bool {
-        self.routes.destination_routing.is_active() && self.routes.destination_routing.may_need_host()
+        self.routes.may_need_host()
     }
     pub(in crate::runtime) fn select_initial_route(
         &self,
