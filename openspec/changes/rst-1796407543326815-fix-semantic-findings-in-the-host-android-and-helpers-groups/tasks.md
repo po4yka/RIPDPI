@@ -10,9 +10,9 @@ One session owns `native/rust/crates/host/ripdpi-proxy-telemetry`, `native/rust/
 
 ## Execution
 
-- [ ] RST-1796407577518601 Make the ProxyTelemetryState counters private behind RuntimeTelemetrySink #chore @item:RST-1796407543326815
-- [ ] RST-1796407578026779 Decide the android JNI layout and fix the tunnel-android session module #chore @item:RST-1796407543326815
-- [ ] RST-1796407578535251 Give root-helper command routing and fd ownership one owner #chore @item:RST-1796407543326815
+- [x] RST-1796407577518601 Make the ProxyTelemetryState counters private behind RuntimeTelemetrySink #chore @item:RST-1796407543326815
+- [x] RST-1796407578026779 Decide the android JNI layout and fix the tunnel-android session module #chore @item:RST-1796407543326815
+- [x] RST-1796407578535251 Give root-helper command routing and fd ownership one owner #chore @item:RST-1796407543326815
 
 ## Verification
 
