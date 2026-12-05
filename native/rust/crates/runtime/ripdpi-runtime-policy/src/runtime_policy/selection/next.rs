@@ -5,8 +5,6 @@ use ripdpi_config::{DETECT_RECONN, RuntimeConfig};
 
 use crate::runtime_policy::autolearn::normalize_learned_host;
 use crate::runtime_policy::matching::group_matches_with_geo;
-use crate::runtime_policy::selection::host_preference::select_host_route_after;
-use crate::runtime_policy::selection::retry_penalty::select_best_candidate;
 use crate::runtime_policy::{ConnectionRoute, GeoMatcher, RetrySelectionPenalty, RuntimePolicy, TransportProtocol};
 
 impl RuntimePolicy {
@@ -54,8 +52,7 @@ impl RuntimePolicy {
         let route_advances = route.route_advances;
         if let Some(normalized_host) =
             host.filter(|_| transport == TransportProtocol::Tcp).and_then(normalize_learned_host)
-            && let Some(mut next) = select_host_route_after(
-                self,
+            && let Some(mut next) = self.select_host_route_after(
                 config,
                 route,
                 &normalized_host,
@@ -94,7 +91,7 @@ impl RuntimePolicy {
                 attempted_mask |= group.bit;
             }
         }
-        select_best_candidate(self, &eligible, attempted_mask, retry_penalties).map(|mut next| {
+        self.select_best_candidate(&eligible, attempted_mask, retry_penalties).map(|mut next| {
             next.route_advances = route_advances;
             next
         })

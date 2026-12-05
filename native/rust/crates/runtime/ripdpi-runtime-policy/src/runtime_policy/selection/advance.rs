@@ -17,7 +17,7 @@ impl RuntimePolicy {
             return Ok(None);
         }
 
-        apply_strategy_failure_penalty(self, config, route, &request);
+        self.apply_strategy_failure_penalty(config, route, &request);
 
         let next = if route.route_advances < config.max_route_retries {
             self.select_next(
@@ -39,8 +39,8 @@ impl RuntimePolicy {
             None
         };
 
-        apply_auto_sort(self, config, route, next.as_ref());
-        persist_advance_result(self, config, request.dest, request.host, next)
+        self.apply_auto_sort(config, route, next.as_ref());
+        self.persist_advance_result(config, request.dest, request.host, next)
     }
 
     pub fn note_route_success(
@@ -72,66 +72,61 @@ impl RuntimePolicy {
         }
         Ok(())
     }
-}
 
-fn apply_strategy_failure_penalty(
-    policy: &mut RuntimePolicy,
-    config: &RuntimeConfig,
-    route: &ConnectionRoute,
-    request: &RouteAdvance<'_>,
-) {
-    if request.penalize_strategy_failure
-        && let Some(group) = policy.groups.get_mut(route.group_index)
-    {
-        group.fail_count += 1;
-    }
+    fn apply_strategy_failure_penalty(
+        &mut self,
+        config: &RuntimeConfig,
+        route: &ConnectionRoute,
+        request: &RouteAdvance<'_>,
+    ) {
+        if request.penalize_strategy_failure
+            && let Some(group) = self.groups.get_mut(route.group_index)
+        {
+            group.fail_count += 1;
+        }
 
-    if request.transport == TransportProtocol::Tcp
-        && request.penalize_strategy_failure
-        && let Some(host) = request.host.as_deref()
-    {
-        policy.note_host_failure(config, host, route.group_index);
-    }
-}
-
-fn apply_auto_sort(
-    policy: &mut RuntimePolicy,
-    config: &RuntimeConfig,
-    route: &ConnectionRoute,
-    next: Option<&ConnectionRoute>,
-) {
-    if (config.adaptive.auto_level & AUTO_SORT) == 0 {
-        return;
-    }
-
-    if let Some(next_route) = next {
-        let current_pri = policy.groups.get(route.group_index).map_or_default(|group| group.pri);
-        let next_pri = policy.groups.get(next_route.group_index).map_or_default(|group| group.pri);
-        if current_pri > next_pri {
-            policy.swap_groups(route.group_index, next_route.group_index);
+        if request.transport == TransportProtocol::Tcp
+            && request.penalize_strategy_failure
+            && let Some(host) = request.host.as_deref()
+        {
+            self.note_host_failure(config, host, route.group_index);
         }
     }
 
-    if let Some(group) = policy.groups.get_mut(route.group_index) {
-        group.pri += 1;
-    }
-}
-
-fn persist_advance_result(
-    policy: &mut RuntimePolicy,
-    config: &RuntimeConfig,
-    dest: SocketAddr,
-    host: Option<String>,
-    next: Option<ConnectionRoute>,
-) -> io::Result<Option<ConnectionRoute>> {
-    match next {
-        Some(next_route) => {
-            policy.store(config, dest, next_route.group_index, next_route.attempted_mask, host);
-            Ok(Some(next_route))
+    fn apply_auto_sort(&mut self, config: &RuntimeConfig, route: &ConnectionRoute, next: Option<&ConnectionRoute>) {
+        if (config.adaptive.auto_level & AUTO_SORT) == 0 {
+            return;
         }
-        None => {
-            policy.clear(config, dest);
-            Ok(None)
+
+        if let Some(next_route) = next {
+            let current_pri = self.groups.get(route.group_index).map_or_default(|group| group.pri);
+            let next_pri = self.groups.get(next_route.group_index).map_or_default(|group| group.pri);
+            if current_pri > next_pri {
+                self.swap_groups(route.group_index, next_route.group_index);
+            }
+        }
+
+        if let Some(group) = self.groups.get_mut(route.group_index) {
+            group.pri += 1;
+        }
+    }
+
+    fn persist_advance_result(
+        &mut self,
+        config: &RuntimeConfig,
+        dest: SocketAddr,
+        host: Option<String>,
+        next: Option<ConnectionRoute>,
+    ) -> io::Result<Option<ConnectionRoute>> {
+        match next {
+            Some(next_route) => {
+                self.store(config, dest, next_route.group_index, next_route.attempted_mask, host);
+                Ok(Some(next_route))
+            }
+            None => {
+                self.clear(config, dest);
+                Ok(None)
+            }
         }
     }
 }

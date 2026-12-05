@@ -4,7 +4,6 @@ use ripdpi_config::{DesyncGroup, RuntimeConfig};
 
 use crate::runtime_policy::autolearn::normalize_learned_host;
 use crate::runtime_policy::matching::{group_matches_with_geo, matches_observed_quic};
-use crate::runtime_policy::selection::host_preference::select_host_route;
 use crate::runtime_policy::{ConnectionRoute, GeoMatcher, RuntimePolicy, TransportProtocol};
 
 impl RuntimePolicy {
@@ -33,7 +32,7 @@ impl RuntimePolicy {
         let normalized = host.filter(|_| transport == TransportProtocol::Tcp).and_then(normalize_learned_host);
         if let Some(normalized_host) = normalized.as_deref()
             && let Some(route) =
-                select_host_route(self, config, normalized_host, dest, payload, allow_unknown_payload, transport, geo)
+                self.select_host_route(config, normalized_host, dest, payload, allow_unknown_payload, transport, geo)
         {
             return Some(route);
         }
