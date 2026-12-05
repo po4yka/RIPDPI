@@ -60,11 +60,12 @@ impl PrivilegedActionExecutor {
         accounting: &mut FallbackAccounting,
     ) -> Result<(), OutboundSendError> {
         if let Some(strategy_family) = context.strategy_family {
+            let ipfrag_md5sig = false;
             let sent = accounting.commit_named(|fallback, prior| {
                 RawPath {
                     default_ttl: context.default_ttl,
                     protect_path: None,
-                    md5sig: false,
+                    md5sig: ipfrag_md5sig,
                     ip_id_mode: context.ip_id_mode,
                 }
                 .send_ip_fragmented(

@@ -85,10 +85,11 @@ impl SendStep {
     }
 
     fn failed_after(self, written: usize, source: io::Error) -> OutboundSendError {
+        let committed = self.committed.saturating_add(written);
         match self.failure {
-            Failure::Transport => OutboundSendError::transport_with_progress(source, self.committed + written),
+            Failure::Transport => OutboundSendError::transport_with_progress(source, committed),
             Failure::Strategy { action, family, fallback } => {
-                strategy_execution_error(action, family, fallback, self.committed.saturating_add(written), source)
+                strategy_execution_error(action, family, fallback, committed, source)
             }
         }
     }
