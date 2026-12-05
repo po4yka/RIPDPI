@@ -20,16 +20,8 @@ pub struct TcpIpv6ExtensionPayload {
 
 impl TcpChainStep {
     pub fn with_ip_frag_payload(mut self, payload: TcpIpFragPayload) -> Self {
-        self.apply_ip_frag_payload(payload);
-        self
-    }
-
-    pub(crate) fn apply_ip_frag_payload(&mut self, payload: TcpIpFragPayload) {
         self.payload.set_ip_frag_payload(payload);
-    }
-
-    pub fn ip_frag_payload(&self) -> Option<TcpIpFragPayload> {
-        self.payload.ip_frag_payload()
+        self
     }
 
     pub(crate) const fn ipv6_extension_payload(&self) -> TcpIpv6ExtensionPayload {

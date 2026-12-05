@@ -7,7 +7,7 @@ pub struct TcpFlagOverrides {
 }
 
 impl TcpFlagOverrides {
-    pub const fn disabled() -> Self {
+    pub(crate) const fn disabled() -> Self {
         Self { set: None, unset: None }
     }
 }

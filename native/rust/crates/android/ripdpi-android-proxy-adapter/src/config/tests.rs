@@ -573,7 +573,9 @@ fn parses_hostfake_tcp_chain_step_payload() {
         ripdpi_config::OffsetExpr::tls_marker(ripdpi_config::OffsetBase::ExtLen, 0)
     );
     assert!(matches!(group.actions.tcp_chain[1].kind(), TcpChainStepKind::HostFake));
-    let host_fake = group.actions.tcp_chain[1].host_fake_payload().expect("hostfake payload");
+    let ripdpi_config::TcpStepPayload::HostFake(host_fake) = group.actions.tcp_chain[1].typed_payload() else {
+        panic!("hostfake payload");
+    };
     assert_eq!(host_fake.midhost_offset, Some(ripdpi_config::OffsetExpr::marker(ripdpi_config::OffsetBase::MidSld, 0)));
     assert_eq!(host_fake.fake_host_template, Some("googlevideo.com"));
 }
@@ -598,7 +600,9 @@ fn parses_tlsrandrec_tcp_chain_step_payload() {
     let step = &config.groups[0].actions.tcp_chain[0];
 
     assert!(matches!(step.kind(), TcpChainStepKind::TlsRandRec));
-    let payload = step.tls_randrec_payload().expect("tlsrandrec payload");
+    let ripdpi_config::TcpStepPayload::TlsRandRec(payload) = step.typed_payload() else {
+        panic!("tlsrandrec payload");
+    };
     assert_eq!(payload.fragment_count, 5);
     assert_eq!(payload.min_fragment_size, 24);
     assert_eq!(payload.max_fragment_size, 48);

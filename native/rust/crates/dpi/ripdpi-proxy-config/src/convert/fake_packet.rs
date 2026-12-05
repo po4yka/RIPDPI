@@ -1,6 +1,6 @@
 use ripdpi_config::{
     EntropyMode, FM_DUPSID, FM_ORIG, FM_PADENCAP, FM_RAND, FM_RNDSNI, FakePacketSource, SeqOverlapFakeMode,
-    TcpChainStepKind, WsizeConfig,
+    TcpChainStepKind, TcpStepPayload, WsizeConfig,
 };
 use ripdpi_packets::IpIdMode;
 use ripdpi_packets::{HttpFakeProfile, TlsFakeProfile, UdpFakeProfile};
@@ -126,9 +126,10 @@ pub(crate) fn apply_fake_packet_section(
     // seq-overlap steps that use the profile fake mode.
     let has_fake_step = group.effective_tcp_chain().into_iter().chain(rotation_chains).any(|step| match step.kind() {
         TcpChainStepKind::Fake | TcpChainStepKind::FakeSplit | TcpChainStepKind::FakeDisorder => true,
-        TcpChainStepKind::SeqOverlap => {
-            step.seq_overlap_payload().is_some_and(|payload| payload.fake_mode == SeqOverlapFakeMode::Profile)
-        }
+        TcpChainStepKind::SeqOverlap => matches!(
+            step.typed_payload(),
+            TcpStepPayload::SeqOverlap(payload) if payload.fake_mode == SeqOverlapFakeMode::Profile
+        ),
         _ => false,
     });
     let has_oob_step = group

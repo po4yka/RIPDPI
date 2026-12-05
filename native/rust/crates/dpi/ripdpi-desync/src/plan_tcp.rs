@@ -17,7 +17,7 @@ use crate::types::{
     ActivationContext, DISORDER_TTL, DesyncAction, DesyncError, DesyncPlan, PlannedStep, ProtoInfo,
     TlsPreludeApplication, activation_filter_matches, tcp_group_activation_matches,
 };
-use ripdpi_config::{DesyncGroup, TcpChainStepKind};
+use ripdpi_config::{DesyncGroup, TcpChainStepKind, TcpStepPayload};
 use ripdpi_packets::OracleRng;
 use ripdpi_strategy_trait::{
     DesyncAction as StrategyAction, DesyncPlan as StrategyPlan, DesyncStrategy, HttpDissect, L7Protocol, QuicDissect,
@@ -227,7 +227,9 @@ fn plan_tcp_with_fake_reference(
                     planned_kind = TcpChainStepKind::Split;
                     push_split_actions(&mut actions, chunk);
                 } else {
-                    let payload = step.seq_overlap_payload().ok_or(DesyncError)?;
+                    let TcpStepPayload::SeqOverlap(payload) = step.typed_payload() else {
+                        return Err(DesyncError);
+                    };
                     let overlap = payload.overlap_size.max(1) as usize;
                     let fake_prefix =
                         build_seqovl_fake_prefix(group, &tampered.bytes, seed, overlap, payload.fake_mode)?;

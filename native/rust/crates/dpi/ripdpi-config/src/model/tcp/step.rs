@@ -104,7 +104,7 @@ mod tests {
         let step = TcpChainStep::new(TcpChainStepKind::SeqOverlap, OffsetExpr::marker(OffsetBase::Host, 2))
             .with_seq_overlap_payload(payload);
 
-        assert_eq!(step.seq_overlap_payload(), Some(payload));
+        assert_eq!(step.typed_payload(), TcpStepPayload::SeqOverlap(payload));
         assert_eq!(step.fake_flag_overrides(), TcpFlagOverrides { set: Some(0x18), unset: Some(0x02) });
     }
 
@@ -112,10 +112,7 @@ mod tests {
     fn payload_accessors_are_variant_specific() {
         let step = TcpChainStep::new(TcpChainStepKind::Split, OffsetExpr::absolute(3));
 
-        assert_eq!(step.seq_overlap_payload(), None);
-        assert_eq!(step.host_fake_payload(), None);
-        assert_eq!(step.tls_randrec_payload(), None);
-        assert_eq!(step.ip_frag_payload(), None);
+        assert_eq!(step.typed_payload(), TcpStepPayload::Plain);
     }
 
     #[test]
@@ -130,7 +127,9 @@ mod tests {
                 original_flags: TcpFlagOverrides::disabled(),
             });
 
-        let payload = step.host_fake_payload().expect("hostfake payload");
+        let TcpStepPayload::HostFake(payload) = step.typed_payload() else {
+            panic!("hostfake payload");
+        };
 
         assert_eq!(payload.midhost_offset, Some(OffsetExpr::marker(OffsetBase::HostMid, 0)));
         assert_eq!(payload.fake_host_template, Some("cdn.example"));
@@ -158,7 +157,7 @@ mod tests {
         };
         let step = TcpChainStep::new(TcpChainStepKind::IpFrag2, OffsetExpr::absolute(5)).with_ip_frag_payload(payload);
 
-        assert_eq!(step.ip_frag_payload(), Some(payload));
+        assert_eq!(step.typed_payload(), TcpStepPayload::IpFrag(payload));
         assert_eq!(step.ipv6_extension_payload(), payload.ipv6_extensions);
     }
 
@@ -183,7 +182,7 @@ mod tests {
         let step = TcpChainStep::new(TcpChainStepKind::Fake, OffsetExpr::absolute(3))
             .with_fake_host_template(Some("example.invalid".to_string()));
 
-        assert_eq!(step.host_fake_payload(), None);
+        assert!(matches!(step.typed_payload(), TcpStepPayload::Fake(_)));
         assert!(matches!(step.try_typed_step(), Ok(TcpTypedChainStep::Fake { .. })));
     }
 
@@ -220,6 +219,9 @@ mod tests {
         });
         drop(template);
 
-        assert_eq!(step.host_fake_payload().and_then(|payload| payload.fake_host_template), Some("cdn.example"));
+        assert!(matches!(
+            step.typed_payload(),
+            TcpStepPayload::HostFake(payload) if payload.fake_host_template == Some("cdn.example")
+        ));
     }
 }

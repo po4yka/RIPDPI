@@ -240,7 +240,9 @@ fn parse_cli_parses_seqovl_step_and_fields() {
     assert_eq!(tcp_chain[0].kind(), TcpChainStepKind::TlsRec);
     assert_eq!(tcp_chain[1].kind(), TcpChainStepKind::SeqOverlap);
     assert_eq!(tcp_chain[1].offset(), OffsetExpr::adaptive(OffsetBase::AutoMidSld));
-    let payload = tcp_chain[1].seq_overlap_payload().expect("seqovl payload");
+    let crate::TcpStepPayload::SeqOverlap(payload) = tcp_chain[1].typed_payload() else {
+        panic!("seqovl payload");
+    };
     assert_eq!(payload.overlap_size, 14);
     assert_eq!(payload.fake_mode, SeqOverlapFakeMode::Rand);
 }

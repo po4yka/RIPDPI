@@ -1,4 +1,7 @@
-use crate::{ConfigError, DesyncGroup, RuntimeConfig, TcpChainStep, TcpChainStepKind};
+use crate::{
+    ConfigError, DesyncGroup, RuntimeConfig, TcpChainStep, TcpChainStepKind, TcpSeqOverlapPayload, TcpStepPayload,
+    TcpTypedChainStep,
+};
 
 pub(super) fn add_group(groups: &mut Vec<DesyncGroup>) -> Result<&mut DesyncGroup, ConfigError> {
     if groups.len() >= 64 {
@@ -27,6 +30,25 @@ pub(super) fn unrestricted(group: &DesyncGroup) -> bool {
         && group.matches.filters.ip_filters_empty()
 }
 
-pub(super) fn seqovl_step_mut(group: &mut DesyncGroup) -> Option<&mut TcpChainStep> {
-    group.actions.tcp_chain.iter_mut().rev().find(|step| step.kind() == TcpChainStepKind::SeqOverlap)
+pub(super) fn update_seqovl_payload(
+    group: &mut DesyncGroup,
+    arg: &str,
+    update: impl FnOnce(TcpSeqOverlapPayload) -> TcpSeqOverlapPayload,
+) -> Result<(), ConfigError> {
+    let step = group
+        .actions
+        .tcp_chain
+        .iter_mut()
+        .rev()
+        .find(|step| step.kind() == TcpChainStepKind::SeqOverlap)
+        .ok_or_else(|| ConfigError::invalid(arg, Some("missing --seqovl")))?;
+    let payload = match step.typed_payload() {
+        TcpStepPayload::SeqOverlap(payload) => payload,
+        _ => TcpSeqOverlapPayload::profile(12),
+    };
+    *step = TcpChainStep::from_typed_step(TcpTypedChainStep::SeqOverlap {
+        common: step.common(),
+        payload: update(payload),
+    });
+    Ok(())
 }

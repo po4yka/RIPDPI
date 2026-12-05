@@ -4,7 +4,7 @@ use crate::types::{
     ActivationContext, ActivationTcpState, ActivationTransport, AdaptivePlannerHints, AdaptiveTlsRandRecProfile,
     DesyncError, ProtoInfo, TamperResult, TlsPreludeApplication, activation_filter_matches,
 };
-use ripdpi_config::{DesyncGroup, TcpChainStep, TcpChainStepKind, TcpTlsRandRecPayload};
+use ripdpi_config::{DesyncGroup, TcpChainStep, TcpChainStepKind, TcpStepPayload, TcpTlsRandRecPayload};
 use ripdpi_packets::{
     IS_HTTP, OracleRng, TcpSegmentHint, is_complete_tls_client_hello, is_tls_client_hello, mod_http_inplace,
     parse_tls_client_hello_layout,
@@ -204,7 +204,9 @@ fn apply_tlsrandrec_prelude_step(
     }
 
     let marker = marker as usize;
-    let payload = step.tls_randrec_payload().ok_or(DesyncError)?;
+    let TcpStepPayload::TlsRandRec(payload) = step.typed_payload() else {
+        return Err(DesyncError);
+    };
     let fragment_count = payload.fragment_count.max(1) as usize;
     let (min_fragment_size, max_fragment_size) = resolve_tlsrandrec_fragment_sizes(step, context, fragment_count);
     let tail_len = state.payload.len().saturating_sub(marker);
@@ -234,11 +236,10 @@ fn resolve_tlsrandrec_fragment_sizes(
     context: ActivationContext,
     fragment_count: usize,
 ) -> (usize, usize) {
-    let payload = step.tls_randrec_payload().unwrap_or(TcpTlsRandRecPayload {
-        fragment_count: fragment_count as i32,
-        min_fragment_size: 1,
-        max_fragment_size: 1,
-    });
+    let payload = match step.typed_payload() {
+        TcpStepPayload::TlsRandRec(payload) => payload,
+        _ => TcpTlsRandRecPayload { fragment_count: fragment_count as i32, min_fragment_size: 1, max_fragment_size: 1 },
+    };
     let min_fragment_size = payload.min_fragment_size.max(1) as usize;
     let max_fragment_size = payload.max_fragment_size.max(min_fragment_size as i32) as usize;
     let budget = context

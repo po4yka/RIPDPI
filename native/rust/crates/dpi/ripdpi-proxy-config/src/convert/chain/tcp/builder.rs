@@ -120,13 +120,13 @@ impl LegacyTcpPayloadFields {
         if self.midhost_offset.is_some() || self.fake_host_template.is_some() || self.random_fake_host {
             TcpPayloadField::HostFake.check_for(kind)?;
         }
-        if self.fake_ordering != TcpFakeOrdering::before_each_duplicate() {
+        if self.fake_ordering != TcpFakeOrdering::default() {
             TcpPayloadField::FakeOrdering.check_for(kind)?;
         }
-        if self.fake_flags != TcpFlagOverrides::disabled() {
+        if self.fake_flags != TcpFlagOverrides::default() {
             TcpPayloadField::FakeTcpFlags.check_for(kind)?;
         }
-        if self.original_flags != TcpFlagOverrides::disabled() {
+        if self.original_flags != TcpFlagOverrides::default() {
             TcpPayloadField::OriginalTcpFlags.check_for(kind)?;
         }
         Ok(())

@@ -1,3 +1,5 @@
+use ripdpi_config::{TcpIpv6ExtensionPayload, TcpStepPayload};
+
 use super::{TcpPlanStepExecContext, TcpPlanStepInput};
 use crate::strategy_family::{log_ipfrag2_flow_fallback, should_fallback_ipfrag2_tcp_error};
 use crate::tcp_plan::decision::TcpStepControl;
@@ -9,14 +11,18 @@ pub(super) fn execute(
     ctx: &mut TcpPlanStepExecContext<'_>,
     input: &TcpPlanStepInput<'_>,
 ) -> Result<(usize, TcpStepControl), OutboundSendError> {
-    let payload = input.configured_step.ip_frag_payload();
-    let extensions = payload.map_or_else(Default::default, |payload| payload.ipv6_extensions);
-    let (bytes_committed, control) = match RawPath::new(ctx.config, ctx.group, false).send_ip_fragmented(
+    let (disorder, extensions) = match input.configured_step.typed_payload() {
+        TcpStepPayload::IpFrag(payload) => (payload.disorder, payload.ipv6_extensions),
+        _ => (false, TcpIpv6ExtensionPayload::default()),
+    };
+    let ipfrag_md5sig = false;
+    let raw_path = RawPath::new(ctx.config, ctx.group, ipfrag_md5sig);
+    let (bytes_committed, control) = match raw_path.send_ip_fragmented(
         SendStep::strategy("write_ipfrag2", input.step_family, input.step_fallback, input.bytes_committed),
         ctx.writer,
         &ctx.plan.tampered,
         input.end,
-        payload.is_some_and(|payload| payload.disorder),
+        disorder,
         ripdpi_ipfrag::Ipv6ExtHeaders {
             hop_by_hop: extensions.hop_by_hop,
             dest_opt: extensions.dest_opt,
@@ -29,7 +35,7 @@ pub(super) fn execute(
         Ok(committed) => (committed, TcpStepControl::BreakPlan),
         Err(err) if should_fallback_ipfrag2_tcp_error(err.source_error()) => {
             log_ipfrag2_flow_fallback(&err);
-            let committed = RawPath::new(ctx.config, ctx.group, false).write(
+            let committed = raw_path.write(
                 SendStep::strategy("write_ipfrag2", input.step_family, input.step_fallback, input.bytes_committed),
                 ctx.writer,
                 &ctx.plan.tampered,

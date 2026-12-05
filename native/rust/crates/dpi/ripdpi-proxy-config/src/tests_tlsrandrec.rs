@@ -1,4 +1,4 @@
-use ripdpi_config::TcpTlsRandRecPayload;
+use ripdpi_config::{TcpStepPayload, TcpTlsRandRecPayload};
 use serde_json::{Value, json};
 
 use crate::{ProxyConfigError, parse_proxy_config_json, runtime_config_from_payload};
@@ -18,7 +18,10 @@ fn parse_tlsrandrec_fields(fields: Value, rotation: bool) -> Result<TcpTlsRandRe
     } else {
         &config.groups[0].actions.tcp_chain
     };
-    Ok(chain[0].tls_randrec_payload().expect("TLS random-record payload"))
+    let TcpStepPayload::TlsRandRec(payload) = chain[0].typed_payload() else {
+        panic!("TLS random-record payload");
+    };
+    Ok(payload)
 }
 
 #[test]

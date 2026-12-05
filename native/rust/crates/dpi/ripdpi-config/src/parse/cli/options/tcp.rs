@@ -2,10 +2,11 @@ use ripdpi_packets::{MH_DMIX, MH_HMIX, MH_METHODEOL, MH_SPACE, MH_UNIXEOL};
 
 use crate::{
     ConfigError, EntropyMode, SeqOverlapFakeMode, TcpChainStep, TcpChainStepKind, TcpFlagOverrides,
-    TcpSeqOverlapPayload,
+    TcpSeqOverlapPayload, TcpStepCommon, TcpTypedChainStep,
 };
 
 use super::super::args::{next_value, parse_ttl_byte, repeats_or_skips};
+use super::super::groups::update_seqovl_payload;
 use super::super::state::CliState;
 use crate::parse::fake_profiles::{
     data_from_str, parse_http_fake_profile, parse_tls_fake_profile, parse_udp_fake_profile,
@@ -69,8 +70,10 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
                 if state.group().actions.tcp_chain.iter().any(|step| !step.kind().is_tls_prelude()) {
                     return Err(ConfigError::invalid(arg, Some("seqovl must be the first tcp send step")));
                 }
-                let step = TcpChainStep::new(TcpChainStepKind::SeqOverlap, offset)
-                    .with_seq_overlap_payload(TcpSeqOverlapPayload::profile(12));
+                let step = TcpChainStep::from_typed_step(TcpTypedChainStep::SeqOverlap {
+                    common: TcpStepCommon::new(offset),
+                    payload: TcpSeqOverlapPayload::profile(12),
+                });
                 state.group().actions.tcp_chain.push(step);
             } else {
                 let kind = match arg {
@@ -89,14 +92,11 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
             if !(1..=32).contains(&overlap) {
                 return Err(ConfigError::invalid(arg, Some(value)));
             }
-            let step = super::super::groups::seqovl_step_mut(state.group())
-                .ok_or_else(|| ConfigError::invalid(arg, Some("missing --seqovl")))?;
-            let fake_mode = step.seq_overlap_payload().map_or(SeqOverlapFakeMode::Profile, |payload| payload.fake_mode);
-            step.apply_seq_overlap_payload(TcpSeqOverlapPayload {
+            update_seqovl_payload(state.group(), arg, |payload| TcpSeqOverlapPayload {
                 overlap_size: overlap,
-                fake_mode,
-                fake_flags: TcpFlagOverrides::disabled(),
-            });
+                fake_mode: payload.fake_mode,
+                fake_flags: TcpFlagOverrides::default(),
+            })?;
         }
         "--seqovl-fake-mode" => {
             let value = next_value(args, idx, arg)?;
@@ -105,14 +105,11 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
                 "rand" => SeqOverlapFakeMode::Rand,
                 _ => return Err(ConfigError::invalid(arg, Some(value))),
             };
-            let step = super::super::groups::seqovl_step_mut(state.group())
-                .ok_or_else(|| ConfigError::invalid(arg, Some("missing --seqovl")))?;
-            let overlap_size = step.seq_overlap_payload().map_or(12, |payload| payload.overlap_size);
-            step.apply_seq_overlap_payload(TcpSeqOverlapPayload {
-                overlap_size,
+            update_seqovl_payload(state.group(), arg, |payload| TcpSeqOverlapPayload {
+                overlap_size: payload.overlap_size,
                 fake_mode,
-                fake_flags: TcpFlagOverrides::disabled(),
-            });
+                fake_flags: TcpFlagOverrides::default(),
+            })?;
         }
         "-t" | "--ttl" => {
             state.group().actions.ttl = Some(parse_ttl_byte(arg, next_value(args, idx, arg)?)?);

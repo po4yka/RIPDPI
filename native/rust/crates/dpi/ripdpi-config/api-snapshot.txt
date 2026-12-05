@@ -513,6 +513,12 @@ pub fn ripdpi_config::TcpChainStep::with_midhost_offset(self, core::option::Opti
 pub fn ripdpi_config::TcpChainStep::with_offset(self, ripdpi_config::OffsetExpr) -> Self
 pub fn ripdpi_config::TcpChainStep::with_random_fake_host(self, bool) -> Self
 impl ripdpi_config::TcpChainStep
+pub const fn ripdpi_config::TcpChainStep::common(&self) -> ripdpi_config::TcpStepCommon
+pub fn ripdpi_config::TcpChainStep::from_typed_step(ripdpi_config::TcpTypedChainStep<'_>) -> Self
+pub fn ripdpi_config::TcpChainStep::try_typed_step(&self) -> core::result::Result<ripdpi_config::TcpTypedChainStep<'_>, ripdpi_config::TcpStepPayloadInvariantError>
+pub fn ripdpi_config::TcpChainStep::typed_payload(&self) -> ripdpi_config::TcpStepPayload<'_>
+pub fn ripdpi_config::TcpChainStep::typed_step(&self) -> ripdpi_config::TcpTypedChainStep<'_>
+impl ripdpi_config::TcpChainStep
 pub const fn ripdpi_config::TcpChainStep::fake_flag_overrides(&self) -> ripdpi_config::TcpFlagOverrides
 pub const fn ripdpi_config::TcpChainStep::original_flag_overrides(&self) -> ripdpi_config::TcpFlagOverrides
 impl ripdpi_config::TcpChainStep
@@ -520,28 +526,16 @@ pub const fn ripdpi_config::TcpChainStep::fake_ordering(&self) -> ripdpi_config:
 pub fn ripdpi_config::TcpChainStep::fake_payload(&self) -> core::option::Option<ripdpi_config::TcpFakePayload>
 pub fn ripdpi_config::TcpChainStep::with_fake_payload(self, ripdpi_config::TcpFakePayload) -> Self
 impl ripdpi_config::TcpChainStep
-pub fn ripdpi_config::TcpChainStep::from_typed_step(ripdpi_config::TcpTypedChainStep<'_>) -> Self
-pub fn ripdpi_config::TcpChainStep::try_typed_step(&self) -> core::result::Result<ripdpi_config::TcpTypedChainStep<'_>, ripdpi_config::TcpStepPayloadInvariantError>
-pub fn ripdpi_config::TcpChainStep::typed_payload(&self) -> ripdpi_config::TcpStepPayload<'_>
-pub fn ripdpi_config::TcpChainStep::typed_step(&self) -> ripdpi_config::TcpTypedChainStep<'_>
+pub fn ripdpi_config::TcpChainStep::validate_payload_family(&self) -> core::result::Result<(), ripdpi_config::TcpStepPayloadInvariantError>
 impl ripdpi_config::TcpChainStep
-pub fn ripdpi_config::TcpChainStep::host_fake_payload(&self) -> core::option::Option<ripdpi_config::TcpHostFakePayload<'_>>
-impl ripdpi_config::TcpChainStep
-pub fn ripdpi_config::TcpChainStep::ip_frag_payload(&self) -> core::option::Option<ripdpi_config::TcpIpFragPayload>
 pub fn ripdpi_config::TcpChainStep::with_ip_frag_payload(self, ripdpi_config::TcpIpFragPayload) -> Self
 impl ripdpi_config::TcpChainStep
-pub fn ripdpi_config::TcpChainStep::seq_overlap_payload(&self) -> core::option::Option<ripdpi_config::TcpSeqOverlapPayload>
 pub fn ripdpi_config::TcpChainStep::with_seq_overlap_payload(self, ripdpi_config::TcpSeqOverlapPayload) -> Self
 impl ripdpi_config::TcpChainStep
-pub fn ripdpi_config::TcpChainStep::tls_randrec_payload(&self) -> core::option::Option<ripdpi_config::TcpTlsRandRecPayload>
 pub fn ripdpi_config::TcpChainStep::with_tls_randrec_payload(self, ripdpi_config::TcpTlsRandRecPayload) -> Self
-impl ripdpi_config::TcpChainStep
-pub fn ripdpi_config::TcpChainStep::validate_payload_family(&self) -> core::result::Result<(), ripdpi_config::TcpStepPayloadInvariantError>
 pub struct ripdpi_config::TcpFakeOrdering
 pub ripdpi_config::TcpFakeOrdering::order: ripdpi_config::FakeOrder
 pub ripdpi_config::TcpFakeOrdering::seq_mode: ripdpi_config::FakeSeqMode
-impl ripdpi_config::TcpFakeOrdering
-pub const fn ripdpi_config::TcpFakeOrdering::before_each_duplicate() -> Self
 impl core::default::Default for ripdpi_config::TcpFakeOrdering
 pub fn ripdpi_config::TcpFakeOrdering::default() -> Self
 pub struct ripdpi_config::TcpFakePayload
@@ -551,8 +545,6 @@ pub ripdpi_config::TcpFakePayload::original_flags: ripdpi_config::TcpFlagOverrid
 pub struct ripdpi_config::TcpFlagOverrides
 pub ripdpi_config::TcpFlagOverrides::set: core::option::Option<u16>
 pub ripdpi_config::TcpFlagOverrides::unset: core::option::Option<u16>
-impl ripdpi_config::TcpFlagOverrides
-pub const fn ripdpi_config::TcpFlagOverrides::disabled() -> Self
 pub struct ripdpi_config::TcpHostFakePayload<'a>
 pub ripdpi_config::TcpHostFakePayload::fake_flags: ripdpi_config::TcpFlagOverrides
 pub ripdpi_config::TcpHostFakePayload::fake_host_template: core::option::Option<&'a str>

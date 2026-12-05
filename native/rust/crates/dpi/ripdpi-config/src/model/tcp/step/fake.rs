@@ -8,7 +8,7 @@ pub struct TcpFakeOrdering {
 }
 
 impl TcpFakeOrdering {
-    pub const fn before_each_duplicate() -> Self {
+    pub(crate) const fn before_each_duplicate() -> Self {
         Self { order: FakeOrder::BeforeEach, seq_mode: FakeSeqMode::Duplicate }
     }
 }

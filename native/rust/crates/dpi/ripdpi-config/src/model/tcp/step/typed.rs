@@ -243,13 +243,6 @@ impl TcpStepPayloadStorage {
         )
     }
 
-    pub(crate) const fn seq_overlap_payload(&self) -> Option<TcpSeqOverlapPayload> {
-        match self {
-            Self::SeqOverlap(payload) => Some(*payload),
-            _ => None,
-        }
-    }
-
     pub(crate) fn set_seq_overlap_payload(&mut self, payload: TcpSeqOverlapPayload) {
         if let Self::SeqOverlap(stored) = self {
             *stored = payload;
@@ -277,23 +270,9 @@ impl TcpStepPayloadStorage {
         }
     }
 
-    pub(crate) const fn tls_randrec_payload(&self) -> Option<TcpTlsRandRecPayload> {
-        match self {
-            Self::TlsRandRec(payload) => Some(*payload),
-            _ => None,
-        }
-    }
-
     pub(crate) fn set_tls_randrec_payload(&mut self, payload: TcpTlsRandRecPayload) {
         if let Self::TlsRandRec(stored) = self {
             *stored = payload;
-        }
-    }
-
-    pub(crate) const fn ip_frag_payload(&self) -> Option<TcpIpFragPayload> {
-        match self {
-            Self::IpFrag { payload, .. } => Some(*payload),
-            _ => None,
         }
     }
 
@@ -368,7 +347,7 @@ impl TcpChainStep {
     }
 
     pub fn typed_step(&self) -> TcpTypedChainStep<'_> {
-        let common = self.common_payload();
+        let common = self.common();
         match &self.payload {
             TcpStepPayloadStorage::Plain { kind, original_flags } => {
                 TcpTypedChainStep::Plain { kind: *kind, common, original_flags: *original_flags }
@@ -379,7 +358,7 @@ impl TcpChainStep {
             }
             TcpStepPayloadStorage::HostFake(_) => TcpTypedChainStep::HostFake {
                 common,
-                payload: self.host_fake_payload().expect("hostfake storage variant"),
+                payload: self.payload.host_fake_payload().expect("hostfake storage variant"),
             },
             TcpStepPayloadStorage::TlsRandRec(payload) => TcpTypedChainStep::TlsRandRec { common, payload: *payload },
             TcpStepPayloadStorage::IpFrag { payload, original_flags } => {
@@ -401,7 +380,7 @@ impl TcpChainStep {
             TcpStepPayloadStorage::SeqOverlap(payload) => TcpStepPayload::SeqOverlap(*payload),
             TcpStepPayloadStorage::Fake { payload, .. } => TcpStepPayload::Fake(*payload),
             TcpStepPayloadStorage::HostFake(_) => {
-                TcpStepPayload::HostFake(self.host_fake_payload().expect("hostfake storage variant"))
+                TcpStepPayload::HostFake(self.payload.host_fake_payload().expect("hostfake storage variant"))
             }
             TcpStepPayloadStorage::TlsRandRec(payload) => TcpStepPayload::TlsRandRec(*payload),
             TcpStepPayloadStorage::IpFrag { payload, .. } => TcpStepPayload::IpFrag(*payload),
@@ -409,7 +388,7 @@ impl TcpChainStep {
         }
     }
 
-    const fn common_payload(&self) -> TcpStepCommon {
+    pub const fn common(&self) -> TcpStepCommon {
         self.common
     }
 }

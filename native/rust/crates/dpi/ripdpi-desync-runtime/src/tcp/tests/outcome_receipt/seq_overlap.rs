@@ -145,7 +145,7 @@ fn seq_overlap_fallback_failure_keeps_family_and_partial_progress() {
                 real_chunk: payload[..2].to_vec(),
                 fake_prefix: b"XXXX".to_vec(),
                 remainder: payload[2..].to_vec(),
-                flags: ripdpi_config::TcpFlagOverrides::disabled(),
+                flags: ripdpi_config::TcpFlagOverrides::default(),
             }];
             crate::platform::with_tcp_desync_platform(&platform, || {
                 execute_tcp_actions(

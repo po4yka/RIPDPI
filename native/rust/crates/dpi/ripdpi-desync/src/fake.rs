@@ -3,7 +3,7 @@ use crate::proto::{init_proto_info, resolve_host_range};
 use crate::types::{DesyncError, FakePacketPlan, HostFakeSpan, ProtoInfo};
 use ripdpi_config::{
     DesyncGroup, FM_DUPSID, FM_ORIG, FM_PADENCAP, FM_RAND, FM_RNDSNI, FakePacketSource, OffsetProto,
-    SeqOverlapFakeMode, TcpChainStep,
+    SeqOverlapFakeMode, TcpChainStep, TcpStepPayload,
 };
 use ripdpi_packets::{
     IS_HTTP, IS_HTTPS, OracleRng, PacketMutation, TlsFakeProfile, change_tls_sni_seeded_like_c,
@@ -27,7 +27,11 @@ pub fn resolve_hostfake_span(
         return None;
     }
 
-    let midhost = step.host_fake_payload().and_then(|payload| payload.midhost_offset).and_then(|expr| {
+    let midhost_offset = match step.typed_payload() {
+        TcpStepPayload::HostFake(payload) => payload.midhost_offset,
+        _ => None,
+    };
+    let midhost = midhost_offset.and_then(|expr| {
         let mut rng = OracleRng::seeded(seed);
         let value = gen_offset(expr, buffer, buffer.len(), 0, &mut info, &mut rng)?;
         let mid = usize::try_from(value).ok()?;

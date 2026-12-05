@@ -1,6 +1,6 @@
 use std::io;
 
-use ripdpi_config::TcpChainStep;
+use ripdpi_config::{TcpChainStep, TcpStepPayload};
 use ripdpi_desync::{HostFakeSpan, build_hostfake_region_bytes};
 
 use crate::types::OutboundSendError;
@@ -16,20 +16,17 @@ impl HostFakePayload {
         span: HostFakeSpan,
         seed: u32,
     ) -> Result<Self, OutboundSendError> {
-        let host_fake = configured_step.host_fake_payload();
-        let fake_host = build_hostfake_region_bytes(
-            buffer,
-            span,
-            host_fake.as_ref().and_then(|payload| payload.fake_host_template),
-            seed,
-            host_fake.as_ref().is_some_and(|payload| payload.random_fake_host),
-        )
-        .ok_or_else(|| {
-            OutboundSendError::transport(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "hostfake hostname span is unavailable",
-            ))
-        })?;
+        let (template, random_fake_host) = match configured_step.typed_payload() {
+            TcpStepPayload::HostFake(payload) => (payload.fake_host_template, payload.random_fake_host),
+            _ => (None, false),
+        };
+        let fake_host =
+            build_hostfake_region_bytes(buffer, span, template, seed, random_fake_host).ok_or_else(|| {
+                OutboundSendError::transport(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "hostfake hostname span is unavailable",
+                ))
+            })?;
         Ok(Self { fake_host })
     }
 

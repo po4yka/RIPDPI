@@ -1,7 +1,7 @@
 use super::actions::{push_fake_actions, push_split_actions};
 use crate::fake::{build_fake_packet, build_hostfake_region_bytes, resolve_hostfake_span};
 use crate::types::{DesyncAction, DesyncError};
-use ripdpi_config::{DesyncGroup, TcpChainStep, TcpChainStepKind};
+use ripdpi_config::{DesyncGroup, TcpChainStep, TcpChainStepKind, TcpStepPayload};
 
 pub(super) struct HostfakePlan<'a> {
     pub(super) step: &'a TcpChainStep,
@@ -51,17 +51,14 @@ pub(super) fn push_fake_chunk_actions(
 }
 
 pub(super) fn push_hostfake_actions(actions: &mut Vec<DesyncAction>, plan: HostfakePlan<'_>) -> TcpChainStepKind {
-    let host_fake = plan.step.host_fake_payload();
+    let (template, random_fake_host) = match plan.step.typed_payload() {
+        TcpStepPayload::HostFake(payload) => (payload.fake_host_template, payload.random_fake_host),
+        _ => (None, false),
+    };
     let resolved =
         resolve_hostfake_span(plan.step, plan.tampered, plan.step_start as usize, plan.step_end as usize, plan.seed)
             .and_then(|span| {
-                let fake = build_hostfake_region_bytes(
-                    plan.tampered,
-                    span,
-                    host_fake.as_ref().and_then(|payload| payload.fake_host_template),
-                    plan.seed,
-                    host_fake.as_ref().is_some_and(|payload| payload.random_fake_host),
-                )?;
+                let fake = build_hostfake_region_bytes(plan.tampered, span, template, plan.seed, random_fake_host)?;
                 Some((span, fake))
             });
     let Some((span, fake_host)) = resolved else {

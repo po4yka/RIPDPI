@@ -176,8 +176,8 @@ mod tests {
                 .with_midhost_offset(midhost.map(|_| OffsetExpr::absolute(2)))
                 .with_fake_payload(TcpFakePayload {
                     ordering: TcpFakeOrdering { order: FakeOrder::BeforeEach, seq_mode },
-                    fake_flags: ripdpi_config::TcpFlagOverrides::disabled(),
-                    original_flags: ripdpi_config::TcpFlagOverrides::disabled(),
+                    fake_flags: ripdpi_config::TcpFlagOverrides::default(),
+                    original_flags: ripdpi_config::TcpFlagOverrides::default(),
                 });
             let flags = platform::TcpFlagOverrides::default();
             let segments = if needs_custom_ordering(&step, midhost) {

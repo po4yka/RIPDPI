@@ -12,10 +12,6 @@ pub struct TcpHostFakePayload<'a> {
 }
 
 impl TcpChainStep {
-    pub fn host_fake_payload(&self) -> Option<TcpHostFakePayload<'_>> {
-        self.payload.host_fake_payload()
-    }
-
     pub(crate) fn hostfake_storage_active(&self) -> bool {
         self.payload.hostfake_storage_active()
     }

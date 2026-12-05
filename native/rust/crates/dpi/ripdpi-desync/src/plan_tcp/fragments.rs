@@ -1,9 +1,8 @@
 use crate::types::DesyncAction;
-use ripdpi_config::TcpChainStep;
+use ripdpi_config::{TcpChainStep, TcpIpv6ExtensionPayload, TcpStepPayload};
 use ripdpi_ipfrag::Ipv6ExtHeaders;
 
-fn ipv6_ext_from_tcp_step(step: &TcpChainStep) -> Ipv6ExtHeaders {
-    let extensions = step.ip_frag_payload().map_or_else(Default::default, |payload| payload.ipv6_extensions);
+fn ipv6_ext_headers(extensions: TcpIpv6ExtensionPayload) -> Ipv6ExtHeaders {
     Ipv6ExtHeaders {
         hop_by_hop: extensions.hop_by_hop,
         dest_opt: extensions.dest_opt,
@@ -22,12 +21,15 @@ pub(super) fn push_ipfrag2_or_fallback(
     round: i64,
 ) -> bool {
     if round == 1 && pos > 0 && pos < tampered.len() as i64 {
-        let payload = step.ip_frag_payload();
+        let (disorder, extensions) = match step.typed_payload() {
+            TcpStepPayload::IpFrag(payload) => (payload.disorder, payload.ipv6_extensions),
+            _ => (false, TcpIpv6ExtensionPayload::default()),
+        };
         actions.push(DesyncAction::WriteIpFragmentedTcp {
             bytes: tampered.to_vec(),
             split_offset: pos as usize,
-            disorder: payload.is_some_and(|payload| payload.disorder),
-            ipv6_ext: ipv6_ext_from_tcp_step(step),
+            disorder,
+            ipv6_ext: ipv6_ext_headers(extensions),
         });
         true
     } else {

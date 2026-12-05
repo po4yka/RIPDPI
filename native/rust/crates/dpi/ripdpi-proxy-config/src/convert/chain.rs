@@ -62,9 +62,9 @@ fn keep_tcp_step(kind: TcpChainStepKind) -> bool {
 #[cfg(not(feature = "privileged-packets"))]
 fn with_socket_step_options(step: TcpChainStep) -> TcpChainStep {
     step.with_fake_payload(TcpFakePayload {
-        ordering: TcpFakeOrdering::before_each_duplicate(),
-        fake_flags: TcpFlagOverrides::disabled(),
-        original_flags: TcpFlagOverrides::disabled(),
+        ordering: TcpFakeOrdering::default(),
+        fake_flags: TcpFlagOverrides::default(),
+        original_flags: TcpFlagOverrides::default(),
     })
 }
 
