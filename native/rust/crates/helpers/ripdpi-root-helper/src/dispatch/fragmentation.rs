@@ -1,96 +1,117 @@
-use std::os::fd::{FromRawFd, IntoRawFd, OwnedFd, RawFd};
+use std::net::{TcpStream, UdpSocket};
+use std::os::fd::{AsRawFd, OwnedFd};
 
-use ripdpi_root_helper_protocol::{HelperRequest, IpFragTcpParams, IpFragUdpParams};
+use ripdpi_privileged_ops as platform;
+use ripdpi_root_helper_protocol::{HelperResponse, IpFragTcpParams, IpFragUdpParams};
+use tracing::{debug, error};
 
-use crate::dispatch::{DispatchOutcome, decode_params, require_fd};
-use crate::handlers;
+use super::fragment_error::fragment_error_response;
 
-pub(crate) fn dispatch_send_ip_fragmented_tcp(request: &HelperRequest, received_fd: Option<RawFd>) -> DispatchOutcome {
-    dispatch_with_fd::<IpFragTcpParams>(
-        request,
-        received_fd,
-        "send_ip_fragmented_tcp requires a stream fd",
-        handlers::handle_send_ip_fragmented_tcp,
-    )
+pub(super) fn handle_send_ip_fragmented_tcp(
+    stream: TcpStream,
+    params: IpFragTcpParams,
+) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = stream.as_raw_fd(), split = params.split_offset, "send_ip_fragmented_tcp");
+    match platform::send_ip_fragmented_tcp(
+        &stream,
+        &params.payload,
+        params.split_offset,
+        params.default_ttl,
+        None,
+        params.disorder,
+        ripdpi_ipfrag::Ipv6ExtHeaders {
+            hop_by_hop: params.ipv6_hop_by_hop,
+            dest_opt: params.ipv6_dest_opt,
+            dest_opt_fragmentable: params.ipv6_dest_opt_fragmentable,
+            routing: params.ipv6_routing,
+            second_frag_next_override: params.ipv6_second_frag_next_override,
+        },
+        platform::TcpFlagOverrides { set: params.tcp_flags_set, unset: params.tcp_flags_unset },
+        params.ipv4_identification,
+    ) {
+        Ok(()) => (HelperResponse::success(serde_json::Value::Null), Some(OwnedFd::from(stream))),
+        Err(e) => {
+            // Drop `stream` to close the socket exactly once on the error path.
+            error!(%e, "send_ip_fragmented_tcp failed");
+            (fragment_error_response(e), None)
+        }
+    }
 }
 
-pub(crate) fn dispatch_send_ip_fragmented_udp(request: &HelperRequest, received_fd: Option<RawFd>) -> DispatchOutcome {
-    dispatch_with_fd::<IpFragUdpParams>(
-        request,
-        received_fd,
-        "send_ip_fragmented_udp requires a socket fd",
-        handlers::handle_send_ip_fragmented_udp,
-    )
-}
+pub(super) fn handle_send_ip_fragmented_udp(
+    socket: UdpSocket,
+    params: IpFragUdpParams,
+) -> (HelperResponse, Option<OwnedFd>) {
+    debug!(fd = socket.as_raw_fd(), split = params.split_offset, "send_ip_fragmented_udp");
 
-fn dispatch_with_fd<T>(
-    request: &HelperRequest,
-    received_fd: Option<RawFd>,
-    missing_fd_error: &'static str,
-    handler: fn(RawFd, T) -> (ripdpi_root_helper_protocol::HelperResponse, Option<RawFd>),
-) -> DispatchOutcome
-where
-    T: serde::de::DeserializeOwned,
-{
-    let fd = match require_fd(received_fd, missing_fd_error) {
-        Ok(fd) => fd,
-        Err(response) => return DispatchOutcome::command(response, None),
+    let target: std::net::SocketAddr = match params.target_addr.parse() {
+        Ok(addr) => addr,
+        Err(e) => return (HelperResponse::error(format!("invalid target_addr: {e}")), None),
     };
 
-    // RAII-own the inbound SCM_RIGHTS fd so a `decode_params` failure (or any
-    // early return below) closes it exactly once on drop. The handler adopts
-    // the fd via `from_raw_fd` itself, so we hand it the raw integer with
-    // `into_raw_fd` only once params decode — never double-closing.
-    // SAFETY: `fd` was transferred to this process via SCM_RIGHTS in a single
-    // dispatch frame and no other code holds a handle to it; ownership passes
-    // uniquely to this `OwnedFd` until `into_raw_fd` releases it to the handler.
-    let owned_fd = unsafe { OwnedFd::from_raw_fd(fd) };
-
-    match decode_params(request) {
-        Ok(params) => {
-            let (response, reply_fd) = handler(owned_fd.into_raw_fd(), params);
-            DispatchOutcome::command(response, reply_fd)
+    match platform::send_ip_fragmented_udp(
+        &socket,
+        target,
+        &params.payload,
+        params.split_offset,
+        params.default_ttl,
+        None,
+        params.disorder,
+        ripdpi_ipfrag::Ipv6ExtHeaders {
+            hop_by_hop: params.ipv6_hop_by_hop,
+            dest_opt: params.ipv6_dest_opt,
+            dest_opt_fragmentable: params.ipv6_dest_opt_fragmentable,
+            routing: params.ipv6_routing,
+            second_frag_next_override: params.ipv6_second_frag_next_override,
+        },
+        params.ipv4_identification,
+    ) {
+        Ok(()) => {
+            // Drop `socket` to close the descriptor exactly once.
+            (HelperResponse::success(serde_json::Value::Null), None)
         }
-        Err(response) => DispatchOutcome::command(response, None),
+        Err(e) => {
+            // Drop `socket` to close the descriptor exactly once on error.
+            error!(%e, "send_ip_fragmented_udp failed");
+            (fragment_error_response(e), None)
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::io::Read;
     use std::net::UdpSocket;
-    use std::os::fd::IntoRawFd;
-    use std::os::unix::net::UnixStream;
-    use std::time::Duration;
+    use std::os::fd::OwnedFd;
 
-    use ripdpi_root_helper_protocol::{
-        CMD_SEND_IP_FRAGMENTED_TCP, CMD_SEND_IP_FRAGMENTED_UDP, HelperRequest, IpFragUdpParams, PROTOCOL_VERSION,
-    };
+    use ripdpi_root_helper_protocol::{CMD_SEND_IP_FRAGMENTED_UDP, HelperRequest, IpFragUdpParams, PROTOCOL_VERSION};
 
-    use super::{dispatch_send_ip_fragmented_tcp, dispatch_send_ip_fragmented_udp};
+    use super::handle_send_ip_fragmented_udp;
 
-    /// Regression: an fd-carrying fragmentation command whose params fail to
-    /// decode must close the inbound SCM_RIGHTS fd exactly once. Before the
-    /// RAII fix the `decode_params` error arm leaked `fd`.
     #[test]
-    fn decode_params_failure_closes_inbound_fd() {
-        let (inbound, mut peer) = UnixStream::pair().expect("descriptor lifetime oracle");
-        peer.set_read_timeout(Some(Duration::from_secs(1))).expect("peer timeout");
-        let fd = inbound.into_raw_fd();
-
-        // Non-null but wrong-shape params: passes descriptor validation,
-        // fails `IpFragTcpParams` deserialization, never reaches the handler.
-        let request = HelperRequest {
-            protocol_version: Some(PROTOCOL_VERSION),
-            command: CMD_SEND_IP_FRAGMENTED_TCP.to_string(),
-            params: serde_json::json!("not-a-params-object"),
-            session_nonce: None,
+    fn invalid_udp_split_reports_pre_send_failure_and_closes_descriptor() {
+        let socket = UdpSocket::bind("127.0.0.1:0").expect("UDP socket");
+        let source = socket.local_addr().expect("source address");
+        let params = IpFragUdpParams {
+            target_addr: "127.0.0.1:443".to_owned(),
+            payload: vec![0; 1200],
+            split_offset: 1208,
+            default_ttl: 64,
+            disorder: false,
+            ipv4_identification: None,
+            ipv6_hop_by_hop: false,
+            ipv6_dest_opt: false,
+            ipv6_dest_opt_fragmentable: false,
+            ipv6_routing: false,
+            ipv6_second_frag_next_override: None,
         };
-        let outcome = dispatch_send_ip_fragmented_tcp(&request, Some(fd));
-
-        assert!(!outcome.response.ok, "malformed params must produce an error response");
-        assert!(outcome.reply_fd.is_none(), "no reply fd on a decode failure");
-        assert_eq!(peer.read(&mut [0_u8]).expect("inbound descriptor must close after decode failure"), 0);
+        let (response, reply_fd) = handle_send_ip_fragmented_udp(socket, params);
+        assert!(!response.ok);
+        assert!(reply_fd.is_none());
+        let expected_kind =
+            if cfg!(any(target_os = "linux", target_os = "android")) { "InvalidInput" } else { "Unsupported" };
+        assert_eq!(response.data["error_kind"], expected_kind);
+        assert_eq!(response.data["payload_commit_uncertain"], false);
+        UdpSocket::bind(source).expect("handler released its inbound descriptor");
     }
 
     /// Regression: the UDP fragmentation handler parses `target_addr` after
@@ -105,7 +126,7 @@ mod tests {
             UdpSocket::bind(address).expect_err("live socket holds its port").kind(),
             std::io::ErrorKind::AddrInUse
         );
-        let fd = inbound.into_raw_fd();
+        let fd = OwnedFd::from(inbound);
 
         // Well-formed `IpFragUdpParams` (decode succeeds, handler runs) but a
         // `target_addr` that fails to parse as a SocketAddr — the leak site.
@@ -128,7 +149,7 @@ mod tests {
             .expect("complete UDP params"),
             session_nonce: None,
         };
-        let outcome = dispatch_send_ip_fragmented_udp(&request, Some(fd));
+        let outcome = crate::dispatch::dispatch_command(&request, Some(fd));
 
         assert!(!outcome.response.ok, "invalid target_addr must produce an error response");
         assert!(outcome.reply_fd.is_none(), "no reply fd on the parse-error path");

@@ -1,12 +1,13 @@
 use std::io;
-use std::os::fd::RawFd;
+use std::os::fd::{AsRawFd, BorrowedFd, RawFd};
 
 use nix::sys::socket::{AddressFamily, SockaddrLike, SockaddrStorage, getpeername, getsockname};
 use ripdpi_root_helper_protocol::{
     CMD_SEND_ICMP_WRAPPED_UDP, CMD_SEND_IP_FRAGMENTED_UDP, CMD_SEND_RAW_IP_PACKET, CMD_SEND_SYN_HIDE_TCP,
 };
 
-pub(super) fn validate_socket_fd(fd: RawFd, command: &str) -> io::Result<()> {
+pub(super) fn validate_socket_fd(fd: BorrowedFd<'_>, command: &str) -> io::Result<()> {
+    let fd = fd.as_raw_fd();
     let udp = matches!(
         command,
         CMD_SEND_IP_FRAGMENTED_UDP | CMD_SEND_RAW_IP_PACKET | CMD_SEND_SYN_HIDE_TCP | CMD_SEND_ICMP_WRAPPED_UDP
@@ -55,7 +56,7 @@ fn socket_option(fd: RawFd, option: libc::c_int) -> io::Result<libc::c_int> {
 mod tests {
     use std::io::Read;
     use std::net::{TcpListener, TcpStream, UdpSocket};
-    use std::os::fd::{AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
+    use std::os::fd::{AsFd, OwnedFd};
     use std::os::unix::net::UnixStream;
     use std::time::Duration;
 
@@ -72,10 +73,7 @@ mod tests {
             params: serde_json::json!({"segments": [], "original_payload_len": 0, "default_ttl": 64}),
             session_nonce: None,
         };
-        let outcome = super::super::dispatch_command(&request, Some(file.into_raw_fd()));
-        // SAFETY: a successful handler transfers sole ownership of this reply descriptor.
-        let returned = outcome.reply_fd.map(|fd| unsafe { OwnedFd::from_raw_fd(fd) });
-        drop(returned);
+        let outcome = super::super::dispatch_command(&request, Some(OwnedFd::from(file)));
         assert!(!outcome.response.ok, "a file is not a connected TCP socket");
         assert!(outcome.reply_fd.is_none(), "invalid input cannot return a socket");
     }
@@ -99,10 +97,8 @@ mod tests {
             params: serde_json::json!({"segments": [], "original_payload_len": 0, "default_ttl": 64}),
             session_nonce: None,
         };
-        for fd in [udp.into_raw_fd(), unconnected.into_raw_fd(), unix.into_raw_fd()] {
+        for fd in [OwnedFd::from(udp), unconnected, OwnedFd::from(unix)] {
             let outcome = super::super::dispatch_command(&request, Some(fd));
-            // SAFETY: dispatch transfers any reply descriptor to this test exactly once.
-            drop(outcome.reply_fd.map(|fd| unsafe { OwnedFd::from_raw_fd(fd) }));
             assert!(!outcome.response.ok, "a TCP command needs a connected Internet TCP socket");
             assert!(outcome.reply_fd.is_none());
         }
@@ -117,14 +113,14 @@ mod tests {
             let _peer = listener.accept().expect("TCP peer");
             let udp = UdpSocket::bind(address).expect("UDP socket");
 
-            super::validate_socket_fd(tcp.as_raw_fd(), CMD_SEND_ORDERED_TCP_SEGMENTS).expect("connected TCP");
-            super::validate_socket_fd(udp.as_raw_fd(), ripdpi_root_helper_protocol::CMD_SEND_IP_FRAGMENTED_UDP)
+            super::validate_socket_fd(tcp.as_fd(), CMD_SEND_ORDERED_TCP_SEGMENTS).expect("connected TCP");
+            super::validate_socket_fd(udp.as_fd(), ripdpi_root_helper_protocol::CMD_SEND_IP_FRAGMENTED_UDP)
                 .expect("unconnected UDP");
             assert!(
-                super::validate_socket_fd(tcp.as_raw_fd(), ripdpi_root_helper_protocol::CMD_SEND_IP_FRAGMENTED_UDP)
+                super::validate_socket_fd(tcp.as_fd(), ripdpi_root_helper_protocol::CMD_SEND_IP_FRAGMENTED_UDP)
                     .is_err()
             );
-            assert!(super::validate_socket_fd(udp.as_raw_fd(), CMD_SEND_ORDERED_TCP_SEGMENTS).is_err());
+            assert!(super::validate_socket_fd(udp.as_fd(), CMD_SEND_ORDERED_TCP_SEGMENTS).is_err());
         }
     }
 }
