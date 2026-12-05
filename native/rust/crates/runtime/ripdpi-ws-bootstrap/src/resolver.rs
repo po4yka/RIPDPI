@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use ripdpi_dns_resolver::{EncryptedDnsResolver, EncryptedDnsTransport, extract_ip_answers_for_query};
 use ripdpi_proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
-use ripdpi_ws_transport_port::{TelegramDc, ws_host};
+use ripdpi_ws_transport_port::TelegramDc;
 
 use crate::catalog::{WS_TUNNEL_PORT, default_encrypted_dns_context};
 use crate::endpoint::encrypted_dns_endpoint;
@@ -202,7 +202,7 @@ impl ProxyHostLookup<'_> {
 }
 
 pub(crate) fn ws_tunnel_host(dc: TelegramDc) -> String {
-    ws_host(dc).expect("WS bootstrap only resolves tunnelable Telegram DCs")
+    dc.ws_host().expect("WS bootstrap only resolves tunnelable Telegram DCs")
 }
 
 fn resolve_first_ip(

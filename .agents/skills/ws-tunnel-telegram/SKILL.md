@@ -26,7 +26,7 @@ so most call sites only need to depend on `ripdpi-ws-tunnel`.
 
 ```
 App -> TUN -> ripdpi-proxy -> handshake pipeline
-  1. classify_target(target_ip)             -- ripdpi-ws-transport-port/src/dc.rs (dc_from_ip / dc_from_ipv6)
+  1. TelegramDc::from_ip(target_ip)        -- ripdpi-ws-transport-port/src/dc.rs (dc_from_ip / dc_from_ipv6)
   2. read 64-byte MTProto init from client  -- ripdpi-proxy-runtime/.../handshake/ws_tunnel.rs
   3. classify_mtproto_seed(init)            -- ripdpi-ws-tunnel/src/mtproto.rs: ValidatedMtproto{dc}
   4. resolve_ws_tunnel_addr(dc)             -- ripdpi-ws-bootstrap/src/resolver.rs: encrypted DNS
@@ -65,8 +65,8 @@ unknown-but-Telegram traffic should be tunneled rather than leaked as raw MTProt
 **IPv6** (`dc_from_ipv6`): two recognised Telegram-owned supernets are also
 tunneled, each mapped to one representative production DC (not per-sub-prefix):
 `2001:67c:4e8::/48` -> DC2, `2001:b28:f23c::/46`..`f23f` -> DC3. Any other IPv6
-address returns `None` (passthrough, not tunneled). `classify_target()` in
-`ripdpi-ws-transport-port/src/lib.rs` calls `dc_from_ipv6()` for `IpAddr::V6`
+address returns `None` (passthrough, not tunneled). `TelegramDc::from_ip()` in
+`ripdpi-ws-transport-port/src/dc.rs` calls `dc_from_ipv6()` for `IpAddr::V6`
 exactly like the V4 path -- IPv6 Telegram traffic in the two known supernets is
 tunneled, not silently dropped to passthrough.
 
@@ -104,7 +104,7 @@ direct connections, so its init names no valid DC (`dc: None`). For that case
 `with_dialed_dc_fallback()` in
 `ripdpi-proxy-runtime/src/runtime/handshake/ws_tunnel.rs` uses the DC of the
 dialed address, but only when the address is in the exact bootstrap table
-(`exact_dc_from_ip()`), never a subnet guess. A random field can still, rarely,
+(`TelegramDc::exact_from_ip()`), never a subnet guess. A random field can still, rarely,
 decode to a wrong valid DC; that case is not detected.
 
 ## 5. VPN Socket Protection (`protect.rs`)
@@ -233,7 +233,7 @@ for desync fallback.
 Uplink retries at 1ms intervals; sustained pressure blocks uplink (preferable
 to unbounded memory growth).
 
-**Partial IPv6 coverage:** `classify_target()` tunnels IPv6 addresses inside the
+**Partial IPv6 coverage:** `TelegramDc::from_ip()` tunnels IPv6 addresses inside the
 two known Telegram supernets (see section 3) exactly like IPv4, but returns
 `Passthrough` for any other IPv6 address -- there is no IPv6 equivalent of the
 IPv4 "unrecognized subnet still falls back to DC2" behavior. An IPv6 Telegram

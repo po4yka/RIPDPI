@@ -184,7 +184,9 @@ impl RuntimeState {
         let (host, port) = if let Some(route) = &self.relay.ws_tunnel_settings.worker_route {
             (route.host().to_owned(), route.port())
         } else {
-            let host = ripdpi_ws_transport_port::ws_host(dc.into_adapter())
+            let host = dc
+                .into_adapter()
+                .ws_host()
                 .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "WS carrier requires a tunnelable DC"))?;
             (host, 443)
         };

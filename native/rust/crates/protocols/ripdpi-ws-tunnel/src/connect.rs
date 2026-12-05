@@ -13,7 +13,7 @@ use tungstenite::protocol::WebSocketConfig;
 
 use crate::protect;
 use crate::transport::WsTransportConfig;
-use ripdpi_ws_transport_port::{CloudflareWorkerRoute, TelegramDc, ws_host, ws_url};
+use ripdpi_ws_transport_port::{CloudflareWorkerRoute, TelegramDc};
 
 const HTTP11_ALPN: &[u8] = b"\x08http/1.1";
 
@@ -36,7 +36,7 @@ fn resolve_ws_target_with(
 ) -> io::Result<(String, SocketAddr)> {
     let host = match worker_route {
         Some(route) => route.host().to_string(),
-        None => ws_host(dc).ok_or_else(|| {
+        None => dc.ws_host().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidInput,
                 format!("WS tunnel not supported for Telegram DC class {:?} raw={}", dc.class(), dc.raw()),
@@ -52,7 +52,7 @@ fn resolve_ws_target_with(
 }
 
 fn ensure_tunnelable_dc(dc: TelegramDc) -> io::Result<()> {
-    ws_url(dc).ok_or_else(|| {
+    dc.ws_url().ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::InvalidInput,
             format!("WS tunnel not supported for Telegram DC class {:?} raw={}", dc.class(), dc.raw()),
@@ -159,7 +159,7 @@ fn build_ws_request_for_route(
     ensure_tunnelable_dc(dc)?;
     match worker_route {
         Some(route) => {
-            let upstream = ws_url(dc).ok_or_else(|| {
+            let upstream = dc.ws_url().ok_or_else(|| {
                 io::Error::new(
                     io::ErrorKind::InvalidInput,
                     format!("WS tunnel not supported for Telegram DC class {:?} raw={}", dc.class(), dc.raw()),
@@ -172,7 +172,7 @@ fn build_ws_request_for_route(
                 .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))
         }
         None => {
-            let (Some(host), Some(path)) = (ws_host(dc), dc.ws_path()) else {
+            let (Some(host), Some(path)) = (dc.ws_host(), dc.ws_path()) else {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidInput,
                     format!("WS tunnel not supported for Telegram DC class {:?} raw={}", dc.class(), dc.raw()),

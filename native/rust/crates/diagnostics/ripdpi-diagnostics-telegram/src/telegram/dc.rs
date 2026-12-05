@@ -3,7 +3,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::time::Instant;
 
 use ripdpi_diagnostics_contracts::util::active_scan_io_deadline;
-use ripdpi_ws_transport_port::{TelegramDcClass, exact_dc_from_ip};
+use ripdpi_ws_transport_port::{TelegramDc, TelegramDcClass};
 
 use crate::transport::{TargetAddress, TransportConfig, connect_transport_observed_with_abort};
 use crate::types::TelegramTarget;
@@ -46,7 +46,7 @@ pub(crate) fn telegram_dc_probe_with_abort(
         result.planned += 1;
         let family = if address.is_ipv4() { "ipv4" } else { "ipv6" };
         // The exact bootstrap table annotates the address. Every valid configured pair is probed.
-        let bootstrap = exact_dc_from_ip(address.ip()).map_or("", |dc| match dc.class() {
+        let bootstrap = TelegramDc::exact_from_ip(address.ip()).map_or("", |dc| match dc.class() {
             TelegramDcClass::Production => ";bootstrap=production",
             TelegramDcClass::Test => ";bootstrap=test",
             TelegramDcClass::MediaOrCdn => ";bootstrap=media_or_cdn",

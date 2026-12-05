@@ -245,7 +245,7 @@ impl Drop for ClientSlotGuard {
 }
 
 pub(in crate::runtime) fn close_rejected_client(client: &ClientStream) {
-    if let Some(tcp) = client.as_tcp() {
+    if let ClientStream::Tcp(tcp) = client {
         ripdpi_proxy_runtime_adapter::platform::listener::close_rejected_client(tcp);
     }
 }

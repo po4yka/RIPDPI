@@ -107,9 +107,9 @@ fn read_first_byte(client: &mut ClientStream, first: &mut [u8; 1], deadline: Ins
 }
 
 fn handle_transparent(mut client: ClientStream, state: &RuntimeState) -> io::Result<()> {
-    let tcp = client
-        .as_tcp()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::Unsupported, "transparent proxy needs a TCP client"))?;
+    let ClientStream::Tcp(tcp) = &client else {
+        return Err(io::Error::new(io::ErrorKind::Unsupported, "transparent proxy needs a TCP client"));
+    };
     let target = handshake_platform::original_destination(tcp)
         .map_err(|e| io::Error::other(format!("get transparent proxy original destination: {e}")))?;
     let local = tcp.local_addr()?;

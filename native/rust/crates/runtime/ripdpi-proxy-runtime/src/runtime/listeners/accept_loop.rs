@@ -157,13 +157,19 @@ fn accept_client(
     client_capacity: usize,
 ) -> io::Result<()> {
     let state = state.clone();
-    if let Err(err) = client.set_nonblocking(false) {
+    let blocking = match &client {
+        ClientStream::Tcp(tcp) => tcp.set_nonblocking(false),
+        ClientStream::Unix(unix) => unix.set_nonblocking(false),
+    };
+    if let Err(err) = blocking {
         // A per-client setup failure rejects that client only, never the listener.
         state.note_client_error(&err);
         close_rejected_client(&client);
         return Ok(());
     }
-    if let Some(Err(err)) = client.as_tcp().map(|tcp| tcp.set_nodelay(true)) {
+    if let ClientStream::Tcp(tcp) = &client
+        && let Err(err) = tcp.set_nodelay(true)
+    {
         tracing::debug!("set_nodelay on client socket failed (non-fatal): {err}");
     }
     let Some(slot) = state.acquire_client_slot(client_capacity) else {

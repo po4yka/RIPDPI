@@ -38,7 +38,7 @@ pub(in crate::runtime) fn runtime_detect_telegram_dc(target: SocketAddr) -> Opti
 /// DC of `target` only when it is one of Telegram's exact bootstrap
 /// addresses; never a subnet guess.
 pub(in crate::runtime) fn runtime_exact_telegram_dc(target: SocketAddr) -> Option<RuntimeTelegramDc> {
-    ripdpi_ws_transport_port::exact_dc_from_ip(target.ip()).map(RuntimeTelegramDc::from_adapter)
+    ripdpi_ws_transport_port::TelegramDc::exact_from_ip(target.ip()).map(RuntimeTelegramDc::from_adapter)
 }
 
 pub(in crate::runtime) fn runtime_telegram_dc_host(dc: u8) -> String {
