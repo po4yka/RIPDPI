@@ -1,5 +1,7 @@
 native/rust/crates/dev
 native/rust/crates/host
+native/rust/crates/platform
 native/rust/crates/protocols
 native/rust/crates/relay
+native/rust/crates/tunnel
 native/rust/crates/wireguard
