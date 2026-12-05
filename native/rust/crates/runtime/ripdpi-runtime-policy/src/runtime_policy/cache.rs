@@ -13,15 +13,14 @@ use std::net::SocketAddr;
 use ripdpi_config::RuntimeConfig;
 
 use self::autolearn_store::load_autolearn_store;
-use self::connection::{clear_all_records, clear_record, lookup_record, persist_records_for_group, store_record};
-use self::export::dump_stdout_cache_groups;
+pub(super) use self::connection::ConnectionCache;
 use self::ordering::{build_group_policies, initial_group_order, swap_group_order};
 use super::types::CacheRecord;
 use super::{ConnectionRoute, HostAutolearnEvent, RuntimePolicy};
 
 impl RuntimePolicy {
     pub fn load(config: &RuntimeConfig) -> Self {
-        let records = connection::load_records(config);
+        let records = ConnectionCache::load(config);
         let groups = build_group_policies(config);
         let order = initial_group_order(config);
         let (learned_hosts_by_scope, autolearn_events) = load_autolearn_store(config);
@@ -37,7 +36,7 @@ impl RuntimePolicy {
     }
 
     pub(crate) fn lookup_and_prune(&mut self, config: &RuntimeConfig, dest: SocketAddr) -> Option<ConnectionRoute> {
-        lookup_record(&mut self.records, config, dest)
+        self.records.lookup(config, dest)
     }
 
     pub fn store(
@@ -48,12 +47,12 @@ impl RuntimePolicy {
         attempted_mask: u64,
         host: Option<String>,
     ) {
-        store_record(&mut self.records, config, dest, group_index, attempted_mask, host);
+        self.records.store(config, dest, group_index, attempted_mask, host);
         self.persist_group(config, group_index);
     }
 
     pub(crate) fn clear(&mut self, config: &RuntimeConfig, dest: SocketAddr) {
-        if !clear_record(&mut self.records, dest) {
+        if !self.records.clear(dest) {
             return;
         }
         for group_index in 0..config.groups.len() {
@@ -62,7 +61,7 @@ impl RuntimePolicy {
     }
 
     pub fn clear_connection_cache(&mut self, config: &RuntimeConfig) -> usize {
-        let cleared = clear_all_records(&mut self.records);
+        let cleared = self.records.clear_all();
         if cleared == 0 {
             return 0;
         }
@@ -73,11 +72,11 @@ impl RuntimePolicy {
     }
 
     pub(crate) fn persist_group(&self, config: &RuntimeConfig, group_index: usize) {
-        persist_records_for_group(&self.records, config, group_index);
+        self.records.persist_group(config, group_index);
     }
 
     pub fn dump_stdout_groups<W: Write>(&self, config: &RuntimeConfig, writer: W) -> io::Result<()> {
-        dump_stdout_cache_groups(&self.records, config, writer)
+        self.records.dump_stdout_groups(config, writer)
     }
 
     pub fn supports_trigger(&self, trigger: u32) -> bool {

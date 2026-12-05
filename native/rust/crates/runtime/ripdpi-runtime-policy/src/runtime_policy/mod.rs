@@ -19,7 +19,7 @@ pub use ripdpi_runtime_decision_ports::policy_ports::{
     ConnectionRoute, DnsTamperingEvidence, ExtractedHost, HostAutolearnEvent, HostAutolearnState, HostSource,
     RetrySelectionPenalty, RouteAdvance, TransportProtocol,
 };
-use types::{CacheRecord, GroupPolicy, LearnedHostRecord, PendingBlockedHost};
+use types::{GroupPolicy, LearnedHostRecord, PendingBlockedHost};
 
 pub use matching::{ProfileLookupResult, ProfileLookupTarget, preview_profile};
 
@@ -41,7 +41,7 @@ static EMPTY_LEARNED_HOSTS: LazyLock<BTreeMap<String, LearnedHostRecord>> = Lazy
 
 #[derive(Debug, Default)]
 pub struct RuntimePolicy {
-    records: Vec<CacheRecord>,
+    records: cache::ConnectionCache,
     groups: Vec<GroupPolicy>,
     order: Vec<usize>,
     learned_hosts_by_scope: BTreeMap<String, BTreeMap<String, LearnedHostRecord>>,

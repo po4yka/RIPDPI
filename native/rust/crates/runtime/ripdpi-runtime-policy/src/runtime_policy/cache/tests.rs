@@ -20,7 +20,7 @@ fn lookup_prunes_expired_records() {
     group.policy.cache_ttl = 1;
     let config = config_with_groups(vec![group]);
     let mut policy = RuntimePolicy {
-        records: vec![CacheRecord {
+        records: ConnectionCache(vec![CacheRecord {
             entry: ripdpi_config::CacheEntry {
                 addr: dest.ip(),
                 bits: 32,
@@ -30,7 +30,7 @@ fn lookup_prunes_expired_records() {
             },
             group_index: 0,
             attempted_mask: 0,
-        }],
+        }]),
         groups: vec![GroupPolicy { detect: 0, fail_count: 0, pri: 0 }],
         order: vec![0],
         learned_hosts_by_scope: BTreeMap::default(),
@@ -40,7 +40,7 @@ fn lookup_prunes_expired_records() {
     };
 
     assert!(policy.lookup_and_prune(&config, dest).is_none());
-    assert!(policy.records.is_empty());
+    assert!(policy.records.0.is_empty());
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn clear_connection_cache_drops_all_records() {
     let dest = sample_dest(443);
     let config = config_with_groups(vec![DesyncGroup::new(0)]);
     let mut policy = RuntimePolicy {
-        records: vec![CacheRecord {
+        records: ConnectionCache(vec![CacheRecord {
             entry: ripdpi_config::CacheEntry {
                 addr: dest.ip(),
                 bits: 32,
@@ -68,7 +68,7 @@ fn clear_connection_cache_drops_all_records() {
             },
             group_index: 0,
             attempted_mask: 1,
-        }],
+        }]),
         groups: vec![GroupPolicy { detect: 0, fail_count: 0, pri: 0 }],
         order: vec![0],
         learned_hosts_by_scope: BTreeMap::default(),
@@ -78,7 +78,7 @@ fn clear_connection_cache_drops_all_records() {
     };
 
     assert_eq!(policy.clear_connection_cache(&config), 1);
-    assert!(policy.records.is_empty());
+    assert!(policy.records.0.is_empty());
 }
 
 #[test]
@@ -118,7 +118,7 @@ fn runtime_policy_store_preserves_cached_hostnames() {
 
     policy.store(&config, dest, 0, 0, Some("docs.example.test".to_string()));
 
-    assert_eq!(policy.records[0].entry.host.as_deref(), Some("docs.example.test"));
+    assert_eq!(policy.records.0[0].entry.host.as_deref(), Some("docs.example.test"));
 
     let mut dumped = Vec::new();
     policy.dump_stdout_groups(&config, &mut dumped).expect("dump cache entries");

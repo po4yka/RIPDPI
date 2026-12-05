@@ -12,6 +12,7 @@ use crate::runtime_policy::{
 };
 use registry::{ACTIVE, Owner, live};
 pub use registry::{LearnedHostProbe, ManagedHostPolicy};
+use ripdpi_config::RuntimeConfig;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -46,13 +47,7 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             drop(registry);
             let active = owner.probe().and_then(|probe| probe.network_identity()).map(|_| scope);
             let cache = owner.cache.read().map_err(|_| "failed")?;
-            page(
-                cache.learned_hosts_by_scope.iter(),
-                &owner.fingerprint,
-                active,
-                &query,
-                cursor(&after_scope_key, &after_host)?,
-            )
+            cache.learned_host_page(&owner.fingerprint, active, &query, cursor(&after_scope_key, &after_host)?)
         }
         Request::Forget(row) => mutate(&owner, &row, None),
         Request::Recheck(row) => {
@@ -63,7 +58,7 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             let probe = owner.probe().ok_or("unavailable")?;
             let network = probe.network_identity().ok_or("unavailable")?;
             let epoch = owner.edit_epoch.load(Ordering::Relaxed);
-            verify(&*owner.cache.read().map_err(|_| "failed")?, &owner, &row)?;
+            owner.cache.read().map_err(|_| "failed")?.verify_learned_host(&owner.fingerprint, &row)?;
             let deadline = Instant::now() + Duration::from_secs(8);
             let group = bounded_check(probe.clone(), row.host.clone(), deadline)?;
             let registry = ACTIVE.lock().map_err(|_| "failed")?;
@@ -73,7 +68,7 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             {
                 return Err("stale");
             }
-            verify(&*owner.cache.read().map_err(|_| "failed")?, &owner, &row)?;
+            owner.cache.read().map_err(|_| "failed")?.verify_learned_host(&owner.fingerprint, &row)?;
             let group = group.map_err(|error| match error.kind() {
                 std::io::ErrorKind::Unsupported | std::io::ErrorKind::PermissionDenied => "unavailable",
                 _ => "inconclusive",
@@ -139,34 +134,61 @@ fn valid_recheck_name(host: &str) -> bool {
         })
 }
 
-fn verify(cache: &RuntimePolicy, owner: &Owner, row: &Selection) -> Result<(), &'static str> {
-    let record = cache.learned_hosts_by_scope.get(&row.scope_key).and_then(|s| s.get(&row.host)).ok_or("stale")?;
-    if revision(&owner.fingerprint, &row.scope_key, &row.host, record)? != row.revision {
-        return Err("stale");
-    }
-    Ok(())
-}
-
 fn mutate(owner: &Owner, row: &Selection, replacement: Option<LearnedHostRecord>) -> Result<Value, &'static str> {
-    let mut cache = owner.cache.write().map_err(|_| "failed")?;
-    verify(&cache, owner, row)?;
-    let hosts = cache.learned_hosts_by_scope.get_mut(&row.scope_key).ok_or("stale")?;
-    let old = hosts.remove(&row.host).ok_or("stale")?;
-    if let Some(record) = replacement {
-        hosts.insert(row.host.clone(), record);
-    }
-    if hosts.is_empty() {
-        cache.learned_hosts_by_scope.remove(&row.scope_key);
-    }
-    if cache.write_host_store(&owner.config).is_err() {
-        cache.learned_hosts_by_scope.entry(row.scope_key.clone()).or_default().insert(row.host.clone(), old);
-        return Err("failed");
-    }
-    if let Some(pending) = cache.pending_blocked_hosts_by_scope.get_mut(&row.scope_key) {
-        pending.remove(&row.host);
-    }
+    owner.cache.write().map_err(|_| "failed")?.replace_learned_host(
+        &owner.config,
+        &owner.fingerprint,
+        row,
+        replacement,
+    )?;
     owner.edit_epoch.fetch_add(1, Ordering::Relaxed);
     Ok(json!({"status":"ok"}))
+}
+
+impl RuntimePolicy {
+    fn learned_host_page(
+        &self,
+        fingerprint: &str,
+        active: Option<&str>,
+        query: &str,
+        after: Option<(&str, &str)>,
+    ) -> Result<Value, &'static str> {
+        page(self.learned_hosts_by_scope.iter(), fingerprint, active, query, after)
+    }
+
+    fn verify_learned_host(&self, fingerprint: &str, row: &Selection) -> Result<(), &'static str> {
+        let record = self.learned_hosts_by_scope.get(&row.scope_key).and_then(|s| s.get(&row.host)).ok_or("stale")?;
+        if revision(fingerprint, &row.scope_key, &row.host, record)? != row.revision {
+            return Err("stale");
+        }
+        Ok(())
+    }
+
+    fn replace_learned_host(
+        &mut self,
+        config: &RuntimeConfig,
+        fingerprint: &str,
+        row: &Selection,
+        replacement: Option<LearnedHostRecord>,
+    ) -> Result<(), &'static str> {
+        self.verify_learned_host(fingerprint, row)?;
+        let hosts = self.learned_hosts_by_scope.get_mut(&row.scope_key).ok_or("stale")?;
+        let old = hosts.remove(&row.host).ok_or("stale")?;
+        if let Some(record) = replacement {
+            hosts.insert(row.host.clone(), record);
+        }
+        if hosts.is_empty() {
+            self.learned_hosts_by_scope.remove(&row.scope_key);
+        }
+        if self.write_host_store(config).is_err() {
+            self.learned_hosts_by_scope.entry(row.scope_key.clone()).or_default().insert(row.host.clone(), old);
+            return Err("failed");
+        }
+        if let Some(pending) = self.pending_blocked_hosts_by_scope.get_mut(&row.scope_key) {
+            pending.remove(&row.host);
+        }
+        Ok(())
+    }
 }
 
 fn bounded_check(
