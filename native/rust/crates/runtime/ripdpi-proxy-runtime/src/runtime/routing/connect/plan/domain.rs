@@ -11,7 +11,6 @@ use crate::runtime::routing::failure::{
     advance_route_for_failure, emit_failure_classified, note_block_signal_for_failure,
 };
 use crate::runtime::routing::select_route;
-use crate::runtime::state::learning::notes::note_direct_path_all_ips_failed;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 use ripdpi_session_limit::ExitIpSessionGuard;
 
@@ -123,7 +122,7 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
         }
         if next.is_empty() {
             state.note_upstream_timeout(error.source.kind() == std::io::ErrorKind::TimedOut);
-            note_direct_path_all_ips_failed(state, host, targets)?;
+            state.note_direct_path_all_ips_failed(host, targets);
             return Err(error.into_io_error());
         }
         addresses.retain(|addr| next.contains_key(addr));

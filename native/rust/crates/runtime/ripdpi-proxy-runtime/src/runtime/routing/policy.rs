@@ -2,7 +2,7 @@ use std::io;
 use std::net::SocketAddr;
 
 use super::super::state::RuntimeState;
-use crate::runtime::state::learning::notes::now_millis;
+use crate::runtime::state::learning::direct_path::now_millis;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
 pub(in crate::runtime) fn select_route(

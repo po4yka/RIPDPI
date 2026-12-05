@@ -4,10 +4,6 @@ use std::net::SocketAddr;
 
 use crate::runtime::routing::policy::preferred_targets_for_transport;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::state::learning::notes::retry::note_retry_failure;
-use crate::runtime::state::learning::notes::{
-    note_adaptive_fake_ttl_failure, note_adaptive_tcp_failure, note_direct_path_tls_post_client_hello_failure,
-};
 use crate::runtime::state::model::failure::{RuntimeClassifiedFailure, RuntimeFailureClass};
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 
@@ -21,7 +17,7 @@ pub(super) fn record_failure_feedback(
     fake_ttl_attempt: Option<FakeTtlAttempt>,
     evolution_attempt: Option<EvolutionAttempt>,
 ) -> io::Result<bool> {
-    note_retry_failure(state, target, route.group_index, host, payload, RuntimeTransportProtocol::Tcp)?;
+    state.note_retry_failure(target, route.group_index, host, payload, RuntimeTransportProtocol::Tcp)?;
     let penalize = RuntimeState::failure_penalizes_strategy(failure);
     if !penalize {
         state.discard_evolver_attempt(evolution_attempt);
@@ -38,12 +34,12 @@ pub(super) fn record_failure_feedback(
         // becomes fallible the error surfaces instead of being silently dropped.
         // The recorded failure lets a later TCP success emit
         // `TCP_POST_CLIENT_HELLO_FAILURE_TCP_OK`.
-        note_direct_path_tls_post_client_hello_failure(state, host, &targets)?;
+        state.note_direct_path_tls_post_client_hello_failure(host, &targets);
     }
     if let Some(payload) = payload {
-        note_adaptive_tcp_failure(state, target, route.group_index, host, payload)?;
+        state.note_adaptive_tcp_failure(target, route.group_index, host, payload)?;
     }
-    note_adaptive_fake_ttl_failure(state, target, route.group_index, host, fake_ttl_attempt)?;
+    state.note_adaptive_fake_ttl_failure(target, route.group_index, host, fake_ttl_attempt)?;
     state.note_evolver_failure(evolution_attempt, failure.class);
     Ok(true)
 }
@@ -51,7 +47,6 @@ pub(super) fn record_failure_feedback(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runtime::state::learning::notes::note_direct_path_tcp_success;
     use crate::runtime::state::model::config::RuntimeConfig;
     use std::net::{IpAddr, Ipv4Addr};
     use std::sync::Arc;
@@ -144,9 +139,8 @@ mod tests {
         let host = Some("example.com");
         let targets = [SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 443)];
 
-        note_direct_path_tls_post_client_hello_failure(&state, host, &targets)
-            .expect("record tls post-client-hello failure");
-        note_direct_path_tcp_success(&state, host, &targets, Some("tlsrec_split")).expect("record tcp success");
+        state.note_direct_path_tls_post_client_hello_failure(host, &targets);
+        state.note_direct_path_tcp_success(host, &targets, Some("tlsrec_split"));
 
         assert!(
             sink.events().contains(&"TCP_POST_CLIENT_HELLO_FAILURE_TCP_OK"),

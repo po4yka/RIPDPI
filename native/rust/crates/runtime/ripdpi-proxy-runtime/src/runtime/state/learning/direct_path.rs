@@ -1,5 +1,9 @@
 use crate::runtime::state::*;
 
+pub(in crate::runtime) fn now_millis() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |value| value.as_millis() as i64)
+}
+
 struct RuntimeTelemetryDirectPathObserver<'a>(&'a dyn RuntimeTelemetrySink);
 
 impl DirectPathLearningObserver for RuntimeTelemetryDirectPathObserver<'_> {
@@ -157,11 +161,11 @@ impl RuntimeState {
             self.control.app_scope(),
         );
     }
-    pub(in crate::runtime) fn emit_due_direct_path_learning_timeouts(&self, now_ms: u64) {
+    pub(in crate::runtime) fn emit_due_direct_path_learning_timeouts(&self) {
         let observer = self.direct_path_observer();
         DirectPathLearningPort::emit_due_direct_path_learning_timeouts(
             self.control.services(),
-            now_ms,
+            now_epoch_ms(),
             observer.as_ref().map(|o| o as &dyn DirectPathLearningObserver),
         );
     }
