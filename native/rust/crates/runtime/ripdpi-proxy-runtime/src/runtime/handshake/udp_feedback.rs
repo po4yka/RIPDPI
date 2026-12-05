@@ -3,7 +3,7 @@ use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 pub(super) use ripdpi_proxy_runtime_adapter::model::session::udp_feedback::{COMMAND, Nonce, encode_preface};
-use ripdpi_proxy_runtime_adapter::platform::socket::udp_error_queue;
+use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
 
 use crate::runtime::state::RuntimeState;
 

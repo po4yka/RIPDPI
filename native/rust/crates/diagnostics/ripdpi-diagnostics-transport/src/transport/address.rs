@@ -5,7 +5,7 @@ use std::sync::{Arc, LazyLock, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use ripdpi_runtime_platform::socket::{AddressFamily, LookupError, lookup_host};
+use ripdpi_runtime_platform::name_lookup::{AddressFamily, LookupError, lookup_host};
 
 use crate::types::{DomainTarget, QuicTarget};
 use crate::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout};
@@ -103,7 +103,7 @@ fn system_lookup_family(
 }
 
 pub fn interface_index(name: &str) -> Option<u32> {
-    ripdpi_runtime_platform::socket::interface_index(name)
+    ripdpi_runtime_platform::name_lookup::interface_index(name)
 }
 
 type FamilyLookupFn =

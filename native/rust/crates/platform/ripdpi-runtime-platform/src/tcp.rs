@@ -1,8 +1,8 @@
-//! TCP introspection and retransmit-capability detection.
+//! TCP introspection, receive-side TTL, and retransmit-capability detection.
 //!
-//! Segment hints, activation state, round-trip time, and retransmission
-//! counts. Each is a thin `#[cfg]`-split wrapper over `ripdpi-privileged-ops`;
-//! non-Linux targets return `None`.
+//! Segment hints, activation state, round-trip time, retransmission counts,
+//! and per-recv TTL delivery. Each is a thin `#[cfg]`-split wrapper over
+//! `ripdpi-privileged-ops`; non-Linux targets return `None` or no TTL.
 
 use std::io;
 use std::net::TcpStream;
@@ -61,4 +61,26 @@ pub fn tcp_ack_progress<T: AsRawFd>(socket: &T) -> io::Result<Option<TcpAckProgr
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub fn tcp_ack_progress<T: AsRawFd>(_socket: &T) -> io::Result<Option<TcpAckProgress>> {
     Ok(None)
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub fn enable_recv_ttl(stream: &TcpStream) -> io::Result<()> {
+    ripdpi_privileged_ops::enable_recv_ttl(stream)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub fn enable_recv_ttl(_stream: &TcpStream) -> io::Result<()> {
+    Ok(())
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub fn read_chunk_with_ttl(stream: &TcpStream, buf: &mut [u8]) -> io::Result<(usize, Option<u8>)> {
+    ripdpi_privileged_ops::read_chunk_with_ttl(stream, buf)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub fn read_chunk_with_ttl(stream: &TcpStream, buf: &mut [u8]) -> io::Result<(usize, Option<u8>)> {
+    use std::io::Read;
+
+    Ok(((&*stream).read(buf)?, None))
 }

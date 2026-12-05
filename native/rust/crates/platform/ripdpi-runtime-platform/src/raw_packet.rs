@@ -1,11 +1,12 @@
-//! Public facade — raw TCP/UDP packet emission.
+//! Public facade — raw packet emission.
 //!
-//! Aggregates the `fake_send` and `ip_fragmentation` runtime-adaptation
-//! modules (fake RST/TCP, flagged payloads, ordered segments, seqovl, IP
-//! fragmentation, multi-disorder) and the privileged-ops value types they
-//! take. Each `send_*` entry point dispatches through the root helper when
-//! one is registered and otherwise falls back to `ripdpi-privileged-ops`.
+//! Aggregates `fake_send`, `ip_fragmentation`, and tier-3 `experimental` (fake
+//! RST/TCP, flagged payloads, ordered segments, seqovl, IP fragmentation, multi-
+//! disorder, raw IP, SYN-hide, ICMP-wrapped UDP) and their privileged-ops value
+//! types. Each `send_*` entry point dispatches through the root helper when one
+//! is registered and otherwise falls back to `ripdpi-privileged-ops`.
 
+pub mod experimental;
 mod fake_send;
 mod ip_fragmentation;
 #[cfg(any(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")), test))]

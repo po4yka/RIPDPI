@@ -18,12 +18,12 @@ one interface:
 | Module | Private children | Role |
 | --- | --- | --- |
 | `capability` | `capabilities`, `process` | TTL capability probes; process, thread, and signal helpers |
-| `experimental` | — | tier-3 raw IP, SYN-hide, ICMP-wrapped UDP (root helper or local) |
+| `name_lookup` | — | host-name and interface-index lookup |
 | `protect` | — | re-export of the `ripdpi-native-protect` callback registry |
-| `raw_packet` | `fake_send`, `ip_fragmentation`, `ipv4_ids`, `retransmit` | fake-packet and IP-fragment emission (root helper or local), IPv4 ID allocation, seqovl capability |
-| `socket` | `bpf_timestamp`, `name_lookup`, `original_destination`, `os_error`, `readiness`, `socket_options`, `udp_error_queue` | socket-option syscalls, TCP Fast Open state, `MSG_PEEK` reads, bounded UDP ICMP feedback from the socket error queue, `poll` readiness and the nonblocking flag, host-name and interface lookup, and `OsError`: named outcomes of an `io::Error` in place of errno numbers |
-| `tcp` | — | `TCP_INFO` introspection; re-exports the retransmit capability from `raw_packet` |
-| `ttl_ops` | — | receive-side TTL operations |
+| `raw_packet` | `experimental`, `fake_send`, `ip_fragmentation`, `ipv4_ids`, `retransmit` | fake-packet and IP-fragment emission, tier-3 raw IP, SYN-hide, and ICMP-wrapped UDP (`experimental`; each through the root helper or local), IPv4 ID allocation, seqovl capability |
+| `socket` | `bpf_timestamp`, `original_destination`, `os_error`, `readiness`, `socket_options` | socket-option syscalls, TCP Fast Open state, `MSG_PEEK` reads, `poll` readiness and the nonblocking flag, and `OsError`: named outcomes of an `io::Error` in place of errno numbers |
+| `tcp` | — | `TCP_INFO` introspection and receive-side TTL; re-exports the retransmit capability from `raw_packet` |
+| `udp_error_queue` | — | bounded UDP ICMP feedback from the socket error queue |
 | `vpn` | — | `VpnService.protect` dispatch (`protect_socket`) |
 
 `root_helper` (the process-wide helper registry) and `root_helper_client` (the
@@ -54,7 +54,7 @@ helper and a local path at call time.
 ## Public API stability
 
 High fan-in platform surface — the `capability`, `raw_packet`, `socket`,
-`tcp`, and `ttl_ops` facade modules are consumed across runtime, tunnel, and
+`tcp`, and `udp_error_queue` facade modules are consumed across runtime, tunnel, and
 diagnostics. Treat signature changes as breaking. Every privileged path must
 preserve the non-root fallback (see the non-root baseline in
 [`RUNTIME_MODES.md`](../../../../../docs/architecture/RUNTIME_MODES.md)).
@@ -78,7 +78,7 @@ deferred — none is a safe mechanical change today:
   clients through the `root_helper` registry; narrowing visibility would need a
   replacement public diagnostic helper or a test-boundary move first.
 - **OS-primitive sub-crate.** The dispatch-free adapter modules
-  (`capability`, `socket`, `tcp`, `ttl_ops`) could move to a dedicated
+  (`capability`, `name_lookup`, `socket`, `tcp`, `udp_error_queue`) could move to a dedicated
   `ripdpi-os-primitives` crate, leaving this crate as pure runtime adaptation.
   Not worth the churn at the current size.
 

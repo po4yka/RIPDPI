@@ -325,11 +325,11 @@ pub mod first_response {
     use std::net::TcpStream;
 
     pub fn enable_recv_ttl(stream: &TcpStream) -> io::Result<()> {
-        ripdpi_runtime_platform::ttl_ops::enable_recv_ttl(stream)
+        ripdpi_runtime_platform::tcp::enable_recv_ttl(stream)
     }
 
     pub fn read_chunk_with_ttl(stream: &mut TcpStream, chunk: &mut [u8]) -> io::Result<(usize, Option<u8>)> {
-        ripdpi_runtime_platform::ttl_ops::read_chunk_with_ttl(stream, chunk)
+        ripdpi_runtime_platform::tcp::read_chunk_with_ttl(stream, chunk)
     }
 
     pub fn tcp_total_retransmissions(stream: &TcpStream) -> io::Result<Option<u32>> {
@@ -623,7 +623,7 @@ pub mod warmup {
     use std::net::TcpStream;
 
     pub fn enable_recv_ttl(stream: &TcpStream) -> io::Result<()> {
-        ripdpi_runtime_platform::ttl_ops::enable_recv_ttl(stream)
+        ripdpi_runtime_platform::tcp::enable_recv_ttl(stream)
     }
 }
 

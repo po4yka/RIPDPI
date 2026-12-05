@@ -14,13 +14,13 @@
 //! behind one interface:
 //!
 //! - [`capability`] — runtime capability detection + process/thread helpers.
-//! - [`experimental`] — tier-3 experimental raw-IP operations.
+//! - [`name_lookup`] — host-name and interface-index lookup.
 //! - [`protect`] — re-export of the `ripdpi-native-protect` VPN-protect
 //!   callback registry.
-//! - [`raw_packet`] — raw TCP/UDP packet emission (fake-send, IP frag).
-//! - [`socket`] — socket-option syscalls.
-//! - [`tcp`] — TCP introspection + retransmit-capability detection.
-//! - [`ttl_ops`] — TTL read/recv operations.
+//! - [`raw_packet`] — raw packet emission (fake-send, IP frag, tier-3 raw IP).
+//! - [`socket`] — socket-option syscalls and poll readiness.
+//! - [`tcp`] — TCP introspection, receive TTL, retransmit-capability detection.
+//! - [`udp_error_queue`] — bounded UDP ICMP feedback from the socket error queue.
 //! - [`vpn`] — the `protect_socket` entry point.
 //!
 //! `root_helper` (the process-wide helper registry) and `root_helper_client`
@@ -46,12 +46,12 @@
 #![warn(clippy::multiple_unsafe_ops_per_block)]
 
 pub mod capability;
-pub mod experimental;
+pub mod name_lookup;
 pub mod protect;
 pub mod raw_packet;
 pub mod socket;
 pub mod tcp;
-pub mod ttl_ops;
+pub mod udp_error_queue;
 pub mod vpn;
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]

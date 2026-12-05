@@ -19,7 +19,7 @@ pub use ripdpi_privileged_ops::{
 };
 
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
-use super::{root_helper, root_helper_client::RootHelperClient};
+use crate::{root_helper, root_helper_client::RootHelperClient};
 
 #[cfg_attr(not(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android"))), allow(dead_code))]
 pub fn send_syn_hide_tcp(spec: SynHideTcpSpec, protect_path: Option<&str>) -> io::Result<()> {

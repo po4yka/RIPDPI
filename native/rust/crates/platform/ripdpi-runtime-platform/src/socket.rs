@@ -6,15 +6,12 @@
 //! root-helper dispatch.
 
 mod bpf_timestamp;
-mod name_lookup;
 mod original_destination;
 mod os_error;
 mod readiness;
 mod socket_options;
-pub mod udp_error_queue;
 
 pub use self::bpf_timestamp::attach_strip_timestamps;
-pub use self::name_lookup::{AddressFamily, LookupError, interface_index, lookup_host};
 pub use self::original_destination::original_dst;
 pub use self::os_error::OsError;
 pub use self::readiness::{Interest, PollFd, poll, set_nonblocking};

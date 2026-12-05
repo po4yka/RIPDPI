@@ -4,7 +4,7 @@ use std::net::{SocketAddr, UdpSocket};
 use std::rc::Rc;
 
 pub(super) use ripdpi_proxy_runtime_adapter::model::session::udp_feedback::{self, Nonce};
-use ripdpi_proxy_runtime_adapter::platform::socket::udp_error_queue;
+use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
 
 use super::sockets::ClientDatagrams;
 
