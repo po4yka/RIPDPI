@@ -13,10 +13,7 @@ pub fn telegram_dc_host(dc: u8) -> String {
 }
 
 pub fn tunnel_target(target: SocketAddr) -> Option<ripdpi_ws_bootstrap::TelegramDc> {
-    match ripdpi_ws_bootstrap::classify_target(target.ip()) {
-        ripdpi_ws_bootstrap::WsTunnelDecision::Tunnel(dc) => Some(dc),
-        ripdpi_ws_bootstrap::WsTunnelDecision::Passthrough => None,
-    }
+    ripdpi_ws_bootstrap::TelegramDc::from_ip(target.ip())
 }
 
 pub fn should_tunnel_first_with(

@@ -20,7 +20,7 @@ pub use mtproto::{
 };
 pub use ripdpi_ws_transport_port::{
     ClientStream, CloudflareWorkerRoute, MtprotoSeedClassification, TelegramDc, TelegramDcClass, WorkerBearer,
-    WsTunnelConfig, WsTunnelDecision, classify_target, dc_from_ip, dc_from_ipv6, is_telegram_ip, ws_host, ws_url,
+    WsTunnelConfig,
 };
 pub use transport::{EarlyData, WsTransport, WsTransportConfig, WsTransportError, build_ws_request};
 
@@ -175,7 +175,7 @@ mod tests {
         ];
         for s in cases {
             let ip: IpAddr = s.parse().expect("parse v6");
-            assert!(matches!(classify_target(ip), WsTunnelDecision::Passthrough), "expected Passthrough for {s}");
+            assert_eq!(TelegramDc::from_ip(ip), None, "expected Passthrough for {s}");
         }
     }
 
@@ -183,18 +183,12 @@ mod tests {
     fn classify_target_tunnels_known_telegram_ipv6_supernets() {
         // 2001:67c:4e8::/48 -> Amsterdam (DC2)
         let amsterdam: IpAddr = "2001:67c:4e8:0:1::1".parse().expect("parse v6");
-        match classify_target(amsterdam) {
-            WsTunnelDecision::Tunnel(dc) => assert_eq!(dc, TelegramDc::production(2)),
-            WsTunnelDecision::Passthrough => panic!("expected Tunnel for Amsterdam v6"),
-        }
+        assert_eq!(TelegramDc::from_ip(amsterdam), Some(TelegramDc::production(2)));
 
         // 2001:b28:f23c..f23f -> Miami / Singapore (DC3 representative)
         for prefix in ["2001:b28:f23c::1", "2001:b28:f23d::abc", "2001:b28:f23f::dead:beef"] {
             let ip: IpAddr = prefix.parse().expect("parse v6");
-            match classify_target(ip) {
-                WsTunnelDecision::Tunnel(dc) => assert_eq!(dc, TelegramDc::production(3), "wrong DC for {prefix}"),
-                WsTunnelDecision::Passthrough => panic!("expected Tunnel for {prefix}"),
-            }
+            assert_eq!(TelegramDc::from_ip(ip), Some(TelegramDc::production(3)), "wrong DC for {prefix}");
         }
     }
 
@@ -209,19 +203,14 @@ mod tests {
         ];
         for (ip_str, expected_dc) in cases {
             let ip: IpAddr = ip_str.parse().expect("parse ip");
-            match classify_target(ip) {
-                WsTunnelDecision::Tunnel(dc) => {
-                    assert_eq!(dc, TelegramDc::production(expected_dc), "wrong DC for {ip_str}");
-                }
-                WsTunnelDecision::Passthrough => panic!("expected Tunnel for {ip_str}"),
-            }
+            assert_eq!(TelegramDc::from_ip(ip), Some(TelegramDc::production(expected_dc)), "wrong DC for {ip_str}");
         }
     }
 
     #[test]
     fn classify_target_passes_through_non_telegram_ips() {
         let ip: IpAddr = "8.8.8.8".parse().expect("parse ip");
-        assert!(matches!(classify_target(ip), WsTunnelDecision::Passthrough));
+        assert_eq!(TelegramDc::from_ip(ip), None);
     }
 
     #[test]

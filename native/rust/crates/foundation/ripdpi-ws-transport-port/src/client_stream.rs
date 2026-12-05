@@ -90,21 +90,6 @@ impl ClientStream {
             Self::Unix(s) => s.write_timeout(),
         }
     }
-
-    pub fn set_nonblocking(&self, nonblocking: bool) -> io::Result<()> {
-        match self {
-            Self::Tcp(s) => s.set_nonblocking(nonblocking),
-            Self::Unix(s) => s.set_nonblocking(nonblocking),
-        }
-    }
-
-    #[must_use]
-    pub fn as_tcp(&self) -> Option<&TcpStream> {
-        match self {
-            Self::Tcp(s) => Some(s),
-            Self::Unix(_) => None,
-        }
-    }
 }
 
 impl Read for ClientStream {
@@ -230,7 +215,6 @@ mod tests {
         let (stream, far) = unix_pair();
         assert_eq!(stream.peer().expect("peer"), ClientPeer::LocalPrivate);
         assert_eq!(stream.local_addr().expect("local"), None);
-        assert!(stream.as_tcp().is_none());
         exercise(stream, far);
     }
 
@@ -240,7 +224,6 @@ mod tests {
         let far_addr = far.local_addr().expect("far addr");
         assert_eq!(stream.peer().expect("peer"), ClientPeer::Ip(far_addr));
         assert_eq!(stream.local_addr().expect("local"), Some(far.peer_addr().expect("far peer")));
-        assert!(stream.as_tcp().is_some());
         exercise(stream, far);
     }
 

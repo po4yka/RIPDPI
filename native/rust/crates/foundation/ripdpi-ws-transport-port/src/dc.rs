@@ -68,6 +68,25 @@ impl TelegramDc {
         Some(format!("wss://{}{}", self.ws_host()?, self.ws_path()?))
     }
 
+    /// The DC of a known Telegram address; `None` for any other address.
+    pub fn from_ip(ip: IpAddr) -> Option<Self> {
+        match ip {
+            IpAddr::V4(ip) => dc_from_ip(ip),
+            IpAddr::V6(ip) => dc_from_ipv6(ip),
+        }
+    }
+
+    /// Map a Telegram address to its DC only when it is one of the exact
+    /// bootstrap addresses. Unlike [`TelegramDc::from_ip`] this never
+    /// guesses from a subnet, so a caller can trust it as the DC of a dialed
+    /// address when the client did not name a valid DC itself.
+    pub fn exact_from_ip(ip: IpAddr) -> Option<Self> {
+        match ip {
+            IpAddr::V4(ip) => exact_dc_from_ipv4(ip),
+            IpAddr::V6(ip) => exact_dc_from_ipv6(ip),
+        }
+    }
+
     pub fn from_raw(raw: i32) -> Option<Self> {
         if (1..=5).contains(&raw) {
             return Some(Self { number: raw as u8, raw, class: TelegramDcClass::Production });
@@ -107,7 +126,7 @@ fn exact_dc_from_ipv4(ip: Ipv4Addr) -> Option<TelegramDc> {
 }
 
 /// Map a known Telegram IPv4 address to its DC.
-pub fn dc_from_ip(ip: Ipv4Addr) -> Option<TelegramDc> {
+fn dc_from_ip(ip: Ipv4Addr) -> Option<TelegramDc> {
     if let Some(dc) = exact_dc_from_ipv4(ip) {
         return Some(dc);
     }
@@ -169,7 +188,7 @@ fn exact_dc_from_ipv6(ip: Ipv6Addr) -> Option<TelegramDc> {
 /// to one representative production DC, matching the IPv4 fallback for
 /// unmatched sub-prefixes. IPv4 and IPv6 share the quarterly review obligation
 /// tracked by [`TELEGRAM_DC_IPV4_TABLE_LAST_REVIEWED`].
-pub fn dc_from_ipv6(ip: Ipv6Addr) -> Option<TelegramDc> {
+fn dc_from_ipv6(ip: Ipv6Addr) -> Option<TelegramDc> {
     if let Some(dc) = exact_dc_from_ipv6(ip) {
         return Some(dc);
     }
@@ -181,33 +200,6 @@ pub fn dc_from_ipv6(ip: Ipv6Addr) -> Option<TelegramDc> {
         return Some(TelegramDc::production(3));
     }
     None
-}
-
-/// Map a Telegram address to its DC only when it is one of the exact
-/// bootstrap addresses. Unlike [`dc_from_ip`] and [`dc_from_ipv6`] this never
-/// guesses from a subnet, so a caller can trust it as the DC of a dialed
-/// address when the client did not name a valid DC itself.
-pub fn exact_dc_from_ip(ip: IpAddr) -> Option<TelegramDc> {
-    match ip {
-        IpAddr::V4(ip) => exact_dc_from_ipv4(ip),
-        IpAddr::V6(ip) => exact_dc_from_ipv6(ip),
-    }
-}
-
-/// Check whether an IP address belongs to a known Telegram DC range.
-pub fn is_telegram_ip(ip: IpAddr) -> bool {
-    match ip {
-        IpAddr::V4(ip) => dc_from_ip(ip).is_some(),
-        IpAddr::V6(ip) => dc_from_ipv6(ip).is_some(),
-    }
-}
-
-pub fn ws_host(dc: TelegramDc) -> Option<String> {
-    dc.ws_host()
-}
-
-pub fn ws_url(dc: TelegramDc) -> Option<String> {
-    dc.ws_url()
 }
 
 #[cfg(test)]
@@ -299,17 +291,17 @@ mod tests {
     #[test]
     fn exact_dc_from_ip_maps_only_bootstrap_addresses() {
         let v4 = |a, b, c, d| IpAddr::V4(Ipv4Addr::new(a, b, c, d));
-        assert_eq!(exact_dc_from_ip(v4(149, 154, 167, 51)), Some(TelegramDc::production(2)));
-        assert_eq!(exact_dc_from_ip(v4(149, 154, 167, 91)), Some(TelegramDc::production(4)));
-        assert_eq!(exact_dc_from_ip(v4(149, 154, 175, 10)), TelegramDc::from_raw(10_001));
+        assert_eq!(TelegramDc::exact_from_ip(v4(149, 154, 167, 51)), Some(TelegramDc::production(2)));
+        assert_eq!(TelegramDc::exact_from_ip(v4(149, 154, 167, 91)), Some(TelegramDc::production(4)));
+        assert_eq!(TelegramDc::exact_from_ip(v4(149, 154, 175, 10)), TelegramDc::from_raw(10_001));
         let v6: IpAddr = "2001:b28:f23f:f005::a".parse().expect("v6");
-        assert_eq!(exact_dc_from_ip(v6), Some(TelegramDc::production(5)));
+        assert_eq!(TelegramDc::exact_from_ip(v6), Some(TelegramDc::production(5)));
 
         // Subnet and supernet guesses are not exact.
-        assert_eq!(exact_dc_from_ip(v4(149, 154, 165, 10)), None);
-        assert_eq!(exact_dc_from_ip(v4(91, 108, 56, 100)), None);
-        assert_eq!(exact_dc_from_ip("2001:67c:4e8::1".parse().expect("v6")), None);
-        assert_eq!(exact_dc_from_ip(v4(203, 0, 113, 10)), None);
+        assert_eq!(TelegramDc::exact_from_ip(v4(149, 154, 165, 10)), None);
+        assert_eq!(TelegramDc::exact_from_ip(v4(91, 108, 56, 100)), None);
+        assert_eq!(TelegramDc::exact_from_ip("2001:67c:4e8::1".parse().expect("v6")), None);
+        assert_eq!(TelegramDc::exact_from_ip(v4(203, 0, 113, 10)), None);
     }
 
     #[test]
@@ -329,10 +321,10 @@ mod tests {
     #[test]
     fn is_telegram_ip_v6_recognises_known_supernets() {
         for ip in ["2001:67c:4e8::1", "2001:b28:f23c::1", "2001:b28:f23f::dead"] {
-            assert!(is_telegram_ip(IpAddr::V6(ip.parse().expect("parse Telegram v6"))));
+            assert!(TelegramDc::from_ip(IpAddr::V6(ip.parse().expect("parse Telegram v6"))).is_some());
         }
         for ip in ["::1", "2001:4860:4860::8888", "2606:4700:4700::1111"] {
-            assert!(!is_telegram_ip(IpAddr::V6(ip.parse().expect("parse non-Telegram v6"))));
+            assert!(TelegramDc::from_ip(IpAddr::V6(ip.parse().expect("parse non-Telegram v6"))).is_none());
         }
     }
 

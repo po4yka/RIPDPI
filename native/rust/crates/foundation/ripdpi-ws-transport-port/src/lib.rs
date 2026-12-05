@@ -8,14 +8,11 @@ mod dc;
 mod worker_route;
 
 use std::io;
-use std::net::{IpAddr, SocketAddr};
+use std::net::SocketAddr;
 use std::time::Duration;
 
 pub use client_stream::{ClientPeer, ClientStream};
-pub use dc::{
-    TELEGRAM_DC_IPV4_TABLE_LAST_REVIEWED, TELEGRAM_DC_IPV4_TABLE_SOURCE, TelegramDc, TelegramDcClass, dc_from_ip,
-    dc_from_ipv6, exact_dc_from_ip, is_telegram_ip, ws_host, ws_url,
-};
+pub use dc::{TELEGRAM_DC_IPV4_TABLE_LAST_REVIEWED, TELEGRAM_DC_IPV4_TABLE_SOURCE, TelegramDc, TelegramDcClass};
 pub use worker_route::{CloudflareWorkerRoute, WorkerBearer};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,21 +50,6 @@ pub struct WsTunnelConfig {
     /// reject a Worker route combined with `fake_sni` so verified Worker TLS is
     /// never silently weakened.
     pub worker_route: Option<CloudflareWorkerRoute>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WsTunnelDecision {
-    Tunnel(TelegramDc),
-    Passthrough,
-}
-
-#[must_use]
-pub fn classify_target(ip: IpAddr) -> WsTunnelDecision {
-    let dc = match ip {
-        IpAddr::V4(ip) => dc_from_ip(ip),
-        IpAddr::V6(ip) => dc_from_ipv6(ip),
-    };
-    dc.map_or(WsTunnelDecision::Passthrough, WsTunnelDecision::Tunnel)
 }
 
 /// A ready WebSocket carrier owned until relay or drop.

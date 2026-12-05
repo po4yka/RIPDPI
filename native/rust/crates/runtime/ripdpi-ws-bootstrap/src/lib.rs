@@ -16,7 +16,6 @@ pub use resolver::{
 };
 pub use ripdpi_ws_transport_port::{
     CloudflareWorkerRoute, MtprotoSeedClassification, TelegramDc, WorkerBearer, WsTransport, WsTunnelConfig,
-    WsTunnelDecision, classify_target, dc_from_ip,
 };
 
 #[cfg(test)]
