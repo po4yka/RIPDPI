@@ -1,11 +1,9 @@
 pub(in crate::io_loop) mod defrag;
-mod endpoint;
 mod ipv6_options;
 mod ipv6_tcp;
 mod parse;
 mod tcp_flags;
 
-pub(crate) use endpoint::endpoint_to_socketaddr;
 pub(crate) use ipv6_options::{Ipv6OptionDisposition, ipv6_option_disposition};
 pub(crate) use ipv6_tcp::normalize_ipv6_tcp_packet;
 pub(crate) use parse::{parse_tcp_slices, tcp_packet_endpoints};

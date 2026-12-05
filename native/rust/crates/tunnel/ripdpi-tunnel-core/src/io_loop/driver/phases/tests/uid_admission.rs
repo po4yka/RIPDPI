@@ -291,7 +291,7 @@ fn establish_allowed_tcp(state: &mut LoopState, port: u16) {
     let handle = state.pending_listens.get(&key).expect("pending exact tuple").handle;
     let tcp = state.socket_set.get::<smoltcp::socket::tcp::Socket>(handle);
     assert_eq!(
-        tcp.remote_endpoint().map(crate::io_loop::packet::endpoint_to_socketaddr),
+        tcp.remote_endpoint().map(crate::io_loop::tcp_accept::endpoint_to_socketaddr),
         Some(request.local),
         "SynReceived socket must be reconciled before GC or the next packet"
     );
@@ -324,7 +324,8 @@ async fn consumed_repeated_syn_cannot_acquire_active_session_attribution() {
 
 #[test]
 fn pending_three_cycle_reconciles_before_gc() {
-    use crate::io_loop::packet::{TcpFlowKey, endpoint_to_socketaddr};
+    use crate::io_loop::packet::TcpFlowKey;
+    use crate::io_loop::tcp_accept::endpoint_to_socketaddr;
     use crate::io_loop::tcp_accept::ensure_pending_listen_for_syn;
     use smoltcp::socket::tcp::Socket as TcpSocket;
     let mut state = tcp_test_loop();

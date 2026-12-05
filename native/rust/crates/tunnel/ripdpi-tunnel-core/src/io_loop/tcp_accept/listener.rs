@@ -5,7 +5,8 @@ use smoltcp::socket::AnySocket;
 use smoltcp::socket::tcp::{self, Socket as TcpSocket};
 use tracing::warn;
 
-use crate::io_loop::packet::{TcpFlowKey, endpoint_to_socketaddr, tcp_syn_flow_key};
+use crate::io_loop::packet::{TcpFlowKey, tcp_syn_flow_key};
+use crate::io_loop::tcp_accept::endpoint_to_socketaddr;
 
 use super::socketaddr_to_listen_endpoint;
 

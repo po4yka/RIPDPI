@@ -5,8 +5,9 @@ use smoltcp::iface::SocketSet;
 use smoltcp::socket::tcp::Socket as TcpSocket;
 use tracing::debug;
 
-use crate::io_loop::packet::{TcpFlowKey, endpoint_to_socketaddr};
+use crate::io_loop::packet::TcpFlowKey;
 use crate::io_loop::tcp_accept::PendingListener;
+use crate::io_loop::tcp_accept::endpoint_to_socketaddr;
 
 pub(crate) fn gc_stale_pending_listens(
     pending_listens: &mut HashMap<TcpFlowKey, PendingListener>,

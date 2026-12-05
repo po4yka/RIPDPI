@@ -7,8 +7,6 @@ use ripdpi_tunnel_config::Config;
 
 use crate::session::Auth;
 
-use super::packet::endpoint_to_socketaddr;
-
 mod admission;
 mod duplex;
 mod eviction;
@@ -23,6 +21,14 @@ pub(crate) use listener::{
 };
 #[cfg(test)]
 pub(crate) use target::tcp_session_target_addr;
+
+pub(in crate::io_loop) fn endpoint_to_socketaddr(ep: smoltcp::wire::IpEndpoint) -> SocketAddr {
+    let ip: IpAddr = match ep.addr {
+        IpAddress::Ipv4(v4) => IpAddr::V4(v4),
+        IpAddress::Ipv6(v6) => IpAddr::V6(v6),
+    };
+    SocketAddr::new(ip, ep.port)
+}
 
 fn tcp_target_endpoint(tcp: &TcpSocket) -> Option<SocketAddr> {
     tcp.local_endpoint().map(endpoint_to_socketaddr)
@@ -62,11 +68,12 @@ mod tests {
 
     use super::super::TCP_SOCKET_BUF;
     use super::super::packet::{
-        build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, build_ipv6_tcp_syn_packet, endpoint_to_socketaddr,
-        is_injected_rst, tcp_seq_ack, tcp_syn_flow_key,
+        build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, build_ipv6_tcp_syn_packet, is_injected_rst, tcp_seq_ack,
+        tcp_syn_flow_key,
     };
     use super::{
-        ensure_pending_listen_for_syn, socketaddr_to_listen_endpoint, spawn_new_tcp_sessions, tcp_session_target_addr,
+        endpoint_to_socketaddr, ensure_pending_listen_for_syn, socketaddr_to_listen_endpoint, spawn_new_tcp_sessions,
+        tcp_session_target_addr,
     };
 
     static UID_ADMISSION_TEST_GUARD: Mutex<()> = Mutex::new(());

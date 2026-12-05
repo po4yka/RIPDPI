@@ -7,8 +7,9 @@ use smoltcp::socket::tcp::Socket as TcpSocket;
 use crate::dns::DnsCache;
 use crate::io_loop::dns_intercept::MapDnsRuntime;
 use crate::io_loop::dns_intercept::ResolvedMappedTarget;
-use crate::io_loop::packet::{TcpFlowKey, endpoint_to_socketaddr};
+use crate::io_loop::packet::TcpFlowKey;
 use crate::io_loop::tcp_accept::PendingListener;
+use crate::io_loop::tcp_accept::endpoint_to_socketaddr;
 use crate::uid_policy::{UidFlowPolicy, Verdict};
 use crate::{ActiveSessions, Stats};
 
