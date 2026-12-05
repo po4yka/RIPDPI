@@ -28,19 +28,38 @@ impl RotationFailureReason {
     }
 }
 
-pub struct RoundObservation {
-    pub round: u32,
-    pub stream_start: usize,
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RoundOutcome {
+    Delivered { stream_start: usize, retrans_delta: u32 },
+    Inconclusive,
+    Failure { reason: RotationFailureReason, retrans_delta: u32 },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RoundVerdict {
     pub request_bytes: Vec<u8>,
     pub response_bytes: Vec<u8>,
-    pub tls_tracker: FirstResponseBoundaryTracker,
+    pub classification_bytes: Option<Vec<u8>>,
     pub retrans_baseline: Option<u32>,
-    pub inspection_started: Instant,
+    pub stream_start: usize,
+    pub inconclusive: bool,
+    pub invalid_alert: bool,
+    pub neutral_http: bool,
+}
+
+struct RoundObservation {
+    round: u32,
+    stream_start: usize,
+    request_bytes: Vec<u8>,
+    response_bytes: Vec<u8>,
+    tls_tracker: FirstResponseBoundaryTracker,
+    retrans_baseline: Option<u32>,
+    inspection_started: Instant,
 }
 
 impl RoundObservation {
     /// The content window does not revoke ownership of an independent transport failure.
-    pub fn response_is_inconclusive(&self) -> bool {
+    fn response_is_inconclusive(&self) -> bool {
         self.tls_tracker.inspection_exhausted(&self.response_bytes)
             || self.tls_tracker.inspection_timeout().is_some_and(|timeout| self.inspection_started.elapsed() >= timeout)
     }
@@ -94,7 +113,7 @@ impl CircularTcpRotationController {
         group
     }
 
-    pub fn retransmission_failure_matches_observation(&self, stream_start: usize, retrans_delta: u32) -> bool {
+    fn retransmission_failure_matches_observation(&self, stream_start: usize, retrans_delta: u32) -> bool {
         stream_start < self.policy.seq as usize && retrans_delta >= self.policy.retrans
     }
 
@@ -212,11 +231,47 @@ impl CircularTcpRotationController {
         self.observed_round.as_mut().is_some_and(|observed| observed.tls_tracker.finish_http_on_eof())
     }
 
-    pub fn observed_round(&self) -> Option<&RoundObservation> {
-        self.observed_round.as_ref()
+    pub fn round_verdict(&self) -> Option<RoundVerdict> {
+        let observed = self.observed_round.as_ref()?;
+        let inconclusive = observed.response_is_inconclusive();
+        Some(RoundVerdict {
+            request_bytes: observed.request_bytes.clone(),
+            response_bytes: observed.response_bytes.clone(),
+            classification_bytes: if !inconclusive || observed.tls_tracker.inspecting_http() {
+                observed.tls_tracker.classification_bytes(&observed.response_bytes, !inconclusive).map(<[u8]>::to_vec)
+            } else {
+                None
+            },
+            retrans_baseline: observed.retrans_baseline,
+            stream_start: observed.stream_start,
+            inconclusive,
+            invalid_alert: observed.tls_tracker.invalid_alert(&observed.response_bytes),
+            neutral_http: observed.tls_tracker.neutral_http(),
+        })
     }
 
-    pub fn observe_round_success(&mut self) {
+    pub fn observe_round_outcome(
+        &mut self,
+        host: Option<&str>,
+        target: Option<std::net::SocketAddr>,
+        outcome: RoundOutcome,
+    ) {
+        match outcome {
+            RoundOutcome::Delivered { stream_start, retrans_delta } => {
+                if self.retransmission_failure_matches_observation(stream_start, retrans_delta) {
+                    self.observe_round_failure(host, target, RotationFailureReason::Retransmissions, retrans_delta);
+                } else {
+                    self.observe_round_success();
+                }
+            }
+            RoundOutcome::Inconclusive => self.observed_round = None,
+            RoundOutcome::Failure { reason, retrans_delta } => {
+                self.observe_round_failure(host, target, reason, retrans_delta);
+            }
+        }
+    }
+
+    fn observe_round_success(&mut self) {
         self.consecutive_failures = 0;
         self.consecutive_rsts = 0;
         self.last_failure_at = None;
@@ -224,11 +279,7 @@ impl CircularTcpRotationController {
         self.desync_suppressed = false;
     }
 
-    pub fn observe_round_inconclusive(&mut self) {
-        self.observed_round = None;
-    }
-
-    pub fn observe_round_failure(
+    fn observe_round_failure(
         &mut self,
         host: Option<&str>,
         target: Option<std::net::SocketAddr>,
@@ -321,7 +372,7 @@ mod tests {
         controller.append_request_chunk(first_response_settings(&config), 1, b"continuation");
         assert!(!controller.observe_response_chunk(b"c"), "three body bytes do not complete Content-Length 4");
         assert!(controller.observe_response_chunk(b"d"));
-        let observed = controller.observed_round().expect("owned complete response");
+        let observed = controller.observed_round.as_ref().expect("owned complete response");
         assert_eq!(
             observed.tls_tracker.classification_bytes(&observed.response_bytes, true),
             Some(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\nabcd".as_slice())
@@ -392,7 +443,7 @@ mod tests {
             controller.append_request_chunk(settings, 2, &chunk);
         }
 
-        let observed = controller.observed_round().expect("round observed");
+        let observed = controller.observed_round.as_ref().expect("round observed");
         assert_eq!(observed.request_bytes.len(), window - 1024);
     }
 

@@ -1,5 +1,5 @@
 use crate::sync::{Arc, Mutex};
-use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
+use ripdpi_proxy_runtime_adapter::model::tcp_rotation::{CircularTcpRotationController, RoundOutcome};
 use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpStream};
@@ -23,7 +23,11 @@ fn retire_local_observation(
     rotation: Option<&Arc<Mutex<CircularTcpRotationController>>>,
 ) -> io::Result<()> {
     if let Some(rotation) = rotation {
-        rotation.lock().map_err(|_| io::Error::other("rotation mutex poisoned"))?.observe_round_inconclusive();
+        rotation.lock().map_err(|_| io::Error::other("rotation mutex poisoned"))?.observe_round_outcome(
+            None,
+            None,
+            RoundOutcome::Inconclusive,
+        );
     }
     session.finish_first_response(FirstResponseOutcome::Neutral)?;
     session.finish_evolution_response(state, false)

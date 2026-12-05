@@ -1,5 +1,7 @@
 use crate::sync::{Arc, Mutex};
-use ripdpi_proxy_runtime_adapter::model::tcp_rotation::{CircularTcpRotationController, RotationFailureReason};
+use ripdpi_proxy_runtime_adapter::model::tcp_rotation::{
+    CircularTcpRotationController, RotationFailureReason, RoundOutcome, RoundVerdict,
+};
 use std::io;
 use std::net::TcpStream;
 
@@ -30,82 +32,49 @@ pub(super) fn observe_rotation_inbound_chunk(
     if !ready {
         return;
     }
-    let (
-        request_bytes,
-        response_bytes,
-        classification_bytes,
-        retrans_baseline,
-        stream_start,
-        inconclusive,
-        invalid_alert,
-        neutral_http,
-    ) = match rotation.lock() {
-        Ok(rotation) => {
-            let Some(observed) = rotation.observed_round() else {
-                return;
-            };
-            (
-                observed.request_bytes.clone(),
-                observed.response_bytes.clone(),
-                if !observed.response_is_inconclusive() || observed.tls_tracker.inspecting_http() {
-                    observed
-                        .tls_tracker
-                        .classification_bytes(&observed.response_bytes, !observed.response_is_inconclusive())
-                        .map(<[u8]>::to_vec)
-                } else {
-                    None
-                },
-                observed.retrans_baseline,
-                observed.stream_start,
-                observed.response_is_inconclusive(),
-                observed.tls_tracker.invalid_alert(&observed.response_bytes),
-                observed.tls_tracker.neutral_http(),
-            )
-        }
+    let verdict = match rotation.lock() {
+        Ok(rotation) => match rotation.round_verdict() {
+            Some(verdict) => verdict,
+            None => return,
+        },
         Err(_) => return,
     };
-    if let Some(target) = target
-        && let Some(bytes) = classification_bytes.as_deref()
-        && let Some(failure) = classify_response_failure(state, target, &request_bytes, bytes, host.as_deref())
-    {
-        note_block_signal_for_failure(state, host.as_deref(), &failure, None);
-        if let Ok(mut rotation) = rotation.lock() {
-            rotation.observe_round_failure(
-                host.as_deref(),
-                Some(target),
-                RotationFailureReason::ResponseClassified(failure.class),
-                0,
-            );
-        }
-        return;
+    let outcome = round_outcome(state, target, host.as_deref(), reader, verdict);
+    if let Ok(mut rotation) = rotation.lock() {
+        rotation.observe_round_outcome(host.as_deref(), target, outcome);
     }
-    if inconclusive
-        || neutral_http
-        || ripdpi_proxy_runtime_adapter::failure::is_tls_closure_response(&response_bytes)
-        || invalid_alert
+}
+
+fn round_outcome(
+    state: &RuntimeState,
+    target: Option<std::net::SocketAddr>,
+    host: Option<&str>,
+    reader: &TcpStream,
+    verdict: RoundVerdict,
+) -> RoundOutcome {
+    if let Some(target) = target
+        && let Some(bytes) = verdict.classification_bytes.as_deref()
+        && let Some(failure) = classify_response_failure(state, target, &verdict.request_bytes, bytes, host)
     {
-        if let Ok(mut rotation) = rotation.lock() {
-            rotation.observe_round_inconclusive();
-        }
-        return;
+        note_block_signal_for_failure(state, host, &failure, None);
+        return RoundOutcome::Failure {
+            reason: RotationFailureReason::ResponseClassified(failure.class),
+            retrans_delta: 0,
+        };
+    }
+    if verdict.inconclusive
+        || verdict.neutral_http
+        || ripdpi_proxy_runtime_adapter::failure::is_tls_closure_response(&verdict.response_bytes)
+        || verdict.invalid_alert
+    {
+        return RoundOutcome::Inconclusive;
     }
     let retrans_delta = relay_platform::relay_tcp_total_retransmissions(reader)
         .ok()
         .flatten()
-        .zip(retrans_baseline)
+        .zip(verdict.retrans_baseline)
         .map_or_default(|(current, baseline)| current.saturating_sub(baseline));
-    if let Ok(mut rotation) = rotation.lock() {
-        if rotation.retransmission_failure_matches_observation(stream_start, retrans_delta) {
-            rotation.observe_round_failure(
-                host.as_deref(),
-                target,
-                RotationFailureReason::Retransmissions,
-                retrans_delta,
-            );
-        } else {
-            rotation.observe_round_success();
-        }
-    }
+    RoundOutcome::Delivered { stream_start: verdict.stream_start, retrans_delta }
 }
 
 pub(super) fn observe_rotation_transport_failure(
@@ -129,18 +98,15 @@ pub(super) fn observe_rotation_transport_failure(
             return;
         }
     }
-    let (has_observation, retrans_baseline) = match rotation.lock() {
-        Ok(rotation) => (
-            rotation.observed_round().is_some(),
-            rotation.observed_round().and_then(|observed| observed.retrans_baseline),
-        ),
-        Err(_) => return,
-    };
     // Content inspection limits do not hide EOF/RST/I/O errors of a still-owned round.
     // A content-neutral round already removed its observation and cannot be revived here.
-    if !has_observation {
-        return;
-    }
+    let retrans_baseline = match rotation.lock() {
+        Ok(rotation) => match rotation.round_verdict() {
+            Some(verdict) => verdict.retrans_baseline,
+            None => return,
+        },
+        Err(_) => return,
+    };
     let host = remembered_host_value(remembered_host);
     let failure = RuntimeState::classify_first_response_transport_error(&err);
     let retrans_delta = relay_platform::relay_tcp_total_retransmissions(reader)
@@ -150,11 +116,10 @@ pub(super) fn observe_rotation_transport_failure(
         .map_or_default(|(current, baseline)| current.saturating_sub(baseline));
     note_block_signal_for_failure(state, host.as_deref(), &failure, None);
     if let Ok(mut rotation) = rotation.lock() {
-        rotation.observe_round_failure(
+        rotation.observe_round_outcome(
             host.as_deref(),
             target,
-            RotationFailureReason::Transport(failure.class),
-            retrans_delta,
+            RoundOutcome::Failure { reason: RotationFailureReason::Transport(failure.class), retrans_delta },
         );
     }
 }
@@ -206,7 +171,7 @@ mod tests {
             Some("example.com"),
             None,
         );
-        assert!(rotation.lock().expect("rotation lock").observed_round().is_some());
+        assert!(rotation.lock().expect("rotation lock").round_verdict().is_some());
     }
 
     #[test]
@@ -226,13 +191,15 @@ mod tests {
             },
         )
         .expect("rotation policy");
-        controller.observe_round_failure(
+        controller.observe_round_outcome(
             None,
             None,
-            RotationFailureReason::ResponseClassified(
-                crate::runtime::state::model::failure::RuntimeFailureClass::TlsAlert,
-            ),
-            0,
+            RoundOutcome::Failure {
+                reason: RotationFailureReason::ResponseClassified(
+                    crate::runtime::state::model::failure::RuntimeFailureClass::TlsAlert,
+                ),
+                retrans_delta: 0,
+            },
         );
         let config = RuntimeConfig::default();
         controller.start_round(
@@ -262,15 +229,17 @@ mod tests {
             &received,
         );
         let mut rotation = rotation.lock().expect("rotation lock");
-        assert!(rotation.observed_round().is_none(), "closure ends an inconclusive observation");
+        assert!(rotation.round_verdict().is_none(), "closure ends an inconclusive observation");
         rotation.start_round(first_response_settings(&config), 3, 0, b"GET / HTTP/1.1\r\n\r\n", None, None, None);
-        rotation.observe_round_failure(
+        rotation.observe_round_outcome(
             None,
             None,
-            RotationFailureReason::ResponseClassified(
-                crate::runtime::state::model::failure::RuntimeFailureClass::TlsAlert,
-            ),
-            0,
+            RoundOutcome::Failure {
+                reason: RotationFailureReason::ResponseClassified(
+                    crate::runtime::state::model::failure::RuntimeFailureClass::TlsAlert,
+                ),
+                retrans_delta: 0,
+            },
         );
         rotation.start_round(first_response_settings(&config), 4, 0, b"GET / HTTP/1.1\r\n\r\n", None, None, None);
         assert_eq!(
@@ -326,21 +295,21 @@ mod tests {
                 if neutral_before_eof {
                     origin.write_all(&closure).expect("actual closure bytes");
                     let limit = Instant::now() + Duration::from_secs(1);
-                    while peer_rotation.lock().expect("rotation lock").observed_round().is_some()
+                    while peer_rotation.lock().expect("rotation lock").round_verdict().is_some()
                         && Instant::now() < limit
                     {
                         std::thread::sleep(Duration::from_millis(1));
                     }
                     assert!(
-                        peer_rotation.lock().expect("rotation lock").observed_round().is_none(),
+                        peer_rotation.lock().expect("rotation lock").round_verdict().is_none(),
                         "neutral content ends ownership before EOF"
                     );
                 }
                 std::thread::sleep(Duration::from_millis(75));
                 if !neutral_before_eof {
                     let guard = peer_rotation.lock().expect("rotation lock");
-                    let observation = guard.observed_round().expect("expired content still owns its transport round");
-                    assert!(observation.response_is_inconclusive(), "the content window expired before the real EOF");
+                    let observation = guard.round_verdict().expect("expired content still owns its transport round");
+                    assert!(observation.inconclusive, "the content window expired before the real EOF");
                 }
                 origin.shutdown(Shutdown::Write).expect("real upstream EOF");
             });
@@ -427,9 +396,9 @@ mod tests {
                 loop {
                     let guard = peer_rotation.lock().expect("rotation lock");
                     let ready = if mode == 1 {
-                        guard.observed_round().is_none()
+                        guard.round_verdict().is_none()
                     } else {
-                        guard.observed_round().is_some_and(|observed| observed.response_bytes.len() == split)
+                        guard.round_verdict().is_some_and(|observed| observed.response_bytes.len() == split)
                     };
                     drop(guard);
                     if ready {
@@ -459,7 +428,7 @@ mod tests {
             app.read_to_end(&mut bytes).expect("exact source bytes and FIN");
             assert_eq!(bytes, response);
             let mut controller = rotation.lock().expect("rotation lock");
-            assert!(controller.observed_round().is_none());
+            assert!(controller.round_verdict().is_none());
             controller.start_round(first_response_settings(&config), 2, 0, b"GET / HTTP/1.1\r\n\r\n", None, None, None);
             assert_eq!(
                 controller.current_send_group().actions.tcp_chain[0].kind(),
@@ -501,7 +470,7 @@ mod tests {
             b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n",
         );
 
-        assert!(rotation.lock().expect("rotation lock").observed_round().is_none());
+        assert!(rotation.lock().expect("rotation lock").round_verdict().is_none());
     }
 
     #[test]
@@ -523,6 +492,6 @@ mod tests {
             io::Error::new(ErrorKind::ConnectionReset, "reset"),
         );
 
-        assert!(rotation.lock().expect("rotation lock").observed_round().is_none());
+        assert!(rotation.lock().expect("rotation lock").round_verdict().is_none());
     }
 }
