@@ -1,4 +1,4 @@
-use ripdpi_packets::{is_tls_client_hello, is_tls_server_hello, tls_session_id_mismatch};
+use ripdpi_packets::{is_tls_client_hello, tls_server_hello_mismatch};
 
 /// Maximum number of ClientHello bytes to store for session-ID mismatch detection.
 pub(crate) const CLIENT_HELLO_PREFIX_CAP: usize = 76;
@@ -81,9 +81,7 @@ impl SessionState {
     pub fn observe_inbound(&mut self, payload: &[u8]) {
         self.recv_count += payload.len();
         self.sent_this_round = 0;
-        if self.saw_tls_client_hello
-            && (!is_tls_server_hello(payload) || tls_session_id_mismatch(&self.client_hello_prefix, payload))
-        {
+        if self.saw_tls_client_hello && tls_server_hello_mismatch(&self.client_hello_prefix, payload) {
             self.saw_tls_client_hello = false;
         }
     }

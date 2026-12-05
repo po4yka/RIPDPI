@@ -31,11 +31,6 @@ pub fn tls_alert_record_len(buffer: &[u8]) -> Option<usize> {
     ((2..=16_384).contains(&payload_len) && buffer.len() >= 5 + payload_len).then_some(5 + payload_len)
 }
 
-pub(crate) fn tls_client_hello_marker_info_in_handshake(buffer: &[u8]) -> Option<TlsMarkerInfo> {
-    let parsed = crate::tls_nom::parse_client_hello_handshake(buffer)?;
-    crate::tls_nom::to_marker_info(&parsed, buffer.len())
-}
-
 fn tls_client_hello_marker_info_in_record(buffer: &[u8]) -> Option<TlsMarkerInfo> {
     if !is_tls_client_hello(buffer) {
         return None;
@@ -83,7 +78,11 @@ pub fn parse_tls_client_hello_handshake_layout(buffer: &[u8]) -> Option<TlsClien
     })
 }
 
-pub fn tls_session_id_mismatch(req: &[u8], resp: &[u8]) -> bool {
+pub fn tls_server_hello_mismatch(client_hello: &[u8], response: &[u8]) -> bool {
+    !is_tls_server_hello(response) || tls_session_id_mismatch(client_hello, response)
+}
+
+pub(crate) fn tls_session_id_mismatch(req: &[u8], resp: &[u8]) -> bool {
     if req.len() < 75 || resp.len() < 75 {
         return false;
     }
