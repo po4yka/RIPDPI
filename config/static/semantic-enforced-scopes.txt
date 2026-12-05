@@ -1,4 +1,6 @@
+native/rust/crates/android
 native/rust/crates/dev
+native/rust/crates/helpers
 native/rust/crates/host
 native/rust/crates/platform
 native/rust/crates/protocols
