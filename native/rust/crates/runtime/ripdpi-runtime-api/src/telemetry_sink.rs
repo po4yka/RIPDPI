@@ -6,8 +6,8 @@
 //! telemetry backend. The `ClassifiedFailure` parameter is reused from
 //! `ripdpi-failure-classifier` by design — see the crate-level docs.
 //!
-//! Every method past the required core has a default empty body, so adding a
-//! new observation point here is a non-breaking change for existing sinks.
+//! [`RuntimeTelemetryEvent`] is `#[non_exhaustive]`, so adding a new
+//! observation point here is a non-breaking change for existing sinks.
 
 use std::io;
 use std::net::SocketAddr;
@@ -30,31 +30,38 @@ impl std::fmt::Display for ListenerAddress {
     }
 }
 
-/// Per-event telemetry port for a running proxy.
-///
-/// Required methods cover the listener/client/route lifecycle; the
-/// default-bodied methods are optional observation points an implementer may
-/// override. See the module docs for the stability contract.
-pub trait RuntimeTelemetrySink: Send + Sync {
-    fn on_listener_started(&self, bind_addr: ListenerAddress, max_clients: usize, group_count: usize);
-
-    fn on_listener_stopped(&self);
-
-    fn on_client_accepted(&self);
-
-    fn on_client_finished(&self);
-
-    fn on_client_error(&self, error: &io::Error);
-
-    fn on_route_selected(&self, target: SocketAddr, group_index: usize, host: Option<&str>, phase: &'static str);
-
-    fn on_failure_classified(&self, target: SocketAddr, failure: &ClassifiedFailure, host: Option<&str>);
-
-    fn on_client_slot_exhausted(&self) {}
-
-    fn on_upstream_connected(&self, _upstream_addr: SocketAddr, _rtt_ms: Option<u64>) {}
-
-    /// Notify that an upstream TCP connect attempt **failed**.
+/// One observation from a running proxy, handed to
+/// [`RuntimeTelemetrySink::on_event`]. Each variant names one observation
+/// point; a sink matches the variants it cares about and ignores the rest.
+#[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
+pub enum RuntimeTelemetryEvent<'a> {
+    ListenerStarted {
+        bind_addr: ListenerAddress,
+        max_clients: usize,
+        group_count: usize,
+    },
+    ListenerStopped,
+    ClientAccepted,
+    ClientFinished,
+    ClientError(&'a io::Error),
+    ClientSlotExhausted,
+    RouteSelected {
+        target: SocketAddr,
+        group_index: usize,
+        host: Option<&'a str>,
+        phase: &'static str,
+    },
+    FailureClassified {
+        target: SocketAddr,
+        failure: &'a ClassifiedFailure,
+        host: Option<&'a str>,
+    },
+    UpstreamConnected {
+        upstream_addr: SocketAddr,
+        rtt_ms: Option<u64>,
+    },
+    /// An upstream TCP connect attempt **failed**.
     ///
     /// `rtt_ms` is the wall-clock time from connect-start to the error arm
     /// (i.e. `Instant::now().duration_since(started).as_millis()` measured at
@@ -63,132 +70,150 @@ pub trait RuntimeTelemetrySink: Send + Sync {
     /// itself — only the categorical kind — so that no host / address /
     /// errno-string leaks into sinks that re-emit at lower trust levels.
     ///
-    /// Default body is a no-op so existing impls don't have to change; only
-    /// consumers that want failure-path timing override.
-    ///
     /// Cancel-safety: the caller emits synchronously between `Instant::now()`
     /// capture and the error return — no `.await` is interposed.
-    fn on_upstream_connect_failed(&self, _addr: SocketAddr, _rtt_ms: u64, _kind: io::ErrorKind) {}
-
-    /// Called after an outbound TCP socket has been created for the proxy
-    /// data plane and before any connect/protect outcome is known.
+    UpstreamConnectFailed {
+        addr: SocketAddr,
+        rtt_ms: u64,
+        kind: io::ErrorKind,
+    },
+    /// An outbound TCP socket has been created for the proxy data plane,
+    /// before any connect/protect outcome is known.
     ///
     /// The sink receives no fd, endpoint, host, or raw error details. Consumers
     /// that need owner-specific evidence count this as a socket-creation
-    /// attempt boundary only. Default body is a no-op so existing sinks remain
-    /// source-compatible.
-    fn on_upstream_socket_created(&self) {}
-
-    /// Called before the proxy data plane asks the platform protect layer to
+    /// attempt boundary only.
+    UpstreamSocketCreated,
+    /// The proxy data plane is about to ask the platform protect layer to
     /// protect a newly-created outbound TCP socket.
     ///
-    /// This hook intentionally carries no fd/path/endpoint. It is emitted only
+    /// This event intentionally carries no fd/path/endpoint. It is emitted only
     /// when the proxy owner passed a protect path and therefore requested
     /// protection for that socket.
-    fn on_upstream_protect_attempted(&self) {}
-
-    /// Called when the proxy data plane's requested socket protection succeeds.
-    fn on_upstream_protect_succeeded(&self) {}
-
-    /// Called when requested socket protection is denied by policy/permission.
-    fn on_upstream_protect_rejected(&self) {}
-
-    /// Called when requested socket protection fails for an operational reason
-    /// other than policy rejection.
-    fn on_upstream_protect_error(&self) {}
-
-    /// Called after application payload bytes from the accepted client have
-    /// been committed to the upstream TCP socket.
+    UpstreamProtectAttempted,
+    /// The proxy data plane's requested socket protection succeeded.
+    UpstreamProtectSucceeded,
+    /// Requested socket protection was denied by policy/permission.
+    UpstreamProtectRejected,
+    /// Requested socket protection failed for an operational reason other
+    /// than policy rejection.
+    UpstreamProtectError,
+    /// Application payload bytes from the accepted client have been
+    /// committed to the upstream TCP socket.
     ///
     /// Counts exclude SOCKS/HTTP proxy handshake bytes and upstream-SOCKS
     /// control handshake bytes. They include exactly the byte count the desync
     /// sender reports as committed to the real upstream write path; fake/desync
     /// overhead is excluded when the sender can distinguish it.
-    fn on_upstream_application_bytes_forwarded(&self, _bytes: u64, _epoch_ms: u64) {}
-
-    /// Called with application payload for user-visible traffic totals, TCP and
-    /// UDP: `sent` went to the upstream and `received` went to the client.
-    fn on_application_traffic(&self, _sent: u64, _received: u64) {}
-
-    /// Called when the first upstream response is received for a TLS connection,
+    UpstreamApplicationBytesForwarded {
+        bytes: u64,
+        epoch_ms: u64,
+    },
+    /// Application payload for user-visible traffic totals, TCP and UDP:
+    /// `sent` went to the upstream and `received` went to the client.
+    ApplicationTraffic {
+        sent: u64,
+        received: u64,
+    },
+    /// The first upstream response was received for a TLS connection,
     /// measuring the round-trip for the ClientHello -> ServerHello exchange.
-    /// Only called when the first outbound request starts with a TLS record byte (0x16).
-    fn on_tls_handshake_completed(&self, _target: SocketAddr, _latency_ms: u64) {}
-
-    fn on_route_advanced(
-        &self,
+    /// Only emitted when the first outbound request starts with a TLS record byte (0x16).
+    TlsHandshakeCompleted {
+        target: SocketAddr,
+        latency_ms: u64,
+    },
+    RouteAdvanced {
         target: SocketAddr,
         from_group: usize,
         to_group: usize,
         trigger: u32,
-        host: Option<&str>,
-    );
-
-    fn on_adaptive_override(
-        &self,
-        _target: SocketAddr,
-        _group_index: usize,
-        _trigger_mask: u32,
-        _failure_class: &'static str,
-        _host: Option<&str>,
-        _reason: &'static str,
-    ) {
-    }
-
-    fn on_retry_paced(&self, _target: SocketAddr, _group_index: usize, _reason: &'static str, _backoff_ms: u64) {}
-
-    fn on_morph_hint_applied(&self, _target: SocketAddr, _policy_id: &str, _family: &str) {}
-
-    fn on_morph_rollback(&self, _target: SocketAddr, _policy_id: &str, _reason: &str) {}
-
-    fn on_host_autolearn_state(
-        &self,
+        host: Option<&'a str>,
+    },
+    AdaptiveOverride {
+        target: SocketAddr,
+        group_index: usize,
+        trigger_mask: u32,
+        failure_class: &'static str,
+        host: Option<&'a str>,
+        reason: &'static str,
+    },
+    RetryPaced {
+        target: SocketAddr,
+        group_index: usize,
+        reason: &'static str,
+        backoff_ms: u64,
+    },
+    MorphHintApplied {
+        target: SocketAddr,
+        policy_id: &'a str,
+        family: &'a str,
+    },
+    MorphRollback {
+        target: SocketAddr,
+        policy_id: &'a str,
+        reason: &'a str,
+    },
+    HostAutolearnState {
         enabled: bool,
         learned_host_count: usize,
         penalized_host_count: usize,
         blocked_host_count: usize,
-        last_block_signal: Option<&str>,
-        last_block_provider: Option<&str>,
-    );
-
-    fn on_host_autolearn_event(&self, action: &'static str, host: Option<&str>, group_index: Option<usize>);
-
-    /// Called when a connection target is identified as a known Telegram DC.
+        last_block_signal: Option<&'a str>,
+        last_block_provider: Option<&'a str>,
+    },
+    HostAutolearnEvent {
+        action: &'static str,
+        host: Option<&'a str>,
+        group_index: Option<usize>,
+    },
+    /// A connection target is identified as a known Telegram DC.
     /// Fired for all Telegram IP connections, regardless of WS tunnel config.
-    fn on_telegram_dc_detected(&self, _target: SocketAddr, _dc: u8) {}
-
-    /// Called when the runtime escalates from desync to WS tunnel (fallback mode).
-    fn on_ws_tunnel_escalation(&self, _target: SocketAddr, _dc: u8, _success: bool) {}
-
-    /// Called when a WS-tunnel handshake succeeds with the fake-SNI cover
-    /// active (TLS certificate verification disabled). Fires only on the
-    /// fake-SNI path, so the cumulative counter is a deploy-time signal that
-    /// insecure-SNI connections are actually being established. Default body
-    /// is empty so adding this hook is non-breaking.
-    fn on_ws_tunnel_fake_sni_active(&self, _target: SocketAddr, _dc: u8) {}
-
-    fn on_quic_migration_status(&self, _target: SocketAddr, _status: &'static str, _reason: &'static str) {}
-
-    fn on_direct_path_learning_signal(
-        &self,
-        _authority: &str,
-        _ip_set_digest: &str,
-        _event: &'static str,
-        _strategy_family: Option<&str>,
-        _app_scope: Option<&str>,
-    ) {
-    }
-
-    /// Called once per runtime construction with the
+    TelegramDcDetected {
+        target: SocketAddr,
+        dc: u8,
+    },
+    /// The runtime escalates from desync to WS tunnel (fallback mode).
+    WsTunnelEscalation {
+        target: SocketAddr,
+        dc: u8,
+        success: bool,
+    },
+    /// A WS-tunnel handshake succeeded with the fake-SNI cover active (TLS
+    /// certificate verification disabled). Fires only on the fake-SNI path,
+    /// so the cumulative counter is a deploy-time signal that insecure-SNI
+    /// connections are actually being established.
+    WsTunnelFakeSniActive {
+        target: SocketAddr,
+        dc: u8,
+    },
+    QuicMigrationStatus {
+        target: SocketAddr,
+        status: &'static str,
+        reason: &'static str,
+    },
+    DirectPathLearningSignal {
+        authority: &'a str,
+        ip_set_digest: &'a str,
+        event: &'static str,
+        strategy_family: Option<&'a str>,
+        app_scope: Option<&'a str>,
+    },
+    /// Emitted once per runtime construction with the
     /// [`RuntimeDecisionSnapshot`] the `RuntimeDecisionEngine` produced
     /// from the current config / context / network-scope inputs. Sinks may
     /// project it into structured telemetry, dump for debug, or ignore.
-    /// Default body is empty so adding this hook is non-breaking — existing
-    /// sinks continue to compile and emit no decision-snapshot event.
     ///
     /// No `schemaVersion` is bumped: the snapshot is the runtime's
     /// per-feature view of `ProxyRuntimeContext` (whose wire shape is
     /// owned by `ripdpi-proxy-config`) and carries no schema-versioned
     /// fields of its own.
-    fn on_runtime_decision_snapshot(&self, _snapshot: &RuntimeDecisionSnapshot) {}
+    RuntimeDecisionSnapshot(&'a RuntimeDecisionSnapshot),
+}
+
+/// Per-event telemetry port for a running proxy.
+///
+/// The runtime reports every observation through [`Self::on_event`]; see the
+/// module docs for the stability contract.
+pub trait RuntimeTelemetrySink: Send + Sync {
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>);
 }

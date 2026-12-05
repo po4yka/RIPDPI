@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io;
 use std::net::{SocketAddr, TcpStream};
@@ -72,9 +73,9 @@ where
 fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: WsTunnelResult) -> bool {
     match result {
         WsTunnelResult::ValidatedMtproto { dc } => {
-            state.note_ws_tunnel_escalation(target, dc.number(), true);
+            state.emit(RuntimeTelemetryEvent::WsTunnelEscalation { target, dc: dc.number(), success: true });
             if state.ws_tunnel_fake_sni_active() {
-                state.note_ws_tunnel_fake_sni_active(target, dc.number());
+                state.emit(RuntimeTelemetryEvent::WsTunnelFakeSniActive { target, dc: dc.number() });
             }
             true
         }
@@ -99,7 +100,7 @@ fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: W
                 dc.raw(),
                 dc.class()
             );
-            state.note_ws_tunnel_escalation(target, dc.number(), false);
+            state.emit(RuntimeTelemetryEvent::WsTunnelEscalation { target, dc: dc.number(), success: false });
             false
         }
         WsTunnelResult::WsOpenOrRelayFailed { dc, error, .. } => {
@@ -108,7 +109,7 @@ fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: W
                 dc.raw(),
                 dc.class()
             );
-            state.note_ws_tunnel_escalation(target, dc.number(), false);
+            state.emit(RuntimeTelemetryEvent::WsTunnelEscalation { target, dc: dc.number(), success: false });
             false
         }
     }
@@ -116,6 +117,6 @@ fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: W
 
 fn record_ws_tunnel_failure(target: SocketAddr, state: &RuntimeState) {
     if let Some(dc) = RuntimeState::detect_telegram_dc(target) {
-        state.note_ws_tunnel_escalation(target, dc, false);
+        state.emit(RuntimeTelemetryEvent::WsTunnelEscalation { target, dc, success: false });
     }
 }

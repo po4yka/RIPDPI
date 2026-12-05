@@ -59,62 +59,13 @@ mod tests {
         }
     }
 
+    use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
+
     impl ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetrySink for RecordingLearnerSink {
-        fn on_listener_started(
-            &self,
-            _bind_addr: ripdpi_proxy_runtime_adapter::model::runtime_api::ListenerAddress,
-            _max_clients: usize,
-            _group_count: usize,
-        ) {
-        }
-        fn on_listener_stopped(&self) {}
-        fn on_client_accepted(&self) {}
-        fn on_client_finished(&self) {}
-        fn on_client_error(&self, _error: &io::Error) {}
-        fn on_route_selected(
-            &self,
-            _target: SocketAddr,
-            _group_index: usize,
-            _host: Option<&str>,
-            _phase: &'static str,
-        ) {
-        }
-        fn on_failure_classified(
-            &self,
-            _target: SocketAddr,
-            _failure: &crate::runtime::state::model::failure::RuntimeClassifiedFailure,
-            _host: Option<&str>,
-        ) {
-        }
-        fn on_route_advanced(
-            &self,
-            _target: SocketAddr,
-            _from_group: usize,
-            _to_group: usize,
-            _trigger: u32,
-            _host: Option<&str>,
-        ) {
-        }
-        fn on_host_autolearn_state(
-            &self,
-            _enabled: bool,
-            _learned_host_count: usize,
-            _penalized_host_count: usize,
-            _blocked_host_count: usize,
-            _last_block_signal: Option<&str>,
-            _last_block_provider: Option<&str>,
-        ) {
-        }
-        fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
-        fn on_direct_path_learning_signal(
-            &self,
-            _authority: &str,
-            _ip_set_digest: &str,
-            event: &'static str,
-            _strategy_family: Option<&str>,
-            _app_scope: Option<&str>,
-        ) {
-            self.signals.lock().expect("learner signals lock").push(event);
+        fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+            if let RuntimeTelemetryEvent::DirectPathLearningSignal { event, .. } = event {
+                self.signals.lock().expect("learner signals lock").push(event);
+            }
         }
     }
 

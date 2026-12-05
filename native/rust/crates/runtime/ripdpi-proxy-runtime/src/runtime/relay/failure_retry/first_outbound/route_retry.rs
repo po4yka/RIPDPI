@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -150,7 +151,7 @@ pub(super) fn handle_first_response_failure(
     if let Some(bytes) = context.response_bytes {
         session_state.observe_retry_response_payload(&bytes);
         client.write_all(&bytes)?;
-        context.state.note_application_traffic(0, bytes.len() as u64);
+        context.state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
         return Ok(None);
     }
     if context.failure.class == RuntimeFailureClass::SilentDrop {

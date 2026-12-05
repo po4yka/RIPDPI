@@ -3,6 +3,7 @@ mod client_job;
 mod proxy_listener;
 mod worker_pool;
 
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::io;
 use std::sync::Arc as StdArc;
 
@@ -114,7 +115,11 @@ pub(super) fn run_proxy_with_listener_internal(
     }
     let _host_probe = super::probes::HostRecheck::install(&state);
     let client_capacity = state.listener_client_capacity();
-    state.note_listener_started(listener_addr, client_capacity, state.listener_route_group_count());
+    state.emit(RuntimeTelemetryEvent::ListenerStarted {
+        bind_addr: listener_addr,
+        max_clients: client_capacity,
+        group_count: state.listener_route_group_count(),
+    });
     // Drain any autolearn events accumulated during policy load so that
     // telemetry reflects the initial state before any connections arrive.
     // The policy port's ServicesState::drop handles persistence on shutdown.

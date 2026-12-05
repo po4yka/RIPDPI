@@ -102,7 +102,11 @@ pub fn emit_morph_hint_applied(
     let Some(family) = family.as_deref().filter(|value| !value.is_empty()) else {
         return;
     };
-    telemetry.on_morph_hint_applied(target, morph_policy_id(policy), family);
+    telemetry.on_event(super::runtime_api::RuntimeTelemetryEvent::MorphHintApplied {
+        target,
+        policy_id: morph_policy_id(policy),
+        family,
+    });
 }
 
 pub fn emit_morph_rollback(
@@ -121,7 +125,11 @@ pub fn emit_morph_rollback(
     if reason.is_empty() {
         return;
     }
-    telemetry.on_morph_rollback(target, morph_policy_id(policy), reason);
+    telemetry.on_event(super::runtime_api::RuntimeTelemetryEvent::MorphRollback {
+        target,
+        policy_id: morph_policy_id(policy),
+        reason,
+    });
 }
 
 #[cfg(test)]

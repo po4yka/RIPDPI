@@ -1,30 +1,22 @@
 use super::*;
 use std::io::{Read, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener};
+use std::net::{Ipv4Addr, TcpListener};
 use std::os::fd::AsRawFd;
 use std::time::Duration;
 
 use crate::runtime::relay::failure_retry::prepare_relay;
 use crate::runtime::state::model::config::RuntimeConfig;
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
-use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_proxy_runtime_adapter::model::runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
 
 #[derive(Default)]
 struct Recorder(std::sync::Mutex<Vec<String>>);
 impl RuntimeTelemetrySink for Recorder {
-    fn on_listener_started(&self, _: ListenerAddress, _: usize, _: usize) {}
-    fn on_listener_stopped(&self) {}
-    fn on_client_accepted(&self) {}
-    fn on_client_finished(&self) {}
-    fn on_client_error(&self, _: &io::Error) {}
-    fn on_route_selected(&self, _: SocketAddr, _: usize, _: Option<&str>, _: &'static str) {}
-    fn on_failure_classified(&self, _: SocketAddr, f: &ClassifiedFailure, _: Option<&str>) {
-        self.0.lock().unwrap().push(format!("{}: {}", f.class.as_str(), f.evidence.summary));
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        if let RuntimeTelemetryEvent::FailureClassified { failure: f, .. } = event {
+            self.0.lock().unwrap().push(format!("{}: {}", f.class.as_str(), f.evidence.summary));
+        }
     }
-    fn on_route_advanced(&self, _: SocketAddr, _: usize, _: usize, _: u32, _: Option<&str>) {}
-    fn on_host_autolearn_state(&self, _: bool, _: usize, _: usize, _: usize, _: Option<&str>, _: Option<&str>) {}
-    fn on_host_autolearn_event(&self, _: &'static str, _: Option<&str>, _: Option<usize>) {}
 }
 
 fn pair() -> (TcpStream, TcpStream) {

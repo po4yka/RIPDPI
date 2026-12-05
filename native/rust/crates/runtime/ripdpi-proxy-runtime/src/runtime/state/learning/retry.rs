@@ -1,4 +1,5 @@
 use crate::runtime::state::*;
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 
 impl RuntimeState {
     pub(in crate::runtime) fn note_retry_success(
@@ -63,7 +64,12 @@ impl RuntimeState {
         {
             return;
         }
-        self.note_retry_paced(target, route.group_index, "candidate_order_diversified", 0);
+        self.emit(RuntimeTelemetryEvent::RetryPaced {
+            target,
+            group_index: route.group_index,
+            reason: "candidate_order_diversified",
+            backoff_ms: 0,
+        });
     }
     pub(in crate::runtime) fn apply_retry_pacing_before_connect(
         &self,
@@ -83,7 +89,7 @@ impl RuntimeState {
             now_ms,
             &|target, group_index, reason, backoff_ms| {
                 if let Some(tel) = &telemetry {
-                    tel.on_retry_paced(target, group_index, reason, backoff_ms);
+                    tel.on_event(RuntimeTelemetryEvent::RetryPaced { target, group_index, reason, backoff_ms });
                 }
             },
         )

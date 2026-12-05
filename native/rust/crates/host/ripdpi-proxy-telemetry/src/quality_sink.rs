@@ -24,17 +24,13 @@
 //! only accepts one sink, so composition lives at the call-site rather
 //! than the API.
 
-use std::io;
-use std::net::SocketAddr;
 use std::sync::Arc;
 
 use std::sync::LazyLock;
 
 use crate::ProxyTelemetryState;
-use ripdpi_failure_classifier::ClassifiedFailure;
 use ripdpi_quality::{QualitySample, QualityWindow, TransportKind};
-use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
-use ripdpi_runtime_decision_ports::snapshots::RuntimeDecisionSnapshot;
+use ripdpi_runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
 
 /// Process-wide TCP-proxy connection-quality window.
 ///
@@ -93,57 +89,22 @@ impl QualityWindowSink {
 }
 
 impl RuntimeTelemetrySink for QualityWindowSink {
-    fn on_listener_started(&self, _bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {}
-
-    fn on_listener_stopped(&self) {}
-
-    fn on_client_accepted(&self) {}
-
-    fn on_client_finished(&self) {}
-
-    fn on_client_error(&self, _error: &io::Error) {}
-
-    fn on_route_selected(&self, _target: SocketAddr, _group_index: usize, _host: Option<&str>, _phase: &'static str) {}
-
-    fn on_failure_classified(&self, _target: SocketAddr, _failure: &ClassifiedFailure, _host: Option<&str>) {}
-
-    fn on_route_advanced(
-        &self,
-        _target: SocketAddr,
-        _from_group: usize,
-        _to_group: usize,
-        _trigger: u32,
-        _host: Option<&str>,
-    ) {
-    }
-
-    fn on_host_autolearn_state(
-        &self,
-        _enabled: bool,
-        _learned_host_count: usize,
-        _penalized_host_count: usize,
-        _blocked_host_count: usize,
-        _last_block_signal: Option<&str>,
-        _last_block_provider: Option<&str>,
-    ) {
-    }
-
-    fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
-
-    fn on_upstream_connected(&self, _upstream_addr: SocketAddr, rtt_ms: Option<u64>) {
-        // Success path: only record when the producer measured an RTT.
-        // `rtt_ms == None` means the connect path completed without a
-        // wall-clock measurement (e.g. cached/synthetic success) — recording
-        // those would skew the histogram and the RFC 3550 jitter accumulator.
-        if let Some(rtt_ms) = rtt_ms {
-            self.window.record(QualitySample { rtt_ms, succeeded: true, loss_pct: 0.0 });
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            // Success path: only record when the producer measured an RTT.
+            // `rtt_ms == None` means the connect path completed without a
+            // wall-clock measurement (e.g. cached/synthetic success) — recording
+            // those would skew the histogram and the RFC 3550 jitter accumulator.
+            RuntimeTelemetryEvent::UpstreamConnected { rtt_ms: Some(rtt_ms), .. } => {
+                self.window.record(QualitySample { rtt_ms, succeeded: true, loss_pct: 0.0 });
+            }
+            RuntimeTelemetryEvent::UpstreamConnectFailed { .. } => {
+                // Failure path: increments the loss counter; rtt is undefined for
+                // failed connects and is intentionally NOT fed into the histogram.
+                self.window.record(QualitySample { rtt_ms: 0, succeeded: false, loss_pct: 0.0 });
+            }
+            _ => {}
         }
-    }
-
-    fn on_upstream_connect_failed(&self, _addr: SocketAddr, _rtt_ms: u64, _kind: io::ErrorKind) {
-        // Failure path: increments the loss counter; rtt is undefined for
-        // failed connects and is intentionally NOT fed into the histogram.
-        self.window.record(QualitySample { rtt_ms: 0, succeeded: false, loss_pct: 0.0 });
     }
 }
 
@@ -175,203 +136,9 @@ impl CompositeProxyTelemetrySink {
 }
 
 impl RuntimeTelemetrySink for CompositeProxyTelemetrySink {
-    fn on_listener_started(&self, bind_addr: ListenerAddress, max_clients: usize, group_count: usize) {
-        self.primary.on_listener_started(bind_addr, max_clients, group_count);
-        self.quality.on_listener_started(bind_addr, max_clients, group_count);
-    }
-
-    fn on_listener_stopped(&self) {
-        self.primary.on_listener_stopped();
-        self.quality.on_listener_stopped();
-    }
-
-    fn on_client_accepted(&self) {
-        self.primary.on_client_accepted();
-        self.quality.on_client_accepted();
-    }
-
-    fn on_client_finished(&self) {
-        self.primary.on_client_finished();
-        self.quality.on_client_finished();
-    }
-
-    fn on_client_error(&self, error: &io::Error) {
-        self.primary.on_client_error(error);
-        self.quality.on_client_error(error);
-    }
-
-    fn on_route_selected(&self, target: SocketAddr, group_index: usize, host: Option<&str>, phase: &'static str) {
-        self.primary.on_route_selected(target, group_index, host, phase);
-        self.quality.on_route_selected(target, group_index, host, phase);
-    }
-
-    fn on_failure_classified(&self, target: SocketAddr, failure: &ClassifiedFailure, host: Option<&str>) {
-        self.primary.on_failure_classified(target, failure, host);
-        self.quality.on_failure_classified(target, failure, host);
-    }
-
-    fn on_client_slot_exhausted(&self) {
-        self.primary.on_client_slot_exhausted();
-        self.quality.on_client_slot_exhausted();
-    }
-
-    fn on_upstream_connected(&self, upstream_addr: SocketAddr, rtt_ms: Option<u64>) {
-        self.primary.on_upstream_connected(upstream_addr, rtt_ms);
-        self.quality.on_upstream_connected(upstream_addr, rtt_ms);
-    }
-
-    fn on_upstream_connect_failed(&self, addr: SocketAddr, rtt_ms: u64, kind: io::ErrorKind) {
-        self.primary.on_upstream_connect_failed(addr, rtt_ms, kind);
-        self.quality.on_upstream_connect_failed(addr, rtt_ms, kind);
-    }
-
-    fn on_upstream_socket_created(&self) {
-        self.primary.on_upstream_socket_created();
-        self.quality.on_upstream_socket_created();
-    }
-
-    fn on_upstream_protect_attempted(&self) {
-        self.primary.on_upstream_protect_attempted();
-        self.quality.on_upstream_protect_attempted();
-    }
-
-    fn on_upstream_protect_succeeded(&self) {
-        self.primary.on_upstream_protect_succeeded();
-        self.quality.on_upstream_protect_succeeded();
-    }
-
-    fn on_upstream_protect_rejected(&self) {
-        self.primary.on_upstream_protect_rejected();
-        self.quality.on_upstream_protect_rejected();
-    }
-
-    fn on_upstream_protect_error(&self) {
-        self.primary.on_upstream_protect_error();
-        self.quality.on_upstream_protect_error();
-    }
-
-    fn on_upstream_application_bytes_forwarded(&self, bytes: u64, epoch_ms: u64) {
-        self.primary.on_upstream_application_bytes_forwarded(bytes, epoch_ms);
-        self.quality.on_upstream_application_bytes_forwarded(bytes, epoch_ms);
-    }
-
-    fn on_application_traffic(&self, sent: u64, received: u64) {
-        self.primary.on_application_traffic(sent, received);
-        self.quality.on_application_traffic(sent, received);
-    }
-
-    fn on_tls_handshake_completed(&self, target: SocketAddr, latency_ms: u64) {
-        self.primary.on_tls_handshake_completed(target, latency_ms);
-        self.quality.on_tls_handshake_completed(target, latency_ms);
-    }
-
-    fn on_route_advanced(
-        &self,
-        target: SocketAddr,
-        from_group: usize,
-        to_group: usize,
-        trigger: u32,
-        host: Option<&str>,
-    ) {
-        self.primary.on_route_advanced(target, from_group, to_group, trigger, host);
-        self.quality.on_route_advanced(target, from_group, to_group, trigger, host);
-    }
-
-    fn on_adaptive_override(
-        &self,
-        target: SocketAddr,
-        group_index: usize,
-        trigger_mask: u32,
-        failure_class: &'static str,
-        host: Option<&str>,
-        reason: &'static str,
-    ) {
-        self.primary.on_adaptive_override(target, group_index, trigger_mask, failure_class, host, reason);
-        self.quality.on_adaptive_override(target, group_index, trigger_mask, failure_class, host, reason);
-    }
-
-    fn on_retry_paced(&self, target: SocketAddr, group_index: usize, reason: &'static str, backoff_ms: u64) {
-        self.primary.on_retry_paced(target, group_index, reason, backoff_ms);
-        self.quality.on_retry_paced(target, group_index, reason, backoff_ms);
-    }
-
-    fn on_morph_hint_applied(&self, target: SocketAddr, policy_id: &str, family: &str) {
-        self.primary.on_morph_hint_applied(target, policy_id, family);
-        self.quality.on_morph_hint_applied(target, policy_id, family);
-    }
-
-    fn on_morph_rollback(&self, target: SocketAddr, policy_id: &str, reason: &str) {
-        self.primary.on_morph_rollback(target, policy_id, reason);
-        self.quality.on_morph_rollback(target, policy_id, reason);
-    }
-
-    fn on_host_autolearn_state(
-        &self,
-        enabled: bool,
-        learned_host_count: usize,
-        penalized_host_count: usize,
-        blocked_host_count: usize,
-        last_block_signal: Option<&str>,
-        last_block_provider: Option<&str>,
-    ) {
-        self.primary.on_host_autolearn_state(
-            enabled,
-            learned_host_count,
-            penalized_host_count,
-            blocked_host_count,
-            last_block_signal,
-            last_block_provider,
-        );
-        self.quality.on_host_autolearn_state(
-            enabled,
-            learned_host_count,
-            penalized_host_count,
-            blocked_host_count,
-            last_block_signal,
-            last_block_provider,
-        );
-    }
-
-    fn on_host_autolearn_event(&self, action: &'static str, host: Option<&str>, group_index: Option<usize>) {
-        self.primary.on_host_autolearn_event(action, host, group_index);
-        self.quality.on_host_autolearn_event(action, host, group_index);
-    }
-
-    fn on_telegram_dc_detected(&self, target: SocketAddr, dc: u8) {
-        self.primary.on_telegram_dc_detected(target, dc);
-        self.quality.on_telegram_dc_detected(target, dc);
-    }
-
-    fn on_ws_tunnel_escalation(&self, target: SocketAddr, dc: u8, success: bool) {
-        self.primary.on_ws_tunnel_escalation(target, dc, success);
-        self.quality.on_ws_tunnel_escalation(target, dc, success);
-    }
-
-    fn on_ws_tunnel_fake_sni_active(&self, target: SocketAddr, dc: u8) {
-        self.primary.on_ws_tunnel_fake_sni_active(target, dc);
-        self.quality.on_ws_tunnel_fake_sni_active(target, dc);
-    }
-
-    fn on_quic_migration_status(&self, target: SocketAddr, status: &'static str, reason: &'static str) {
-        self.primary.on_quic_migration_status(target, status, reason);
-        self.quality.on_quic_migration_status(target, status, reason);
-    }
-
-    fn on_direct_path_learning_signal(
-        &self,
-        authority: &str,
-        ip_set_digest: &str,
-        event: &'static str,
-        strategy_family: Option<&str>,
-        app_scope: Option<&str>,
-    ) {
-        self.primary.on_direct_path_learning_signal(authority, ip_set_digest, event, strategy_family, app_scope);
-        self.quality.on_direct_path_learning_signal(authority, ip_set_digest, event, strategy_family, app_scope);
-    }
-
-    fn on_runtime_decision_snapshot(&self, snapshot: &RuntimeDecisionSnapshot) {
-        self.primary.on_runtime_decision_snapshot(snapshot);
-        self.quality.on_runtime_decision_snapshot(snapshot);
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        self.primary.on_event(event);
+        self.quality.on_event(event);
     }
 }
 
@@ -380,7 +147,8 @@ mod tests {
     use super::*;
     use crate::ProxyTelemetryState;
     use serde_json::Value;
-    use std::net::{IpAddr, Ipv4Addr};
+    use std::io;
+    use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
     fn test_observer() -> Arc<ProxyTelemetryState> {
         Arc::new(ProxyTelemetryState::new(None))
@@ -397,7 +165,7 @@ mod tests {
         let sink = QualityWindowSink::with_window(window.clone());
 
         let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 443);
-        sink.on_upstream_connected(addr, Some(42));
+        sink.on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: addr, rtt_ms: Some(42) });
 
         let snapshot = window.snapshot().expect("snapshot present after record");
         assert_eq!(snapshot.sample_count, 1, "successful connect with rtt counts as one sample");
@@ -411,7 +179,7 @@ mod tests {
         let sink = QualityWindowSink::with_window(window.clone());
 
         let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 443);
-        sink.on_upstream_connected(addr, None);
+        sink.on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: addr, rtt_ms: None });
 
         // No sample recorded -> snapshot remains None.
         assert!(window.snapshot().is_none(), "rtt-less success must not produce a sample");
@@ -423,7 +191,11 @@ mod tests {
         let sink = QualityWindowSink::with_window(window.clone());
 
         let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 443);
-        sink.on_upstream_connect_failed(addr, 1_500, io::ErrorKind::ConnectionRefused);
+        sink.on_event(RuntimeTelemetryEvent::UpstreamConnectFailed {
+            addr,
+            rtt_ms: 1_500,
+            kind: io::ErrorKind::ConnectionRefused,
+        });
 
         let snapshot = window.snapshot().expect("snapshot present after failure");
         assert_eq!(snapshot.sample_count, 0, "failed connect must not enter the histogram");
@@ -436,8 +208,12 @@ mod tests {
         let composite = CompositeProxyTelemetrySink::with_quality_window(test_observer(), window.clone());
 
         let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 443);
-        composite.on_upstream_connected(addr, Some(17));
-        composite.on_upstream_connect_failed(addr, 500, io::ErrorKind::TimedOut);
+        composite.on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: addr, rtt_ms: Some(17) });
+        composite.on_event(RuntimeTelemetryEvent::UpstreamConnectFailed {
+            addr,
+            rtt_ms: 500,
+            kind: io::ErrorKind::TimedOut,
+        });
 
         let snapshot = window.snapshot().expect("snapshot present after composite");
         assert_eq!(snapshot.sample_count, 1, "one successful rtt sample landed in the histogram");

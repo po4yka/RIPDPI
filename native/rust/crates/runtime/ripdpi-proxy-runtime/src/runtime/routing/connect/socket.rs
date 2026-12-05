@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::io;
 use std::net::{IpAddr, SocketAddr, TcpStream};
 use std::time::Duration;
@@ -13,18 +14,18 @@ struct RuntimeConnectObserver<'a> {
 
 impl connect_platform::TcpConnectObserver for RuntimeConnectObserver<'_> {
     fn on_socket_created(&self) {
-        self.state.note_upstream_socket_created();
+        self.state.emit(RuntimeTelemetryEvent::UpstreamSocketCreated);
     }
 
     fn on_protect_attempted(&self) {
-        self.state.note_upstream_protect_attempted();
+        self.state.emit(RuntimeTelemetryEvent::UpstreamProtectAttempted);
     }
 
     fn on_protect_finished(&self, outcome: ProtectObservationOutcome) {
         match outcome {
-            ProtectObservationOutcome::Succeeded => self.state.note_upstream_protect_succeeded(),
-            ProtectObservationOutcome::Rejected => self.state.note_upstream_protect_rejected(),
-            ProtectObservationOutcome::Error => self.state.note_upstream_protect_error(),
+            ProtectObservationOutcome::Succeeded => self.state.emit(RuntimeTelemetryEvent::UpstreamProtectSucceeded),
+            ProtectObservationOutcome::Rejected => self.state.emit(RuntimeTelemetryEvent::UpstreamProtectRejected),
+            ProtectObservationOutcome::Error => self.state.emit(RuntimeTelemetryEvent::UpstreamProtectError),
         }
     }
 }

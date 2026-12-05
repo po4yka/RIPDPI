@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io;
 use std::net::Shutdown;
@@ -16,8 +17,8 @@ pub(crate) fn process_client_job(job: ClientJob) {
     let _active_client = match state.register_active_client_socket(&client) {
         Ok(guard) => guard,
         Err(err) => {
-            state.note_client_error(&err);
-            state.note_client_finished();
+            state.emit(RuntimeTelemetryEvent::ClientError(&err));
+            state.emit(RuntimeTelemetryEvent::ClientFinished);
             let _ = client.shutdown(Shutdown::Both);
             return;
         }
@@ -39,10 +40,10 @@ pub(crate) fn process_client_job(job: ClientJob) {
             tracing::error!(io_error_kind = ?err.kind(), os_error_code = err.raw_os_error(), "ripdpi client error");
         }
         if counts_as_client_error(shutting_down, err) {
-            state.note_client_error(err);
+            state.emit(RuntimeTelemetryEvent::ClientError(err));
         }
     }
-    state.note_client_finished();
+    state.emit(RuntimeTelemetryEvent::ClientFinished);
 }
 
 /// Returns `true` for I/O errors that are expected when the proxy shuts down

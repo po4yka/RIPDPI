@@ -11,7 +11,7 @@ use std::thread;
 use golden_test_support::{assert_text_golden, canonicalize_json_with};
 use ripdpi_failure_classifier::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
 use ripdpi_native_log::{EventRingBuffers, EventRingLayer, RingConfig};
-use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetryEvent, RuntimeTelemetrySink};
 use ripdpi_telemetry::LatencyDistributions;
 use serde_json::Value;
 use tracing_subscriber::prelude::*;
@@ -61,7 +61,11 @@ fn snapshot_with_captured_events(state: &ProxyTelemetryState, buffers: &EventRin
 fn unix_listener_reports_only_the_unix_marker() {
     let state = Arc::new(ProxyTelemetryState::new(None));
 
-    state.on_listener_started(ListenerAddress::Unix, 256, 1);
+    state.on_event(RuntimeTelemetryEvent::ListenerStarted {
+        bind_addr: ListenerAddress::Unix,
+        max_clients: 256,
+        group_count: 1,
+    });
 
     assert_eq!(state.snapshot().listener_address.as_deref(), Some("unix"));
 }
@@ -73,15 +77,41 @@ fn proxy_telemetry_observer_updates_snapshot_and_drains_events() {
         let listener = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 1080)));
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-        state.on_listener_started(listener, 256, 3);
-        state.on_client_accepted();
-        state.on_route_selected(target, 1, Some("example.org"), "connect");
-        state.on_upstream_connected(target, Some(87));
-        state.on_route_advanced(target, 1, 2, 7, Some("example.org"));
-        state.on_host_autolearn_state(true, 4, 1, 2, Some("tcp_reset"), Some("rkn"));
-        state.on_host_autolearn_event("host_promoted", Some("example.org"), Some(2));
-        state.on_client_error(&std::io::Error::other("boom"));
-        state.on_client_finished();
+        state.on_event(RuntimeTelemetryEvent::ListenerStarted {
+            bind_addr: listener,
+            max_clients: 256,
+            group_count: 3,
+        });
+        state.on_event(RuntimeTelemetryEvent::ClientAccepted);
+        state.on_event(RuntimeTelemetryEvent::RouteSelected {
+            target,
+            group_index: 1,
+            host: Some("example.org"),
+            phase: "connect",
+        });
+        state.on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: target, rtt_ms: Some(87) });
+        state.on_event(RuntimeTelemetryEvent::RouteAdvanced {
+            target,
+            from_group: 1,
+            to_group: 2,
+            trigger: 7,
+            host: Some("example.org"),
+        });
+        state.on_event(RuntimeTelemetryEvent::HostAutolearnState {
+            enabled: true,
+            learned_host_count: 4,
+            penalized_host_count: 1,
+            blocked_host_count: 2,
+            last_block_signal: Some("tcp_reset"),
+            last_block_provider: Some("rkn"),
+        });
+        state.on_event(RuntimeTelemetryEvent::HostAutolearnEvent {
+            action: "host_promoted",
+            host: Some("example.org"),
+            group_index: Some(2),
+        });
+        state.on_event(RuntimeTelemetryEvent::ClientError(&std::io::Error::other("boom")));
+        state.on_event(RuntimeTelemetryEvent::ClientFinished);
 
         let first = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(first.state, "running");
@@ -113,7 +143,7 @@ fn proxy_telemetry_observer_updates_snapshot_and_drains_events() {
         assert!(second.native_events.is_empty());
         assert_eq!(second.total_sessions, 1);
 
-        state.on_listener_stopped();
+        state.on_event(RuntimeTelemetryEvent::ListenerStopped);
         let stopped = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(stopped.state, "idle");
         assert_eq!(stopped.active_sessions, 0);
@@ -128,23 +158,31 @@ fn proxy_forwarding_evidence_counts_protect_outcomes_and_bytes_without_sensitive
     let listener = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 1080)));
     let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-    state.on_listener_started(listener, 256, 1);
-    state.on_client_accepted();
-    state.on_upstream_socket_created();
-    state.on_upstream_protect_attempted();
-    state.on_upstream_protect_succeeded();
-    state.on_upstream_connected(target, Some(42));
-    state.on_upstream_socket_created();
-    state.on_upstream_protect_attempted();
-    state.on_upstream_protect_rejected();
-    state.on_upstream_connect_failed(target, 7, std::io::ErrorKind::PermissionDenied);
-    state.on_upstream_socket_created();
-    state.on_upstream_protect_attempted();
-    state.on_upstream_protect_error();
-    state.on_upstream_connect_failed(target, 9, std::io::ErrorKind::ConnectionRefused);
-    state.on_upstream_application_bytes_forwarded(128, 1_000);
-    state.on_upstream_application_bytes_forwarded(0, 1_100);
-    state.on_upstream_application_bytes_forwarded(384, 1_200);
+    state.on_event(RuntimeTelemetryEvent::ListenerStarted { bind_addr: listener, max_clients: 256, group_count: 1 });
+    state.on_event(RuntimeTelemetryEvent::ClientAccepted);
+    state.on_event(RuntimeTelemetryEvent::UpstreamSocketCreated);
+    state.on_event(RuntimeTelemetryEvent::UpstreamProtectAttempted);
+    state.on_event(RuntimeTelemetryEvent::UpstreamProtectSucceeded);
+    state.on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: target, rtt_ms: Some(42) });
+    state.on_event(RuntimeTelemetryEvent::UpstreamSocketCreated);
+    state.on_event(RuntimeTelemetryEvent::UpstreamProtectAttempted);
+    state.on_event(RuntimeTelemetryEvent::UpstreamProtectRejected);
+    state.on_event(RuntimeTelemetryEvent::UpstreamConnectFailed {
+        addr: target,
+        rtt_ms: 7,
+        kind: std::io::ErrorKind::PermissionDenied,
+    });
+    state.on_event(RuntimeTelemetryEvent::UpstreamSocketCreated);
+    state.on_event(RuntimeTelemetryEvent::UpstreamProtectAttempted);
+    state.on_event(RuntimeTelemetryEvent::UpstreamProtectError);
+    state.on_event(RuntimeTelemetryEvent::UpstreamConnectFailed {
+        addr: target,
+        rtt_ms: 9,
+        kind: std::io::ErrorKind::ConnectionRefused,
+    });
+    state.on_event(RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded { bytes: 128, epoch_ms: 1_000 });
+    state.on_event(RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded { bytes: 0, epoch_ms: 1_100 });
+    state.on_event(RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded { bytes: 384, epoch_ms: 1_200 });
 
     let evidence = state.forwarding_evidence_snapshot();
     assert_eq!(evidence.proxy_client_sockets_accepted, 1);
@@ -169,9 +207,9 @@ fn proxy_forwarding_evidence_counts_protect_outcomes_and_bytes_without_sensitive
 fn application_traffic_reaches_proxy_tunnel_stats() {
     let state = Arc::new(ProxyTelemetryState::new(None));
 
-    state.on_application_traffic(1_200, 0);
-    state.on_application_traffic(0, 3_400);
-    state.on_application_traffic(800, 600);
+    state.on_event(RuntimeTelemetryEvent::ApplicationTraffic { sent: 1_200, received: 0 });
+    state.on_event(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: 3_400 });
+    state.on_event(RuntimeTelemetryEvent::ApplicationTraffic { sent: 800, received: 600 });
 
     let stats = state.snapshot().tunnel_stats;
     assert_eq!(stats.tx_bytes, 2_000);
@@ -217,7 +255,8 @@ fn proxy_forwarding_evidence_concurrent_byte_publication_preserves_timestamp_bou
         let start = start.clone();
         writers.push(thread::spawn(move || {
             start.wait();
-            state.on_upstream_application_bytes_forwarded(100, timestamp);
+            state
+                .on_event(RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded { bytes: 100, epoch_ms: timestamp });
         }));
     }
 
@@ -253,7 +292,12 @@ fn proxy_retry_pacing_telemetry_tracks_backoff_and_diversification_separately() 
         let state = Arc::new(ProxyTelemetryState::new(None));
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-        state.on_retry_paced(target, 1, "same_signature_retry", 700);
+        state.on_event(RuntimeTelemetryEvent::RetryPaced {
+            target,
+            group_index: 1,
+            reason: "same_signature_retry",
+            backoff_ms: 700,
+        });
         let paced = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(paced.retry_paced_count, 1);
         assert_eq!(paced.last_retry_backoff_ms, Some(700));
@@ -261,7 +305,12 @@ fn proxy_retry_pacing_telemetry_tracks_backoff_and_diversification_separately() 
         assert_eq!(paced.candidate_diversification_count, 0);
         assert_eq!(paced.native_events.len(), 1);
 
-        state.on_retry_paced(target, 2, "candidate_order_diversified", 0);
+        state.on_event(RuntimeTelemetryEvent::RetryPaced {
+            target,
+            group_index: 2,
+            reason: "candidate_order_diversified",
+            backoff_ms: 0,
+        });
         let diversified = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(diversified.retry_paced_count, 1);
         assert_eq!(diversified.last_retry_backoff_ms, None);
@@ -277,8 +326,8 @@ fn proxy_ws_tunnel_events_preserve_proxy_snapshot_contract() {
         let state = Arc::new(ProxyTelemetryState::new(None));
         let target = SocketAddr::from(([149, 154, 167, 51], 443));
 
-        state.on_telegram_dc_detected(target, 2);
-        state.on_ws_tunnel_escalation(target, 2, false);
+        state.on_event(RuntimeTelemetryEvent::TelegramDcDetected { target, dc: 2 });
+        state.on_event(RuntimeTelemetryEvent::WsTunnelEscalation { target, dc: 2, success: false });
 
         let snapshot = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(snapshot.last_target.as_deref(), Some("149.154.167.51:443"));
@@ -298,8 +347,8 @@ fn proxy_ws_tunnel_fake_sni_counter_increments_and_surfaces_in_snapshot() {
 
         assert_eq!(snapshot_with_captured_events(&state, &buffers).ws_tunnel_fake_sni_active, 0);
 
-        state.on_ws_tunnel_fake_sni_active(target, 2);
-        state.on_ws_tunnel_fake_sni_active(target, 2);
+        state.on_event(RuntimeTelemetryEvent::WsTunnelFakeSniActive { target, dc: 2 });
+        state.on_event(RuntimeTelemetryEvent::WsTunnelFakeSniActive { target, dc: 2 });
 
         let snapshot = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(snapshot.ws_tunnel_fake_sni_active, 2);
@@ -326,7 +375,7 @@ fn failure_classification_counts_each_failure_family_separately() {
     ] {
         let failure =
             ClassifiedFailure::new(class, FailureStage::FirstWrite, FailureAction::RetryWithMatchingGroup, "evidence");
-        state.on_failure_classified(target, &failure, None);
+        state.on_event(RuntimeTelemetryEvent::FailureClassified { target, failure: &failure, host: None });
     }
 
     let snapshot = state.snapshot();
@@ -347,11 +396,19 @@ fn failures_on_local_targets_do_not_count_toward_warnings() {
     for target in
         ["192.168.1.20:80", "169.254.1.1:80", "127.0.0.1:80", "0.0.0.0:80", "[::]:80", "[fe80::1]:80", "[fd00::1]:80"]
     {
-        state.on_failure_classified(target.parse().unwrap(), &failure, None);
+        state.on_event(RuntimeTelemetryEvent::FailureClassified {
+            target: target.parse().unwrap(),
+            failure: &failure,
+            host: None,
+        });
     }
     assert_eq!(state.snapshot().connection_failure_events, 0);
 
-    state.on_failure_classified("203.0.113.10:443".parse().unwrap(), &failure, None);
+    state.on_event(RuntimeTelemetryEvent::FailureClassified {
+        target: "203.0.113.10:443".parse().unwrap(),
+        failure: &failure,
+        host: None,
+    });
     assert_eq!(state.snapshot().connection_failure_events, 1);
 }
 
@@ -359,11 +416,23 @@ fn failures_on_local_targets_do_not_count_toward_warnings() {
 fn route_advances_on_local_targets_do_not_count_toward_warnings() {
     let state = Arc::new(ProxyTelemetryState::new(None));
     for target in ["127.0.0.1:443", "0.0.0.0:443", "[::]:443", "192.168.1.20:443", "[fe80::1]:443", "[fd00::1]:443"] {
-        state.on_route_advanced(target.parse().unwrap(), 0, 6, 32, None);
+        state.on_event(RuntimeTelemetryEvent::RouteAdvanced {
+            target: target.parse().unwrap(),
+            from_group: 0,
+            to_group: 6,
+            trigger: 32,
+            host: None,
+        });
     }
     assert_eq!(state.snapshot().route_changes, 0);
 
-    state.on_route_advanced("203.0.113.10:443".parse().unwrap(), 0, 6, 32, None);
+    state.on_event(RuntimeTelemetryEvent::RouteAdvanced {
+        target: "203.0.113.10:443".parse().unwrap(),
+        from_group: 0,
+        to_group: 6,
+        trigger: 32,
+        host: None,
+    });
     assert_eq!(state.snapshot().route_changes, 1);
 }
 
@@ -381,7 +450,11 @@ fn failure_classification_telemetry_records_strategy_execution_context() {
         .with_tag("action", "set_ttl")
         .with_tag("errno", "22");
 
-        state.on_failure_classified(target, &failure, Some("example.org"));
+        state.on_event(RuntimeTelemetryEvent::FailureClassified {
+            target,
+            failure: &failure,
+            host: Some("example.org"),
+        });
 
         let snapshot = snapshot_with_captured_events(&state, &buffers);
         assert_eq!(snapshot.last_failure_class.as_deref(), Some("strategy_execution_failure"));
@@ -406,15 +479,41 @@ fn proxy_telemetry_snapshots_match_goldens() {
         let listener = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 1080)));
         let target = SocketAddr::from(([203, 0, 113, 10], 443));
 
-        state.on_listener_started(listener, 256, 3);
-        state.on_client_accepted();
-        state.on_route_selected(target, 1, Some("example.org"), "connect");
-        state.on_upstream_connected(target, Some(87));
-        state.on_route_advanced(target, 1, 2, 7, Some("example.org"));
-        state.on_host_autolearn_state(true, 4, 1, 2, Some("tcp_reset"), Some("rkn"));
-        state.on_host_autolearn_event("host_promoted", Some("example.org"), Some(2));
-        state.on_client_error(&std::io::Error::other("boom"));
-        state.on_client_finished();
+        state.on_event(RuntimeTelemetryEvent::ListenerStarted {
+            bind_addr: listener,
+            max_clients: 256,
+            group_count: 3,
+        });
+        state.on_event(RuntimeTelemetryEvent::ClientAccepted);
+        state.on_event(RuntimeTelemetryEvent::RouteSelected {
+            target,
+            group_index: 1,
+            host: Some("example.org"),
+            phase: "connect",
+        });
+        state.on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: target, rtt_ms: Some(87) });
+        state.on_event(RuntimeTelemetryEvent::RouteAdvanced {
+            target,
+            from_group: 1,
+            to_group: 2,
+            trigger: 7,
+            host: Some("example.org"),
+        });
+        state.on_event(RuntimeTelemetryEvent::HostAutolearnState {
+            enabled: true,
+            learned_host_count: 4,
+            penalized_host_count: 1,
+            blocked_host_count: 2,
+            last_block_signal: Some("tcp_reset"),
+            last_block_provider: Some("rkn"),
+        });
+        state.on_event(RuntimeTelemetryEvent::HostAutolearnEvent {
+            action: "host_promoted",
+            host: Some("example.org"),
+            group_index: Some(2),
+        });
+        state.on_event(RuntimeTelemetryEvent::ClientError(&std::io::Error::other("boom")));
+        state.on_event(RuntimeTelemetryEvent::ClientFinished);
 
         let running = snapshot_with_captured_events(&state, &buffers);
         assert_proxy_snapshot_golden("proxy_running_degraded_first_poll", &running);
@@ -422,7 +521,7 @@ fn proxy_telemetry_snapshots_match_goldens() {
         let drained = snapshot_with_captured_events(&state, &buffers);
         assert_proxy_snapshot_golden("proxy_running_degraded_second_poll", &drained);
 
-        state.on_listener_stopped();
+        state.on_event(RuntimeTelemetryEvent::ListenerStopped);
         let stopped = snapshot_with_captured_events(&state, &buffers);
         assert_proxy_snapshot_golden("proxy_stopped", &stopped);
     });
@@ -450,7 +549,10 @@ fn events_and_strings_are_independent_after_split() {
         assert!(snap.last_error.is_none());
 
         // Update a string field without pushing an event
-        state.on_upstream_connected("10.0.0.1:443".parse().expect("address"), Some(42));
+        state.on_event(RuntimeTelemetryEvent::UpstreamConnected {
+            upstream_addr: "10.0.0.1:443".parse().expect("address"),
+            rtt_ms: Some(42),
+        });
         let snap2 = snapshot_with_captured_events(&state, &buffers);
         assert!(snap2.native_events.is_empty(), "events were drained in previous snapshot");
         assert_eq!(snap2.upstream_address.as_deref(), Some("10.0.0.1:443"));
@@ -482,12 +584,12 @@ fn concurrent_writers_do_not_lose_string_updates() {
     let thread_b = std::thread::spawn(move || {
         barrier_b.wait();
         for i in 0..iterations {
-            state_b.on_route_selected(
-                SocketAddr::from(([10, 0, 0, 1], 443)),
-                i % 3,
-                Some(&format!("host-{i}")),
-                "connect",
-            );
+            state_b.on_event(RuntimeTelemetryEvent::RouteSelected {
+                target: SocketAddr::from(([10, 0, 0, 1], 443)),
+                group_index: i % 3,
+                host: Some(&format!("host-{i}")),
+                phase: "connect",
+            });
         }
     });
 

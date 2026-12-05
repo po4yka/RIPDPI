@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::collections::HashMap;
 use std::io;
 use std::net::{SocketAddr, UdpSocket};
@@ -72,7 +73,7 @@ pub(super) fn ensure_udp_flow_selected(
     }
     if udp_flow_at_capacity(flow_state, &flow_key, flow_limit) {
         tracing::warn!(flows = flow_state.len(), limit = flow_limit, "UDP flow rejected: at capacity");
-        state.note_client_slot_exhausted();
+        state.emit(RuntimeTelemetryEvent::ClientSlotExhausted);
         return Ok(false);
     }
 
@@ -114,7 +115,7 @@ fn select_udp_flow_target<U>(
             }
         };
         let Some(route) = route else { continue };
-        state.note_route_selected(target, route.group_index, host, phase);
+        state.emit(RuntimeTelemetryEvent::RouteSelected { target, group_index: route.group_index, host, phase });
         let Some(policy) = state.udp_flow_group_policy(route.group_index, egress) else { continue };
         if let Ok(upstream) = upstream_for(target, &policy) {
             return Some(UdpFlowSelection { target, target_index, route, policy, upstream });

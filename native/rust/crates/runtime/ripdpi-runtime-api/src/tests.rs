@@ -1,17 +1,9 @@
 #[cfg(not(feature = "loom"))]
-use std::io;
-#[cfg(not(feature = "loom"))]
-use std::net::SocketAddr;
-
-#[cfg(not(feature = "loom"))]
-use ripdpi_failure_classifier::ClassifiedFailure;
-
-#[cfg(not(feature = "loom"))]
 use crate::sync::{Arc, AtomicUsize, Ordering};
 #[cfg(not(feature = "loom"))]
 use crate::{
     AttemptCorrelationId, DesyncExecutionEvidence, DesyncOffsetMarkerBase, DesyncStrategyFamily,
-    DesyncTlsPreludeEvidence, DesyncTlsPreludeKind, EmbeddedProxyControl, ListenerAddress, RuntimeTelemetrySink,
+    DesyncTlsPreludeEvidence, DesyncTlsPreludeKind, EmbeddedProxyControl, RuntimeTelemetryEvent, RuntimeTelemetrySink,
     clear_runtime_telemetry, current_runtime_telemetry, install_runtime_telemetry,
 };
 use crate::{DesyncExecutionDisposition, DesyncExecutionReceipt, DesyncExecutionTransport};
@@ -31,46 +23,11 @@ impl CountingSink {
 
 #[cfg(not(feature = "loom"))]
 impl RuntimeTelemetrySink for CountingSink {
-    fn on_listener_started(&self, _bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {}
-
-    fn on_listener_stopped(&self) {}
-
-    fn on_client_accepted(&self) {
-        self.accepted.fetch_add(1, Ordering::Relaxed);
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        if matches!(event, RuntimeTelemetryEvent::ClientAccepted) {
+            self.accepted.fetch_add(1, Ordering::Relaxed);
+        }
     }
-
-    fn on_client_finished(&self) {}
-
-    fn on_client_error(&self, _error: &io::Error) {}
-
-    fn on_route_selected(&self, _target: SocketAddr, _group_index: usize, _host: Option<&str>, _phase: &'static str) {}
-
-    fn on_failure_classified(&self, _target: SocketAddr, _failure: &ClassifiedFailure, _host: Option<&str>) {}
-
-    fn on_route_advanced(
-        &self,
-        _target: SocketAddr,
-        _from_group: usize,
-        _to_group: usize,
-        _trigger: u32,
-        _host: Option<&str>,
-    ) {
-    }
-
-    fn on_retry_paced(&self, _target: SocketAddr, _group_index: usize, _reason: &'static str, _backoff_ms: u64) {}
-
-    fn on_host_autolearn_state(
-        &self,
-        _enabled: bool,
-        _learned_host_count: usize,
-        _penalized_host_count: usize,
-        _blocked_host_count: usize,
-        _last_block_signal: Option<&str>,
-        _last_block_provider: Option<&str>,
-    ) {
-    }
-
-    fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
 }
 
 #[cfg(not(feature = "loom"))]
@@ -344,7 +301,7 @@ fn install_runtime_telemetry_exposes_current_sink_until_cleared() {
     install_runtime_telemetry(first.clone());
 
     let current = current_runtime_telemetry().expect("installed sink");
-    current.on_client_accepted();
+    current.on_event(RuntimeTelemetryEvent::ClientAccepted);
     assert_eq!(first.accepted.load(Ordering::Relaxed), 1);
 
     clear_runtime_telemetry();
@@ -362,7 +319,7 @@ fn installing_new_runtime_telemetry_replaces_previous_sink() {
     install_runtime_telemetry(second.clone());
 
     let current = current_runtime_telemetry().expect("replacement sink");
-    current.on_client_accepted();
+    current.on_event(RuntimeTelemetryEvent::ClientAccepted);
     assert_eq!(first.accepted.load(Ordering::Relaxed), 0);
     assert_eq!(second.accepted.load(Ordering::Relaxed), 1);
 
@@ -391,7 +348,7 @@ fn embedded_proxy_control_preserves_its_own_telemetry_sink() {
     let control = EmbeddedProxyControl::new(Some(sink.clone()));
 
     let current = control.telemetry_sink().expect("telemetry sink");
-    current.on_client_accepted();
+    current.on_event(RuntimeTelemetryEvent::ClientAccepted);
 
     assert_eq!(sink.accepted.load(Ordering::Relaxed), 1);
 }

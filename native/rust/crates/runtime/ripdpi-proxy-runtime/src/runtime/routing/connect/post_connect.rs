@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::net::{SocketAddr, TcpStream};
 use std::time::{Duration, Instant};
 
@@ -63,7 +64,7 @@ pub(super) fn record_connect_telemetry(
             .flatten()
             .or_else(|| Some(started.elapsed().as_millis() as u64))
     };
-    state.note_upstream_connected(upstream_addr, upstream_rtt_ms);
+    state.emit(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr, rtt_ms: upstream_rtt_ms });
 }
 
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]

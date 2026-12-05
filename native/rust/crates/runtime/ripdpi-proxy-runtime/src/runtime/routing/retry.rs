@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::io;
 use std::net::{SocketAddr, TcpStream};
 
@@ -24,7 +25,12 @@ pub(in crate::runtime) fn connect_target(
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "destination blocked by routing policy"));
     }
     let route = select_route(state, target, payload, host.as_deref(), allow_unknown_payload)?;
-    state.note_route_selected(target, route.group_index, host.as_deref(), "initial");
+    state.emit(RuntimeTelemetryEvent::RouteSelected {
+        target,
+        group_index: route.group_index,
+        host: host.as_deref(),
+        phase: "initial",
+    });
     connect_target_with_route_and_egress_mode(target, state, route, payload, host, egress, false, allow_unknown_payload)
 }
 

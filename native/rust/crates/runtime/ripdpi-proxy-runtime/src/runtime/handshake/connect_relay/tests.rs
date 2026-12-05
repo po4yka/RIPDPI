@@ -2,10 +2,9 @@ use super::*;
 
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::config::{RuntimeConfig, WsTunnelMode};
-use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 use crate::runtime::state::model::ws::RuntimeTelegramDc;
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyDirectPathCapability, ProxyRuntimeContext};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_proxy_runtime_adapter::model::runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicUsize, Ordering as StdOrdering};
 use std::sync::{Arc as StdArc, Mutex as StdMutex};
@@ -146,68 +145,27 @@ struct TestTelemetry {
 }
 
 impl RuntimeTelemetrySink for TestTelemetry {
-    fn on_listener_started(&self, _bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {}
-
-    fn on_listener_stopped(&self) {}
-
-    fn on_client_accepted(&self) {}
-
-    fn on_client_finished(&self) {}
-
-    fn on_client_error(&self, _error: &io::Error) {}
-
-    fn on_route_selected(&self, _target: SocketAddr, _group_index: usize, _host: Option<&str>, _phase: &'static str) {}
-
-    fn on_failure_classified(&self, _target: SocketAddr, _failure: &RuntimeClassifiedFailure, _host: Option<&str>) {}
-
-    fn on_route_advanced(
-        &self,
-        _target: SocketAddr,
-        _from_group: usize,
-        _to_group: usize,
-        _trigger: u32,
-        _host: Option<&str>,
-    ) {
-    }
-
-    fn on_host_autolearn_state(
-        &self,
-        _enabled: bool,
-        _learned_host_count: usize,
-        _penalized_host_count: usize,
-        _blocked_host_count: usize,
-        _last_block_signal: Option<&str>,
-        _last_block_provider: Option<&str>,
-    ) {
-    }
-
-    fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
-
-    fn on_ws_tunnel_escalation(&self, target: SocketAddr, dc: u8, success: bool) {
-        self.ws_escalations.lock().expect("ws escalations lock").push((target, dc, success));
-    }
-
-    fn on_ws_tunnel_fake_sni_active(&self, target: SocketAddr, dc: u8) {
-        self.ws_fake_sni_active.lock().expect("ws fake sni lock").push((target, dc));
-    }
-
-    fn on_direct_path_learning_signal(
-        &self,
-        authority: &str,
-        ip_set_digest: &str,
-        event: &'static str,
-        _strategy_family: Option<&str>,
-        app_scope: Option<&str>,
-    ) {
-        self.scoped_signals
-            .lock()
-            .expect("scoped signals lock")
-            .push((event.to_string(), app_scope.map(str::to_owned)));
-        self.direct_path_signals.lock().expect("direct path signals lock").push((
-            authority.to_string(),
-            ip_set_digest.to_string(),
-            event.to_string(),
-        ));
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            RuntimeTelemetryEvent::WsTunnelEscalation { target, dc, success } => {
+                self.ws_escalations.lock().expect("ws escalations lock").push((target, dc, success));
+            }
+            RuntimeTelemetryEvent::WsTunnelFakeSniActive { target, dc } => {
+                self.ws_fake_sni_active.lock().expect("ws fake sni lock").push((target, dc));
+            }
+            RuntimeTelemetryEvent::DirectPathLearningSignal { authority, ip_set_digest, event, app_scope, .. } => {
+                self.scoped_signals
+                    .lock()
+                    .expect("scoped signals lock")
+                    .push((event.to_string(), app_scope.map(str::to_owned)));
+                self.direct_path_signals.lock().expect("direct path signals lock").push((
+                    authority.to_string(),
+                    ip_set_digest.to_string(),
+                    event.to_string(),
+                ));
+            }
+            _ => {}
+        }
     }
 }
 

@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -47,11 +48,14 @@ pub(super) fn handle_first_response(
         }))),
         FirstResponse::Forward(bytes, server_ttl) => {
             if let Some(start) = context.tls_send_start {
-                context.state.note_tls_handshake_completed(context.target, start.elapsed().as_millis() as u64);
+                context.state.emit(RuntimeTelemetryEvent::TlsHandshakeCompleted {
+                    target: context.target,
+                    latency_ms: start.elapsed().as_millis() as u64,
+                });
             }
             let has_inbound_payload = session_state.observe_first_response_payload(&bytes);
             client.write_all(&bytes)?;
-            context.state.note_application_traffic(0, bytes.len() as u64);
+            context.state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
             if has_inbound_payload {
                 session_state.accept_first_response(server_ttl);
                 context.state.note_evolver_answered(session_state.evolution_attempt);
@@ -63,7 +67,7 @@ pub(super) fn handle_first_response(
             context.state.discard_evolver_attempt(session_state.evolution_attempt);
             session_state.observe_retry_response_payload(&bytes);
             client.write_all(&bytes)?;
-            context.state.note_application_traffic(0, bytes.len() as u64);
+            context.state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::NoData => {
@@ -88,7 +92,7 @@ mod tests {
     use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
     use ripdpi_proxy_runtime_adapter::model::config::{DETECT_TLS_ALERT, DesyncGroup};
     use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+    use ripdpi_proxy_runtime_adapter::model::runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
     use std::io::Read;
     use std::net::{Ipv4Addr, TcpListener};
 
@@ -96,18 +100,10 @@ mod tests {
     struct HandshakeCount(std::sync::Mutex<usize>);
 
     impl RuntimeTelemetrySink for HandshakeCount {
-        fn on_listener_started(&self, _: ListenerAddress, _: usize, _: usize) {}
-        fn on_listener_stopped(&self) {}
-        fn on_client_accepted(&self) {}
-        fn on_client_finished(&self) {}
-        fn on_client_error(&self, _: &io::Error) {}
-        fn on_route_selected(&self, _: SocketAddr, _: usize, _: Option<&str>, _: &'static str) {}
-        fn on_failure_classified(&self, _: SocketAddr, _: &RuntimeClassifiedFailure, _: Option<&str>) {}
-        fn on_route_advanced(&self, _: SocketAddr, _: usize, _: usize, _: u32, _: Option<&str>) {}
-        fn on_host_autolearn_state(&self, _: bool, _: usize, _: usize, _: usize, _: Option<&str>, _: Option<&str>) {}
-        fn on_host_autolearn_event(&self, _: &'static str, _: Option<&str>, _: Option<usize>) {}
-        fn on_tls_handshake_completed(&self, _: SocketAddr, _: u64) {
-            *self.0.lock().expect("handshake count") += 1;
+        fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+            if let RuntimeTelemetryEvent::TlsHandshakeCompleted { .. } = event {
+                *self.0.lock().expect("handshake count") += 1;
+            }
         }
     }
 

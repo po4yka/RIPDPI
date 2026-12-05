@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpStream};
@@ -48,7 +49,7 @@ pub(super) fn connect(
                         watched_upstream = None;
                     } else {
                         client.write_all(&banner[..count])?;
-                        state.note_application_traffic(0, count as u64);
+                        state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: count as u64 });
                     }
                 }
                 payload => return Ok(payload),

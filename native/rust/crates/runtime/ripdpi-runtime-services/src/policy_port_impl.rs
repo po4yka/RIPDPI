@@ -254,16 +254,20 @@ impl ServicesState {
             return;
         };
         let autolearn = cache.autolearn_state(&self.config);
-        telemetry.on_host_autolearn_state(
-            autolearn.enabled,
-            autolearn.learned_host_count,
-            autolearn.penalized_host_count,
-            autolearn.blocked_host_count,
-            autolearn.last_block_signal.as_deref(),
-            autolearn.last_block_provider.as_deref(),
-        );
+        telemetry.on_event(ripdpi_runtime_api::RuntimeTelemetryEvent::HostAutolearnState {
+            enabled: autolearn.enabled,
+            learned_host_count: autolearn.learned_host_count,
+            penalized_host_count: autolearn.penalized_host_count,
+            blocked_host_count: autolearn.blocked_host_count,
+            last_block_signal: autolearn.last_block_signal.as_deref(),
+            last_block_provider: autolearn.last_block_provider.as_deref(),
+        });
         for event in cache.drain_autolearn_events() {
-            telemetry.on_host_autolearn_event(event.action, event.host.as_deref(), event.group_index);
+            telemetry.on_event(ripdpi_runtime_api::RuntimeTelemetryEvent::HostAutolearnEvent {
+                action: event.action,
+                host: event.host.as_deref(),
+                group_index: event.group_index,
+            });
         }
     }
 }

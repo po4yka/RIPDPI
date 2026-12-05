@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::collections::HashMap;
 use std::io;
 use std::net::{IpAddr, SocketAddr};
@@ -104,7 +105,8 @@ pub(super) fn pump_udp_upstream_responses(
                     encode_buffer.as_slice()
                 };
                 match client_relay.send_client(encoded, key.client) {
-                    Ok(_) => state.note_application_traffic(0, response.len() as u64),
+                    Ok(_) => state
+                        .emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: response.len() as u64 }),
                     Err(err)
                         if err.kind() != io::ErrorKind::WouldBlock
                             && OsError::of(&err) != Some(OsError::MessageTooLong) =>

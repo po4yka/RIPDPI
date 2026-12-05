@@ -2,6 +2,7 @@ mod address_race;
 pub(in crate::runtime::routing) use domain::connect_domain_addresses;
 mod domain;
 
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
 use std::time::Instant;
@@ -160,7 +161,7 @@ fn connect_target_via_group_with_policy(
             let rtt_ms = started.elapsed().as_millis() as u64;
             let kind = err.source.kind();
             state.note_candidate_upstream_connect_failed(target, logical_target, kind);
-            state.note_upstream_connect_failed(target, rtt_ms, kind);
+            state.emit(RuntimeTelemetryEvent::UpstreamConnectFailed { addr: target, rtt_ms, kind });
             return Err(err);
         }
     };
@@ -169,7 +170,7 @@ fn connect_target_via_group_with_policy(
         let rtt_ms = started.elapsed().as_millis() as u64;
         let kind = err.source.kind();
         state.note_candidate_upstream_connect_failed(target, logical_target, kind);
-        state.note_upstream_connect_failed(target, rtt_ms, kind);
+        state.emit(RuntimeTelemetryEvent::UpstreamConnectFailed { addr: target, rtt_ms, kind });
         return Err(err);
     }
     bound_deferred_first_write(&stream, policy.connect_timeout);

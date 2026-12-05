@@ -1,4 +1,5 @@
 use super::*;
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 
 #[derive(Clone)]
 pub(super) struct RelayContext {
@@ -147,11 +148,6 @@ impl RuntimeState {
     ) -> io::Result<()> {
         runtime_relay_ws_tunnel(self.relay.ws_transport.as_ref(), client, dc, seed_request, config, should_cancel)
     }
-    pub(in crate::runtime) fn note_telegram_dc_detected(&self, target: SocketAddr, dc: u8) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_telegram_dc_detected(target, dc);
-        }
-    }
     pub(in crate::runtime) fn detect_telegram_dc(target: SocketAddr) -> Option<u8> {
         runtime_detect_telegram_dc(target)
     }
@@ -160,21 +156,11 @@ impl RuntimeState {
     }
     pub(in crate::runtime) fn telegram_dc_host_hint(&self, target: SocketAddr) -> Option<String> {
         let dc = Self::detect_telegram_dc(target)?;
-        self.note_telegram_dc_detected(target, dc);
+        self.emit(RuntimeTelemetryEvent::TelegramDcDetected { target, dc });
         Some(Self::telegram_dc_host(dc))
-    }
-    pub(in crate::runtime) fn note_ws_tunnel_escalation(&self, target: SocketAddr, dc: u8, success: bool) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_ws_tunnel_escalation(target, dc, success);
-        }
     }
     pub(in crate::runtime) fn ws_tunnel_fake_sni_active(&self) -> bool {
         self.relay.ws_tunnel_settings.allow_insecure_sni && self.relay.ws_tunnel_settings.fake_sni.is_some()
-    }
-    pub(in crate::runtime) fn note_ws_tunnel_fake_sni_active(&self, target: SocketAddr, dc: u8) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_ws_tunnel_fake_sni_active(target, dc);
-        }
     }
     pub(in crate::runtime) fn resolve_ws_tunnel_addr(
         &self,

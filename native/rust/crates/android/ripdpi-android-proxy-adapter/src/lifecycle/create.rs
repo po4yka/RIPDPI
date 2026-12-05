@@ -82,7 +82,14 @@ pub(crate) fn create_session(
     let autolearn_enabled = config.host_autolearn.enabled;
     let telemetry = Arc::new(ProxyTelemetryState::new(envelope.log_context.clone()));
     set_log_scope_level(telemetry.log_scope().to_string(), native_log_level);
-    telemetry.on_host_autolearn_state(autolearn_enabled, 0, 0, 0, None, None);
+    telemetry.on_event(ripdpi_runtime_api::RuntimeTelemetryEvent::HostAutolearnState {
+        enabled: autolearn_enabled,
+        learned_host_count: 0,
+        penalized_host_count: 0,
+        blocked_host_count: 0,
+        last_block_signal: None,
+        last_block_provider: None,
+    });
 
     SESSIONS.insert(ProxySession {
         config,

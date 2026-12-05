@@ -15,7 +15,13 @@ impl DirectPathLearningObserver for RuntimeTelemetryDirectPathObserver<'_> {
         strategy_family: Option<&str>,
         app_scope: Option<&str>,
     ) {
-        self.0.on_direct_path_learning_signal(authority, ip_set_digest, event, strategy_family, app_scope);
+        self.0.on_event(RuntimeTelemetryEvent::DirectPathLearningSignal {
+            authority,
+            ip_set_digest,
+            event,
+            strategy_family,
+            app_scope,
+        });
     }
 }
 

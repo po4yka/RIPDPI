@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Shutdown};
@@ -171,13 +172,13 @@ fn copy(
                     Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
                     Ok(n) => {
                         if outbound {
-                            state.note_application_traffic(n as u64, 0);
-                            state.note_upstream_application_bytes_forwarded(
-                                n as u64,
-                                crate::runtime::state::now_epoch_ms(),
-                            );
+                            state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: n as u64, received: 0 });
+                            state.emit(RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded {
+                                bytes: n as u64,
+                                epoch_ms: crate::runtime::state::now_epoch_ms(),
+                            });
                         } else {
-                            state.note_application_traffic(0, n as u64);
+                            state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: n as u64 });
                         }
                         tail = &tail[n..];
                         activity.fetch_max(started.elapsed().as_millis() as u64, Ordering::Relaxed);

@@ -26,7 +26,7 @@ use ripdpi_proxy_runtime_adapter::model::config::{
 #[cfg(any(target_os = "linux", target_os = "android"))]
 use ripdpi_proxy_runtime_adapter::model::config::{OffsetBase, OffsetExpr};
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyUiConfig, runtime_config_from_ui};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetryEvent, RuntimeTelemetrySink};
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -58,42 +58,11 @@ struct ListenerAddressCapture {
 }
 
 impl RuntimeTelemetrySink for ListenerAddressCapture {
-    fn on_listener_started(&self, bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {
-        *self.listener_address.lock().unwrap_or_else(PoisonError::into_inner) = Some(bind_addr);
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        if let RuntimeTelemetryEvent::ListenerStarted { bind_addr, .. } = event {
+            *self.listener_address.lock().unwrap_or_else(PoisonError::into_inner) = Some(bind_addr);
+        }
     }
-
-    fn on_listener_stopped(&self) {}
-    fn on_client_accepted(&self) {}
-    fn on_client_finished(&self) {}
-    fn on_client_error(&self, _error: &std::io::Error) {}
-    fn on_route_selected(&self, _target: SocketAddr, _group_index: usize, _host: Option<&str>, _phase: &'static str) {}
-    fn on_failure_classified(
-        &self,
-        _target: SocketAddr,
-        _failure: &ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure,
-        _host: Option<&str>,
-    ) {
-    }
-    fn on_route_advanced(
-        &self,
-        _target: SocketAddr,
-        _from_group: usize,
-        _to_group: usize,
-        _trigger: u32,
-        _host: Option<&str>,
-    ) {
-    }
-    fn on_host_autolearn_state(
-        &self,
-        _enabled: bool,
-        _learned_host_count: usize,
-        _penalized_host_count: usize,
-        _blocked_host_count: usize,
-        _last_block_signal: Option<&str>,
-        _last_block_provider: Option<&str>,
-    ) {
-    }
-    fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
 }
 
 // ── Tests ──
@@ -779,88 +748,69 @@ struct TelemetrySnapshot {
 }
 
 impl RuntimeTelemetrySink for RecordingTelemetry {
-    fn on_listener_started(&self, _bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {
-        self.started.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_listener_stopped(&self) {
-        self.stopped.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_client_accepted(&self) {
-        self.accepted.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_client_finished(&self) {
-        self.finished.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_client_error(&self, _error: &std::io::Error) {}
-
-    fn on_application_traffic(&self, sent: u64, received: u64) {
-        self.application_sent.fetch_add(sent as usize, Ordering::Relaxed);
-        self.application_received.fetch_add(received as usize, Ordering::Relaxed);
-    }
-
-    fn on_failure_classified(
-        &self,
-        _target: SocketAddr,
-        _failure: &ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure,
-        _host: Option<&str>,
-    ) {
-        self.failures.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_route_selected(&self, target: SocketAddr, group_index: usize, host: Option<&str>, phase: &'static str) {
-        self.routes.lock().expect("lock routes").push(RouteEvent {
-            target,
-            group_index,
-            host: host.map(ToOwned::to_owned),
-            phase,
-        });
-    }
-
-    fn on_route_advanced(
-        &self,
-        target: SocketAddr,
-        _from_group: usize,
-        to_group: usize,
-        _trigger: u32,
-        host: Option<&str>,
-    ) {
-        self.routes.lock().expect("lock routes").push(RouteEvent {
-            target,
-            group_index: to_group,
-            host: host.map(ToOwned::to_owned),
-            phase: "advanced",
-        });
-    }
-
-    fn on_host_autolearn_state(
-        &self,
-        enabled: bool,
-        learned_host_count: usize,
-        penalized_host_count: usize,
-        blocked_host_count: usize,
-        last_block_signal: Option<&str>,
-        last_block_provider: Option<&str>,
-    ) {
-        self.autolearn_states.lock().expect("lock autolearn states").push(AutolearnStateEvent {
-            enabled,
-            learned_host_count,
-            penalized_host_count,
-            blocked_host_count,
-            last_block_signal: last_block_signal.map(ToOwned::to_owned),
-            last_block_provider: last_block_provider.map(ToOwned::to_owned),
-        });
-    }
-
-    fn on_host_autolearn_event(&self, action: &'static str, host: Option<&str>, group_index: Option<usize>) {
-        self.autolearn_events.lock().expect("lock autolearn events").push(AutolearnEvent {
-            action: action.to_string(),
-            host: host.map(ToOwned::to_owned),
-            group_index,
-        });
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            RuntimeTelemetryEvent::ListenerStarted { .. } => {
+                self.started.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ListenerStopped => {
+                self.stopped.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ClientAccepted => {
+                self.accepted.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ClientFinished => {
+                self.finished.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ApplicationTraffic { sent, received } => {
+                self.application_sent.fetch_add(sent as usize, Ordering::Relaxed);
+                self.application_received.fetch_add(received as usize, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::FailureClassified { .. } => {
+                self.failures.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::RouteSelected { target, group_index, host, phase } => {
+                self.routes.lock().expect("lock routes").push(RouteEvent {
+                    target,
+                    group_index,
+                    host: host.map(ToOwned::to_owned),
+                    phase,
+                });
+            }
+            RuntimeTelemetryEvent::RouteAdvanced { target, to_group, host, .. } => {
+                self.routes.lock().expect("lock routes").push(RouteEvent {
+                    target,
+                    group_index: to_group,
+                    host: host.map(ToOwned::to_owned),
+                    phase: "advanced",
+                });
+            }
+            RuntimeTelemetryEvent::HostAutolearnState {
+                enabled,
+                learned_host_count,
+                penalized_host_count,
+                blocked_host_count,
+                last_block_signal,
+                last_block_provider,
+            } => {
+                self.autolearn_states.lock().expect("lock autolearn states").push(AutolearnStateEvent {
+                    enabled,
+                    learned_host_count,
+                    penalized_host_count,
+                    blocked_host_count,
+                    last_block_signal: last_block_signal.map(ToOwned::to_owned),
+                    last_block_provider: last_block_provider.map(ToOwned::to_owned),
+                });
+            }
+            RuntimeTelemetryEvent::HostAutolearnEvent { action, host, group_index } => {
+                self.autolearn_events.lock().expect("lock autolearn events").push(AutolearnEvent {
+                    action: action.to_string(),
+                    host: host.map(ToOwned::to_owned),
+                    group_index,
+                });
+            }
+            _ => {}
+        }
     }
 }
 

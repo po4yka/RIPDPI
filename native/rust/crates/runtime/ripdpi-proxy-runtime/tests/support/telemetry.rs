@@ -1,9 +1,8 @@
-use std::io;
 use std::net::SocketAddr;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetryEvent, RuntimeTelemetrySink};
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{DigitallySignedStruct, Error as TlsError, SignatureScheme};
@@ -39,122 +38,107 @@ pub struct ProxyHarnessTelemetry {
 }
 
 impl RuntimeTelemetrySink for ProxyHarnessTelemetry {
-    fn on_application_traffic(&self, sent: u64, received: u64) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_application_traffic(sent, received);
-        }
-    }
-
-    fn on_listener_started(&self, bind_addr: ListenerAddress, max_clients: usize, group_count: usize) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_listener_started(bind_addr, max_clients, group_count);
-        }
-        // The latch publishes completed telemetry to callers returning from start_proxy.
-        self.startup.mark_started();
-    }
-
-    fn on_listener_stopped(&self) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_listener_stopped();
-        }
-    }
-
-    fn on_client_accepted(&self) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_client_accepted();
-        }
-    }
-
-    fn on_client_finished(&self) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_client_finished();
-        }
-    }
-
-    fn on_client_error(&self, error: &io::Error) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_client_error(error);
-        }
-    }
-
-    fn on_failure_classified(
-        &self,
-        target: SocketAddr,
-        failure: &ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure,
-        host: Option<&str>,
-    ) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_failure_classified(target, failure, host);
-        }
-    }
-
-    fn on_route_selected(&self, target: SocketAddr, group_index: usize, host: Option<&str>, phase: &'static str) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_route_selected(target, group_index, host, phase);
-        }
-    }
-
-    fn on_upstream_connected(&self, upstream_addr: SocketAddr, upstream_rtt_ms: Option<u64>) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_upstream_connected(upstream_addr, upstream_rtt_ms);
-        }
-    }
-
-    fn on_route_advanced(
-        &self,
-        target: SocketAddr,
-        from_group: usize,
-        to_group: usize,
-        trigger: u32,
-        host: Option<&str>,
-    ) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_route_advanced(target, from_group, to_group, trigger, host);
-        }
-    }
-
-    fn on_retry_paced(&self, target: SocketAddr, group_index: usize, reason: &'static str, backoff_ms: u64) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_retry_paced(target, group_index, reason, backoff_ms);
-        }
-    }
-
-    fn on_host_autolearn_state(
-        &self,
-        enabled: bool,
-        learned_host_count: usize,
-        penalized_host_count: usize,
-        blocked_host_count: usize,
-        last_block_signal: Option<&str>,
-        last_block_provider: Option<&str>,
-    ) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_host_autolearn_state(
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            RuntimeTelemetryEvent::ApplicationTraffic { sent, received } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ApplicationTraffic { sent, received });
+                }
+            }
+            RuntimeTelemetryEvent::ListenerStarted { bind_addr, max_clients, group_count } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ListenerStarted { bind_addr, max_clients, group_count });
+                }
+                // The latch publishes completed telemetry to callers returning from start_proxy.
+                self.startup.mark_started();
+            }
+            RuntimeTelemetryEvent::ListenerStopped => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ListenerStopped);
+                }
+            }
+            RuntimeTelemetryEvent::ClientAccepted => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ClientAccepted);
+                }
+            }
+            RuntimeTelemetryEvent::ClientFinished => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ClientFinished);
+                }
+            }
+            RuntimeTelemetryEvent::ClientError(error) => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ClientError(error));
+                }
+            }
+            RuntimeTelemetryEvent::FailureClassified { target, failure, host } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::FailureClassified { target, failure, host });
+                }
+            }
+            RuntimeTelemetryEvent::RouteSelected { target, group_index, host, phase } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::RouteSelected { target, group_index, host, phase });
+                }
+            }
+            RuntimeTelemetryEvent::UpstreamConnected { upstream_addr, rtt_ms: upstream_rtt_ms } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate
+                        .on_event(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr, rtt_ms: upstream_rtt_ms });
+                }
+            }
+            RuntimeTelemetryEvent::RouteAdvanced { target, from_group, to_group, trigger, host } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::RouteAdvanced {
+                        target,
+                        from_group,
+                        to_group,
+                        trigger,
+                        host,
+                    });
+                }
+            }
+            RuntimeTelemetryEvent::RetryPaced { target, group_index, reason, backoff_ms } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::RetryPaced { target, group_index, reason, backoff_ms });
+                }
+            }
+            RuntimeTelemetryEvent::HostAutolearnState {
                 enabled,
                 learned_host_count,
                 penalized_host_count,
                 blocked_host_count,
                 last_block_signal,
                 last_block_provider,
-            );
-        }
-    }
-
-    fn on_host_autolearn_event(&self, action: &'static str, host: Option<&str>, group_index: Option<usize>) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_host_autolearn_event(action, host, group_index);
-        }
-    }
-
-    fn on_client_slot_exhausted(&self) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_client_slot_exhausted();
-        }
-    }
-
-    fn on_tls_handshake_completed(&self, target: SocketAddr, latency_ms: u64) {
-        if let Some(delegate) = &self.delegate {
-            delegate.on_tls_handshake_completed(target, latency_ms);
+            } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::HostAutolearnState {
+                        enabled,
+                        learned_host_count,
+                        penalized_host_count,
+                        blocked_host_count,
+                        last_block_signal,
+                        last_block_provider,
+                    });
+                }
+            }
+            RuntimeTelemetryEvent::HostAutolearnEvent { action, host, group_index } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::HostAutolearnEvent { action, host, group_index });
+                }
+            }
+            RuntimeTelemetryEvent::ClientSlotExhausted => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::ClientSlotExhausted);
+                }
+            }
+            RuntimeTelemetryEvent::TlsHandshakeCompleted { target, latency_ms } => {
+                if let Some(delegate) = &self.delegate {
+                    delegate.on_event(RuntimeTelemetryEvent::TlsHandshakeCompleted { target, latency_ms });
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -172,50 +156,16 @@ mod tests {
     }
 
     impl RuntimeTelemetrySink for BlockingListenerTelemetry {
-        fn on_listener_started(&self, bind_addr: ListenerAddress, max_clients: usize, group_count: usize) {
-            self.entered.send((bind_addr, max_clients, group_count)).expect("report delegate entry");
-            self.release.lock().expect("lock delegate release").recv_timeout(START_TIMEOUT).expect("release delegate");
+        fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+            if let RuntimeTelemetryEvent::ListenerStarted { bind_addr, max_clients, group_count } = event {
+                self.entered.send((bind_addr, max_clients, group_count)).expect("report delegate entry");
+                self.release
+                    .lock()
+                    .expect("lock delegate release")
+                    .recv_timeout(START_TIMEOUT)
+                    .expect("release delegate");
+            }
         }
-
-        fn on_listener_stopped(&self) {}
-        fn on_client_accepted(&self) {}
-        fn on_client_finished(&self) {}
-        fn on_client_error(&self, _error: &io::Error) {}
-        fn on_route_selected(
-            &self,
-            _target: SocketAddr,
-            _group_index: usize,
-            _host: Option<&str>,
-            _phase: &'static str,
-        ) {
-        }
-        fn on_failure_classified(
-            &self,
-            _target: SocketAddr,
-            _failure: &ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure,
-            _host: Option<&str>,
-        ) {
-        }
-        fn on_route_advanced(
-            &self,
-            _target: SocketAddr,
-            _from_group: usize,
-            _to_group: usize,
-            _trigger: u32,
-            _host: Option<&str>,
-        ) {
-        }
-        fn on_host_autolearn_state(
-            &self,
-            _enabled: bool,
-            _learned_host_count: usize,
-            _penalized_host_count: usize,
-            _blocked_host_count: usize,
-            _last_block_signal: Option<&str>,
-            _last_block_provider: Option<&str>,
-        ) {
-        }
-        fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
     }
 
     #[test]
@@ -231,7 +181,9 @@ mod tests {
             })),
         };
         let bind_addr = ListenerAddress::Tcp(SocketAddr::from(([127, 0, 0, 1], 12345)));
-        let worker = std::thread::spawn(move || telemetry.on_listener_started(bind_addr, 128, 2));
+        let worker = std::thread::spawn(move || {
+            telemetry.on_event(RuntimeTelemetryEvent::ListenerStarted { bind_addr, max_clients: 128, group_count: 2 });
+        });
 
         let forwarded = entered_rx.recv_timeout(START_TIMEOUT).expect("delegate entered");
         let ready_while_delegate_blocked = *startup.started.lock().expect("inspect startup latch");

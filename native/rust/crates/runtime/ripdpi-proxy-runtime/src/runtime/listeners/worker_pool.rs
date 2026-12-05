@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::collections::VecDeque;
 use std::io;
 use std::net::Shutdown;
@@ -114,7 +115,7 @@ impl ClientWorkerPool {
         };
         for job in queued {
             let _ = job.client.shutdown(Shutdown::Both);
-            job.state.note_client_finished();
+            job.state.emit(RuntimeTelemetryEvent::ClientFinished);
             drop(job);
         }
     }

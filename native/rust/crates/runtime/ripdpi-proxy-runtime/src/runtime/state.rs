@@ -88,7 +88,7 @@ use crate::runtime::state::model::ws::{
 };
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{NetworkReprobeTracker, NetworkSnapshot, ProxyRuntimeContext};
 use ripdpi_proxy_runtime_adapter::model::runtime_api::{
-    EmbeddedProxyControl, ListenerAddress, RuntimeTelemetrySink, current_runtime_telemetry,
+    EmbeddedProxyControl, RuntimeTelemetryEvent, RuntimeTelemetrySink, current_runtime_telemetry,
 };
 use ripdpi_proxy_runtime_adapter::model::services::GeoMatcher;
 use ripdpi_proxy_runtime_adapter::model::services::{
@@ -237,15 +237,15 @@ impl RuntimeState {
         // snapshot derivation today is byte-identical to the previous
         // direct call (the engine is a delegating facade) — see the engine
         // crate's parity test. Telemetry sinks observe it via
-        // `on_runtime_decision_snapshot`; pre-versioned sinks fall through
-        // to the trait's default no-op.
+        // `RuntimeTelemetryEvent::RuntimeDecisionSnapshot`; sinks that do
+        // not match that variant ignore it.
         let runtime_decision = decision_engine.decide_runtime(&RuntimeDecisionInputs {
             config: None,
             context: runtime_context.as_ref(),
             network_scope_key: None,
         });
         if let Some(ref sink) = telemetry {
-            sink.on_runtime_decision_snapshot(&runtime_decision.snapshot);
+            sink.on_event(RuntimeTelemetryEvent::RuntimeDecisionSnapshot(&runtime_decision.snapshot));
         }
         Ok(Self::compose(&config, handle, telemetry, runtime_context, control, lua_strategies, ws_transport))
     }
@@ -391,52 +391,10 @@ mod state_coverage_tests {
     }
 
     impl RuntimeTelemetrySink for CountingTelemetry {
-        fn on_listener_started(&self, _bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {}
-
-        fn on_listener_stopped(&self) {}
-
-        fn on_client_accepted(&self) {}
-
-        fn on_client_finished(&self) {}
-
-        fn on_client_error(&self, _error: &io::Error) {}
-
-        fn on_route_selected(
-            &self,
-            _target: SocketAddr,
-            _group_index: usize,
-            _host: Option<&str>,
-            _phase: &'static str,
-        ) {
-        }
-
-        fn on_failure_classified(&self, _target: SocketAddr, _failure: &ClassifiedFailure, _host: Option<&str>) {}
-
-        fn on_route_advanced(
-            &self,
-            _target: SocketAddr,
-            _from_group: usize,
-            _to_group: usize,
-            _trigger: u32,
-            _host: Option<&str>,
-        ) {
-        }
-
-        fn on_host_autolearn_state(
-            &self,
-            _enabled: bool,
-            _learned_host_count: usize,
-            _penalized_host_count: usize,
-            _blocked_host_count: usize,
-            _last_block_signal: Option<&str>,
-            _last_block_provider: Option<&str>,
-        ) {
-        }
-
-        fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
-
-        fn on_upstream_application_bytes_forwarded(&self, bytes: u64, _epoch_ms: u64) {
-            self.bytes.fetch_add(bytes, AtomicOrdering::Relaxed);
+        fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+            if let RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded { bytes, .. } = event {
+                self.bytes.fetch_add(bytes, AtomicOrdering::Relaxed);
+            }
         }
     }
 
@@ -825,25 +783,43 @@ mod state_coverage_tests {
         assert!(RuntimeState::telegram_dc_host(2).contains("2"));
         assert!(state.telegram_dc_host_hint(target).is_some());
         assert_eq!(state.telegram_dc_host_hint(ipv6_target).as_deref(), Some("telegram-dc3"));
-        state.note_telegram_dc_detected(target, 2);
-        state.note_ws_tunnel_escalation(target, 2, false);
+        state.emit(RuntimeTelemetryEvent::TelegramDcDetected { target, dc: 2 });
+        state.emit(RuntimeTelemetryEvent::WsTunnelEscalation { target, dc: 2, success: false });
         let _cleared_entries = state.clear_connection_cache();
         state.drain_autolearn_events();
         state.flush_autolearn_telemetry();
         state.flush_host_store();
         state.reprobe_reset_handle().reset_strategy_state();
-        state.note_retry_paced(target, 0, "test", 10);
-        state.note_route_selected(target, 0, None, "test");
-        state.note_failure_classified(
+        state.emit(RuntimeTelemetryEvent::RetryPaced { target, group_index: 0, reason: "test", backoff_ms: 10 });
+        state.emit(RuntimeTelemetryEvent::RouteSelected { target, group_index: 0, host: None, phase: "test" });
+        state.emit(RuntimeTelemetryEvent::FailureClassified {
             target,
-            &ClassifiedFailure::new(FailureClass::Unknown, FailureStage::Connect, FailureAction::None, "unknown"),
-            None,
-        );
-        state.note_route_advanced(target, 0, 1, RuntimeState::connect_failure_trigger(), None);
-        state.note_adaptive_override(target, 0, RuntimeState::connect_failure_trigger(), "unknown", None, "test");
-        state.note_upstream_connected(target, Some(1));
-        state.note_quic_migration_status(target, "not_attempted", "test");
-        state.note_tls_handshake_completed(target, 1);
+            failure: &ClassifiedFailure::new(
+                FailureClass::Unknown,
+                FailureStage::Connect,
+                FailureAction::None,
+                "unknown",
+            ),
+            host: None,
+        });
+        state.emit(RuntimeTelemetryEvent::RouteAdvanced {
+            target,
+            from_group: 0,
+            to_group: 1,
+            trigger: RuntimeState::connect_failure_trigger(),
+            host: None,
+        });
+        state.emit(RuntimeTelemetryEvent::AdaptiveOverride {
+            target,
+            group_index: 0,
+            trigger_mask: RuntimeState::connect_failure_trigger(),
+            failure_class: "unknown",
+            host: None,
+            reason: "test",
+        });
+        state.emit(RuntimeTelemetryEvent::UpstreamConnected { upstream_addr: target, rtt_ms: Some(1) });
+        state.emit(RuntimeTelemetryEvent::QuicMigrationStatus { target, status: "not_attempted", reason: "test" });
+        state.emit(RuntimeTelemetryEvent::TlsHandshakeCompleted { target, latency_ms: 1 });
 
         let _ = DesyncGroup::new(0);
     }

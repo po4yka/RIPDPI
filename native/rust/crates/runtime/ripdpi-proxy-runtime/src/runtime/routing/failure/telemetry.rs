@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::net::SocketAddr;
 
 use std::collections::BTreeMap;
@@ -15,7 +16,7 @@ pub(in crate::runtime) fn emit_failure_classified(
     if !RuntimeState::should_track_strategy_target(target) || !state.reports_failures() {
         return;
     }
-    state.note_failure_classified(target, failure, host);
+    state.emit(RuntimeTelemetryEvent::FailureClassified { target, failure, host });
 }
 
 pub(super) fn emit_route_advance_telemetry(
@@ -32,15 +33,21 @@ pub(super) fn emit_route_advance_telemetry(
         state.maybe_emit_candidate_diversification(target, next_route, retry_penalties);
     }
     if let Some(next_route) = next_route {
-        state.note_route_advanced(target, previous_route.group_index, next_route.group_index, trigger, host);
-        state.note_adaptive_override(
+        state.emit(RuntimeTelemetryEvent::RouteAdvanced {
             target,
-            next_route.group_index,
+            from_group: previous_route.group_index,
+            to_group: next_route.group_index,
             trigger,
-            failure.class.as_str(),
             host,
-            "route_advance",
-        );
+        });
+        state.emit(RuntimeTelemetryEvent::AdaptiveOverride {
+            target,
+            group_index: next_route.group_index,
+            trigger_mask: trigger,
+            failure_class: failure.class.as_str(),
+            host,
+            reason: "route_advance",
+        });
     }
 }
 
@@ -48,8 +55,7 @@ pub(super) fn emit_route_advance_telemetry(
 mod tests {
     use std::sync::{Arc, Mutex};
 
-    use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+    use ripdpi_proxy_runtime_adapter::model::runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
 
     use super::*;
     use crate::runtime::state::model::config::RuntimeConfig;
@@ -59,18 +65,11 @@ mod tests {
     struct Recorder(Mutex<usize>);
 
     impl RuntimeTelemetrySink for Recorder {
-        fn on_listener_started(&self, _: ListenerAddress, _: usize, _: usize) {}
-        fn on_listener_stopped(&self) {}
-        fn on_client_accepted(&self) {}
-        fn on_client_finished(&self) {}
-        fn on_client_error(&self, _: &std::io::Error) {}
-        fn on_route_selected(&self, _: SocketAddr, _: usize, _: Option<&str>, _: &'static str) {}
-        fn on_failure_classified(&self, _: SocketAddr, _: &ClassifiedFailure, _: Option<&str>) {
-            *self.0.lock().unwrap() += 1;
+        fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+            if let RuntimeTelemetryEvent::FailureClassified { .. } = event {
+                *self.0.lock().unwrap() += 1;
+            }
         }
-        fn on_route_advanced(&self, _: SocketAddr, _: usize, _: usize, _: u32, _: Option<&str>) {}
-        fn on_host_autolearn_state(&self, _: bool, _: usize, _: usize, _: usize, _: Option<&str>, _: Option<&str>) {}
-        fn on_host_autolearn_event(&self, _: &'static str, _: Option<&str>, _: Option<usize>) {}
     }
 
     #[test]

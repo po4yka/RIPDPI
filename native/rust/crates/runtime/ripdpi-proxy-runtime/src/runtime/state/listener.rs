@@ -183,41 +183,6 @@ impl RuntimeState {
     pub(in crate::runtime) fn active_upstream_socket_count(&self) -> usize {
         self.listener.active_upstream_tcp_sockets.len()
     }
-    pub(in crate::runtime) fn note_listener_started(
-        &self,
-        bind_addr: ListenerAddress,
-        max_clients: usize,
-        group_count: usize,
-    ) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_listener_started(bind_addr, max_clients, group_count);
-        }
-    }
-    pub(in crate::runtime) fn note_listener_stopped(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_listener_stopped();
-        }
-    }
-    pub(in crate::runtime) fn note_client_slot_exhausted(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_slot_exhausted();
-        }
-    }
-    pub(in crate::runtime) fn note_client_accepted(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_accepted();
-        }
-    }
-    pub(in crate::runtime) fn note_client_finished(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_finished();
-        }
-    }
-    pub(in crate::runtime) fn note_client_error(&self, error: &io::Error) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_error(error);
-        }
-    }
 }
 
 pub(in crate::runtime) struct ClientSlotGuard {

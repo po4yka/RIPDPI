@@ -231,7 +231,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+    use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetryEvent, RuntimeTelemetrySink};
 
     use super::ProxyTelemetryState;
 
@@ -257,7 +257,11 @@ mod tests {
         state.set_readiness_observer(Arc::new(move || {
             count_clone.fetch_add(1, Ordering::Relaxed);
         }));
-        state.on_listener_started(ListenerAddress::Tcp("127.0.0.1:1080".parse().expect("address")), 64, 1);
+        state.on_event(RuntimeTelemetryEvent::ListenerStarted {
+            bind_addr: ListenerAddress::Tcp("127.0.0.1:1080".parse().expect("address")),
+            max_clients: 64,
+            group_count: 1,
+        });
         assert_eq!(count.load(Ordering::Relaxed), 1);
     }
 
@@ -272,7 +276,11 @@ mod tests {
             *callback_observed.lock().expect("observation lock") = Some(snapshot);
         }));
 
-        state.on_listener_started(ListenerAddress::Tcp("127.0.0.1:18080".parse().expect("address")), 64, 1);
+        state.on_event(RuntimeTelemetryEvent::ListenerStarted {
+            bind_addr: ListenerAddress::Tcp("127.0.0.1:18080".parse().expect("address")),
+            max_clients: 64,
+            group_count: 1,
+        });
 
         let snapshot = observed.lock().expect("observation lock").take().expect("readiness callback ran");
         assert_eq!(snapshot.state, "running");
@@ -287,7 +295,11 @@ mod tests {
         let state = ProxyTelemetryState::new(None);
         state.notify_ready();
         // Must not panic without an observer installed.
-        state.on_listener_started(ListenerAddress::Tcp("127.0.0.1:1080".parse().expect("address")), 64, 1);
+        state.on_event(RuntimeTelemetryEvent::ListenerStarted {
+            bind_addr: ListenerAddress::Tcp("127.0.0.1:1080".parse().expect("address")),
+            max_clients: 64,
+            group_count: 1,
+        });
     }
 
     /// `set_readiness_observer` replaces the previous observer.

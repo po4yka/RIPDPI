@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io;
 use std::net::{SocketAddr, TcpStream};
@@ -169,7 +170,10 @@ impl<'a> FirstOutboundCoordinator<'a> {
                     // A retry resends this payload; the client sent it once.
                     if !first_payload_counted {
                         first_payload_counted = true;
-                        self.state.note_application_traffic(first_payload.original_request.len() as u64, 0);
+                        self.state.emit(RuntimeTelemetryEvent::ApplicationTraffic {
+                            sent: first_payload.original_request.len() as u64,
+                            received: 0,
+                        });
                     }
                 }
                 Err(err) => {

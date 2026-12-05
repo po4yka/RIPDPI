@@ -2,13 +2,130 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::Ordering;
 
 use ripdpi_failure_classifier::{ClassifiedFailure, FailureClass};
-use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_runtime_api::{ListenerAddress, RuntimeTelemetryEvent, RuntimeTelemetrySink};
 
 use super::ProxyTelemetryState;
 use crate::types::DirectPathLearningSignal;
 use crate::util::now_ms;
 
 impl RuntimeTelemetrySink for ProxyTelemetryState {
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            RuntimeTelemetryEvent::ListenerStarted { bind_addr, max_clients, group_count } => {
+                self.on_listener_started(bind_addr, max_clients, group_count);
+            }
+            RuntimeTelemetryEvent::ListenerStopped => self.on_listener_stopped(),
+            RuntimeTelemetryEvent::ClientAccepted => self.on_client_accepted(),
+            RuntimeTelemetryEvent::ClientFinished => self.on_client_finished(),
+            RuntimeTelemetryEvent::ClientError(error) => self.on_client_error(error),
+            RuntimeTelemetryEvent::ClientSlotExhausted => self.on_client_slot_exhausted(),
+            RuntimeTelemetryEvent::RouteSelected { target, group_index, host, phase } => {
+                self.on_route_selected(target, group_index, host, phase);
+            }
+            RuntimeTelemetryEvent::FailureClassified { target, failure, host } => {
+                self.on_failure_classified(target, failure, host);
+            }
+            RuntimeTelemetryEvent::UpstreamConnected { upstream_addr, rtt_ms } => {
+                self.on_upstream_connected(upstream_addr, rtt_ms);
+            }
+            RuntimeTelemetryEvent::UpstreamConnectFailed { .. } => {
+                // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+                self.upstream_open_failures.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::UpstreamSocketCreated => {
+                // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+                self.upstream_socket_created.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::UpstreamProtectAttempted => {
+                // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+                self.protect_attempted.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::UpstreamProtectSucceeded => {
+                // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+                self.protect_succeeded.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::UpstreamProtectRejected => {
+                // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+                self.protect_rejected.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::UpstreamProtectError => {
+                // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
+                self.protect_errors.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::UpstreamApplicationBytesForwarded { bytes, epoch_ms } => {
+                self.record_upstream_application_forward(bytes, epoch_ms);
+            }
+            RuntimeTelemetryEvent::ApplicationTraffic { sent, received } => {
+                // Ordering: Relaxed -- cumulative display counters, no happens-before required.
+                self.application_bytes_sent.fetch_add(sent, Ordering::Relaxed);
+                self.application_bytes_received.fetch_add(received, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::TlsHandshakeCompleted { latency_ms, .. } => {
+                self.tls_handshake_histogram.record(latency_ms);
+            }
+            RuntimeTelemetryEvent::RouteAdvanced { target, from_group, to_group, trigger, host } => {
+                self.on_route_advanced(target, from_group, to_group, trigger, host);
+            }
+            RuntimeTelemetryEvent::AdaptiveOverride {
+                target,
+                group_index,
+                trigger_mask,
+                failure_class,
+                host,
+                reason,
+            } => {
+                self.on_adaptive_override(target, group_index, trigger_mask, failure_class, host, reason);
+            }
+            RuntimeTelemetryEvent::RetryPaced { target, group_index, reason, backoff_ms } => {
+                self.on_retry_paced(target, group_index, reason, backoff_ms);
+            }
+            RuntimeTelemetryEvent::MorphHintApplied { target, policy_id, family } => {
+                self.on_morph_hint_applied(target, policy_id, family);
+            }
+            RuntimeTelemetryEvent::MorphRollback { target, policy_id, reason } => {
+                self.on_morph_rollback(target, policy_id, reason);
+            }
+            RuntimeTelemetryEvent::HostAutolearnState {
+                enabled,
+                learned_host_count,
+                penalized_host_count,
+                blocked_host_count,
+                last_block_signal,
+                last_block_provider,
+            } => self.on_host_autolearn_state(
+                enabled,
+                learned_host_count,
+                penalized_host_count,
+                blocked_host_count,
+                last_block_signal,
+                last_block_provider,
+            ),
+            RuntimeTelemetryEvent::HostAutolearnEvent { action, host, group_index } => {
+                self.on_host_autolearn_event(action, host, group_index);
+            }
+            RuntimeTelemetryEvent::TelegramDcDetected { target, dc } => self.on_telegram_dc_detected(target, dc),
+            RuntimeTelemetryEvent::WsTunnelEscalation { target, dc, success } => {
+                self.on_ws_tunnel_escalation(target, dc, success);
+            }
+            RuntimeTelemetryEvent::WsTunnelFakeSniActive { target, dc } => {
+                self.on_ws_tunnel_fake_sni_active(target, dc);
+            }
+            RuntimeTelemetryEvent::QuicMigrationStatus { target, status, reason } => {
+                self.on_quic_migration_status(target, status, reason);
+            }
+            RuntimeTelemetryEvent::DirectPathLearningSignal {
+                authority,
+                ip_set_digest,
+                event,
+                strategy_family,
+                app_scope,
+            } => self.on_direct_path_learning_signal(authority, ip_set_digest, event, strategy_family, app_scope),
+            _ => {}
+        }
+    }
+}
+
+impl ProxyTelemetryState {
     fn on_listener_started(&self, bind_addr: ListenerAddress, max_clients: usize, group_count: usize) {
         let bind_addr = bind_addr.to_string();
         self.update_strings(|s| {
@@ -159,50 +276,6 @@ impl RuntimeTelemetrySink for ProxyTelemetryState {
             s.upstream_address = Some(upstream_address.clone());
             s.upstream_rtt_ms = rtt_ms;
         });
-    }
-
-    fn on_upstream_connect_failed(&self, _addr: SocketAddr, _rtt_ms: u64, _kind: std::io::ErrorKind) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.upstream_open_failures.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_upstream_socket_created(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.upstream_socket_created.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_upstream_protect_attempted(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.protect_attempted.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_upstream_protect_succeeded(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.protect_succeeded.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_upstream_protect_rejected(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.protect_rejected.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_upstream_protect_error(&self) {
-        // Ordering: Relaxed -- cumulative evidence counter, no happens-before required.
-        self.protect_errors.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_upstream_application_bytes_forwarded(&self, bytes: u64, epoch_ms: u64) {
-        self.record_upstream_application_forward(bytes, epoch_ms);
-    }
-
-    fn on_application_traffic(&self, sent: u64, received: u64) {
-        // Ordering: Relaxed -- cumulative display counters, no happens-before required.
-        self.application_bytes_sent.fetch_add(sent, Ordering::Relaxed);
-        self.application_bytes_received.fetch_add(received, Ordering::Relaxed);
-    }
-
-    fn on_tls_handshake_completed(&self, _target: SocketAddr, latency_ms: u64) {
-        self.tls_handshake_histogram.record(latency_ms);
     }
 
     fn on_route_advanced(
@@ -489,21 +562,27 @@ fn is_internet_target(ip: IpAddr) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use ripdpi_runtime_api::RuntimeTelemetrySink;
+    use ripdpi_runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
 
     use super::ProxyTelemetryState;
 
     #[test]
     fn app_scope_is_additive_and_absent_for_unattributed_signals() {
         let state = ProxyTelemetryState::new(None);
-        state.on_direct_path_learning_signal("shared.example:443", "digest", "QUIC_SUCCESS", None, None);
-        state.on_direct_path_learning_signal(
-            "shared.example:443",
-            "digest",
-            "QUIC_SUCCESS",
-            None,
-            Some("e0d09c2c-56cb-4e60-a168-0e069aa6be15"),
-        );
+        state.on_event(RuntimeTelemetryEvent::DirectPathLearningSignal {
+            authority: "shared.example:443",
+            ip_set_digest: "digest",
+            event: "QUIC_SUCCESS",
+            strategy_family: None,
+            app_scope: None,
+        });
+        state.on_event(RuntimeTelemetryEvent::DirectPathLearningSignal {
+            authority: "shared.example:443",
+            ip_set_digest: "digest",
+            event: "QUIC_SUCCESS",
+            strategy_family: None,
+            app_scope: Some("e0d09c2c-56cb-4e60-a168-0e069aa6be15"),
+        });
         let signals = state.direct_path_learning_signals.lock().expect("signals");
         let unscoped = serde_json::to_value(&signals[0]).expect("unscoped signal");
         let scoped = serde_json::to_value(&signals[1]).expect("scoped signal");

@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use ripdpi_ws_transport_port::ClientStream;
 use std::io::{self, Write};
 use std::net::TcpStream;
@@ -29,7 +30,10 @@ pub(super) fn finish_pending_first_response(
     )? {
         FirstResponse::Forward(bytes, server_ttl) => {
             if let Some(start) = pending.tls_send_start {
-                state.note_tls_handshake_completed(pending.target, start.elapsed().as_millis() as u64);
+                state.emit(RuntimeTelemetryEvent::TlsHandshakeCompleted {
+                    target: pending.target,
+                    latency_ms: start.elapsed().as_millis() as u64,
+                });
             }
             let has_payload = session.observe_first_response_payload(&bytes)?;
             if has_payload {
@@ -40,7 +44,7 @@ pub(super) fn finish_pending_first_response(
             session.finish_first_response(FirstResponseOutcome::Accepted)?;
             detector.record_bytes(&bytes);
             client.write_all(&bytes)?;
-            state.note_application_traffic(0, bytes.len() as u64);
+            state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
             Ok(())
         }
         FirstResponse::Neutral(bytes) => {
@@ -49,7 +53,7 @@ pub(super) fn finish_pending_first_response(
             session.observe_retry_response_payload(&bytes)?;
             detector.record_bytes(&bytes);
             client.write_all(&bytes)?;
-            state.note_application_traffic(0, bytes.len() as u64);
+            state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
             Ok(())
         }
         FirstResponse::NoData => {
@@ -68,7 +72,7 @@ pub(super) fn finish_pending_first_response(
                 session.observe_retry_response_payload(&bytes)?;
                 detector.record_bytes(&bytes);
                 client.write_all(&bytes)?;
-                state.note_application_traffic(0, bytes.len() as u64);
+                state.emit(RuntimeTelemetryEvent::ApplicationTraffic { sent: 0, received: bytes.len() as u64 });
                 return Ok(());
             }
             if failure.class == RuntimeFailureClass::SilentDrop {

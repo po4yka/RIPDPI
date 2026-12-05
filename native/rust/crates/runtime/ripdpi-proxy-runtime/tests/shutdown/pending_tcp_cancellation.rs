@@ -7,9 +7,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use ripdpi_proxy_runtime::{create_listener, prepare_embedded, run_proxy_with_embedded_control_receipt};
-use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
 use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{EmbeddedProxyControl, RuntimeTelemetrySink};
+use ripdpi_proxy_runtime_adapter::model::runtime_api::{
+    EmbeddedProxyControl, RuntimeTelemetryEvent, RuntimeTelemetrySink,
+};
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
 #[test]
@@ -165,32 +166,24 @@ fn process_owns_socket(inode: &str) -> bool {
 struct StopTelemetry(mpsc::Sender<&'static str>, Option<Arc<Barrier>>);
 
 impl RuntimeTelemetrySink for StopTelemetry {
-    fn on_listener_started(
-        &self,
-        _: ripdpi_proxy_runtime_adapter::model::runtime_api::ListenerAddress,
-        _: usize,
-        _: usize,
-    ) {
-    }
-    fn on_listener_stopped(&self) {}
-    fn on_client_accepted(&self) {}
-    fn on_client_finished(&self) {}
-    fn on_client_error(&self, _: &std::io::Error) {
-        let _ = self.0.send("client_error");
-    }
-    fn on_host_autolearn_state(&self, _: bool, _: usize, _: usize, _: usize, _: Option<&str>, _: Option<&str>) {}
-    fn on_host_autolearn_event(&self, _: &'static str, _: Option<&str>, _: Option<usize>) {}
-    fn on_route_selected(&self, _: SocketAddr, _: usize, _: Option<&str>, _: &'static str) {}
-    fn on_failure_classified(&self, _: SocketAddr, _: &ClassifiedFailure, _: Option<&str>) {
-        let _ = self.0.send("classified_failure");
-    }
-    fn on_upstream_connect_failed(&self, _: SocketAddr, _: u64, _: std::io::ErrorKind) {
-        let _ = self.0.send("connect_failure");
-        if let Some(barrier) = &self.1 {
-            barrier.wait();
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            RuntimeTelemetryEvent::ClientError(_) => {
+                let _ = self.0.send("client_error");
+            }
+            RuntimeTelemetryEvent::FailureClassified { .. } => {
+                let _ = self.0.send("classified_failure");
+            }
+            RuntimeTelemetryEvent::UpstreamConnectFailed { .. } => {
+                let _ = self.0.send("connect_failure");
+                if let Some(barrier) = &self.1 {
+                    barrier.wait();
+                }
+            }
+            RuntimeTelemetryEvent::RouteAdvanced { .. } => {
+                let _ = self.0.send("route_advance");
+            }
+            _ => {}
         }
-    }
-    fn on_route_advanced(&self, _: SocketAddr, _: usize, _: usize, _: u32, _: Option<&str>) {
-        let _ = self.0.send("route_advance");
     }
 }

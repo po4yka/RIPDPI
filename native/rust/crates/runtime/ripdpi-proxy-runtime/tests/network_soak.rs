@@ -5,7 +5,7 @@
 mod support;
 
 use std::io::{self, Read, Write};
-use std::net::{Ipv4Addr, Shutdown, SocketAddr, TcpStream};
+use std::net::{Ipv4Addr, Shutdown, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -18,7 +18,7 @@ use local_network_fixture::{
 use native_soak_support::{
     GrowthThresholds, SoakProfile, SoakSampler, WARMUP_WINDOW, acquire_global_lock, assert_growth, write_json_artifact,
 };
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
+use ripdpi_proxy_runtime_adapter::model::runtime_api::{RuntimeTelemetryEvent, RuntimeTelemetrySink};
 use rustls::pki_types::ServerName;
 use rustls::{ClientConfig, ClientConnection, StreamOwned};
 use serde_json::json;
@@ -629,59 +629,29 @@ struct TelemetrySnapshot {
 }
 
 impl RuntimeTelemetrySink for RecordingTelemetry {
-    fn on_listener_started(&self, _bind_addr: ListenerAddress, _max_clients: usize, _group_count: usize) {
-        self.started.fetch_add(1, Ordering::Relaxed);
+    fn on_event(&self, event: RuntimeTelemetryEvent<'_>) {
+        match event {
+            RuntimeTelemetryEvent::ListenerStarted { .. } => {
+                self.started.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ListenerStopped => {
+                self.stopped.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ClientAccepted => {
+                self.accepted.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::ClientError(error) => {
+                *self.last_error.lock().expect("lock last error") = Some(error.to_string());
+            }
+            RuntimeTelemetryEvent::RouteSelected { target, phase, .. } => {
+                let _ = (target, phase);
+                self.route_count.fetch_add(1, Ordering::Relaxed);
+            }
+            RuntimeTelemetryEvent::RouteAdvanced { target, .. } => {
+                let _ = target;
+                self.route_count.fetch_add(1, Ordering::Relaxed);
+            }
+            _ => {}
+        }
     }
-
-    fn on_listener_stopped(&self) {
-        self.stopped.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_client_accepted(&self) {
-        self.accepted.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_client_finished(&self) {}
-
-    fn on_client_error(&self, error: &io::Error) {
-        *self.last_error.lock().expect("lock last error") = Some(error.to_string());
-    }
-
-    fn on_failure_classified(
-        &self,
-        _target: SocketAddr,
-        _failure: &ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure,
-        _host: Option<&str>,
-    ) {
-    }
-
-    fn on_route_selected(&self, target: SocketAddr, _group_index: usize, _host: Option<&str>, phase: &'static str) {
-        let _ = (target, phase);
-        self.route_count.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_route_advanced(
-        &self,
-        target: SocketAddr,
-        _from_group: usize,
-        _to_group: usize,
-        _trigger: u32,
-        _host: Option<&str>,
-    ) {
-        let _ = target;
-        self.route_count.fetch_add(1, Ordering::Relaxed);
-    }
-
-    fn on_host_autolearn_state(
-        &self,
-        _enabled: bool,
-        _learned_host_count: usize,
-        _penalized_host_count: usize,
-        _blocked_host_count: usize,
-        _last_block_signal: Option<&str>,
-        _last_block_provider: Option<&str>,
-    ) {
-    }
-
-    fn on_host_autolearn_event(&self, _action: &'static str, _host: Option<&str>, _group_index: Option<usize>) {}
 }

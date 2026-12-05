@@ -113,7 +113,11 @@ pub mod proxy_config {
         let Some(family) = family.as_deref().filter(|value| !value.is_empty()) else {
             return;
         };
-        telemetry.on_morph_hint_applied(target, morph_policy_id(policy), family);
+        telemetry.on_event(crate::model::runtime_api::RuntimeTelemetryEvent::MorphHintApplied {
+            target,
+            policy_id: morph_policy_id(policy),
+            family,
+        });
     }
 
     pub fn emit_morph_rollback(
@@ -132,7 +136,11 @@ pub mod proxy_config {
         if reason.is_empty() {
             return;
         }
-        telemetry.on_morph_rollback(target, morph_policy_id(policy), reason);
+        telemetry.on_event(crate::model::runtime_api::RuntimeTelemetryEvent::MorphRollback {
+            target,
+            policy_id: morph_policy_id(policy),
+            reason,
+        });
     }
 }
 

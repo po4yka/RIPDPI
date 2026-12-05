@@ -1,3 +1,4 @@
+use ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetryEvent;
 use std::io;
 
 use crate::runtime::state::RuntimeState;
@@ -42,11 +43,11 @@ pub(in crate::runtime::udp) fn maybe_rebind_udp_source_port(
             entry.remote_feedback.reset_socket();
             entry.upstream = new_socket;
             entry.quic_migrated = true;
-            state.note_quic_migration_status(
-                entry.current_target,
-                "rebind_only",
-                "udp_source_port_rebind_after_handshake",
-            );
+            state.emit(RuntimeTelemetryEvent::QuicMigrationStatus {
+                target: entry.current_target,
+                status: "rebind_only",
+                reason: "udp_source_port_rebind_after_handshake",
+            });
             tracing::debug!(
                 round = entry.session.round_count(),
                 "QUIC UDP source-port rebind (RFC 9000 migration requires QUIC-layer implementation)"
