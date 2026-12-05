@@ -12,13 +12,9 @@ use crate::dns::DnsCache;
 
 use super::association_state::{ActivityClock, UdpAssociation};
 
-/// Default maximum number of concurrent UDP associations.
 const DEFAULT_MAX_UDP_ASSOCIATIONS: usize = 512;
 pub(in crate::io_loop::udp_assoc) const UDP_EVICTION_HEAP_CAPACITY: usize = DEFAULT_MAX_UDP_ASSOCIATIONS * 4;
 
-/// Eviction priority entry for UDP associations.
-///
-/// Orders by `last_activity_epoch` (oldest first = smallest = evicted first).
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub(in crate::io_loop::udp_assoc) struct UdpEvictionEntry {
     pub last_activity_epoch: u64,
@@ -67,7 +63,6 @@ impl From<&UdpAssociationKey> for UdpAssociationKey {
     }
 }
 
-/// Owner-scoped transports and their bounded source, worker and destination indexes.
 pub(in crate::io_loop) struct UdpAssociations {
     quic_hellos: QuicClientHelloTracker<FlowRegistrationId>,
     eviction_heap: BinaryHeap<Reverse<UdpEvictionEntry>>,
@@ -245,7 +240,6 @@ impl UdpAssociations {
         }
     }
 
-    /// Evict the least-recently-active live UDP association when the map is full.
     pub(in crate::io_loop::udp_assoc) fn evict_if_over_capacity(
         &mut self,
         dns_cache: &mut Option<DnsCache>,

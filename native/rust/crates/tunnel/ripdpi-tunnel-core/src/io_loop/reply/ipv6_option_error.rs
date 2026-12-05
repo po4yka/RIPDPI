@@ -17,7 +17,6 @@ pub(crate) fn build_ipv6_option_error(packet: &[u8], pointer: u32, source: Ipv6A
     {
         return None;
     }
-    // Do not send an error for a corrupt upper-layer packet or another ICMPv6 error.
     match parsed.transport.as_ref()? {
         TransportSlice::Udp(_) if crate::classify::classify_ip_packet_with_parse_status(packet, None).1 => {}
         TransportSlice::Tcp(tcp)
