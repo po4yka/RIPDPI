@@ -3,9 +3,6 @@ use std::net::SocketAddr;
 
 use ripdpi_config::{DETECT_RECONN, RuntimeConfig};
 
-use crate::runtime_policy::autolearn::{
-    host_has_active_block, host_penalty_active_for_group, record_has_learned_winner,
-};
 use crate::runtime_policy::matching::group_matches_with_geo;
 use crate::runtime_policy::types::LearnedHostRecord;
 use crate::runtime_policy::{
@@ -24,8 +21,8 @@ impl RuntimePolicy {
         geo: Option<&dyn GeoMatcher>,
     ) -> Option<ConnectionRoute> {
         let record = self.learned_hosts(config).get(host)?;
-        if host_has_active_block(record, now_millis())
-            && !record_has_learned_winner(record)
+        if record.host_has_active_block(now_millis())
+            && !record.record_has_learned_winner()
             && let Some(route) =
                 self.select_blocked_host_route(config, record, dest, payload, allow_unknown_payload, transport, geo)
         {
@@ -239,7 +236,7 @@ impl RuntimePolicy {
         ranked.sort_by_key(|index| {
             let group = self.groups.get(*index);
             (
-                host_penalty_active_for_group(record, *index, now_ms),
+                record.host_penalty_active_for_group(*index, now_ms),
                 group.map_or(0, |value| value.fail_count),
                 group.map_or(0, |value| value.pri),
                 *index,

@@ -7,7 +7,6 @@ use ring::digest;
 use ripdpi_config::RuntimeConfig;
 
 use super::host_filter::normalize_learned_host;
-use super::state::{host_record_has_persisted_state, prune_expired_host_state};
 use crate::runtime_policy::types::{
     LearnedHostRecord, LearnedHostStore, LearnedNetworkScopeStore, LoadLearnedHostStoreError,
 };
@@ -101,10 +100,10 @@ pub(in crate::runtime_policy) fn load_learned_host_store(
                 .into_iter()
                 .filter_map(|(host, mut record)| {
                     let normalized_host = normalize_learned_host(&host)?;
-                    prune_expired_host_state(&mut record, now_ms);
+                    record.prune_expired_host_state(now_ms);
                     record.preferred_groups.retain(|group_index| *group_index < config.groups.len());
                     record.group_stats.retain(|group_index, _| *group_index < config.groups.len());
-                    host_record_has_persisted_state(&record).then_some((normalized_host, record))
+                    record.host_record_has_persisted_state().then_some((normalized_host, record))
                 })
                 .collect::<BTreeMap<_, _>>();
             (scope, hosts)

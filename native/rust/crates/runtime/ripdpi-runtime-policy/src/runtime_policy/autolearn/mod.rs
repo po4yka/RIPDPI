@@ -13,10 +13,8 @@ mod store;
 const MAX_AUTOLEARN_SCOPES: usize = 16;
 
 pub(super) use host_filter::normalize_learned_host;
-pub(super) use state::{host_has_active_block, host_penalty_active_for_group, record_has_learned_winner};
 pub(super) use store::load_learned_host_store;
 
-use state::{ensure_host_order, host_has_active_penalty, promote_group, refresh_block_metadata};
 use store::network_scope_key;
 #[cfg(test)]
 use store::{MAX_AUTOLEARN_STORE_BYTES, config_fingerprint};
@@ -36,9 +34,8 @@ impl RuntimePolicy {
         let now_ms = now_millis();
         self.prune_expired_autolearn_state(now_ms);
         let penalized =
-            self.learned_hosts(config).values().filter(|record| host_has_active_penalty(record, now_ms)).count();
-        let blocked =
-            self.learned_hosts(config).values().filter(|record| host_has_active_block(record, now_ms)).count();
+            self.learned_hosts(config).values().filter(|record| record.host_has_active_penalty(now_ms)).count();
+        let blocked = self.learned_hosts(config).values().filter(|record| record.host_has_active_block(now_ms)).count();
         let (last_block_signal, last_block_provider) = self
             .learned_hosts(config)
             .values()
@@ -88,7 +85,7 @@ impl RuntimePolicy {
         stats.last_failure_at_ms = now_ms;
         stats.penalty_until_ms = now_ms.saturating_add(config.host_autolearn.penalty_ttl_secs.max(1) as u64 * 1_000);
         record.updated_at_ms = now_ms;
-        ensure_host_order(record, group_index);
+        record.ensure_host_order(group_index);
         self.enforce_autolearn_limit(config, now_ms);
         self.persist_host_store(config);
         self.autolearn_events.push_back(HostAutolearnEvent {
@@ -114,7 +111,7 @@ impl RuntimePolicy {
         stats.last_success_at_ms = now_ms;
         stats.penalty_until_ms = 0;
         record.updated_at_ms = now_ms;
-        promote_group(record, group_index);
+        record.promote_group(group_index);
         self.enforce_autolearn_limit(config, now_ms);
         self.persist_host_store(config);
         self.autolearn_events.push_back(HostAutolearnEvent {
@@ -142,12 +139,12 @@ impl RuntimePolicy {
         let now_ms = now_millis();
         self.prune_expired_autolearn_state(now_ms);
         let already_blocked =
-            self.learned_hosts(config).get(&host).is_some_and(|record| host_has_active_block(record, now_ms));
+            self.learned_hosts(config).get(&host).is_some_and(|record| record.host_has_active_block(now_ms));
 
         let confirmed = if already_blocked {
             let record =
                 self.learned_hosts_mut(config).entry(host.clone()).or_insert_with(LearnedHostRecord::new_incarnation);
-            refresh_block_metadata(record, now_ms, signal, provider.clone());
+            record.refresh_block_metadata(now_ms, signal, provider.clone());
             true
         } else {
             let pending = self.pending_blocked_hosts_mut(config).entry(host.clone()).or_default();
@@ -168,7 +165,7 @@ impl RuntimePolicy {
                         .learned_hosts_mut(config)
                         .entry(host.clone())
                         .or_insert_with(LearnedHostRecord::new_incarnation);
-                    refresh_block_metadata(record, now_ms, signal, provider.clone());
+                    record.refresh_block_metadata(now_ms, signal, provider.clone());
                     self.pending_blocked_hosts_mut(config).remove(&host);
                     true
                 } else {
@@ -199,7 +196,7 @@ impl RuntimePolicy {
                 let hosts = self.learned_hosts(config);
                 hosts
                     .iter()
-                    .filter(|(_, record)| !host_has_active_penalty(record, now_ms))
+                    .filter(|(_, record)| !record.host_has_active_penalty(now_ms))
                     .min_by_key(|(_, record)| record.updated_at_ms)
                     .or_else(|| hosts.iter().min_by_key(|(_, record)| record.updated_at_ms))
                     .map(|(host, _)| host.clone())
