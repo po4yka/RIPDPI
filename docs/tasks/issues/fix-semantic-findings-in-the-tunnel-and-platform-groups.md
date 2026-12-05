@@ -2,7 +2,7 @@
 id: RST-1796407413965236
 title: Fix semantic findings in the tunnel and platform groups
 kind: chore
-status: backlog
+status: doing
 area: rust-native
 priority: medium
 owner: unassigned
@@ -11,7 +11,7 @@ blocked_by: []
 spec_mode: required
 openspec_change: rst-1796407413965236-fix-semantic-findings-in-the-tunnel-and-platform-groups
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 ## Goal

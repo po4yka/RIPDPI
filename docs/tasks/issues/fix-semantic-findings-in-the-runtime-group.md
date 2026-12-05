@@ -2,7 +2,7 @@
 id: RST-1796407335377565
 title: Fix semantic findings in the runtime group
 kind: chore
-status: backlog
+status: doing
 area: rust-native
 priority: medium
 owner: unassigned
@@ -11,7 +11,7 @@ blocked_by: []
 spec_mode: required
 openspec_change: rst-1796407335377565-fix-semantic-findings-in-the-runtime-group
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 ## Goal
