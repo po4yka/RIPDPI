@@ -1,5 +1,5 @@
 {
- "total": 44649,
+ "total": 44638,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2839,10 +2839,9 @@
   "native/rust/crates/runtime/ripdpi-runtime-api/src/desync_evidence.rs": 3,
   "native/rust/crates/runtime/ripdpi-runtime-api/src/embedded_control.rs": 33,
   "native/rust/crates/runtime/ripdpi-runtime-api/src/global_telemetry.rs": 21,
-  "native/rust/crates/runtime/ripdpi-runtime-api/src/lib.rs": 55,
-  "native/rust/crates/runtime/ripdpi-runtime-api/src/network_snapshot.rs": 5,
+  "native/rust/crates/runtime/ripdpi-runtime-api/src/lib.rs": 54,
   "native/rust/crates/runtime/ripdpi-runtime-api/src/sync.rs": 7,
-  "native/rust/crates/runtime/ripdpi-runtime-api/src/telemetry_sink.rs": 77,
+  "native/rust/crates/runtime/ripdpi-runtime-api/src/telemetry_sink.rs": 72,
   "native/rust/crates/runtime/ripdpi-runtime-api/tests/loom_proxy_control.rs": 4,
   "native/rust/crates/runtime/ripdpi-runtime-api/tests/loom_telemetry_sink.rs": 14,
   "native/rust/crates/runtime/ripdpi-runtime-decision-engine/src/lib.rs": 134,
