@@ -158,13 +158,13 @@ fn join_runtime_terminal(
         // receipt explicitly records a worker still draining after the deadline.
         let CandidateExecutionEvidenceProjection { evidence, rejected } =
             candidate_execution_evidence_from_runtime(&control.desync_execution_evidence());
-        let terminal = CandidateRuntimeTerminalReceipt::forced_abort(
+        return CandidateRuntimeTerminalReceipt::forced_abort(
             control.desync_execution_generation(),
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 0, forced_abort: 1, ..Default::default() },
             evidence,
+            control.desync_execution_evidence_overflowed() || rejected,
         )
         .expect("bounded forced detach has coherent cleanup");
-        return terminal.with_execution_evidence_overflowed(control.desync_execution_evidence_overflowed() || rejected);
     }
     match handle.join() {
         Ok(Ok(receipt)) => {
@@ -187,28 +187,28 @@ fn join_runtime_terminal(
                     // The mode must match cleanup.forced_abort, which reports the proxy's own drain outcome.
                     terminal_shutdown_mode(receipt.forced_abort()),
                     evidence,
+                    receipt.desync_execution_evidence_overflowed() || rejected,
                 );
                 // Infallible: a joined panicking worker has one started/joined runtime and coherent abort counts.
-                let terminal = terminal.expect("worker panic has coherent cleanup");
-                terminal.with_execution_evidence_overflowed(receipt.desync_execution_evidence_overflowed() || rejected)
+                terminal.expect("worker panic has coherent cleanup")
             } else if receipt.forced_abort() {
                 let terminal = CandidateRuntimeTerminalReceipt::forced_abort(
                     control.desync_execution_generation(),
                     cleanup,
                     evidence,
+                    receipt.desync_execution_evidence_overflowed() || rejected,
                 );
                 // Infallible: the proxy receipt reports one started/stopped/joined forced-abort runtime.
-                let terminal = terminal.expect("proxy cleanup receipt is a completed forced abort");
-                terminal.with_execution_evidence_overflowed(receipt.desync_execution_evidence_overflowed() || rejected)
+                terminal.expect("proxy cleanup receipt is a completed forced abort")
             } else {
                 let terminal = CandidateRuntimeTerminalReceipt::clean_shutdown(
                     control.desync_execution_generation(),
                     cleanup,
                     evidence,
+                    receipt.desync_execution_evidence_overflowed() || rejected,
                 );
                 // Infallible: the proxy receipt reports one started/stopped/joined graceful runtime.
-                let terminal = terminal.expect("proxy cleanup receipt is a completed clean shutdown");
-                terminal.with_execution_evidence_overflowed(receipt.desync_execution_evidence_overflowed() || rejected)
+                terminal.expect("proxy cleanup receipt is a completed clean shutdown")
             }
         }
         Ok(Err(_)) => {
@@ -225,10 +225,10 @@ fn join_runtime_terminal(
                 },
                 terminal_shutdown_mode(forced),
                 evidence,
+                control.desync_execution_evidence_overflowed() || rejected,
             );
             // Infallible: the joined error path creates one started/joined runtime with coherent abort counts.
-            let terminal = terminal.expect("joined runtime failure has coherent cleanup");
-            terminal.with_execution_evidence_overflowed(control.desync_execution_evidence_overflowed() || rejected)
+            terminal.expect("joined runtime failure has coherent cleanup")
         }
         Err(_) => {
             let CandidateExecutionEvidenceProjection { evidence, rejected } =
@@ -244,10 +244,10 @@ fn join_runtime_terminal(
                 },
                 terminal_shutdown_mode(forced),
                 evidence,
+                control.desync_execution_evidence_overflowed() || rejected,
             );
             // Infallible: the joined panic path creates one started/joined runtime with coherent abort counts.
-            let terminal = terminal.expect("joined runtime panic has coherent cleanup");
-            terminal.with_execution_evidence_overflowed(control.desync_execution_evidence_overflowed() || rejected)
+            terminal.expect("joined runtime panic has coherent cleanup")
         }
     }
 }

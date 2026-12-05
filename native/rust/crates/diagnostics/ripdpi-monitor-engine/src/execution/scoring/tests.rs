@@ -186,6 +186,7 @@ fn terminal_receipts_join_attempts_by_token_when_completion_order_is_reversed() 
         7,
         crate::CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
         vec![evidence(second.clone()), evidence(first.clone())],
+        false,
     )
     .expect("terminal receipt");
 
@@ -223,6 +224,7 @@ fn terminal_constructor_rejects_mixed_generation_evidence() {
         8,
         crate::CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
         vec![test_desync_evidence(8, token.clone()), test_desync_evidence(7, token)],
+        false,
     );
 
     assert!(terminal.is_none());
@@ -254,6 +256,7 @@ fn terminal_receipt_from_another_generation_is_rejected_before_joining() {
         7,
         crate::CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
         Vec::new(),
+        false,
     )
     .expect("terminal receipt");
 
@@ -288,6 +291,7 @@ fn unknown_same_generation_attempt_receipt_makes_candidate_unverified() {
         7,
         crate::CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
         vec![test_desync_evidence(7, known), test_desync_evidence(7, unknown)],
+        false,
     )
     .expect("terminal receipt");
 
@@ -323,6 +327,7 @@ fn duplicate_or_gapped_connection_ordinals_make_candidate_unverified() {
             7,
             crate::CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
             vec![first, second],
+            false,
         )
         .expect("same-generation terminal receipt");
         let mut execution = build_candidate_execution(&test_spec(), score, 1);

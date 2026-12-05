@@ -227,6 +227,7 @@ mod tests {
                 1,
                 CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 1, ..Default::default() },
                 Vec::new(),
+                false,
             )
             .expect("valid forced receipt")
         }
@@ -237,6 +238,7 @@ mod tests {
                 1,
                 CandidateCleanupReceipt { started: 1, stopped: 1, joined: 1, forced_abort: 0, ..Default::default() },
                 Vec::new(),
+                false,
             )
             .expect("valid clean receipt")
         }
@@ -347,6 +349,7 @@ mod tests {
                 1,
                 CandidateCleanupReceipt { started: 1, stopped: 1, joined: 0, forced_abort: 1, ..Default::default() },
                 Vec::new(),
+                false,
             )
             .is_some()
         );
@@ -358,7 +361,7 @@ mod tests {
         let detached =
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 0, forced_abort: 1, ..Default::default() };
         supervisor.record(
-            CandidateRuntimeTerminalReceipt::forced_abort(1, detached.clone(), Vec::new())
+            CandidateRuntimeTerminalReceipt::forced_abort(1, detached.clone(), Vec::new(), false)
                 .expect("valid forced-detach receipt"),
         );
 

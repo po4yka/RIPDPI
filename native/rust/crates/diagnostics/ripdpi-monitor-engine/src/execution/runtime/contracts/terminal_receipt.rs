@@ -21,6 +21,7 @@ impl CandidateRuntimeTerminalReceipt {
         generation: u64,
         cleanup: CandidateCleanupReceipt,
         execution_evidence: Vec<CandidateRuntimeExecutionEvidence>,
+        execution_evidence_overflowed: bool,
     ) -> Option<Self> {
         (generation != 0
             && valid_completed_cleanup(&cleanup, false)
@@ -32,7 +33,7 @@ impl CandidateRuntimeTerminalReceipt {
                 CandidateRuntimeShutdownMode::CleanShutdown,
                 CandidateRuntimeWorkerOutcome::Clean,
                 execution_evidence,
-                false,
+                execution_evidence_overflowed,
             )
         })
     }
@@ -41,6 +42,7 @@ impl CandidateRuntimeTerminalReceipt {
         generation: u64,
         cleanup: CandidateCleanupReceipt,
         execution_evidence: Vec<CandidateRuntimeExecutionEvidence>,
+        execution_evidence_overflowed: bool,
     ) -> Option<Self> {
         (generation != 0
             && valid_completed_cleanup(&cleanup, true)
@@ -52,7 +54,7 @@ impl CandidateRuntimeTerminalReceipt {
                 CandidateRuntimeShutdownMode::ForcedAbort,
                 CandidateRuntimeWorkerOutcome::Clean,
                 execution_evidence,
-                false,
+                execution_evidence_overflowed,
             )
         })
     }
@@ -62,6 +64,7 @@ impl CandidateRuntimeTerminalReceipt {
         cleanup: CandidateCleanupReceipt,
         shutdown_mode: CandidateRuntimeShutdownMode,
         execution_evidence: Vec<CandidateRuntimeExecutionEvidence>,
+        execution_evidence_overflowed: bool,
     ) -> Option<Self> {
         Self::failed(
             generation,
@@ -69,6 +72,7 @@ impl CandidateRuntimeTerminalReceipt {
             shutdown_mode,
             CandidateRuntimeWorkerOutcome::RuntimeFailed,
             execution_evidence,
+            execution_evidence_overflowed,
         )
     }
 
@@ -77,6 +81,7 @@ impl CandidateRuntimeTerminalReceipt {
         cleanup: CandidateCleanupReceipt,
         shutdown_mode: CandidateRuntimeShutdownMode,
         execution_evidence: Vec<CandidateRuntimeExecutionEvidence>,
+        execution_evidence_overflowed: bool,
     ) -> Option<Self> {
         Self::failed(
             generation,
@@ -84,6 +89,7 @@ impl CandidateRuntimeTerminalReceipt {
             shutdown_mode,
             CandidateRuntimeWorkerOutcome::RuntimePanicked,
             execution_evidence,
+            execution_evidence_overflowed,
         )
     }
 
@@ -93,11 +99,21 @@ impl CandidateRuntimeTerminalReceipt {
         shutdown_mode: CandidateRuntimeShutdownMode,
         worker_outcome: CandidateRuntimeWorkerOutcome,
         execution_evidence: Vec<CandidateRuntimeExecutionEvidence>,
+        execution_evidence_overflowed: bool,
     ) -> Option<Self> {
         (generation != 0
             && valid_failed_cleanup(&cleanup, shutdown_mode)
             && execution_evidence_matches_generation(generation, &execution_evidence))
-        .then(|| Self::new(generation, cleanup, shutdown_mode, worker_outcome, execution_evidence, false))
+        .then(|| {
+            Self::new(
+                generation,
+                cleanup,
+                shutdown_mode,
+                worker_outcome,
+                execution_evidence,
+                execution_evidence_overflowed,
+            )
+        })
     }
 
     pub fn already_joined() -> Self {
@@ -109,11 +125,6 @@ impl CandidateRuntimeTerminalReceipt {
             Vec::new(),
             false,
         )
-    }
-
-    pub fn with_execution_evidence_overflowed(mut self, overflowed: bool) -> Self {
-        self.execution_evidence_overflowed = overflowed;
-        self
     }
 
     fn new(
@@ -199,6 +210,7 @@ mod tests {
             1,
             CandidateCleanupReceipt { started: 1, stopped: 1, joined: 0, forced_abort: 1, ..Default::default() },
             Vec::new(),
+            false,
         )
         .expect("forced stop is terminal even when its OS thread was detached");
 
