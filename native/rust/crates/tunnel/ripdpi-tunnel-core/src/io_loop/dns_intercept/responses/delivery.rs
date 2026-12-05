@@ -4,7 +4,7 @@ use std::sync::Arc;
 use crate::{Stats, TunDevice};
 
 use super::super::super::bridge::enqueue_tun_packet;
-use super::super::super::packet::build_udp_response;
+use super::super::super::reply::build_udp_response;
 use super::super::DnsResponse;
 use super::servfail::servfail_payload;
 use super::udp_fit::fit_udp_reply;

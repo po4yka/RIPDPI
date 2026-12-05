@@ -5,7 +5,7 @@ use ipnet::{IpNet, Ipv4Net, Ipv6Net};
 use ripdpi_packets::ip::parse_cidr;
 use ripdpi_tunnel_config::TunnelConfig;
 
-use crate::io_loop::packet::{UdpErrorQuote, UdpErrorReason};
+use crate::io_loop::reply::{UdpErrorQuote, UdpErrorReason};
 
 pub(in crate::io_loop) struct UdpErrorOriginator {
     ipv4: Option<Ipv4Net>,

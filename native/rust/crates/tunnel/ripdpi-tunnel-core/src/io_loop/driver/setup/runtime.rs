@@ -12,7 +12,7 @@ use crate::session::{Auth, ProxyUpstream};
 use crate::uid_policy::UidFlowPolicy;
 
 use crate::io_loop::dns_intercept::MapDnsRuntime;
-use crate::io_loop::state::LoopRuntime;
+use crate::io_loop::driver::state::LoopRuntime;
 
 pub(super) fn build_loop_runtime(
     config: &Config,

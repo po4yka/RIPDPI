@@ -6,7 +6,7 @@ use smoltcp::time::Instant;
 
 use crate::io_loop::DEFAULT_POLL_DELAY_MS;
 use crate::io_loop::dns_intercept::DnsResponse;
-use crate::io_loop::state::LoopState;
+use crate::io_loop::driver::state::LoopState;
 use crate::io_loop::udp_assoc::UdpEvent;
 
 mod drain;

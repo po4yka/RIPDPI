@@ -104,7 +104,7 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
     assert_ne!(replacement, idle_ip, "a retired synthetic address must not be reassigned");
     assert_eq!(associations[&src].destinations.len(), 1);
     let mut device = TunDevice::new(1500);
-    let old_response = crate::io_loop::packet::build_udp_response(destinations[0], src, b"old");
+    let old_response = crate::io_loop::reply::build_udp_response(destinations[0], src, b"old");
     handle_udp_event(
         &mut device,
         &stats,
@@ -121,7 +121,7 @@ async fn idle_destination_releases_lease_without_retiring_active_peer() {
         src,
         association_id: 1,
         destination: Arc::clone(&active),
-        raw: crate::io_loop::packet::build_udp_response(destinations[1], src, b"new"),
+        raw: crate::io_loop::reply::build_udp_response(destinations[1], src, b"new"),
     };
     handle_udp_event(
         &mut device,

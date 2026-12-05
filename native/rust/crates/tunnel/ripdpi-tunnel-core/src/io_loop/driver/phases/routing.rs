@@ -10,13 +10,14 @@ use crate::dns::dns_query_name;
 use crate::uid_policy::{PROTO_TCP, PROTO_UDP, Verdict};
 
 use crate::io_loop::dns_intercept::{resolve_mapped_destination, route_dns_packet, sync_direct_dns_mapping_generation};
+use crate::io_loop::driver::state::pending_uid::{pin_packet_mapping, unpin_packet_mapping};
+use crate::io_loop::driver::state::{LoopState, PendingUidRetainOutcome};
 use crate::io_loop::packet::defrag::Reassembly;
 use crate::io_loop::packet::{
-    Ipv6OptionDisposition, TcpFlowKey, build_ipv6_option_error, build_tcp_reset, ipv6_option_disposition,
-    is_injected_rst, normalize_ipv6_tcp_packet, tcp_packet_endpoints,
+    Ipv6OptionDisposition, TcpFlowKey, ipv6_option_disposition, is_injected_rst, normalize_ipv6_tcp_packet,
+    tcp_packet_endpoints,
 };
-use crate::io_loop::state::pending_uid::{pin_packet_mapping, unpin_packet_mapping};
-use crate::io_loop::state::{LoopState, PendingUidRetainOutcome};
+use crate::io_loop::reply::{build_ipv6_option_error, build_tcp_reset};
 use crate::io_loop::tcp_accept::ensure_pending_listen_for_syn;
 use crate::io_loop::udp_assoc::{
     forward_udp_payload, release_unowned_udp_attribution, retire_obsolete_udp_registration,

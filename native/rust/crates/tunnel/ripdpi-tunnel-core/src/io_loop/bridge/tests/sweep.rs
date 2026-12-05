@@ -122,7 +122,7 @@ fn loop_state(
     iface: Interface,
     sockets: SocketSet<'static>,
     sessions: ActiveSessions,
-) -> crate::io_loop::state::LoopState {
+) -> crate::io_loop::driver::state::LoopState {
     let config = "schemaVersion: 2\nsocks5: {port: 1080, address: 127.0.0.1}\n".parse().expect("local config");
     setup_io_loop(
         device,

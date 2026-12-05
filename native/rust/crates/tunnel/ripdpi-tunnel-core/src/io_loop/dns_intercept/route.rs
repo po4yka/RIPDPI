@@ -38,7 +38,7 @@ pub(in crate::io_loop) fn route_dns_packet(
             if let (Some(_), Some(parsed)) = (mapdns_runtime, parsed) {
                 match parsed.refused_response() {
                     Ok(refused) => {
-                        let raw = super::super::packet::build_udp_response(dst, src, &refused);
+                        let raw = super::super::reply::build_udp_response(dst, src, &refused);
                         super::super::bridge::enqueue_tun_packet(device, stats, raw);
                     }
                     Err(error) => {
@@ -46,7 +46,7 @@ pub(in crate::io_loop) fn route_dns_packet(
                         if dns_cache.is_some() {
                             match crate::dns::servfail_response(payload) {
                                 Ok(servfail) => {
-                                    let raw = super::super::packet::build_udp_response(dst, src, &servfail);
+                                    let raw = super::super::reply::build_udp_response(dst, src, &servfail);
                                     super::super::bridge::enqueue_tun_packet(device, stats, raw);
                                 }
                                 Err(servfail_error) => debug!(%servfail_error, "dropping split DNS block response"),

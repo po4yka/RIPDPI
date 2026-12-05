@@ -1,6 +1,6 @@
 use etherparse::{NetSlice, PacketBuilder};
 
-use super::parse::parse_tcp_slices;
+use crate::io_loop::packet::parse_tcp_slices;
 
 /// Build only a local TUN response; never send denied bytes through a raw hook.
 pub(crate) fn build_tcp_reset(packet: &[u8]) -> Option<Vec<u8>> {
@@ -50,8 +50,8 @@ mod tests {
             assert_eq!(tcp.acknowledgment_number(), 3);
             assert_eq!(tcp.sequence_number(), 0);
             assert!(tcp.payload().is_empty());
-            let (source, destination) = super::super::parse::tcp_packet_endpoints(&incoming).expect("endpoints");
-            assert_eq!(super::super::parse::tcp_packet_endpoints(&reset), Some((destination, source)));
+            let (source, destination) = crate::io_loop::packet::tcp_packet_endpoints(&incoming).expect("endpoints");
+            assert_eq!(crate::io_loop::packet::tcp_packet_endpoints(&reset), Some((destination, source)));
             let header = tcp.to_header();
             let checksum = match net {
                 NetSlice::Ipv4(ip) => header.calc_checksum_ipv4(&ip.header().to_header(), &[]),

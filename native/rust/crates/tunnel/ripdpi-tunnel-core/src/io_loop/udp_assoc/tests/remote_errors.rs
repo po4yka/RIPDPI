@@ -1,5 +1,5 @@
 use super::*;
-use crate::io_loop::packet::UdpErrorQuote;
+use crate::io_loop::reply::UdpErrorQuote;
 use crate::io_loop::udp_assoc::UdpAssociations;
 use crate::uid_policy::{UidFlowPolicy, Verdict};
 

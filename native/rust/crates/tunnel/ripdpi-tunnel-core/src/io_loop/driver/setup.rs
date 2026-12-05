@@ -16,8 +16,8 @@ use crate::session::udp::UdpMemoryBudget;
 use crate::{ActiveSessions, Stats, TunDevice};
 
 use crate::io_loop::dns_intercept::{parse_dns_cache, parse_mapdns_runtime};
-use crate::io_loop::packet::retransmit::RetransmitTracker;
-use crate::io_loop::state::{LoopState, PendingUidPackets};
+use crate::io_loop::driver::retransmit::RetransmitTracker;
+use crate::io_loop::driver::state::{LoopState, PendingUidPackets};
 use crate::io_loop::tcp_accept::make_auth;
 use crate::io_loop::udp_assoc::UDP_EVICTION_HEAP_CAPACITY;
 use dns::{build_dns_worker, configure_resolver_fallback};

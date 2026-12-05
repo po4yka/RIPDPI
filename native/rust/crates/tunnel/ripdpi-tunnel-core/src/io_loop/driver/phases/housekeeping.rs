@@ -1,4 +1,4 @@
-use crate::io_loop::state::LoopState;
+use crate::io_loop::driver::state::LoopState;
 use crate::io_loop::tcp_accept::gc_stale_pending_listens;
 use crate::io_loop::{PENDING_LISTEN_GC_INTERVAL, PENDING_LISTEN_TIMEOUT};
 

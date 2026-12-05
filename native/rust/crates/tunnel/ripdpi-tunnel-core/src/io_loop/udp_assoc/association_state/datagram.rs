@@ -5,7 +5,7 @@ use std::sync::Arc;
 use ripdpi_flow_app_attribution::FlowRegistrationId;
 
 use super::UdpDestination;
-use crate::io_loop::packet::UdpErrorQuote;
+use crate::io_loop::reply::UdpErrorQuote;
 #[cfg(test)]
 use crate::session::TargetAddr;
 use crate::session::udp::UdpMemoryBudget;

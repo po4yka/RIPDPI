@@ -8,7 +8,7 @@ use tracing::warn;
 
 use crate::io_loop::bridge::{TunFlushOutcome, flush_device_tx_queue, pump_active_sessions};
 use crate::io_loop::dns_intercept::drain_dns_responses;
-use crate::io_loop::state::LoopState;
+use crate::io_loop::driver::state::LoopState;
 use crate::io_loop::tcp_accept::{reconcile_pending_listeners, spawn_new_tcp_sessions};
 use crate::io_loop::{IO_PHASE_WORK_BUDGET, LOSS_EMIT_INTERVAL};
 
@@ -187,12 +187,12 @@ mod tests {
     use ripdpi_tunnel_intercept::ingress::{RawSynAckPacketInjector, TunIngressInterceptor};
 
     use super::*;
-    use crate::io_loop::driver::wait::{WaitEvent, WaitOutcome, handle_wait_event};
-    use crate::io_loop::packet::retransmit::RetransmitTracker;
-    use crate::io_loop::packet::{build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, tcp_seq_ack};
-    use crate::io_loop::state::{
+    use crate::io_loop::driver::retransmit::RetransmitTracker;
+    use crate::io_loop::driver::state::{
         LoopRuntime, LoopState, PENDING_UID_CAPACITY, PENDING_UID_POOL_CAPACITY, PendingUidPackets,
     };
+    use crate::io_loop::driver::wait::{WaitEvent, WaitOutcome, handle_wait_event};
+    use crate::io_loop::packet::{build_ipv4_tcp_ack_packet, build_ipv4_tcp_syn_packet, tcp_seq_ack};
     use crate::io_loop::udp_assoc::{UDP_EVICTION_HEAP_CAPACITY, UdpEvictionEntry};
 
     mod checksum_validation;

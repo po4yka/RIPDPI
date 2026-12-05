@@ -10,7 +10,7 @@ use super::remote_errors::PendingErrors;
 use crate::session::udp::{UdpMemoryBudget, UdpSessionEvent};
 use crate::session::{Auth, ProxyUpstream, UdpSession};
 
-use super::super::super::packet::build_udp_response_fragments;
+use super::super::super::reply::build_udp_response_fragments;
 use super::super::association_state::{OutboundDatagram, touch_udp_activity, udp_association_is_idle};
 use super::super::event_handling::UdpEvent;
 use super::replies::{destination_for_target, remember_destination};

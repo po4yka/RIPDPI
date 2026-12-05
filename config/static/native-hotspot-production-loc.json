@@ -773,7 +773,7 @@
       "maxProductionLoc": 153
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/packet/icmp.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/reply/icmp.rs",
       "maxProductionLoc": 69
     },
     {
@@ -789,7 +789,7 @@
       "maxProductionLoc": 64
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/packet/udp_response.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/reply/udp_response.rs",
       "maxProductionLoc": 52
     },
     {
@@ -805,7 +805,7 @@
       "maxProductionLoc": 99
     },
     {
-      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/state.rs",
+      "path": "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/driver/state.rs",
       "maxProductionLoc": 48
     },
     {

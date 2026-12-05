@@ -22,7 +22,7 @@ mod bridge;
 pub(crate) mod dns_intercept;
 mod driver;
 mod packet;
-mod state;
+mod reply;
 mod task_shutdown;
 mod tcp_accept;
 #[cfg(test)]
@@ -31,7 +31,7 @@ mod udp_assoc;
 
 use self::bridge::enqueue_tun_packet;
 use self::driver::{WaitOutcome, phases, setup_io_loop, wait_for_next_event};
-use self::packet::build_udp_response;
+use self::reply::build_udp_response;
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

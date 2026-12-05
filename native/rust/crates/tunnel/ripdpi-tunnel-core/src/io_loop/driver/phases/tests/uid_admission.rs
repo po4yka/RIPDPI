@@ -431,7 +431,7 @@ fn rejected_uid_packet_leaves_no_mapping_pin() {
     let mut packets = PendingUidPackets::new(8);
     let outcome =
         packets.retain(&packet, registration.registration_id, std::time::Instant::now(), true, &mut state.dns_cache);
-    assert_eq!(outcome, crate::io_loop::state::PendingUidRetainOutcome::Rejected);
+    assert_eq!(outcome, crate::io_loop::driver::state::PendingUidRetainOutcome::Rejected);
     assert!(packets.is_empty());
     assert_eq!(state.dns_cache.as_ref().unwrap().lease_count(synthetic), 0);
     ripdpi_flow_app_attribution::evict_flow_if_current(registration.registration_id);

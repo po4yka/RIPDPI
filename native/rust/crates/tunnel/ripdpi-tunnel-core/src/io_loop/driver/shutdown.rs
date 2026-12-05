@@ -1,4 +1,4 @@
-use crate::io_loop::state::LoopState;
+use crate::io_loop::driver::state::LoopState;
 use crate::io_loop::udp_assoc::{drain_udp_association_tasks, take_udp_association_tasks};
 
 impl LoopState {

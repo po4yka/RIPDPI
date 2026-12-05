@@ -1,6 +1,6 @@
 use crate::io_loop::IO_PHASE_WORK_BUDGET;
 use crate::io_loop::dns_intercept::{DnsResponse, handle_dns_response};
-use crate::io_loop::state::LoopState;
+use crate::io_loop::driver::state::LoopState;
 use crate::io_loop::udp_assoc::handle_udp_event;
 
 pub(super) fn drain_udp_events(state: &mut LoopState) {
