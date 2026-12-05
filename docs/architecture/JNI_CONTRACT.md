@@ -74,9 +74,9 @@ class holds the raw `external fun`s; a sibling wrapper class
 | `NativeDnsMorphFetcherNativeBindings` (`.../core/NativeDnsMorphFetcher.kt`) | `Java_com_poyka_ripdpi_core_NativeDnsMorphFetcherNativeBindings_*` | `ripdpi-android` · `src/ffi/dns_morph_bridge.rs` | `libripdpi.so` |
 | `NativeQuicInitialPacketBindings` (`:core:diagnostics`) | `Java_com_poyka_ripdpi_diagnostics_dpi_NativeQuicInitialPacketBindings_*` | `ripdpi-android` · `src/ffi/dpi_bridge.rs` | `libripdpi.so` |
 | `JniNativeSignsBridge` (`:core:detection`) | `Java_com_poyka_ripdpi_core_detection_checker_JniNativeSignsBridge_*` | `ripdpi-android` · `src/ffi/native_signs_bridge.rs` | `libripdpi.so` |
-| `Tun2SocksNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_Tun2SocksNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs` (+ `src/session/`) | `libripdpi-tunnel.so` |
+| `Tun2SocksNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_Tun2SocksNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs` (+ `src/session.rs`) | `libripdpi-tunnel.so` |
 | `TunDeviceQualificationNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_TunDeviceQualificationNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs`, `src/bind_to_device_probe.rs` | `libripdpi-tunnel.so` |
-| `TunForwardingEvidenceNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_TunForwardingEvidenceNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs` | `libripdpi-tunnel.so` |
+| `TunForwardingEvidenceNativeBindings` (`.../core/Tun2SocksTunnel.kt`) | `Java_com_poyka_ripdpi_core_TunForwardingEvidenceNativeBindings_*` | `ripdpi-tunnel-android` · `src/entry.rs` (+ `src/session.rs`) | `libripdpi-tunnel.so` |
 | `RipDpiRelayNativeBindings` (`.../core/RipDpiRelay.kt`) | `Java_com_poyka_ripdpi_core_RipDpiRelayNativeBindings_*` | `ripdpi-relay-android` · `src/lib.rs` (+ `lifecycle.rs`, `registry.rs`, `runtime.rs`, `telemetry.rs`) | `libripdpi-relay.so` |
 | `RipDpiSshHostKeyNativeBindings` (`.../core/RipDpiSshHostKeyProbe.kt`) | `Java_com_poyka_ripdpi_core_RipDpiSshHostKeyNativeBindings_*` | `ripdpi-relay-android` · `src/ssh_probe.rs` | `libripdpi-relay.so` |
 | `RipDpiWarpNativeBindings` (`.../core/RipDpiWarp.kt`) | `Java_com_poyka_ripdpi_core_RipDpiWarpNativeBindings_*` | `ripdpi-warp-android` · `src/lib.rs` (+ `lifecycle.rs`, `provisioning.rs`, `endpoint_probe.rs`, `telemetry.rs`, `vpn_protect.rs`) | `libripdpi-warp.so` |
@@ -647,7 +647,10 @@ granularity.
    [§6](#6-panic-containment-policy) table — for `jint`, never `0`.
 4. **Delegate, don't implement.** Put real logic in the adapter crate
    (`ripdpi-android-*-adapter`) or the runtime crate; the `*-android` crate
-   stays an export facade.
+   stays an export facade. The facade calls the JNI marshalling bodies
+   directly in leaf modules grouped by concern (for example `lifecycle.rs`,
+   `vpn_protect.rs`, or the tunnel crate's `session.rs` and `pcap.rs`); no
+   module only re-exports bodies from its children.
 5. **Handles.** If it creates a session, return a `HandleRegistry` handle as
    `jlong` (`0` on failure). If it operates on a session, accept a `jlong` and
    validate with `to_handle`. Pair every `create` with a `destroy`.

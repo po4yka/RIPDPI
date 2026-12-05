@@ -21,7 +21,7 @@ capture sets), `ripdpi-tunnel-core` (direct-DNS binder),
 
 - `JNI_OnLoad` (`src/lib.rs`) calls `android_support::on_load("ripdpi-tunnel-native")`;
   `catch_unwind` → `JNI_ERR` on panic.
-- `src/session/entries.rs` maps each `SessionError` variant to its Java
+- `src/session_result.rs` maps each `SessionError` variant to its Java
   exception class.
 - `jniStart(handle, tunFd)` duplicates the Android-owned TUN fd, spawns the
   tunnel worker, and waits for its bounded readiness barrier before returning;
