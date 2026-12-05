@@ -1,6 +1,6 @@
 use std::net::SocketAddr;
 
-use ripdpi_config::{DETECT_RECONN, DesyncGroup, FilterSet};
+use ripdpi_config::{DETECT_RECONN, DesyncGroup, parse_profile_entries};
 use serde_json::json;
 
 use super::*;
@@ -17,7 +17,7 @@ fn explains_the_same_first_group_as_live_http_selection() {
     detect_only.matches.detect = DETECT_RECONN;
     let mut group = DesyncGroup::new(1);
     group.matches.filters =
-        FilterSet::from_profile_entries("example.test !private.example.test ^one.private.example.test").unwrap();
+        parse_profile_entries("example.test !private.example.test ^one.private.example.test").unwrap();
     let config = config_with_groups(vec![detect_only, group, DesyncGroup::new(2)]);
     let dest: SocketAddr = "[2001:db8::1]:443".parse().unwrap();
     let ip = dest.ip().to_string();
@@ -47,7 +47,7 @@ fn explains_the_same_first_group_as_live_http_selection() {
 #[test]
 fn missing_ip_only_blocks_an_otherwise_eligible_group() {
     let mut group = DesyncGroup::new(0);
-    group.matches.filters = FilterSet::from_profile_entries("example.test 192.0.2.0/24 !192.0.2.5/32").unwrap();
+    group.matches.filters = parse_profile_entries("example.test 192.0.2.0/24 !192.0.2.5/32").unwrap();
     group.matches.proto = IS_HTTPS;
     group.matches.port_filter = Some((443, 8443));
     let config = config_with_groups(vec![group]);
@@ -87,9 +87,9 @@ fn unavailable_geo_is_inconclusive_only_when_a_matching_address_could_select_the
 fn udp_subnets_and_quic_sni_use_the_selected_transport() {
     let mut udp = DesyncGroup::new(0);
     udp.matches.proto = IS_UDP;
-    udp.matches.filters = FilterSet::from_profile_entries("^example.test").unwrap();
+    udp.matches.filters = parse_profile_entries("^example.test").unwrap();
     let mut net = DesyncGroup::new(1);
-    net.matches.filters = FilterSet::from_profile_entries("2001:db8::/32").unwrap();
+    net.matches.filters = parse_profile_entries("2001:db8::/32").unwrap();
     let mut config = config_with_groups(vec![udp, net]);
     config.quic.initial_mode = QuicInitialMode::Route;
     config.quic.support_v1 = true;
@@ -118,9 +118,9 @@ fn refuses_invalid_inputs_without_resolution() {
 fn opaque_tcp_only_uses_the_host_hint_for_the_provisional_group() {
     let mut tls = DesyncGroup::new(0);
     tls.matches.proto = IS_HTTPS;
-    tls.matches.filters = FilterSet::from_profile_entries("192.0.2.0/24").unwrap();
+    tls.matches.filters = parse_profile_entries("192.0.2.0/24").unwrap();
     let mut host = DesyncGroup::new(1);
-    host.matches.filters = FilterSet::from_profile_entries("^example.test").unwrap();
+    host.matches.filters = parse_profile_entries("^example.test").unwrap();
     let config = config_with_groups(vec![tls, host, DesyncGroup::new(2)]);
     let dest: SocketAddr = "192.0.2.1:443".parse().unwrap();
     let mut policy = RuntimePolicy::load(&config);

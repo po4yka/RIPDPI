@@ -1,8 +1,6 @@
 use std::net::IpAddr;
 
-use crate::{ConfigError, DesyncGroup, HOST_AUTOLEARN_DEFAULT_STORE_FILE, RuntimeConfig, StartupEnv};
-
-use super::helpers::{add_group, validate_seqovl_terminal};
+use crate::{ConfigError, DesyncGroup, HOST_AUTOLEARN_DEFAULT_STORE_FILE, RuntimeConfig, StartupEnv, TcpChainStepKind};
 
 pub(super) struct CliState {
     pub config: RuntimeConfig,
@@ -47,4 +45,23 @@ impl CliState {
         }
         validate_seqovl_terminal(self.config)
     }
+}
+
+fn add_group(groups: &mut Vec<DesyncGroup>) -> Result<&mut DesyncGroup, ConfigError> {
+    if groups.len() >= 64 {
+        return Err(ConfigError::invalid("groups", Some("too many groups")));
+    }
+    groups.push(DesyncGroup::new(groups.len()));
+    Ok(groups.last_mut().expect("new group"))
+}
+
+fn validate_seqovl_terminal(config: RuntimeConfig) -> Result<RuntimeConfig, ConfigError> {
+    for group in &config.groups {
+        if let Some(index) = group.actions.tcp_chain.iter().position(|step| step.kind() == TcpChainStepKind::SeqOverlap)
+            && group.actions.tcp_chain[index + 1..].iter().any(|step| !step.kind().is_tls_prelude())
+        {
+            return Err(ConfigError::invalid("--seqovl", Some("seqovl must be the last tcp send step")));
+        }
+    }
+    Ok(config)
 }

@@ -1,16 +1,19 @@
 use ripdpi_packets::{MH_DMIX, MH_HMIX, MH_METHODEOL, MH_SPACE, MH_UNIXEOL};
 
 use crate::{
-    ConfigError, EntropyMode, SeqOverlapFakeMode, TcpChainStep, TcpChainStepKind, TcpFlagOverrides,
-    TcpSeqOverlapPayload,
+    ConfigError, DesyncGroup, EntropyMode, FM_DUPSID, FM_ORIG, FM_PADENCAP, FM_RAND, FM_RNDSNI, SeqOverlapFakeMode,
+    TcpChainStep, TcpChainStepKind, TcpFlagOverrides, TcpSeqOverlapPayload, WsizeConfig,
 };
 
-use super::super::helpers::{next_value, parse_ttl_byte, parse_wsize, repeats_or_skips, seqovl_step_mut};
 use super::super::state::CliState;
+use super::{next_value, parse_ttl_byte};
 use crate::parse::fake_profiles::{
-    apply_fake_tls_mod_token, data_from_str, parse_http_fake_profile, parse_tls_fake_profile, parse_udp_fake_profile,
+    data_from_str, parse_http_fake_profile, parse_tls_fake_profile, parse_udp_fake_profile,
 };
 use crate::parse::offsets::{parse_auto_ttl_spec, parse_offset_expr};
+
+#[cfg(test)]
+mod tests;
 
 pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut CliState) -> Result<bool, ConfigError> {
     match arg {
@@ -18,7 +21,7 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
         "-Y" | "--drop-sack" => state.group().actions.drop_sack = true,
         "--window-clamp" => {
             let value = next_value(args, idx, arg)?;
-            state.group().actions.window_clamp = Some(super::super::helpers::parse_window_clamp(arg, value)?);
+            state.group().actions.window_clamp = Some(parse_window_clamp(arg, value)?);
         }
         "--wsize" => {
             let value = next_value(args, idx, arg)?;
@@ -181,4 +184,63 @@ pub(super) fn handle(arg: &str, args: &[String], idx: &mut usize, state: &mut Cl
     }
 
     Ok(true)
+}
+
+/// Returns whether `offset` asks for more than one split point: a repeat count above 1 or a skip.
+fn repeats_or_skips(offset: crate::OffsetExpr) -> bool {
+    offset.repeats > 1 || offset.skip != 0
+}
+
+fn seqovl_step_mut(group: &mut DesyncGroup) -> Option<&mut TcpChainStep> {
+    group.actions.tcp_chain.iter_mut().rev().find(|step| step.kind() == TcpChainStepKind::SeqOverlap)
+}
+
+fn parse_wsize(arg: &str, value: &str) -> Result<WsizeConfig, ConfigError> {
+    let invalid = || ConfigError::invalid(arg, Some(value.to_string()));
+    let (win_str, scale_str) = value.split_once(':').map_or((value, None), |(w, s)| (w, Some(s)));
+    let window = win_str.parse::<u32>().map_err(|_| invalid())?;
+    let scale = scale_str.map(|s| s.parse::<u8>().map_err(|_| invalid())).transpose()?;
+    let config = WsizeConfig { window, scale };
+    config.receive_buffer_size().ok_or_else(invalid)?;
+    Ok(config)
+}
+
+pub(crate) fn parse_window_clamp(arg: &str, value: &str) -> Result<u32, ConfigError> {
+    let clamp = value.parse::<u32>().map_err(|_| ConfigError::invalid(arg, Some(value)))?;
+    if !(1..=i32::MAX as u32).contains(&clamp) {
+        return Err(ConfigError::invalid(arg, Some(value)));
+    }
+    Ok(clamp)
+}
+
+fn apply_fake_tls_mod_token(
+    group: &mut DesyncGroup,
+    token: &str,
+    arg: &str,
+    raw_value: &str,
+) -> Result<(), ConfigError> {
+    let token = token.trim();
+    if token.is_empty() {
+        return Err(ConfigError::invalid(arg, Some(raw_value)));
+    }
+    match token {
+        "rand" => group.actions.fake_mod |= FM_RAND,
+        "orig" => group.actions.fake_mod |= FM_ORIG,
+        "rndsni" => group.actions.fake_mod |= FM_RNDSNI,
+        "dupsid" => group.actions.fake_mod |= FM_DUPSID,
+        "padencap" => group.actions.fake_mod |= FM_PADENCAP,
+        _ => {
+            let Some((name, value)) = token.split_once('=') else {
+                return Err(ConfigError::invalid(arg, Some(raw_value)));
+            };
+            match name {
+                "m" | "msize" => {
+                    group.actions.fake_tls_size =
+                        value.parse::<i32>().map_err(|_| ConfigError::invalid(arg, Some(raw_value)))?;
+                }
+                _ => return Err(ConfigError::invalid(arg, Some(raw_value))),
+            }
+        }
+    }
+    Ok(())
 }

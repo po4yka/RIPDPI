@@ -13,42 +13,15 @@ pub fn parse_hosts_spec(spec: &str) -> Result<Vec<String>, ConfigError> {
     Ok(filters.hosts)
 }
 
-impl FilterSet {
-    pub fn from_profile_entries(spec: &str) -> Result<Self, ConfigError> {
-        parse_profile_entries(spec, false)
-    }
-
-    pub(crate) fn extend_profile(&mut self, other: Self) {
-        self.hosts.extend(other.hosts);
-        unique_host_rules(&mut self.hosts);
-        self.ipset.extend(other.ipset);
-        self.excluded_ipset.extend(other.excluded_ipset);
-        self.geoip_countries.extend(other.geoip_countries);
-        self.geosite_categories.extend(other.geosite_categories);
-    }
-
-    pub(crate) fn add_ipset_entries(&mut self, spec: &str) -> Result<(), ConfigError> {
-        for token in spec.split_whitespace() {
-            self.add_network(token)?;
-        }
-        Ok(())
-    }
-
-    fn add_network(&mut self, token: &str) -> Result<(), ConfigError> {
-        if let Some(excluded) = token.strip_prefix('!') {
-            self.excluded_ipset.push(parse_ip_token(excluded)?);
-        } else {
-            self.ipset.push(parse_ip_token(token)?);
-        }
-        Ok(())
-    }
+pub fn parse_profile_entries(spec: &str) -> Result<FilterSet, ConfigError> {
+    parse_filter_entries(spec, false)
 }
 
-pub fn parse_host_filter_spec(spec: &str) -> Result<FilterSet, ConfigError> {
-    parse_profile_entries(spec, true)
+pub(crate) fn parse_host_filter_spec(spec: &str) -> Result<FilterSet, ConfigError> {
+    parse_filter_entries(spec, true)
 }
 
-fn parse_profile_entries(spec: &str, allow_geo: bool) -> Result<FilterSet, ConfigError> {
+fn parse_filter_entries(spec: &str, allow_geo: bool) -> Result<FilterSet, ConfigError> {
     let mut filters = FilterSet::default();
     let strict =
         !allow_geo || spec.split_whitespace().any(|token| token.starts_with(['!', '^']) || token.contains('/'));
@@ -58,7 +31,7 @@ fn parse_profile_entries(spec: &str, allow_geo: bool) -> Result<FilterSet, Confi
         } else if allow_geo && let Some(category) = token.strip_prefix("geosite:") {
             filters.geosite_categories.push(normalize_geo_token(category, "geosite")?);
         } else if token.contains('/') {
-            filters.add_network(token)?;
+            parse_network_entry(&mut filters, token)?;
         } else if let Some(host) = normalize_host_token(token)? {
             filters.hosts.push(host);
         } else if strict {
@@ -70,6 +43,31 @@ fn parse_profile_entries(spec: &str, allow_geo: bool) -> Result<FilterSet, Confi
     }
     unique_host_rules(&mut filters.hosts);
     Ok(filters)
+}
+
+pub(crate) fn extend_filter_profile(filters: &mut FilterSet, other: FilterSet) {
+    filters.hosts.extend(other.hosts);
+    unique_host_rules(&mut filters.hosts);
+    filters.ipset.extend(other.ipset);
+    filters.excluded_ipset.extend(other.excluded_ipset);
+    filters.geoip_countries.extend(other.geoip_countries);
+    filters.geosite_categories.extend(other.geosite_categories);
+}
+
+pub(crate) fn parse_ipset_entries(filters: &mut FilterSet, spec: &str) -> Result<(), ConfigError> {
+    for token in spec.split_whitespace() {
+        parse_network_entry(filters, token)?;
+    }
+    Ok(())
+}
+
+fn parse_network_entry(filters: &mut FilterSet, token: &str) -> Result<(), ConfigError> {
+    if let Some(excluded) = token.strip_prefix('!') {
+        filters.excluded_ipset.push(parse_ip_token(excluded)?);
+    } else {
+        filters.ipset.push(parse_ip_token(token)?);
+    }
+    Ok(())
 }
 
 fn unique_host_rules(hosts: &mut Vec<String>) {

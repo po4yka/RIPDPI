@@ -31,7 +31,7 @@ pub(crate) fn apply_protocol_section(
 }
 
 fn profile_filters(hosts: &ProxyUiHostsConfig) -> Result<ripdpi_config::FilterSet, ProxyConfigError> {
-    ripdpi_config::FilterSet::from_profile_entries(hosts.entries.as_deref().unwrap_or_default())
+    ripdpi_config::parse_profile_entries(hosts.entries.as_deref().unwrap_or_default())
         .map_err(|_| ProxyConfigError::InvalidConfig("Invalid hosts list".to_owned()))
 }
 

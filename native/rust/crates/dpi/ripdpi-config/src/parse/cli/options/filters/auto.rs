@@ -1,7 +1,11 @@
-use crate::{AUTO_NOPOST, AUTO_RECONN, AUTO_SORT, ConfigError};
+use crate::{
+    AUTO_NOPOST, AUTO_RECONN, AUTO_SORT, ConfigError, DETECT_CONNECT, DETECT_DNS_TAMPER, DETECT_HTTP_BLOCKPAGE,
+    DETECT_HTTP_LOCAT, DETECT_QUIC_BREAKAGE, DETECT_RECONN, DETECT_SILENT_DROP, DETECT_TCP_RESET, DETECT_TLS_ALERT,
+    DETECT_TLS_ERR, DETECT_TLS_HANDSHAKE_FAILURE, DETECT_TORST,
+};
 
-use super::super::super::helpers::{next_value, parse_auto_detect_token};
 use super::super::super::state::CliState;
+use super::super::next_value;
 
 pub(super) fn handle_auto_mode(
     arg: &str,
@@ -34,7 +38,7 @@ pub(super) fn handle_auto(
     state: &mut CliState,
 ) -> Result<(), ConfigError> {
     let value = next_value(args, idx, arg)?;
-    if state.config.groups.get(state.current_group_index).is_some_and(crate::parse::cli::helpers::unrestricted) {
+    if state.config.groups.get(state.current_group_index).is_some_and(super::super::unrestricted) {
         state.all_limited = false;
     }
     state.add_current_group()?;
@@ -61,4 +65,23 @@ fn set_previous_priority(state: &mut CliState, token: &str) -> Result<(), Config
         prev.policy.pri = pri as i32;
     }
     Ok(())
+}
+
+fn parse_auto_detect_token(token: &str) -> Option<u32> {
+    match token.trim().to_ascii_lowercase().as_str() {
+        "t" | "torst" => Some(DETECT_TORST),
+        "tcp_reset" => Some(DETECT_TCP_RESET),
+        "silent_drop" => Some(DETECT_SILENT_DROP),
+        "r" | "redirect" => Some(DETECT_HTTP_LOCAT),
+        "http_blockpage" => Some(DETECT_HTTP_BLOCKPAGE),
+        "a" | "s" | "ssl_err" => Some(DETECT_TLS_ERR),
+        "tls_handshake_failure" => Some(DETECT_TLS_HANDSHAKE_FAILURE),
+        "tls_alert" => Some(DETECT_TLS_ALERT),
+        "k" | "reconn" => Some(DETECT_RECONN),
+        "c" | "connect" => Some(DETECT_CONNECT),
+        "dns_tamper" => Some(DETECT_DNS_TAMPER),
+        "quic_breakage" => Some(DETECT_QUIC_BREAKAGE),
+        "n" | "none" => Some(0),
+        _ => None,
+    }
 }

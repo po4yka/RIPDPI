@@ -425,7 +425,7 @@ fn load_raw(raw: RawConfig, base_dir: &Path) -> Result<LoadedStrategyConfig, Str
             if entries.iter().any(|entry| entry.is_empty() || entry.chars().any(char::is_whitespace)) {
                 return Err(StrategyConfigError::InvalidHostFilter);
             }
-            let filters = FilterSet::from_profile_entries(&entries.join("\n"))
+            let filters = ripdpi_config::parse_profile_entries(&entries.join("\n"))
                 .map_err(|_| StrategyConfigError::InvalidHostFilter)?;
             Ok(LoadedStrategy {
                 id: strategy.id,

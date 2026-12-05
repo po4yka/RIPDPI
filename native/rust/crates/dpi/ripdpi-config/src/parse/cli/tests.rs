@@ -1,9 +1,9 @@
-use super::helpers::{parse_host_filter_spec, parse_numeric_addr, seconds_to_millis};
 use super::*;
 use crate::{
     AutoTtlConfig, EntropyMode, NumericRange, OffsetBase, OffsetExpr, ParseResult, QuicFakeProfile, SeqOverlapFakeMode,
     TcpChainStepKind, UdpChainStep, UdpChainStepKind, WsizeConfig,
 };
+use crate::{parse_hosts_spec, parse_ipset_spec};
 use ipnet::IpNet;
 use ripdpi_packets::{
     HttpFakeProfile, MH_DMIX, MH_HMIX, MH_METHODEOL, MH_SPACE, MH_UNIXEOL, TlsFakeProfile, UdpFakeProfile,
@@ -25,7 +25,8 @@ fn parse_hosts_spec_trims_whitespace() {
 
 #[test]
 fn parse_host_filter_spec_extracts_geo_rules() {
-    let filters = parse_host_filter_spec("Example.COM geoip:RU geosite:YouTube bad^host").expect("parse host filters");
+    let filters = crate::parse::parse_host_filter_spec("Example.COM geoip:RU geosite:YouTube bad^host")
+        .expect("parse host filters");
 
     assert_eq!(filters.hosts, vec!["example.com"]);
     assert_eq!(filters.geoip_countries, vec!["ru"]);
@@ -55,7 +56,7 @@ fn parse_ipset_spec_defaults_and_rejects_oversized_prefixes() {
 
 #[test]
 fn host_scope_uses_the_closest_applicable_label_and_first_duplicate() {
-    let filters = parse_host_filter_spec(
+    let filters = crate::parse::parse_host_filter_spec(
         "Example.COM !branch.example.com ^Leaf.Branch.Example.Com !^one.example.com ^!two.example.com ^only.test only.test _svc.example.org",
     ).unwrap();
     for (host, expected) in [
@@ -80,9 +81,10 @@ fn host_scope_uses_the_closest_applicable_label_and_first_duplicate() {
 
 #[test]
 fn exclusion_networks_veto_even_a_more_specific_include() {
-    let filters =
-        parse_host_filter_spec("example.test 192.0.2.0/24 !192.0.2.0/25 192.0.2.42/32 2001:db8::/32 !2001:db8:1::/48")
-            .unwrap();
+    let filters = crate::parse::parse_host_filter_spec(
+        "example.test 192.0.2.0/24 !192.0.2.0/25 192.0.2.42/32 2001:db8::/32 !2001:db8:1::/48",
+    )
+    .unwrap();
     for (ip, expected) in [
         ("192.0.2.42", false),
         ("192.0.2.128", true),
@@ -109,38 +111,14 @@ fn repeated_cli_filters_keep_the_first_domain_scope_and_all_ip_exclusions() {
     assert!(filters.ipset_match("192.0.2.2".parse().unwrap()));
     assert!(filters.ipset_match("2001:db9::1".parse().unwrap()));
     for bad in ["!", "^^host", "!bad?host", "!2001:db8::/129"] {
-        assert!(parse_host_filter_spec(&format!("ok.test {bad}")).is_err(), "{bad}");
-    }
-}
-
-#[test]
-fn seconds_to_millis_negative_rejected() {
-    assert!(seconds_to_millis("-1").is_err());
-}
-
-#[test]
-fn seconds_to_millis_valid_values() {
-    assert_eq!(seconds_to_millis("1").unwrap(), 1000);
-    assert_eq!(seconds_to_millis("0.5").unwrap(), 500);
-    assert_eq!(seconds_to_millis("0").unwrap(), 0);
-}
-
-#[test]
-fn seconds_to_millis_non_numeric_rejected() {
-    assert!(seconds_to_millis("abc").is_err());
-}
-
-#[test]
-fn seconds_to_millis_rejects_non_finite_and_overflow() {
-    for value in ["NaN", "inf", "-inf", "4294968"] {
-        assert!(seconds_to_millis(value).is_err(), "{value} must be rejected");
+        assert!(crate::parse::parse_host_filter_spec(&format!("ok.test {bad}")).is_err(), "{bad}");
     }
 }
 
 #[test]
 fn parse_hosts_spec_rejects_only_invalid_tokens() {
     assert!(parse_hosts_spec("bad^host").is_err());
-    assert!(parse_host_filter_spec("bad^host").is_err());
+    assert!(crate::parse::parse_host_filter_spec("bad^host").is_err());
     assert_eq!(parse_hosts_spec("  ").expect("empty host filter"), Vec::<String>::new());
 }
 
@@ -148,21 +126,6 @@ fn parse_hosts_spec_rejects_only_invalid_tokens() {
 fn parse_cli_rejects_reversed_port_filter() {
     let args = vec!["--pf".to_string(), "443-80".to_string()];
     assert!(parse_cli(&args, &StartupEnv::default()).is_err());
-}
-
-#[test]
-fn parse_numeric_addr_ipv6_bracket_forms() {
-    let (ip, port) = parse_numeric_addr("[::1]:8080").unwrap();
-    assert_eq!(ip, IpAddr::from_str("::1").unwrap());
-    assert_eq!(port, Some(8080));
-
-    let (ip, port) = parse_numeric_addr("[::1]").unwrap();
-    assert_eq!(ip, IpAddr::from_str("::1").unwrap());
-    assert_eq!(port, None);
-
-    let (ip, port) = parse_numeric_addr("192.168.1.1:80").unwrap();
-    assert_eq!(ip, IpAddr::from_str("192.168.1.1").unwrap());
-    assert_eq!(port, Some(80));
 }
 
 #[test]

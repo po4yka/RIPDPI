@@ -1,6 +1,6 @@
 use crate::{AUTO_SORT, ConfigError, StartupEnv, data_from_str};
 
-use super::helpers::unrestricted;
+use super::options::unrestricted;
 use super::parser::parse_options;
 use super::state::CliState;
 

@@ -1,6 +1,5 @@
 use crate::{ConfigError, ParseResult, StartupEnv};
 
-mod helpers;
 mod options;
 mod parser;
 mod shadow;
@@ -8,9 +7,6 @@ mod state;
 #[cfg(test)]
 mod tests;
 
-pub use helpers::{parse_hosts_spec, parse_ipset_spec};
-
-use helpers::split_plugin_options;
 use parser::parse_options;
 pub use shadow::shadowed_cli_groups;
 use state::CliState;
@@ -24,4 +20,8 @@ pub fn parse_cli(args: &[String], startup: &StartupEnv) -> Result<ParseResult, C
         return Ok(early);
     }
     Ok(ParseResult::Run(Box::new(state.finish()?)))
+}
+
+fn split_plugin_options(spec: &str) -> Vec<String> {
+    spec.split(' ').filter(|token| !token.is_empty()).map(ToOwned::to_owned).collect()
 }

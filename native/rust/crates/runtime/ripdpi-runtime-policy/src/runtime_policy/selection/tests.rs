@@ -13,7 +13,7 @@ use crate::runtime_policy::{
 #[test]
 fn combined_filters_select_the_expected_route_for_each_address_family() {
     let mut filtered = DesyncGroup::new(0);
-    filtered.matches.filters = ripdpi_config::FilterSet::from_profile_entries(
+    filtered.matches.filters = ripdpi_config::parse_profile_entries(
         "example.test !private.example.test ^one.private.example.test !192.0.2.0/24 !2001:db8::/32",
     )
     .unwrap();

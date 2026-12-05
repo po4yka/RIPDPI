@@ -108,7 +108,7 @@ mod tests {
     fn delayed_host_hint_respects_the_observed_name_and_address() {
         let mut config = RuntimeConfig { groups: vec![DesyncGroup::new(0)], ..Default::default() };
         config.groups[0].matches.filters =
-            ripdpi_config::FilterSet::from_profile_entries("example.test !private.example.test !192.0.2.2/32").unwrap();
+            ripdpi_config::parse_profile_entries("example.test !private.example.test !192.0.2.2/32").unwrap();
         let hint = Some("ok.example.test");
         let allowed = "192.0.2.1:443".parse().unwrap();
         assert!(delayed_route_matches_payload(&config, 0, allowed, b"opaque", hint));
