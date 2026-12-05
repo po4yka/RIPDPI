@@ -7,10 +7,12 @@ use crate::runtime_policy::TransportProtocol;
 
 mod key;
 mod observer;
+mod port;
 mod state;
 
 pub use key::direct_path_ip_set_digest;
 pub use observer::DirectPathLearningObserver;
+pub use port::DirectPathLearning;
 
 use key::{TupleKey, tuple_key_for_targets};
 use observer::emit_learning_signal;
@@ -21,7 +23,7 @@ const NO_TCP_FALLBACK_WINDOW_MS: u64 = 3_000;
 const MAX_DIRECT_PATH_TUPLES: usize = 4096;
 
 #[derive(Default)]
-pub struct DirectPathLearningState {
+struct DirectPathLearningState {
     tuples: HashMap<TupleKey, TupleState>,
     /// Lower bound of every pending UDP-suppression start, so the per-iteration UDP loop check does
     /// not scan every tuple. A cleared pending entry leaves it stale-low, which costs one extra scan.
@@ -31,7 +33,7 @@ pub struct DirectPathLearningState {
 }
 
 impl DirectPathLearningState {
-    pub fn note_transport_attempt(
+    fn note_transport_attempt(
         &mut self,
         host: Option<&str>,
         targets: &[SocketAddr],
@@ -68,7 +70,7 @@ impl DirectPathLearningState {
         entry
     }
 
-    pub fn note_udp_suppressed(
+    fn note_udp_suppressed(
         &mut self,
         host: Option<&str>,
         targets: &[SocketAddr],
@@ -85,7 +87,7 @@ impl DirectPathLearningState {
             Some(self.earliest_pending_udp_suppressed_ms.map_or(pending_since, |earliest| earliest.min(pending_since)));
     }
 
-    pub fn note_udp_failure(&mut self, host: Option<&str>, targets: &[SocketAddr], app_scope: Option<&str>) {
+    fn note_udp_failure(&mut self, host: Option<&str>, targets: &[SocketAddr], app_scope: Option<&str>) {
         let Some(tuple_key) = tuple_key_for_targets(host, targets, app_scope) else {
             return;
         };
@@ -94,7 +96,7 @@ impl DirectPathLearningState {
         entry.terminal_state = None;
     }
 
-    pub fn note_owned_stack_required(
+    fn note_owned_stack_required(
         &mut self,
         observer: Option<&dyn DirectPathLearningObserver>,
         host: Option<&str>,
@@ -112,7 +114,7 @@ impl DirectPathLearningState {
         emit_learning_signal(observer, &tuple_key, "OWNED_STACK_REQUIRED", None);
     }
 
-    pub fn note_tls_post_client_hello_failure(
+    fn note_tls_post_client_hello_failure(
         &mut self,
         host: Option<&str>,
         targets: &[SocketAddr],
@@ -126,7 +128,7 @@ impl DirectPathLearningState {
         entry.terminal_state = None;
     }
 
-    pub fn note_quic_success(
+    fn note_quic_success(
         &mut self,
         observer: Option<&dyn DirectPathLearningObserver>,
         host: Option<&str>,
@@ -145,7 +147,7 @@ impl DirectPathLearningState {
         }
     }
 
-    pub fn note_tcp_success(
+    fn note_tcp_success(
         &mut self,
         observer: Option<&dyn DirectPathLearningObserver>,
         host: Option<&str>,
@@ -170,7 +172,7 @@ impl DirectPathLearningState {
         }
     }
 
-    pub fn note_all_ips_failed(
+    fn note_all_ips_failed(
         &mut self,
         observer: Option<&dyn DirectPathLearningObserver>,
         host: Option<&str>,
@@ -190,12 +192,12 @@ impl DirectPathLearningState {
     }
 
     /// Cheap check for [`Self::emit_due_timeouts`]; callers can test it under a read lock.
-    pub fn has_due_timeouts(&self, now_ms: u64) -> bool {
+    fn has_due_timeouts(&self, now_ms: u64) -> bool {
         self.earliest_pending_udp_suppressed_ms
             .is_some_and(|earliest| now_ms.saturating_sub(earliest) >= NO_TCP_FALLBACK_WINDOW_MS)
     }
 
-    pub fn emit_due_timeouts(&mut self, observer: Option<&dyn DirectPathLearningObserver>, now_ms: u64) {
+    fn emit_due_timeouts(&mut self, observer: Option<&dyn DirectPathLearningObserver>, now_ms: u64) {
         if !self.has_due_timeouts(now_ms) {
             return;
         }
