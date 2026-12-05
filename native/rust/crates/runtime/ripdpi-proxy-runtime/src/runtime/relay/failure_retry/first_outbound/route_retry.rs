@@ -112,7 +112,7 @@ pub(super) fn handle_first_response_failure(
     if !context.state.automatic_retries_paused()
         && should_retry_syn_data(context.socket_used_tfo, context.failure, retry_state)
     {
-        context.state.discard_evolver_attempt(session_state.evolution_attempt.take());
+        session_state.discard_evolution_attempt(context.state);
         tracing::debug!(
             group_index = context.route.group_index,
             "retrying first response path without TCP Fast Open for SynData"

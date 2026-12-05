@@ -122,144 +122,145 @@ pub(super) fn needs_first_exchange(state: &RuntimeState) -> io::Result<bool> {
     state.first_response_exchange_required()
 }
 
-pub(super) fn read_first_response(
-    state: &RuntimeState,
-    target: SocketAddr,
-    host: Option<&str>,
-    upstream: &mut TcpStream,
-    request: &[u8],
-    client: Option<&ClientStream>,
-    mut reader: FirstResponseReader,
-) -> io::Result<FirstResponse> {
-    let _ = relay_platform::enable_recv_ttl(upstream);
+impl FirstResponseReader {
+    pub(super) fn read_first_response(
+        mut self,
+        state: &RuntimeState,
+        target: SocketAddr,
+        host: Option<&str>,
+        upstream: &mut TcpStream,
+        request: &[u8],
+        client: Option<&ClientStream>,
+    ) -> io::Result<FirstResponse> {
+        let _ = relay_platform::enable_recv_ttl(upstream);
 
-    loop {
-        if reader.response_owner_revoked()? {
-            return Ok(FirstResponse::NoData);
-        }
-        let readiness = wait_for_readiness(state, client, upstream, reader.deadline)?;
-        if readiness == Readiness::Client {
-            // The outbound copy remains the only owner of continuation bytes.
-            return Ok(FirstResponse::Continuation(Box::new(reader)));
-        }
-        let inspection_timeout = readiness == Readiness::Timeout
-            && reader.tls_partial.inspecting_response(&reader.collected)
-            && reader.tls_partial.waiting_for_response(&reader.collected);
-        let capacity = if reader.tls_partial.inspection_timeout().is_some()
-            && (reader.collected.is_empty() || reader.tls_partial.inspecting_response(&reader.collected))
-        {
-            reader
-                .chunk
-                .len()
-                .min(reader.tls_partial.inspection_bytes_limit().saturating_sub(reader.collected.len()).max(1))
-        } else {
-            reader.chunk.len()
-        };
-        let read_result = if readiness == Readiness::Timeout {
-            Err(io::Error::new(io::ErrorKind::TimedOut, "first response deadline"))
-        } else if reader.collected.is_empty() {
-            relay_platform::read_chunk_with_ttl(upstream, &mut reader.chunk[..capacity]).map(|(n, ttl)| {
-                if ttl.is_some() {
-                    reader.observed_server_ttl = ttl;
-                }
-                n
-            })
-        } else {
-            upstream.read(&mut reader.chunk[..capacity])
-        };
-        if state.shutdown_requested() {
-            return Err(io::Error::new(io::ErrorKind::Interrupted, "proxy stopped during first response"));
-        }
-        // A local read shutdown can yield EOF. Check causal ownership before HTTP EOF finalization.
-        if reader.response_owner_revoked()? {
-            return Ok(FirstResponse::NoData);
-        }
-        let no_reply_timeout = reader.collected.is_empty()
-            && read_result
-                .as_ref()
-                .is_err_and(|err| matches!(err.kind(), io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock));
-        let result = match read_result {
-            Ok(0) if reader.tls_partial.finish_http_on_eof() => {
-                let expired = reader.deadline.is_some_and(|deadline| Instant::now() >= deadline);
-                Ok(reader.finish_collected(state, target, request, host, expired))
+        loop {
+            if self.response_owner_revoked()? {
+                return Ok(FirstResponse::NoData);
             }
-            Ok(0) => Ok(FirstResponse::Failure {
-                failure: RuntimeState::classify_first_response_closed_before_response(),
-                response_bytes: None,
-            }),
-            Ok(n) => {
-                state.note_upstream_bytes();
-                reader.collected.extend_from_slice(&reader.chunk[..n]);
-                reader.tls_partial.observe(&reader.chunk[..n]);
-
-                let expired = reader.tls_partial.inspecting_response(&reader.collected)
-                    && reader.deadline.is_some_and(|deadline| Instant::now() >= deadline);
-                let exhausted = reader.tls_partial.inspection_exhausted(&reader.collected);
-                if !expired && !exhausted && reader.tls_partial.waiting_for_response(&reader.collected) {
-                    if !reader.tls_partial.inspecting_response(&reader.collected) {
-                        reader.restart_deadline(state);
+            let readiness = wait_for_readiness(state, client, upstream, self.deadline)?;
+            if readiness == Readiness::Client {
+                // The outbound copy remains the only owner of continuation bytes.
+                return Ok(FirstResponse::Continuation(Box::new(self)));
+            }
+            let inspection_timeout = readiness == Readiness::Timeout
+                && self.tls_partial.inspecting_response(&self.collected)
+                && self.tls_partial.waiting_for_response(&self.collected);
+            let capacity = if self.tls_partial.inspection_timeout().is_some()
+                && (self.collected.is_empty() || self.tls_partial.inspecting_response(&self.collected))
+            {
+                self.chunk
+                    .len()
+                    .min(self.tls_partial.inspection_bytes_limit().saturating_sub(self.collected.len()).max(1))
+            } else {
+                self.chunk.len()
+            };
+            let read_result = if readiness == Readiness::Timeout {
+                Err(io::Error::new(io::ErrorKind::TimedOut, "first response deadline"))
+            } else if self.collected.is_empty() {
+                relay_platform::read_chunk_with_ttl(upstream, &mut self.chunk[..capacity]).map(|(n, ttl)| {
+                    if ttl.is_some() {
+                        self.observed_server_ttl = ttl;
                     }
-                    continue;
-                }
-                Ok(reader.finish_collected(state, target, request, host, expired || exhausted))
+                    n
+                })
+            } else {
+                upstream.read(&mut self.chunk[..capacity])
+            };
+            if state.shutdown_requested() {
+                return Err(io::Error::new(io::ErrorKind::Interrupted, "proxy stopped during first response"));
             }
-            Err(err) if matches!(err.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                if inspection_timeout {
-                    Ok(reader.finish_collected(state, target, request, host, true))
-                } else if reader.tls_partial.inspecting_response(&reader.collected) {
-                    // A socket I/O timeout is a transport source, not an inspection deadline.
-                    let failure = RuntimeState::classify_first_response_transport_error(&err);
-                    Ok(FirstResponse::Failure { failure, response_bytes: None })
-                } else if reader.tls_partial.waiting_for_tls_record() {
-                    reader.timeout_count += 1;
-                    if reader.timeout_count >= state.relay_first_response_timeout_count_limit() {
-                        Ok(FirstResponse::Failure {
-                            failure: RuntimeState::classify_first_response_partial_tls_timeout(),
-                            response_bytes: None,
-                        })
-                    } else {
-                        reader.restart_deadline(state);
+            // A local read shutdown can yield EOF. Check causal ownership before HTTP EOF finalization.
+            if self.response_owner_revoked()? {
+                return Ok(FirstResponse::NoData);
+            }
+            let no_reply_timeout = self.collected.is_empty()
+                && read_result
+                    .as_ref()
+                    .is_err_and(|err| matches!(err.kind(), io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock));
+            let result = match read_result {
+                Ok(0) if self.tls_partial.finish_http_on_eof() => {
+                    let expired = self.deadline.is_some_and(|deadline| Instant::now() >= deadline);
+                    Ok(self.finish_collected(state, target, request, host, expired))
+                }
+                Ok(0) => Ok(FirstResponse::Failure {
+                    failure: RuntimeState::classify_first_response_closed_before_response(),
+                    response_bytes: None,
+                }),
+                Ok(n) => {
+                    state.note_upstream_bytes();
+                    self.collected.extend_from_slice(&self.chunk[..n]);
+                    self.tls_partial.observe(&self.chunk[..n]);
+
+                    let expired = self.tls_partial.inspecting_response(&self.collected)
+                        && self.deadline.is_some_and(|deadline| Instant::now() >= deadline);
+                    let exhausted = self.tls_partial.inspection_exhausted(&self.collected);
+                    if !expired && !exhausted && self.tls_partial.waiting_for_response(&self.collected) {
+                        if !self.tls_partial.inspecting_response(&self.collected) {
+                            self.restart_deadline(state);
+                        }
                         continue;
                     }
-                } else if state.relay_first_response_reports_timeout_failure()
-                    // A TFO socket still unconnected here never got a SYN-ACK: report the
-                    // silent drop so the no-TFO retry can run.
-                    || ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred(upstream)
+                    Ok(self.finish_collected(state, target, request, host, expired || exhausted))
+                }
+                Err(err) if matches!(err.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
+                    if inspection_timeout {
+                        Ok(self.finish_collected(state, target, request, host, true))
+                    } else if self.tls_partial.inspecting_response(&self.collected) {
+                        // A socket I/O timeout is a transport source, not an inspection deadline.
+                        let failure = RuntimeState::classify_first_response_transport_error(&err);
+                        Ok(FirstResponse::Failure { failure, response_bytes: None })
+                    } else if self.tls_partial.waiting_for_tls_record() {
+                        self.timeout_count += 1;
+                        if self.timeout_count >= state.relay_first_response_timeout_count_limit() {
+                            Ok(FirstResponse::Failure {
+                                failure: RuntimeState::classify_first_response_partial_tls_timeout(),
+                                response_bytes: None,
+                            })
+                        } else {
+                            self.restart_deadline(state);
+                            continue;
+                        }
+                    } else if state.relay_first_response_reports_timeout_failure()
+                        // A TFO socket still unconnected here never got a SYN-ACK: report the
+                        // silent drop so the no-TFO retry can run.
+                        || ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred(upstream)
+                    {
+                        let failure = RuntimeState::classify_first_response_transport_error(&err);
+                        Ok(FirstResponse::Failure { failure, response_bytes: None })
+                    } else {
+                        Ok(FirstResponse::NoData)
+                    }
+                }
+                Err(err)
+                    if matches!(
+                        err.kind(),
+                        io::ErrorKind::ConnectionReset
+                            | io::ErrorKind::ConnectionAborted
+                            | io::ErrorKind::BrokenPipe
+                            | io::ErrorKind::ConnectionRefused
+                            | io::ErrorKind::InvalidInput
+                            | io::ErrorKind::TimedOut
+                            | io::ErrorKind::HostUnreachable
+                    ) =>
                 {
                     let failure = RuntimeState::classify_first_response_transport_error(&err);
                     Ok(FirstResponse::Failure { failure, response_bytes: None })
-                } else {
-                    Ok(FirstResponse::NoData)
                 }
+                Err(err) => Err(err),
+            };
+            if matches!(&result, Ok(FirstResponse::Forward(bytes, _)) if !bytes.is_empty()) {
+                state.note_target_reply(&mut std::sync::Weak::new());
             }
-            Err(err)
-                if matches!(
-                    err.kind(),
-                    io::ErrorKind::ConnectionReset
-                        | io::ErrorKind::ConnectionAborted
-                        | io::ErrorKind::BrokenPipe
-                        | io::ErrorKind::ConnectionRefused
-                        | io::ErrorKind::InvalidInput
-                        | io::ErrorKind::TimedOut
-                        | io::ErrorKind::HostUnreachable
-                ) =>
-            {
-                let failure = RuntimeState::classify_first_response_transport_error(&err);
-                Ok(FirstResponse::Failure { failure, response_bytes: None })
+            if let Ok(FirstResponse::Failure { failure, .. }) = &result {
+                state.note_upstream_timeout(no_reply_timeout);
+                // The only block-signal emission for a first-response failure: autolearn confirms a
+                // block on two signals, so the failure handlers must not note it again.
+                let retransmissions = relay_platform::first_response_tcp_total_retransmissions(upstream).ok().flatten();
+                note_block_signal_for_failure(state, host, failure, retransmissions);
             }
-            Err(err) => Err(err),
-        };
-        if matches!(&result, Ok(FirstResponse::Forward(bytes, _)) if !bytes.is_empty()) {
-            state.note_target_reply(&mut std::sync::Weak::new());
+            return result;
         }
-        if let Ok(FirstResponse::Failure { failure, .. }) = &result {
-            state.note_upstream_timeout(no_reply_timeout);
-            // The only block-signal emission for a first-response failure: autolearn confirms a
-            // block on two signals, so the failure handlers must not note it again.
-            let retransmissions = relay_platform::first_response_tcp_total_retransmissions(upstream).ok().flatten();
-            note_block_signal_for_failure(state, host, failure, retransmissions);
-        }
-        return result;
     }
 }
 

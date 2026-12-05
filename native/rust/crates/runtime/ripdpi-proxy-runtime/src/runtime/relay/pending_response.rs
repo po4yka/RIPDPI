@@ -4,7 +4,7 @@ use std::net::TcpStream;
 
 use super::super::routing::emit_failure_classified;
 use super::super::state::RuntimeState;
-use super::first_exchange::{FirstResponse, PendingFirstResponse, read_first_response};
+use super::first_exchange::{FirstResponse, PendingFirstResponse};
 use super::freeze::FreezeDetector;
 use super::session::{FirstResponseOutcome, RelaySharedSession};
 use crate::runtime::state::model::failure::{RuntimeFailureAction, RuntimeFailureClass};
@@ -19,14 +19,13 @@ pub(super) fn finish_pending_first_response(
 ) -> io::Result<()> {
     let mut reader = pending.reader;
     reader.watch_response_owner(session.clone());
-    match read_first_response(
+    match reader.read_first_response(
         state,
         pending.target,
         pending.host.as_deref(),
         upstream,
         &pending.original_request,
         None,
-        reader,
     )? {
         FirstResponse::Forward(bytes, server_ttl) => {
             if let Some(start) = pending.tls_send_start {

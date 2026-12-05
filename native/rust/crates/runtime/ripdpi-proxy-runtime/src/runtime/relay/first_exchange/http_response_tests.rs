@@ -26,22 +26,16 @@ fn dpi38_http_blockpages_survive_each_header_and_body_split() {
             let target = upstream.peer_addr().expect("target");
             origin.write_all(&response[..split]).expect("HTTP prefix");
             app.write_all(b"x").expect("owned client continuation");
-            let FirstResponse::Continuation(reader) = read_first_response(
-                &state,
-                target,
-                None,
-                &mut upstream,
-                request,
-                Some(&client),
-                FirstResponseReader::new(&state, request),
-            )
-            .expect("read split HTTP") else {
+            let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, request))
+                .read_first_response(&state, target, None, &mut upstream, request, Some(&client))
+                .expect("read split HTTP")
+            else {
                 panic!("incomplete HTTP headers or body must wait at split {split}");
             };
             origin.write_all(&response[split..]).expect("HTTP remainder");
-            let FirstResponse::Failure { failure, response_bytes: Some(bytes) } =
-                read_first_response(&state, target, None, &mut upstream, request, None, *reader)
-                    .expect("complete HTTP blockpage")
+            let FirstResponse::Failure { failure, response_bytes: Some(bytes) } = (*reader)
+                .read_first_response(&state, target, None, &mut upstream, request, None)
+                .expect("complete HTTP blockpage")
             else {
                 panic!("complete HTTP blockpage must classify at split {split}");
             };
@@ -68,22 +62,16 @@ fn dpi38_incomplete_large_http_body_cannot_train_or_match_quoted_blockpage() {
         let target = upstream.peer_addr().expect("target");
         origin.write_all(&response[..head.len() - 1]).expect("fragmented headers");
         app.write_all(b"x").expect("owned continuation");
-        let FirstResponse::Continuation(reader) = read_first_response(
-            &state,
-            target,
-            None,
-            &mut upstream,
-            REQUEST,
-            Some(&client),
-            FirstResponseReader::new(&state, REQUEST),
-        )
-        .expect("partial HTTP headers") else {
+        let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, REQUEST))
+            .read_first_response(&state, target, None, &mut upstream, REQUEST, Some(&client))
+            .expect("partial HTTP headers")
+        else {
             panic!("partial headers must retain observation");
         };
         origin.write_all(&response[head.len() - 1..]).expect("body containing quoted blockpage");
-        let FirstResponse::Neutral(mut bytes) =
-            read_first_response(&state, target, None, &mut upstream, REQUEST, None, *reader)
-                .expect("bounded incomplete HTTP body")
+        let FirstResponse::Neutral(mut bytes) = (*reader)
+            .read_first_response(&state, target, None, &mut upstream, REQUEST, None)
+            .expect("bounded incomplete HTTP body")
         else {
             panic!("an incomplete body must not classify or reward");
         };
@@ -102,16 +90,10 @@ fn dpi38_http_first_message_excludes_pipelined_body_evidence() {
     let (mut upstream, mut origin) = pair();
     origin.write_all(response).expect("two source messages");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Forward(bytes, _) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        REQUEST,
-        None,
-        FirstResponseReader::new(&state, REQUEST),
-    )
-    .expect("first framed response") else {
+    let FirstResponse::Forward(bytes, _) = (FirstResponseReader::new(&state, REQUEST))
+        .read_first_response(&state, target, None, &mut upstream, REQUEST, None)
+        .expect("first framed response")
+    else {
         panic!("second-message body cannot classify the first response");
     };
     assert_eq!(bytes, response);
@@ -127,22 +109,16 @@ fn dpi38_close_delimited_http_body_waits_for_graceful_eof() {
     origin.write_all(response).expect("close-delimited body");
     app.write_all(b"x").expect("owned continuation");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        REQUEST,
-        Some(&client),
-        FirstResponseReader::new(&state, REQUEST),
-    )
-    .expect("observe unclosed message") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, REQUEST))
+        .read_first_response(&state, target, None, &mut upstream, REQUEST, Some(&client))
+        .expect("observe unclosed message")
+    else {
         panic!("close-delimited body requires EOF");
     };
     origin.shutdown(Shutdown::Write).expect("graceful HTTP message end");
-    let FirstResponse::Failure { failure, response_bytes: Some(bytes) } =
-        read_first_response(&state, target, None, &mut upstream, REQUEST, None, *reader)
-            .expect("complete close-delimited body")
+    let FirstResponse::Failure { failure, response_bytes: Some(bytes) } = (*reader)
+        .read_first_response(&state, target, None, &mut upstream, REQUEST, None)
+        .expect("complete close-delimited body")
     else {
         panic!("complete body must classify");
     };
@@ -166,16 +142,9 @@ fn dpi38_bodyless_and_unsupported_http_responses_do_not_wait_for_body() {
         let (mut upstream, mut origin) = pair();
         origin.write_all(head.as_bytes()).expect("source response headers");
         let target = upstream.peer_addr().expect("target");
-        let result = read_first_response(
-            &state,
-            target,
-            None,
-            &mut upstream,
-            request,
-            None,
-            FirstResponseReader::new(&state, request),
-        )
-        .expect("header-only framing");
+        let result = (FirstResponseReader::new(&state, request))
+            .read_first_response(&state, target, None, &mut upstream, request, None)
+            .expect("header-only framing");
         let bytes = match result {
             FirstResponse::Neutral(bytes) if neutral => bytes,
             FirstResponse::Forward(bytes, _) if !neutral => bytes,
@@ -193,16 +162,10 @@ fn dpi38_truncated_content_length_eof_keeps_transport_failure() {
     origin.write_all(response).expect("incomplete HTTP body");
     origin.shutdown(Shutdown::Write).expect("premature body EOF");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Failure { failure, response_bytes: None } = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        REQUEST,
-        None,
-        FirstResponseReader::new(&state, REQUEST),
-    )
-    .expect("independent transport EOF") else {
+    let FirstResponse::Failure { failure, response_bytes: None } = (FirstResponseReader::new(&state, REQUEST))
+        .read_first_response(&state, target, None, &mut upstream, REQUEST, None)
+        .expect("independent transport EOF")
+    else {
         panic!("a known-length truncated response is not complete");
     };
     assert_eq!(failure.class.as_str(), "silent_drop");
@@ -215,16 +178,10 @@ fn dpi38_http_header_failure_survives_unsupported_body_framing() {
     let (mut upstream, mut origin) = pair();
     origin.write_all(response).expect("header failure with opaque body");
     let target = upstream.peer_addr().expect("target");
-    let FirstResponse::Failure { failure, response_bytes: Some(bytes) } = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        REQUEST,
-        None,
-        FirstResponseReader::new(&state, REQUEST),
-    )
-    .expect("independent header evidence") else {
+    let FirstResponse::Failure { failure, response_bytes: Some(bytes) } = (FirstResponseReader::new(&state, REQUEST))
+        .read_first_response(&state, target, None, &mut upstream, REQUEST, None)
+        .expect("independent header evidence")
+    else {
         panic!("unsupported body inspection does not hide status 451");
     };
     assert_eq!(failure.class.as_str(), "http_blockpage");
@@ -254,16 +211,9 @@ fn dpi38_http_bodyless_methods_match_accepted_leading_line_prefixes() {
             origin.write_all(response).expect("bodyless response and possible opaque spill");
             origin.shutdown(Shutdown::Write).expect("source closes after exact opaque bytes");
             let target = upstream.peer_addr().expect("target");
-            match read_first_response(
-                &state,
-                target,
-                None,
-                &mut upstream,
-                request.as_bytes(),
-                None,
-                FirstResponseReader::new(&state, request.as_bytes()),
-            )
-            .expect("bodyless method framing")
+            match (FirstResponseReader::new(&state, request.as_bytes()))
+                .read_first_response(&state, target, None, &mut upstream, request.as_bytes(), None)
+                .expect("bodyless method framing")
             {
                 FirstResponse::Forward(bytes, _) => {
                     assert_eq!(bytes, response, "all pipelined or tunnel bytes remain exact");

@@ -54,7 +54,7 @@ impl DestinationRoutingEvaluator {
     }
 
     pub(in crate::runtime) fn may_need_host(&self) -> bool {
-        self.rules.iter().any(|rule| !rule.domains.is_empty())
+        self.rules.iter().any(CompiledRule::matches_domains)
     }
 
     pub(in crate::runtime) fn evaluate(
@@ -103,6 +103,10 @@ impl DestinationRoutingEvaluator {
 }
 
 impl CompiledRule {
+    fn matches_domains(&self) -> bool {
+        !self.domains.is_empty()
+    }
+
     fn compile(rule: &DestinationRoutingRule) -> Option<Self> {
         let ip_ranges = rule.ip_ranges.iter().map(CompiledIpMatcher::compile).collect::<Option<Vec<_>>>()?;
         Some(Self {

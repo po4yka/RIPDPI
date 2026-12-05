@@ -3,7 +3,6 @@ use std::io;
 use std::net::{SocketAddr, TcpStream};
 use std::time::Instant;
 
-use crate::runtime::relay::failure_retry::first_outbound::execution::execute_first_write;
 use crate::runtime::relay::failure_retry::first_outbound::payload::{FirstOutboundRead, prepare_first_payload};
 use crate::runtime::relay::failure_retry::first_outbound::response::{
     FirstResponseContext, FirstResponseDecision, handle_first_response,
@@ -139,7 +138,7 @@ impl<'a> FirstOutboundCoordinator<'a> {
                 );
                 clear_first_write_bound(&upstream);
                 let mut session = FirstOutboundSession::new();
-                session.lua_flow = self.state.new_lua_flow();
+                session.start_lua_flow(self.state);
                 return Ok(PreparedRelay::without_first_payload(upstream, self.route, session, cap_guard));
             }
         };
@@ -155,14 +154,13 @@ impl<'a> FirstOutboundCoordinator<'a> {
             let active_upstream = self.state.register_active_upstream_tcp_socket(&upstream)?;
             session_state = FirstOutboundSession::new();
             let tls_send_start = first_payload.is_tls.then(Instant::now);
-            match execute_first_write(
+            match session_state.execute_first_write(
                 &mut upstream,
                 self.state,
                 self.target,
                 &route,
                 &first_payload.original_request,
                 first_payload.host.as_deref(),
-                &mut session_state,
                 self.flow.attempt_token.as_ref(),
             ) {
                 Ok(strategy_family) => {

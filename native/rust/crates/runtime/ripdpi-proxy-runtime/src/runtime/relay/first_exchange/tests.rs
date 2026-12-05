@@ -29,9 +29,9 @@ fn partial_tls_response_and_unread_continuation_survive_handoff() {
     origin.write_all(&response[..3]).expect("partial TLS header");
     app.write_all(b"continued request").expect("client continuation");
     let reader = FirstResponseReader::new(&state, RUNTIME_DEFAULT_FAKE_TLS);
-    let FirstResponse::Continuation(reader) =
-        read_first_response(&state, target, None, &mut upstream, RUNTIME_DEFAULT_FAKE_TLS, Some(&client), reader)
-            .expect("observe both readable sockets")
+    let FirstResponse::Continuation(reader) = reader
+        .read_first_response(&state, target, None, &mut upstream, RUNTIME_DEFAULT_FAKE_TLS, Some(&client))
+        .expect("observe both readable sockets")
     else {
         panic!("partial TLS response must hand off without waiting for its rest");
     };
@@ -39,9 +39,9 @@ fn partial_tls_response_and_unread_continuation_survive_handoff() {
     client.read_exact(&mut continuation).expect("outbound retains all continuation bytes");
     assert_eq!(&continuation, b"continued request");
     origin.write_all(&response[3..]).expect("remaining TLS response");
-    let FirstResponse::Forward(bytes, _) =
-        read_first_response(&state, target, None, &mut upstream, RUNTIME_DEFAULT_FAKE_TLS, None, *reader)
-            .expect("complete resumed response")
+    let FirstResponse::Forward(bytes, _) = (*reader)
+        .read_first_response(&state, target, None, &mut upstream, RUNTIME_DEFAULT_FAKE_TLS, None)
+        .expect("complete resumed response")
     else {
         panic!("complete owned TLS record must be forwarded");
     };
@@ -63,22 +63,16 @@ fn continuation_does_not_restart_first_response_deadline() {
     let target = upstream.peer_addr().expect("target");
     let request = b"GET / HTTP/1.1\r\n\r\n";
     app.write_all(b"continuation").expect("client continuation");
-    let FirstResponse::Continuation(reader) = read_first_response(
-        &state,
-        target,
-        None,
-        &mut upstream,
-        request,
-        Some(&client),
-        FirstResponseReader::new(&state, request),
-    )
-    .expect("handoff") else {
+    let FirstResponse::Continuation(reader) = (FirstResponseReader::new(&state, request))
+        .read_first_response(&state, target, None, &mut upstream, request, Some(&client))
+        .expect("handoff")
+    else {
         panic!("expected continuation");
     };
     std::thread::sleep(Duration::from_millis(75));
     let started = Instant::now();
     assert!(matches!(
-        read_first_response(&state, target, None, &mut upstream, request, None, *reader).expect("expired deadline"),
+        (*reader).read_first_response(&state, target, None, &mut upstream, request, None).expect("expired deadline"),
         FirstResponse::Failure { .. }
     ));
     assert!(started.elapsed() < Duration::from_millis(40), "handoff restarted the expired deadline");
@@ -92,14 +86,13 @@ fn owner_stop_cancels_a_pending_response_without_a_socket_timeout() {
     let target = upstream.peer_addr().expect("target");
     control.request_shutdown();
     let started = Instant::now();
-    let result = read_first_response(
+    let result = (FirstResponseReader::new(&state, b"request")).read_first_response(
         &state,
         target,
         None,
         &mut upstream,
         b"request",
         None,
-        FirstResponseReader::new(&state, b"request"),
     );
     assert!(result.is_err_and(|error| error.kind() == io::ErrorKind::Interrupted));
     assert!(started.elapsed() < Duration::from_secs(1));

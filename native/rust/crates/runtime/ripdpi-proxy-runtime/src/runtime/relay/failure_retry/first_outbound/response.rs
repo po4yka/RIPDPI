@@ -4,7 +4,7 @@ use std::net::{SocketAddr, TcpStream};
 use std::time::Instant;
 
 use crate::runtime::relay::first_exchange::PendingFirstResponse;
-use crate::runtime::relay::first_exchange::{FirstResponse, FirstResponseReader, read_first_response};
+use crate::runtime::relay::first_exchange::{FirstResponse, FirstResponseReader};
 use crate::runtime::relay::session::FirstOutboundSession;
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
@@ -30,14 +30,13 @@ pub(super) fn handle_first_response(
     context: FirstResponseContext<'_>,
 ) -> io::Result<FirstResponseDecision> {
     let reader = FirstResponseReader::new(context.state, context.original_request);
-    match read_first_response(
+    match reader.read_first_response(
         context.state,
         context.target,
         context.host,
         upstream,
         context.original_request,
         Some(client),
-        reader,
     )? {
         FirstResponse::Continuation(reader) => Ok(FirstResponseDecision::Continue(Box::new(PendingFirstResponse {
             reader: *reader,
