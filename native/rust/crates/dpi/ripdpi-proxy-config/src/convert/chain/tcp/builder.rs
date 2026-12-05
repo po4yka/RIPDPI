@@ -118,16 +118,16 @@ struct LegacyTcpPayloadFields {
 impl LegacyTcpPayloadFields {
     fn validate(&self, kind: TcpChainStepKind) -> Result<(), TcpStepPayloadInvariantError> {
         if self.midhost_offset.is_some() || self.fake_host_template.is_some() || self.random_fake_host {
-            kind.check_payload_field(TcpPayloadField::HostFake)?;
+            TcpPayloadField::HostFake.check_for(kind)?;
         }
         if self.fake_ordering != TcpFakeOrdering::before_each_duplicate() {
-            kind.check_payload_field(TcpPayloadField::FakeOrdering)?;
+            TcpPayloadField::FakeOrdering.check_for(kind)?;
         }
         if self.fake_flags != TcpFlagOverrides::disabled() {
-            kind.check_payload_field(TcpPayloadField::FakeTcpFlags)?;
+            TcpPayloadField::FakeTcpFlags.check_for(kind)?;
         }
         if self.original_flags != TcpFlagOverrides::disabled() {
-            kind.check_payload_field(TcpPayloadField::OriginalTcpFlags)?;
+            TcpPayloadField::OriginalTcpFlags.check_for(kind)?;
         }
         Ok(())
     }

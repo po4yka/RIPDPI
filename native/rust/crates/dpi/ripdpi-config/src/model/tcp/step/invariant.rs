@@ -35,18 +35,18 @@ impl TcpPayloadField {
     }
 }
 
-impl TcpChainStepKind {
-    pub fn check_payload_field(self, field: TcpPayloadField) -> Result<(), TcpStepPayloadInvariantError> {
-        let accepted = match field {
-            TcpPayloadField::HostFake => matches!(self, Self::HostFake),
-            TcpPayloadField::FakeOrdering => self.supports_fake_ordering(),
-            TcpPayloadField::FakeTcpFlags => self.supports_fake_tcp_flags(),
-            TcpPayloadField::OriginalTcpFlags => self.supports_orig_tcp_flags(),
-            TcpPayloadField::SeqOverlap => matches!(self, Self::SeqOverlap),
-            TcpPayloadField::Fragmentation => matches!(self, Self::TlsRandRec | Self::IpFrag2),
-            TcpPayloadField::Ipv6Fragmentation => matches!(self, Self::IpFrag2),
+impl TcpPayloadField {
+    pub fn check_for(self, kind: TcpChainStepKind) -> Result<(), TcpStepPayloadInvariantError> {
+        let accepted = match self {
+            Self::HostFake => matches!(kind, TcpChainStepKind::HostFake),
+            Self::FakeOrdering => kind.supports_fake_ordering(),
+            Self::FakeTcpFlags => kind.supports_fake_tcp_flags(),
+            Self::OriginalTcpFlags => kind.supports_orig_tcp_flags(),
+            Self::SeqOverlap => matches!(kind, TcpChainStepKind::SeqOverlap),
+            Self::Fragmentation => matches!(kind, TcpChainStepKind::TlsRandRec | TcpChainStepKind::IpFrag2),
+            Self::Ipv6Fragmentation => matches!(kind, TcpChainStepKind::IpFrag2),
         };
-        if accepted { Ok(()) } else { Err(TcpStepPayloadInvariantError { kind: self, field: field.label() }) }
+        if accepted { Ok(()) } else { Err(TcpStepPayloadInvariantError { kind, field: self.label() }) }
     }
 }
 
@@ -72,25 +72,25 @@ impl TcpChainStep {
     pub fn validate_payload_family(&self) -> Result<(), TcpStepPayloadInvariantError> {
         let kind = self.kind();
         if self.fake_ordering() != TcpFakeOrdering::before_each_duplicate() {
-            kind.check_payload_field(TcpPayloadField::FakeOrdering)?;
+            TcpPayloadField::FakeOrdering.check_for(kind)?;
         }
         if self.fake_flag_overrides() != TcpFlagOverrides::disabled() {
-            kind.check_payload_field(TcpPayloadField::FakeTcpFlags)?;
+            TcpPayloadField::FakeTcpFlags.check_for(kind)?;
         }
         if self.original_flag_overrides() != TcpFlagOverrides::disabled() {
-            kind.check_payload_field(TcpPayloadField::OriginalTcpFlags)?;
+            TcpPayloadField::OriginalTcpFlags.check_for(kind)?;
         }
         if self.seq_overlap_storage_active() {
-            kind.check_payload_field(TcpPayloadField::SeqOverlap)?;
+            TcpPayloadField::SeqOverlap.check_for(kind)?;
         }
         if self.hostfake_storage_active() {
-            kind.check_payload_field(TcpPayloadField::HostFake)?;
+            TcpPayloadField::HostFake.check_for(kind)?;
         }
         if self.fragment_storage_active() {
-            kind.check_payload_field(TcpPayloadField::Fragmentation)?;
+            TcpPayloadField::Fragmentation.check_for(kind)?;
         }
         if self.ipv6_extension_payload() != TcpIpv6ExtensionPayload::default() {
-            kind.check_payload_field(TcpPayloadField::Ipv6Fragmentation)?;
+            TcpPayloadField::Ipv6Fragmentation.check_for(kind)?;
         }
         Ok(())
     }

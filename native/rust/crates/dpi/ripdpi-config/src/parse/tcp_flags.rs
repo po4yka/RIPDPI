@@ -77,13 +77,13 @@ pub fn validate_tcp_flag_masks(
     if (orig_set & orig_unset) != 0 {
         return Err(ConfigError::invalid(field_name, Some("overlapping original set/unset masks")));
     }
-    if (fake_set != 0 || fake_unset != 0) && kind.check_payload_field(TcpPayloadField::FakeTcpFlags).is_err() {
+    if (fake_set != 0 || fake_unset != 0) && TcpPayloadField::FakeTcpFlags.check_for(kind).is_err() {
         return Err(ConfigError::invalid(field_name, Some("fake TCP flag masks are not supported for this step kind")));
     }
     if kind == TcpChainStepKind::FakeRst && (fake_unset & TCP_FLAG_RST) != 0 {
         return Err(ConfigError::invalid(field_name, Some("fakerst must not unset the rst flag")));
     }
-    if (orig_set != 0 || orig_unset != 0) && kind.check_payload_field(TcpPayloadField::OriginalTcpFlags).is_err() {
+    if (orig_set != 0 || orig_unset != 0) && TcpPayloadField::OriginalTcpFlags.check_for(kind).is_err() {
         return Err(ConfigError::invalid(
             field_name,
             Some("original TCP flag masks are not supported for this step kind"),
