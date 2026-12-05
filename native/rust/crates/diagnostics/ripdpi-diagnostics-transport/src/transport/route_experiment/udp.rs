@@ -9,10 +9,7 @@ use ripdpi_diagnostics_contracts::util::stable_probe_hash;
 use super::RouteAttemptTracker;
 use super::common::{route_bind_addr, route_bucket_port, socket_domain_for};
 use crate::transport::types::{RouteExperimentConfig, TransportError, UdpRelayResult};
-use crate::transport::udp::{
-    ProbeExchange, UdpProbe, check_udp_attempt, matched_udp_result, recv_udp_matching, remember_udp_failure,
-    send_udp_before, udp_exchange_deadline, udp_remaining,
-};
+use crate::transport::udp::{ProbeExchange, UdpExchange, UdpProbe};
 
 pub(crate) fn relay_udp_direct_with_route_experiment<'a>(
     destinations: &[SocketAddr],
@@ -25,7 +22,7 @@ pub(crate) fn relay_udp_direct_with_route_experiment<'a>(
     let cancel = probe.cancel;
 
     for attempt_index in 0..tracker.stable_attempts() {
-        check_udp_attempt(cancel)?;
+        UdpExchange::check_attempt(cancel)?;
         match relay_udp_bucket(destinations, config, route_identity, 0, probe) {
             Ok((mut reply, request)) => {
                 reply.route_report = Some(tracker.stable_success(attempt_index, 0));
@@ -33,16 +30,16 @@ pub(crate) fn relay_udp_direct_with_route_experiment<'a>(
             }
             Err(TransportError::InvalidProbePayload) => return Err(TransportError::InvalidProbePayload),
             Err(error) => {
-                check_udp_attempt(cancel)?;
+                UdpExchange::check_attempt(cancel)?;
                 tracker.stable_failure(attempt_index, error.to_string());
-                remember_udp_failure(&mut last_error, error);
+                last_error.keep_stronger_udp_failure(error);
             }
         }
     }
 
     if config.diversity_on_failure_only {
         for bucket in 1..config.diversity_buckets.min(MAX_ROUTE_EXPERIMENT_ATTEMPTS) {
-            check_udp_attempt(cancel)?;
+            UdpExchange::check_attempt(cancel)?;
             match relay_udp_bucket(destinations, config, route_identity, bucket, probe) {
                 Ok((mut reply, request)) => {
                     reply.route_report = Some(tracker.diversity_success(bucket));
@@ -50,9 +47,9 @@ pub(crate) fn relay_udp_direct_with_route_experiment<'a>(
                 }
                 Err(TransportError::InvalidProbePayload) => return Err(TransportError::InvalidProbePayload),
                 Err(error) => {
-                    check_udp_attempt(cancel)?;
+                    UdpExchange::check_attempt(cancel)?;
                     tracker.diversity_failure(bucket, error.to_string());
-                    remember_udp_failure(&mut last_error, error);
+                    last_error.keep_stronger_udp_failure(error);
                 }
             }
         }
@@ -70,11 +67,11 @@ fn relay_udp_bucket<'a>(
 ) -> Result<ProbeExchange<'a>, TransportError> {
     let mut last_error = TransportError::NoSocketAddrs;
     for destination in destinations.iter().copied() {
-        check_udp_attempt(probe.cancel)?;
+        UdpExchange::check_attempt(probe.cancel)?;
         match relay_udp_direct_with_bucket(destination, config, route_identity, bucket, probe) {
             Ok(result) => return Ok(result),
             Err(TransportError::InvalidProbePayload) => return Err(TransportError::InvalidProbePayload),
-            Err(error) => remember_udp_failure(&mut last_error, error),
+            Err(error) => last_error.keep_stronger_udp_failure(error),
         }
     }
     Err(last_error)
@@ -87,8 +84,7 @@ fn relay_udp_direct_with_bucket<'a>(
     bucket: usize,
     probe: &mut UdpProbe<'a>,
 ) -> Result<ProbeExchange<'a>, TransportError> {
-    let cancel = probe.cancel;
-    let deadline = udp_exchange_deadline(cancel)?;
+    let exchange = UdpExchange::start(probe.cancel)?;
     let packets = probe.datagrams()?;
     let domain = socket_domain_for(server);
     let kind_seed = stable_probe_hash(config.session_seed, route_identity);
@@ -100,12 +96,12 @@ fn relay_udp_direct_with_bucket<'a>(
     socket.bind(&SockAddr::from(bind_addr))?;
     let udp: UdpSocket = socket.into();
     udp.connect(server)?;
-    send_udp_before(&udp, &packets.initial, deadline, cancel)?;
+    exchange.send(&udp, &packets.initial)?;
     let mut saw_unmatched = false;
     let accept_response = |response: &[u8]| (probe.matcher)(&packets.initial, response);
-    let result = recv_udp_matching(&udp, deadline, &accept_response, cancel, &mut saw_unmatched);
-    let payload = matched_udp_result(result, saw_unmatched)?;
-    udp_remaining(deadline, cancel)?;
+    let result = exchange.recv_matching(&udp, &accept_response, &mut saw_unmatched);
+    let payload = UdpExchange::matched(result, saw_unmatched)?;
+    exchange.remaining()?;
     let reply = UdpRelayResult {
         payload,
         connected_addr: Some(server),

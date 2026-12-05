@@ -92,8 +92,7 @@ fn request(endpoint: SocketAddr, residual: Option<QuicMatrixVersion>) -> QuicVer
 }
 
 fn run(responder: &Responder, residual: Option<QuicMatrixVersion>) -> QuicVersionMatrixReport {
-    run_quic_version_matrix(&request(responder.addr, residual), &FakeCodec(AtomicU32::new(0)), &AtomicBool::new(false))
-        .unwrap()
+    request(responder.addr, residual).run(&FakeCodec(AtomicU32::new(0)), &AtomicBool::new(false)).unwrap()
 }
 
 fn answer() -> Vec<Vec<u8>> {
@@ -221,8 +220,7 @@ fn cancellation_during_a_cell_drops_it_and_stops() {
         flag.store(true, Ordering::Release);
         Vec::new()
     });
-    let report =
-        run_quic_version_matrix(&request(responder.addr, None), &FakeCodec(AtomicU32::new(0)), &cancel).unwrap();
+    let report = request(responder.addr, None).run(&FakeCodec(AtomicU32::new(0)), &cancel).unwrap();
     responder.finish();
 
     assert_eq!(report.stopped, Some(QuicMatrixStop::Cancelled));
@@ -236,7 +234,7 @@ fn total_deadline_stops_before_a_cell_without_its_full_window() {
     let mut bounded = request(responder.addr, None);
     bounded.cell_timeout = Duration::from_millis(200);
     bounded.total_deadline = Duration::from_millis(500);
-    let report = run_quic_version_matrix(&bounded, &FakeCodec(AtomicU32::new(0)), &AtomicBool::new(false)).unwrap();
+    let report = bounded.run(&FakeCodec(AtomicU32::new(0)), &AtomicBool::new(false)).unwrap();
     responder.finish();
 
     assert_eq!(report.stopped, Some(QuicMatrixStop::DeadlineExceeded));
@@ -250,7 +248,7 @@ fn byte_budget_ends_a_cell_of_unvalidated_replies() {
     let responder = Responder::start(|_, _, _| vec![vec![0; 40]; 5]);
     let mut bounded = request(responder.addr, None);
     bounded.cell_byte_budget = 120;
-    let report = run_quic_version_matrix(&bounded, &FakeCodec(AtomicU32::new(0)), &AtomicBool::new(false)).unwrap();
+    let report = bounded.run(&FakeCodec(AtomicU32::new(0)), &AtomicBool::new(false)).unwrap();
     responder.finish();
 
     let first = report.cells[0].outcome;
@@ -289,7 +287,7 @@ fn builder_version_fallback_is_rejected() {
         }
     }
     let responder = Responder::start(|_, _, _| answer());
-    let result = run_quic_version_matrix(&request(responder.addr, None), &FallbackCodec, &AtomicBool::new(false));
+    let result = request(responder.addr, None).run(&FallbackCodec, &AtomicBool::new(false));
     responder.finish();
 
     assert!(matches!(result, Err(TransportError::InvalidProbePayload)));

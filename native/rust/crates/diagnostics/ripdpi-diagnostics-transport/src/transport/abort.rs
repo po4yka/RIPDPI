@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
@@ -26,4 +27,13 @@ pub(super) fn receive_until<T>(
             result => return Ok(result),
         }
     }
+}
+
+pub(super) fn cancellation_reason(cancel: Option<&AtomicBool>) -> Option<&'static str> {
+    cancel.is_some_and(|flag| flag.load(Ordering::Acquire)).then_some("cancelled")
+}
+
+pub(super) fn poll_wait(remaining: Duration, poll: bool) -> Duration {
+    let wait = if poll { remaining.min(ABORT_POLL_INTERVAL) } else { remaining };
+    wait.max(Duration::from_millis(1))
 }

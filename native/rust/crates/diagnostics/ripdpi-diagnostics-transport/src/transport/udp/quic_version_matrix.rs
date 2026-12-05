@@ -3,9 +3,10 @@ use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
+use super::super::abort::poll_wait;
 use super::super::protect::protected_udp_bind;
 use super::super::types::TransportError;
-use super::{check_udp_attempt, poll_wait, udp_remaining};
+use super::UdpExchange;
 
 pub const QUIC_MATRIX_REPETITIONS: usize = 2;
 
@@ -124,120 +125,127 @@ pub struct QuicVersionMatrixReport {
     pub limits: &'static [QuicMatrixLimit],
 }
 
-pub fn run_quic_version_matrix(
-    request: &QuicVersionMatrixRequest<'_>,
-    codec: &dyn QuicInitialCodec,
-    cancel: &AtomicBool,
-) -> Result<QuicVersionMatrixReport, TransportError> {
-    if request.cell_timeout.is_zero() || request.cell_byte_budget == 0 {
-        return Err(TransportError::InvalidProbePayload);
-    }
-    let deadline = Instant::now().checked_add(request.total_deadline).ok_or(TransportError::InvalidProbePayload)?;
-    let mut cells = Vec::with_capacity(4 * QUIC_MATRIX_REPETITIONS);
-    let mut sockets = Vec::with_capacity(4 * QUIC_MATRIX_REPETITIONS + 1);
-    let mut stopped = None;
+impl QuicVersionMatrixRequest<'_> {
+    pub fn run(
+        &self,
+        codec: &dyn QuicInitialCodec,
+        cancel: &AtomicBool,
+    ) -> Result<QuicVersionMatrixReport, TransportError> {
+        let request = self;
+        if request.cell_timeout.is_zero() || request.cell_byte_budget == 0 {
+            return Err(TransportError::InvalidProbePayload);
+        }
+        let deadline = Instant::now().checked_add(request.total_deadline).ok_or(TransportError::InvalidProbePayload)?;
+        let mut cells = Vec::with_capacity(4 * QUIC_MATRIX_REPETITIONS);
+        let mut sockets = Vec::with_capacity(4 * QUIC_MATRIX_REPETITIONS + 1);
+        let mut stopped = None;
 
-    'matrix: for repetition in 0..QUIC_MATRIX_REPETITIONS {
-        let versions = if repetition % 2 == 0 {
-            [QuicMatrixVersion::V1, QuicMatrixVersion::V2]
-        } else {
-            [QuicMatrixVersion::V2, QuicMatrixVersion::V1]
-        };
-        for version in versions {
-            for sni in [QuicMatrixSni::Control, QuicMatrixSni::Test] {
-                if let Err(stop) = stop_reason(check_udp_attempt(Some(cancel)))? {
-                    stopped = Some(stop);
-                    break 'matrix;
-                }
-                let socket = fresh_socket(request.endpoint)?;
-                let local_port = socket.local_addr()?.port();
-                let sni_name = match sni {
-                    QuicMatrixSni::Control => request.control_sni,
-                    QuicMatrixSni::Test => request.test_sni,
-                };
-                let outcome = exchange(&socket, request, codec, version, sni_name, None, deadline, cancel)
-                    .map(|(outcome, _)| outcome);
-                sockets.push(socket);
-                match stop_reason(outcome)? {
-                    Ok(outcome) => cells.push(QuicMatrixCell {
-                        sequence: cells.len(),
-                        repetition,
-                        version,
-                        sni,
-                        local_port,
-                        outcome,
-                    }),
-                    Err(stop) => {
+        'matrix: for repetition in 0..QUIC_MATRIX_REPETITIONS {
+            let versions = if repetition % 2 == 0 {
+                [QuicMatrixVersion::V1, QuicMatrixVersion::V2]
+            } else {
+                [QuicMatrixVersion::V2, QuicMatrixVersion::V1]
+            };
+            for version in versions {
+                for sni in [QuicMatrixSni::Control, QuicMatrixSni::Test] {
+                    if let Err(stop) = stop_reason(UdpExchange::check_attempt(Some(cancel)))? {
                         stopped = Some(stop);
                         break 'matrix;
+                    }
+                    let socket = fresh_socket(request.endpoint)?;
+                    let local_port = socket.local_addr()?.port();
+                    let sni_name = match sni {
+                        QuicMatrixSni::Control => request.control_sni,
+                        QuicMatrixSni::Test => request.test_sni,
+                    };
+                    let outcome = exchange(&socket, request, codec, version, sni_name, None, deadline, cancel)
+                        .map(|(outcome, _)| outcome);
+                    sockets.push(socket);
+                    match stop_reason(outcome)? {
+                        Ok(outcome) => cells.push(QuicMatrixCell {
+                            sequence: cells.len(),
+                            repetition,
+                            version,
+                            sni,
+                            local_port,
+                            outcome,
+                        }),
+                        Err(stop) => {
+                            stopped = Some(stop);
+                            break 'matrix;
+                        }
                     }
                 }
             }
         }
-    }
 
-    let v1 = quic_version_status(&cells, QuicMatrixVersion::V1);
-    let v2 = quic_version_status(&cells, QuicMatrixVersion::V2);
-    let mut residual = None;
-    if let (None, Some(version)) = (stopped, request.residual) {
-        match run_residual(request, codec, version, deadline, cancel)? {
-            Ok((local_port, test, control)) => {
-                let fresh = if version == QuicMatrixVersion::V1 { v1 } else { v2 };
-                let controls_valid = matches!(
-                    fresh,
-                    QuicVersionStatus::TestAnswered | QuicVersionStatus::TestNotAnswered | QuicVersionStatus::TestMixed
-                );
-                residual = Some(QuicResidualCell {
-                    version,
-                    local_port,
-                    test,
-                    control,
-                    residual_state_suspected: controls_valid && control.stage == QuicCellStage::Timeout,
-                });
+        let v1 = QuicVersionStatus::of(&cells, QuicMatrixVersion::V1);
+        let v2 = QuicVersionStatus::of(&cells, QuicMatrixVersion::V2);
+        let mut residual = None;
+        if let (None, Some(version)) = (stopped, request.residual) {
+            match run_residual(request, codec, version, deadline, cancel)? {
+                Ok((local_port, test, control)) => {
+                    let fresh = if version == QuicMatrixVersion::V1 { v1 } else { v2 };
+                    let controls_valid = matches!(
+                        fresh,
+                        QuicVersionStatus::TestAnswered
+                            | QuicVersionStatus::TestNotAnswered
+                            | QuicVersionStatus::TestMixed
+                    );
+                    residual = Some(QuicResidualCell {
+                        version,
+                        local_port,
+                        test,
+                        control,
+                        residual_state_suspected: controls_valid && control.stage == QuicCellStage::Timeout,
+                    });
+                }
+                Err(stop) => stopped = Some(stop),
             }
-            Err(stop) => stopped = Some(stop),
+        }
+        drop(sockets);
+
+        Ok(QuicVersionMatrixReport {
+            cells,
+            residual,
+            stopped,
+            v1,
+            v2,
+            version_difference: QuicVersionStatus::differs(v1, v2),
+            limits: QUIC_MATRIX_LIMITS,
+        })
+    }
+}
+
+impl QuicVersionStatus {
+    pub fn of(cells: &[QuicMatrixCell], version: QuicMatrixVersion) -> QuicVersionStatus {
+        let stages = |sni| {
+            cells.iter().filter(move |cell| cell.version == version && cell.sni == sni).map(|cell| cell.outcome.stage)
+        };
+        let controls = stages(QuicMatrixSni::Control).collect::<Vec<_>>();
+        if controls.len() == QUIC_MATRIX_REPETITIONS
+            && controls.iter().all(|stage| *stage == QuicCellStage::VersionNegotiationOnly)
+        {
+            return QuicVersionStatus::UnsupportedByEndpoint;
+        }
+        let tests = stages(QuicMatrixSni::Test).collect::<Vec<_>>();
+        if controls.len() < QUIC_MATRIX_REPETITIONS
+            || tests.len() < QUIC_MATRIX_REPETITIONS
+            || controls.iter().any(|stage| *stage != QuicCellStage::ValidInitial)
+        {
+            return QuicVersionStatus::Inconclusive;
+        }
+        match tests.iter().filter(|stage| **stage == QuicCellStage::ValidInitial).count() {
+            0 => QuicVersionStatus::TestNotAnswered,
+            QUIC_MATRIX_REPETITIONS => QuicVersionStatus::TestAnswered,
+            _ => QuicVersionStatus::TestMixed,
         }
     }
-    drop(sockets);
 
-    Ok(QuicVersionMatrixReport {
-        cells,
-        residual,
-        stopped,
-        v1,
-        v2,
-        version_difference: quic_version_difference(v1, v2),
-        limits: QUIC_MATRIX_LIMITS,
-    })
-}
-
-pub fn quic_version_status(cells: &[QuicMatrixCell], version: QuicMatrixVersion) -> QuicVersionStatus {
-    let stages = |sni| {
-        cells.iter().filter(move |cell| cell.version == version && cell.sni == sni).map(|cell| cell.outcome.stage)
-    };
-    let controls = stages(QuicMatrixSni::Control).collect::<Vec<_>>();
-    if controls.len() == QUIC_MATRIX_REPETITIONS
-        && controls.iter().all(|stage| *stage == QuicCellStage::VersionNegotiationOnly)
-    {
-        return QuicVersionStatus::UnsupportedByEndpoint;
+    pub fn differs(v1: QuicVersionStatus, v2: QuicVersionStatus) -> bool {
+        use QuicVersionStatus::{TestAnswered, TestNotAnswered};
+        matches!((v1, v2), (TestAnswered, TestNotAnswered) | (TestNotAnswered, TestAnswered))
     }
-    let tests = stages(QuicMatrixSni::Test).collect::<Vec<_>>();
-    if controls.len() < QUIC_MATRIX_REPETITIONS
-        || tests.len() < QUIC_MATRIX_REPETITIONS
-        || controls.iter().any(|stage| *stage != QuicCellStage::ValidInitial)
-    {
-        return QuicVersionStatus::Inconclusive;
-    }
-    match tests.iter().filter(|stage| **stage == QuicCellStage::ValidInitial).count() {
-        0 => QuicVersionStatus::TestNotAnswered,
-        QUIC_MATRIX_REPETITIONS => QuicVersionStatus::TestAnswered,
-        _ => QuicVersionStatus::TestMixed,
-    }
-}
-
-pub fn quic_version_difference(v1: QuicVersionStatus, v2: QuicVersionStatus) -> bool {
-    use QuicVersionStatus::{TestAnswered, TestNotAnswered};
-    matches!((v1, v2), (TestAnswered, TestNotAnswered) | (TestNotAnswered, TestAnswered))
 }
 
 type Residual = (u16, QuicCellOutcome, QuicCellOutcome);
@@ -249,7 +257,7 @@ fn run_residual(
     deadline: Instant,
     cancel: &AtomicBool,
 ) -> Result<Result<Residual, QuicMatrixStop>, TransportError> {
-    if let Err(stop) = stop_reason(check_udp_attempt(Some(cancel)))? {
+    if let Err(stop) = stop_reason(UdpExchange::check_attempt(Some(cancel)))? {
         return Ok(Err(stop));
     }
     let socket = fresh_socket(request.endpoint)?;
@@ -292,7 +300,7 @@ fn exchange(
     deadline: Instant,
     cancel: &AtomicBool,
 ) -> Result<(QuicCellOutcome, Vec<u8>), TransportError> {
-    check_udp_attempt(Some(cancel))?;
+    UdpExchange::check_attempt(Some(cancel))?;
     let cell_deadline = Instant::now().checked_add(request.cell_timeout).ok_or(TransportError::InvalidProbePayload)?;
     if cell_deadline > deadline {
         return Err(TransportError::ScanDeadlineExceeded);
@@ -306,13 +314,14 @@ fn exchange(
         return Err(TransportError::InvalidProbePayload);
     }
 
-    socket.set_write_timeout(Some(poll_wait(udp_remaining(cell_deadline, Some(cancel))?, true)))?;
+    let cell = UdpExchange { deadline: cell_deadline, cancel: Some(cancel) };
+    socket.set_write_timeout(Some(poll_wait(cell.remaining()?, true)))?;
     socket.send_to(&initial, request.endpoint)?;
     let mut bytes = vec![0; usize::from(u16::MAX)];
     let mut received = 0;
     let mut other = false;
     let stage = loop {
-        let remaining = match udp_remaining(cell_deadline, Some(cancel)) {
+        let remaining = match cell.remaining() {
             Ok(remaining) => remaining,
             Err(TransportError::UdpRecvTimeout) if other => break QuicCellStage::Other,
             Err(TransportError::UdpRecvTimeout) => break QuicCellStage::Timeout,

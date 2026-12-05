@@ -155,6 +155,20 @@ pub enum TransportError {
 }
 
 impl TransportError {
+    pub(crate) fn keep_stronger_udp_failure(&mut self, failure: TransportError) {
+        fn evidence(error: &TransportError) -> u8 {
+            match error {
+                TransportError::UdpRecvUnmatched => 3,
+                TransportError::UdpRecvTimeout | TransportError::UdpRecvWouldBlock => 2,
+                TransportError::UdpRecvFailed { .. } => 1,
+                _ => 0,
+            }
+        }
+        if evidence(&failure) >= evidence(self) {
+            *self = failure;
+        }
+    }
+
     pub(crate) fn udp_recv_error(error: io::Error) -> Self {
         match error.kind() {
             io::ErrorKind::TimedOut => Self::UdpRecvTimeout,
