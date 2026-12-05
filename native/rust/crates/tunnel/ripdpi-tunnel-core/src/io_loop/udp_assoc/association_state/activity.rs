@@ -20,6 +20,7 @@ impl ActivityClock {
     }
 
     pub(in crate::io_loop::udp_assoc) fn last(&self) -> u64 {
+        // Ordering: Relaxed -- timestamp staleness of <1ms is acceptable; no happens-before needed.
         self.0.load(Ordering::Relaxed)
     }
 
@@ -33,6 +34,7 @@ impl ActivityClock {
     }
 
     pub(in crate::io_loop::udp_assoc) fn touch_at(&self, now: u64) {
+        // Ordering: Relaxed -- timestamp staleness of <1ms is acceptable; no happens-before needed.
         self.0.fetch_max(now, Ordering::Relaxed);
     }
 

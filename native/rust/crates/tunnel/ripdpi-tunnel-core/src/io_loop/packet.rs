@@ -6,7 +6,8 @@ mod tcp_flags;
 
 pub(crate) use ipv6_options::{Ipv6OptionDisposition, ipv6_option_disposition};
 pub(crate) use ipv6_tcp::normalize_ipv6_tcp_packet;
-pub(crate) use parse::{parse_tcp_slices, tcp_packet_endpoints};
+pub(in crate::io_loop) use parse::parse_tcp_slices;
+pub(crate) use parse::tcp_packet_endpoints;
 pub(crate) use tcp_flags::{TcpFlowKey, is_injected_rst, tcp_syn_flow_key};
 
 #[cfg(test)]
