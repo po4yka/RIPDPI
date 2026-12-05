@@ -37,7 +37,7 @@ ripdpi-telemetry recorder (counters/gauges/histograms) ─┤
 | Telemetry artifact | Producer (Rust) | Consumer (Kotlin) |
 |--------------------|-----------------|-------------------|
 | Process-global metrics recorder — counters, gauges, latency histograms; `RecorderSnapshot`, `LatencyPercentiles`, `LatencyDistributions` | `native/rust/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/`) | latency portion projected into `NativeRuntimeSnapshot` |
-| Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/crates/host/ripdpi-proxy-telemetry` (`src/types.rs`, `src/snapshot.rs`, `src/observer.rs`) | `core/data/model/.../data/NativeRuntimeSnapshot.kt` |
+| Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/crates/host/ripdpi-proxy-telemetry` (`src/types.rs`, `src/state/snapshot.rs`, `src/state/sink.rs`) | `core/data/model/.../data/NativeRuntimeSnapshot.kt` |
 | Native event ring — `NativeEventRecord`, private `RingConfig` / `EventRing`, and string-based source routing | `native/rust/crates/android/android-support` (`src/events.rs`) | drained into `NativeRuntimeSnapshot.nativeEvents` |
 | Telemetry projection / enrichment | — | `core/service/.../service/telemetry/RuntimeTelemetryProjection.kt` |
 | Telemetry persistence | — | `core/diagnostics-data/.../data/diagnostics/schema/telemetry/DiagnosticsTelemetryEntities.kt` (`TelemetrySampleEntity`, `NativeSessionEventEntity`) |
@@ -67,8 +67,8 @@ string that decodes into `NativeRuntimeSnapshot` — a large set of session
 state: counts, addresses, resolver state, autolearn state, `tunnelStats`,
 `latencyDistributions`, a `directPathLearningSignals` list, and a drained
 `nativeEvents` list. Built by `ProxyTelemetryState::snapshot()` in
-`ripdpi-proxy-telemetry`; `ProxyTelemetryObserver` (an
-`impl RuntimeTelemetrySink`) feeds it from runtime callbacks.
+`ripdpi-proxy-telemetry`; the same state implements
+`RuntimeTelemetrySink` and is fed by the runtime callbacks.
 
 ### 2. Metrics recorder — `ripdpi-telemetry`
 
@@ -100,7 +100,7 @@ values, never rename or repurpose an existing one** (mirrors
 | Identifier class | Values / source of truth |
 |------------------|--------------------------|
 | **Event domain** (`source`) | `proxy`, `relay`, `warp`, `tunnel`, `diagnostics` — string routing in `android-support/src/events.rs`. `monitor` is normalized to `diagnostics`; `amneziawg` is normalized to the WARP-family event ring. |
-| **Event `kind`** | Optional and sparse — most events carry no `kind`. Defined today: `runtime_ready`, `runtime_stopped` (`ripdpi-proxy-telemetry/src/lifecycle.rs`). Read by Kotlin via `nativeEvents.any { it.kind == "runtime_ready" }`. |
+| **Event `kind`** | Optional and sparse — most events carry no `kind`. Defined today: `runtime_ready`, `runtime_stopped` (`ripdpi-proxy-telemetry/src/state/sink.rs`). Read by Kotlin via `nativeEvents.any { it.kind == "runtime_ready" }`. |
 | **Event `level`** | `info`, `warn`, `error` — log-level strings. |
 | **Direct-path learning event** | `QUIC_SUCCESS`, `QUIC_BLOCKED_TCP_OK`, `TCP_POST_CLIENT_HELLO_FAILURE_TCP_OK`, `ALL_IPS_FAILED`, `NO_TCP_FALLBACK_DETECTED` — Rust `DirectPathLearningSignal.event: String`, decoded Kotlin-side into the `DirectPathLearningEvent` **wire-preserving value class** (known events are companion constants; an unknown name decodes verbatim). See the forward-compatibility note below. |
 

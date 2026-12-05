@@ -1,4 +1,4 @@
-use super::state::ProxyTelemetryState;
+use super::ProxyTelemetryState;
 
 impl ProxyTelemetryState {
     pub(super) fn emit_event(&self, source: &str, level: &str, message: &str, kind: Option<&str>) {
@@ -103,6 +103,14 @@ impl ProxyTelemetryState {
     /// Retries on concurrent modification (rare at observed write frequencies).
     pub fn clear_last_error(&self) {
         self.update_strings(|s| s.last_error = None);
+    }
+
+    pub fn record_client_error(&self, error: String) {
+        // Ordering: Relaxed -- counter read for display only, no happens-before needed.
+        self.total_errors.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let message = format!("client error: {error}");
+        self.emit_redacted_event("proxy", "warn", &message, "client error");
+        self.update_strings(|s| s.last_error = Some(error.clone()));
     }
 
     pub fn push_event(&self, source: &str, level: &str, message: String) {
