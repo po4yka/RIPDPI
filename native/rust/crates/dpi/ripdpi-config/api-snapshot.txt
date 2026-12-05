@@ -2,6 +2,9 @@ pub mod ripdpi_config
 pub use ripdpi_config::parse_cidr
 pub mod ripdpi_config::cli
 pub fn ripdpi_config::cli::parse_cli(&[alloc::string::String], &ripdpi_config::startup_env::StartupEnv) -> core::result::Result<ripdpi_config::ParseResult, ripdpi_config::ConfigError>
+pub fn ripdpi_config::cli::parse_hosts_spec(&str) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, ripdpi_config::ConfigError>
+pub fn ripdpi_config::cli::parse_ipset_spec(&str) -> core::result::Result<alloc::vec::Vec<ipnet::ipnet::IpNet>, ripdpi_config::ConfigError>
+pub fn ripdpi_config::cli::parse_profile_entries(&str) -> core::result::Result<ripdpi_config::FilterSet, ripdpi_config::ConfigError>
 pub fn ripdpi_config::cli::shadowed_cli_groups(&[alloc::string::String]) -> alloc::vec::Vec<usize>
 pub mod ripdpi_config::fake_profiles
 pub fn ripdpi_config::fake_profiles::data_from_str(&str) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_config::ConfigError>
