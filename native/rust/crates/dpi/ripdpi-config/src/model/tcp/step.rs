@@ -15,8 +15,80 @@ pub use host_fake::TcpHostFakePayload;
 pub use invariant::{TcpPayloadField, TcpStepPayloadInvariantError};
 pub use seq_overlap::TcpSeqOverlapPayload;
 pub use tls_prelude::TcpTlsRandRecPayload;
-pub(crate) use typed::TcpStepPayloadStorage;
+use typed::TcpStepPayloadStorage;
 pub use typed::{TcpStepCommon, TcpStepPayload, TcpTypedChainStep};
+
+use crate::{ActivationFilter, OffsetExpr, TcpChainStepKind};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TcpChainStep {
+    common: TcpStepCommon,
+    payload: TcpStepPayloadStorage,
+}
+
+impl TcpChainStep {
+    pub const fn new(kind: TcpChainStepKind, offset: OffsetExpr) -> Self {
+        Self { common: TcpStepCommon::new(offset), payload: TcpStepPayloadStorage::default_for_kind(kind) }
+    }
+
+    pub const fn kind(&self) -> TcpChainStepKind {
+        self.payload.kind()
+    }
+
+    pub const fn offset(&self) -> OffsetExpr {
+        self.common.offset
+    }
+
+    pub fn with_offset(mut self, offset: OffsetExpr) -> Self {
+        self.common.offset = offset;
+        self
+    }
+
+    pub const fn activation_filter(&self) -> Option<ActivationFilter> {
+        self.common.activation_filter
+    }
+
+    pub fn with_activation_filter(mut self, activation_filter: Option<ActivationFilter>) -> Self {
+        self.common.activation_filter = activation_filter;
+        self
+    }
+
+    pub fn with_midhost_offset(mut self, midhost_offset: Option<OffsetExpr>) -> Self {
+        self.payload.set_midhost_offset(midhost_offset);
+        self
+    }
+
+    pub fn with_fake_host_template(mut self, fake_host_template: Option<String>) -> Self {
+        self.payload.set_fake_host_template(fake_host_template);
+        self
+    }
+
+    pub fn with_random_fake_host(mut self, random_fake_host: bool) -> Self {
+        self.payload.set_random_fake_host(random_fake_host);
+        self
+    }
+
+    pub const fn inter_segment_delay_ms(&self) -> u32 {
+        self.common.inter_segment_delay_ms
+    }
+
+    pub fn with_inter_segment_delay_ms(mut self, delay_ms: u32) -> Self {
+        self.common.inter_segment_delay_ms = delay_ms;
+        self
+    }
+
+    /// Whether this marker's non-default grouped settings agree with the first marker.
+    /// Default fields inherit the first marker's flags and delay.
+    pub fn inherits_multidisorder_settings(&self, first: &Self) -> bool {
+        let flags = self.original_flag_overrides();
+        let first_flags = first.original_flag_overrides();
+        let set = flags.set.unwrap_or_default();
+        let unset = flags.unset.unwrap_or_default();
+        (set == 0 || set == first_flags.set.unwrap_or_default())
+            && (unset == 0 || unset == first_flags.unset.unwrap_or_default())
+            && (self.inter_segment_delay_ms() == 0 || self.inter_segment_delay_ms() == first.inter_segment_delay_ms())
+    }
+}
 
 #[cfg(test)]
 mod tests {
