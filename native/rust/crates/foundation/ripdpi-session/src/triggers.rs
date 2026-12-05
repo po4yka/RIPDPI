@@ -1,4 +1,4 @@
-use ripdpi_packets::{is_http_redirect, is_tls_client_hello, is_tls_server_hello, tls_session_id_mismatch};
+use ripdpi_packets::{is_http_redirect, is_tls_client_hello, tls_server_hello_mismatch};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TriggerEvent {
@@ -13,9 +13,7 @@ impl TriggerEvent {
         if is_http_redirect(request, response) {
             return Some(Self::Redirect);
         }
-        if (is_tls_client_hello(request) && !is_tls_server_hello(response))
-            || tls_session_id_mismatch(request, response)
-        {
+        if is_tls_client_hello(request) && tls_server_hello_mismatch(request, response) {
             return Some(Self::SslErr);
         }
         None

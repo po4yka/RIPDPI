@@ -5,8 +5,28 @@ use crate::util::{fill_random_tls_host_like_c, read_u16};
 
 use super::super::detect::{is_tls_client_hello, tls_marker_info};
 
-/// Randomize TLS Random, Session ID, and Key Share fields in place.
-pub fn randomize_tls_seeded_inplace(buf: &mut [u8], seed: u32) -> isize {
+#[derive(Debug, Clone, Copy, Default)]
+pub struct TlsRandomization<'a> {
+    /// Randomize the SNI hostname bytes; the call returns `false` when it finds none.
+    pub sni: bool,
+    /// Randomize TLS Random, Session ID, and Key Share fields in place.
+    pub fields: bool,
+    /// Copy the Session ID from this original ClientHello.
+    pub session_id_from: Option<&'a [u8]>,
+}
+
+pub fn randomize_tls_client_hello(buf: &mut [u8], seed: u32, steps: TlsRandomization<'_>) -> bool {
+    let sni_ok = !steps.sni || randomize_tls_sni_seeded_inplace(buf, seed) == 0;
+    if steps.fields {
+        randomize_tls_seeded_inplace(buf, seed);
+    }
+    if let Some(original) = steps.session_id_from {
+        duplicate_tls_session_id_inplace(buf, original);
+    }
+    sni_ok
+}
+
+pub(crate) fn randomize_tls_seeded_inplace(buf: &mut [u8], seed: u32) -> isize {
     if buf.len() < 44 {
         return 0;
     }
@@ -61,8 +81,7 @@ pub fn randomize_tls_seeded_like_c(input: &[u8], seed: u32) -> PacketMutation {
     PacketMutation { rc, bytes: output }
 }
 
-/// Randomize the SNI hostname bytes in place.
-pub fn randomize_tls_sni_seeded_inplace(buf: &mut [u8], seed: u32) -> isize {
+pub(crate) fn randomize_tls_sni_seeded_inplace(buf: &mut [u8], seed: u32) -> isize {
     let Some(markers) = tls_marker_info(buf) else {
         return -1;
     };
@@ -78,8 +97,7 @@ pub fn randomize_tls_sni_seeded_like_c(input: &[u8], seed: u32) -> PacketMutatio
     PacketMutation { rc, bytes: output }
 }
 
-/// Copy the Session ID from `original` into `fake` in place.
-pub fn duplicate_tls_session_id_inplace(fake: &mut [u8], original: &[u8]) -> isize {
+pub(crate) fn duplicate_tls_session_id_inplace(fake: &mut [u8], original: &[u8]) -> isize {
     if !is_tls_client_hello(fake) || !is_tls_client_hello(original) || fake.len() < 44 || original.len() < 44 {
         return -1;
     }

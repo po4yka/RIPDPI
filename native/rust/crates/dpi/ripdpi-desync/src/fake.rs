@@ -6,10 +6,9 @@ use ripdpi_config::{
     SeqOverlapFakeMode, TcpChainStep, TcpStepPayload,
 };
 use ripdpi_packets::{
-    IS_HTTP, IS_HTTPS, OracleRng, PacketMutation, TlsFakeProfile, change_tls_sni_seeded_like_c,
-    duplicate_tls_session_id_inplace, http_fake_profile_bytes, is_tls_client_hello, padencap_tls_into,
-    randomize_tls_seeded_inplace, randomize_tls_sni_seeded_inplace, remove_tls_key_share_group_like_c,
-    tls_fake_profile_bytes, tune_tls_padding_size_into,
+    IS_HTTP, IS_HTTPS, OracleRng, PacketMutation, TlsFakeProfile, TlsRandomization, change_tls_sni_seeded_like_c,
+    http_fake_profile_bytes, is_tls_client_hello, padencap_tls_like_c, randomize_tls_client_hello,
+    remove_tls_key_share_group_like_c, tls_fake_profile_bytes, tune_tls_padding_size_into,
 };
 
 pub fn resolve_hostfake_span(
@@ -227,21 +226,23 @@ fn apply_tls_fake_mods(mods: &TlsFakeMods<'_>, output: &mut Vec<u8>) -> bool {
         let mutation = change_tls_sni_seeded_like_c(output, sni, tls_sni_capacity(output, fake_tls_target, sni), seed);
         sni_ok = mutation.rc == 0 && is_tls_client_hello(&mutation.bytes);
         apply_tls_mutation(output, mutation);
-    } else if (group.actions.fake_mod & FM_RNDSNI) != 0 {
-        sni_ok = randomize_tls_sni_seeded_inplace(output, seed) == 0;
     }
-    if (group.actions.fake_mod & FM_RAND) != 0 {
-        randomize_tls_seeded_inplace(output, seed);
-    }
-    if (group.actions.fake_mod & FM_DUPSID) != 0 {
-        duplicate_tls_session_id_inplace(output, input);
+    let steps = TlsRandomization {
+        sni: fixed_sni.is_none() && (group.actions.fake_mod & FM_RNDSNI) != 0,
+        fields: (group.actions.fake_mod & FM_RAND) != 0,
+        session_id_from: ((group.actions.fake_mod & FM_DUPSID) != 0).then_some(input),
+    };
+    let random_sni_ok = randomize_tls_client_hello(output, seed, steps);
+    if steps.sni {
+        sni_ok = random_sni_ok;
     }
     if fake_tls_target != output.len() {
         tune_tls_padding_size_into(output, fake_tls_target);
     }
     avoid_tls_517_size(output);
     if (group.actions.fake_mod & FM_PADENCAP) != 0 {
-        padencap_tls_into(output, input.len());
+        let mutation = padencap_tls_like_c(output, input.len());
+        apply_tls_mutation(output, mutation);
     }
     sni_ok
 }

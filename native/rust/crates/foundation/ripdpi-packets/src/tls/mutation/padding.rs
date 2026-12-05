@@ -13,15 +13,6 @@ pub fn tune_tls_padding_size_into(buf: &mut Vec<u8>, target_size: usize) -> isiz
     mutation.rc
 }
 
-/// Encapsulate payload into TLS padding, transferring result into the caller's Vec.
-pub fn padencap_tls_into(buf: &mut Vec<u8>, payload_len: usize) -> isize {
-    let mutation = padencap_tls_like_c(buf, payload_len);
-    if mutation.rc == 0 && is_tls_client_hello(&mutation.bytes) {
-        *buf = mutation.bytes;
-    }
-    mutation.rc
-}
-
 /// Add `grow` bytes of padding to a ClientHello record: extend an existing
 /// padding extension in place, or insert a new one (needs `grow >= 4`) before
 /// `pre_shared_key`, which RFC 8446 section 4.2.11 requires to stay last.

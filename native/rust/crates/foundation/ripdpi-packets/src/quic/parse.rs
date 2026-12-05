@@ -1,4 +1,3 @@
-use crate::tls::tls_client_hello_marker_info_in_handshake;
 use crate::types::{QuicInitialInfo, QuicInitialLayout};
 
 use super::datagram::decode_quic_initial_datagram;
@@ -20,7 +19,8 @@ pub fn parse_quic_initial(buffer: &[u8]) -> Option<QuicInitialInfo> {
 /// `ciphertext_payload_offset`, including frames in later Initial packets.
 pub fn parse_quic_initial_layout(buffer: &[u8]) -> Option<QuicInitialLayout> {
     let decoded = decode_quic_initial_datagram(buffer)?;
-    let tls_info = tls_client_hello_marker_info_in_handshake(&decoded.client_hello)?;
+    let parsed = crate::tls_nom::parse_client_hello_handshake(&decoded.client_hello)?;
+    let tls_info = crate::tls_nom::to_marker_info(&parsed, decoded.client_hello.len())?;
     let info = QuicInitialInfo {
         version: decoded.header.version,
         client_hello: decoded.client_hello,

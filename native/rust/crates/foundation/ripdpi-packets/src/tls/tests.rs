@@ -987,13 +987,13 @@ fn adjust_tls_lengths_rejects_short_buffer() {
     assert!(!adjust_tls_lengths(&mut buf, 2, 1));
 }
 
-// ── tls_client_hello_marker_info_in_handshake ───────────────────
+// ── parse_tls_client_hello_handshake_layout markers ─────────────
 
 #[test]
 fn marker_info_in_handshake_parses_bare_handshake() {
     // DEFAULT_FAKE_TLS has a 5-byte record header, strip it
     let handshake = &DEFAULT_FAKE_TLS[5..];
-    let marker = tls_client_hello_marker_info_in_handshake(handshake);
+    let marker = parse_tls_client_hello_handshake_layout(handshake).map(|layout| layout.markers);
     assert!(marker.is_some(), "should parse bare handshake");
 
     // Compare with record-based parse (offsets should differ by 5)
