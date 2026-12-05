@@ -323,9 +323,7 @@ fn masque_config_accepts_ech_and_boring_h2_backend_can_apply_it() {
         ripdpi_tls_profiles::configure_builder(&config.tls_fingerprint_profile).expect("connector builder");
     let connector = connector_builder.build();
     let mut ssl = connector.configure().expect("connect config");
-    if let Some(ech) = &config.ech_config {
-        ech.configure_boring(&mut ssl).expect("ECH applied");
-    }
+    config.ech_config.as_ref().expect("ECH configured").configure_boring(&mut ssl).expect("ECH applied");
 }
 
 #[test]
