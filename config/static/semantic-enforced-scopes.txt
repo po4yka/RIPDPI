@@ -1,7 +1,9 @@
 native/rust/crates/android
 native/rust/crates/dev
 native/rust/crates/diagnostics
+native/rust/crates/dns
 native/rust/crates/dpi
+native/rust/crates/foundation
 native/rust/crates/helpers
 native/rust/crates/host
 native/rust/crates/platform
