@@ -6,10 +6,7 @@ use crate::candidates::audit_specs::{
     build_fake_payload_library_spec,
 };
 #[cfg(feature = "privileged-packets")]
-use crate::candidates::config_builders::{
-    build_fake_rst_candidate, build_ipfrag_candidate_with_ipv6_ext, build_tlsrec_fake_flag_candidate,
-    build_tlsrec_fakedsplit_altorder_candidate,
-};
+use crate::candidates::config_builders::TcpCandidate;
 #[cfg(feature = "privileged-packets")]
 use crate::candidates::platform::supports_tcp_ip_fragmentation;
 #[cfg(feature = "privileged-packets")]
@@ -24,7 +21,7 @@ pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCan
         "fake_rst",
         "Fake RST (TTL trick)",
         "fake_rst",
-        build_fake_rst_candidate(base),
+        TcpCandidate::FakeRst.config(base),
         vec!["Sends a fake RST with low TTL to clear DPI state; requires root"],
     ));
     #[cfg(feature = "privileged-packets")]
@@ -32,7 +29,7 @@ pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCan
         "fake_synfin",
         "Fake packet + SYN|FIN",
         "fake_flags",
-        build_tlsrec_fake_flag_candidate(base, "syn|fin"),
+        TcpCandidate::TlsrecFakeFlag("syn|fin").config(base),
         vec!["Applies SYN and FIN on the fake packet while preserving the normal payload flow"],
     ));
     #[cfg(feature = "privileged-packets")]
@@ -40,7 +37,7 @@ pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCan
         "fake_pshurg",
         "Fake packet + PSH|URG",
         "fake_flags",
-        build_tlsrec_fake_flag_candidate(base, "psh|urg"),
+        TcpCandidate::TlsrecFakeFlag("psh|urg").config(base),
         vec!["Applies PSH and URG on the fake packet while preserving the normal payload flow"],
     ));
     #[cfg(feature = "privileged-packets")]
@@ -75,7 +72,7 @@ pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCan
                 id,
                 label,
                 "ipfrag2_ipv6_ext",
-                build_ipfrag_candidate_with_ipv6_ext(base, profile),
+                TcpCandidate::IpfragIpv6Ext(profile).config(base),
                 vec![note, "VPN-only raw-socket TCP fragmentation variant for IPv6-capable paths"],
             ));
         }
@@ -86,7 +83,7 @@ pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCan
         "tlsrec_fakedsplit_altorder1",
         "TLS record + fakedsplit (altorder 1)",
         "fake_approx",
-        build_tlsrec_fakedsplit_altorder_candidate(base, "1"),
+        TcpCandidate::TlsrecFakedsplitAltorder("1").config(base),
         vec!["Emits both fake regions before both genuine fakedsplit regions"],
     ));
     #[cfg(feature = "privileged-packets")]
@@ -94,7 +91,7 @@ pub fn build_full_matrix_tcp_candidates(base: &ProxyUiConfig) -> Vec<StrategyCan
         "tlsrec_fakedsplit_altorder2",
         "TLS record + fakedsplit (altorder 2)",
         "fake_approx",
-        build_tlsrec_fakedsplit_altorder_candidate(base, "2"),
+        TcpCandidate::TlsrecFakedsplitAltorder("2").config(base),
         vec!["Interleaves genuine then fake for each fakedsplit region pair"],
     ));
     candidates.extend([

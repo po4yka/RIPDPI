@@ -1,4 +1,4 @@
-use crate::candidates::config_builders::build_multi_disorder_candidate;
+use crate::candidates::config_builders::TcpCandidate;
 use crate::candidates::spec::candidate_spec_with_notes;
 use crate::candidates::types::StrategyCandidateSpec;
 use ripdpi_proxy_config::ProxyUiConfig;
@@ -18,7 +18,7 @@ pub fn build_rooted_candidates(base: &ProxyUiConfig) -> Vec<StrategyCandidateSpe
         "multi_disorder",
         "Multi-disorder (3+ segments)",
         "multi_disorder",
-        build_multi_disorder_candidate(base),
+        TcpCandidate::MultiDisorder.config(base),
         vec!["3+ out-of-order TCP segments via TCP_REPAIR; requires root"],
     )]
 }

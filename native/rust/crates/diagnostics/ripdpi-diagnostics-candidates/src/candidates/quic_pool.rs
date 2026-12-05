@@ -1,11 +1,4 @@
-use super::config_builders::{
-    build_quic_candidate, build_quic_crypto_split_candidate, build_quic_dummy_prepend_candidate,
-    build_quic_fake_version_candidate, build_quic_multi_initial_realistic_candidate,
-    build_quic_padding_ladder_candidate, build_quic_sni_split_candidate,
-    build_quic_version_negotiation_decoy_candidate,
-};
-#[cfg(feature = "privileged-packets")]
-use super::config_builders::{build_quic_ipfrag_candidate, build_quic_ipfrag_candidate_with_ipv6_ext};
+use super::config_builders::QuicCandidate;
 #[cfg(feature = "privileged-packets")]
 use super::platform::supports_udp_ip_fragmentation;
 use super::spec::{candidate_spec, candidate_spec_with_notes, with_quic_layout_family};
@@ -18,7 +11,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_multi_initial_realistic",
             "QUIC multi-initial realistic",
             "quic_multi_initial_realistic",
-            build_quic_multi_initial_realistic_candidate(base_tcp),
+            QuicCandidate::MultiInitialRealistic.config(base_tcp),
             vec![
                 "Sends multiple browser-like QUIC Initials to pressure parser state tracking",
                 "Alternates Chrome-like and Firefox-like Initial layouts",
@@ -31,7 +24,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_sni_split",
             "QUIC SNI split",
             "quic_sni_split",
-            build_quic_sni_split_candidate(base_tcp),
+            QuicCandidate::SniSplit.config(base_tcp),
             vec!["Splits QUIC Initial at the authority boundary via the packetizer"],
         ),
         "quic_sni_split",
@@ -41,7 +34,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_crypto_split",
             "QUIC CRYPTO split",
             "quic_crypto_split",
-            build_quic_crypto_split_candidate(base_tcp),
+            QuicCandidate::CryptoSplit.config(base_tcp),
             vec!["Splits the QUIC CRYPTO payload into two packetizer-owned frame regions"],
         ),
         "quic_crypto_split",
@@ -51,7 +44,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_padding_ladder",
             "QUIC padding ladder",
             "quic_padding_ladder",
-            build_quic_padding_ladder_candidate(base_tcp),
+            QuicCandidate::PaddingLadder.config(base_tcp),
             vec!["Builds browser-like Initials with progressively larger padding envelopes"],
         ),
         "quic_padding_ladder",
@@ -61,7 +54,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_version_negotiation_decoy",
             "QUIC version XOR decoy",
             "quic_version_negotiation_decoy",
-            build_quic_version_negotiation_decoy_candidate(base_tcp),
+            QuicCandidate::VersionNegotiationDecoy.config(base_tcp),
             vec!["Sends an Initial with an XOR version change; it does not send a Version Negotiation packet"],
         ),
         "quic_version_negotiation_decoy",
@@ -71,7 +64,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_fake_version",
             "QUIC fake version",
             "quic_fake_version",
-            build_quic_fake_version_candidate(base_tcp),
+            QuicCandidate::FakeVersion.config(base_tcp),
             vec!["Sends a browser-like QUIC Initial with an unrecognized version field"],
         ),
         "quic_fake_version",
@@ -81,7 +74,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_dummy_prepend",
             "QUIC dummy prepend",
             "quic_dummy_prepend",
-            build_quic_dummy_prepend_candidate(base_tcp),
+            QuicCandidate::DummyPrepend.config(base_tcp),
             vec!["Prepends compact browser-like QUIC Initial decoys before the real Initial"],
         ),
         "quic_dummy_prepend",
@@ -92,7 +85,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
             "quic_ipfrag2",
             "QUIC IP fragmentation",
             "quic_ipfrag2",
-            build_quic_ipfrag_candidate(base_tcp),
+            QuicCandidate::Ipfrag.config(base_tcp),
             vec!["VPN-only raw-socket fragmentation of the first QUIC Initial datagram"],
         ));
     }
@@ -100,7 +93,7 @@ pub fn build_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<StrategyCandidateS
         "quic_disabled",
         "QUIC disabled",
         "quic_disabled",
-        build_quic_candidate(base_tcp, false, "disabled"),
+        QuicCandidate::FakeBurst(false, "disabled").config(base_tcp),
     ));
     candidates
 }
@@ -141,7 +134,7 @@ pub fn build_full_matrix_quic_candidates(base_tcp: &ProxyUiConfig) -> Vec<Strate
                 id,
                 label,
                 "quic_ipfrag2_ipv6_ext",
-                build_quic_ipfrag_candidate_with_ipv6_ext(base_tcp, profile),
+                QuicCandidate::IpfragIpv6Ext(profile).config(base_tcp),
                 vec![note, "VPN-only raw-socket QUIC fragmentation variant for IPv6-capable paths"],
             ));
         }
