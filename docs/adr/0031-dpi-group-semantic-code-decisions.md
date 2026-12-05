@@ -4,7 +4,7 @@
 
 ## Context
 
-Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407446172123`) fixed semantic-gate findings in the `dpi` crate group. The redesign moved `TcpChainStep` into `ripdpi-config/src/model/tcp/step.rs` and the CLI offset helper `repeats_or_skips` into `ripdpi-config/src/parse/cli/options/tcp.rs`. The comment ratchet gives neither move a rename source, so the two doc comments were deleted. This file keeps their decisions and the reasons for the new owners. The code behaves as before. Paths are under `native/rust/crates/dpi/`.
+Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407446172123`) fixed semantic-gate findings in the `dpi` crate group. The redesign moved `TcpChainStep` into `ripdpi-config/src/model/tcp/step.rs`, the CLI offset helper `repeats_or_skips` into `ripdpi-config/src/parse/cli/options/tcp.rs`, and the out-of-band send into `ripdpi-desync-runtime/src/transport_io/send_step.rs`. The comment ratchet gives none of these moves a rename source, so their comments were deleted. This file keeps their decisions and the reasons for the new owners. The code behaves as before. Paths are under `native/rust/crates/dpi/`.
 
 ## Decisions
 
@@ -26,7 +26,7 @@ Host and IP filter parsing lives in `parse`, which builds a `FilterSet` value. `
 
 ### ripdpi-desync-runtime/src/transport_io
 
-`SendStep` holds how a failed send is reported (as a transport error, or as a strategy-execution error with action, family, and fallback) and the bytes already committed. Its methods replace the paired `*_action_named` and `*_transport_*` functions. `RawPath` holds the raw-socket settings of one connection (default TTL, protect path, MD5 signature, IP-ID mode) and owns the raw sends. The accounting is unchanged: a fake or ordered send can leave payload commit uncertain, and an IP-fragmented send reports the classified phase.
+`SendStep` holds how a failed send is reported (as a transport error, or as a strategy-execution error with action, family, and fallback) and the bytes already committed. Its methods replace the paired `*_action_named` and `*_transport_*` functions. `RawPath` holds the raw-socket settings of one connection (default TTL, protect path, MD5 signature, IP-ID mode) and owns the raw sends. The accounting is unchanged: a fake or ordered send can leave payload commit uncertain, an IP-fragmented send reports the classified phase, and `SendStep::send_oob` counts only the prefix as committed, because the inserted urgent byte is not application data.
 
 ### ripdpi-desync-runtime/src/platform
 

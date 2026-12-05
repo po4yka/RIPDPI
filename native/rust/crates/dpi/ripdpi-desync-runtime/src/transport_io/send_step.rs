@@ -66,7 +66,6 @@ impl SendStep {
         prefix: &[u8],
         urgent_byte: u8,
     ) -> Result<usize, OutboundSendError> {
-        // The inserted urgent byte is not application data, so it is not counted.
         send_out_of_band(writer, prefix, urgent_byte)
             .map(|()| self.committed + prefix.len())
             .map_err(|progress| self.failed_after(progress.written, progress.source))
