@@ -17,7 +17,7 @@ use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, RuntimeConfig};
 use ripdpi_proxy_runtime_adapter::model::protocol_auth::validate_http_proxy_auth;
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
 use ripdpi_proxy_runtime_adapter::model::session::{
-    S_ATP_I4, S_ATP_I6, S_CMD_AUDP, S_CMD_CONN, S_ER_DENY, S_VER4, S_VER5, S4_OK, encode_socks4_reply,
+    ProxyReply, S_ATP_I4, S_ATP_I6, S_CMD_AUDP, S_CMD_CONN, S_ER_DENY, S_VER4, S_VER5, S4_OK,
 };
 use ripdpi_proxy_runtime_adapter::platform::listener as listener_platform;
 use ripdpi_ws_transport_port::{ClientPeer, ClientStream};
@@ -548,7 +548,7 @@ fn handle_client_rejects_socks4_when_auth_required() {
     assert_eq!(err.kind(), ErrorKind::PermissionDenied);
     let mut reply = [0u8; 8];
     client.read_exact(&mut reply).expect("read SOCKS4 rejection");
-    assert_eq!(reply, encode_socks4_reply(false).as_bytes());
+    assert_eq!(reply, ProxyReply::socks4(false).as_bytes());
 }
 
 #[test]

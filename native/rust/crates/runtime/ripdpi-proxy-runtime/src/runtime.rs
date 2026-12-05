@@ -85,8 +85,7 @@ mod tests {
         DETECT_CONNECT, DETECT_HTTP_LOCAT, DesyncGroup, OffsetExpr, RuntimeConfig, TcpChainStep, TcpChainStepKind,
     };
     use ripdpi_proxy_runtime_adapter::model::session::{
-        OutboundProgress, S_ATP_I4, S_ATP_I6, S_CMD_CONN, S_ER_CONN, S_VER5, encode_http_connect_reply,
-        encode_socks4_reply, encode_socks5_reply,
+        OutboundProgress, ProxyReply, S_ATP_I4, S_ATP_I6, S_CMD_CONN, S_ER_CONN, S_VER5,
     };
     use ripdpi_proxy_runtime_adapter::protocol_payload::{DEFAULT_FAKE_TLS, IS_HTTPS};
     use ripdpi_ws_transport_port::ClientStream;
@@ -300,7 +299,7 @@ mod tests {
 
     #[test]
     fn socks4_success_reply_byte_sequence() {
-        let reply = encode_socks4_reply(true);
+        let reply = ProxyReply::socks4(true);
         let bytes = reply.as_bytes();
         assert_eq!(bytes[0], 0x00, "VN must be 0");
         assert_eq!(bytes[1], 0x5a, "CD must be 0x5a (granted)");
@@ -309,7 +308,7 @@ mod tests {
 
     #[test]
     fn socks4_failure_reply_byte_sequence() {
-        let reply = encode_socks4_reply(false);
+        let reply = ProxyReply::socks4(false);
         let bytes = reply.as_bytes();
         assert_eq!(bytes[0], 0x00);
         assert_eq!(bytes[1], 0x5b, "CD must be 0x5b (rejected)");
@@ -318,7 +317,7 @@ mod tests {
     #[test]
     fn socks5_success_reply_preserves_bind_address() {
         let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(192, 168, 1, 100)), 8080);
-        let reply = encode_socks5_reply(0, addr);
+        let reply = ProxyReply::socks5(0, addr);
         let bytes = reply.as_bytes();
         assert_eq!(bytes[0], S_VER5);
         assert_eq!(bytes[1], 0x00, "REP success");
@@ -330,14 +329,14 @@ mod tests {
     #[test]
     fn socks5_error_reply_carries_error_code() {
         let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
-        let reply = encode_socks5_reply(S_ER_CONN, addr);
+        let reply = ProxyReply::socks5(S_ER_CONN, addr);
         let bytes = reply.as_bytes();
         assert_eq!(bytes[1], S_ER_CONN);
     }
 
     #[test]
     fn http_connect_success_reply_is_200_ok() {
-        let reply = encode_http_connect_reply(true);
+        let reply = ProxyReply::http_connect(true);
         let text = std::str::from_utf8(reply.as_bytes()).expect("utf8");
         assert!(text.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(text.ends_with("\r\n\r\n"));
@@ -345,7 +344,7 @@ mod tests {
 
     #[test]
     fn http_connect_failure_reply_is_502() {
-        let reply = encode_http_connect_reply(false);
+        let reply = ProxyReply::http_connect(false);
         let text = std::str::from_utf8(reply.as_bytes()).expect("utf8");
         assert!(text.starts_with("HTTP/1.1 502 Bad Gateway\r\n"));
     }

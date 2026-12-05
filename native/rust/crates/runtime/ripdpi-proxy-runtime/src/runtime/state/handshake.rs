@@ -183,16 +183,16 @@ impl RuntimeState {
         address_type == 0x05
     }
     pub(in crate::runtime) fn encode_socks4_reply(granted: bool) -> ProxyReply {
-        encode_socks4_reply(granted)
+        ProxyReply::socks4(granted)
     }
     pub(in crate::runtime) fn encode_socks5_reply(code: u8, addr: SocketAddr) -> ProxyReply {
-        encode_socks5_reply(code, addr)
+        ProxyReply::socks5(code, addr)
     }
     pub(in crate::runtime) fn encode_http_connect_reply(success: bool) -> ProxyReply {
-        encode_http_connect_reply(success)
+        ProxyReply::http_connect(success)
     }
     pub(in crate::runtime) fn encode_http_connect_failure(failure: HttpConnectFailure) -> ProxyReply {
-        encode_http_connect_failure(failure)
+        failure.reply()
     }
     #[cfg(test)]
     pub(in crate::runtime) fn resolve_proxy_name(&self, host: &str, _socket_type: SocketType) -> Option<SocketAddr> {
@@ -238,7 +238,7 @@ impl RuntimeState {
             let _ = socket_type;
             resolve_name(host)
         };
-        parse_socks4_request(request, self.handshake.settings.session_config, &resolver)
+        ClientRequest::parse_socks4(request, self.handshake.settings.session_config, &resolver)
             .map(runtime_client_request)
             .map_err(runtime_session_error)
     }
@@ -251,7 +251,7 @@ impl RuntimeState {
             let _ = socket_type;
             resolve_name(host)
         };
-        parse_socks5_request(request, SocketType::Stream, self.handshake.settings.session_config, &resolver)
+        ClientRequest::parse_socks5(request, SocketType::Stream, self.handshake.settings.session_config, &resolver)
             .map(runtime_client_request)
             .map_err(runtime_session_error)
     }
