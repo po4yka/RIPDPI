@@ -32,9 +32,8 @@
 //!
 //! # Internal modules — not API
 //!
-//! `network_snapshot` (`NetworkSnapshotState`) and `sync` (the loom/std
-//! sync-primitive shim) are `pub(crate)`. They back the types above and are
-//! intentionally unreachable from outside the crate.
+//! `sync` (the loom/std sync-primitive shim) is `pub(crate)`. It backs the
+//! types above and is intentionally unreachable from outside the crate.
 //!
 //! # Coupling to `ripdpi-proxy-config` / `ripdpi-failure-classifier`
 //!
@@ -61,7 +60,6 @@ mod embedded_control;
 mod global_telemetry;
 
 // Internal (pub(crate)) -- support modules, not part of the public API.
-mod network_snapshot;
 mod sync;
 
 // --- Contract ports ---

@@ -9,10 +9,10 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
+use arc_swap::ArcSwap;
 use ripdpi_proxy_config::{NetworkSnapshot, ProxyRuntimeContext};
 
 use crate::desync_evidence::{AttemptCorrelationId, DesyncExecutionEvidence};
-use crate::network_snapshot::NetworkSnapshotState;
 use crate::sync::{Arc, AtomicBool, Mutex, Ordering};
 use crate::telemetry_sink::RuntimeTelemetrySink;
 
@@ -38,7 +38,7 @@ pub struct EmbeddedProxyControl {
     /// Uses `ArcSwap` for lock-free reads on the per-connection hot path.
     /// Uses `std::sync::Arc` explicitly: arc-swap is not loom-compatible,
     /// and no loom tests exercise this field.
-    network_snapshot: NetworkSnapshotState,
+    network_snapshot: std::sync::Arc<ArcSwap<Option<NetworkSnapshot>>>,
     local_name_resolver: Option<std::sync::Arc<LocalNameResolver>>,
 }
 
@@ -68,7 +68,7 @@ impl EmbeddedProxyControl {
             telemetry,
             desync_execution_evidence: DesyncExecutionEvidenceCollector::new(desync_evidence_generation),
             runtime_context,
-            network_snapshot: NetworkSnapshotState::default(),
+            network_snapshot: std::sync::Arc::new(ArcSwap::from_pointee(None)),
             local_name_resolver: None,
         }
     }
@@ -130,12 +130,12 @@ impl EmbeddedProxyControl {
 
     /// Push a fresh OS network state snapshot. Safe to call from any thread while the proxy runs.
     pub fn update_network_snapshot(&self, snapshot: NetworkSnapshot) {
-        self.network_snapshot.update(snapshot);
+        self.network_snapshot.store(std::sync::Arc::new(Some(snapshot)));
     }
 
     /// Read the most recently pushed OS network state snapshot, if any.
     pub fn current_network_snapshot(&self) -> Option<NetworkSnapshot> {
-        self.network_snapshot.current()
+        (**self.network_snapshot.load()).clone()
     }
 }
 
