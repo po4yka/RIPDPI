@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use ring::digest;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -46,19 +44,17 @@ pub(super) fn revision(
 }
 
 pub(super) fn page<'a>(
-    scopes: impl Iterator<Item = (&'a String, &'a BTreeMap<String, LearnedHostRecord>)>,
+    rows: impl Iterator<Item = (&'a String, &'a String, &'a LearnedHostRecord)>,
     fingerprint: &str,
     active: Option<&str>,
     query: &str,
     cursor: Option<(&str, &str)>,
 ) -> Result<Value, &'static str> {
     let query = query.to_ascii_lowercase();
-    let mut rows = scopes
-        .flat_map(|(scope, hosts)| hosts.iter().map(move |(host, record)| (scope, host, record)))
-        .filter(|(scope, host, _)| {
-            cursor.is_none_or(|cursor| (scope.as_str(), host.as_str()) > cursor)
-                && (host.to_ascii_lowercase().contains(&query) || scope.to_ascii_lowercase().contains(&query))
-        });
+    let mut rows = rows.filter(|(scope, host, _)| {
+        cursor.is_none_or(|cursor| (scope.as_str(), host.as_str()) > cursor)
+            && (host.to_ascii_lowercase().contains(&query) || scope.to_ascii_lowercase().contains(&query))
+    });
     let now = now_millis();
     let mut entries = Vec::new();
     let mut last = None;
