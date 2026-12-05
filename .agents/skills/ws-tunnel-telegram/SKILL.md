@@ -235,6 +235,6 @@ to unbounded memory growth).
 
 **Partial IPv6 coverage:** `TelegramDc::from_ip()` tunnels IPv6 addresses inside the
 two known Telegram supernets (see section 3) exactly like IPv4, but returns
-`Passthrough` for any other IPv6 address -- there is no IPv6 equivalent of the
+`None` (passthrough) for any other IPv6 address -- there is no IPv6 equivalent of the
 IPv4 "unrecognized subnet still falls back to DC2" behavior. An IPv6 Telegram
 address outside those two supernets is not detected and is not tunneled.

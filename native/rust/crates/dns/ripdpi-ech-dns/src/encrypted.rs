@@ -4,12 +4,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use ripdpi_dns_resolver::{
     EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsResolver, EncryptedDnsTransport, HttpsRr,
-    HttpsServiceSelection, HttpsSvcbParseError, extract_ip_answers, parse_ech_config_list,
-    select_https_service_bindings,
+    HttpsServiceSelection, HttpsSvcbParseError, encrypted_dns_endpoint_for_resolver_id, extract_ip_answers,
+    parse_ech_config_list, select_https_service_bindings,
 };
 
 use super::wire::{DNS_RECORD_TYPE_A, DNS_RECORD_TYPE_HTTPS, build_dns_query_with_type, with_diagnostic_edns};
-use ripdpi_dns_resolver::encrypted_dns_endpoint_for_resolver_id;
 
 pub type ExchangeTimeoutFn<'a> = &'a (dyn Fn(Duration) -> Result<Duration, &'static str> + Sync);
 

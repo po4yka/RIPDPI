@@ -8,11 +8,6 @@ pub use catalog::bootstrap_ips_for_resolver;
 pub use fallback::build_fallback_encrypted_dns_endpoints;
 pub use parse::{encrypted_dns_protocol, parse_bootstrap_ips, parse_url_host};
 
-/// Returns hardcoded bootstrap IPs for well-known DoH resolver identifiers.
-///
-/// These IPs allow the DoH bootstrap connection to bypass tampered DNS entirely,
-/// eliminating the 4+ second delay caused by resolving the DoH host through
-/// censored DNS infrastructure.
 #[cfg(test)]
 mod tests {
     use super::*;
