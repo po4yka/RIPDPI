@@ -19,3 +19,7 @@ The eviction heap orders entries by `last_activity_epoch` first, because it is t
 ### reply/ipv6_option_error.rs#build_ipv6_option_error
 
 The builder sends no ICMPv6 parameter-problem message for a corrupt upper-layer packet (a UDP or TCP checksum that does not verify) or for another ICMPv6 error message (type below 128). Only valid UDP, TCP, and ICMPv6 informational packets can make an error.
+
+### udp_assoc/association_state/activity.rs#ActivityClock
+
+`ActivityClock::now` returns monotonic milliseconds since a process-wide origin fixed on first use, not Unix-epoch time.

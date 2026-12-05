@@ -690,7 +690,7 @@ async fn udp_association_replacement_keeps_source_strategy_state() {
 }
 
 #[test]
-fn touch_udp_activity_updates_timestamp() {
+fn activity_clock_touch_updates_timestamp() {
     let last_activity = Arc::new(ActivityClock::at(10_000));
     // Ordering: Relaxed -- timestamp staleness of <1ms is acceptable; no happens-before needed.
     let before = last_activity.last();
@@ -917,7 +917,7 @@ async fn shutdown_uses_one_grace_period_and_aborts_stalled_association_tasks() {
 }
 
 #[test]
-fn record_quic_sni_records_only_complete_hellos_on_the_same_registration() {
+fn record_quic_hello_records_only_complete_hellos_on_the_same_registration() {
     use ripdpi_packets::{QUIC_V1_VERSION, build_realistic_quic_initial};
     let wire = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
