@@ -16,6 +16,10 @@ event, completing a `CompletableDeferred<Unit>` startup signal under a
 `withTimeout(timeoutMillis)`. This costs up to one full 50 ms interval of latency on every
 proxy/relay/warp startup, plus a periodic CPU wake.
 
+> Update: `ProxyTelemetryState::mark_running()` no longer exists; the proxy readiness push is now
+> `RuntimeTelemetrySink::on_listener_started` on `ProxyTelemetryState`
+> (`ripdpi-proxy-telemetry/src/state/sink.rs`). See [ADR 0028](0028-host-android-helpers-code-decisions.md).
+
 The native runtime **already announces readiness** at three confirmed sites, all fired from
 inside the blocking runtime thread *before* the accept loop starts:
 

@@ -43,7 +43,7 @@ pub(crate) fn session_stats_array(env: &mut Env<'_>, handle: jlong) -> jlongArra
     }
 }
 
-pub(crate) fn run_session_entry<T: Copy>(
+pub(crate) fn run_session_entry<T>(
     mut env: EnvUnowned<'_>,
     operation: &str,
     fallback: T,

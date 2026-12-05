@@ -148,7 +148,7 @@ impl ProxyTelemetryState {
             last_target,
             last_host,
             last_error,
-            // Ordering: Acquire -- pairs with Release store in set_autolearn_state.
+            // Ordering: Acquire -- pairs with Release store in on_host_autolearn_state.
             autolearn_enabled: self.autolearn_enabled.load(Ordering::Acquire),
             // Ordering: Relaxed -- counter read for display only, no happens-before needed.
             learned_host_count: i32::try_from(self.learned_host_count.load(Ordering::Relaxed)).unwrap_or(i32::MAX),

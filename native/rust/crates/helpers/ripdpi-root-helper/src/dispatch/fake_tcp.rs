@@ -185,7 +185,7 @@ pub(super) fn handle_send_ordered_tcp_segments(
 }
 
 #[cfg(test)]
-mod progress_tests {
+mod tests {
     use super::*;
 
     #[test]
