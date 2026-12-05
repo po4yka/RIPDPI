@@ -9,11 +9,9 @@ pub enum ripdpi_ws_transport_port::ClientStream
 pub ripdpi_ws_transport_port::ClientStream::Tcp(std::net::tcp::TcpStream)
 pub ripdpi_ws_transport_port::ClientStream::Unix(std::os::unix::net::stream::UnixStream)
 impl ripdpi_ws_transport_port::ClientStream
-pub fn ripdpi_ws_transport_port::ClientStream::as_tcp(&self) -> core::option::Option<&std::net::tcp::TcpStream>
 pub fn ripdpi_ws_transport_port::ClientStream::local_addr(&self) -> std::io::error::Result<core::option::Option<core::net::socket_addr::SocketAddr>>
 pub fn ripdpi_ws_transport_port::ClientStream::peer(&self) -> std::io::error::Result<ripdpi_ws_transport_port::ClientPeer>
 pub fn ripdpi_ws_transport_port::ClientStream::read_timeout(&self) -> std::io::error::Result<core::option::Option<core::time::Duration>>
-pub fn ripdpi_ws_transport_port::ClientStream::set_nonblocking(&self, bool) -> std::io::error::Result<()>
 pub fn ripdpi_ws_transport_port::ClientStream::set_read_timeout(&self, core::option::Option<core::time::Duration>) -> std::io::error::Result<()>
 pub fn ripdpi_ws_transport_port::ClientStream::set_write_timeout(&self, core::option::Option<core::time::Duration>) -> std::io::error::Result<()>
 pub fn ripdpi_ws_transport_port::ClientStream::shutdown(&self, std::net::Shutdown) -> std::io::error::Result<()>
@@ -48,9 +46,6 @@ pub enum ripdpi_ws_transport_port::TelegramDcClass
 pub ripdpi_ws_transport_port::TelegramDcClass::MediaOrCdn
 pub ripdpi_ws_transport_port::TelegramDcClass::Production
 pub ripdpi_ws_transport_port::TelegramDcClass::Test
-pub enum ripdpi_ws_transport_port::WsTunnelDecision
-pub ripdpi_ws_transport_port::WsTunnelDecision::Passthrough
-pub ripdpi_ws_transport_port::WsTunnelDecision::Tunnel(ripdpi_ws_transport_port::TelegramDc)
 pub struct ripdpi_ws_transport_port::CloudflareWorkerRoute
 impl ripdpi_ws_transport_port::CloudflareWorkerRoute
 pub fn ripdpi_ws_transport_port::CloudflareWorkerRoute::bearer(&self) -> &ripdpi_ws_transport_port::WorkerBearer
@@ -62,6 +57,8 @@ pub fn ripdpi_ws_transport_port::CloudflareWorkerRoute::request_path(&self) -> &
 pub struct ripdpi_ws_transport_port::TelegramDc
 impl ripdpi_ws_transport_port::TelegramDc
 pub const fn ripdpi_ws_transport_port::TelegramDc::class(self) -> ripdpi_ws_transport_port::TelegramDcClass
+pub fn ripdpi_ws_transport_port::TelegramDc::exact_from_ip(core::net::ip_addr::IpAddr) -> core::option::Option<Self>
+pub fn ripdpi_ws_transport_port::TelegramDc::from_ip(core::net::ip_addr::IpAddr) -> core::option::Option<Self>
 pub fn ripdpi_ws_transport_port::TelegramDc::from_raw(i32) -> core::option::Option<Self>
 pub const fn ripdpi_ws_transport_port::TelegramDc::is_tunnelable(self) -> bool
 pub const fn ripdpi_ws_transport_port::TelegramDc::number(self) -> u8
@@ -91,10 +88,3 @@ pub trait ripdpi_ws_transport_port::WsTransport: core::marker::Send + core::mark
 pub fn ripdpi_ws_transport_port::WsTransport::classify_mtproto_seed(&self, &[u8]) -> ripdpi_ws_transport_port::MtprotoSeedClassification
 pub fn ripdpi_ws_transport_port::WsTransport::open(&self, ripdpi_ws_transport_port::TelegramDc, &ripdpi_ws_transport_port::WsTunnelConfig, &dyn core::ops::function::Fn() -> bool) -> std::io::error::Result<alloc::boxed::Box<dyn ripdpi_ws_transport_port::PreparedWsTunnel>>
 pub fn ripdpi_ws_transport_port::WsTransport::relay(&self, ripdpi_ws_transport_port::ClientStream, ripdpi_ws_transport_port::TelegramDc, alloc::vec::Vec<u8>, &ripdpi_ws_transport_port::WsTunnelConfig) -> std::io::error::Result<()>
-pub fn ripdpi_ws_transport_port::classify_target(core::net::ip_addr::IpAddr) -> ripdpi_ws_transport_port::WsTunnelDecision
-pub fn ripdpi_ws_transport_port::dc_from_ip(core::net::ip_addr::Ipv4Addr) -> core::option::Option<ripdpi_ws_transport_port::TelegramDc>
-pub fn ripdpi_ws_transport_port::dc_from_ipv6(core::net::ip_addr::Ipv6Addr) -> core::option::Option<ripdpi_ws_transport_port::TelegramDc>
-pub fn ripdpi_ws_transport_port::exact_dc_from_ip(core::net::ip_addr::IpAddr) -> core::option::Option<ripdpi_ws_transport_port::TelegramDc>
-pub fn ripdpi_ws_transport_port::is_telegram_ip(core::net::ip_addr::IpAddr) -> bool
-pub fn ripdpi_ws_transport_port::ws_host(ripdpi_ws_transport_port::TelegramDc) -> core::option::Option<alloc::string::String>
-pub fn ripdpi_ws_transport_port::ws_url(ripdpi_ws_transport_port::TelegramDc) -> core::option::Option<alloc::string::String>
