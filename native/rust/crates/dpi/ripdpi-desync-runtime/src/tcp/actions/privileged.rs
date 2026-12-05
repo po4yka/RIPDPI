@@ -98,9 +98,7 @@ impl PrivilegedActionExecutor {
                 ipv6_ext,
                 platform::TcpFlagOverrides::default(),
                 context.ip_id_mode,
-            )
-            .map_err(platform::TcpFragmentSendError::classify)
-            {
+            ) {
                 Ok(()) => accounting.add_bytes_committed(bytes.len()),
                 Err(err) if should_fallback_ipfrag2_tcp_error(&err) => {
                     log_ipfrag2_flow_fallback(&err);

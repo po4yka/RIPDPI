@@ -109,20 +109,17 @@ impl<'a> RawPath<'a> {
         ipv6_ext: ripdpi_ipfrag::Ipv6ExtHeaders,
         flags: platform::TcpFlagOverrides,
     ) -> Result<usize, OutboundSendError> {
-        step.result(
-            platform::send_ip_fragmented_tcp(
-                stream,
-                payload,
-                split_offset,
-                self.default_ttl,
-                self.protect_path,
-                disorder,
-                ipv6_ext,
-                flags,
-                self.ip_id_mode,
-            )
-            .map_err(platform::TcpFragmentSendError::classify),
-        )
+        step.result(platform::send_ip_fragmented_tcp(
+            stream,
+            payload,
+            split_offset,
+            self.default_ttl,
+            self.protect_path,
+            disorder,
+            ipv6_ext,
+            flags,
+            self.ip_id_mode,
+        ))
         .map(|()| step.committed() + payload.len())
     }
 }

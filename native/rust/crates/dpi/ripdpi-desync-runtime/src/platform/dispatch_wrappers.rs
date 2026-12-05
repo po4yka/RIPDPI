@@ -162,6 +162,7 @@ pub fn send_ip_fragmented_tcp(
             ip_id_mode,
         )
     })
+    .map_err(super::TcpFragmentSendError::classify)
 }
 
 #[allow(clippy::too_many_arguments)]
