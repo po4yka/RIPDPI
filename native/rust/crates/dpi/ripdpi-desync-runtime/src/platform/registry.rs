@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use super::r#trait::TcpDesyncPlatform;
+use super::contract::TcpDesyncPlatform;
 
 #[cfg(test)]
 use super::test_support::TestTcpDesyncPlatform;

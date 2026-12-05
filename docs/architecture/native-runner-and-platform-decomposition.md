@@ -76,5 +76,5 @@ This review does not run those commands; they are required of the Senior enginee
 
 - **FU-1.** Audit internal and external consumers of `ripdpi-diagnostics-probes`. The current internal consumers are `ripdpi-diagnostics-runner` and `feature-contract-harness`; if they migrate away, decide whether the aggregate crate remains a documented public compatibility surface or should be retired.
 - **FU-2.** Add a `#[deny(unused_imports)]`/`cargo doc --no-deps` smoke for `ripdpi-diagnostics-probes` with `--no-default-features` in CI to prevent silent rot of the root export surface and the compat-facade-off path.
-- **FU-3.** Consider replacing the `r#trait` raw-identifier module name (`ripdpi-desync-runtime/src/platform/trait.rs`) with `traits.rs` or `contract.rs` when the next non-trivial change lands here. Style nit; not blocking.
+- **FU-3.** Done: the `r#trait` raw-identifier module is now `ripdpi-desync-runtime/src/platform/contract.rs`.
 - **FU-4.** When the next call site for a new TCP emitter family is added, prefer depending on the narrowest sub-trait (e.g., `TcpFragmentSender` alone) rather than `TcpDesyncPlatform` so the decomposition pays back its design cost.

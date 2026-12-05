@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use ripdpi_packets::TcpSegmentHint;
 
-use super::r#trait::{TcpFakeSender, TcpFragmentSender, TcpPayloadSender, TcpPlatformCapabilities, TcpSocketOptions};
+use super::contract::{TcpFakeSender, TcpFragmentSender, TcpPayloadSender, TcpPlatformCapabilities, TcpSocketOptions};
 use super::types::{
     FakeTcpOptions, OrderedTcpSegment, TcpActivationState, TcpFlagOverrides, TcpPayloadSegment, TcpStageWait,
 };
