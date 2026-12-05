@@ -21,8 +21,8 @@ impl RuntimePolicy {
         geo: Option<&dyn GeoMatcher>,
     ) -> Option<ConnectionRoute> {
         let record = self.learned_hosts(config).get(host)?;
-        if record.host_has_active_block(now_millis())
-            && !record.record_has_learned_winner()
+        if record.has_active_block(now_millis())
+            && !record.has_learned_winner()
             && let Some(route) =
                 self.select_blocked_host_route(config, record, dest, payload, allow_unknown_payload, transport, geo)
         {
@@ -236,7 +236,7 @@ impl RuntimePolicy {
         ranked.sort_by_key(|index| {
             let group = self.groups.get(*index);
             (
-                record.host_penalty_active_for_group(*index, now_ms),
+                record.penalty_active_for_group(*index, now_ms),
                 group.map_or(0, |value| value.fail_count),
                 group.map_or(0, |value| value.pri),
                 *index,

@@ -33,9 +33,8 @@ impl RuntimePolicy {
     pub fn autolearn_state(&mut self, config: &RuntimeConfig) -> HostAutolearnState {
         let now_ms = now_millis();
         self.prune_expired_autolearn_state(now_ms);
-        let penalized =
-            self.learned_hosts(config).values().filter(|record| record.host_has_active_penalty(now_ms)).count();
-        let blocked = self.learned_hosts(config).values().filter(|record| record.host_has_active_block(now_ms)).count();
+        let penalized = self.learned_hosts(config).values().filter(|record| record.has_active_penalty(now_ms)).count();
+        let blocked = self.learned_hosts(config).values().filter(|record| record.has_active_block(now_ms)).count();
         let (last_block_signal, last_block_provider) = self
             .learned_hosts(config)
             .values()
@@ -85,7 +84,7 @@ impl RuntimePolicy {
         stats.last_failure_at_ms = now_ms;
         stats.penalty_until_ms = now_ms.saturating_add(config.host_autolearn.penalty_ttl_secs.max(1) as u64 * 1_000);
         record.updated_at_ms = now_ms;
-        record.ensure_host_order(group_index);
+        record.ensure_group_order(group_index);
         self.enforce_autolearn_limit(config, now_ms);
         self.persist_host_store(config);
         self.autolearn_events.push_back(HostAutolearnEvent {
@@ -139,7 +138,7 @@ impl RuntimePolicy {
         let now_ms = now_millis();
         self.prune_expired_autolearn_state(now_ms);
         let already_blocked =
-            self.learned_hosts(config).get(&host).is_some_and(|record| record.host_has_active_block(now_ms));
+            self.learned_hosts(config).get(&host).is_some_and(|record| record.has_active_block(now_ms));
 
         let confirmed = if already_blocked {
             let record =
@@ -196,7 +195,7 @@ impl RuntimePolicy {
                 let hosts = self.learned_hosts(config);
                 hosts
                     .iter()
-                    .filter(|(_, record)| !record.host_has_active_penalty(now_ms))
+                    .filter(|(_, record)| !record.has_active_penalty(now_ms))
                     .min_by_key(|(_, record)| record.updated_at_ms)
                     .or_else(|| hosts.iter().min_by_key(|(_, record)| record.updated_at_ms))
                     .map(|(host, _)| host.clone())

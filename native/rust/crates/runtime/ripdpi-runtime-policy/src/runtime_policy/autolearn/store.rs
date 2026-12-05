@@ -100,10 +100,10 @@ pub(in crate::runtime_policy) fn load_learned_host_store(
                 .into_iter()
                 .filter_map(|(host, mut record)| {
                     let normalized_host = normalize_learned_host(&host)?;
-                    record.prune_expired_host_state(now_ms);
+                    record.prune_expired_state(now_ms);
                     record.preferred_groups.retain(|group_index| *group_index < config.groups.len());
                     record.group_stats.retain(|group_index, _| *group_index < config.groups.len());
-                    record.host_record_has_persisted_state().then_some((normalized_host, record))
+                    record.has_persisted_state().then_some((normalized_host, record))
                 })
                 .collect::<BTreeMap<_, _>>();
             (scope, hosts)
