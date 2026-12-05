@@ -4,7 +4,7 @@
 
 ## Context
 
-Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407335377565`, continuation) folded the 31 observation methods of `RuntimeTelemetrySink` into one `on_event` method and settled relay sessions through verdicts. The fold removed doc comments from `ripdpi-runtime-api/src/telemetry_sink.rs` that described the default-body compatibility rule, which no longer exists. The decisions they carried moved here. The code keeps the behavior. This file keeps the reason. Paths are under `native/rust/crates/runtime/`.
+Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407335377565`, continuation) folded the 31 observation methods of `RuntimeTelemetrySink` into one `on_event` method and settled relay sessions through verdicts. The fold removed doc comments from `ripdpi-runtime-api/src/telemetry_sink.rs` that described the default-body compatibility rule, which no longer exists, and the module `ripdpi-runtime-api/src/network_snapshot.rs` was folded into `EmbeddedProxyControl` with its module comment. The decisions they carried moved here. The code keeps the behavior. This file keeps the reason. Paths are under `native/rust/crates/runtime/`.
 
 ## Decisions
 
@@ -22,8 +22,12 @@ The event is `Copy` and borrows its strings, failure, error, and snapshot, so th
 
 `ResponseVerdict` keeps the order of the replaced calls: `Forwarded` observes the payload, claims the fake-TTL response only when it carries payload, settles the evolution ledger, and then publishes `Accepted`; `Neutral` publishes the outcome before it settles the evolution ledger; `Rejected` settles the ledger first. A forwarded response is visible to the client only after `Accepted` is published.
 
-`observe_inbound_payload` and `observe_outbound_payload` return rotation eligibility. They read it after they release the session-state lock, so the rule that the session never nests its locks still holds.
+`observe_inbound_payload` and `observe_outbound_payload` return rotation eligibility, and check it only when the caller has a rotation controller. They read it after they release the session-state lock, so the rule that the session never nests its locks still holds.
 
 ### ripdpi-proxy-runtime/src/runtime/relay/stream_copy/observers.rs#observe_rotation_transport_failure
 
 The transport-failure path reads only `observed_round_retrans_baseline` under the rotation lock. Building a full `RoundVerdict` there copied the request and response buffers while the lock was held, and the path used only the baseline.
+
+### ripdpi-runtime-api/src/embedded_control.rs#EmbeddedProxyControl
+
+`EmbeddedProxyControl` keeps the live network snapshot in an `ArcSwap` slot that all clones share. Reads are wait-free on the per-connection hot path. The slot is a private field, so it never widens the crate's API surface; the separate crate-private `NetworkSnapshotState` wrapper only forwarded to it and is gone.
