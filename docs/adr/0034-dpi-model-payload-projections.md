@@ -14,7 +14,7 @@ ADR 0031 left one semantic finding in the `dpi` group: `ripdpi-config` `crate::m
 
 ### ripdpi-config/src/model/tcp/step/typed.rs#from_typed_step
 
-`TcpChainStep::from_typed_step` is the one constructor that writes a whole payload family. The `ripdpi-proxy-config` step builder and the CLI parser use it: the parser builds the `--seqovl` step and applies `--seqovl-overlap` and `--seqovl-fake-mode` through it, with `TcpChainStep::common()` carrying the offset, activation filter, and inter-segment delay over unchanged. `common()` replaces the private `common_payload()` helper. `with_fake_payload` stays the cross-family overwrite of fake ordering and flag overrides that the socket-only conversion applies; the other `with_*` builders serve tests that assemble steps.
+`TcpChainStep::from_typed_step` is the one constructor that writes a whole payload family. The `ripdpi-proxy-config` step builder and the CLI parser use it: the parser builds the `--seqovl` step and applies `--seqovl-overlap` and `--seqovl-fake-mode` through it, with `TcpChainStep::common()` carrying the offset, activation filter, and inter-segment delay over unchanged. `common()` replaces the private `common_payload()` helper. `with_fake_payload` stays the cross-family overwrite of fake ordering and flag overrides that the socket-only conversion applies; the other payload `with_*` builders serve tests that assemble steps.
 
 ### ripdpi-config/src/model/tcp/step/flags.rs#disabled
 
