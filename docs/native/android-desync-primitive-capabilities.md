@@ -42,8 +42,8 @@
 ```
 DesyncAction::SetMd5Sig { key_len }
   → tcp/actions.rs:98  PrivilegedActionExecutor::set_md5sig(writer, *key_len, &context, &accounting)?
-  → strategy_actions.rs:239-250  raw_socket::set_tcp_md5sig(stream, key_len)
-      wrapped via strategy_result() → OutboundSendError::StrategyExecution
+  → transport_io/send_step.rs  SendStep::set_md5sig(stream, key_len) → platform::set_tcp_md5sig
+      wrapped via SendStep::result() → OutboundSendError::StrategyExecution
   → crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs:128-139
       unsafe { setsockopt_raw(fd, libc::IPPROTO_TCP, libc::TCP_MD5SIG, &md5) }
 ```
@@ -69,7 +69,7 @@ The setsockopt is therefore attempted unconditionally whenever `group.actions.md
 
 ### Error handling
 
-The primary set call (activate, `key_len=5`) at `fake_tcp.rs:83` uses `?` and propagates. `strategy_result()` at `strategy_actions.rs:250` wraps the error into `OutboundSendError::StrategyExecution { action, strategy_family, fallback, bytes_committed, source_errno }`. This is **not swallowed**; an `EPERM` from the kernel reaches the `send_tcp_desync_payload` caller at `desync_platform.rs:162` as an error.
+The primary set call (activate, `key_len=5`) at `fake_tcp.rs:83` uses `?` and propagates. `SendStep::result()` in `transport_io/send_step.rs` wraps the error into `OutboundSendError::StrategyExecution { action, strategy_family, fallback, bytes_committed, source_errno }`. This is **not swallowed**; an `EPERM` from the kernel reaches the `send_tcp_desync_payload` caller at `desync_platform.rs:162` as an error.
 
 The single `let _ = set_tcp_md5sig(stream, 0)` at `fake_tcp.rs:117` is an intentional cleanup discard on the error path, executed only after the outer closure has already produced its result. This is not a silent swallow of the primary activation failure.
 

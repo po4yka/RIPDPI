@@ -4,7 +4,7 @@
 
 ## Context
 
-Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407446172123`) fixed semantic-gate findings in the `dpi` crate group. The redesign moved `TcpChainStep` into `ripdpi-config/src/model/tcp/step.rs`, the CLI offset helper `repeats_or_skips` into `ripdpi-config/src/parse/cli/options/tcp.rs`, and the out-of-band send into `ripdpi-desync-runtime/src/transport_io/send_step.rs`. The comment ratchet gives none of these moves a rename source, so their comments were deleted. This file keeps their decisions and the reasons for the new owners. The code behaves as before. Paths are under `native/rust/crates/dpi/`.
+Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407446172123`) fixed semantic-gate findings in the `dpi` crate group. The redesign moved `TcpChainStep` into `ripdpi-config/src/model/tcp/step.rs`, the CLI offset helper `repeats_or_skips` into `ripdpi-config/src/parse/cli/args.rs`, and the out-of-band send into `ripdpi-desync-runtime/src/transport_io/send_step.rs`. The comment ratchet gives none of these moves a rename source, so their comments were deleted. This file keeps their decisions and the reasons for the new owners. The code behaves as before. Paths are under `native/rust/crates/dpi/`.
 
 ## Decisions
 
@@ -12,13 +12,13 @@ Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407446172123`) fixed semant
 
 A `multidisorder` marker agrees with the first marker of the chain when its own original TCP flag masks and inter-segment delay are either unset (zero) or equal to the first marker's values. Unset fields inherit the first marker's flags and delay. `ripdpi-proxy-config` and `ripdpi-desync-runtime` reject a chain whose markers disagree, and the runtime sends the whole multidisorder plan with the first marker's settings.
 
-### ripdpi-config/src/parse/cli/options/tcp.rs#repeats_or_skips
+### ripdpi-config/src/parse/cli/args.rs#repeats_or_skips
 
 An offset asks for more than one split point when its repeat count is above 1 or its skip is not zero. `--split`, `--oob`, and `--disoob` reject such offsets.
 
-### ripdpi-config/src/parse/filters.rs
+### ripdpi-config/src/parse/cli/filters.rs
 
-Host and IP filter parsing lives in `parse`, which builds a `FilterSet` value. `FilterSet` in `model` keeps the data and the matching rules and never calls the parser. `parse_profile_entries` replaces `FilterSet::from_profile_entries` as the public entry. The native architecture contract keeps `parse_*` and `normalize_*` functions under `src/parse`.
+Host and IP filter parsing lives in `parse`, which builds a `FilterSet` value. `FilterSet` keeps the data and its matching rules (`model/filters.rs`, `host_rules.rs`) and never calls the parser. `parse_profile_entries` replaces `FilterSet::from_profile_entries` as the public entry. The native architecture contract keeps `parse_*` and `normalize_*` functions under `src/parse`.
 
 ### ripdpi-config/src/model/tcp/step/invariant.rs#TcpPayloadField
 
