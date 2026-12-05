@@ -13,7 +13,11 @@ pub use probe_execution::{run_fat_header_attempt, run_fat_header_attempt_with_ke
 pub use status_types::{FatHeaderObservation, FatHeaderStatus, StallEndMode};
 pub use volume::{StallDirection, VOLUME_LEG_BYTES, VolumeLegObservation, VolumeStatus, run_volume_leg};
 
-use crate::util::fat_threshold_reached;
+use ripdpi_diagnostics_contracts::util::FAT_HEADER_THRESHOLD_BYTES;
+
+pub fn fat_threshold_reached(bytes_sent: usize) -> bool {
+    bytes_sent >= FAT_HEADER_THRESHOLD_BYTES.saturating_sub(2 * 1024)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StallControl {

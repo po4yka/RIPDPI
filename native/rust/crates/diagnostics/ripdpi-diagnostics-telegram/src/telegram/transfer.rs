@@ -12,7 +12,9 @@ use crate::tls::{
 };
 use crate::transport::{ConnectionStream, TargetAddress, TransportConfig, run_with_socket_abort_watchdog};
 use crate::types::TelegramTarget;
-use crate::util::{IO_TIMEOUT, MAX_HTTP_BYTES, TELEGRAM_CHUNK_SIZE, TELEGRAM_SPEED_SAMPLE_INTERVAL};
+use ripdpi_diagnostics_contracts::util::{
+    IO_TIMEOUT, MAX_HTTP_BYTES, TELEGRAM_CHUNK_SIZE, TELEGRAM_SPEED_SAMPLE_INTERVAL,
+};
 
 use super::target::{MAX_TRANSFER_MS, MAX_UPLOAD_BYTES};
 

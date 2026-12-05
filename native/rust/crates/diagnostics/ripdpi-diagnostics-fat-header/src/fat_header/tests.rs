@@ -99,7 +99,7 @@ fn error_status_with_close_past_the_threshold_stays_inconclusive() {
     server.join().expect("fixture thread");
     assert_eq!(observation.responses_seen, 3);
     assert!(observation.threshold_covered);
-    assert!(crate::util::fat_threshold_reached(observation.bytes_sent), "fixture must pass the threshold");
+    assert!(fat_threshold_reached(observation.bytes_sent), "fixture must pass the threshold");
     assert_eq!(classify_fat_header_outcome(&observation, StallControl::NotRun), "inconclusive");
     assert_eq!(observation.failure_stage, Some("http_response"));
     let reason = observation.error.expect("the close reason reaches the probe detail");
@@ -368,7 +368,7 @@ fn refusal_at_the_byte_boundary_does_not_confirm_coverage() {
     let result = run_fat_header_attempt(&target, &transport, "", "fixture.test");
     assert_eq!(peer.join().unwrap().len(), 2);
     assert_eq!(result.responses_seen, 2);
-    assert!(result.bytes_at_last_response >= crate::util::FAT_HEADER_THRESHOLD_BYTES);
+    assert!(result.bytes_at_last_response >= ripdpi_diagnostics_contracts::util::FAT_HEADER_THRESHOLD_BYTES);
     assert_eq!(result.http_status, Some(403));
     assert!(!result.threshold_covered);
     assert_eq!(result.status, FatHeaderStatus::Inconclusive);
@@ -382,7 +382,7 @@ fn position_and_end_mode_decide_the_class() {
         responses_seen,
         ..FatHeaderObservation::pending(16).failed(status, "response_read", "fixture")
     };
-    let after = crate::util::FAT_HEADER_THRESHOLD_BYTES;
+    let after = ripdpi_diagnostics_contracts::util::FAT_HEADER_THRESHOLD_BYTES;
     let before = after - 4 * 1024;
     let confirmed = StallControl::AfterSucceeded;
     for (observation, expected) in [
@@ -414,4 +414,12 @@ fn ordinary_exchange_reports_whether_a_short_head_is_answered() {
     let closer = std::thread::spawn(move || drop(listener.accept().unwrap()));
     assert!(!run_ordinary_exchange(&silent, &transport, "", "fixture.test", None, None));
     closer.join().unwrap();
+}
+
+#[test]
+fn fat_threshold_reached_at_boundary() {
+    assert!(!fat_threshold_reached(0));
+    assert!(fat_threshold_reached(FAT_HEADER_THRESHOLD_BYTES));
+    assert!(fat_threshold_reached(FAT_HEADER_THRESHOLD_BYTES - 2 * 1024));
+    assert!(!fat_threshold_reached(FAT_HEADER_THRESHOLD_BYTES - 2 * 1024 - 1));
 }

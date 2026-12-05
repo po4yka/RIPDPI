@@ -10,7 +10,7 @@ use super::config::build_standard_client_config_with_key_log;
 use super::types::{ApplicationProtocolPolicy, TlsClientProfile};
 use crate::platform_ttl::{set_abortive_close, set_outbound_ttl};
 use crate::transport::{connect_direct_address_with_abort, protected_tcp_socket};
-use crate::util::CONNECT_TIMEOUT;
+use ripdpi_diagnostics_contracts::util::CONNECT_TIMEOUT;
 
 pub const MAX_LADDER_TTL: u8 = 32;
 pub const REPETITIONS: u8 = 2;

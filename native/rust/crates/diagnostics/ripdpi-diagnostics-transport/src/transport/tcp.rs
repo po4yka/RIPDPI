@@ -12,7 +12,9 @@ use super::types::{
     RouteExperimentConfig, TargetAddress, TransportConnectError, TransportConnectResult, TransportError,
     TransportFailureStage,
 };
-use crate::util::{CONNECT_TIMEOUT, active_scan_io_deadline, bounded_scan_io_timeout, with_scan_io_deadline};
+use ripdpi_diagnostics_contracts::util::{
+    CONNECT_TIMEOUT, active_scan_io_deadline, bounded_scan_io_timeout, with_scan_io_deadline,
+};
 
 const HAPPY_EYEBALLS_DELAY: Duration = Duration::from_millis(250);
 const MAX_IN_FLIGHT_ATTEMPTS: usize = 4;

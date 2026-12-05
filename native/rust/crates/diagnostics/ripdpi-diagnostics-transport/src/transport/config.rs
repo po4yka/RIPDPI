@@ -1,5 +1,5 @@
 use crate::types::{ScanPathMode, ScanRequest};
-use crate::util::probe_session_seed;
+use ripdpi_diagnostics_contracts::util::probe_session_seed;
 
 use super::types::{RouteExperimentConfig, Socks5Credentials, TransportConfig};
 

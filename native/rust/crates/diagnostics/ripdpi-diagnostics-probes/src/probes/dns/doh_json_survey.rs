@@ -21,11 +21,11 @@
 //! dependency is pulled through this crate.
 
 use ripdpi_diagnostics_contracts::ProbeTaskFamily;
-use ripdpi_diagnostics_contracts::util::{DEFAULT_DOH_JSON_RESOLVERS, DohJsonResponse, parse_doh_json_response};
+use ripdpi_diagnostics_contracts::doh_json::{DEFAULT_DOH_JSON_RESOLVERS, DohJsonResponse, parse_doh_json_response};
+use ripdpi_diagnostics_http::http::build_doh_json_query_url;
 
 use super::doh_survey::DohHttpClient;
 use crate::{Probe, ProbeContext, ProbeOutcome, ProbeVerdict};
-use ripdpi_diagnostics_http::http::build_doh_json_query_url;
 
 // ── stable probe id ───────────────────────────────────────────────────────────
 

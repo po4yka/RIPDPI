@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use ripdpi_dns_resolver::EncryptedDnsEndpoint;
 
 use crate::connectivity::adapters::dns_oracle::{DnsOracleAssessment, DnsOracleResponse};
-use crate::connectivity::adapters::util::{DnsAnswerOverlap, classify_dns_answer_overlap, format_result_set, ip_set};
+use crate::dns_answer_overlap::{DnsAnswerOverlap, ip_set};
 use crate::types::{ProbeDetail, ProbeResult};
 
 use super::classify_dns_latency_quality;
@@ -115,7 +115,7 @@ fn dns_answer_analytics(
     let udp_set = ip_set(udp_answers);
     let encrypted_set = ip_set(encrypted_answers);
     let overlap = match (udp_result, encrypted_result) {
-        (Ok(udp), Ok(encrypted)) => match classify_dns_answer_overlap(udp, encrypted) {
+        (Ok(udp), Ok(encrypted)) => match DnsAnswerOverlap::classify(udp, encrypted) {
             DnsAnswerOverlap::Match => "match",
             DnsAnswerOverlap::CompatibleDivergence => "compatible_divergence",
             DnsAnswerOverlap::SinkholeSubstitution => "sinkhole_substitution",
@@ -154,6 +154,13 @@ pub(super) fn append_injection_profile_details(
     let forged: Vec<String> = udp_set.difference(&enc_set).cloned().collect();
     if !forged.is_empty() {
         result.details.push(ProbeDetail { key: "forgedAddresses".to_string(), value: forged.join(",") });
+    }
+}
+
+fn format_result_set(result: &Result<Vec<String>, String>) -> String {
+    match result {
+        Ok(values) => values.join("|"),
+        Err(err) => format!("error:{err}"),
     }
 }
 
@@ -248,5 +255,17 @@ mod tests {
         assert_eq!(analytics.overlap, "oracle_unavailable");
         assert_eq!(analytics.udp_count, 1);
         assert_eq!(analytics.encrypted_count, 0);
+    }
+
+    #[test]
+    fn format_result_set_joins_ok_values() {
+        let result: Result<Vec<String>, String> = Ok(vec!["1.1.1.1".to_string(), "2.2.2.2".to_string()]);
+        assert_eq!(format_result_set(&result), "1.1.1.1|2.2.2.2");
+    }
+
+    #[test]
+    fn format_result_set_prefixes_error() {
+        let result: Result<Vec<String>, String> = Err("timeout".to_string());
+        assert_eq!(format_result_set(&result), "error:timeout");
     }
 }

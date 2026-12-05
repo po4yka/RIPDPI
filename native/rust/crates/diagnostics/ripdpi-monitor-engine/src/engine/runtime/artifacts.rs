@@ -1,7 +1,8 @@
 use crate::connectivity::summarize_probe_event;
+use crate::engine::report::outcome_policy::event_level_for_outcome;
 use crate::observations::{observation_for_probe, observations_for_results};
 use crate::types::{NativeSessionEvent, ProbeObservation, ProbeResult};
-use crate::util::{event_level_for_outcome, now_ms};
+use crate::util::now_ms;
 
 pub(in crate::engine) struct RunnerArtifacts {
     pub(in crate::engine) probe_results: Vec<ProbeResult>,

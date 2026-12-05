@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use ripdpi_failure_classifier::FailureClass;
 
 use crate::candidates::StrategyCandidateSpec;
-use crate::util::stable_probe_hash;
+use ripdpi_diagnostics_contracts::util::stable_probe_hash;
 
 pub fn reorder_tcp_candidates_for_failure(
     candidates: &[StrategyCandidateSpec],

@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use socket2::{Protocol, SockAddr, Socket, Type};
 
-use crate::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout, stable_probe_hash};
+use ripdpi_diagnostics_contracts::util::{CONNECT_TIMEOUT, bounded_scan_io_timeout, stable_probe_hash};
 
 use super::common::{route_bind_addr, route_bucket_port, socket_domain_for};
 use super::{MAX_ROUTE_EXPERIMENT_ATTEMPTS, RouteAttemptTracker};
@@ -115,7 +115,10 @@ mod tests {
                 session_seed,
             };
             let identity = route_identity(&[server_addr]);
-            let expected_port = route_bucket_port(crate::util::stable_probe_hash(config.session_seed, &identity), 0);
+            let expected_port = route_bucket_port(
+                ripdpi_diagnostics_contracts::util::stable_probe_hash(config.session_seed, &identity),
+                0,
+            );
 
             let result = connect_transport_observed(
                 &[TargetAddress::Ip(server_addr.ip())],
@@ -159,7 +162,8 @@ mod tests {
             session_seed: 9,
         };
         let identity = route_identity(&[server_addr]);
-        let stable_port = route_bucket_port(crate::util::stable_probe_hash(config.session_seed, &identity), 0);
+        let stable_port =
+            route_bucket_port(ripdpi_diagnostics_contracts::util::stable_probe_hash(config.session_seed, &identity), 0);
         let occupied =
             TcpListener::bind(route_bind_addr(server_addr, stable_port)).expect("occupy stable route bucket");
 

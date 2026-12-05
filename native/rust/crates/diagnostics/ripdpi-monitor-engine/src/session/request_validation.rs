@@ -7,12 +7,11 @@ use ripdpi_proxy_config::{ProxyConfigPayload, parse_proxy_config_json};
 use crate::types::{
     ECH_TRANSFER_COMPARISON_LEGS, ECH_TRANSFER_COMPARISON_PROFILE_ID, HTTP3_TRANSFER_COMPARISON_LEGS,
     HTTP3_TRANSFER_COMPARISON_PROFILE_ID, ProbeTaskFamily, ScanKind, ScanPathMode, TRANSFER_VOLUME_LONG_ID,
-    TRANSFER_VOLUME_PROFILE_ID, TRANSFER_VOLUME_SHORT_ID, VERIFIED_DOWNLOAD_PROFILE_ID, VERIFIED_UPLOAD_PROFILE_ID,
+    TRANSFER_VOLUME_PROFILE_ID, TRANSFER_VOLUME_SHORT_ID, TcpTarget, VERIFIED_DOWNLOAD_PROFILE_ID,
+    VERIFIED_UPLOAD_PROFILE_ID,
 };
 use ripdpi_diagnostics_contracts::types::valid_target_class_and_asn;
-use ripdpi_diagnostics_contracts::util::{
-    FAT_HEADER_MAX_ALTERNATES, FAT_HEADER_MAX_REQUESTS, FAT_HEADER_REQUESTS, is_valid_fat_header_authority,
-};
+use ripdpi_diagnostics_contracts::util::{FAT_HEADER_MAX_ALTERNATES, FAT_HEADER_MAX_REQUESTS, FAT_HEADER_REQUESTS};
 use ripdpi_diagnostics_contracts::{DIAGNOSTICS_ENGINE_SCHEMA_VERSION, EngineScanRequestWire};
 use ripdpi_tls_profiles::normalize_server_name;
 
@@ -131,13 +130,7 @@ pub fn validate_scan_request(request: &EngineScanRequestWire) -> Result<(), Stri
         if request.path_mode != ScanPathMode::InPath {
             return Err("inPathRoute is only valid for IN_PATH diagnostics".to_string());
         }
-        if !route.is_valid_endpoint() {
-            return Err("inPathRoute requires one valid loopback or Unix listener".to_string());
-        }
-        if !route.credentials.is_valid() {
-            return Err("inPathRoute requires bounded SOCKS5 credentials".to_string());
-        }
-        return Ok(());
+        return route.validate().map_err(str::to_string);
     }
     match (request.proxy_host.as_deref(), request.proxy_port) {
         (Some(host), Some(port)) if !host.trim().is_empty() && port > 0 => Ok(()),
@@ -367,7 +360,7 @@ fn validate_fat_header_work(request: &EngineScanRequestWire) -> Result<(), Strin
         if target.sni.as_deref().is_some_and(|name| normalize_server_name(name).is_err()) {
             return Err("tcpTargets.sni requires a valid TLS/DNS name or IP address".to_string());
         }
-        if target.host_header.as_deref().is_some_and(|host| !is_valid_fat_header_authority(host)) {
+        if target.host_header.as_deref().is_some_and(|host| !TcpTarget::is_valid_fat_header_authority(host)) {
             return Err("tcpTargets.hostHeader requires a valid HTTP authority".to_string());
         }
 

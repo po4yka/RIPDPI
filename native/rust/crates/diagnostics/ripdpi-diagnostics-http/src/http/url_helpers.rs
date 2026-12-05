@@ -109,7 +109,7 @@ mod tests {
 }
 
 pub fn build_doh_json_query_url(endpoint: &str, query_host: &str) -> Result<String, &'static str> {
-    let name = ripdpi_diagnostics_contracts::util::encode_doh_json_query_name(query_host)
+    let name = ripdpi_diagnostics_contracts::doh_json::encode_doh_json_query_name(query_host)
         .ok_or("invalid DNS JSON query name")?;
     if endpoint.contains('#') {
         return Err("DNS JSON endpoint must not contain a fragment");

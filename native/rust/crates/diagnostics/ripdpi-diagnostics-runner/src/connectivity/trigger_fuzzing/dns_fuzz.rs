@@ -5,8 +5,8 @@ use crate::connectivity::adapters::dns::{
 use crate::connectivity::adapters::transport::{
     TransportConfig, relay_udp_direct, relay_udp_via_socks5, relay_udp_via_socks5_unix, resolve_first_socket_addr,
 };
-use crate::connectivity::adapters::util::now_ms;
 use crate::types::{DnsTarget, ProbeDetail};
+use ripdpi_diagnostics_contracts::util::now_ms;
 
 /// Classifies one variant answer and its attempt count in the caller's outcome vocabulary.
 pub(crate) type DnsVariantClassifier<'a> = &'a dyn Fn(&Result<Vec<String>, String>, usize) -> String;
@@ -23,7 +23,7 @@ pub(crate) fn append_trigger_fuzzing_details(
     baseline_outcome: &str,
     classify: DnsVariantClassifier<'_>,
 ) {
-    let udp_server = target.udp_server.as_deref().unwrap_or(crate::connectivity::adapters::util::DEFAULT_DNS_SERVER);
+    let udp_server = target.udp_server.as_deref().unwrap_or(ripdpi_diagnostics_contracts::util::DEFAULT_DNS_SERVER);
     let variants = [
         (
             "uppercase_qname",

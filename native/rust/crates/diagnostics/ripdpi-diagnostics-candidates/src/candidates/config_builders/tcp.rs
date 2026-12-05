@@ -1,6 +1,6 @@
 use super::base::strategy_probe_base;
 use crate::candidates::step::tcp_step;
-use crate::util::{TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR};
+use ripdpi_diagnostics_contracts::util::{TLS_FAKE_PROFILE_GOOGLE_CHROME, TLS_FAKE_PROFILE_GOOGLE_CHROME_HRR};
 use ripdpi_proxy_config::{
     ProxyUiActivationFilter, ProxyUiConfig, ProxyUiNumericRange, ProxyUiTcpChainStep, ProxyUiTcpRotationCandidate,
     ProxyUiTcpRotationConfig,

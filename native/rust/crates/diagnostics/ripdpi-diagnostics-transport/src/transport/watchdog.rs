@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-use crate::util::active_scan_io_deadline;
+use ripdpi_diagnostics_contracts::util::active_scan_io_deadline;
 
 const POLL_INTERVAL: Duration = Duration::from_millis(50);
 

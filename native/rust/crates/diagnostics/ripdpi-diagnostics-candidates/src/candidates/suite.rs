@@ -1,7 +1,7 @@
 use super::quic_pool::{build_full_matrix_quic_candidates, build_quic_candidates};
 use super::tcp_pool::{build_full_matrix_tcp_candidates, build_tcp_candidates};
 use super::types::{StrategyCandidateSpec, StrategyProbeSuite};
-use crate::util::{STRATEGY_PROBE_SUITE_FULL_MATRIX_V1, STRATEGY_PROBE_SUITE_QUICK_V1};
+use ripdpi_diagnostics_contracts::util::{STRATEGY_PROBE_SUITE_FULL_MATRIX_V1, STRATEGY_PROBE_SUITE_QUICK_V1};
 use ripdpi_proxy_config::ProxyUiConfig;
 
 pub fn build_strategy_probe_suite(suite_id: &str, base: &ProxyUiConfig) -> Result<StrategyProbeSuite, String> {

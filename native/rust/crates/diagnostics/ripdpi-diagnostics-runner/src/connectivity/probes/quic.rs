@@ -173,7 +173,7 @@ mod tests {
         let elapsed = started.elapsed();
 
         assert_eq!(result.outcome, "quic_timeout");
-        let one_wait = crate::connectivity::adapters::util::IO_TIMEOUT;
+        let one_wait = ripdpi_diagnostics_contracts::util::IO_TIMEOUT;
         assert!(elapsed < one_wait + std::time::Duration::from_millis(400), "probe waited {elapsed:?}");
         assert_eq!(worker.join().unwrap(), 2, "the Initial must still be retransmitted once");
     }

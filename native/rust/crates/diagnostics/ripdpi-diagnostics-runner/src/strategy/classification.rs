@@ -1,8 +1,8 @@
 use std::net::{IpAddr, SocketAddr};
 
+use crate::dns_answer_overlap::DnsAnswerOverlap;
 use crate::strategy::adapters::dns_oracle::{DnsOracleAssessment, DnsOracleResponse};
 use crate::strategy::adapters::transport::DnsResolveError;
-use crate::strategy::adapters::util::{DnsAnswerOverlap, classify_dns_answer_overlap};
 
 pub(super) struct StrategyDnsClassification {
     pub(super) resolver_override_needed: bool,
@@ -33,7 +33,7 @@ pub(super) fn classify_target_dns_integrity(
     } else {
         let system_ip_strings = system_targets.iter().map(SocketAddr::ip).map(|ip| ip.to_string()).collect::<Vec<_>>();
         let encrypted_ip_strings = encrypted_ips.iter().map(ToString::to_string).collect::<Vec<_>>();
-        match classify_dns_answer_overlap(&system_ip_strings, &encrypted_ip_strings) {
+        match DnsAnswerOverlap::classify(&system_ip_strings, &encrypted_ip_strings) {
             DnsAnswerOverlap::Match => (false, "dns_match"),
             // CDN steering; latency alone is no injection evidence.
             DnsAnswerOverlap::CompatibleDivergence => (false, "dns_compatible_divergence"),

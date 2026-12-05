@@ -64,7 +64,7 @@ fn execute_variant(
                 return ("http_unreachable".to_string(), err.to_string());
             }
 
-            let response = read_http_response(&mut stream.stream, crate::connectivity::adapters::util::MAX_HTTP_BYTES);
+            let response = read_http_response(&mut stream.stream, ripdpi_diagnostics_contracts::util::MAX_HTTP_BYTES);
             stream.stream.shutdown();
             match response {
                 Ok(response) => (classify_http_response(&response), format!("status={}", response.status_code)),

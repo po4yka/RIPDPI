@@ -187,7 +187,7 @@ fn tcp_probe_outcome(
 fn stall_position(observation: &FatHeaderObservation) -> &'static str {
     match observation.stall_end_mode {
         None => "none",
-        Some(_) if ripdpi_diagnostics_contracts::util::fat_threshold_reached(observation.bytes_sent) => {
+        Some(_) if ripdpi_diagnostics_fat_header::fat_header::fat_threshold_reached(observation.bytes_sent) => {
             "after_threshold"
         }
         Some(_) => "before_threshold",
