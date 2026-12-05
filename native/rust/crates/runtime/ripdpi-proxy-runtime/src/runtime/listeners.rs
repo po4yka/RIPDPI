@@ -112,7 +112,7 @@ pub(super) fn run_proxy_with_listener_internal(
         ListenerAddress::Tcp(addr) => state.set_listener_binding(addr, ipv6_only),
         ListenerAddress::Unix => state.set_unix_listener_binding(),
     }
-    let _host_probe = state.install_host_recheck();
+    let _host_probe = super::probes::HostRecheck::install(&state);
     let client_capacity = state.listener_client_capacity();
     state.note_listener_started(listener_addr, client_capacity, state.listener_route_group_count());
     // Drain any autolearn events accumulated during policy load so that
@@ -148,7 +148,7 @@ pub(super) fn run_proxy_with_listener_internal(
             )
         },
     );
-    state.stop_host_recheck();
+    state.set_learned_host_probe(None);
     state.flush_host_store();
     result
 }

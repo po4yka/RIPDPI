@@ -27,7 +27,6 @@ use self::flow_selection::expire_udp_flows;
 pub(crate) use self::sockets::{ClientDatagrams, UNIX_CLIENT_ADDR, build_udp_relay_sockets};
 use self::upstream_pump::{UdpUpstreamPollScratch, pump_udp_upstream_responses};
 use super::state::RuntimeState;
-use crate::runtime::state::learning::notes::emit_due_direct_path_learning_timeouts;
 
 #[cfg(test)]
 pub(crate) fn encode_socks5_udp_packet(target: SocketAddr, payload: &[u8]) -> Vec<u8> {
@@ -85,7 +84,7 @@ pub(super) fn udp_associate_loop(
     let mut quic_hellos = ripdpi_proxy_runtime_adapter::udp_desync::QuicClientHelloTracker::default();
 
     while running.load(Ordering::Relaxed) && !state.shutdown_requested() {
-        emit_due_direct_path_learning_timeouts(&state)?;
+        state.emit_due_direct_path_learning_timeouts();
         flow_state
             .retain(|_, entry| entry.upstream_socks.as_ref().is_none_or(upstream_socks::UpstreamUdpSocks::is_open));
         let now = Instant::now();

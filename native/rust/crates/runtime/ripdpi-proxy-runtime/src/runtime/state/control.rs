@@ -153,13 +153,8 @@ impl RuntimeState {
         self.control.warmup_probe_settings.protect_path.is_some()
     }
 
-    pub(in crate::runtime) fn stop_host_recheck(&self) {
-        self.control.services.set_learned_host_probe(None);
-    }
-    pub(in crate::runtime) fn install_host_recheck(&self) -> std::sync::Arc<dyn LearnedHostProbe> {
-        let probe: std::sync::Arc<dyn LearnedHostProbe> = std::sync::Arc::new(self.clone());
-        self.control.services.set_learned_host_probe(Some(&probe));
-        probe
+    pub(in crate::runtime) fn set_learned_host_probe(&self, probe: Option<&std::sync::Arc<dyn LearnedHostProbe>>) {
+        self.control.services.set_learned_host_probe(probe);
     }
 
     pub(in crate::runtime) fn clear_connection_cache(&self) -> usize {

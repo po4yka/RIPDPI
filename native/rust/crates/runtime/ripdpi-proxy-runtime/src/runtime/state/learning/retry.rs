@@ -18,7 +18,6 @@ impl RuntimeState {
         host: Option<&str>,
         payload: Option<&[u8]>,
         transport: RuntimeTransportProtocol,
-        now_ms: u64,
     ) -> io::Result<()> {
         RetryPacingPort::note_retry_failure(
             self.control.services(),
@@ -27,27 +26,53 @@ impl RuntimeState {
             host,
             payload,
             transport,
-            now_ms,
+            now_epoch_ms(),
         )
     }
-    pub(in crate::runtime) fn build_retry_penalties(
+    pub(in crate::runtime) fn build_retry_selection_penalties(
         &self,
         target: SocketAddr,
         host: Option<&str>,
         payload: Option<&[u8]>,
         transport: RuntimeTransportProtocol,
-        now_ms: u64,
     ) -> io::Result<BTreeMap<usize, RuntimeRetrySelectionPenalty>> {
-        RetryPacingPort::build_retry_penalties(self.control.services(), target, host, payload, transport, now_ms)
+        RetryPacingPort::build_retry_penalties(
+            self.control.services(),
+            target,
+            host,
+            payload,
+            transport,
+            now_epoch_ms(),
+        )
     }
-    pub(in crate::runtime) fn apply_retry_pacing(
+    pub(in crate::runtime) fn maybe_emit_candidate_diversification(
+        &self,
+        target: SocketAddr,
+        route: &RuntimeConnectionRoute,
+        penalties: &BTreeMap<usize, RuntimeRetrySelectionPenalty>,
+    ) {
+        let Some(selected_penalty) = penalties.get(&route.group_index).copied() else {
+            return;
+        };
+        let cooled_alternative_exists = penalties.iter().any(|(group_index, penalty)| {
+            *group_index != route.group_index
+                && (penalty.same_signature_cooldown_ms > 0 || penalty.family_cooldown_ms > 0)
+        });
+        if !cooled_alternative_exists
+            || (selected_penalty.same_signature_cooldown_ms > 0 && selected_penalty.family_cooldown_ms > 0)
+        {
+            return;
+        }
+        self.note_retry_paced(target, route.group_index, "candidate_order_diversified", 0);
+    }
+    pub(in crate::runtime) fn apply_retry_pacing_before_connect(
         &self,
         target: SocketAddr,
         route: &RuntimeConnectionRoute,
         host: Option<&str>,
         payload: Option<&[u8]>,
-        now_ms: u64,
     ) -> io::Result<()> {
+        let now_ms = now_epoch_ms();
         let telemetry = self.control.telemetry().cloned();
         RetryPacingPort::apply_retry_pacing(
             self.control.services(),

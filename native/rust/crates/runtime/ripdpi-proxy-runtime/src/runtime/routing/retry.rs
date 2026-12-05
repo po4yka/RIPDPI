@@ -8,7 +8,6 @@ use super::connect::{
 };
 use super::failure::{advance_route_for_failure, emit_failure_classified, note_block_signal_for_failure};
 use super::policy::{preferred_targets_for_transport, select_route};
-use crate::runtime::state::learning::notes::{note_direct_path_all_ips_failed, note_direct_path_transport_attempt};
 use crate::runtime::state::model::destination_routing::DestinationEgress;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 use ripdpi_session_limit::ExitIpSessionGuard;
@@ -72,7 +71,7 @@ fn connect_target_with_route_and_egress_mode(
         refuse_after_shutdown(state)?;
         let attempt_targets =
             preferred_targets_for_transport(state, target, host.as_deref(), RuntimeTransportProtocol::Tcp);
-        note_direct_path_transport_attempt(state, host.as_deref(), &attempt_targets, RuntimeTransportProtocol::Tcp)?;
+        state.note_direct_path_transport_attempt(host.as_deref(), &attempt_targets, RuntimeTransportProtocol::Tcp);
         if state.is_domain_candidate_race(&attempt_targets) {
             return connect_domain_addresses(
                 &attempt_targets,
@@ -145,7 +144,7 @@ fn connect_target_with_route_and_egress_mode(
                     advance_route_for_failure(state, target, &route, host.clone(), payload, &failure, None, None)?;
                 let Some(next) = next else {
                     state.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
-                    note_direct_path_all_ips_failed(state, host.as_deref(), &attempt_targets)?;
+                    state.note_direct_path_all_ips_failed(host.as_deref(), &attempt_targets);
                     return Err(err.into_io_error());
                 };
                 route = next;
@@ -189,13 +188,7 @@ fn reconnect_target_with_tfo_mode(
     }
     loop {
         refuse_after_shutdown(state)?;
-        crate::runtime::state::learning::notes::retry::apply_retry_pacing_before_connect(
-            state,
-            target,
-            &route,
-            host.as_deref(),
-            payload,
-        )?;
+        state.apply_retry_pacing_before_connect(target, &route, host.as_deref(), payload)?;
         let attempt_targets =
             preferred_targets_for_transport(state, target, host.as_deref(), RuntimeTransportProtocol::Tcp);
         match connect_target_candidates_via_group(

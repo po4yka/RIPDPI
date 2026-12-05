@@ -3,13 +3,6 @@ use std::io;
 use super::flow::UdpFlowActivationState;
 use crate::runtime::routing::{note_block_signal_for_failure, note_route_success_for_transport};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::state::learning::notes::retry::{
-    build_retry_selection_penalties, maybe_emit_candidate_diversification, note_retry_failure, note_retry_success,
-};
-use crate::runtime::state::learning::notes::{
-    note_adaptive_udp_failure, note_adaptive_udp_success, note_direct_path_all_ips_failed,
-    note_direct_path_quic_success, note_direct_path_udp_failure,
-};
 use crate::runtime::state::model::types::{RuntimeRouteAdvance, RuntimeTransportProtocol};
 
 pub(super) fn note_udp_first_response_success(
@@ -21,10 +14,9 @@ pub(super) fn note_udp_first_response_success(
     }
 
     let payload = entry.pending_payload();
-    note_direct_path_quic_success(state, entry.host.as_deref(), &entry.target_candidates)?;
-    note_adaptive_udp_success(state, entry.current_target, entry.route.group_index, entry.host.as_deref(), payload)?;
-    note_retry_success(
-        state,
+    state.note_direct_path_quic_success(entry.host.as_deref(), &entry.target_candidates);
+    state.note_adaptive_udp_success(entry.current_target, entry.route.group_index, entry.host.as_deref(), payload)?;
+    state.note_retry_success(
         entry.current_target,
         entry.route.group_index,
         entry.host.as_deref(),
@@ -52,8 +44,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         note_block_signal_for_failure(state, entry.host.as_deref(), &failure, None);
     }
     let failed_target = entry.current_target;
-    note_retry_failure(
-        state,
+    state.note_retry_failure(
         failed_target,
         entry.route.group_index,
         entry.host.as_deref(),
@@ -61,12 +52,11 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         RuntimeTransportProtocol::Udp,
     )?;
     if quic_handshake {
-        note_direct_path_udp_failure(state, entry.host.as_deref(), &entry.target_candidates)?;
+        state.note_direct_path_udp_failure(entry.host.as_deref(), &entry.target_candidates);
     }
-    note_adaptive_udp_failure(state, failed_target, entry.route.group_index, entry.host.as_deref(), payload)?;
+    state.note_adaptive_udp_failure(failed_target, entry.route.group_index, entry.host.as_deref(), payload)?;
     state.note_evolver_failure(entry.evolution_attempt, RuntimeState::silent_drop_failure_class());
-    let retry_penalties = build_retry_selection_penalties(
-        state,
+    let retry_penalties = state.build_retry_selection_penalties(
         failed_target,
         entry.host.as_deref(),
         Some(payload),
@@ -86,7 +76,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         },
     )?;
     if let Some(next_route) = next.as_ref() {
-        maybe_emit_candidate_diversification(state, failed_target, next_route, &retry_penalties);
+        state.maybe_emit_candidate_diversification(failed_target, next_route, &retry_penalties);
     }
     if let Some(next) = next {
         state.note_route_advanced(
@@ -97,7 +87,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
             entry.host.as_deref(),
         );
     } else {
-        note_direct_path_all_ips_failed(state, entry.host.as_deref(), &entry.target_candidates)?;
+        state.note_direct_path_all_ips_failed(entry.host.as_deref(), &entry.target_candidates);
     }
     Ok(())
 }
@@ -258,20 +248,16 @@ mod tests {
     /// negative state — see `route_exhaustion_drives_all_ips_failed_learner_state`.
     #[test]
     fn udp_path_failure_drives_quic_blocked_learner_state() {
-        use crate::runtime::state::learning::notes::{note_direct_path_tcp_success, note_direct_path_udp_failure};
-
         let sink = std::sync::Arc::new(RecordingLearnerSink::default());
         let state = RuntimeState::test_with_telemetry(RuntimeConfig::default(), Some(sink.clone()));
         let entry = flow_entry(true);
 
         // Records the UDP-path failure in the learner (previously discarded).
-        note_direct_path_udp_failure(&state, entry.host.as_deref(), &entry.target_candidates)
-            .expect("record udp-path failure");
+        state.note_direct_path_udp_failure(entry.host.as_deref(), &entry.target_candidates);
 
         // A subsequent direct-path TCP success only emits QUIC_BLOCKED_TCP_OK
         // when the prior UDP failure was actually recorded on the same authority.
-        note_direct_path_tcp_success(&state, entry.host.as_deref(), &entry.target_candidates, Some("tlsrec_split"))
-            .expect("record tcp success");
+        state.note_direct_path_tcp_success(entry.host.as_deref(), &entry.target_candidates, Some("tlsrec_split"));
 
         assert!(
             sink.events().contains(&"QUIC_BLOCKED_TCP_OK"),
@@ -309,8 +295,6 @@ mod tests {
 
     #[test]
     fn unanswered_non_quic_flows_are_not_quic_breakage_for_their_host() {
-        use crate::runtime::state::learning::notes::note_direct_path_tcp_success;
-
         let sink = std::sync::Arc::new(RecordingLearnerSink::default());
         let state = autolearn_state(sink.clone());
         let mut entry = flow_entry(true);
@@ -318,8 +302,7 @@ mod tests {
 
         note_udp_flow_timeout_failure(&state, &entry).expect("first silent flow");
         note_udp_flow_timeout_failure(&state, &entry).expect("second silent flow");
-        note_direct_path_tcp_success(&state, entry.host.as_deref(), &entry.target_candidates, Some("tlsrec_split"))
-            .expect("record tcp success");
+        state.note_direct_path_tcp_success(entry.host.as_deref(), &entry.target_candidates, Some("tlsrec_split"));
         state.flush_autolearn_telemetry();
 
         assert_eq!(*sink.blocked_host_count.lock().expect("blocked count lock"), Some(0));

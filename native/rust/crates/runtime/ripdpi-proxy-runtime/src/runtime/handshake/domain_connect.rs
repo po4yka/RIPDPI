@@ -3,7 +3,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::time::Instant;
 
 use super::{ClientStream, ConnectRelayError, RuntimeState, SuccessReply, connect_and_relay, forbidden_target_reason};
-use crate::runtime::state::learning::notes::now_millis;
+use crate::runtime::state::learning::direct_path::now_millis;
 use crate::runtime::state::model::destination_routing::DestinationEgress;
 use crate::runtime::state::model::types::RuntimeTransportProtocol;
 use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;

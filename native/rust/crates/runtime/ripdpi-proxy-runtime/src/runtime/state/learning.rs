@@ -1,4 +1,3 @@
 mod adaptive;
-mod direct_path;
-pub(in crate::runtime) mod notes;
+pub(in crate::runtime) mod direct_path;
 mod retry;

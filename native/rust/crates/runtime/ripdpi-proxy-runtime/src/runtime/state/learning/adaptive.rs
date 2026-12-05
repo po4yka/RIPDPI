@@ -43,8 +43,11 @@ impl RuntimeState {
         target: SocketAddr,
         group_index: usize,
         host: Option<&str>,
-        attempt: FakeTtlAttempt,
+        attempt: Option<FakeTtlAttempt>,
     ) -> io::Result<()> {
+        let Some(attempt) = attempt else {
+            return Ok(());
+        };
         AdaptiveFeedbackPort::note_fake_ttl_success(self.control.services(), group_index, target, host, attempt)
     }
     pub(in crate::runtime) fn note_adaptive_fake_ttl_failure(
@@ -52,8 +55,11 @@ impl RuntimeState {
         target: SocketAddr,
         group_index: usize,
         host: Option<&str>,
-        attempt: FakeTtlAttempt,
+        attempt: Option<FakeTtlAttempt>,
     ) -> io::Result<()> {
+        let Some(attempt) = attempt else {
+            return Ok(());
+        };
         AdaptiveFeedbackPort::note_fake_ttl_failure(self.control.services(), group_index, target, host, attempt)
     }
     pub(in crate::runtime) fn note_server_ttl(
@@ -62,8 +68,11 @@ impl RuntimeState {
         group_index: usize,
         host: Option<&str>,
         observed_ttl: u8,
-        attempt: FakeTtlAttempt,
+        attempt: Option<FakeTtlAttempt>,
     ) -> io::Result<()> {
+        let Some(attempt) = attempt else {
+            return Ok(());
+        };
         AdaptiveFeedbackPort::note_server_ttl(self.control.services(), group_index, target, host, observed_ttl, attempt)
     }
     pub(in crate::runtime) fn discard_evolver_attempt(&self, attempt: Option<EvolutionAttempt>) {

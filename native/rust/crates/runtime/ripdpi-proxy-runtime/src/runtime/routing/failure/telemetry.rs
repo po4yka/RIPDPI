@@ -3,7 +3,6 @@ use std::net::SocketAddr;
 use std::collections::BTreeMap;
 
 use crate::runtime::state::RuntimeState;
-use crate::runtime::state::learning::notes::retry::maybe_emit_candidate_diversification;
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeRetrySelectionPenalty};
 
@@ -30,7 +29,7 @@ pub(super) fn emit_route_advance_telemetry(
     retry_penalties: &BTreeMap<usize, RuntimeRetrySelectionPenalty>,
 ) {
     if let Some(next_route) = next_route {
-        maybe_emit_candidate_diversification(state, target, next_route, retry_penalties);
+        state.maybe_emit_candidate_diversification(target, next_route, retry_penalties);
     }
     if let Some(next_route) = next_route {
         state.note_route_advanced(target, previous_route.group_index, next_route.group_index, trigger, host);
