@@ -248,6 +248,31 @@ fn parse_cli_parses_seqovl_step_and_fields() {
 }
 
 #[test]
+fn parse_cli_keeps_seqovl_fields_in_either_option_order() {
+    let args = ["--seqovl", "2", "--seqovl-fake-mode", "rand", "--seqovl-overlap", "14"].map(str::to_owned);
+
+    let ParseResult::Run(config) = parse_cli(&args, &StartupEnv::default()).expect("parse cli") else {
+        panic!("expected runnable config");
+    };
+    let crate::TcpStepPayload::SeqOverlap(payload) = config.groups[0].actions.tcp_chain[0].typed_payload() else {
+        panic!("seqovl payload");
+    };
+    assert_eq!(payload.overlap_size, 14);
+    assert_eq!(payload.fake_mode, SeqOverlapFakeMode::Rand);
+}
+
+#[test]
+fn parse_cli_rejects_seqovl_fields_without_seqovl_step() {
+    for option in ["--seqovl-overlap", "--seqovl-fake-mode"] {
+        let value = if option == "--seqovl-overlap" { "14" } else { "rand" };
+        let args = ["--split", "2", option, value].map(str::to_owned);
+        let error = parse_cli(&args, &StartupEnv::default()).expect_err("seqovl field without seqovl step");
+        assert_eq!(error.option, option);
+        assert_eq!(error.value.as_deref(), Some("missing --seqovl"));
+    }
+}
+
+#[test]
 fn parse_cli_rejects_duplicate_seqovl_step() {
     let args = vec!["--seqovl".to_string(), "host+1".to_string(), "--seqovl".to_string(), "midsld".to_string()];
     let err = parse_cli(&args, &StartupEnv::default()).expect_err("duplicate seqovl");
