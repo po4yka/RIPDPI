@@ -8,7 +8,11 @@ fn structured_tls_variant(data: &[u8]) -> Vec<u8> {
     let seed = data.get(..4).and_then(|bytes| bytes.try_into().ok()).map(u32::from_le_bytes).unwrap_or(11);
     let host = format!("{}.example", common::ascii_label(data.get(4..).unwrap_or_default(), "tls-", 24));
     let mut randomized = ripdpi_packets::DEFAULT_FAKE_TLS.to_vec();
-    let _ = ripdpi_packets::randomize_tls_seeded_inplace(&mut randomized, seed);
+    let _ = ripdpi_packets::randomize_tls_client_hello(
+        &mut randomized,
+        seed,
+        ripdpi_packets::TlsRandomization { fields: true, ..Default::default() },
+    );
     let renamed = ripdpi_packets::change_tls_sni_seeded_like_c(
         &randomized,
         host.as_bytes(),

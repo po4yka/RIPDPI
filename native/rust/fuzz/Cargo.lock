@@ -1816,7 +1816,6 @@ dependencies = [
  "hickory-proto",
  "ripdpi-dns-resolver",
  "ripdpi-tls-profiles",
- "url",
 ]
 
 [[package]]
@@ -1937,7 +1936,6 @@ dependencies = [
  "hex",
  "ring",
  "ripdpi-dns-resolver",
- "ripdpi-ech-dns",
  "ripdpi-native-protect",
  "ripdpi-session-limit",
  "ripdpi-tls-profiles",

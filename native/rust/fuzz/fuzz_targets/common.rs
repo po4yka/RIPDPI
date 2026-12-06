@@ -166,7 +166,7 @@ pub fn session_request_smoke() {
         let config = ripdpi_session::SessionConfig::default();
 
         let socks4 = b"\x04\x01\x01\xbb\x00\x00\x00\x01user\x00example.com\x00";
-        let _ = ripdpi_session::parse_socks4_request(socks4, config, &resolver);
+        let _ = ripdpi_session::ClientRequest::parse_socks4(socks4, config, &resolver);
 
         let socks5 = [
             ripdpi_session::S_VER5,
@@ -188,7 +188,7 @@ pub fn session_request_smoke() {
             0x01,
             0xbb,
         ];
-        let _ = ripdpi_session::parse_socks5_request(
+        let _ = ripdpi_session::ClientRequest::parse_socks5(
             &socks5,
             ripdpi_session::SocketType::Stream,
             config,

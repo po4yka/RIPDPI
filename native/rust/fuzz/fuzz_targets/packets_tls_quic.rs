@@ -13,9 +13,15 @@ fn tls_variant(data: &[u8]) -> Vec<u8> {
     let host = domain_from_bytes(data.get(4..).unwrap_or_default());
 
     let mut randomized = ripdpi_packets::DEFAULT_FAKE_TLS.to_vec();
-    let _ = ripdpi_packets::randomize_tls_seeded_inplace(&mut randomized, seed);
-    let _ = ripdpi_packets::randomize_tls_sni_seeded_inplace(&mut randomized, seed ^ 0x5a5a_5a5a);
-    let _ = ripdpi_packets::duplicate_tls_session_id_inplace(&mut randomized, ripdpi_packets::DEFAULT_FAKE_TLS);
+    let _ = ripdpi_packets::randomize_tls_client_hello(
+        &mut randomized,
+        seed,
+        ripdpi_packets::TlsRandomization {
+            sni: true,
+            fields: true,
+            session_id_from: Some(ripdpi_packets::DEFAULT_FAKE_TLS),
+        },
+    );
 
     let desired_len =
         ripdpi_packets::DEFAULT_FAKE_TLS.len().saturating_add(data.first().copied().unwrap_or(0) as usize % 48);
