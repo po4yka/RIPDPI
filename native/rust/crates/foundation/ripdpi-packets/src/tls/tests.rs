@@ -1161,3 +1161,25 @@ fn resize_ech_ext_returns_zero_when_absent() {
     let n = buf.len();
     assert_eq!(resize_ech_ext(&mut buf, n, skip, 10), 0);
 }
+
+#[test]
+fn randomize_tls_client_hello_applies_sni_then_fields_then_session_id() {
+    let original = randomize_tls_seeded_like_c(DEFAULT_FAKE_TLS, 9).bytes;
+    let mut expected = randomize_tls_sni_seeded_like_c(DEFAULT_FAKE_TLS, 42).bytes;
+    expected = randomize_tls_seeded_like_c(&expected, 42).bytes;
+    let sid_len = expected[43] as usize;
+    expected[44..44 + sid_len].copy_from_slice(&original[44..44 + sid_len]);
+
+    let mut buf = DEFAULT_FAKE_TLS.to_vec();
+    let steps = crate::TlsRandomization { sni: true, fields: true, session_id_from: Some(&original) };
+    assert!(crate::randomize_tls_client_hello(&mut buf, 42, steps));
+    assert_eq!(buf, expected);
+}
+
+#[test]
+fn randomize_tls_client_hello_reports_missing_sni() {
+    let mut buf = vec![0x16, 0x03, 0x01];
+    let steps = crate::TlsRandomization { sni: true, ..Default::default() };
+    assert!(!crate::randomize_tls_client_hello(&mut buf, 1, steps));
+    assert_eq!(buf, [0x16, 0x03, 0x01]);
+}
