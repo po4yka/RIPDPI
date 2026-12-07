@@ -249,7 +249,7 @@ ripdpi-ssh = { path = "crates/protocols/ripdpi-ssh" }
 russh = "=0.65.1"
 criterion = { version = "0.8", features = ["html_reports"] }
 enum-map = "3"
-arti-client = { version = "0.48.0", default-features = false, features = ["tokio", "rustls", "pt-client", "bridge-client", "onion-service-client", "static-sqlite"] }
+arti-client = { version = "0.49.0", default-features = false, features = ["tokio", "rustls", "pt-client", "bridge-client", "onion-service-client", "static-sqlite"] }
 
 ripdpi-tun-driver = { path = "crates/tunnel/ripdpi-tun-driver" }
 ripdpi-tunnel-intercept = { path = "crates/tunnel/ripdpi-tunnel-intercept", default-features = false }
