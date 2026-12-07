@@ -307,7 +307,7 @@ thiserror = "2"
 data-encoding = "2.11"
 subtle = "2.6"
 tokio = { version = "1", default-features = false }
-tor-error = { version = "0.48.0" }
+tor-error = { version = "0.49.0" }
 tor-ptmgr = { version = "0.48.0" }
 tor-rtcompat = { version = "0.48.0", default-features = false, features = ["tokio", "rustls"] }
 tun-rs = { version = "2.8", features = ["async"] }
