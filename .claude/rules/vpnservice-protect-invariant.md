@@ -16,7 +16,7 @@ paths:
 - When no callback is registered because the VPN is stopped, tests run on a host, or diagnostics intentionally execute a RAW_PATH scan after stopping the service, protection is a no-op by design. RAW_PATH must not be changed to require a callback.
 - Through-proxy/SOCKS paths intentionally traverse the configured tunnel and must not be rewritten as direct protected paths.
 
-The repository provides two supported active-VPN mechanisms: the direct JNI callback in `ripdpi-android-vpn-protect-adapter` and the Unix-socket/SCM_RIGHTS fallback owned by `VpnProtectSocketServer`. Runtime selection lives in `ripdpi-runtime-platform/src/vpn.rs`. `NetdClient.h::protectFromVpn` is not a supported NDK API and must not be introduced.
+The repository provides two supported active-VPN mechanisms: the direct JNI callback in `ripdpi-android-vpn-protect-adapter` and the Unix-socket/SCM_RIGHTS fallback owned by `VpnProtectSocketServer`. Runtime selection lives in `ripdpi-runtime-platform/src/vpn.rs`. The native contracts check rejects `protectFromVpn`.
 
 ### Audit
 

@@ -22,7 +22,7 @@ Pick the narrowest suite that covers what changed, and widen only when the reque
 - **Concurrency / atomics / lock-free**: loom tests: `cd native/rust && cargo test --locked --features loom -- loom` (env: `LOOM_MAX_PREEMPTIONS=3`)
 - **Stability regressions**: `scripts/ci/run-rust-native-soak.sh <artifact-dir>` (env: `RIPDPI_SOAK_PROFILE=smoke|full`)
 - **Throughput regressions**: `scripts/ci/run-rust-native-load.sh <artifact-dir>` (env: `RIPDPI_SOAK_PROFILE=smoke|full`)
-- **Coverage**: `scripts/ci/run-rust-coverage.sh` (requires `cargo-llvm-cov`; min line coverage 78%)
+- **Coverage**: `scripts/ci/run-rust-coverage.sh` (requires `cargo-llvm-cov`)
 - **Mutation testing**: `scripts/ci/run-rust-mutants.sh` (env: `MUTANTS_PACKAGES=<crate>` to scope)
 
 ## Running a Single Crate

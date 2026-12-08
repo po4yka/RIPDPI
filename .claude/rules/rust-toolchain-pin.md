@@ -8,24 +8,7 @@ paths:
 
 RIPDPI pins its Rust toolchain at `native/rust/rust-toolchain.toml`. The pin is **load-bearing**: it eliminates a class of LLM failure where the model writes code targeting a feature stabilized in a newer rustc than the workspace allows. Agentic flows that resolve dependencies without `--locked` are equally hazardous.
 
-### Current pin
-
-```toml
-# native/rust/rust-toolchain.toml
-[toolchain]
-channel = "1.100.0"
-components = ["rustfmt", "clippy", "rust-src", "rust-analyzer"]
-targets = [
-    "aarch64-linux-android",
-    "armv7-linux-androideabi",
-    "i686-linux-android",
-    "x86_64-linux-android",
-]
-```
-
-- `rust-src` is needed by Miri and by `-Zbuild-std` sanitizer builds.
-- `rust-analyzer` is needed by any rust-analyzer MCP integration.
-- `miri` is a nightly-only component — install separately via `rustup +nightly component add miri`.
+The pin lives in `native/rust/rust-toolchain.toml`; `clippy.toml` `msrv` must equal its channel (`scripts/ci/check_native_architecture_contracts.py` fails otherwise). `miri` is nightly-only: `rustup +nightly component add miri`.
 
 ### Rules
 
@@ -46,16 +29,8 @@ If a model wants to use a feature that requires a newer rustc, the answer is one
 
 Never tell the agent "the toolchain is wrong, ignore the pin." The pin is the source of truth.
 
-### CI verification
-
-`.github/workflows/` should fail any PR where:
-- `cargo --version` does not match the pinned channel.
-- `Cargo.lock` differs from the committed version after a `cargo fetch --locked`.
-- `cargo deny --locked check` regresses against the previous main-branch baseline.
-
 ### Related
 
 - `cargo-workflows` skill — workspace structure, edition migration, nextest profiles.
-- `rust-lints` skill — `clippy.toml` `msrv` field that mirrors this pin (must be kept in sync).
 - `llm-rust-prompts.md` rule — diff-acceptance gate references the pin discipline.
 - `rust-security` skill — `cargo-deny` configuration and RUSTSEC SLA.

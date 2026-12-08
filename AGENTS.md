@@ -26,7 +26,7 @@ Three people open every screen and every module: the user (UX), the developer wh
 
 ## Setup
 
-Requirements: JDK 21 (the Gradle daemon toolchain in `gradle/gradle-daemon-jvm.properties`; the code still targets Java 17 bytecode), the Android SDK level declared by `ripdpi.compileSdk` in `gradle.properties`, Android NDK `30.0.16248370`, the pinned Rust toolchain with Android targets, `just`, `lefthook`, and Android CLI 1.0+ (`android`). Install Android packages with slash notation such as `ndk/30.0.16248370` and `platforms/android-<compileSdk>`.
+Requirements: JDK 21 (the Gradle daemon toolchain in `gradle/gradle-daemon-jvm.properties`; the code still targets Java 17 bytecode), the Android SDK and NDK versions in `gradle.properties` (`ripdpi.compileSdk`, `ripdpi.nativeNdkVersion`), the pinned Rust toolchain with Android targets, `just`, `lefthook`, and Android CLI 1.0+ (`android`). Install Android packages with slash notation such as `ndk/30.0.16248370` and `platforms/android-<compileSdk>`.
 
 The Android build invokes the `ripdpi.android.rust-native` convention plugin from `:core:engine`, which builds the native workspace under `native/rust/`. Local non-release builds default to the host ABI; CI and releases build the full ABI set. For Gradle, KSP, sccache, worktree, and parallel-build tuning, see `docs/contributor/build-performance.md`.
 
@@ -83,15 +83,7 @@ Plan before editing only where the approach is genuinely uncertain: cross-module
 
 ## Locales
 
-The app ships 10 locales: en, ru, es, de, fr, fa, ar, zh-CN, hi, and pt-BR. Any key added to or removed from app or service resources changes every locale in the same commit. A locale may split strings across multiple XML files, so String files are grouped by feature prefix (`strings_<feature>.xml`); put a new key in its feature's file. Validate parity with Android lint rather than a single-file grep:
-
-```bash
-./gradlew :app:lintGithubDebug :core:service:lintDebug
-```
-
-Put a new key in the feature's existing string file, then regenerate `config/i18n/translatable-keys.txt` with `scripts/ci/export-strings-for-translation.sh`; the CI export gate fails without it.
-
-`language_name_*` values are native display names and remain identical across locales. Register new locales in `app/src/main/res/xml/locales_config.xml` and `LocalesConfigTest.kt`. README selector changes must keep `scripts/check-readme-selectors.sh` green.
+Put a new string key in its feature's existing `strings_<feature>.xml`. Adding or removing a key changes every locale in `app/src/main/res/xml/locales_config.xml` in the same commit, with real translations, then regenerate `config/i18n/translatable-keys.txt` with `scripts/ci/export-strings-for-translation.sh`. The `locale-contracts` pre-commit hook and CI reject missing keys and a stale manifest. `language_name_*` values are native display names, identical in every locale.
 
 ## Worktree and commit workflow
 
@@ -124,22 +116,7 @@ When multiple branches are in flight, prefer a PR merge queue. Before integratio
 
 ## Architecture map
 
-```text
-:app (Compose UI)
-  -> :core:service (VPN/proxy foreground services)
-  -> :core:engine (JNI + Rust native build)
-     -> :core:data:* (settings, runtime state, catalogs, protobuf)
-:core:diagnostics (active/passive diagnostics; depends on :core:data:*, :core:detection, :core:engine-api)
-  -> :core:diagnostics-data (diagnostics contracts)
-```
-
-Additional modules include `:quality:detekt-rules` and `:baselineprofile`. Convention plugins live in `build-logic/convention/`. Full module, crate, and CI inventories live in the architecture documents and machine-readable build configuration.
-
-### Native artifacts
-
-Repository-owned Android outputs include `libripdpi.so`, `libripdpi-tunnel.so`, `libripdpi-relay.so`, `libripdpi-warp.so`, `libripdpi-amneziawg.so`, and the `ripdpi-root-helper` executable. Helper executables `ripdpi-naiveproxy`, `ripdpi-cloudflare-origin`, and the prebuilt upstream `ripdpi-naive-chromium` ship as jniLibs; the artifact table in `docs/architecture/ARCHITECTURE.md` lists all native artifacts. Kotlin bridges live under `core/engine`; service-owned lifecycle integration lives under `core/service`. Supported ABIs are armeabi-v7a, arm64-v8a, x86, and x86_64.
-
-Relay, diagnostics, VPN protection, root-helper IPC, candidate-family, and transport details are maintained in `docs/architecture/` and their source registries. Validate schema versions from code before changing both sides of a Kotlin/Rust contract.
+Module ownership and the native artifact table live in `docs/architecture/ARCHITECTURE.md`; the generated module graph is `docs/architecture/MODULE_GRAPH.md`. Kotlin JNI bridges live under `core/engine`; service lifecycle integration lives under `core/service`. Validate schema versions from code before you change both sides of a Kotlin/Rust contract.
 
 ## Task board
 

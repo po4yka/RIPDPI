@@ -85,8 +85,12 @@ pre-commit:
       glob: "DESIGN.md"
       run: python3 scripts/ci/verify_design_md.py
 
+    locale-contracts:
+      glob: "{**/res/values*/strings*.xml,config/i18n/translatable-keys.txt,app/src/main/res/xml/locales_config.xml}"
+      run: bash scripts/ci/check-locale-parity.sh && bash scripts/ci/check-translation-export.sh
+
     native-contracts:
-      glob: "native/rust/**"
+      glob: "{native/rust/**,**/*.kt}"
       run: python3 scripts/ci/check_native_architecture_contracts.py
 
     harness-link-audit:

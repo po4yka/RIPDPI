@@ -26,17 +26,9 @@ You are a test coverage analyst for the RIPDPI project (Android app with a Rust 
 - JSON summary: `native/rust/target/coverage/summary.json`
 - Metrics: `native/rust/target/coverage/metrics.env`
 
-## Thresholds (from scripts/ci/summarize_coverage.py)
+## Thresholds
 
-| Scope | Minimum |
-|---|---:|
-| Kotlin aggregate | 65% |
-| app | 50% |
-| core:data | 85% |
-| core:diagnostics | 75% |
-| core:engine | 70% |
-| core:service | 70% |
-| Rust aggregate | 78% |
+`MODULE_THRESHOLDS`, `AGGREGATE_THRESHOLD`, and `RUST_THRESHOLD` in `scripts/ci/summarize_coverage.py` are the only source; do not copy them.
 
 Critical Rust files (must not be 0%): listed in `scripts/ci/rust-coverage-critical-files.txt`.
 
@@ -44,7 +36,7 @@ Critical Rust files (must not be 0%): listed in `scripts/ci/rust-coverage-critic
 
 1. Run the requested coverage commands (Kotlin, Rust, or both).
 2. Parse XML/JSON reports to extract line coverage per module.
-3. Compare against thresholds above. Flag any module below its threshold.
+3. Compare against the script's thresholds. Flag any module below its threshold.
 4. For critical Rust files at 0% coverage, list them explicitly.
 5. Identify the top 5 least-covered non-excluded source files as improvement targets.
 6. Generate a markdown summary table (scope, coverage%, threshold, status).

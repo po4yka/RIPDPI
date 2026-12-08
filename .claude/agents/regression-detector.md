@@ -22,7 +22,7 @@ You are a performance regression analyst for the RIPDPI project (`native/rust/` 
 
 - **Binary size**: read per-library and total growth limits from `native-size-baseline.json`
 - **Bloat**: read text/function/crate and new-entry limits from `native-bloat-baseline.json`
-- **Criterion**: max regression 10% (mean_ns comparison)
+- **Criterion**: threshold is the default in `scripts/ci/check-criterion-regressions.py`
 - **Macrobenchmarks**: cold start 20%, warm start 15% (median and P95)
 
 ## Comparison Workflow

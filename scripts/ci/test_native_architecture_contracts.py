@@ -482,6 +482,8 @@ class RepoCollectionTests(unittest.TestCase):
                 repo_root / "native/rust/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml",
                 self._manifest("ripdpi-monitor-engine", {"ripdpi-diagnostics-contracts"}),
             )
+            self._write(repo_root / "native/rust/rust-toolchain.toml", '[toolchain]\nchannel = "1.100.0"\n')
+            self._write(repo_root / "native/rust/clippy.toml", 'msrv = "1.100.0"\n')
 
             violations = sut.collect_violations(repo_root)
             self.assertEqual(violations, [])
@@ -518,6 +520,29 @@ version = "0.1.0"
 [dependencies]
 {dependency_lines}
 """
+
+
+class ToolchainAndProtectTests(unittest.TestCase):
+    TOOLCHAIN = '[toolchain]\nchannel = "1.100.0"\n'
+
+    def test_msrv_matching_the_channel_passes(self) -> None:
+        self.assertEqual(sut.toolchain_msrv_violations(self.TOOLCHAIN, 'msrv = "1.100.0"\n'), [])
+
+    def test_msrv_behind_the_channel_fails(self) -> None:
+        violations = sut.toolchain_msrv_violations(self.TOOLCHAIN, 'msrv = "1.98.0"\n')
+        self.assertEqual(len(violations), 1)
+        self.assertIn("1.98.0", violations[0].message)
+
+    def test_missing_msrv_fails(self) -> None:
+        self.assertEqual(len(sut.toolchain_msrv_violations(self.TOOLCHAIN, "")), 1)
+
+    def test_protect_from_vpn_reference_fails(self) -> None:
+        source = 'extern "C" { fn protectFromVpn(fd: i32) -> i32; }'
+        violations = sut.protect_from_vpn_violations(Path("x/src/lib.rs"), source)
+        self.assertEqual([v.path for v in violations], ["x/src/lib.rs"])
+
+    def test_supported_protect_paths_pass(self) -> None:
+        self.assertEqual(sut.protect_from_vpn_violations(Path("a.kt"), "vpnService.protect(fd)"), [])
 
 
 if __name__ == "__main__":

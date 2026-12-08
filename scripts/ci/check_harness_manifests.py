@@ -457,10 +457,10 @@ def validate_skill_portability() -> None:
 
 def validate_factual_ground_truth() -> None:
     instructions = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    if "declared by `ripdpi.compileSdk` in `gradle.properties`" not in instructions:
-        raise ValueError("AGENTS.md must derive compileSdk from gradle.properties")
-    if instructions.count("libripdpi-amneziawg.so") != 1:
-        raise ValueError("AGENTS.md must list the AmneziaWG artifact exactly once")
+    if "`ripdpi.compileSdk`" not in instructions or "`ripdpi.nativeNdkVersion`" not in instructions:
+        raise ValueError("AGENTS.md must derive compileSdk and the NDK version from gradle.properties")
+    if "libripdpi-" in instructions:
+        raise ValueError("AGENTS.md must point to the ARCHITECTURE.md artifact table, not copy it")
 
     factual_paths = (
         CANONICAL_SKILLS / "gradle-build-system" / "SKILL.md",

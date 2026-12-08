@@ -63,7 +63,6 @@ Skim AI-generated Rust diffs first for these patterns. Each one is a 70%+ predic
 - Logging containing raw `BSSID`, `IMEI`, `IMSI`, `SSID`, operator identity, or device IP instead of the scope hash/redacted summary → privacy defect; see `network-fingerprint-privacy.md`.
 - `addAddress` chain on `VpnService.Builder` without a matching `addRoute`, or `setMtu(1500)` without justification (cellular MTU is < 1500) → broken VPN tunnel.
 - `RIPDPI_BLESS_GOLDENS=1`, a Roborazzi record task, or a bless script issued without explicit current-conversation user authorization for the affected fixture family → reject. See `golden-bless-discipline.md`.
-- `NetdClient.h::protectFromVpn` reference → non-ABI API, breaks between Android releases.
 - `serde_json::to_writer` to a path under `~/data` or `/data/data/.../files` without an explicit `fsync` call → state loss on LMK SIGKILL.
 
 ### `--locked` discipline

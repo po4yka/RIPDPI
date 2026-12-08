@@ -615,8 +615,50 @@ def monitor_engine_dependency_violations(relative_path: Path, source_text: str) 
     return violations
 
 
+TOOLCHAIN_PATH = Path("native/rust/rust-toolchain.toml")
+CLIPPY_CONFIG_PATH = Path("native/rust/clippy.toml")
+PROTECT_SCAN_ROOTS = ("native/rust/crates", "core", "app")
+PROTECT_SCAN_SUFFIXES = {".rs", ".kt", ".java", ".c", ".cc", ".cpp", ".h"}
+
+
+def toolchain_msrv_violations(toolchain_text: str, clippy_text: str) -> list[Violation]:
+    channel = tomllib.loads(toolchain_text)["toolchain"]["channel"]
+    msrv = tomllib.loads(clippy_text).get("msrv")
+    if msrv == channel:
+        return []
+    return [
+        Violation(
+            path=CLIPPY_CONFIG_PATH.as_posix(),
+            message=f"msrv `{msrv}` must equal the pinned toolchain channel `{channel}` in {TOOLCHAIN_PATH}",
+        )
+    ]
+
+
+def protect_from_vpn_violations(relative_path: Path, source_text: str) -> list[Violation]:
+    if "protectFromVpn" not in source_text:
+        return []
+    return [
+        Violation(
+            path=relative_path.as_posix(),
+            message="`protectFromVpn` is not NDK ABI; use the JNI protect callback or VpnProtectSocketServer",
+        )
+    ]
+
+
 def collect_violations(repo_root: Path) -> list[Violation]:
     violations: list[Violation] = []
+
+    violations.extend(
+        toolchain_msrv_violations(
+            (repo_root / TOOLCHAIN_PATH).read_text(encoding="utf-8"),
+            (repo_root / CLIPPY_CONFIG_PATH).read_text(encoding="utf-8"),
+        )
+    )
+    for root in PROTECT_SCAN_ROOTS:
+        for source_path in sorted((repo_root / root).rglob("*")):
+            if source_path.suffix in PROTECT_SCAN_SUFFIXES and "/build/" not in source_path.as_posix():
+                text = source_path.read_text(encoding="utf-8", errors="ignore")
+                violations.extend(protect_from_vpn_violations(source_path.relative_to(repo_root), text))
 
     workspace = read_toml(repo_root / WORKSPACE_MANIFEST)["workspace"]
     graph, dependencies, manifest_paths = production_dependency_graph(repo_root, workspace.get("dependencies", {}))
