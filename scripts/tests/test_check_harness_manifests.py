@@ -122,5 +122,23 @@ class SkillMirrorTest(unittest.TestCase):
             manifests.validate_mirrors({"shared"})
 
 
+
+class AutomatedBlessTest(unittest.TestCase):
+    def test_workflow_that_sets_bless_env_fails(self) -> None:
+        text = "jobs:\n  t:\n    env:\n      RIPDPI_BLESS_GOLDENS: '1'\n"
+        self.assertEqual(
+            manifests.automated_bless_findings("ci.yml", text),
+            ["ci.yml:4: automation must not bless golden fixtures"],
+        )
+
+    def test_workflow_that_records_roborazzi_fails(self) -> None:
+        text = "run: ./gradlew :app:recordRoborazziGithubDebug\n"
+        self.assertEqual(len(manifests.automated_bless_findings("ci.yml", text)), 1)
+
+    def test_verify_task_and_comment_pass(self) -> None:
+        text = "# never recordRoborazzi here\nrun: ./gradlew verifyRoborazziGithubDebug\nenv:\n  RIPDPI_BLESS_GOLDENS: '0'\n"
+        self.assertEqual(manifests.automated_bless_findings("ci.yml", text), [])
+
+
 if __name__ == "__main__":
     unittest.main()

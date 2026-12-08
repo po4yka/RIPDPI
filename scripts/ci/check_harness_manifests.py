@@ -539,6 +539,30 @@ def validate_factual_ground_truth() -> None:
             raise ValueError(f"android-vpn-lifecycle.md contains stale SIGPIPE claim {stale!r}")
 
 
+AUTOMATED_BLESS_PATTERN = re.compile(r"RIPDPI_BLESS_GOLDENS\s*[:=]\s*[\"']?(?:1|true)\b|recordRoborazzi", re.IGNORECASE)
+
+
+def automated_bless_findings(relative_path: str, text: str) -> list[str]:
+    """Return one finding for each line that blesses goldens from automation."""
+    return [
+        f"{relative_path}:{number}: automation must not bless golden fixtures"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if AUTOMATED_BLESS_PATTERN.search(line) and not line.lstrip().startswith("#")
+    ]
+
+
+def validate_no_automated_bless() -> None:
+    sources = [REPO_ROOT / "lefthook.yml", *sorted((REPO_ROOT / ".github" / "workflows").glob("*.y*ml"))]
+    findings = [
+        finding
+        for path in sources
+        if path.is_file()
+        for finding in automated_bless_findings(str(path.relative_to(REPO_ROOT)), path.read_text(encoding="utf-8"))
+    ]
+    if findings:
+        raise ValueError("; ".join(findings))
+
+
 def main() -> int:
     try:
         names = skill_names()
@@ -553,6 +577,7 @@ def main() -> int:
         validate_specialist_ground_truth()
         validate_skill_portability()
         validate_factual_ground_truth()
+        validate_no_automated_bless()
     except (OSError, ValueError, KeyError, json.JSONDecodeError, tomllib.TOMLDecodeError, yaml.YAMLError) as exc:
         print(f"HARNESS MANIFEST ERROR: {exc}", file=sys.stderr)
         return 1

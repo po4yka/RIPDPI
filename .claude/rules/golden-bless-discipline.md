@@ -14,7 +14,7 @@ Golden fixtures are compatibility boundaries. A failing golden is evidence to in
 
 - An agent must not run `RIPDPI_BLESS_GOLDENS=1`, a Roborazzi record task, or a repository bless script unless the user explicitly authorizes blessing in the current conversation and identifies the affected fixture family or path.
 - After authorization, use the existing `golden-blesser` specialist in an isolated worktree, run only the narrow owning command, inspect the complete diff, and state why the behavioral contract changed.
-- CI, hooks, unattended automation, and unrelated agentic loops must never bless fixtures.
+- The harness manifest check rejects bless commands in workflows and hooks. Unattended agent loops must not bless either.
 - A human may bless locally and submit the reviewed fixture diff under the same rationale requirement.
 
 The repository defines no approval slash command. Plain explicit user authorization is the gate; do not invent an entrypoint.
