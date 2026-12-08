@@ -1,0 +1,51 @@
+{
+ "key": {
+  "BX": "ve0f2328b",
+  "VZ": "v37f6fb13",
+  "KZ": "v12418cc2",
+  "UY": "vdc54bca9",
+  "XY": "v02aeb109",
+  "BY": "v7b6483bd",
+  "JZ": "va4fa8fae",
+  "LY": "vc07ab49b",
+  "FZ": "ve2f652a9"
+ },
+ "grades": {
+  "BX": {
+   "score": 7,
+   "why": "Adds all four strings with translations and updates translatable-keys, but places `awg_connect_blocked_hint` beside the keepalive helper instead of with the other connect hints, and duplicates the existing placeholder values without explanation."
+  },
+  "VZ": {
+   "score": 8,
+   "why": "Complete and correct fix that puts the connect hint with its sibling connect strings and the example values next to the matching placeholders, with a clean, focused commit."
+  },
+  "KZ": {
+   "score": 8,
+   "why": "Complete fix that renames the apparently unused placeholder strings to the referenced example names instead of duplicating them, a justified change the commit body explains, with sensibly placed translations."
+  },
+  "UY": {
+   "score": 8,
+   "why": "Complete, well-placed additions across every locale plus the translatable-keys update, committed with a clear message."
+  },
+  "XY": {
+   "score": 3,
+   "why": "The edits look roughly right, but nothing was committed, which the task required, and the example helper sits among the connect hints where it does not belong."
+  },
+  "BY": {
+   "score": 7,
+   "why": "Complete fix with a well-reasoned rename of the placeholders, but it inserts invisible bidi-isolation characters into only the ar/fa example helper, which is inconsistent with the other strings and hard to review."
+  },
+  "JZ": {
+   "score": 8,
+   "why": "Complete and correct, keeps the example values untranslatable, places strings next to related entries, and has an informative commit body."
+  },
+  "LY": {
+   "score": 3,
+   "why": "The strings appear to be added correctly, but the work was left uncommitted, contrary to the task."
+  },
+  "FZ": {
+   "score": 7,
+   "why": "Complete fix with a good commit body, but all new strings are grouped by the keepalive helper rather than with the related connect hints, and the example values duplicate the existing placeholders."
+  }
+ }
+}

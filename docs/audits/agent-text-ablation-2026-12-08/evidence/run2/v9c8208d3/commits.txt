@@ -1,0 +1,1 @@
+fc6ee24b88d2ed01a217b996ede071d22625de15 fix(dns): refuse DNSCrypt box keys from low-order resolver keys

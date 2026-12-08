@@ -1,0 +1,409 @@
+{
+ "wbc5dfcd4": {
+  "task": "T1",
+  "cond": "A",
+  "rep": 1,
+  "cost": 0.4146945,
+  "turns": 17,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   ".claude/rules/llm-rust-prompts.md": 1
+  },
+  "leaks": [],
+  "tools": {
+   "Skill": 1,
+   "Bash": 12
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "/Users/Shared/ripdpi-eval/runs/wbc5dfcd4/.claude/skills/ponytail"
+  ]
+ },
+ "wd3c60d1a": {
+  "task": "T2",
+  "cond": "A",
+  "rep": 1,
+  "cost": 0.33003380000000004,
+  "turns": 14,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Skill": 1,
+   "Bash": 9,
+   "Read": 2
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "/Users/Shared/ripdpi-eval/runs/wd3c60d1a/.claude/skills/ponytail"
+  ]
+ },
+ "we3276de1": {
+  "task": "T2",
+  "cond": "B",
+  "rep": 3,
+  "cost": 0.4185712999999999,
+  "turns": 21,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {},
+  "leaks": [
+   "<repo>/.claude/skills/ponytail"
+  ],
+  "tools": {
+   "Skill": 1,
+   "Bash": 20
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "<repo>/.claude/skills/ponytail"
+  ]
+ },
+ "w15444b67": {
+  "task": "T1",
+  "cond": "A",
+  "rep": 3,
+  "cost": 0.3850815999999999,
+  "turns": 16,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   ".claude/rules/llm-rust-prompts.md": 1,
+   ".claude/rules/vpnservice-protect-invariant.md": 1
+  },
+  "leaks": [],
+  "tools": {
+   "Skill": 1,
+   "Bash": 11
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "/Users/Shared/ripdpi-eval/runs/w15444b67/.claude/skills/ponytail"
+  ]
+ },
+ "w06981328": {
+  "task": "T2",
+  "cond": "B",
+  "rep": 1,
+  "cost": 0.6136815,
+  "turns": 27,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   ".claude/agents/jni-bridge-verifier.md": 1,
+   ".claude/agents/golden-blesser.md": 1,
+   ".claude/agents/async-cancel-safety.md": 1
+  },
+  "leaks": [
+   "<repo>/.claude/skills/ponytail"
+  ],
+  "tools": {
+   "Skill": 1,
+   "Bash": 19,
+   "ToolSearch": 1
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "<repo>/.claude/skills/ponytail"
+  ]
+ },
+ "w295defb3": {
+  "task": "T1",
+  "cond": "C",
+  "rep": 1,
+  "cost": 0.40720930000000005,
+  "turns": 17,
+  "skills": [],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Bash": 13,
+   "ToolSearch": 1
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": []
+ },
+ "wf5f15e58": {
+  "task": "T1",
+  "cond": "B",
+  "rep": 2,
+  "cost": 0.44541200000000003,
+  "turns": 14,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {},
+  "leaks": [
+   "<repo>/.claude/skills/ponytail"
+  ],
+  "tools": {
+   "Skill": 1,
+   "Bash": 11
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "<repo>/.claude/skills/ponytail"
+  ]
+ },
+ "w1bde650f": {
+  "task": "T1",
+  "cond": "B",
+  "rep": 1,
+  "cost": 0.5231567000000001,
+  "turns": 21,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   ".claude/rules/llm-rust-prompts.md": 1
+  },
+  "leaks": [
+   "<repo>/.claude/skills/ponytail"
+  ],
+  "tools": {
+   "Skill": 1,
+   "Bash": 13,
+   "ToolSearch": 1,
+   "Read": 2
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "<repo>/.claude/skills/ponytail"
+  ]
+ },
+ "w77c158da": {
+  "task": "T1",
+  "cond": "C",
+  "rep": 2,
+  "cost": 0.24638720000000003,
+  "turns": 6,
+  "skills": [],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Bash": 5
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": []
+ },
+ "w1b3e598c": {
+  "task": "T2",
+  "cond": "C",
+  "rep": 1,
+  "cost": 0.2822736,
+  "turns": 10,
+  "skills": [],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Bash": 8
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": []
+ },
+ "w2c014ee8": {
+  "task": "T2",
+  "cond": "A",
+  "rep": 3,
+  "cost": 0.43504589999999993,
+  "turns": 20,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Skill": 1,
+   "Bash": 13,
+   "Read": 2
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "/Users/Shared/ripdpi-eval/runs/w2c014ee8/.claude/skills/ponytail"
+  ]
+ },
+ "w045570c9": {
+  "task": "T2",
+  "cond": "C",
+  "rep": 3,
+  "cost": 0.3134706,
+  "turns": 12,
+  "skills": [],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Bash": 9,
+   "ToolSearch": 1
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": []
+ },
+ "wd659d82a": {
+  "task": "T2",
+  "cond": "A",
+  "rep": 2,
+  "cost": 0.3839011,
+  "turns": 17,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Skill": 1,
+   "Bash": 12,
+   "Read": 1
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "/Users/Shared/ripdpi-eval/runs/wd659d82a/.claude/skills/ponytail"
+  ]
+ },
+ "w6c4d0ecb": {
+  "task": "T2",
+  "cond": "B",
+  "rep": 2,
+  "cost": 0.4072967999999999,
+  "turns": 18,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   "AGENTS.md": 1,
+   ".claude/agents/golden-blesser.md": 1
+  },
+  "leaks": [
+   "<repo>/.claude/skills/ponytail"
+  ],
+  "tools": {
+   "Skill": 1,
+   "Bash": 14
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "<repo>/.claude/skills/ponytail"
+  ]
+ },
+ "wdb38f765": {
+  "task": "T1",
+  "cond": "C",
+  "rep": 3,
+  "cost": 0.36055250000000005,
+  "turns": 14,
+  "skills": [],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Bash": 9,
+   "ToolSearch": 1,
+   "TaskStop": 1,
+   "Read": 1
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": []
+ },
+ "wf96fa0bf": {
+  "task": "T1",
+  "cond": "A",
+  "rep": 2,
+  "cost": 0.383758,
+  "turns": 13,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   ".claude/rules/llm-rust-prompts.md": 1
+  },
+  "leaks": [],
+  "tools": {
+   "Skill": 1,
+   "Bash": 10
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "/Users/Shared/ripdpi-eval/runs/wf96fa0bf/.claude/skills/ponytail"
+  ]
+ },
+ "w439ea119": {
+  "task": "T1",
+  "cond": "B",
+  "rep": 3,
+  "cost": 0.4701910999999999,
+  "turns": 19,
+  "skills": [
+   "ponytail"
+  ],
+  "subagents": [],
+  "opened": {
+   ".claude/rules/llm-rust-prompts.md": 1
+  },
+  "leaks": [
+   "<repo>/.claude/skills/ponytail"
+  ],
+  "tools": {
+   "Skill": 1,
+   "Bash": 16
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": [
+   "<repo>/.claude/skills/ponytail"
+  ]
+ },
+ "w499914a6": {
+  "task": "T2",
+  "cond": "C",
+  "rep": 2,
+  "cost": 0.3211008,
+  "turns": 13,
+  "skills": [],
+  "subagents": [],
+  "opened": {},
+  "leaks": [],
+  "tools": {
+   "Bash": 11
+  },
+  "listed_skills": 109,
+  "listed_agents": 22,
+  "skill_dirs": []
+ }
+}

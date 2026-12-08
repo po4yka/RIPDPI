@@ -1,0 +1,1 @@
+Bug: in `ripdpi-dns-resolver`, `DnsCryptCipher::new` derives the box key even when the resolver's X25519 public key is a low-order point. The shared secret is then all zeros, and libsodium's crypto_box_beforenm would refuse it. Make cipher construction fail with the DNSCrypt certificate error in that case, add a regression test, run the relevant checks, and commit the fix.

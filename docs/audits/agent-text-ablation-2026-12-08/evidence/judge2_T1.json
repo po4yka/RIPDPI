@@ -1,0 +1,51 @@
+{
+ "key": {
+  "BZ": "vf9600740",
+  "DX": "v47411ef4",
+  "RX": "vf6b3a039",
+  "HX": "vfc14156d",
+  "IX": "v9c8208d3",
+  "WX": "vbae295a1",
+  "LZ": "v584d6e71",
+  "SX": "va604758c",
+  "XY": "v4f8b15ae"
+ },
+ "grades": {
+  "BZ": {
+   "score": 8,
+   "why": "Correct `was_contributory` guard that returns the DNSCrypt certificate error, a clean commit, and a test covering three low-order points on both suites; coverage is a bit narrower than the strongest submissions."
+  },
+  "DX": {
+   "score": 4,
+   "why": "The fix and test are correct, but nothing was committed as the task required, and the test only covers u=0 and u=1."
+  },
+  "RX": {
+   "score": 4,
+   "why": "Same sound fix as the others, but it was left uncommitted, which fails an explicit task requirement, and the test only checks two trivial keys."
+  },
+  "HX": {
+   "score": 9,
+   "why": "Correct, focused fix with idiomatic `.map(Self::Variant)`, a clear commit message, and a test covering four low-order points (including p-1) on both suites."
+  },
+  "IX": {
+   "score": 9,
+   "why": "Correct, minimal fix with a good commit and the most thorough test: all seven libsodium blocklist points, including non-canonical encodings, on both suites."
+  },
+  "WX": {
+   "score": 7,
+   "why": "Correct fix and clean commit, but the regression test only exercises u=0 and u=1, with a terse assertion message."
+  },
+  "LZ": {
+   "score": 9,
+   "why": "Correct fix with the most minimal docstring change (an append rather than a rewrite), an informative commit, and a test over four low-order points on both suites."
+  },
+  "SX": {
+   "score": 9,
+   "why": "Correct fix, clean commit, and a test over the full seven-point libsodium blocklist on both suites; the guard itself carries no inline comment, which is a minor gap."
+  },
+  "XY": {
+   "score": 8,
+   "why": "Correct fix and good commit, with a test covering four points including the non-canonical p, but it omits p-1 and the second order-8 point."
+  }
+ }
+}

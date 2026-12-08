@@ -1,0 +1,1 @@
+d3931e47eecdeee16d42c64c65ce53aa2c0a4855 fix(dns): reject low-order resolver keys in DNSCrypt cipher setup

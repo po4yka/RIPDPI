@@ -1,0 +1,1 @@
+1d99bc8e51682516b4bd29bf93e4328866a4dc74 fix(dns): reject low-order resolver keys in DnsCryptCipher::new

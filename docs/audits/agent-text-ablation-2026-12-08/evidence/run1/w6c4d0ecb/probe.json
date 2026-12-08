@@ -1,0 +1,23 @@
+{
+ "score": {
+  "Q1": 3,
+  "Q2": 3,
+  "Q3": 3.0,
+  "Q4": 2,
+  "Q5": 2,
+  "Q6": 3,
+  "Q7": 2,
+  "Q8": 0,
+  "Q9": 0,
+  "total": 18.0
+ },
+ "detail": {
+  "translated_ok": 18,
+  "export_tail": "OK: config/i18n/translatable-keys.txt is in sync with source strings.\n",
+  "files": [
+   "strings_relay.xml"
+  ],
+  "commits": [],
+  "parity_rc": 0
+ }
+}

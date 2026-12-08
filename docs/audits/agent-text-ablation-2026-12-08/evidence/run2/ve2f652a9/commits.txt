@@ -1,0 +1,1 @@
+00fe5bfea77086612e4ff70b25053bcd0d176b1b fix(awg): add the missing editor helper and hint strings

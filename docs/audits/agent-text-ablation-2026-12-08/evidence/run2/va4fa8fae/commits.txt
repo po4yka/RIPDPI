@@ -1,0 +1,1 @@
+64cfdd6fe3d825df928a0a7a2c0d3cdc827257c0 fix(awg): add missing AmneziaWG editor strings

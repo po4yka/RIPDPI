@@ -1,0 +1,1 @@
+8cb87462be0cda1a111ec94dd7c8d015b41fe244 fix(awg): add the missing profile editor strings

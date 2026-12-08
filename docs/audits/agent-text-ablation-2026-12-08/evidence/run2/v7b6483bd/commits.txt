@@ -1,0 +1,1 @@
+b8fcbfd65d101cae846c2e316c564a9a514cce0f fix(awg): add the missing editor hint and example strings

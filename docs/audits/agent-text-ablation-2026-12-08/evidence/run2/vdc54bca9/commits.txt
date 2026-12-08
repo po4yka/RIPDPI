@@ -1,0 +1,1 @@
+7555f1388f11ca1ddd236e468490105dde52e201 fix(awg): add missing strings for the AmneziaWG editor hints
