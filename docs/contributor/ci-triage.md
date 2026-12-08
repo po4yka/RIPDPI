@@ -46,11 +46,11 @@ Read the failed step's actual command and called script. Derive task names, flag
 | Rust lint or tests | Failed script and [workspace manifest](../../native/rust/Cargo.toml); retain `--locked` when Cargo resolves dependencies |
 | Android/device or UI automation | Run-specific test reports, logcat, emulator, or automation artifacts named by the upload step; [automation guide](../automation/README.md) for the affected suite |
 | Golden mismatch | Inspect expected/actual/diff artifacts and follow [golden discipline](../../.claude/rules/golden-bless-discipline.md) before changing fixtures |
-| Agent harness | [Harness maintenance](../../.claude/rules/harness-maintenance.md) and `just harness-check` |
+| Agent harness | [Agent instructions](../../AGENTS.md) and `just harness-check` |
 
 On this Mac, wrap every heavy local build/test in `build-gate -- <command>` and respect the [worker limits](build-performance.md#concurrency-ceiling). Preserve the failing command's working directory and inputs. A host-native pass does not reproduce a hosted Linux, ABI, emulator, or device failure by itself.
 
-For a supported workflow requiring local Actions reproduction, first run `scripts/ci/act-local.sh --list`, then follow [local CI with act](../../.agents/skills/local-ci-act/SKILL.md) for that job. Verify artifact provenance against the recorded SHA and attempt; artifacts from another attempt can remain attached to the same run.
+For a supported workflow requiring local Actions reproduction, run `scripts/ci/act-local.sh --list` and select that job. Verify artifact provenance against the recorded SHA and attempt; artifacts from another attempt can remain attached to the same run.
 
 ## 4. Confirm the fix
 

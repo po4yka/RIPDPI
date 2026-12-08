@@ -42,8 +42,7 @@ call per packet would be a measurable bottleneck. Contrast **control plane**.
 packet sequence (segment splitting, disorder, fake-packet injection, OOB bytes,
 TLS-record fragmentation, IP fragmentation) so a Deep Packet Inspection
 middlebox cannot match or block the flow. Planning lives in
-`native/rust/crates/dpi/ripdpi-desync`; execution in `ripdpi-desync-runtime`. See
-the `desync-engine` skill.
+`native/rust/crates/dpi/ripdpi-desync`; execution in `ripdpi-desync-runtime`.
 
 **exact config replay** — Replaying a previously validated network's strategy
 configuration verbatim. The normalized `proxyConfigJson` is persisted in

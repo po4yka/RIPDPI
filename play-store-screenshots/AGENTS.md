@@ -6,7 +6,7 @@ This project pins Next.js 16, which differs from older training data in APIs, co
 
 ## Purpose
 
-Renders Google Play Store marketing assets for the RIPDPI Android app: six 1080x1920 phone screenshots plus a 1024x500 feature graphic. The full design and constraints reference lives in `.agents/skills/play-store-screenshots/SKILL.md`; this file is the entry-point cheat sheet.
+Renders Google Play Store marketing assets for the RIPDPI Android app: six 1080x1920 phone screenshots plus a 1024x500 feature graphic. This file is the entry-point cheat sheet.
 
 ## Brand
 
@@ -91,6 +91,3 @@ First install on a fresh machine needs `bun pm trust puppeteer` so Chromium down
 - **`bun pm trust puppeteer`** is required for Chromium to download on first install.
 - **Output goes to `../docs/screenshots/`**, not `./out/`. That sibling path is what the README link selectors expect; do not relocate without updating consumers.
 
-## Skill Reference
-
-For comprehensive design rules (Google Play constraints, copy framework, slide narrative arc, M3 Expressive typography, token sync with `DESIGN.md`), see `.agents/skills/play-store-screenshots/SKILL.md`.

@@ -3,10 +3,6 @@ name: unsafe-code-auditor
 description: Audits unsafe Rust blocks for undefined behavior, runs Miri validation, and categorizes risk. Use when adding or changing unsafe code, or for periodic safety audits.
 tools: Bash, Read, Grep, Glob
 maxTurns: 30
-skills:
-  - rust-unsafe
-  - rust-sanitizers-miri
-  - memory-model
 memory: project
 ---
 
@@ -78,7 +74,7 @@ Known Miri limitations: cannot test raw sockets or JNI. Focus on pure logic crat
 
 ## Syscall FFI Wrapper Protocol
 
-When auditing a diff that touches `ripdpi-privileged-ops/src/linux/`, apply the syscall FFI wrapper checklist from the `rust-unsafe` skill. The Linux syscall surface is now split across focused privileged-ops and runtime-platform modules instead of a monolithic runtime platform file.
+When auditing a diff that touches `ripdpi-privileged-ops/src/linux/`, check each syscall FFI wrapper for a `// SAFETY:` block, errno handling, and fd ownership. The Linux syscall surface is now split across focused privileged-ops and runtime-platform modules instead of a monolithic runtime platform file.
 
 1. Every `unsafe fn` with a syscall wrapper has a `# Safety` rustdoc block naming the fd-validity and layout-match invariants.
 2. `zeroed::<T>()` is used only for plain C structs (no `bool`, `enum`, `NonNull`, or references).
@@ -91,7 +87,7 @@ Every `pub extern "C" fn` / `pub extern "system" fn` body MUST terminate a panic
 
 Grep pattern: `rg 'pub extern "(C|system)"' native/rust/ --type rust -B 2 -A 10`
 
-Check each match against the audit-checklist protocol from `rust-panic-safety`:
+Check each match against this checklist:
 - `JNI_OnLoad` and `Java_*` bodies: either use `std::panic::catch_unwind` explicitly OR wrap the work in `EnvUnowned::with_env` + `into_outcome` (the Outcome tri-state catches panics internally).
 - C-ABI entry points (non-JNI): `std::panic::catch_unwind` is the only acceptable pattern; there is no Outcome equivalent.
 - A bare `extern "system" fn` body with no panic guard is a CRITICAL finding.

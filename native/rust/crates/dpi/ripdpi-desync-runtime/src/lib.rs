@@ -2,7 +2,7 @@
 // `ripdpi-desync-runtime` carries a small unsafe surface: a thread-local
 // `*const dyn TcpDesyncPlatform` reborrow in the platform registry and the
 // `setsockopt`/`getsockopt` `TCP_WINDOW_CLAMP` FFI wrappers in the
-// Linux/Android test-support and test code. Per the `rust-unsafe` skill lint
+// Linux/Android test-support and test code. Per the unsafe lint
 // floor, every `unsafe` block here MUST carry an inline SAFETY comment.
 // Re-enabling the workspace-deferred `undocumented_unsafe_blocks` lint
 // crate-locally turns that into a build-time error while the rest of the

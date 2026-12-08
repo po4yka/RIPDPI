@@ -189,7 +189,7 @@ Ordered by ascending risk and decomposed by crate boundary per RIPDPI commit dis
 - **Correctly-used modern combinators** — `is_some_and`, `is_none_or` (e.g. `ripdpi-config/model/filters.rs:21`, `ripdpi-desync/offset.rs:141`, `types.rs:57`, `ripdpi-strategy-ipv6/window`). Already idiomatic; `clippy::pedantic` would catch regressions.
 - **`const { }` inline-const blocks** — already in use (`ripdpi-desync-runtime/platform/registry.rs:9`). No change.
 - **`checked_add` / `checked_shl` / `saturating_add` / `checked_sub`** used for intentional fallible/saturating arithmetic (`ripdpi-strategy-ipv6`, `ripdpi-strategy-window`, `ripdpi-strategy-lua`, `ripdpi-anytls/padding.rs`). These are correct and not `manual_div_ceil`/`unnecessary_checked` candidates.
-- **`std::sync::Mutex`-across-`.await`, `unwrap()`/`expect()` outside tests, blanket `impl`s, custom `PartialEq` w/o `Hash`** — covered by the `llm-rust-prompts.md` diff-acceptance gate and the workspace `[workspace.lints]`/`clippy.toml` floor (`rust-lints` skill); not part of this modernization audit's remit.
+- **`std::sync::Mutex`-across-`.await`, `unwrap()`/`expect()` outside tests, blanket `impl`s, custom `PartialEq` w/o `Hash`** — covered by the `llm-rust-prompts.md` diff-acceptance gate and the workspace `[workspace.lints]`/`clippy.toml` floor; not part of this modernization audit's remit.
 - **Style-only `assert!(matches!)` message preservation** — `assert_matches!` accepts message args, so no diagnostics are lost; intentionally deprioritized.
 - **VpnService.protect() / per-packet logging / privacy-identifier sentinels** — out of scope for an edition/dep modernization pass; governed by their dedicated `.claude/rules/` invariants and audited separately.
 

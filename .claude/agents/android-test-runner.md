@@ -3,10 +3,6 @@ name: android-test-runner
 description: Runs and triages Android instrumentation (including Kaspresso UI journeys), lab UI flows, and Android CLI Journey suites on emulator or device with failure-artifact collection.
 tools: Bash, Read, Grep, Glob
 maxTurns: 30
-skills:
-  - kotlin-test-patterns
-  - kaspresso-ui-tests
-  - compose-performance
 memory: project
 ---
 

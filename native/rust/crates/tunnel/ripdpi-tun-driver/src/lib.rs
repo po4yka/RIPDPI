@@ -1,5 +1,4 @@
-// Crate-local hardening per docs/rust-soundness-policy.md and the
-// `rust-unsafe` skill lint floor. `ripdpi-tun-driver` currently holds no
+// Crate-local hardening per docs/rust-soundness-policy.md. `ripdpi-tun-driver` currently holds no
 // `unsafe` blocks — the former hand-rolled ioctl/union TUN FFI was replaced
 // by the `tun-rs` crate (see `linux.rs`). These crate-local warnings are a
 // forward guard: any future `unsafe { }` re-introduced into the TUN device

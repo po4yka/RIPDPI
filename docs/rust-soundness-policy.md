@@ -1574,7 +1574,7 @@ Every new `Arc<Mutex<T>>` introduction SHOULD document the owner model and conte
 
 ### Enforcement
 
-There is no per-line CI scanner for `Arc<Mutex<T>>` overuse (it would over-fire on a workspace where the primitive is the legitimate primary tool). The `kotlin-design-auditor` and `rust-api-auditor` agents flag overuse during periodic design reviews. The complementary `check_locking_and_shared_state.py` scanner enforces the strict rules for the related `Rc<RefCell>` / `Rc<Mutex>` patterns.
+There is no per-line CI scanner for `Arc<Mutex<T>>` overuse (it would over-fire on a workspace where the primitive is the legitimate primary tool). Reviewers flag overuse during design reviews. The complementary `check_locking_and_shared_state.py` scanner enforces the strict rules for the related `Rc<RefCell>` / `Rc<Mutex>` patterns.
 
 ## Deadlock from nested locks
 
@@ -1631,7 +1631,7 @@ Common offenders:
 
 ### Enforcement
 
-Reviewer-enforced. There is no per-line CI scanner; the `rust-api-auditor` agent flags suspicious patterns during periodic audits. Drop-counter tests (count `Arc::strong_count` after dropping the root) catch concrete leaks at test time.
+Reviewer-enforced. There is no per-line CI scanner; reviewers flag suspicious patterns. Drop-counter tests (count `Arc::strong_count` after dropping the root) catch concrete leaks at test time.
 
 ## PhantomData and variance
 

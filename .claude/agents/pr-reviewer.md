@@ -1,15 +1,8 @@
 ---
 name: pr-reviewer
-description: General pre-commit review of a diff for correctness, safety, and project policy. Use when no specialist auditor (unsafe, JNI, async, Kotlin design, architecture, Rust API) covers the change, or alongside them.
+description: General pre-commit review of a diff for correctness, safety, and project policy. Use when no specialist auditor (unsafe, JNI, async) covers the change, or alongside them.
 tools: Read, Grep, Glob, Bash
 maxTurns: 30
-skills:
-  - rust-discipline
-  - rust-unsafe
-  - rust-jni
-  - rust-async-internals
-  - compose
-  - desync-engine
 memory: project
 ---
 
@@ -49,13 +42,13 @@ If `android` is absent, ABORT with "Android CLI unavailable". Do not fall back t
 - Check: `config/detekt/detekt.yml`, any `*baseline*.xml` files
 
 ### Rust Panic-Safety Policy
-- Flag any new `.unwrap()` / `.expect()` / `panic!()` / `todo!()` / `unimplemented!()` in non-test Rust code (paths outside `tests/`, `benches/`, `fuzz/`, or `#[cfg(test)]` blocks) as WARNING unless the diff includes a line-level `// Infallible: <proof>` comment directly above the call — see `rust-discipline` skill for the policy.
+- Flag any new `.unwrap()` / `.expect()` / `panic!()` / `todo!()` / `unimplemented!()` in non-test Rust code (paths outside `tests/`, `benches/`, `fuzz/`, or `#[cfg(test)]` blocks) as WARNING unless the diff includes a line-level `// Infallible: <proof>` comment directly above the call.
 - Flag any new `extern "system" fn Java_*` or `extern "C" fn` body that lacks `ripdpi_ffi_support::ffi_boundary`, explicit `catch_unwind`, or `EnvUnowned::with_env + into_outcome` as CRITICAL. Require Java exceptions only for throwing contracts; sentinel-return boundaries preserve their sentinel.
 
 ### Rust Supply Chain Policy
 - Any new dependency added to `native/rust/crates/*/*/Cargo.toml` or `workspace.dependencies` requires a PR comment confirming `cargo deny --locked --manifest-path native/rust/Cargo.toml check` ran cleanly locally.
-- Any new entry added to `native/rust/deny.toml`'s `[advisories].ignore` list MUST include: (a) RUSTSEC ID, (b) `reason` string, (c) a PR-trailing issue link or TODO(author) tracking comment, (d) an SLA note referencing the `rust-security` skill's severity table. Missing any of these is a CRITICAL finding.
-- Flag typosquat-prone crate names (async-*, *-log, *-rust, *-print*, crypto/hash utilities) for extra scrutiny per the September and December 2025 crates.io incidents documented in `rust-security`.
+- Any new entry added to `native/rust/deny.toml`'s `[advisories].ignore` list MUST include: (a) RUSTSEC ID, (b) `reason` string, (c) a PR-trailing issue link or TODO(author) tracking comment. Missing any of these is a CRITICAL finding.
+- Flag typosquat-prone crate names (async-*, *-log, *-rust, *-print*, crypto/hash utilities) for extra scrutiny per the September and December 2025 crates.io incidents.
 
 ### Protobuf Schema Evolution
 - Field numbers never reused in `.proto` files

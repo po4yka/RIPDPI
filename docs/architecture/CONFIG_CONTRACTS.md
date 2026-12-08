@@ -126,8 +126,6 @@ is a **persisted-data** change.
 - `app_lock_reset_notice_pending = 425` is set in the same Room transaction that wipes `backup_pin` and turns biometrics off after the PIN keystore key is lost. The Settings list shows the reset notice while it is set. It clears when the user acknowledges the notice or saves a new PIN. It is a local device fact and is **never exported**: the backup snapshot has no entry for it, and a restore replaces the settings with the flag off. A restore also wipes the PIN (backups never carry it) and so clears the notice.
 - `field_report_enabled = 432` is the opt-in consent for anonymous field reports (`client-field-report` v1). It defaults to off, and a backup restore clears it, so only a local choice turns it on. Turning it off deletes unsent reports.
 
-Use the `protobuf-schema-evolution` and `protobuf-datastore` skills.
-
 Profile metadata, credentials, selections, groups, settings and routing rules share
 `RipDpiDatabase` (`ripdpi.db`, schema 3). A profile mutation and backup restore use
 one Room transaction. Each profile payload, including the settings protobuf, uses
@@ -722,8 +720,7 @@ standalone YAML schema `2`. Additive changes stay covered by §7.
 | The JNI boundary the JSON crosses | [`JNI_CONTRACT.md`](JNI_CONTRACT.md) |
 | Connection policy & network memory | [`docs/native/README.md`](../native/README.md) |
 | Golden bless discipline | [`.claude/rules/golden-bless-discipline.md`](../../.claude/rules/golden-bless-discipline.md) |
-| Proto evolution / DataStore | `protobuf-schema-evolution`, `protobuf-datastore` skills |
-| Diagnostics wire contract | `diagnostics-system` skill |
+| Diagnostics wire contract | [`DIAGNOSTICS_ARCHITECTURE.md`](DIAGNOSTICS_ARCHITECTURE.md) |
 | Runtime telemetry events & snapshots | [`TELEMETRY_CONTRACT.md`](TELEMETRY_CONTRACT.md) |
 
 ## Imported selector payload failover

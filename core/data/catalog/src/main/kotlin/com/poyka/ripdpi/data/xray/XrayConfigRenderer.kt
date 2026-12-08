@@ -342,7 +342,7 @@ class XrayConfigRenderer(
      * Routing with an explicit catch-all default rule. The default rule MUST
      * carry a selector (`network`) — xray-core v26+ rejects a selectorless
      * `"type": "field"` rule with `app/router: this rule has no effective
-     * fields` (see `.claude/rules/ansible-molecule.md` Rule 3).
+     * fields`.
      */
     private fun renderRouting(): JsonObject =
         buildJsonObject {

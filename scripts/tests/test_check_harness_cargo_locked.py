@@ -11,7 +11,7 @@ class HarnessCargoLockedTest(unittest.TestCase):
             checker.REPO_ROOT
             / ".agents"
             / "vendor"
-            / "rust-skills"
+            / "ponytail"
             / "skills"
             / "cargo-workflows"
             / "SKILL.md"

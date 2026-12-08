@@ -77,8 +77,7 @@ pub enum ClientRequest {
 /// surface, and no other impl is offered. Treat the set of implementors as
 /// closed; adding a manual impl here would be a semver hazard for callers that
 /// rely on the blanket impl staying the sole coherence-resolving implementor.
-/// See `.claude/rules/llm-rust-prompts.md` (blanket-impl sentinel) and the
-/// `rust-discipline` skill.
+/// See `.claude/rules/llm-rust-prompts.md` (blanket-impl sentinel).
 pub trait NameResolver {
     fn resolve(&self, host: &str, socket_type: SocketType) -> Option<SocketAddr>;
 }

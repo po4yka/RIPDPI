@@ -267,6 +267,5 @@ These are current source-state notes for triage. None block the build.
 - [`architecture/README.md`](README.md) — ownership-boundary notes, including
   `native-runner-and-platform-decomposition.md` and
   `post-poy7-decomposition-gradient.md`, which document the crate split.
-- [`.claude/rules/rust-toolchain-pin.md`](../../.claude/rules/rust-toolchain-pin.md),
-  [`.claude/rules/llm-rust-prompts.md`](../../.claude/rules/llm-rust-prompts.md)
-  — `--locked` discipline and AI-diff acceptance gates.
+- [`.claude/rules/llm-rust-prompts.md`](../../.claude/rules/llm-rust-prompts.md)
+  — AI-diff acceptance gates.

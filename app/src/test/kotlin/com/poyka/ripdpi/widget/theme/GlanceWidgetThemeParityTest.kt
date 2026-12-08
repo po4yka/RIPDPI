@@ -17,7 +17,7 @@ import org.robolectric.RuntimeEnvironment
 
 /**
  * Widget colors must resolve to the app theme's standard-contrast Material scheme and derived RDS roles in both day and
- * night modes (widget-theme parity rule in `.claude/rules/rds-spec.md`).
+ * night modes.
  */
 @RunWith(RobolectricTestRunner::class)
 class GlanceWidgetThemeParityTest {

@@ -14,7 +14,7 @@ import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
  * Presentation mapping for the embedded Xray provider health axis.
  *
  * The provider tone is kept VISUALLY + SEMANTICALLY DISTINCT from the tunnel
- * data-plane failure treatment (decision 6 / `.claude/rules/rds-spec.md`): a
+ * data-plane failure treatment (decision 6): a
  * provider config/protect/DNS-loop failure NEVER reuses the destructive tunnel
  * `Error` banner. Connected and ListenerReady map to neutral/positive tones;
  * provider-level failures map to the provider Warning/Restricted family so the

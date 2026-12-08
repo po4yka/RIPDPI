@@ -1,4 +1,4 @@
-# Mirror the toolchain channel pin in rust-toolchain.toml (rust-toolchain-pin.md).
+# Mirror the toolchain channel pin in rust-toolchain.toml (check_native_architecture_contracts.py enforces it).
 msrv = "1.100.0"
 
 too-many-arguments-threshold = 8

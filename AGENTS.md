@@ -17,7 +17,7 @@ Three people open every screen and every module: the user (UX), the developer wh
 
 ## Source of truth
 
-- At task start and when you switch checkouts, run `just checkout-doctor` to discover the actual checkout root, branch, Git directories, worktree problems, and Rust-skill submodule state. Use its current paths instead of remembered checkout names. It is read-only; exit 1 means inspect the reported issue before proceeding. For a Git directory without a justfile, invoke `scripts/checkout_doctor.py` from an available checkout with the directory as its argument (`--json` lists every worktree).
+- At task start and when you switch checkouts, run `just checkout-doctor` to discover the actual checkout root, branch, Git directories, and worktree problems. Use its current paths instead of remembered checkout names. It is read-only; exit 1 means inspect the reported issue before proceeding. For a Git directory without a justfile, invoke `scripts/checkout_doctor.py` from an available checkout with the directory as its argument (`--json` lists every worktree).
 - To locate guidance for a build, runtime, contract, UI, testing, release, or harness task, use the [task-based documentation index](docs/README.md#find-docs-by-task).
 - For cross-module or architecture work, start at `docs/architecture/ARCHITECTURE.md` and follow its links (`NATIVE_RUST.md`, `JNI_CONTRACT.md`, `CONFIG_CONTRACTS.md`, `DIAGNOSTICS_ARCHITECTURE.md`, `FEATURE_EXTENSION_GUIDE.md`) as the change requires.
 - Derive protocol and relay claims from current Kotlin/Rust registries, schemas, tests, and crate existence. Old plans, README prose, and rollout notes are not authoritative when code disagrees.
@@ -87,7 +87,7 @@ Put a new string key in its feature's existing `strings_<feature>.xml`. Adding o
 
 ## Worktree and commit workflow
 
-Every job or feature that changes files runs in a dedicated git worktree, never directly in the `main` checkout; other agents share that checkout. Read-only investigation may run anywhere. Every writer needs isolated ownership, and parallel writers use separate worktrees. Prepare a new worktree once with `just setup` (the commit hooks need its task tools and Rust-skill submodule) and copy the ignored `local.properties` for Gradle.
+Never change files in the shared `main` checkout; other agents use it. Do each job that changes files in a dedicated git worktree. If your checkout is already a linked worktree or a separate clone, work in it and do not create a nested worktree. Read-only investigation may run anywhere. Every writer needs isolated ownership, and parallel writers use separate worktrees. Prepare a new worktree once with `just setup` (the commit hooks need its task tools) and copy the ignored `local.properties` for Gradle.
 
 Each atomic unit is a self-contained Conventional Commit with an imperative subject under 72 characters. Preserve unrelated dirty state and stage only the task slice.
 
@@ -97,7 +97,7 @@ Once integration is authorized (see [Decision boundaries](#decision-boundaries))
 2. If the rebase brought in new commits, re-run the affected gates on the rebased job branch.
 3. In the main checkout, run `git merge --ff-only <job-branch>`.
 4. Push only when separately authorized.
-5. Remove the worktree and branch only after successful integration and when authorized. `git worktree remove` refuses a worktree with an initialized submodule; confirm `git status` is clean, then use `--force`.
+5. Remove the worktree and branch only after successful integration and when authorized.
 
 Do not run `git rebase <upstream> <job-branch>` from another checkout while the job branch is checked out in its worktree.
 
@@ -131,34 +131,25 @@ Use only `./taskctl` for task state, mdtask access, OpenSpec archival, validatio
 
 ## Skills and subagents
 
-Project skills live in `.agents/skills/` (Codex reads them there; `.claude/skills/` and `.github/skills/` are symlink mirrors). Rust engineering skills come from the pinned `.agents/vendor/rust-skills` submodule (`just setup` initializes it); never copy or fork its skill bodies.
+Skills live in `.agents/skills/`; `.claude/skills/` and `.github/skills/` are symlink mirrors. Subagents are defined in `.claude/agents/` and `.codex/agents/` under the same names. `just harness-check` validates both.
 
-Subagents are defined in `.claude/agents/` (Claude Code) and `.codex/agents/` (Codex) under the same names. Delegate when isolation helps, and do small or local work directly:
+- Before you commit a substantial behavior change, a contract change, or a Rust diff that matches the gate in `llm-rust-prompts.md`, get an independent `pr-reviewer` pass; for unsafe Rust, JNI, or async changes add `unsafe-code-auditor`, `jni-bridge-verifier`, or `async-cancel-safety`. For a small or mechanical change, inspect your own diff instead.
+- Delegate long Android test runs and their triage to `android-test-runner`.
 
-- Independent review before committing a substantial behavior change, a contract change, or a Rust diff that matches the gate in `llm-rust-prompts.md`: `pr-reviewer`; for unsafe Rust, JNI, or async changes add `unsafe-code-auditor`, `jni-bridge-verifier`, or `async-cancel-safety`. For a small or mechanical change, inspect your own diff instead.
-- Long test or benchmark runs and their triage: `rust-test-runner`, `android-test-runner`, `packet-smoke-debugger`, `perf-profiler`.
-- Baseline or fixture updates: `native-verifier` and `golden-blesser`, which write under isolation.
-
-Audit and review agents never modify files. Changes to skills, subagents, rules, hooks, or these entry points follow `.claude/rules/harness-maintenance.md`.
+Review and audit agents never modify files.
 
 ## Path-scoped rules
 
-File-area rules live in `.claude/rules/`. Claude Code loads them automatically when matching files are read; other tools should read the matching file when working in that area:
+File-area rules live in `.claude/rules/`. Claude Code loads them when a matching file is read; other tools read the matching file when they work in that area:
 
 - `vpnservice-protect-invariant.md`: outbound non-loopback sockets while VPN protection is active.
 - `android-vpn-lifecycle.md`: Android VPN/FGS and native tunnel lifecycle.
 - `network-fingerprint-privacy.md`: remembered-network keys, identifiers, and privacy logging.
 - `golden-bless-discipline.md`: golden fixtures and any blessing operation.
-- `rust-toolchain-pin.md`: Rust toolchain, Cargo, and lockfile changes.
 - `llm-rust-prompts.md`: authored or reviewed Rust changes.
-- `compose-preview.md`: Compose preview rendering and generated images.
-- `rds-spec.md`: Compose UI and RDS implementation.
-- `android-app-and-rust-concurrency-gotchas.md`: Android/Kotlin and native concurrency-sensitive code.
-- `harness-maintenance.md`: agent instructions, skills, subagents, rules, hooks, and their CI.
-- `ansible-molecule.md`: only work against the sibling deployment repository's Ansible/Molecule files.
 
 ## Design sources
 
-For UI work apply the [product principle](#product-principle) first, then use, in order, `DESIGN.md`, `docs/design-system.md`, the Compose theme implementation, and Roborazzi baselines. The `docs/design/rds/` preview deck is a visual reference for matching a screen (`rds-spec.md`). Implementation and verified baselines win when prose or the deck disagrees.
+For UI work apply the [product principle](#product-principle) first, then use, in order, `DESIGN.md`, `docs/design-system.md`, the Compose theme implementation, and Roborazzi baselines. The `docs/design/rds/` preview deck is a visual reference for matching a screen. Implementation and verified baselines win when prose or the deck disagrees.
 
 The local USB transport scenarios are a separate acceptance scope. They use the real VPN and native engines with a test-only datagram bridge. Do not claim direct device-to-LAN UDP or underlying-network bypass acceptance from this scope.

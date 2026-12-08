@@ -224,7 +224,7 @@ class HarnessLinkAuditorTest(unittest.TestCase):
             self.assertEqual("missing-policy.md", auditor.findings[0].reference)
 
     def _vendored_catalog(self, root: Path) -> None:
-        vendor = root / ".agents/vendor/rust-skills/skills"
+        vendor = root / ".agents/vendor/upstream/skills"
         (vendor / "central-skill").mkdir(parents=True)
         (vendor / "central-skill/SKILL.md").write_text(
             "See the `excluded-skill` skill, when it is installed.\n", encoding="utf-8"
@@ -232,7 +232,7 @@ class HarnessLinkAuditorTest(unittest.TestCase):
         (vendor / "excluded-skill").mkdir()
         (vendor / "excluded-skill/SKILL.md").write_text("Excluded.\n", encoding="utf-8")
         (root / ".agents/skills").mkdir(parents=True)
-        (root / ".agents/skills/central-skill").symlink_to("../vendor/rust-skills/skills/central-skill")
+        (root / ".agents/skills/central-skill").symlink_to("../vendor/upstream/skills/central-skill")
 
     def test_vendored_skill_may_name_an_unexposed_catalog_sibling(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

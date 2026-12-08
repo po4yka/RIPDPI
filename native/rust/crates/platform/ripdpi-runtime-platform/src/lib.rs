@@ -37,7 +37,7 @@
 //!   implement the JNI side. No `jni` dependency may be added here.
 //! - **No policy.** Strategy / adaptive *decision* logic is L3, not here.
 
-// Lint floor for unsafe-bearing crates (see the `rust-unsafe` skill): every
+// Lint floor for unsafe-bearing crates: every
 // `unsafe { ... }` block needs a preceding `// SAFETY:` note, and a block may
 // not bundle multiple unsafe operations under one comment. Matches the floor
 // already opted into by `ripdpi-privileged-ops` /

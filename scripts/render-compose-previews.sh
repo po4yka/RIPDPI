@@ -43,7 +43,7 @@ render tasks. The CLI ships the Gradle init script that supplies them.
 Install (one-time, macOS/Linux):
   curl -fsSL https://raw.githubusercontent.com/yschimke/skills/main/scripts/install.sh | bash
 
-Then re-run this script. See .claude/rules/compose-preview.md for the full contract.
+Then re-run this script.
 EOF
     exit 127
 fi

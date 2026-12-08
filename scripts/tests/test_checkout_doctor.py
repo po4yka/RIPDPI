@@ -151,26 +151,6 @@ class CheckoutDoctorTest(unittest.TestCase):
         ])
         self.assertEqual(before, (self.root / ".git/config").read_bytes())
 
-    def test_uninitialized_rust_skills_are_reported_without_initializing(self) -> None:
-        vendor = self.directory / "skills source"
-        self.git(self.directory, "clone", str(self.root), str(vendor))
-        (vendor / "skills/example").mkdir(parents=True)
-        (vendor / "skills/example/SKILL.md").write_text("Example\n", encoding="utf-8")
-        self.git(vendor, "add", "skills")
-        self.git(vendor, "commit", "-m", "Skills")
-        self.git(self.root, "-c", "protocol.file.allow=always", "submodule", "add",
-                 str(vendor), ".agents/vendor/rust-skills")
-        self.git(self.root, "commit", "-am", "Vendor skills")
-        clone = self.directory / "without submodules"
-        self.git(self.directory, "clone", str(self.root), str(clone))
-        code, report = self.diagnose(clone)
-        self.assertEqual(1, code)
-        self.assertEqual("uninitialized", report["rust_skills"]["state"])
-        self.assertFalse((clone / ".agents/vendor/rust-skills/skills").exists())
-        initialized_code, initialized = self.diagnose(self.root)
-        self.assertEqual(0, initialized_code)
-        self.assertEqual("ready", initialized["rust_skills"]["state"])
-
     def test_missing_directory_and_non_repository_return_structured_errors(self) -> None:
         for path in [self.directory, self.directory / "missing"]:
             with self.subTest(path=path):

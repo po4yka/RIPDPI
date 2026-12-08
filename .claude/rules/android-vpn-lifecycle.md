@@ -93,6 +93,4 @@ Rules:
 
 ### Cross-references
 
-- `rust-async-internals` skill — JNI-to-async bridge canonical pattern.
-- `rust-jni` skill — JNI panic safety and thread attachment discipline.
 - `network-fingerprint-privacy.md` rule — state that must survive kill includes per-network policy.

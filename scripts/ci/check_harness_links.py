@@ -135,7 +135,7 @@ class HarnessLinkAuditor:
     def __init__(self, root: Path, strict: bool) -> None:
         self.root = root
         self.claude_root = root / ".claude"
-        self.vendor_skills = root / ".agents" / "vendor" / "rust-skills" / "skills"
+        self.vendor_root = root / ".agents" / "vendor"
         self.strict = strict
         self.findings: list[Finding] = []
         self.walked = 0
@@ -204,8 +204,7 @@ class HarnessLinkAuditor:
                 if "/references/" not in src:
                     self._check_md_backtick_refs(raw_line, src, lineno)
                 self._check_bare_path_refs(raw_line, src, lineno)
-            if not self._is_vendored(src):
-                self._check_source_refs(raw_line, src, lineno)
+            self._check_source_refs(raw_line, src, lineno)
 
     def _tracked_source_files(self) -> list[str]:
         if self._source_files is None:
@@ -300,7 +299,7 @@ class HarnessLinkAuditor:
         return self._external_source_scopes[skill]
 
     def _is_vendored(self, src: str) -> bool:
-        return (self.root / src).resolve().is_relative_to(self.vendor_skills.resolve())
+        return (self.root / src).resolve().is_relative_to(self.vendor_root.resolve())
 
     def _check_skill_refs(self, line: str, src: str, lineno: int) -> None:
         for m in _RE_SKILL_NAME.finditer(line):
@@ -309,10 +308,9 @@ class HarnessLinkAuditor:
             rel = f".agents/skills/{skill_name}/SKILL.md"
             if local_path.exists():
                 continue
-            # A central skill names its siblings conditionally ("when it is
-            # installed"). A sibling in EXCLUDED_VENDOR_SKILLS still resolves
-            # in the pinned catalog, so the reference is verified, not dead.
-            if self._is_vendored(src) and (self.vendor_skills / skill_name / "SKILL.md").is_file():
+            # A vendored skill can name an upstream sibling that this repository
+            # does not expose; it resolves in the pinned upstream copy.
+            if self._is_vendored(src) and any(self.vendor_root.glob(f"*/skills/{skill_name}/SKILL.md")):
                 continue
             # Skill not in canonical project skills — treat as global (WARN, not DEAD)
             self.findings.append(Finding(

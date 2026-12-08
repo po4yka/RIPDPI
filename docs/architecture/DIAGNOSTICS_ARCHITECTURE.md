@@ -547,8 +547,7 @@ probe to the matching `ripdpi-diagnostics-*` crate, register it in the
 appropriate seam from the *registration flow* above (a stage runner, a lane
 adapter, a `Probe` impl, or a `StrategyCandidateSpec`), bump the schema
 version if the wire shape changes, and update the contract goldens under
-human supervision. The `diagnostics-system` skill owns the deeper
-`ScanRequest`/`ProbeTask` detail.
+human supervision.
 
 ---
 

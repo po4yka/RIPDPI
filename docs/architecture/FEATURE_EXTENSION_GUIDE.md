@@ -19,7 +19,7 @@ These hold regardless of which section you are in. A change that skips one of
 these breaks something downstream:
 
 - **`--locked` on every `cargo` invocation.** No silent dependency drift.
-  See [`.claude/rules/rust-toolchain-pin.md`](../../.claude/rules/rust-toolchain-pin.md).
+  See the `--locked` discipline in `.claude/rules/llm-rust-prompts.md`.
 - **Never bless goldens to "fix" a failing test.** Investigate first.
   `RIPDPI_BLESS_GOLDENS=1` needs explicit user authorization for the fixture family. See
   [`.claude/rules/golden-bless-discipline.md`](../../.claude/rules/golden-bless-discipline.md).
@@ -142,8 +142,7 @@ not through the slice — and `LUA_STEP_DESCRIPTOR` is registry-owned.
 - Run the desync packet-smoke scenarios — reproduce on-wire behavior before and
   after (`scripts/ci/run-rust-network-e2e.sh`, CLI packet smoke).
 - Both proxy mode and VPN/TUN mode apply strategies — verify the new step on
-  both paths (fake-TTL semantics differ between TUN and proxy; see the
-  `desync-engine` skill).
+  both paths (fake-TTL semantics differ between TUN and proxy).
 
 ### Non-root fallback
 
@@ -295,8 +294,6 @@ still function with no relay configured (proxy/VPN modes work standalone).
   result through `ripdpi-monitor-engine`.
 - Strategy-probe candidates are planned in `ripdpi-diagnostics-candidates` —
   extend the candidate planner there and keep capability gates explicit.
-- Use the `diagnostics-system` skill — it owns `ScanRequest`/`ScanReport`/
-  `ProbeTask` and the catalog pipeline.
 
 ### The probe registration seam
 
@@ -441,7 +438,6 @@ validated recommendations drive remembered-policy persistence.
    `NetworkSectionCodec`, `AdaptiveSectionCodec`, `RelaySectionCodec`,
    `WarpTunnelSectionCodec`, `RuntimeContextCodec`) and `RipDpiProxyJsonCodec`,
    then into the Rust config model.
-4. Use the `protobuf-schema-evolution` and `protobuf-datastore` skills.
 
 ### Compatibility checks
 
@@ -492,7 +488,6 @@ when `root_mode_authorized` is off or root is unavailable.
   it in the matching Kotlin coordinator.
 - For a discrete event (not a counter), use the **bounded event ring** — it is
   size-capped on purpose; do not make it unbounded.
-- Use the `rust-observability` skill for channel selection and redaction.
 
 ### Compatibility checks
 
@@ -655,14 +650,14 @@ tree, so a single edit to a manifest propagates to both languages.
 | Domain term definitions | [`GLOSSARY.md`](GLOSSARY.md) |
 | Module map, control flow, config flow | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | Crate taxonomy + dependency direction | [`NATIVE_RUST.md`](NATIVE_RUST.md) |
-| Desync chains, `TcpChainStep`, fake-TTL | `desync-engine` skill |
-| Scan pipeline, `ScanRequest`, probe families | `diagnostics-system` skill |
-| Telemetry channels, bounded ring, goldens | `rust-observability` skill |
-| Proto field discipline, Room protobuf round-trip | `protobuf-schema-evolution`, `protobuf-datastore` skills |
-| JNI export safety | `rust-jni` skill |
+| Desync chains, `TcpChainStep`, fake-TTL | `native/rust/crates/dpi/ripdpi-desync` |
+| Scan pipeline, `ScanRequest`, probe families | [`DIAGNOSTICS_ARCHITECTURE.md`](DIAGNOSTICS_ARCHITECTURE.md) |
+| Telemetry channels, bounded ring, goldens | [`TELEMETRY_CONTRACT.md`](TELEMETRY_CONTRACT.md) |
+| Proto field discipline, Room protobuf round-trip | [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) |
+| JNI export safety | [`JNI_CONTRACT.md`](JNI_CONTRACT.md) |
 | Golden bless discipline | [`.claude/rules/golden-bless-discipline.md`](../../.claude/rules/golden-bless-discipline.md) |
 | Socket-protect invariant | [`.claude/rules/vpnservice-protect-invariant.md`](../../.claude/rules/vpnservice-protect-invariant.md) |
 | Network-fingerprint privacy | [`.claude/rules/network-fingerprint-privacy.md`](../../.claude/rules/network-fingerprint-privacy.md) |
 | VPN lifecycle / process-death persistence | [`.claude/rules/android-vpn-lifecycle.md`](../../.claude/rules/android-vpn-lifecycle.md) |
-| Toolchain pin / `--locked` discipline | [`.claude/rules/rust-toolchain-pin.md`](../../.claude/rules/rust-toolchain-pin.md) |
+| Toolchain pin / `--locked` discipline | `native/rust/rust-toolchain.toml`, `.claude/rules/llm-rust-prompts.md` |
 | Project rules, CI jobs, skills index | [`AGENTS.md`](../../AGENTS.md) |

@@ -24,8 +24,7 @@ use crate::wireguard::{
 ///
 /// Replaces the previous `anyhow::Error` return so callers can match on the
 /// failure mode without string-sniffing. Motivated by the typed-error gate in
-/// `.claude/rules/llm-rust-prompts.md` and the error-handling discipline in the
-/// `rust-discipline` skill (finding M15).
+/// `.claude/rules/llm-rust-prompts.md` (finding M15).
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum WarpProbeError {

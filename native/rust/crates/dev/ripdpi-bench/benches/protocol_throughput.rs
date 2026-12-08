@@ -24,7 +24,7 @@
 //!
 //! Baselines are intentionally NOT committed from a developer machine —
 //! Criterion numbers are host-dependent and a dev-box baseline would gate CI on
-//! noise. The `regression-detector` baseline must be captured on the CI
+//! noise. The baseline must be captured on the CI
 //! reference runner; see the crate README.
 
 use std::time::Duration;

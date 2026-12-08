@@ -13,7 +13,6 @@ transports — it is gated by the `ws_tunnel_enabled` / `ws_tunnel_mode` setting
 `ws_tunnel_enabled` / `ws_tunnel_mode` / `ws_tunnel_fake_sni` settings; the
 MTProto obfuscated2 framing; validated TLS profile configuration; the Telegram
 DC IP database. Profile size hints do not measure the serialized ClientHello.
-See the `ws-tunnel-telegram` skill.
 
 ## Dependency direction
 
@@ -29,7 +28,7 @@ No privileged operations — runs fully on non-rooted devices. See
 ## Extension checklist
 
 1. Changes to DC routing, obfuscated2 classification, or the ClientHello
-   fingerprint go through the `ws-tunnel-telegram` skill.
+   fingerprint need review against the Telegram DC and obfuscated2 tests in this crate.
 2. Keep TLS profile configuration checks and measure packet sizes separately.
 
 ---

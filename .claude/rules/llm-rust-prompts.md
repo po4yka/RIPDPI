@@ -13,16 +13,16 @@ LLM-generated Rust can pass build and test gates while still containing UB, dead
 1. **Pin versions in the prompt.** Quote each relevant package and version from the current `Cargo.lock`, never from a stored example or memory.
 2. **Specify runtime flavor.** `multi_thread(N)` vs `current_thread`. The cancel-safety rules differ.
 3. **Require a cancel-safety annotation on every async fn.** Phrase as: "Give each async fn you produce a `# Cancel safety:` rustdoc section that starts with `cancel-safe: <reason>` or `NOT cancel-safe: <reason>`." This walks every function, and it is the form the `async-cancel-safety` agent checks. "Write cancel-safe code" alone is ignored.
-4. **Require `// SAFETY:` blocks for every `unsafe` block.** List invariants per-pointer/per-fd, matching the format in the `rust-unsafe` skill.
+4. **Require `// SAFETY:` blocks for every `unsafe` block.** List invariants per-pointer/per-fd.
 5. **Require a call-site usage example for non-trivial lifetime signatures.** Forces the model out of local optimization; surfaces lifetime laundering at write time.
 6. **Do not delegate trait hierarchy design.** Write the trait + doc contract by hand, then delegate implementations. Strategic errors here are expensive to undo.
-7. **Do not delegate `unsafe` byte-buffer parsing without explicit alignment context.** Specify the source of bytes ("from network, alignment unknown" or "from `Vec<u8>`, 8-byte aligned"). See the `rust-unsafe` skill section on "Pointer reads from untrusted byte buffers".
+7. **Do not delegate `unsafe` byte-buffer parsing without explicit alignment context.** Specify the source of bytes ("from network, alignment unknown" or "from `Vec<u8>`, 8-byte aligned").
 
 Give the delegate a concrete oracle (the failing test, compiler output, or gate command). Before you or a delegate guess a type, lifetime, or trait bound, query rust-analyzer. Without a rust-analyzer server, `cargo doc --locked --no-deps` answers cross-crate signatures and `cargo expand -p <crate> <module>` answers macro questions.
 
 ### Diff acceptance gate
 
-Any AI-generated diff that touches **any** of the following requires a separate read-only `pr-reviewer` pass (add `rust-api-auditor`, `unsafe-code-auditor`, or `async-cancel-safety` where they match) before commit; the author then fixes the findings:
+Any AI-generated diff that touches **any** of the following requires a separate read-only `pr-reviewer` pass (add `unsafe-code-auditor` or `async-cancel-safety` where they match) before commit; the author then fixes the findings:
 
 - `unsafe` block (any)
 - `.unwrap()` or `.expect()` outside tests
@@ -67,12 +67,4 @@ Skim AI-generated Rust diffs first for these patterns. Each one is a 70%+ predic
 
 ### `--locked` discipline
 
-Every agent-issued Cargo command passes `--locked`, so a dependency vetted by `cargo deny --locked check` cannot drift silently and `Cargo.lock` gains no unrelated diff. Only `cargo update -p <crate> --precise <version>` and `cargo update --workspace` bump dependencies, each in its own PR; `rust-toolchain-pin.md` covers the toolchain channel.
-
-### Cross-references
-
-- `rust-discipline` skill — lifetime, blanket-impl, and stack-array sentinels.
-- `rust-lints` skill — `[workspace.lints]` and `clippy.toml` that catch the sentinels at build time.
-- `rust-async-internals` skill — cancel-safety annotations, Drop contracts, `CancellationToken` patterns.
-- `rust-test-tools` and `rust-sanitizers-miri` skills — loom, proptest, fuzz, mutants, and the Miri job.
-- `rust-security` skill — RUSTSEC triage SLA for `cargo audit` advisories.
+Every agent-issued Cargo command passes `--locked`, so a dependency vetted by `cargo deny --locked check` cannot drift silently and `Cargo.lock` gains no unrelated diff. Only `cargo update -p <crate> --precise <version>` and `cargo update --workspace` bump dependencies, each in its own PR; `native/rust/rust-toolchain.toml` pins the toolchain, and `scripts/ci/check_native_architecture_contracts.py` requires the `clippy.toml` `msrv` to match it.

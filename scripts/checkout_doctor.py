@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect the current Git checkout and agent prerequisites without changing them."""
+"""Inspect the current Git checkout without changing it."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import subprocess
 from pathlib import Path
 
 
-RUST_SKILLS = ".agents/vendor/rust-skills"
 REPOSITORY_ENVIRONMENT = frozenset({
     "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
     "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX",
@@ -56,26 +55,12 @@ def worktrees(path: Path, common_git_dir: str) -> list[dict]:
     return entries
 
 
-def rust_skills(root: Path) -> dict:
-    indexed = value(root, "ls-files", "--stage", "--", RUST_SKILLS)
-    if not indexed or not indexed.startswith("160000 "):
-        return {"state": "not_applicable"}
-    result = git(root, "submodule", "status", "--", RUST_SKILLS)
-    if result.returncode or not result.stdout:
-        return {"state": "unavailable"}
-    marker = result.stdout[0]
-    state = {"-": "uninitialized", "+": "different_commit", "U": "conflict", " ": "ready"}.get(marker, "unavailable")
-    if state == "ready" and not (root / RUST_SKILLS / "skills").is_dir():
-        state = "missing_catalog"
-    return {"path": str(root / RUST_SKILLS), "state": state}
-
-
 def inspect_checkout(path: Path) -> dict:
     path = path.resolve()
     report = {
         "path": str(path), "root": None, "branch": None, "head": None,
         "bare": None, "git_dir": None, "common_git_dir": None,
-        "worktrees": [], "rust_skills": {"state": "not_applicable"}, "issues": [],
+        "worktrees": [], "issues": [],
         "ignored_git_environment": sorted(REPOSITORY_ENVIRONMENT.intersection(os.environ)),
     }
     if not path.is_dir():
@@ -101,12 +86,6 @@ def inspect_checkout(path: Path) -> dict:
             )
         else:
             report["root"] = str(Path(report["root"]).resolve())
-            report["rust_skills"] = rust_skills(Path(report["root"]))
-            if report["rust_skills"]["state"] not in {"ready", "not_applicable"}:
-                report["issues"].append(
-                    f"Rust skills: {report['rust_skills']['state']}. "
-                    "Inspect the submodule before reading vendored skills."
-                )
         if not report["head"]:
             report["issues"].append("HEAD has no resolvable commit.")
     except (OSError, subprocess.TimeoutExpired, ValueError) as error:
@@ -118,7 +97,6 @@ def display(report: dict) -> None:
     for key in ("path", "root", "branch", "head", "bare", "git_dir", "common_git_dir"):
         fallback = "detached HEAD" if key == "branch" and report["head"] else "unavailable"
         print(f"{key}: {report[key] if report[key] is not None else fallback}")
-    print(f"rust_skills: {report['rust_skills']['state']}")
     if report["ignored_git_environment"]:
         print(f"ignored_git_environment: {', '.join(report['ignored_git_environment'])}")
     # A resolved checkout needs only the problem entries; listing every usable worktree costs agent context.
