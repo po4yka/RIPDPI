@@ -30,7 +30,7 @@ jobs:
         with:
           toolchain: nightly-2026-11-13
       - name: Install cargo-fuzz
-        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
           tool: cargo-fuzz@0.13.2
       - name: Run fuzz targets
