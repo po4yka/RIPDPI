@@ -483,7 +483,7 @@ checksum = "144e573728da132683b9488acd528274c790e07fc06ff81ee29f9d8f8b1041e0"
 dependencies = [
  "blowfish",
  "pbkdf2",
- "sha2 0.11.2",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -1595,7 +1595,7 @@ dependencies = [
  "quote",
  "sha3",
  "strum",
- "syn 2.0.119",
+ "syn 3.0.10",
  "unicode-ident",
  "void",
 ]
@@ -1816,7 +1816,7 @@ dependencies = [
  "keccak",
  "rand_core 0.10.1",
  "serde",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "signature 3.0.0",
  "strobe-rs",
  "subtle",
@@ -2786,7 +2786,7 @@ dependencies = [
  "hkdf",
  "hybrid-array",
  "rand_core 0.10.1",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "subtle",
  "x25519-dalek",
  "zeroize",
@@ -3526,7 +3526,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "shadowsocks",
  "tokio",
  "tokio-boring",
@@ -4152,7 +4152,7 @@ dependencies = [
  "bytes",
  "hkdf",
  "hpke",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 1.0.69",
 ]
 
@@ -4259,7 +4259,7 @@ dependencies = [
  "elliptic-curve 0.14.3",
  "primefield",
  "primeorder 0.14.0",
- "sha2 0.11.2",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -4285,7 +4285,7 @@ dependencies = [
  "fiat-crypto",
  "primefield",
  "primeorder 0.14.0",
- "sha2 0.11.2",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -4313,7 +4313,7 @@ dependencies = [
  "elliptic-curve 0.14.3",
  "primefield",
  "primeorder 0.14.0",
- "sha2 0.11.2",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -4339,7 +4339,7 @@ dependencies = [
  "futures",
  "log",
  "rand 0.10.4",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "tokio",
  "windows 0.62.2",
@@ -4620,7 +4620,7 @@ dependencies = [
  "pbkdf2",
  "rand_core 0.10.1",
  "scrypt",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "spki 0.8.1",
 ]
 
@@ -5584,7 +5584,7 @@ dependencies = [
  "md5",
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "tokio",
  "tokio-boring",
@@ -6050,7 +6050,7 @@ dependencies = [
  "ripdpi-tls-profiles",
  "rustls",
  "serde_json",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "socket2",
  "thiserror 2.0.21",
  "tokio",
@@ -6259,7 +6259,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "tokio",
  "tokio-boring",
  "tokio-rustls",
@@ -6560,7 +6560,7 @@ dependencies = [
  "ripdpi-root-helper-protocol",
  "serde",
  "serde_json",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "tracing",
  "tracing-subscriber",
 ]
@@ -6900,7 +6900,7 @@ dependencies = [
  "ripdpi-packets",
  "rustls",
  "serde_json",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "tracing",
  "webpki-roots",
@@ -6930,7 +6930,7 @@ dependencies = [
  "local-network-fixture",
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "tokio",
  "tokio-boring",
@@ -7261,7 +7261,7 @@ dependencies = [
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
  "ripdpi-vless",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "tokio",
  "tokio-boring",
@@ -7316,7 +7316,7 @@ dependencies = [
  "pkcs1 0.8.0-rc.4",
  "pkcs8 0.11.0",
  "rand_core 0.10.1",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "signature 3.0.0",
  "spki 0.8.1",
  "zeroize",
@@ -7402,7 +7402,7 @@ dependencies = [
  "scrypt",
  "sec1 0.8.1",
  "sha1",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "sha3",
  "signature 3.0.0",
  "spki 0.8.1",
@@ -7691,7 +7691,7 @@ dependencies = [
  "cfg-if",
  "pbkdf2",
  "salsa20 0.11.0",
- "sha2 0.11.2",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -7932,9 +7932,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -8303,7 +8303,7 @@ dependencies = [
  "rsa 0.10.0-rc.18",
  "sec1 0.8.1",
  "sha1",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "signature 3.0.0",
  "ssh-cipher",
  "ssh-encoding",
@@ -9508,7 +9508,7 @@ dependencies = [
  "safelog",
  "serde",
  "sha1",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "sha3",
  "shake",
  "signature 3.0.0",
