@@ -5,7 +5,7 @@ area: diagnostics
 priority: medium
 ---
 
-Pending verification: 'Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: a diagnostics run on a mobile network shows the target class and the destination AS in the results and in a redacted export, with no user-network address.'
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: a diagnostics run on a mobile network shows the target class and the destination AS in the results and in a redacted export, with no user-network address.
 
 ## Goal
 

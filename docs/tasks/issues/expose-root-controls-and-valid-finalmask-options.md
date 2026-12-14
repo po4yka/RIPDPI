@@ -21,4 +21,4 @@ Make root strategies reachable and opt-in from the Settings UI, and show Finalma
 
 - UI controls writer owns `SettingsPreferenceSections.kt`, `RootModeStrategiesScreen.kt`, `RelayFields.kt`, focused tests, and this task/OpenSpec change.
 - UI controls writer owns any new root-mode string keys in locale resources; other concurrent writers use separate worktrees and must rebase before integration.
-- `docs/tasks/board.md` and locale resource sets are serialized at integration on `main`.
+- Locale resource sets are serialized at integration on `main`.

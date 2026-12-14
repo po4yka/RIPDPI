@@ -20,4 +20,4 @@ Diagnostic rows with no action are presented as information, while rows with a d
 ## Ownership
 
 - Diagnostics UI writer owns diagnostic row call sites, `HistoryCards.kt`, `HistoryDetailSheets.kt`, focused tests, and this task/OpenSpec change.
-- `docs/tasks/board.md` is generated and serialized at integration. No locale resource changes.
+- No locale resource changes.

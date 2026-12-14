@@ -104,7 +104,7 @@ pre-commit:
       run: python3 scripts/ci/check_harness_cargo_locked.py
 
     task-backlog:
-      glob: "docs/tasks/issues/**"
+      # No glob: a commit that only deletes a task file must still be checked.
       run: python3 scripts/ci/check_backlog.py
 
 commit-msg:

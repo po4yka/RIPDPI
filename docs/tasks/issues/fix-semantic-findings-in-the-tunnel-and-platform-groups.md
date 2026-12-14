@@ -12,7 +12,7 @@ The `tunnel` and `platform` groups have zero `tangle`, `shallow-module`, and `fi
 
 ## Acceptance criteria
 
-The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407413965236-fix-semantic-findings-in-the-tunnel-and-platform-groups/`.
+The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407413965236-fix-semantic-findings-in-the-tunnel-and-platform-groups/` (at revision `7d9364421d`).
 
 ## Counts on `0f6af0c071` (Linux index)
 

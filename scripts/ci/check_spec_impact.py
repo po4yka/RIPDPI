@@ -17,7 +17,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-CODE = re.compile(r"^(app|core/[^/]+)/src/main/|^native/rust/crates/.+/src/")
+# Every production source set (main, flavors, editions) of app and every core module;
+# resources and Rust dev crates do not carry specified behavior.
+CODE = re.compile(r"^(app|core/.+?)/src/(?!test|androidTest)[^/]+/(?!res/)|^native/rust/crates/(?!dev/).+/src/")
 TEST = re.compile(r"/src/(test|androidTest)[^/]*/|^native/rust/crates/.+/tests/|_tests?\.rs$|/tests?\.rs$")
 SPEC = re.compile(r"^docs/specs/.+\.md$")
 TRAILER = re.compile(r"^Spec-Impact:\s*none\s*$", re.MULTILINE | re.IGNORECASE)
@@ -49,6 +51,10 @@ def main(argv: list[str]) -> int:
             print(f"spec-impact: {warning}", file=sys.stderr)
         return 0
     if len(argv) == 2 and argv[0] == "--range":
+        base = argv[1].split("..")[0]
+        if subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"], capture_output=True, check=False).returncode:
+            print(f"::warning title=Spec impact::base {base} is not in this clone (force push?); check skipped")
+            return 0
         for sha in git("rev-list", "--no-merges", argv[1]).split():
             files = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).split()
             for warning in warnings(files, git("log", "-1", "--format=%B", sha)):

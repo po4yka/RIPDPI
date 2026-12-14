@@ -12,7 +12,7 @@ The `runtime` group has zero `tangle`, `shallow-module`, and `field-leak` findin
 
 ## Acceptance criteria
 
-The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407335377565-fix-semantic-findings-in-the-runtime-group/`.
+The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407335377565-fix-semantic-findings-in-the-runtime-group/` (at revision `7d9364421d`).
 
 ## Counts on `0f6af0c071` (Linux index)
 

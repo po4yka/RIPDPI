@@ -13,4 +13,4 @@ The crates in `dpi`, `runtime`, `tunnel`, and `diagnostics` reach the OS only th
 
 ## Acceptance criteria
 
-The requirements, design, steps, and evidence are in `openspec/changes/rst-1796376195151323-w2-route-engine-os-calls-through-platform-port/`.
+The requirements, design, steps, and evidence are in `openspec/changes/rst-1796376195151323-w2-route-engine-os-calls-through-platform-port/` (at revision `7d9364421d`).

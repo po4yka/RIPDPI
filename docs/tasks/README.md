@@ -34,7 +34,7 @@ What must be true when the task is done and why.
 
 ```bash
 just task-new ui     # print a new ID for the area
-just task-ready      # tasks without blockers, highest priority first
+just task-ready      # tasks with no blocked_by, Blocked:, or Pending verification:, highest priority first
 just task-check      # validate the backlog
 ```
 

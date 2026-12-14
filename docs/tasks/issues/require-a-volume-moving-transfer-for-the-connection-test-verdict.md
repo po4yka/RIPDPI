@@ -6,7 +6,7 @@ priority: high
 parent: EPC-1795615697939690
 ---
 
-Pending verification: 'Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: the onboarding connection test reports Verified against a server with payload controls and reports that volume was not tested against a server without them. After this task closes, run ./taskctl close purge SVC-1795615846684850; its done record stays until this incoming reference goes.'
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: the onboarding connection test reports Verified against a server with payload controls and reports that volume was not tested against a server without them.
 
 ## Goal
 

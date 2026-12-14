@@ -5,7 +5,7 @@ area: diagnostics
 priority: low
 ---
 
-Pending verification: 'Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: a user-built chain of three or more hops with one stalling hop reports that hop and the byte count at the stop.'
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: a user-built chain of three or more hops with one stalling hop reports that hop and the byte count at the stop.
 
 ## Goal
 

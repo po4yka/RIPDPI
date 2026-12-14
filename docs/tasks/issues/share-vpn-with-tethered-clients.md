@@ -15,7 +15,7 @@ Let a rooted device route traffic from its tethering clients through the active 
 - With sharing on, a hotspot client's TCP, UDP, and DNS traffic uses the tunnel; IPv6 and tunnel loss do not open a direct path.
 - Disconnect, turning the setting or root mode off, and process death restore the device's routing state.
 - Per-app routing still blocks local apps; the default and non-root behavior is unchanged.
-- The requirements in `openspec/changes/root-tether-vpn-sharing` pass on a physical rooted device.
+- The requirements in `openspec/changes/root-tether-vpn-sharing` (at revision `7d9364421d`) pass on a physical rooted device.
 
 ## Remaining steps
 

@@ -20,4 +20,4 @@ Keep every navigation rail destination reachable on short screens with large tex
 ## Ownership
 
 - Accessibility UI writer owns `RipDpiNavRail.kt`, `DnsSettingsCards.kt`, focused tests, and this task/OpenSpec change.
-- `DnsSettingsCards.kt` is serialized with the DNS protocol work; DNS writer confirmed no edits there. `docs/tasks/board.md` is generated at integration.
+- `DnsSettingsCards.kt` is serialized with the DNS protocol work; DNS writer confirmed no edits there.

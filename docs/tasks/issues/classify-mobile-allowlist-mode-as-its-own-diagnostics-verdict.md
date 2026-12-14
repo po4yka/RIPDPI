@@ -5,7 +5,7 @@ area: diagnostics
 priority: medium
 ---
 
-Pending verification: 'Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: on a network with an allowlist regime (permitted domains reachable, foreign addresses and UDP blocked) diagnostics shows the allowlist verdict and the narrowed transports; on a network where every target fails it does not.'
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f). A device run remains: on a network with an allowlist regime (permitted domains reachable, foreign addresses and UDP blocked) diagnostics shows the allowlist verdict and the narrowed transports; on a network where every target fails it does not.
 
 ## Goal
 

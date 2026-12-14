@@ -71,5 +71,5 @@ The implementation MUST land R1 and R2 before R3 and R4 are accepted, and R3 MUS
 
 ####### Scenario: Blocked child cannot start early
 
-- **WHEN** `./taskctl ready` is run while R2 is not done
+- **WHEN** `just task-ready` is run while R2 is not done
 - **THEN** R3 and R4 are not in the ready frontier

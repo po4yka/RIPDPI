@@ -12,7 +12,7 @@ The `foundation` and `dns` groups have zero `tangle`, `shallow-module`, and `fie
 
 ## Acceptance criteria
 
-The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407475082009-narrow-foundation-and-dns-shared-apis-for-the-semantic-gate/`.
+The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407475082009-narrow-foundation-and-dns-shared-apis-for-the-semantic-gate/` (at revision `7d9364421d`).
 
 ## Counts on `0f6af0c071` (Linux index)
 

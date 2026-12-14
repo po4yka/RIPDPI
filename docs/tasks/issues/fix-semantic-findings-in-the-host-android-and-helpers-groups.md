@@ -12,7 +12,7 @@ The `android` and `helpers` groups have zero `tangle`, `shallow-module`, and `fi
 
 ## Acceptance criteria
 
-The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407543326815-fix-semantic-findings-in-the-host-android-and-helpers-groups/`.
+The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407543326815-fix-semantic-findings-in-the-host-android-and-helpers-groups/` (at revision `7d9364421d`).
 
 ## Counts on `0f6af0c071` (Linux index)
 

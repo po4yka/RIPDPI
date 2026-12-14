@@ -12,7 +12,7 @@ The `dpi` group has zero `tangle`, `shallow-module`, and `field-leak` findings a
 
 ## Acceptance criteria
 
-The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407446172123-fix-semantic-findings-in-dpi-configuration-and-desync-runtime/`.
+The requirements, design, steps, and evidence are in `openspec/changes/rst-1796407446172123-fix-semantic-findings-in-dpi-configuration-and-desync-runtime/` (at revision `7d9364421d`).
 
 ## Counts on `0f6af0c071` (Linux index)
 

@@ -6,7 +6,7 @@ priority: medium
 parent: EPC-1795615697939690
 ---
 
-Pending verification: 'Merged; remote CI passed (run 46009834608 on d9aa00b99f). The verification rows read Pending and local_evidence is empty, although the Evidence section lists passed tests and gates: copy that evidence into verification.md before closure. A device run remains: Share on a keyed local AmneziaWG row opens the share sheet with a complete .conf file, and a subscription-owned row has no Share.'
+Pending verification: Merged; remote CI passed (run 46009834608 on d9aa00b99f). The verification rows read Pending and local_evidence is empty, although the Evidence section lists passed tests and gates: copy that evidence into verification.md before closure. A device run remains: Share on a keyed local AmneziaWG row opens the share sheet with a complete .conf file, and a subscription-owned row has no Share.
 
 ## Goal
 

@@ -58,7 +58,7 @@ and validate its exact revision.
 ### Requirement: REQ-MIRROR-SCOPE-ISOLATION — Schema-only client change
 
 A deployment-contract mirror change MUST limit client changes to vendored
-contract resources and its own task/OpenSpec records. It MUST NOT add or change
+contract resources and its own task records. It MUST NOT add or change
 Kotlin or Rust runtime consumers, Android resources, signer or relay behavior,
 device behavior, telemetry delivery, alerting, firewall enforcement, or network
 enforcement unless a separate task and specification explicitly own that work.
@@ -67,7 +67,7 @@ enforcement unless a separate task and specification explicitly own that work.
 
 - **WHEN** a deployment-contract mirror change is reviewed
 - **THEN** application and native runtime sources remain unchanged and only the
-  task-owned vendored contract payloads and task/OpenSpec records differ
+  task-owned vendored contract payloads and task records differ
 
 #### Scenario: Evidence-schema boundary review
 
@@ -77,7 +77,7 @@ enforcement unless a separate task and specification explicitly own that work.
 
 #### Scenario: Hosted validation boundary
 
-- **WHEN** local mirror, task, OpenSpec, architecture, and applicable contract
+- **WHEN** local mirror, task, architecture, and applicable contract
   checks pass
 - **THEN** completion remains pending until required hosted checks pass for the
   exact published client commit

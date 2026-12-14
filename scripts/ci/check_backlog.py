@@ -2,7 +2,7 @@
 """Validate the task backlog in docs/tasks/issues, list ready tasks, or allocate an ID.
 
     check_backlog.py            validate every task file
-    check_backlog.py --ready    print tasks without blockers
+    check_backlog.py --ready    print tasks without blockers, a Blocked: line, or a Pending verification: line
     check_backlog.py --new-id AREA
 """
 
@@ -28,20 +28,23 @@ FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
 
 def parse(path: Path) -> dict[str, str]:
-    match = FRONTMATTER.match(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    match = FRONTMATTER.match(text)
     if not match:
         raise ValueError("missing frontmatter")
     fields: dict[str, str] = {}
     for line in match.group(1).splitlines():
         key, sep, value = line.partition(":")
         if not sep:
-            raise ValueError(f"bad frontmatter line: {line!r}")
-        fields[key.strip()] = value.strip()
+            raise ValueError(f"bad frontmatter line: {line!r}; use one 'key: value' per line")
+        fields[key.strip()] = value.strip().strip("\"'")
+    body = text[match.end():].lstrip()
+    fields["_waiting"] = "yes" if body.startswith(("Blocked:", "Pending verification:")) else ""
     return fields
 
 
 def refs(value: str) -> list[str]:
-    return [item.strip() for item in value.strip("[]").split(",") if item.strip()]
+    return [item.strip().strip("\"'") for item in value.strip("[]").split(",") if item.strip()]
 
 
 def load(issues: Path) -> tuple[dict[str, dict[str, str]], list[str]]:
@@ -55,7 +58,7 @@ def load(issues: Path) -> tuple[dict[str, dict[str, str]], list[str]]:
             continue
         fields["_file"] = path.name
         missing = [key for key in REQUIRED if not fields.get(key)]
-        unknown = sorted(set(fields) - set(REQUIRED) - set(OPTIONAL) - {"_file"})
+        unknown = sorted(set(fields) - set(REQUIRED) - set(OPTIONAL) - {"_file", "_waiting"})
         if missing:
             errors.append(f"{path.name}: missing {', '.join(missing)}")
             continue
@@ -93,7 +96,7 @@ def main(argv: list[str]) -> int:
         return 1
     if argv == ["--ready"]:
         for fields in sorted(tasks.values(), key=lambda f: (PRIORITIES.index(f["priority"]), f["id"])):
-            if not refs(fields.get("blocked_by", "")):
+            if not refs(fields.get("blocked_by", "")) and not fields["_waiting"]:
                 print(f"{fields['id']}  {fields['priority']:<8}  {fields['title']}")
     elif argv:
         print(__doc__, file=sys.stderr)

@@ -7,7 +7,7 @@ Define the completion contract for the Material 3 UI and UX overhaul epic.
 
 ### Requirement: REQ-EPC-1793256695505524-001 — Child changes complete
 
-The epic MUST close only after the theme foundation, adaptive app shell, component facade, and screen layout child tasks are done and their OpenSpec changes are archived.
+The epic MUST close only after the theme foundation, adaptive app shell, component facade, and screen layout child tasks are done.
 
 #### Scenario: Close the epic
 
