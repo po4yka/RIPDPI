@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-10-30
-goal: SVC-1793330036179924 Decouple SSH editor from engine probe contracts

@@ -1,19 +1,11 @@
 ---
 id: DGN-1790339654179112
 title: Remove inert diagnostic row actions
-kind: bug
-status: review
 area: diagnostics
 priority: medium
-owner: Diagnostics UI
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: remove-inert-diagnostic-row-actions
-created: 2026-09-25
-updated: 2026-09-25
-status_detail: Diagnostic and history row Compose semantics tests, app lint, and staticAnalysis passed; device and remote CI pending.
 ---
+
+Pending verification: Diagnostic and history row Compose semantics tests, app lint, and staticAnalysis passed; device and remote CI pending.
 
 ## Goal
 

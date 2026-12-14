@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-12
-goal: SVC-1794477234440384 Recover established WireGuard WebSocket sessions

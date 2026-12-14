@@ -1,19 +1,12 @@
 ---
 id: UIX-1795661310559744
 title: Share AmneziaWG servers as full .conf files
-kind: feature
-status: review
 area: ui
 priority: medium
-owner: unassigned
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: required
-openspec_change: uix-1795661310559744-share-amneziawg-servers
-created: 2026-11-26
-updated: 2026-11-26
-status_detail: 'Merged; remote CI passed (run 46009834608 on d9aa00b99f). The verification rows read Pending and local_evidence is empty, although the Evidence section lists passed tests and gates: copy that evidence into verification.md before closure. A device run remains: Share on a keyed local AmneziaWG row opens the share sheet with a complete .conf file, and a subscription-owned row has no Share.'
 ---
+
+Pending verification: 'Merged; remote CI passed (run 46009834608 on d9aa00b99f). The verification rows read Pending and local_evidence is empty, although the Evidence section lists passed tests and gates: copy that evidence into verification.md before closure. A device run remains: Share on a keyed local AmneziaWG row opens the share sheet with a complete .conf file, and a subscription-owned row has no Share.'
 
 ## Goal
 

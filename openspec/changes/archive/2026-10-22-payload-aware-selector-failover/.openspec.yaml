@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-10-22
-goal: TRN-1792659369802828 Verify payloads before automatic selector failover

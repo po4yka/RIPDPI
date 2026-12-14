@@ -1,19 +1,11 @@
 ---
 id: UIX-1791912007411833
 title: Correct audited German localization
-kind: bug
-status: review
 area: ui
 priority: high
-owner: Localization maintainers
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: fix-audited-german-localization
-created: 2026-10-13
-updated: 2026-10-14
-status_detail: Published all main commits with explicit authorization. Combined checks passed; hosted CI is in progress and the real Simple bundle remains absent.
 ---
+
+Pending verification: Published all main commits with explicit authorization. Combined checks passed; hosted CI is in progress and the real Simple bundle remains absent.
 
 ## Goal
 

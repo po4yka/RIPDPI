@@ -1,19 +1,11 @@
 ---
 id: DGN-1791532838740620
 title: Validate real HTTP3 request and response diagnostics
-kind: feature
-status: review
 area: diagnostics
 priority: high
-owner: http3-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: true-http3-diagnostics
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: Implementation and combined local gates passed; remote CI, APK producer artifact and device acceptance remain separate.
 ---
+
+Pending verification: Implementation and combined local gates passed; remote CI, APK producer artifact and device acceptance remain separate.
 
 ## Goal
 

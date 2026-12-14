@@ -1,19 +1,11 @@
 ---
 id: VPN-1794158885036621
 title: Repair VPN-10 root backend lifecycle and ownership
-kind: bug
-status: review
 area: vpn
 priority: high
-owner: vpn10-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: repair-nfqws2-lifecycle
-created: 2026-11-08
-updated: 2026-11-08
-status_detail: Five separate repair commits passed combined local checks and independent review; hosted CI and authorized root/device acceptance remain open.
 ---
+
+Pending verification: Five separate repair commits passed combined local checks and independent review; hosted CI and authorized root/device acceptance remain open.
 
 ## Goal
 

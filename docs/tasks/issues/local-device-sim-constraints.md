@@ -1,19 +1,11 @@
 ---
 id: DGN-1791525730340153
 title: Explain local device and SIM constraints in diagnostics
-kind: feature
-status: review
 area: diagnostics
 priority: high
-owner: sim-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: local-sim-constraints
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: Implementation and local gates passed; hosted CI, physical-device and APK artifact acceptance remain pending.
 ---
+
+Pending verification: Implementation and local gates passed; hosted CI, physical-device and APK artifact acceptance remain pending.
 
 ## Goal
 

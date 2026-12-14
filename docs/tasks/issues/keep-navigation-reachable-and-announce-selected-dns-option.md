@@ -1,19 +1,11 @@
 ---
 id: UIX-1790339952138380
 title: Keep navigation reachable and announce selected DNS option
-kind: bug
-status: review
 area: ui
 priority: medium
-owner: Accessibility UI
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: navigation-and-dns-selection-accessibility
-created: 2026-09-25
-updated: 2026-09-25
-status_detail: Short-landscape navigation and DNS selected semantics tests, app lint, and staticAnalysis passed; device and remote CI pending.
 ---
+
+Pending verification: Short-landscape navigation and DNS selected semantics tests, app lint, and staticAnalysis passed; device and remote CI pending.
 
 ## Goal
 

@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-12
-goal: RST-1794478552541413 Handle WebSocket control messages inside the carrier

@@ -6,7 +6,7 @@ It does not change the original archive or its generated receipts.
 - Tested source: `0f0ef85bb7d658fe88a9f9206324ae7731675517`.
 - Integration base: `b6c7274ebb6d59e64cf3502a88e80d4a8bb13351`.
 - Historical tested source: `2215d745483395d636512589176fdbbe3168ffcb`.
-- Historical record: [archived verification](../../openspec/changes/archive/2026-11-10-rly14-cloudflare-publish-fixes/verification.md).
+- Historical record: archived verification, `openspec/changes/archive/2026-11-10-rly14-cloudflare-publish-fixes/verification.md` at repository revision `7d9364421d`.
 
 Main advanced during integration. Its commits already supplied the constant
 naming and Trojan guard repairs. The rebase keeps those incoming versions and

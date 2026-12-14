@@ -1,20 +1,12 @@
 ---
 id: UIX-1795615861770408
 title: Hide the empty-profile message above saved AWG profiles
-kind: bug
-status: review
 area: ui
 priority: medium
-owner: claude
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-11-25
-updated: 2026-11-26
-spec_reason: regression-tested-single-module
-status_detail: "Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); pinned by ConnectionScreenTest; a device run remains: with only AmneziaWG servers saved, the Servers list shows no empty-state message. The Server checks screen still reads No saved profiles when only AmneziaWG servers exist."
 ---
+
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); pinned by ConnectionScreenTest; a device run remains: with only AmneziaWG servers saved, the Servers list shows no empty-state message. The Server checks screen still reads No saved profiles when only AmneziaWG servers exist.
 
 ## Goal
 

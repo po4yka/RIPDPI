@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-27
-goal: VPN-1795773987131888 Serve the VPN tunnel from a private Unix proxy listener

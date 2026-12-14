@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-11
-goal: TRN-1794377577809835 Reject unsafe yamux stream limits

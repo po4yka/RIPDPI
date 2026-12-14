@@ -1,19 +1,11 @@
 ---
 id: UIX-1790339200447975
 title: Expose root controls and valid Finalmask options
-kind: bug
-status: review
 area: ui
 priority: medium
-owner: UI controls
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: expose-root-and-finalmask-controls
-created: 2026-09-25
-updated: 2026-09-25
-status_detail: Focused root mode and Finalmask tests, app/service lint, and staticAnalysis passed; device and remote CI pending.
 ---
+
+Pending verification: Focused root mode and Finalmask tests, app/service lint, and staticAnalysis passed; device and remote CI pending.
 
 ## Goal
 

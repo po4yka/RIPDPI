@@ -25,7 +25,7 @@ Choose the row matching the change or failure you are investigating. Read the en
 | Ship a build with servers, rules, and settings preloaded | [Shipping a preloaded app](server-integration.md#shipping-a-preloaded-app) | [Preset builds](distribution.md#preset-builds) for release limits; [packaged preset contract](architecture/CONFIG_CONTRACTS.md#packaged-preset) for the asset format and apply rules |
 | Build, sign, or publish a release | [Release workflow](../.agents/skills/ripdpi-release/SKILL.md) | [Signing](../.agents/skills/release-signing/SKILL.md) and [distribution channels](distribution.md) for release inputs and channel behavior |
 | Change agent instructions, skills, mirrors, hooks, or their checks | [Agent instructions](../AGENTS.md) | [Harness manifests](../scripts/ci/check_harness_manifests.py) and [reference audit](../scripts/ci/check_harness_links.py) for the enforced rules |
-| Create, execute, or close a portfolio task; decide whether OpenSpec is required | [Task management](tasks/README.md) | [Task board workflow](../.agents/skills/repo-task-board/SKILL.md) for the repository CLI and execution routes |
+| Add or close a task; change behavior that a spec describes | [Task backlog](tasks/README.md) | Current behavior in `docs/specs/<capability>.md`; decisions in [ADRs](adr/README.md) |
 | Use RIPDPI in a product, redistribute it, or contribute code or translations | [Licensing](../LICENSING.md) (AGPL-3.0-only or a commercial license) | [Contributor License Agreement](../CLA.md); [license text](../LICENSE) |
 
 ## Architecture — start here

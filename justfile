@@ -20,16 +20,10 @@ default:
 checkout-doctor:
     python3 scripts/checkout_doctor.py {{quote(invocation_directory())}}
 
-# Prepare a checkout or new worktree: pinned task tools, git hooks
+# Prepare a checkout or new worktree: git hooks
 [group('setup')]
 setup:
-    npm ci --prefix tools/tasking --ignore-scripts
     lefthook install --force
-
-# Install the exact repository-pinned mdtask and OpenSpec versions
-[group('setup')]
-task-tools:
-    npm ci --prefix tools/tasking --ignore-scripts
 
 # ─── Build ────────────────────────────────────────────────────────
 
@@ -108,30 +102,20 @@ test-pmtud-local-evidence output_dir="":
     bash scripts/ci/run-pmtud-local-evidence.sh --output-dir "$output_dir"
     echo "PMTUD evidence: $output_dir/manifest.json"
 
-# Validate the portfolio, mdtask execution graph, OpenSpec changes, and generated board
+# Validate the task backlog in docs/tasks/issues
 [group('test')]
-task-check: task-tools
-    ./taskctl validate
+task-check:
+    python3 scripts/ci/check_backlog.py
 
-# List the portfolio with execution progress
+# List tasks without blockers, highest priority first
 [group('run')]
-task-list: task-tools
-    ./taskctl list
+task-ready:
+    python3 scripts/ci/check_backlog.py --ready
 
-# List backlog/todo tasks whose portfolio blockers are resolved
+# Print a new task ID for an area (for example: just task-new ui)
 [group('run')]
-task-ready: task-tools
-    ./taskctl ready
-
-# Print parent and blocker relationships
-[group('run')]
-task-graph: task-tools
-    ./taskctl graph
-
-# Strictly validate every active OpenSpec change
-[group('test')]
-openspec-validate: task-tools
-    OPENSPEC_TELEMETRY=0 tools/tasking/node_modules/.bin/openspec validate --all --strict --no-interactive
+task-new area:
+    python3 scripts/ci/check_backlog.py --new-id {{area}}
 
 # Verify Roborazzi screenshot baselines
 [group('test')]

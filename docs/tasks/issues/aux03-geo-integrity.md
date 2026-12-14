@@ -1,19 +1,11 @@
 ---
 id: ENG-1794755247754263
 title: Fix AUX-03 geo database validation and matching
-kind: bug
-status: review
 area: engine
 priority: high
-owner: aux03-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: aux03-geo-integrity
-created: 2026-11-15
-updated: 2026-11-15
-status_detail: Geo fixes and owning checks are complete. Global lint has one base issue; minified APK and device acceptance are blocked by public Go source access.
 ---
+
+Pending verification: Geo fixes and owning checks are complete. Global lint has one base issue; minified APK and device acceptance are blocked by public Go source access.
 
 ## Goal
 

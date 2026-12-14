@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-09-29
-goal: RST-1790682603953151 Pass actual sending MSS to Lua strategies

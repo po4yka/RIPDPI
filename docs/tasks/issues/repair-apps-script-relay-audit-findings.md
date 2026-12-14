@@ -1,19 +1,11 @@
 ---
 id: RLY-1794300111377171
 title: Repair Apps Script relay audit findings
-kind: bug
-status: review
 area: relay
 priority: high
-owner: Relay audit repair team
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: repair-apps-script-relay
-created: 2026-11-10
-updated: 2026-11-10
-status_detail: Local staticAnalysis, ci-gates and regression tests passed; physical Google acceptance remains open.
 ---
+
+Pending verification: Local staticAnalysis, ci-gates and regression tests passed; physical Google acceptance remains open.
 
 ## Goal
 

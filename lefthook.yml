@@ -103,12 +103,14 @@ pre-commit:
     harness-cargo-locked:
       run: python3 scripts/ci/check_harness_cargo_locked.py
 
-    task-contracts:
-      glob: "{.mdtaskrc,taskctl,docs/tasks/**,openspec/**,tools/tasking/**,scripts/tasks/**,.agents/skills/{mdtask*,sdd,openspec-*}/**,AGENTS.md}"
-      run: ./taskctl validate
+    task-backlog:
+      glob: "docs/tasks/issues/**"
+      run: python3 scripts/ci/check_backlog.py
 
 commit-msg:
   commands:
+    spec-impact:
+      run: python3 scripts/ci/check_spec_impact.py --commit-msg "{1}"
     conventional-commit:
       run: |
         msg=$(head -1 "{1}")

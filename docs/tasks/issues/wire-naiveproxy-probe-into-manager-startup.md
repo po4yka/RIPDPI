@@ -1,19 +1,11 @@
 ---
 id: SVC-1786264762917506
 title: Wire NaiveProxy helper probe into manager startup
-kind: feature
-status: review
 area: service
 priority: medium
-owner: unassigned
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: svc-1786264762917506-wire-naiveproxy-probe-into-manager-startup
-created: 2026-05-15
-updated: 2026-08-30
-status_detail: Implementation and local verification complete; remote CI intentionally not monitored and device evidence remains unavailable.
 ---
+
+Pending verification: Implementation and local verification complete; remote CI intentionally not monitored and device evidence remains unavailable.
 
 ## Summary
 

@@ -1,19 +1,11 @@
 ---
 id: DGN-1794732408586377
 title: Repair DIA-04 DNS integrity and ECH evidence
-kind: bug
-status: review
 area: diagnostics
 priority: high
-owner: DNS diagnostics maintainers
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: dia04-dns-integrity
-created: 2026-11-15
-updated: 2026-11-15
-status_detail: All eight repairs and the approved monitor golden are committed. Final nine-package local checks passed; hosted CI acceptance remains separate.
 ---
+
+Pending verification: All eight repairs and the approved monitor golden are committed. Final nine-package local checks passed; hosted CI acceptance remains separate.
 
 ## Goal
 

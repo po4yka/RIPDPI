@@ -1,19 +1,11 @@
 ---
 id: DGN-1791521873290293
 title: Record transfer progress and stopping points
-kind: feature
-status: review
 area: diagnostics
 priority: high
-owner: transfer-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: transfer-progress-stop
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: Implementation and targeted native/Kotlin/UI checks passed; combined static gates running, CI and Android device evidence pending.
 ---
+
+Pending verification: Implementation and targeted native/Kotlin/UI checks passed; combined static gates running, CI and Android device evidence pending.
 
 ## Goal
 

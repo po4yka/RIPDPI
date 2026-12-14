@@ -1,9 +1,7 @@
 ## Task contract
 
-- Task ID: <!-- AREA-16-digit-ID -->
-- Task record: <!-- docs/tasks/issues/<slug>.md -->
-- OpenSpec change: <!-- change name, or N/A -->
-- Spec-not-required reason: <!-- allowed reason, or N/A -->
+- Task ID: <!-- AREA-ID from docs/tasks/issues, or N/A -->
+- Spec: <!-- docs/specs/<capability>.md updated in this PR, or Spec-Impact: none -->
 
 ## Summary
 
@@ -22,4 +20,3 @@
 - [ ] `timeout-minutes` added to any new CI job
 - [ ] Native ABI matrix not broken (if touching native builds)
 - [ ] Non-rooted device path still works (if touching VPN/root features)
-- [ ] mdtask PolyForm Shield internal-tool use is owner/legal-approved (if `tools/tasking` changes)

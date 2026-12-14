@@ -1,18 +1,9 @@
 ---
 id: CIC-1796280420046833
 title: Restore feature-spread coverage after the structure moves
-kind: chore
-status: backlog
 area: ci
 priority: high
-owner: unassigned
 parent: EPC-1796024149053262
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-12-03
-updated: 2026-12-03
-spec_reason: tooling-only
 ---
 
 ## Goal
@@ -81,3 +72,7 @@ index c462842537..3a9f409ba1 100644
      "app/src/main/kotlin/com/poyka/ripdpi/ui/theme/": (5, 3),
      "core/service/src/main/kotlin/com/poyka/ripdpi/services/": (5, 2),
 ```
+
+## Remaining steps
+
+- [ ] Define implementation and verification

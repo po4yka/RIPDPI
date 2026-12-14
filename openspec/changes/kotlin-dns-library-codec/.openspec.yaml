@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-06
-goal: DNS-1793945565828575 Use one library DNS codec for Kotlin clients and probes

@@ -34,7 +34,6 @@ on:
       - 'scripts/tests/test_agent_hooks.py'
       - 'scripts/checkout_doctor.py'
       - 'scripts/tests/test_checkout_doctor.py'
-      - 'tools/tasking/generated-assets.lock.json'
       - 'scripts/tests/test_check_harness_*.py'
       - 'justfile'
   push:
@@ -71,7 +70,6 @@ on:
       - 'scripts/tests/test_agent_hooks.py'
       - 'scripts/checkout_doctor.py'
       - 'scripts/tests/test_checkout_doctor.py'
-      - 'tools/tasking/generated-assets.lock.json'
       - 'scripts/tests/test_check_harness_*.py'
       - 'justfile'
 

@@ -69,7 +69,8 @@ The corrections and new translations were authored with an AI assistant.
 Resource contracts and behavioral tests provide local evidence; they do not
 record a new maintainer or native-speaker sign-off. Verification for
 `UIX-1791880509070975` is recorded in
-`openspec/changes/fix-audited-hindi-localization/verification.md`.
+`openspec/changes/fix-audited-hindi-localization/verification.md` at repository
+revision `7d9364421d`.
 
 ### MT-origin disclosure (Brazilian Portuguese)
 

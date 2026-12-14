@@ -147,12 +147,12 @@ class ResolveChangeRoutingTest(unittest.TestCase):
             with self.subTest(paths=paths):
                 self.assertEqual(ROUTE_FULL, classify_change_paths(paths))
 
-    def test_docs_and_openspec_do_not_widen_a_code_route(self) -> None:
+    def test_docs_do_not_widen_a_code_route(self) -> None:
         cases = {
             ROUTE_ANDROID: [
                 "app/src/main/kotlin/com/poyka/ripdpi/MainActivity.kt",
                 "docs/tasks/issues/example.md",
-                "openspec/changes/example/tasks.md",
+                "docs/specs/example.md",
             ],
             ROUTE_RUST_NATIVE: [
                 "native/rust/crates/foundation/ripdpi-packets/src/lib.rs",
@@ -163,7 +163,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                 ".github/workflows/ci.yml",
             ],
             ROUTE_DOCUMENTATION: [
-                "openspec/changes/example/proposal.md",
+                "docs/specs/example.md",
                 "docs/guide.md",
             ],
         }
@@ -257,11 +257,10 @@ class ResolveChangeRoutingTest(unittest.TestCase):
         )
         self.assertIn("workflow-only-contracts:", source)
         self.assertIn("task-contracts:", source)
+        self.assertIn("python3 scripts/ci/check_backlog.py", source)
         self.assertIn(
-            "npm ci --prefix tools/tasking --ignore-scripts --no-audit --prefer-offline",
-            source,
+            'python3 scripts/ci/check_spec_impact.py --range "$base..HEAD"', source
         )
-        self.assertIn("./taskctl validate", source)
         self.assertIn("fixture-contracts:", source)
         self.assertIn("actionlint .github/workflows/*.yml", source)
         self.assertIn("pinact run --fix=false --no-api", source)

@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-14
-goal: RST-1794677647125288 Repair DPI-26 UDP fragmentation contracts

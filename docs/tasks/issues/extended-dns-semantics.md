@@ -1,19 +1,11 @@
 ---
 id: DGN-1791527373647141
 title: Preserve extended DNS response semantics in diagnostics
-kind: feature
-status: review
 area: diagnostics
 priority: high
-owner: dns-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: extended-dns-semantics
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: Implementation and local gates passed; hosted CI and device acceptance remain required.
 ---
+
+Pending verification: Implementation and local gates passed; hosted CI and device acceptance remain required.
 
 ## Goal
 

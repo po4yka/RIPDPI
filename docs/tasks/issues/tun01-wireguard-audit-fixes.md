@@ -1,19 +1,11 @@
 ---
 id: TRN-1794383863211672
 title: Repair WireGuard tunnel audit findings
-kind: bug
-status: review
 area: transport
 priority: high
-owner: wireguard-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: tun01-wireguard-audit-fixes
-created: 2026-11-11
-updated: 2026-11-11
-status_detail: All confirmed repairs and local gates passed; Android acceptance and exact pushed-SHA hosted CI remain open.
 ---
+
+Pending verification: All confirmed repairs and local gates passed; Android acceptance and exact pushed-SHA hosted CI remain open.
 
 ## Goal
 

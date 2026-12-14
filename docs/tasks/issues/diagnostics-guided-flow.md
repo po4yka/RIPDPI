@@ -1,19 +1,11 @@
 ---
 id: UIX-1791534456996035
 title: Make diagnostics flow actionable and readable
-kind: feature
-status: review
 area: ui
 priority: high
-owner: root
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: diagnostics-guided-flow
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: UI source and Full emulator checks passed. UI/Kotlin CI gates passed. Approved native budget increase passes locally on all eight real CI libraries; combined CI rerun is pending. Simple remains unverified without its real relay asset.
 ---
+
+Pending verification: UI source and Full emulator checks passed. UI/Kotlin CI gates passed. Approved native budget increase passes locally on all eight real CI libraries; combined CI rerun is pending. Simple remains unverified without its real relay asset.
 
 ## Goal
 

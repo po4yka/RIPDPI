@@ -1,19 +1,11 @@
 ---
 id: RST-1790428851570062
 title: Distinguish skipped strategy steps from handled no-op
-kind: bug
-status: review
 area: rust-native
 priority: high
-owner: Native strategy
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: distinguish-strategy-step-outcomes
-created: 2026-09-26
-updated: 2026-09-26
-status_detail: Local Rust and architecture gates passed; remote CI and device evidence remain blocked.
 ---
+
+Pending verification: Local Rust and architecture gates passed; remote CI and device evidence remain blocked.
 
 ## Goal
 

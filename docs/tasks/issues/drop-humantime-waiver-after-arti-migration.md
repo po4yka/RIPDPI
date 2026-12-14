@@ -1,18 +1,8 @@
 ---
 id: RST-1794933042376654
 title: Drop humantime waiver after Arti migrates
-kind: chore
-status: backlog
 area: rust-native
 priority: low
-owner: Native security maintainer
-parent: null
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-11-17
-updated: 2026-11-17
-spec_reason: dependency-only
 ---
 
 ## Goal
@@ -29,3 +19,7 @@ Re-evaluate no later than 2027-02-28. The expiry in `native/rust/advisory-waiver
 - [ ] The RUSTSEC-2026-0542 entries are removed from `native/rust/deny.toml` and `native/rust/advisory-waivers.toml`.
 - [ ] `cargo deny --locked --manifest-path native/rust/Cargo.toml check` and `python3 scripts/ci/check_rust_advisory_waivers.py` pass.
 - [ ] `cargo test -p ripdpi-tor --locked` passes.
+
+## Remaining steps
+
+- [ ] Define implementation and verification

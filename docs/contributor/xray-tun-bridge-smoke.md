@@ -153,4 +153,4 @@ This split is enforced in code by `XrayTunnelHandoff`, which fixes
 - `core/engine-api/.../XrayProviderOrchestrator.kt` — dual-restart orchestration.
 - `core/engine-api/.../RipDpiXrayRuntime.kt` — protect-first Xray lifecycle.
 - `.claude/rules/vpnservice-protect-invariant.md` — why protect-first matters.
-- `openspec/changes/archive/2026-08-28-out-1786264762917422-bridge-tun-traffic-through-xray-local-inbound/` — archived change.
+- `openspec/changes/archive/2026-08-28-out-1786264762917422-bridge-tun-traffic-through-xray-local-inbound/` — archived change at repository revision `7d9364421d`.

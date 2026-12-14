@@ -1,19 +1,12 @@
 ---
 id: UIX-1795661374629256
 title: Use the server term in all remaining strings
-kind: feature
-status: review
 area: ui
 priority: medium
-owner: unassigned
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: required
-openspec_change: uix-1795661374629256-rename-remaining-profile-strings
-created: 2026-11-26
-updated: 2026-11-26
-status_detail: "Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: check the renamed server and preset wording on the share, import, subscription, and notification screens in a sample of locales. The Arabic, Persian, and Hindi plural and gender forms still need a native-speaker review."
 ---
+
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: check the renamed server and preset wording on the share, import, subscription, and notification screens in a sample of locales. The Arabic, Persian, and Hindi plural and gender forms still need a native-speaker review.
 
 ## Goal
 

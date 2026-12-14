@@ -57,7 +57,6 @@ SKILL_FRONTMATTER_KEYS = {
 }
 # Codex shortens skill descriptions to fit a small listing budget, so project skills keep them short.
 MAX_LOCAL_SKILL_DESCRIPTION = 250
-GENERATED_ASSET_LOCK = REPO_ROOT / "tools" / "tasking" / "generated-assets.lock.json"
 
 
 def frontmatter(path: Path) -> dict[str, object]:
@@ -73,14 +72,8 @@ def frontmatter(path: Path) -> dict[str, object]:
     return parsed
 
 
-def generated_skill_files() -> set[str]:
-    payload = json.loads(GENERATED_ASSET_LOCK.read_text(encoding="utf-8"))
-    return set(payload.get("files", {}))
-
-
 def skill_names() -> set[str]:
     names: set[str] = set()
-    generated = generated_skill_files()
     for path in sorted(CANONICAL_SKILLS.glob("*/SKILL.md")):
         metadata = frontmatter(path)
         relative = path.relative_to(REPO_ROOT)
@@ -96,7 +89,7 @@ def skill_names() -> set[str]:
         unknown = sorted(set(metadata) - SKILL_FRONTMATTER_KEYS)
         if unknown:
             raise ValueError(f"{relative}: unknown frontmatter keys {unknown}")
-        if relative.as_posix() not in generated and len(description) > MAX_LOCAL_SKILL_DESCRIPTION:
+        if len(description) > MAX_LOCAL_SKILL_DESCRIPTION:
             raise ValueError(
                 f"{relative}: description is {len(description)} chars; keep it under "
                 f"{MAX_LOCAL_SKILL_DESCRIPTION} and move detail into the body"

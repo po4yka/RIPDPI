@@ -1,17 +1,8 @@
 ---
 id: RST-1786264762917181
 title: Add upstream HTTP and SOCKS5 proxy override for diagnostic probes
-kind: feature
-status: backlog
 area: rust-native
 priority: low
-owner: unassigned
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: rst-1786264762917181-add-upstream-http-and-socks5-proxy-override-for-diagnostic-probes
-created: 2026-04-25
-updated: 2026-06-05
 ---
 
 ## Summary
@@ -57,3 +48,64 @@ dpi-detector v3.2.2: `dpi_detector.py` `--proxy` CLI argument and `config.yml` `
 ## Work log
 
 - 2026-06-05: `ScanRequest` has `proxy_host`/`proxy_port` (host+port only, no URL/auth) and `TransportConfig::Socks5` routes InPath probes through RIPDPI's own local service — not the user-supplied external proxy described here. No URL parsing (socks5://user:pass@…), no HTTP CONNECT variant, no credential-privacy enforcement, no "via upstream" result badge, no per-run UI input field for an arbitrary external proxy. All five acceptance criteria remain unimplemented.
+
+## Remaining steps
+
+- [ ] Diagnostic profile supports upstreamproxy: socks5://… | http://… including basic auth in the URL
+
+## Spec changes on completion
+
+Apply these to `docs/specs/` in the commit that finishes the task.
+
+### `docs/specs/add-upstream-http-and-socks5-proxy-override-for-diagnostic-probes.md`
+
+##### Purpose
+
+Define the observable completion contract for Add upstream HTTP and SOCKS5 proxy override for diagnostic probes. Allow diagnostic probes (TLS reachability, TCP 16-20KB cutoff, DNS resolver availability, HTTP injection) to be routed through an arbitrary upstream HTTP or SOCKS5 proxy supplied by the user, so the operator can compare results across paths without leaving the app
+
+##### ADDED Requirements
+
+###### Requirement: REQ-RST-1786264762917181-001 — Diagnostic profile supports upstreamproxy: socks5://… | http://… including basi…
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Diagnostic profile supports upstreamproxy: socks5://… | http://… including basic auth in the URL.
+
+####### Scenario: Verify criterion 1
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that Diagnostic profile supports upstreamproxy: socks5://… | http://… including basic auth in the URL
+
+###### Requirement: REQ-RST-1786264762917181-002 — When set, every TCP-based probe (TLS reachability, TCP 16-20KB, HTTP injection)…
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: When set, every TCP-based probe (TLS reachability, TCP 16-20KB, HTTP injection) routes through the proxy. DNS UDP probes are skipped or fall back to DoH-via-proxy and are flagged as such.
+
+####### Scenario: Verify criterion 2
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that When set, every TCP-based probe (TLS reachability, TCP 16-20KB, HTTP injection) routes through the proxy. DNS UDP probes are skipped or fall back to DoH-via-proxy and are flagged as such
+
+###### Requirement: REQ-RST-1786264762917181-003 — Diagnostics summary clearly labels the result as proxy-routed and never persist…
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Diagnostics summary clearly labels the result as proxy-routed and never persists a transparent verdict from a proxy-routed run into the per-network policy store.
+
+####### Scenario: Verify criterion 3
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that Diagnostics summary clearly labels the result as proxy-routed and never persists a transparent verdict from a proxy-routed run into the per-network policy store
+
+###### Requirement: REQ-RST-1786264762917181-004 — Proxy URL is treated as a credential: never logged at any level, never written…
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Proxy URL is treated as a credential: never logged at any level, never written to export bundles, redacted in summary.
+
+####### Scenario: Verify criterion 4
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that Proxy URL is treated as a credential: never logged at any level, never written to export bundles, redacted in summary
+
+###### Requirement: REQ-RST-1786264762917181-005 — Setting is per-run via the diagnostics screen; no global default
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Setting is per-run via the diagnostics screen; no global default.
+
+####### Scenario: Verify criterion 5
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that Setting is per-run via the diagnostics screen; no global default

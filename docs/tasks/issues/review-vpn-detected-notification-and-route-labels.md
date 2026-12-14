@@ -1,20 +1,12 @@
 ---
 id: UIX-1795615862795492
 title: Review the VPN-detected notification and route labels
-kind: research
-status: review
 area: ui
 priority: low
-owner: unassigned
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-11-25
-updated: 2026-11-26
-spec_reason: research-only
-status_detail: "Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: connect on a clean install and confirm that no VPN detected notification appears on the first check and that Details on Home has no Route row."
 ---
+
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: connect on a clean install and confirm that no VPN detected notification appears on the first check and that Details on Home has no Route row.
 
 ## Goal
 

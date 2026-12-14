@@ -1,18 +1,9 @@
 ---
 id: RST-1796376194966566
 title: Move the platform group above dpi
-kind: chore
-status: doing
 area: rust-native
 priority: high
-owner: Architecture integrator
 parent: EPC-1796024149053262
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-12-04
-updated: 2026-12-04
-spec_reason: mechanical-refactor
 ---
 
 ## Goal

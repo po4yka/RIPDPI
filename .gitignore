@@ -52,7 +52,6 @@ ralph.yml
 hats.yml
 PROMPT.md
 /specs/
-/tools/tasking/node_modules/
 /.tmp/
 .worktrees/
 .claude/worktrees/
@@ -107,3 +106,4 @@ app/src/main/assets/preset.json
 # Upstream NaiveProxy client binaries fetched by scripts/ci/fetch-naive-upstream.py;
 # verified against native/naiveproxy-upstream/sources.json, never committed.
 native/naiveproxy-upstream/artifacts/
+/.plans/

@@ -1,19 +1,11 @@
 ---
 id: DGN-1791536817237300
 title: Measure active packet size and path MTU evidence
-kind: feature
-status: review
 area: diagnostics
 priority: high
-owner: pmtu-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: active-pmtu-diagnostics
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: Implementation and local gates passed; remote CI, APK producer artifacts and device acceptance remain separate.
 ---
+
+Pending verification: Implementation and local gates passed; remote CI, APK producer artifacts and device acceptance remain separate.
 
 ## Goal
 

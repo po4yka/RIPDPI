@@ -1,18 +1,8 @@
 ---
 id: EPC-1795615697939690
 title: Guide new users from install to their own VPN server
-kind: epic
-status: doing
 area: epic
 priority: high
-owner: unassigned
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: epc-1795615697939690-epic-own-server-user-journey
-created: 2026-11-25
-updated: 2026-11-28
-status_detail: "Children merged and in review; remote CI passed (run 46009834608 on d9aa00b99f). Open: DGN-1795704789266331 (Require a volume-moving transfer for the connection test verdict) is still in review, each child still lacks its device run, and the clean-install on-device journey to a connected own server against a real test server remains"
 ---
 
 ## Goal
@@ -31,3 +21,33 @@ Found in the 2026-11-25 on-device user-flow audit (Pixel 8 Pro, githubDebug at 6
 ## Ownership
 
 Child tasks own their files. Locale resources and Roborazzi baselines are serialized lanes: at most one child task changes them at a time. The `manage-all-servers-in-one-list` task fixes the server and preset terms; other UI tasks use them.
+
+## Spec changes on completion
+
+Apply these to `docs/specs/` in the commit that finishes the task.
+
+### `docs/specs/epc-1795615697939690-epic-own-server-user-journey.md`
+
+##### Purpose
+
+Define the observable completion contract for Guide new users from install to their own VPN server. A new user without a preset VPN configuration can find, add, configure, start, monitor, and manage their own server.
+
+##### ADDED Requirements
+
+###### Requirement: REQ-EPC-1795615697939690-001 — Every child task of this epic is done or dropped with a recorded reason
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Every child task of this epic is done or dropped with a recorded reason.
+
+####### Scenario: Verify criterion 1
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that every child task of this epic is done or dropped with a recorded reason
+
+###### Requirement: REQ-EPC-1795615697939690-002 — An on-device journey from a clean install to a connected own server passes agai…
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: An on-device journey from a clean install to a connected own server passes against a real test server.
+
+####### Scenario: Verify criterion 2
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that an on-device journey from a clean install to a connected own server passes against a real test server

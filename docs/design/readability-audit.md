@@ -29,7 +29,7 @@ Small inline verdict markers, chart ticks, and dense monospace metadata retain t
 
 ## Validation record
 
-Final source review, combined UI gates, golden verification, and fresh light, dark, and 2x font captures are recorded in `openspec/changes/material3-readability/verification.md`. Host-rendered images establish layout evidence; they do not establish device or network acceptance.
+Final source review, combined UI gates, golden verification, and fresh light, dark, and 2x font captures are recorded in `openspec/changes/archive/2026-10-29-material3-readability/verification.md` at repository revision `7d9364421d`. Host-rendered images establish layout evidence; they do not establish device or network acceptance.
 
 ## Installed emulator follow-up
 

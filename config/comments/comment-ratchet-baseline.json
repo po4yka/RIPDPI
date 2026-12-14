@@ -3182,7 +3182,6 @@
   "scripts/native/verify-libxray-artifacts.sh": 1,
   "scripts/refresh-fleet-fixtures.sh": 19,
   "scripts/render-compose-previews.sh": 26,
-  "scripts/tasks/taskctl.py": 3,
   "scripts/test-monkey.sh": 40,
   "scripts/tests/awg_wire_validation.py": 12,
   "scripts/tests/run-android-awg-interop.py": 10,

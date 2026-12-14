@@ -1,17 +1,9 @@
 ---
 id: RST-1796407513903195
 title: Fix semantic findings in the diagnostics group
-kind: chore
-status: doing
 area: rust-native
 priority: medium
-owner: unassigned
 parent: EPC-1796024149053262
-blocked_by: []
-spec_mode: required
-openspec_change: rst-1796407513903195-fix-semantic-findings-in-the-diagnostics-group
-created: 2026-12-04
-updated: 2026-12-05
 ---
 
 ## Goal

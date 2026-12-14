@@ -155,7 +155,7 @@ jobs:
       - run: 'echo "Documentation-only change: heavy CI jobs intentionally skipped."'
 
   task-contracts:
-    name: Task and OpenSpec contract gate
+    name: Task backlog and spec impact gate
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -163,34 +163,30 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "26.13.1"
-          cache: npm
-          cache-dependency-path: tools/tasking/package-lock.json
-
-      - name: Install pinned tasking tools
-        run: npm ci --prefix tools/tasking --ignore-scripts --no-audit --prefer-offline
-
-      - name: Run tasking contract tests
+      - name: Run backlog and harness contract tests
         run: |
           python3 -m unittest \
-            scripts.tests.test_taskctl \
+            scripts.tests.test_backlog_and_spec_impact \
             scripts.tests.test_check_harness_links
 
-      - name: Validate portfolio, mdtask, OpenSpec, and deletion history
+      - name: Validate the task backlog
+        run: python3 scripts/ci/check_backlog.py
+
+      - name: Warn about behavior changes without a spec update
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
-          args=()
+          base=""
           if [[ "$EVENT_NAME" == "pull_request" && -n "$PR_BASE_SHA" ]]; then
-            args+=(--base "$PR_BASE_SHA")
+            base="$PR_BASE_SHA"
           elif [[ "$EVENT_NAME" == "push" && "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
-            args+=(--base "$PUSH_BEFORE_SHA")
+            base="$PUSH_BEFORE_SHA"
           fi
-          ./taskctl validate "${args[@]}"
+          if [[ -n "$base" ]]; then
+            python3 scripts/ci/check_spec_impact.py --range "$base..HEAD"
+          fi
 
   workflow-only-contracts:
     name: Workflow-only contract gate

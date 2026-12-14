@@ -49,7 +49,7 @@ Local changes:
   from its `getrandom` feature (`random()`) instead of `random_from_rng(OsRng)`.
 
 The contract and independent expected outcomes are in
-`openspec/changes/awg31-behavior-parity/design.md` at the repository root. Ambiguous-candidate handling remains a separate execution step.
+`openspec/changes/archive/2026-10-30-awg31-behavior-parity/design.md` at repository revision `7d9364421d`. Ambiguous-candidate handling remains a separate execution step.
 
 From `native/rust`, run:
 

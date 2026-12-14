@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-10-24
-goal: RST-1792838334204120 Admit Hysteria UDP sockets into the async runtime

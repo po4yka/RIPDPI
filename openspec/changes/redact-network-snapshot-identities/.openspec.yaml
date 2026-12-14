@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-09-26
-goal: DGN-1790433240059940 Exclude raw network identities from diagnostic snapshots

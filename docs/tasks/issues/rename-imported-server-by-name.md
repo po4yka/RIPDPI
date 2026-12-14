@@ -1,20 +1,12 @@
 ---
 id: UIX-1795677614058050
 title: Rename imported servers by their name, not their internal ID
-kind: bug
-status: review
 area: ui
 priority: medium
-owner: unassigned
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-11-26
-updated: 2026-11-26
-spec_reason: regression-tested-single-module
-status_detail: "Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: rename a link-imported server and a subscription server from the Servers sheet; the dialog opens with the shown name and the new name appears in the sheet and on the Connection card. A subscription refresh restores the provider name."
 ---
+
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: rename a link-imported server and a subscription server from the Servers sheet; the dialog opens with the shown name and the new name appears in the sheet and on the Connection card. A subscription refresh restores the provider name.
 
 ## Goal
 

@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-11-22
-goal: DGN-1795361889557414 Diagnose HTTPS downloads that stall with larger bodies

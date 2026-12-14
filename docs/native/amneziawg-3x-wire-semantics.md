@@ -160,7 +160,7 @@ implementation, not acceptance of these changes. See
 The shared `contract/amneziawg-arm64-version-floor.json` deployment guard remains
 unchanged. Fresh host peers, current-source emulator runs, physical arm64 production
 service tests, exact artifacts, and hosted CI are separate required evidence in
-[the archived verification](../../openspec/changes/archive/2026-10-30-awg31-behavior-parity/verification.md).
+the archived verification, `openspec/changes/archive/2026-10-30-awg31-behavior-parity/verification.md` at repository revision `7d9364421d`.
 Local unit tests do not
 prove those acceptance categories or production DPI behavior.
 

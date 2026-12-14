@@ -1,19 +1,11 @@
 ---
 id: TST-1792776319490914
 title: Verify Android transport payloads and migration through real tunnels
-kind: feature
-status: review
 area: testing
 priority: high
-owner: Android transport acceptance
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: android-transport-acceptance
-created: 2026-10-23
-updated: 2026-10-24
-status_detail: Reviewed source and exact 47a5ee708a497086eb29739ca17f35e164119846 genuine artifacts passed all four owned physical USB scenarios and cleanup. Final published hosted gates remain required before closure.
 ---
+
+Pending verification: Reviewed source and exact 47a5ee708a497086eb29739ca17f35e164119846 genuine artifacts passed all four owned physical USB scenarios and cleanup. Final published hosted gates remain required before closure.
 
 ## Goal
 

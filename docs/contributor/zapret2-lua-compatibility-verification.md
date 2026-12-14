@@ -51,7 +51,7 @@ cd ../..
 python3 scripts/ci/check_architecture_health.py
 cargo +1.98.1 metadata --manifest-path native/rust/Cargo.toml --locked --offline
 python3 native/zapret2/tests/test_source_lock.py
-./taskctl validate
+just task-check
 ```
 
 | nfqws2 ABI | Bytes | SHA256 |
@@ -224,4 +224,4 @@ opt-in lanes are not included as passes.
 
 The next push validates the framed smoke and approved size baseline. These
 changes do not change the tested runtime binaries. The remaining root target
-gate keeps the portfolio task blocked and the OpenSpec change open.
+gate keeps the task blocked.

@@ -1,19 +1,8 @@
 ---
 id: CIC-1786264762917922
 title: Run a recurring real-VPS AmneziaWG and NAT lane
-kind: chore
-status: doing
 area: ci
 priority: high
-owner: AWG real-VPS lane
-parent: null
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-07-16
-updated: 2026-07-22
-spec_reason: tooling-only
-status_detail: Local systemd execution and fail-closed validators are shipped; real-VPS evidence is blocked by missing operator-owned provider inputs
 ---
 
 ## Goal
@@ -47,3 +36,7 @@ Closure requires a redacted result from a configured VPS run. It must show
 initial connect, restart, reload, recovery, TCP and UDP traffic in both
 directions, and teardown at both vantage points. The available offline
 checks cover the evidence contract.
+
+## Remaining steps
+
+- [ ] Implement Run a recurring real-VPS AmneziaWG and NAT lane and verify its portfolio acceptance criteria

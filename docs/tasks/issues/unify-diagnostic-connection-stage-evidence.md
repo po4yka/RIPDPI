@@ -1,19 +1,11 @@
 ---
 id: DGN-1791523992124084
 title: Unify diagnostic connection stage evidence
-kind: feature
-status: review
 area: diagnostics
 priority: high
-owner: stage-integration
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: connection-stage-scale
-created: 2026-10-09
-updated: 2026-10-09
-status_detail: Implementation and local gates passed; remote CI, device and installable artifact evidence remain pending.
 ---
+
+Pending verification: Implementation and local gates passed; remote CI, device and installable artifact evidence remain pending.
 
 ## Goal
 

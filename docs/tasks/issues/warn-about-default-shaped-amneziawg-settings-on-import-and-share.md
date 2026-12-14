@@ -1,18 +1,9 @@
 ---
 id: UIX-1795704986857984
 title: Warn about default-shaped AmneziaWG settings on import and share
-kind: feature
-status: backlog
 area: ui
 priority: medium
-owner: AmneziaWG editor engineer
-parent: null
 blocked_by: [UIX-1795661310559744, TRN-1792776081374051]
-spec_mode: required
-openspec_change: uix-1795704986857984-warn-about-default-shaped-amneziawg-settings-on-import-and-share
-created: 2026-11-26
-updated: 2026-11-26
-status_detail: Waits for UIX-1795661310559744 (AmneziaWG .conf share) and TRN-1792776081374051 (AWG 3.1 header ranges and signature packets); both are in review and need their device runs. The server-side counterpart is ripdpi-vpn-deploy ANS-1795705936932681.
 ---
 
 ## Goal
@@ -39,3 +30,51 @@ Design level: the lint compares against a short bundled list of digests of known
 ## Ownership
 
 Not assigned yet. Before a writer starts, record the owner of the AmneziaWG parser and exporter in core data and of the import and share UI, and serialize all locale resource sets.
+
+## Spec changes on completion
+
+Apply these to `docs/specs/` in the commit that finishes the task.
+
+### `docs/specs/uix-1795704986857984-warn-about-default-shaped-amneziawg-settings-on-import-and-share.md`
+
+##### Purpose
+
+Define the observable completion contract for Warn about default-shaped AmneziaWG settings on import and share. Importing or sharing an AmneziaWG config warns the user when its handshake looks like plain WireGuard, when its header values are defaults, or when its I1 packet equals a publicly known default.
+
+##### ADDED Requirements
+
+###### Requirement: REQ-UIX-1795704986857984-001 — Import warns when the parsed handshake shape is identical to plain WireGuard be...
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Import warns when the parsed handshake shape is identical to plain WireGuard because no obfuscation field is set.
+
+####### Scenario: Verify criterion 1
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that import warns when the parsed handshake shape is identical to plain WireGuard because no obfuscation field is set
+
+###### Requirement: REQ-UIX-1795704986857984-002 — Import and share warn when the header values equal the documented defaults.
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Import and share warn when the header values equal the documented defaults.
+
+####### Scenario: Verify criterion 2
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that import and share warn when the header values equal the documented defaults
+
+###### Requirement: REQ-UIX-1795704986857984-003 — Import and share warn when the I1 packet matches the digest of a publicly known...
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Import and share warn when the I1 packet matches the digest of a publicly known default packet.
+
+####### Scenario: Verify criterion 3
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that import and share warn when the I1 packet matches the digest of a publicly known default packet
+
+###### Requirement: REQ-UIX-1795704986857984-004 — Warnings are advisory: the user can continue, and the warning text and logs hol...
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Warnings are advisory: the user can continue, and the warning text and logs hold no packet bytes or key material.
+
+####### Scenario: Verify criterion 4
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that warnings are advisory: the user can continue, and the warning text and logs hold no packet bytes or key material

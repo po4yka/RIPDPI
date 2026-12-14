@@ -1,23 +1,12 @@
 ---
 id: TRN-1786264762917526
 title: Investigate operator-specific protocol-class signatures (Dec 2025 shift)
-kind: research
-status: blocked
 area: transport
 priority: medium
-owner: unassigned
 parent: EPC-1786264762917282
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-05-22
-updated: 2026-07-26
-spec_reason: research-only
-source_wiki_pages:
-  - operator-protocol-class-blocking-shift-dec-2025
-linked_task: null
-status_detail: externally-gated — requires sustained measurements across multiple operator-controlled network vantages
 ---
+
+Blocked: externally-gated — requires sustained measurements across multiple operator-controlled network vantages
 
 ## Motivation
 
@@ -99,3 +88,7 @@ The operator-measurement matrix therefore carries a network-scoped transport-cla
 
 - 2026-06-05: No acceptance criteria met — no empirical block-rate matrix, no wiki field-measurement section, and no runtime-policy defaults adjusted from operator-specific fingerprint research. Parent epic `epic-direct-mode-transport-policy-and-verdicts` is dangling (nulled). Task remains open as a research/diagnostic investigation requiring external access-network vantage testing.
 - 2026-06-11 (design spike, conditional-go on methodology; field run gated): Delivered the measurement methodology (differential block discrimination reusing `ripdpi-failure-classifier::BlockSignal`, 3-D vantage sampling at quorum, idempotent SHA-256-scope-keyed JSON artifact, `network-fingerprint-privacy` boundary) and the `ripdpi-runtime-policy` hook design. Load-bearing finding: no policy type is keyed by transport-crate identity today (`TransportPolicy` per-host axes; `DirectPathBlockClass` failure-pattern; `TransportProtocol` L3/L4) — so the matrix schema must carry `(transport-class, scope-hash)` keying from the start, and the landing seam is config-default ordering (no Rust change), not a `DirectPathBlockClass` widening. No code merged; status → `blocked` (field execution externally gated on ≥3 RU ISP vantages).
+
+## Remaining steps
+
+- [ ] Wiki page updated with Field measurement 2026-XX-XX section

@@ -1,17 +1,9 @@
 ---
 id: RST-1796407446172123
 title: Fix semantic findings in dpi configuration and desync runtime
-kind: chore
-status: doing
 area: rust-native
 priority: medium
-owner: Architecture integrator
 parent: EPC-1796024149053262
-blocked_by: []
-spec_mode: required
-openspec_change: rst-1796407446172123-fix-semantic-findings-in-dpi-configuration-and-desync-runtime
-created: 2026-12-04
-updated: 2026-12-05
 ---
 
 ## Goal

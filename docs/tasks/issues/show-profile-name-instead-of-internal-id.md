@@ -1,20 +1,12 @@
 ---
 id: UIX-1795615862353491
 title: Show the profile name instead of its internal ID
-kind: bug
-status: review
 area: ui
 priority: high
-owner: unassigned
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-11-25
-updated: 2026-11-26
-spec_reason: regression-tested-single-module
-status_detail: "Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: import a link named with a fragment, and a subscription, and check that the Servers sheet, the Connection card, and the failover screen show the names and never the internal ID."
 ---
+
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: import a link named with a fragment, and a subscription, and check that the Servers sheet, the Connection card, and the failover screen show the names and never the internal ID.
 
 ## Goal
 

@@ -1,18 +1,9 @@
 ---
 id: RST-1796376194777347
 title: Split RuntimeState into owned sub-contexts
-kind: chore
-status: doing
 area: rust-native
 priority: high
-owner: unassigned
 parent: EPC-1796024149053262
-blocked_by: []
-spec_mode: not-required
-openspec_change: null
-created: 2026-12-04
-updated: 2026-12-04
-spec_reason: regression-tested-single-module
 ---
 
 ## Goal

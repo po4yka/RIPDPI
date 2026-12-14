@@ -1,19 +1,8 @@
 ---
 id: RST-1786264762917304
 title: Unpin russh after rsa advisory fix
-kind: feature
-status: backlog
 area: rust-native
 priority: low
-owner: Native security maintainer
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: rst-1786264762917304-unpin-russh-after-rsa-advisory-fix
-created: 2026-06-12
-updated: 2026-08-04
-source_wiki_pages: []
-linked_task: null
 ---
 
 ## Motivation
@@ -59,3 +48,60 @@ Check periodically: https://github.com/Eugeny/russh/releases
 - `native/rust/Cargo.toml` — `russh = "=0.62.5"` exact pin at this review.
 - RUSTSEC-2023-0071: https://rustsec.org/advisories/RUSTSEC-2023-0071.html
 - russh releases: https://github.com/Eugeny/russh/releases
+
+## Spec changes on completion
+
+Apply these to `docs/specs/` in the commit that finishes the task.
+
+### `docs/specs/unpin-russh-after-rsa-advisory-fix.md`
+
+##### Purpose
+
+Define the observable completion contract for Unpin russh after rsa advisory fix. native/rust/Cargo.toml pins russh at exactly =0.62.5 and native/rust/deny.toml suppresses RUSTSEC-2023-0071 (rsa Marvin timing sidechannel) with the justification that:
+
+##### ADDED Requirements
+
+###### Requirement: REQ-RST-1786264762917304-001 — cargo deny check advisories exits 0 with the RUSTSEC-2023-0071 suppression remo…
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: cargo deny check advisories exits 0 with the RUSTSEC-2023-0071 suppression removed from deny.toml.
+
+####### Scenario: Verify criterion 1
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that cargo deny check advisories exits 0 with the RUSTSEC-2023-0071 suppression removed from deny.toml
+
+###### Requirement: REQ-RST-1786264762917304-002 — cargo nextest run -p ripdpi-ssh --locked green
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: cargo nextest run -p ripdpi-ssh --locked green.
+
+####### Scenario: Verify criterion 2
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that cargo nextest run -p ripdpi-ssh --locked green
+
+###### Requirement: REQ-RST-1786264762917304-003 — cargo nextest run --workspace --locked green
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: cargo nextest run --workspace --locked green.
+
+####### Scenario: Verify criterion 3
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that cargo nextest run --workspace --locked green
+
+###### Requirement: REQ-RST-1786264762917304-004 — The =0.62.5 exact pin is removed or updated in Cargo.toml
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: The =0.62.5 exact pin is removed or updated in Cargo.toml.
+
+####### Scenario: Verify criterion 4
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that The =0.62.5 exact pin is removed or updated in Cargo.toml
+
+###### Requirement: REQ-RST-1786264762917304-005 — Commit message references the russh release that resolved the rsa dependency
+
+The RIPDPI implementation MUST satisfy this portfolio criterion: Commit message references the russh release that resolved the rsa dependency.
+
+####### Scenario: Verify criterion 5
+
+- **WHEN** the linked change is exercised under the conditions defined by the portfolio task
+- **THEN** the observed result MUST demonstrate that Commit message references the russh release that resolved the rsa dependency

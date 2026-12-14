@@ -1,3 +1,0 @@
-schema: ripdpi-change
-created: 2026-12-02
-goal: PRX-1796223116161086 Warn about unreachable command-line profiles

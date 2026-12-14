@@ -1,19 +1,12 @@
 ---
 id: UIX-1795663496674824
 title: Offer Select and Connect after importing a RIPDPI bundle file
-kind: feature
-status: review
 area: ui
 priority: medium
-owner: claude
 parent: EPC-1795615697939690
-blocked_by: []
-spec_mode: required
-openspec_change: uix-1795663496674824-offer-connect-after-bundle-file-import
-created: 2026-11-26
-updated: 2026-11-26
-status_detail: "Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: import a RIPDPI bundle file, see Added name with the server names, use Select and Connect, and check that a running service follows the selection without a second start."
 ---
+
+Pending verification: Merged; local gates and remote CI passed (run 46009834608 on d9aa00b99f); a device run remains: import a RIPDPI bundle file, see Added name with the server names, use Select and Connect, and check that a running service follows the selection without a second start.
 
 ## Goal
 

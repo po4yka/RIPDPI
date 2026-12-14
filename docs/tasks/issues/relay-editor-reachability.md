@@ -1,19 +1,11 @@
 ---
 id: RLY-1790339260163788
 title: Expose dedicated relay profile editors from VPN settings
-kind: bug
-status: review
 area: relay
 priority: high
-owner: Relay UI agent
-parent: null
-blocked_by: []
-spec_mode: required
-openspec_change: relay-editor-reachability
-created: 2026-09-25
-updated: 2026-09-25
-status_detail: Local app unit and lint passed; Roborazzi fixture refresh awaits explicit approval after UI integration
 ---
+
+Pending verification: Local app unit and lint passed; Roborazzi fixture refresh awaits explicit approval after UI integration
 
 ## Goal
 
