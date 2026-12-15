@@ -16,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckResult
+import com.poyka.ripdpi.service.check.nodecheck.NodeIcmpHint
+import com.poyka.ripdpi.service.check.nodecheck.NodeProbeStatus
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -108,12 +110,12 @@ private fun NodeCheckResult(
             val probes = result.check.outcome
             RipDpiCard {
                 listOf(
-                    "tcp" to probes.tcp.wire,
-                    "tls" to probes.tls.wire,
-                    "bulk" to probes.bulk.wire,
-                    "icmp" to probes.icmp.wire,
+                    "TCP" to probes.tcp.label(),
+                    "TLS" to probes.tls.label(),
+                    stringResource(R.string.diagnostics_stages_lane_transfer) to probes.bulk.label(),
+                    "ICMP" to probes.icmp.label(),
                 ).forEach { (stage, value) ->
-                    Text(text = "$stage  $value", style = type.monoValue, color = colors.foreground)
+                    Text(text = "$stage  ${stringResource(value)}", style = type.monoValue, color = colors.foreground)
                 }
             }
             RipDpiButton(
@@ -137,6 +139,20 @@ private fun NodeCheckResult(
         }
     }
 }
+
+private fun NodeProbeStatus.label(): Int =
+    when (this) {
+        NodeProbeStatus.Pass -> R.string.diagnostics_matrix_stage_ok
+        NodeProbeStatus.Fail -> R.string.diagnostics_matrix_stage_failed
+        NodeProbeStatus.NotRun -> R.string.diagnostics_matrix_stage_not_run
+    }
+
+private fun NodeIcmpHint.label(): Int =
+    when (this) {
+        NodeIcmpHint.Reply -> R.string.diagnostics_dns_response
+        NodeIcmpHint.NoReply -> R.string.diagnostics_tls_hop_outcome_silence
+        NodeIcmpHint.NotRun -> R.string.diagnostics_matrix_stage_not_run
+    }
 
 @Composable
 private fun NodeCheckPublicKey(publicKey: String) {

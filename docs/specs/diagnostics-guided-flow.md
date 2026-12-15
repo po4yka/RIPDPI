@@ -92,3 +92,8 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** only Telegram or DNS availability probes are selected
 - **THEN** invalid custom domains do not prevent the run.
+
+#### Scenario: Display a node result
+
+- **WHEN** a signed node result is available
+- **THEN** the screen translates stage outcomes and preserves their wire values in the signed document.

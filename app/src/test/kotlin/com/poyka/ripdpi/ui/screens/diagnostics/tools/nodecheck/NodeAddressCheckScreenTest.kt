@@ -146,10 +146,10 @@ class NodeAddressCheckScreenTest {
             onExport = { exports++ },
         )
 
-        composeRule.onNodeWithText("tcp  pass").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("tls  pass").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("bulk  fail").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("icmp  no_reply").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("TCP  Passed").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("TLS  Passed").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Transfer  Failed").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("ICMP  No reply").performScrollTo().assertIsDisplayed()
         val export = hasText("Export attestation") and hasClickAction()
         composeRule.onNode(export).performScrollTo().performClick()
         composeRule.onNodeWithText("iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w=").performScrollTo()
