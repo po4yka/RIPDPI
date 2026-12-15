@@ -79,3 +79,8 @@ the observed socket and the measured phase.
 
 - **WHEN** a scan produces a DNS correction but the VPN does not resume
 - **THEN** the scanner does not reserve a follow-up scan
+
+### Requirement: REQ-DIA-DNS-LEASE — Check the VPN route before a DNS retry
+
+- **WHEN** the resumed VPN route is absent or revoked
+- **THEN** the scanner does not start the native DNS retry

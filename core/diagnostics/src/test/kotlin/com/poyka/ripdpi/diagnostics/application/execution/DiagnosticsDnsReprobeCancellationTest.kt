@@ -68,6 +68,23 @@ class DiagnosticsDnsReprobeCancellationTest {
         }
 
     @Test
+    fun `revoked vpn lease stops dns reprobe before bridge startup`() =
+        runTest {
+            val scenario = ownedReprobeCancellationScenario(backgroundScope)
+            scenario.fixtures.runtimeCoordinator.enqueueLeaseValidationResults(false)
+            scenario.fixtures.coordinator.execute(
+                scenario.prepared,
+                BridgeSessionHandle(scenario.originalBridge, scenario.prepared.sessionId, false),
+                rawPathRunner = ::runSettledRawPathBlock,
+            )
+            val followUp =
+                scenario.stores.sessionsState.value
+                    .single { it.id != scenario.prepared.sessionId }
+            assertEquals("failed", followUp.status)
+            assertNull(scenario.bridgeFactory.bridge.startedSessionId)
+        }
+
+    @Test
     fun `owned dns corrected reprobe retains terminal report when finalization fails`() =
         runTest {
             val scenario = ownedReprobeCancellationScenario(backgroundScope)

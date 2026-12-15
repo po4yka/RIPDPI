@@ -516,6 +516,10 @@ internal class DiagnosticsScanExecutionCoordinator
                             scanRequestFactory = scanRequestFactory,
                         )
                     reprobePollingState = routePollingState(reprobe)
+                    val lease = checkNotNull(reprobe.inPathRouteLease) { "DNS re-probe requires a VPN route" }
+                    check(runtimeCoordinator.validateInPathRouteLease(lease) == null) {
+                        "VPN route changed before DNS re-probe"
+                    }
                     check(original.networkScope.isCurrent()) { "Network changed before DNS-corrected re-probe" }
                     bridgeExecutionService.start(
                         handle = requireNotNull(reprobeHandle),
