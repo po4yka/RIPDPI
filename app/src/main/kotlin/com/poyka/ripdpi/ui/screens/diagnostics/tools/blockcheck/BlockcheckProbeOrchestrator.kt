@@ -70,14 +70,7 @@ class BlockcheckProbeOrchestrator
                 emit(plan)
                 val diagnoses = diagnose(domains)
                 if (diagnoses.isNotEmpty()) {
-                    val recommendation = diagnoses.recommendedCandidate(candidates)
-                    emit(
-                        plan.copy(
-                            diagnoses = diagnoses.toImmutableList(),
-                            recommendedStrategyId = recommendation?.id,
-                            recommendedStrategyLabel = recommendation?.label,
-                        ),
-                    )
+                    emit(plan.copy(diagnoses = diagnoses.toImmutableList()))
                 }
                 var collected = persistentListOf<StrategyProbeResult>()
                 val rankingAccumulator = StrategyProbeRankingAccumulator()
@@ -96,14 +89,6 @@ class BlockcheckProbeOrchestrator
                             results = collected,
                             rankedStrategies = ranked.toImmutableList(),
                             diagnoses = diagnoses.toImmutableList(),
-                            recommendedStrategyId =
-                                diagnoses
-                                    .recommendedCandidate(candidates = candidates, rankedStrategies = ranked)
-                                    ?.id,
-                            recommendedStrategyLabel =
-                                diagnoses
-                                    .recommendedCandidate(candidates = candidates, rankedStrategies = ranked)
-                                    ?.label,
                         ),
                     )
                 }
@@ -114,21 +99,20 @@ class BlockcheckProbeOrchestrator
                     } else {
                         diagnoses
                     }
-                emit(
+                val complete =
                     plan.copy(
                         runState = BlockcheckRunState.Complete,
                         results = collected,
                         rankedStrategies = ranked.toImmutableList(),
                         diagnoses = finalDiagnoses.toImmutableList(),
-                        recommendedStrategyId =
-                            finalDiagnoses
-                                .recommendedCandidate(candidates = candidates, rankedStrategies = ranked)
-                                ?.id,
-                        recommendedStrategyLabel =
-                            finalDiagnoses
-                                .recommendedCandidate(candidates = candidates, rankedStrategies = ranked)
-                                ?.label,
                         messageRes = R.string.blockcheck_message_probe_complete,
+                    )
+                val recommendation =
+                    finalDiagnoses.recommendedCandidate(candidates, complete.targetCoverage().confirmed)
+                emit(
+                    complete.copy(
+                        recommendedStrategyId = recommendation?.id,
+                        recommendedStrategyLabel = recommendation?.label,
                     ),
                 )
             }
@@ -214,13 +198,12 @@ private fun diagnoseFromStrategyResults(results: List<StrategyProbeResult>): Lis
 
 private fun List<BlockcheckSiteDiagnosis>.recommendedCandidate(
     candidates: List<StrategyProbeCandidate>,
-    rankedStrategies: List<RankedStrategyProbeResult> = emptyList(),
+    rankedStrategies: List<RankedStrategyProbeResult>,
 ): StrategyProbeCandidate? {
     val recommendation = firstOrNull()?.diagnosis?.bypassClass ?: return rankedStrategies.bestCandidate(candidates)
     return rankedStrategies
         .mapNotNull { ranked -> candidates.firstOrNull { candidate -> candidate.id == ranked.strategyId } }
         .firstOrNull { candidate -> candidate.matches(recommendation) }
-        ?: candidates.firstOrNull { candidate -> candidate.matches(recommendation) }
         ?: rankedStrategies.bestCandidate(candidates)
 }
 

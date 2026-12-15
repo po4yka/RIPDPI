@@ -65,6 +65,7 @@ data class BlockcheckUiState(
     val recommendedStrategyId: String? = null,
     val recommendedStrategyLabel: String? = null,
     val totalExpectedResults: Int = 0,
+    val cancelled: Boolean = false,
     val noStrategiesRegistered: Boolean = false,
     val message: String? = null,
     @StringRes val messageRes: Int? = null,
@@ -75,7 +76,14 @@ data class BlockcheckUiState(
             it.dnsTampered ||
                 it.failureKind == StrategyProbeFailureKind.DnsTampered
         }
-    val bestStrategy: RankedStrategyProbeResult? = rankedStrategies.firstOrNull()
+    val applicableStrategies: List<RankedStrategyProbeResult>
+        get() =
+            if (runState == BlockcheckRunState.Complete && !cancelled) {
+                targetCoverage().confirmed
+            } else {
+                emptyList()
+            }
+    val bestStrategy: RankedStrategyProbeResult? get() = applicableStrategies.firstOrNull()
     val primaryDiagnosis: BlockcheckSiteDiagnosis? = diagnoses.firstOrNull()
     val progress: Float =
         if (totalExpectedResults <= 0) {
@@ -165,6 +173,7 @@ class BlockcheckViewModel
             mutableUiState.update { state ->
                 state.copy(
                     runState = if (state.results.isEmpty()) BlockcheckRunState.Idle else BlockcheckRunState.Complete,
+                    cancelled = true,
                     messageRes = R.string.blockcheck_message_probe_cancelled,
                 )
             }
@@ -181,6 +190,7 @@ class BlockcheckViewModel
         }
 
         private fun applyStrategy(strategyId: String) {
+            if (uiState.value.applicableStrategies.none { it.strategyId == strategyId }) return
             viewModelScope.launch {
                 when (val outcome = recommendationRepository.applyStrategy(strategyId, lastCandidates)) {
                     BlockcheckApplyOutcome.Unregistered -> {

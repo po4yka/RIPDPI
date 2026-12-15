@@ -35,6 +35,26 @@ class BlockcheckViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
+    fun `failed probes cannot update settings`() =
+        runTest {
+            val repository = FakeAppSettingsRepository(AppSettings.getDefaultInstance())
+            val viewModel =
+                testViewModel(
+                    repository = repository,
+                    results = listOf(result("fake", success = false, latencyMs = 90)),
+                )
+            viewModel.updateDomainsText("youtube.com")
+            viewModel.startProbe()
+            advanceUntilIdle()
+            assertEquals(null, viewModel.uiState.value.bestStrategy)
+            assertEquals(null, viewModel.uiState.value.recommendedStrategyId)
+            viewModel.applyBestStrategy()
+            viewModel.applyRecommendedStrategy()
+            advanceUntilIdle()
+            assertEquals(AppSettings.getDefaultInstance(), repository.snapshot())
+        }
+
+    @Test
     fun `startProbe ranks emitted results as they arrive`() =
         runTest {
             val viewModel =
@@ -46,6 +66,7 @@ class BlockcheckViewModelTest {
                         ),
                 )
 
+            viewModel.updateDomainsText("youtube.com")
             viewModel.startProbe()
             advanceUntilIdle()
 
@@ -179,7 +200,8 @@ class BlockcheckViewModelTest {
             val state = viewModel.uiState.value
             assertEquals(BlockcheckRunState.Complete, state.runState)
             assertEquals(1, state.results.size)
-            assertEquals("split", state.bestStrategy?.strategyId)
+            assertEquals("split", state.rankedStrategies.first().strategyId)
+            assertEquals(null, state.bestStrategy)
         }
 
     @Test
@@ -211,6 +233,7 @@ class BlockcheckViewModelTest {
                     results = listOf(result("fake", success = true, latencyMs = 90)),
                 )
 
+            viewModel.updateDomainsText("youtube.com")
             viewModel.startProbe()
             advanceUntilIdle()
             viewModel.applyBestStrategy()
@@ -255,6 +278,7 @@ class BlockcheckViewModelTest {
                         ),
                 )
 
+            viewModel.updateDomainsText("youtube.com")
             viewModel.startProbe()
             advanceUntilIdle()
 
@@ -287,6 +311,7 @@ class BlockcheckViewModelTest {
                         ),
                 )
 
+            viewModel.updateDomainsText("youtube.com")
             viewModel.startProbe()
             advanceUntilIdle()
             viewModel.applyRecommendedStrategy()

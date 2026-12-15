@@ -246,7 +246,7 @@ private fun BlockcheckDiagnosisCard(
                             stringResource(R.string.blockcheck_try_recommended_strategy_format, strategy)
                         } ?: stringResource(R.string.blockcheck_try_recommended_strategy),
                     onClick = onApplyRecommended,
-                    enabled = state.recommendedStrategyId != null && !state.isRunning,
+                    enabled = state.applicableStrategies.any { it.strategyId == state.recommendedStrategyId },
                     variant = RipDpiButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth(),
                 )

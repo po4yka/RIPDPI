@@ -24,3 +24,10 @@ Blockcheck SHALL show and export every observed profile that succeeded on all do
 
 - **WHEN** the user edits the input or cancels a run
 - **THEN** the report uses the original targets and available observations
+
+#### Scenario: Apply a measured profile
+
+- **WHEN** a run ends normally
+- **THEN** only profiles with clean success on all captured targets qualify for application or recommendation.
+- **WHEN** a run is cancelled
+- **THEN** the ranking stays visible and application is disabled.
