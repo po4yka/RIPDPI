@@ -7,7 +7,7 @@ priority: low
 
 ## Goal
 
-`native/rust/deny.toml` ignores RUSTSEC-2026-0542 (humantime unmaintained) because Arti 0.48.0, the latest release, depends on `humantime` and `humantime-serde` in `arti-client`, `tor-config`, `tor-circmgr`, `tor-guardmgr`, the vendored `tor-dirmgr`, and other tor crates. Upstream tracks the migration in https://gitlab.torproject.org/tpo/core/arti/-/issues/2882 and ignores the same advisory in its own cargo-audit config. When an Arti release drops humantime, upgrade Arti, update the vendored `tor-dirmgr` and `tor-ptmgr` patches, and remove the waiver.
+`native/rust/deny.toml` ignores RUSTSEC-2026-0542 (humantime unmaintained) because Arti 0.49.0, the latest release, depends on `humantime` and `humantime-serde` in `arti-client`, `tor-config`, `tor-circmgr`, `tor-guardmgr`, the vendored `tor-dirmgr`, and other tor crates. Upstream tracks the migration in https://gitlab.torproject.org/tpo/core/arti/-/issues/2882 and ignores the same advisory in its own cargo-audit config. When an Arti release drops humantime, upgrade Arti, update the vendored `tor-dirmgr` and `tor-ptmgr` patches, and remove the waiver.
 
 ## Review deadline
 

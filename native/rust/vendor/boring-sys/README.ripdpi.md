@@ -1,10 +1,10 @@
 # RIPDPI BoringSSL vendor notes
 
-The source is the published `boring-sys` 5.6.0 crate:
+The source is the published `boring-sys` 5.6.1 crate:
 
-- Archive: `https://static.crates.io/crates/boring-sys/boring-sys-5.6.0.crate`
-- SHA-256: `30c5445059ff90c02d95d05345f2b5f13c135150eb8ac6432ea182d47420799e`
-- Upstream Git revision: `8ceea15cc9b04de2427dd8d26f7f3e9882c478f0`.
+- Archive: `https://static.crates.io/crates/boring-sys/boring-sys-5.6.1.crate`
+- SHA-256: `c3be6e18ffdb4eb2bed4ecafb8cea7bdce3eae02350814035ba62c560ddb959f`
+- Upstream Git revision: `bc01bd8249003637bbe5d7745fcb8502467f3a0b`.
 
 The local changes are:
 
@@ -25,7 +25,7 @@ The local changes are:
 
 For an update, extract the published crate, compare it with the previous
 published crate, and apply these local changes to the new source. Do not change
-only the package version. BoringSSL has no stable internal ABI. Version 5.6.0
+only the package version. BoringSSL has no stable internal ABI. Version 5.6.1
 uses `FromOpaque` in public functions to access `SSLImpl` and `SSLContext`.
 The hook still runs after ClientHello serialization and before `add_message`.
 
