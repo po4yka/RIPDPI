@@ -97,6 +97,7 @@ internal class StatusDiagnosticsStateOwner(
             homeDiagnosticsState = this.runtimeState,
             stringResolver = stringResolver,
             requestVpnStart = requestVpnStart,
+            commandModeEnabled = { settingsState.value.enableCmdSettings },
             vpnStartBlockedByDns = { hasUnsupportedVpnDoq(settingsState.value) },
             pcapCaptureRuntimeController = pcapCaptureRuntimeController,
         )

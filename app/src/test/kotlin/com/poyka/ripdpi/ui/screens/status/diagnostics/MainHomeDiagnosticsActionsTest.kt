@@ -670,6 +670,20 @@ class MainHomeDiagnosticsConcurrencyTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
+    fun `command mode rejects analysis from either entry point`() =
+        runTest {
+            val state = MutableStateFlow(HomeDiagnosticsRuntimeState())
+            val actions =
+                createActions(scope = backgroundScope, homeDiagnosticsState = state, commandModeEnabled = { true })
+            actions.runQuickAnalysis()
+            runCurrent()
+            assertEquals(HomeDiagnosticsRuntimeState(), state.value)
+            actions.runFullAnalysis()
+            runCurrent()
+            assertEquals(HomeDiagnosticsRuntimeState(), state.value)
+        }
+
+    @Test
     fun `quick analysis admission describes network checks before stage progress arrives`() =
         runTest {
             val homeDiagnosticsState = MutableStateFlow(HomeDiagnosticsRuntimeState())
@@ -1186,6 +1200,7 @@ private fun createActions(
         MutableStateFlow(HomeDiagnosticsRuntimeState()),
     requestVpnStart: () -> Unit = {},
     vpnStartBlockedByDns: () -> Boolean = { false },
+    commandModeEnabled: () -> Boolean = { false },
 ): MainHomeDiagnosticsActions =
     MainHomeDiagnosticsActions(
         mutations =
@@ -1206,6 +1221,7 @@ private fun createActions(
         stringResolver = ResourceStringResolver(),
         requestVpnStart = requestVpnStart,
         vpnStartBlockedByDns = vpnStartBlockedByDns,
+        commandModeEnabled = commandModeEnabled,
     )
 
 private fun compositeOutcome(

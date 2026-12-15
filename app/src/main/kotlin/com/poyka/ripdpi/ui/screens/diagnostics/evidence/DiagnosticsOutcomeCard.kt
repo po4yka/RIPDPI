@@ -58,7 +58,12 @@ internal fun DiagnosticsOutcomeCard(
                     },
                 ),
             onClick = onRunScan,
-            enabled = !active,
+            enabled =
+                !active &&
+                    (
+                        !runNetworkCheck ||
+                            (homeDiagnostics.analysisAction.enabled && !homeDiagnostics.analysisAction.busy)
+                    ),
             modifier = Modifier.fillMaxWidth().ripDpiTestTag(RipDpiTestTags.DiagnosticsOverviewRunScanAction),
         )
         if (active) {

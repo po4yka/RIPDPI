@@ -84,6 +84,7 @@ internal class MainHomeDiagnosticsActions(
     private val requestVpnStart: () -> Unit,
     // True when the saved DNS settings make startMode(VPN) refuse to start (DoQ in VPN mode).
     private val vpnStartBlockedByDns: () -> Boolean = { false },
+    private val commandModeEnabled: () -> Boolean = { false },
     pcapCaptureRuntimeController: PcapCaptureRuntimeController? = null,
 ) {
     private val homePcapCaptureLeaseCoordinator = pcapCaptureRuntimeController?.let(::StatusPcapCaptureLeaseCoordinator)
@@ -230,7 +231,11 @@ internal class MainHomeDiagnosticsActions(
         quickScan: Boolean,
         start: suspend (DiagnosticsHomeRunOptions) -> DiagnosticsHomeCompositeRunStarted,
     ) {
-        if (analysisStartJob?.isActive == true || homeDiagnosticsState.value.analysisInProgress()) return
+        if (commandModeEnabled() || analysisStartJob?.isActive == true ||
+            homeDiagnosticsState.value.analysisInProgress()
+        ) {
+            return
+        }
         analysisStartJob =
             mutations.launch {
                 activeRunObservation?.cancel()

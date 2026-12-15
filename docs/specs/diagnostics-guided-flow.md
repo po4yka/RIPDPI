@@ -82,3 +82,8 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** the key store fails
 - **THEN** the screen reports the error and permits another check.
+
+#### Scenario: Command mode is enabled
+
+- **WHEN** command settings are active
+- **THEN** both Home and Diagnostics prevent Home analysis from starting.
