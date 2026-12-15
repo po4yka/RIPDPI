@@ -6,7 +6,7 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface DiagnosticsScanDao {
+interface DiagnosticsScanDao : DiagnosticsProbeResultDao {
     @Query(
         ScanSessionProjection + """
         WHERE launchOrigin IS NULL OR launchOrigin != 'home_detection_local'
@@ -72,6 +72,11 @@ interface DiagnosticsScanDao {
     @Upsert
     suspend fun upsertScanSession(session: ScanSessionEntity)
 
+    @Query("DELETE FROM scan_sessions")
+    suspend fun deleteAllScanSessions()
+}
+
+interface DiagnosticsProbeResultDao {
     @Query("SELECT * FROM probe_results WHERE sessionId = :sessionId ORDER BY createdAt ASC")
     suspend fun getProbeResults(sessionId: String): List<ProbeResultEntity>
 
@@ -83,9 +88,6 @@ interface DiagnosticsScanDao {
 
     @Query("DELETE FROM probe_results")
     suspend fun deleteAllProbeResults()
-
-    @Query("DELETE FROM scan_sessions")
-    suspend fun deleteAllScanSessions()
 }
 
 private const val ScanSessionProjection = """
