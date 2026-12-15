@@ -8,8 +8,8 @@ import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 private const val MinPercentileSamples = 20
 
 internal fun DiagnosticSessionDetail.checkScore(): String? {
-    val path = ScanPathMode.entries.firstOrNull { it.name == session.pathMode } ?: return null
-    if (results.isEmpty()) return null
+    val path = ScanPathMode.entries.firstOrNull { it.name == session.pathMode }
+    if (path == null || results.isEmpty()) return null
     val healthy =
         results.count { DiagnosticsOutcomeTaxonomy.classifyProbeResult(path, it, results).healthyEnoughForSummary }
     return "$healthy / ${results.size}"

@@ -70,19 +70,7 @@ internal fun SelectiveMatrixPairCard(
             )
         }
         if (pairing.general && pairing.pairedSessionId != null) {
-            val scores = pairing.scores
-            if (scores?.versionsKnown ==
-                false
-            ) {
-                MatrixText(stringResource(R.string.diagnostics_compare_unknown_versions))
-            }
-            MatrixText(
-                if (scores == null) {
-                    stringResource(R.string.diagnostics_compare_mismatch)
-                } else {
-                    "${stringResource(R.string.diagnostics_checks_passed)}: ${scores.selected} ↔ ${scores.other}"
-                },
-            )
+            RunComparison(pairing.scores)
         }
         when (val comparison = pairing.comparison) {
             null -> {}
@@ -111,6 +99,20 @@ internal fun SelectiveMatrixPairCard(
             )
         }
     }
+}
+
+@Composable
+private fun RunComparison(scores: RunScores?) {
+    if (scores?.versionsKnown == false) {
+        MatrixText(stringResource(R.string.diagnostics_compare_unknown_versions))
+    }
+    MatrixText(
+        if (scores == null) {
+            stringResource(R.string.diagnostics_compare_mismatch)
+        } else {
+            "${stringResource(R.string.diagnostics_checks_passed)}: ${scores.selected} ↔ ${scores.other}"
+        },
+    )
 }
 
 @Composable

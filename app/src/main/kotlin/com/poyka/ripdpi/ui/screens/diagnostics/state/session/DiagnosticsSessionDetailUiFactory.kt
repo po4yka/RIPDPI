@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state.session
 
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
@@ -89,26 +90,7 @@ internal class DiagnosticsSessionDetailUiFactory
                             support.core.pathModeDescription(detail.session.pathMode),
                         ),
                     )
-                    add(
-                        DiagnosticsFieldUiModel(
-                            support.context.getString(R.string.diagnostics_measurement_quality),
-                            support.context.getString(detail.measurementQuality()),
-                        ),
-                    )
-                    detail.checkScore()?.let { score ->
-                        add(
-                            DiagnosticsFieldUiModel(
-                                support.context.getString(R.string.diagnostics_checks_passed),
-                                score,
-                            ),
-                        )
-                    }
-                    finalizedResults.groupBy { it.probeType to it.target }.forEach { (key, attempts) ->
-                        attempts.latencyDistribution()?.let { distribution ->
-                            val label = if (showSensitiveDetails) "${key.first} · ${key.second}" else key.first
-                            add(DiagnosticsFieldUiModel(label, distribution))
-                        }
-                    }
+                    addMeasurements(detail, finalizedResults, showSensitiveDetails)
                     report?.let {
                         add(
                             DiagnosticsFieldUiModel(
@@ -233,6 +215,33 @@ internal class DiagnosticsSessionDetailUiFactory
                 hasSensitiveDetails = true,
                 sensitiveDetailsVisible = showSensitiveDetails,
             )
+        }
+
+        private fun MutableList<DiagnosticsFieldUiModel>.addMeasurements(
+            detail: DiagnosticSessionDetail,
+            finalizedResults: List<ProbeResult>,
+            showSensitiveDetails: Boolean,
+        ) {
+            add(
+                DiagnosticsFieldUiModel(
+                    support.context.getString(R.string.diagnostics_measurement_quality),
+                    support.context.getString(detail.measurementQuality()),
+                ),
+            )
+            detail.checkScore()?.let { score ->
+                add(
+                    DiagnosticsFieldUiModel(
+                        support.context.getString(R.string.diagnostics_checks_passed),
+                        score,
+                    ),
+                )
+            }
+            finalizedResults.groupBy { it.probeType to it.target }.forEach { (key, attempts) ->
+                attempts.latencyDistribution()?.let { distribution ->
+                    val label = if (showSensitiveDetails) "${key.first} · ${key.second}" else key.first
+                    add(DiagnosticsFieldUiModel(label, distribution))
+                }
+            }
         }
 
         private fun DiagnosticsCapabilityEvidence.toUiModel(): DiagnosticsCapabilityEvidenceUiModel =

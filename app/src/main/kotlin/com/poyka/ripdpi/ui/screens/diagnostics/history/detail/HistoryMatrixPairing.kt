@@ -40,7 +40,6 @@ internal fun selectiveMatrixPairing(
 ): SelectiveMatrixPairingUiModel? {
     val attempts = detail.results.filter { it.probeType == MatrixAttemptProbeType }
     val general = attempts.isEmpty()
-    if (general && detail.results.isEmpty()) return null
     val startedAtLabels = rows.associate { it.id to it.startedAtLabel }
     val candidates =
         sessions.filter { session ->
@@ -52,7 +51,7 @@ internal fun selectiveMatrixPairing(
                     session.matrixRevisions != null
                 }
         }
-    if (general && candidates.isEmpty()) return null
+    if (general && (detail.results.isEmpty() || candidates.isEmpty())) return null
     return SelectiveMatrixPairingUiModel(
         general = general,
         scores = pair?.scores,

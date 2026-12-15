@@ -11,15 +11,11 @@ import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 
 @StringRes
 internal fun DiagnosticSessionDetail.measurementQuality(): Int {
-    val report = session.report
     val device = context?.context?.localNetwork?.device
     val path = ScanPathMode.entries.firstOrNull { it.name == session.pathMode }
-    if (
-        session.status != "completed" || session.finishedAt == null || path == null ||
-        report?.completionKind != ScanCompletionKind.NORMAL || report.terminationReason != null ||
-        report.diagnoses.any { it.code == "network_scope_unverified" } ||
-        device?.deviceIdle == LocalObservationState.ENABLED || results.isEmpty()
-    ) {
+    val idle = device?.deviceIdle == LocalObservationState.ENABLED
+    val complete = isFinishedRun() && results.isNotEmpty()
+    if (!complete || path == null || idle) {
         return R.string.diagnostics_measured_insufficient
     }
     val observations = results.groupBy { it.probeType to it.target }
@@ -53,3 +49,8 @@ internal fun DiagnosticSessionDetail.measurementQuality(): Int {
         }
     }
 }
+
+internal fun DiagnosticSessionDetail.isFinishedRun(): Boolean =
+    session.status == "completed" && session.finishedAt != null &&
+        session.report?.completionKind == ScanCompletionKind.NORMAL && session.report?.terminationReason == null &&
+        session.report?.diagnoses?.none { it.code == "network_scope_unverified" } == true
