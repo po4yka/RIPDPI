@@ -1,5 +1,5 @@
 {
- "total": 44625,
+ "total": 44624,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -1108,7 +1108,7 @@
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupEncryption.kt": 2,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupSerializer.kt": 32,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupSettingsConverter.kt": 5,
-  "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupV1.kt": 176,
+  "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupV1.kt": 175,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/database/ProfileDatabase.kt": 2,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/database/ProfileRows.kt": 1,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/mutation/LegacyProfileImporter.kt": 4,
