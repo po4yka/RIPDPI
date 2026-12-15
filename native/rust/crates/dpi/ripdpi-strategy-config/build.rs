@@ -4,7 +4,9 @@ use std::fs;
 use std::path::PathBuf;
 
 fn main() -> std::io::Result<()> {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../..");
+    println!("cargo:rerun-if-env-changed=RIPDPI_REPO_ROOT");
+    let root = env::var_os("RIPDPI_REPO_ROOT")
+        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../.."), PathBuf::from);
     let mut catalog = String::new();
     for (edition, directory) in
         [("STANDARD", "app/src/play/assets/lua"), ("EXTENDED", "core/engine/src/main/assets/lua")]
