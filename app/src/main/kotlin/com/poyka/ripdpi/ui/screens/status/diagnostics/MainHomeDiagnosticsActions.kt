@@ -27,11 +27,13 @@ import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
+import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
+import com.poyka.ripdpi.ui.feature.home.hasUnsupportedVpnDoq
 import com.poyka.ripdpi.ui.screens.status.MainMutationRunner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -82,9 +84,7 @@ internal class MainHomeDiagnosticsActions(
     private val homeDiagnosticsState: MutableStateFlow<HomeDiagnosticsRuntimeState>,
     private val stringResolver: StringResolver,
     private val requestVpnStart: () -> Unit,
-    // True when the saved DNS settings make startMode(VPN) refuse to start (DoQ in VPN mode).
-    private val vpnStartBlockedByDns: () -> Boolean = { false },
-    private val commandModeEnabled: () -> Boolean = { false },
+    private val currentSettings: () -> AppSettings = { AppSettings.getDefaultInstance() },
     pcapCaptureRuntimeController: PcapCaptureRuntimeController? = null,
 ) {
     private val homePcapCaptureLeaseCoordinator = pcapCaptureRuntimeController?.let(::StatusPcapCaptureLeaseCoordinator)
@@ -231,7 +231,7 @@ internal class MainHomeDiagnosticsActions(
         quickScan: Boolean,
         start: suspend (DiagnosticsHomeRunOptions) -> DiagnosticsHomeCompositeRunStarted,
     ) {
-        if (commandModeEnabled() || analysisStartJob?.isActive == true ||
+        if (currentSettings().enableCmdSettings || analysisStartJob?.isActive == true ||
             homeDiagnosticsState.value.analysisInProgress()
         ) {
             return
@@ -352,7 +352,7 @@ internal class MainHomeDiagnosticsActions(
             }
             if (!canStartVerifiedVpn()) return@launch
             // startMode would only show this error and return, leaving the card waiting for a start forever.
-            if (vpnStartBlockedByDns()) {
+            if (hasUnsupportedVpnDoq(currentSettings())) {
                 mutations.emit(MainEffect.ShowError(stringResolver.getString(R.string.dns_custom_doq_unavailable)))
                 return@launch
             }

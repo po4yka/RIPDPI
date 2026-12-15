@@ -36,6 +36,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
+import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.diagnostics.home.AnalysisStageStatus
@@ -48,7 +49,6 @@ import com.poyka.ripdpi.ui.feature.home.ConnectionState
 import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.feature.home.MainUiState
 import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
-import com.poyka.ripdpi.ui.feature.home.hasUnsupportedVpnDoq
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
 import com.poyka.ripdpi.ui.screens.status.MainMutationRunner
 import kotlinx.coroutines.CompletableDeferred
@@ -674,7 +674,15 @@ class MainHomeDiagnosticsConcurrencyTest {
         runTest {
             val state = MutableStateFlow(HomeDiagnosticsRuntimeState())
             val actions =
-                createActions(scope = backgroundScope, homeDiagnosticsState = state, commandModeEnabled = { true })
+                createActions(
+                    scope = backgroundScope,
+                    homeDiagnosticsState = state,
+                    settings =
+                        AppSettingsSerializer.defaultValue
+                            .toBuilder()
+                            .setEnableCmdSettings(true)
+                            .build(),
+                )
             actions.runQuickAnalysis()
             runCurrent()
             assertEquals(HomeDiagnosticsRuntimeState(), state.value)
@@ -1048,7 +1056,6 @@ class MainHomeVerifiedVpnAdmissionTest {
         var requests = 0
     }
 
-    // Wires the same predicate as StatusDiagnosticsStateOwner over saved encrypted-DNS settings.
     private fun TestScope.startVerifiedVpnWithDns(protocol: String): VerifiedVpnStartRun {
         val settings =
             AppSettingsSerializer.defaultValue
@@ -1072,7 +1079,7 @@ class MainHomeVerifiedVpnAdmissionTest {
                             "fp-1"
                     },
                 requestVpnStart = { run.requests++ },
-                vpnStartBlockedByDns = { hasUnsupportedVpnDoq(settings) },
+                settings = settings,
             )
         actions.startVerifiedVpn()
         advanceUntilIdle()
@@ -1199,8 +1206,7 @@ private fun createActions(
     homeDiagnosticsState: MutableStateFlow<HomeDiagnosticsRuntimeState> =
         MutableStateFlow(HomeDiagnosticsRuntimeState()),
     requestVpnStart: () -> Unit = {},
-    vpnStartBlockedByDns: () -> Boolean = { false },
-    commandModeEnabled: () -> Boolean = { false },
+    settings: AppSettings = AppSettingsSerializer.defaultValue,
 ): MainHomeDiagnosticsActions =
     MainHomeDiagnosticsActions(
         mutations =
@@ -1220,8 +1226,7 @@ private fun createActions(
         homeDiagnosticsState = homeDiagnosticsState,
         stringResolver = ResourceStringResolver(),
         requestVpnStart = requestVpnStart,
-        vpnStartBlockedByDns = vpnStartBlockedByDns,
-        commandModeEnabled = commandModeEnabled,
+        currentSettings = { settings },
     )
 
 private fun compositeOutcome(

@@ -1,5 +1,5 @@
 {
- "total": 44630,
+ "total": 44625,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 20,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -540,7 +540,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/connect/ConnectionResultFeedback.kt": 2,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/connect/MainConnectionActions.kt": 10,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/connect/StatusStrategyLabel.kt": 6,
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsActions.kt": 7,
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsActions.kt": 6,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsExports.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsUiState.kt": 7,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusActionableSummaryPresentation.kt": 2,
@@ -790,7 +790,6 @@
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/MainViewModelTest.kt": 25,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/StatusScreenSetupHealthTest.kt": 6,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/StatusScreenTest.kt": 5,
-  "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsActionsTest.kt": 1,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusGeneratedArabicRenderTest.kt": 1,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/health/ConnectionHealthScreenTest.kt": 1,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/status/health/ConnectionHealthViewModelTest.kt": 1,

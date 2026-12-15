@@ -10,7 +10,6 @@ import com.poyka.ripdpi.ui.feature.home.MainEffect
 import com.poyka.ripdpi.ui.feature.home.PermissionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.StatusModeCardUiState
 import com.poyka.ripdpi.ui.feature.home.buildDiagnosticCard
-import com.poyka.ripdpi.ui.feature.home.hasUnsupportedVpnDoq
 import com.poyka.ripdpi.ui.screens.status.MainDiagnosticsDependencies
 import com.poyka.ripdpi.ui.screens.status.MainMutationRunner
 import com.poyka.ripdpi.ui.screens.status.state.resolveEffectiveConnectionState
@@ -97,8 +96,7 @@ internal class StatusDiagnosticsStateOwner(
             homeDiagnosticsState = this.runtimeState,
             stringResolver = stringResolver,
             requestVpnStart = requestVpnStart,
-            commandModeEnabled = { settingsState.value.enableCmdSettings },
-            vpnStartBlockedByDns = { hasUnsupportedVpnDoq(settingsState.value) },
+            currentSettings = { settingsState.value },
             pcapCaptureRuntimeController = pcapCaptureRuntimeController,
         )
 
