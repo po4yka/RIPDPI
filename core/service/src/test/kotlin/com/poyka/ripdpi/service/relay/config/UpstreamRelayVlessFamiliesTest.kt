@@ -21,6 +21,28 @@ import org.junit.Test
 
 class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFixture() {
     @Test
+    fun `legacy chain permits empty short IDs on both hops`() =
+        runTest {
+            val chain =
+                resolveChainRelayConfigSupport(
+                    "chain",
+                    RipDpiRelayConfig(
+                        chainEntryServer = "entry.example",
+                        chainEntryServerName = "cover.example",
+                        chainEntryPublicKey = TestVlessRealityPublicKey,
+                        chainExitServer = "exit.example",
+                        chainExitServerName = "cover.example",
+                        chainExitPublicKey = TestVlessRealityPublicKey,
+                    ),
+                    RelayCredentialRecord(profileId = "chain", chainEntryUuid = "entry", chainExitUuid = "exit"),
+                    TestRelayProfileStore(),
+                    TestRelayCredentialStore(),
+                    "chrome",
+                )
+            assertEquals(listOf("", ""), chain.hops.map { it.config.realityShortId })
+        }
+
+    @Test
     fun `activation uses the same trimmed REALITY fields as validation`() {
         val profile =
             RelayProfileRecord(
@@ -47,9 +69,19 @@ class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFix
 
     @Test
     fun `empty stored short ID replaces a previous profile value`() {
-        val previous = RipDpiRelayConfig(realityShortId = "abcd")
+        val previous =
+            RipDpiRelayConfig(
+                realityShortId = "abcd",
+                chainEntryProfileId = "old-entry",
+                chainMiddleProfileIds = listOf("old-middle"),
+                chainExitProfileId = "old-exit",
+            )
         val selected = RelayProfileRecord(kind = RelayKindVlessReality, serverName = "cover.test", realityShortId = "")
         assertEquals("", mergeRelayConfig(previous, selected).realityShortId)
+        val chain = mergeRelayConfig(previous, RelayProfileRecord(kind = "chain_relay"))
+        assertEquals("", chain.chainEntryProfileId)
+        assertEquals("", chain.chainExitProfileId)
+        assertTrue(chain.chainMiddleProfileIds.isEmpty())
     }
 
     @Test

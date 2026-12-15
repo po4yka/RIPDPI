@@ -13,6 +13,33 @@ import org.junit.Test
 
 class ConnectionChainRelayValidationTest {
     @Test
+    fun `inline REALITY hops permit empty short IDs and reject malformed ones`() {
+        val key = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        val draft =
+            ConnectionDraft(
+                relayEnabled = true,
+                relayKind = RelayKindChainRelay,
+                relayChainEntryServer = "entry.example",
+                relayChainEntryServerName = "cover.example",
+                relayChainEntryPublicKey = key,
+                relayChainEntryUuid = "entry",
+                relayChainExitServer = "exit.example",
+                relayChainExitServerName = "cover.example",
+                relayChainExitPublicKey = key,
+                relayChainExitUuid = "exit",
+            )
+        val errors = validateConfigDraft(draft, relayProfiles = emptyList())
+        assertNull(errors[ConnectionFieldRelayCredentials])
+        assertNull(errors[ConnectionFieldRelayChain])
+        for (bad in listOf(draft.copy(relayChainEntryShortId = "abc"), draft.copy(relayChainExitShortId = "zz"))) {
+            assertEquals(
+                "invalid",
+                validateConfigDraft(bad, relayProfiles = emptyList())[ConnectionFieldRelayCredentials],
+            )
+        }
+    }
+
+    @Test
     fun `chain validation rejects every empty or missing middle position`() {
         for (middle in listOf("", " \t", "missing")) {
             val errors = validateConfigDraft(chainDraft(middle), relayProfiles = profiles())

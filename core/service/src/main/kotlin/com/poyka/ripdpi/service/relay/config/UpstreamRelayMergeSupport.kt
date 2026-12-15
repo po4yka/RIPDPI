@@ -52,17 +52,14 @@ internal fun mergeRelayConfig(
         chainEntryServerName = profile.chainEntryServerName.ifBlank { config.chainEntryServerName },
         chainEntryPublicKey = profile.chainEntryPublicKey.ifBlank { config.chainEntryPublicKey },
         chainEntryShortId = profile.chainEntryShortId,
-        chainEntryProfileId = profile.chainEntryProfileId.ifBlank { config.chainEntryProfileId },
+        chainEntryProfileId = profile.chainEntryProfileId,
         chainExitServer = profile.chainExitServer.ifBlank { config.chainExitServer },
         chainExitPort = profile.chainExitPort,
         chainExitServerName = profile.chainExitServerName.ifBlank { config.chainExitServerName },
         chainExitPublicKey = profile.chainExitPublicKey.ifBlank { config.chainExitPublicKey },
         chainExitShortId = profile.chainExitShortId,
-        chainExitProfileId = profile.chainExitProfileId.ifBlank { config.chainExitProfileId },
-        chainMiddleProfileIds =
-            profile.chainMiddleProfileIds.takeIf {
-                it.isNotEmpty()
-            } ?: config.chainMiddleProfileIds,
+        chainExitProfileId = profile.chainExitProfileId,
+        chainMiddleProfileIds = profile.chainMiddleProfileIds,
         masqueUrl = profile.masqueUrl.ifBlank { config.masqueUrl },
         masqueTcpProtocol = profile.masqueTcpProtocol.ifBlank { config.masqueTcpProtocol },
         masqueUseHttp2Fallback = profile.masqueUseHttp2Fallback,

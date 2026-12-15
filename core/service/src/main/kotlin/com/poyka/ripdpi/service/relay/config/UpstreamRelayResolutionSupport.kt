@@ -253,7 +253,7 @@ private suspend fun resolveChainRelayHopSupport(
         )
     }
     require(legacyServer.isNotBlank()) { "Chain relay $hopName profile reference is required" }
-    require(legacyServerName.isNotBlank() && legacyPublicKey.isNotBlank() && legacyShortId.isNotBlank()) {
+    require(legacyServerName.isNotBlank() && legacyPublicKey.isNotBlank()) {
         "Chain relay legacy $hopName settings are incomplete"
     }
     val checkedLegacyUuid = legacyUuid.orEmpty()

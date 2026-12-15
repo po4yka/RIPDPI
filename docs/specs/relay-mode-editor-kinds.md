@@ -41,3 +41,12 @@ The Mode Editor MUST preserve the saved profile ID and kind during an edit and r
 
 - **WHEN** an existing profile changes after the editor opens and the user saves stale edits
 - **THEN** the save is rejected without overwriting the latest profile
+
+### Requirement: REQ-VLESS-CHAIN — Validate inline REALITY hops
+
+The client MUST validate each inline hop and accept an empty short ID on either hop.
+
+#### Scenario: Validate inline REALITY hops
+
+- **WHEN** the editor migrates a chain with inline endpoints
+- **THEN** the client must validate each inline hop and accept an empty short ID on either hop.

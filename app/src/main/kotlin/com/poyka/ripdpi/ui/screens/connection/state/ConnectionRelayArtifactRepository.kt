@@ -11,7 +11,7 @@ import com.poyka.ripdpi.data.mutation.applyRelayAfterImage
 import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.relay.applyConfigDraft
-import com.poyka.ripdpi.ui.feature.connection.relay.prepareRelayDraftForPersistence
+import com.poyka.ripdpi.ui.feature.connection.relay.migrateLegacyChainRelayDraft
 import com.poyka.ripdpi.ui.feature.connection.relay.toRelayCredentialRecord
 import com.poyka.ripdpi.ui.feature.connection.relay.toRelayProfileRecord
 import com.poyka.ripdpi.ui.feature.connection.relay.withRelayArtifacts
@@ -36,9 +36,10 @@ class ConnectionRelayArtifactRepository
 
         suspend fun prepareForPersistence(draft: ConnectionDraft): ConnectionDraft {
             requireWritableProfileId(draft)
-            return prepareRelayDraftForPersistence(
+            return migrateLegacyChainRelayDraft(
                 draft = draft,
                 profileMutations = profileMutations,
+                newProfileId = ::newProfileId,
             )
         }
 

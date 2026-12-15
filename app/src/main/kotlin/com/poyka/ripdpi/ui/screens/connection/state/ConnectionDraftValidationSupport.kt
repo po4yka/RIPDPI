@@ -57,6 +57,7 @@ import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.relay.normalizeRealityServerName
 import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
 import com.poyka.ripdpi.data.relay.torBridgeValidationError
+import com.poyka.ripdpi.data.relay.validateVlessRealityProfileFields
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.parseStrategyChainDsl
 import com.poyka.ripdpi.data.strategy.validateStrategyChainUsage
@@ -525,34 +526,42 @@ private fun validateChainRelayDraft(
             draft.relayChainExitProfileId.isNotBlank() || draft.relayChainExitServer.isNotBlank()
         if (!hasEntryReference || !hasExitReference) {
             put(ConnectionFieldRelayServer, "required")
+            put(ConnectionFieldRelayChain, "required")
         }
-        if (draft.isChainRelayIncomplete()) {
-            put(ConnectionFieldRelayCredentials, "required")
+        if (draft.hasInvalidInlineHop()) {
+            put(ConnectionFieldRelayCredentials, "invalid")
         }
         validateChainRelayProfileSelection(draft, relayProfiles)?.let {
             put(ConnectionFieldRelayChain, it)
         }
     }
 
-private fun ConnectionDraft.isChainRelayIncomplete(): Boolean =
-    (
-        relayChainEntryProfileId.isBlank() &&
-            (
-                relayChainEntryServerName.isBlank() ||
-                    relayChainEntryPublicKey.isBlank() ||
-                    relayChainEntryShortId.isBlank() ||
-                    relayChainEntryUuid.isBlank()
+private fun ConnectionDraft.hasInvalidInlineHop(): Boolean =
+    try {
+        if (relayChainEntryProfileId.isBlank()) {
+            validateVlessRealityProfileFields(
+                relayChainEntryServer,
+                relayChainEntryPort.toInt(),
+                relayChainEntryUuid,
+                relayChainEntryServerName,
+                relayChainEntryPublicKey,
+                relayChainEntryShortId,
             )
-    ) ||
-        (
-            relayChainExitProfileId.isBlank() &&
-                (
-                    relayChainExitServerName.isBlank() ||
-                        relayChainExitPublicKey.isBlank() ||
-                        relayChainExitShortId.isBlank() ||
-                        relayChainExitUuid.isBlank()
-                )
-        )
+        }
+        if (relayChainExitProfileId.isBlank()) {
+            validateVlessRealityProfileFields(
+                relayChainExitServer,
+                relayChainExitPort.toInt(),
+                relayChainExitUuid,
+                relayChainExitServerName,
+                relayChainExitPublicKey,
+                relayChainExitShortId,
+            )
+        }
+        false
+    } catch (_: IllegalArgumentException) {
+        true
+    }
 
 private fun validateMasqueDraft(
     draft: ConnectionDraft,
@@ -627,17 +636,13 @@ private fun validateChainRelayProfileSelection(
     relayProfiles: List<RelayProfileRecord>,
 ): String? =
     when {
-        draft.relayChainEntryProfileId.isBlank() || draft.relayChainExitProfileId.isBlank() ||
-            draft.relayChainMiddleProfileIds.any(String::isBlank) -> {
+        draft.relayChainMiddleProfileIds.any(String::isBlank) -> {
             "required"
         }
 
-        draft.relayChainEntryProfileId == draft.relayChainExitProfileId -> {
+        draft.relayChainEntryProfileId.isNotBlank() &&
+            draft.relayChainEntryProfileId == draft.relayChainExitProfileId -> {
             "same_hop"
-        }
-
-        relayProfiles.isEmpty() -> {
-            "required"
         }
 
         else -> {
@@ -661,11 +666,11 @@ private fun validateResolvedChainProfiles(
     val exit = byId[exitId]
     val middle = middleIds.map { byId[it] ?: return "required" }
     return when {
-        entry == null || exit == null -> "required"
-        !entry.isSupportedChainEntryHop() && !entry.isSupportedChainExitHop() -> "unsupported"
-        !exit.isSupportedChainEntryHop() && !exit.isSupportedChainExitHop() -> "unsupported"
-        !entry.isSupportedChainEntryHop() -> "unsupported_entry"
-        !exit.isSupportedChainExitHop() -> "unsupported_exit"
+        (entryId.isNotBlank() && entry == null) || (exitId.isNotBlank() && exit == null) -> "required"
+        entry != null && !entry.isSupportedChainEntryHop() && !entry.isSupportedChainExitHop() -> "unsupported"
+        exit != null && !exit.isSupportedChainEntryHop() && !exit.isSupportedChainExitHop() -> "unsupported"
+        entry != null && !entry.isSupportedChainEntryHop() -> "unsupported_entry"
+        exit != null && !exit.isSupportedChainExitHop() -> "unsupported_exit"
         middle.any { !it.isSupportedChainNonEntryHop() } -> "unsupported"
         else -> null
     }

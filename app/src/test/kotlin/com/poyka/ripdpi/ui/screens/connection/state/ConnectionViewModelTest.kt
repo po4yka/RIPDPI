@@ -85,7 +85,6 @@ import com.poyka.ripdpi.ui.feature.connection.config.resolveRelayPresetSuggestio
 import com.poyka.ripdpi.ui.feature.connection.config.toRelayPresetReason
 import com.poyka.ripdpi.ui.feature.connection.relay.applyConfigDraft
 import com.poyka.ripdpi.ui.feature.connection.relay.applyRelayPresetDefinition
-import com.poyka.ripdpi.ui.feature.connection.relay.migrateLegacyChainRelayDraft
 import com.poyka.ripdpi.ui.feature.connection.relay.selectedVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.relay.toRelayProfileRecord
 import com.poyka.ripdpi.ui.feature.connection.relay.validateRelayFinalmaskDraft
@@ -2487,8 +2486,22 @@ class ConnectionViewModelRelayRecommendationTest {
             val profileStore = InMemoryRelayProfileStore()
             val credentialStore = InMemoryRelayCredentialStore()
 
+            val previous = RelayProfileRecord(id = "legacy-chain__ripdpi_chain_entry", server = "other.example")
+            profileStore.save(previous)
+            val settings = FakeAppSettingsRepository()
+            val repository =
+                ConnectionRelayArtifactRepository(
+                    settings,
+                    profileStore,
+                    credentialStore,
+                    com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
+                        profileStore,
+                        credentialStore,
+                        settings,
+                    ),
+                )
             val migrated =
-                migrateLegacyChainRelayDraft(
+                repository.prepareForPersistence(
                     draft =
                         defaultDraft.copy(
                             relayEnabled = true,
@@ -2498,7 +2511,7 @@ class ConnectionViewModelRelayRecommendationTest {
                             relayChainEntryPort = "443",
                             relayChainEntryServerName = "entry-sni.example",
                             relayChainEntryPublicKey = "entry-public",
-                            relayChainEntryShortId = "entry-short",
+                            relayChainEntryShortId = "",
                             relayChainEntryUuid = "11111111-1111-1111-1111-111111111111",
                             relayChainExitServer = "exit.example",
                             relayChainExitPort = "443",
@@ -2507,15 +2520,10 @@ class ConnectionViewModelRelayRecommendationTest {
                             relayChainExitShortId = "exit-short",
                             relayChainExitUuid = "22222222-2222-2222-2222-222222222222",
                         ),
-                    profileMutations =
-                        com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator(
-                            profileStore,
-                            credentialStore,
-                            FakeAppSettingsRepository(),
-                        ),
                 )
 
-            assertEquals("legacy-chain__ripdpi_chain_entry", migrated.relayChainEntryProfileId)
+            assertEquals(previous, profileStore.load(previous.id))
+            assertEquals("legacy-chain__ripdpi_chain_entry-2", migrated.relayChainEntryProfileId)
             assertEquals("legacy-chain__ripdpi_chain_exit", migrated.relayChainExitProfileId)
             assertEquals("", migrated.relayChainEntryServer)
             assertEquals("", migrated.relayChainExitServer)
@@ -2524,19 +2532,19 @@ class ConnectionViewModelRelayRecommendationTest {
 
             assertEquals(
                 RelayProfileRecord(
-                    id = "legacy-chain__ripdpi_chain_entry",
+                    id = "legacy-chain__ripdpi_chain_entry-2",
                     kind = RelayKindVlessReality,
                     server = "entry.example",
                     serverPort = 443,
                     serverName = "entry-sni.example",
                     realityPublicKey = "entry-public",
-                    realityShortId = "entry-short",
+                    realityShortId = "",
                 ),
-                profileStore.load("legacy-chain__ripdpi_chain_entry"),
+                profileStore.load("legacy-chain__ripdpi_chain_entry-2"),
             )
             assertEquals(
                 "11111111-1111-1111-1111-111111111111",
-                credentialStore.load("legacy-chain__ripdpi_chain_entry")?.vlessUuid,
+                credentialStore.load("legacy-chain__ripdpi_chain_entry-2")?.vlessUuid,
             )
             assertEquals(
                 "22222222-2222-2222-2222-222222222222",

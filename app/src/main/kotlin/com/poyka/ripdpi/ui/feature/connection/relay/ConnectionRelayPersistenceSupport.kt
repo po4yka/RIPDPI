@@ -19,6 +19,7 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
+import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
 import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
@@ -28,6 +29,7 @@ import com.poyka.ripdpi.data.relay.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
+import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.LegacyChainEntryProfileSuffix
 import com.poyka.ripdpi.ui.feature.connection.LegacyChainExitProfileSuffix
@@ -367,19 +369,10 @@ private fun ConnectionDraft.discardReboundRelaySource(previous: ConnectionDraft)
         this
     }
 
-internal suspend fun prepareRelayDraftForPersistence(
-    draft: ConnectionDraft,
-    profileMutations: ProfileMutationCoordinator,
-): ConnectionDraft =
-    if (draft.relayKind == RelayKindChainRelay) {
-        migrateLegacyChainRelayDraft(draft, profileMutations)
-    } else {
-        draft
-    }
-
 internal suspend fun migrateLegacyChainRelayDraft(
     draft: ConnectionDraft,
     profileMutations: ProfileMutationCoordinator,
+    newProfileId: suspend (String) -> String,
 ): ConnectionDraft {
     if (draft.relayKind != RelayKindChainRelay) {
         return draft
@@ -388,7 +381,7 @@ internal suspend fun migrateLegacyChainRelayDraft(
     val entryProfileId =
         draft.relayChainEntryProfileId.ifBlank {
             migrateLegacyChainHopProfile(
-                profileId = chainProfileId + LegacyChainEntryProfileSuffix,
+                profileId = newProfileId(chainProfileId + LegacyChainEntryProfileSuffix),
                 server = draft.relayChainEntryServer,
                 serverPort = draft.relayChainEntryPort,
                 serverName = draft.relayChainEntryServerName,
@@ -401,7 +394,7 @@ internal suspend fun migrateLegacyChainRelayDraft(
     val exitProfileId =
         draft.relayChainExitProfileId.ifBlank {
             migrateLegacyChainHopProfile(
-                profileId = chainProfileId + LegacyChainExitProfileSuffix,
+                profileId = newProfileId(chainProfileId + LegacyChainExitProfileSuffix),
                 server = draft.relayChainExitServer,
                 serverPort = draft.relayChainExitPort,
                 serverName = draft.relayChainExitServerName,
@@ -459,13 +452,16 @@ internal suspend fun migrateLegacyChainHopProfile(
             profileId = profileId,
             vlessUuid = vlessUuid.ifBlank { null },
         )
-    profileMutations.upsertRelay(
-        profileMutations.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
-        profile,
-        credentials,
-        enabled = false,
-        select = false,
-    )
+    val outcome =
+        profileMutations.upsertRelay(
+            profileMutations.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SavedEdit),
+            profile,
+            credentials,
+            enabled = false,
+            select = false,
+            expectedState = ExpectedRelayProfileState(null, null),
+        )
+    check(outcome != ProfileMutationOutcome.Superseded) { "Chain migration was superseded" }
     return profileId
 }
 
