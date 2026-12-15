@@ -137,9 +137,9 @@ private fun JsonObject.text(
         ?: requireNotNull(default)
 
 internal fun JsonObject.canonicalVlessConfig(): JsonObject {
-    val outbounds = this["outbounds"] as? JsonArray ?: return this
-    val first = outbounds.firstOrNull() as? JsonObject ?: return this
-    if (first["protocol"] != JsonPrimitive("vless")) return this
+    val outbounds = this["outbounds"] as? JsonArray
+    val first = outbounds?.firstOrNull() as? JsonObject
+    if (first?.get("protocol") != JsonPrimitive("vless")) return this
     val outbound = first.toMutableMap()
     (first["settings"] as? JsonObject)?.let { outbound["settings"] = it.canonicalSettings() }
     (first["streamSettings"] as? JsonObject)?.let { outbound["streamSettings"] = it.canonicalStream() }

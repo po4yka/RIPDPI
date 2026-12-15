@@ -53,8 +53,8 @@ internal fun unsupportedSingBoxConnectionOptions(
 }
 
 private fun JsonObject.hasConflictingRealitySettings(): Boolean {
-    val tls = this["tls"] as? JsonObject ?: return false
-    val reality = tls["reality"] as? JsonObject ?: return "reality" in tls
+    val tls = this["tls"] as? JsonObject
+    val reality = tls?.get("reality") as? JsonObject ?: return tls?.containsKey("reality") == true
     val requested = "public_key" in reality || reality["enabled"] == JsonPrimitive(true)
     return requested &&
         (

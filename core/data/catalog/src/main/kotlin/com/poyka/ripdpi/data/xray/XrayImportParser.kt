@@ -118,9 +118,9 @@ class XrayImportParser(
         val insecure = parsed.params["allowInsecure"] !in setOf(null, "0", "false")
         val unknownEncryption = parsed.params["encryption"] !in setOf(null, "none")
         val unsupportedHeader = parsed.params["headerType"]?.lowercase() !in setOf(null, "none")
-        if (parsed.params.keys.any { it !in supportedParametersFor(parsed.params) } || insecure || unknownEncryption ||
-            unsupportedHeader
-        ) {
+        val supported = supportedParametersFor(parsed.params)
+        val unsupported = unsupportedHeader || parsed.params.keys.any { it !in supported }
+        if (unsupported || insecure || unknownEncryption) {
             return Result.Rejected(Reason.FAILED_SAFETY_CHECK, "Profile contains unsupported or unsafe options.")
         }
 

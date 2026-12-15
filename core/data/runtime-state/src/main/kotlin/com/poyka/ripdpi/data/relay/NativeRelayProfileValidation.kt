@@ -244,9 +244,9 @@ fun normalizeRealityServerName(value: String): String? {
         try {
             IDN.toASCII(value, IDN.USE_STD3_ASCII_RULES).removeSuffix(".")
         } catch (_: IllegalArgumentException) {
-            return null
+            null
         }
-    return ascii.takeIf { it.length in 1..MaxDnsNameLength && it.split('.').none(String::isEmpty) }
+    return ascii?.takeIf { it.length in 1..MaxDnsNameLength && it.split('.').none(String::isEmpty) }
 }
 
 private const val MaxDnsNameLength = 253

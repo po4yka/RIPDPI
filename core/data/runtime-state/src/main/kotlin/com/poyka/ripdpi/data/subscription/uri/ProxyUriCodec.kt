@@ -91,14 +91,7 @@ object ProxyUriCodec {
                 }
 
                 is ProxyProfile.VlessReality -> {
-                    val tcpOnly = profile.xhttpPath == null && profile.xhttpHost == null && profile.flow.isEmpty()
-                    if ((profile.udpEnabled || tcpOnly) &&
-                        profile.xhttpMaxConnections == null
-                    ) {
-                        encodeVlessReality(profile)
-                    } else {
-                        null
-                    }
+                    encodeVlessReality(profile)
                 }
 
                 is ProxyProfile.Trojan -> {
@@ -154,7 +147,9 @@ object ProxyUriCodec {
         displayName: String,
     ): String = "$scheme://${encodeQueryValue(userInfo)}@${bracketIpv6(host)}:$port#${encodeFragment(displayName)}"
 
-    private fun encodeVlessReality(profile: ProxyProfile.VlessReality): String {
+    private fun encodeVlessReality(profile: ProxyProfile.VlessReality): String? {
+        val tcpOnly = profile.xhttpPath == null && profile.xhttpHost == null && profile.flow.isEmpty()
+        if (profile.xhttpMaxConnections != null || (!profile.udpEnabled && !tcpOnly)) return null
         val params =
             buildList {
                 add("security=reality")

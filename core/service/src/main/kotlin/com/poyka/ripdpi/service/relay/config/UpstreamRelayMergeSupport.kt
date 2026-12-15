@@ -11,17 +11,7 @@ internal fun mergeRelayConfig(
     config: RipDpiRelayConfig,
     profile: RelayProfileRecord?,
 ): RipDpiRelayConfig {
-    if (profile == null) {
-        return if (config.kind == RelayKindVlessReality) {
-            config.copy(
-                serverName = requireNotNull(normalizeRealityServerName(config.serverName)),
-                realityPublicKey = config.realityPublicKey.trim(),
-                realityShortId = config.realityShortId.trim(),
-            )
-        } else {
-            config
-        }
-    }
+    if (profile == null) return config.normalizedInlineReality()
     return config.copy(
         kind = profile.kind.ifBlank { config.kind },
         outboundBindIp = profile.outboundBindIp.ifBlank { config.outboundBindIp },
@@ -114,3 +104,14 @@ private fun mergeFinalmask(
         fragmentMinBytes = profile.finalmaskFragmentMinBytes.takeIf { it > 0 } ?: finalmask.fragmentMinBytes,
         fragmentMaxBytes = profile.finalmaskFragmentMaxBytes.takeIf { it > 0 } ?: finalmask.fragmentMaxBytes,
     )
+
+private fun RipDpiRelayConfig.normalizedInlineReality(): RipDpiRelayConfig =
+    if (kind == RelayKindVlessReality) {
+        copy(
+            serverName = requireNotNull(normalizeRealityServerName(serverName)),
+            realityPublicKey = realityPublicKey.trim(),
+            realityShortId = realityShortId.trim(),
+        )
+    } else {
+        this
+    }

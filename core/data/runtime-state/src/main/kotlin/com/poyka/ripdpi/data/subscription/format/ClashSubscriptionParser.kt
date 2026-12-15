@@ -306,20 +306,6 @@ object ClashSubscriptionParser {
         }
     }
 
-    private fun YamlMap.supportsVlessFraming(): Boolean =
-        entries.all { (key, value) ->
-            when (key.content) {
-                "encryption" -> (value as? YamlScalar)?.content in setOf("", "none")
-                "packet-addr" -> (value as? YamlScalar)?.content == "false"
-                "packet-encoding" -> (value as? YamlScalar)?.content == "xudp"
-                "smux" -> value is YamlMap && value.isSmuxDisabled()
-                else -> true
-            }
-        }
-
-    private fun YamlMap.isSmuxDisabled(): Boolean =
-        entries.all { (name, flag) -> name.content != "enabled" || (flag as? YamlScalar)?.content == "false" }
-
     private fun YamlMap.string(key: String): String? =
         runCatching { getScalar(key)?.content }.getOrNull()?.takeIf { it.isNotBlank() }
 
@@ -362,3 +348,17 @@ private fun requireTcpNetwork(
         "node $index $type uses unsupported network '$network'"
     }
 }
+
+private fun YamlMap.supportsVlessFraming(): Boolean =
+    entries.all { (key, value) ->
+        when (key.content) {
+            "encryption" -> (value as? YamlScalar)?.content in setOf("", "none")
+            "packet-addr" -> (value as? YamlScalar)?.content == "false"
+            "packet-encoding" -> (value as? YamlScalar)?.content == "xudp"
+            "smux" -> value is YamlMap && value.isSmuxDisabled()
+            else -> true
+        }
+    }
+
+private fun YamlMap.isSmuxDisabled(): Boolean =
+    entries.all { (name, flag) -> name.content != "enabled" || (flag as? YamlScalar)?.content == "false" }
