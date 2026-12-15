@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.92"
 name = "tor-dirmgr"
-version = "0.48.0"
+version = "0.49.0"
 authors = [
     "The Tor Project, Inc.",
     "Nick Mathewson <nickm@torproject.org>",
@@ -183,11 +183,14 @@ default-features = false
 version = "0.10.3"
 
 [dependencies.rusqlite]
-version = ">=0.36.0, <0.42.0"
+version = ">=0.36.0, <0.43.0"
 features = ["time"]
 
 [dependencies.safelog]
 version = "0.10.1"
+
+[dependencies.saturating-time]
+version = "0.6.0"
 
 [dependencies.scopeguard]
 version = "1"
@@ -220,62 +223,62 @@ features = [
 ]
 
 [dependencies.tor-async-utils]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-basic-utils]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-checkable]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-circmgr]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-config]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-consdiff]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-dirclient]
-version = "0.48.0"
+version = "0.49.0"
 default-features = false
 
 [dependencies.tor-dircommon]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-error]
-version = "0.48.0"
+version = "0.49.0"
 features = ["tracing"]
 
 [dependencies.tor-geoip]
-version = "0.48.0"
+version = "0.49.0"
 optional = true
 
 [dependencies.tor-guardmgr]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-llcrypto]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-netdir]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-netdoc]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-persist]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-proto]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tor-protover]
-version = "0.48.0"
+version = "0.49.0"
 features = ["serde"]
 
 [dependencies.tor-rtcompat]
-version = "0.48.0"
+version = "0.49.0"
 
 [dependencies.tracing]
 version = "0.1.44"
@@ -302,17 +305,17 @@ version = "1.1"
 version = "3"
 
 [dev-dependencies.tor-linkspec]
-version = "0.48.0"
+version = "0.49.0"
 
 [dev-dependencies.tor-rtcompat]
-version = "0.48.0"
+version = "0.49.0"
 features = [
     "tokio",
     "native-tls",
 ]
 
 [dev-dependencies.tor-rtmock]
-version = "0.48.0"
+version = "0.49.0"
 
 [dev-dependencies.tracing-test]
 version = "0.2.6"

@@ -16,17 +16,19 @@ use futures::future;
 use futures::select;
 use futures::stream::{BoxStream, StreamExt};
 use futures::task::SpawnError;
+use saturating_time::SaturatingTime as _;
+use tor_netdoc::parse2::ParseInput;
 use tracing::{debug, info, trace};
 
 use safelog::sensitive;
 use tor_basic_utils::retry::RetryDelay;
-use tor_checkable::{SelfSigned, TimeBound};
+use tor_checkable::TimeBound;
 use tor_circmgr::CircMgr;
-use tor_error::{AbsRetryTime, HasRetryTime, RetryTime};
+use tor_error::{AbsRetryTime, HasRetryTime, RetryTime, debug_report};
 use tor_error::{ErrorKind, HasKind, error_report, internal};
 use tor_guardmgr::bridge::{BridgeConfig, BridgeDesc};
 use tor_guardmgr::bridge::{BridgeDescError, BridgeDescEvent, BridgeDescList, BridgeDescProvider};
-use tor_netdoc::doc::routerdesc::RouterDesc;
+use tor_netdoc::{doc::routerdesc::RouterDescUnverified, parse2};
 use tor_rtcompat::{Runtime, SpawnExt as _};
 use web_time_compat::{Duration, Instant, SystemTime};
 
@@ -777,7 +779,9 @@ impl State {
         // (This is not perfect but will mitigate the worst effects by ensuring
         // that we do *something* at least every `max_refetch`, in the worst case,
         // other than just getting completely stuck.)
-        let max_refetch_wall = now_wall + self.config.max_refetch;
+        let max_refetch_wall = now_wall
+            .checked_add(self.config.max_refetch)
+            .expect("Cannot add refetch maximum to wallclock time.  Is your clock set in the distant future?");
         if self
             .refetch_schedule
             .peek()
@@ -806,7 +810,7 @@ impl State {
                 // ie we should not be waiting: the wait duration should be 0.
                 let wait = re.when.duration_since(now_wall).unwrap_or_default();
 
-                mgr.runtime.now() + wait
+                mgr.runtime.now().saturating_add(wait)
             }),
         ]
         .into_iter()
@@ -854,7 +858,9 @@ impl State {
                                 });
                         match &got {
                             Ok(_) => debug!(r#"download succeeded for "{}""#, bridge),
-                            Err(err) => debug!(r#"download failed for "{}": {}"#, bridge, err),
+                            Err(err) => {
+                                debug_report!(err, r#"download failed for "{}"#, bridge);
+                            }
                         };
                         let mut state = inner.lock_then_process();
                         state.record_download_outcome(bridge, got);
@@ -966,7 +972,7 @@ impl<R: Runtime, M: Mockable<R>> StateGuard<'_, R, M> {
                 // misconfigured we will see it be fixed eventually.
                 let retry = {
                     let earliest = now;
-                    let latest = || now + self.config.max_refetch;
+                    let latest = || now.saturating_add(self.config.max_refetch);
                     match retry {
                         AbsRetryTime::Immediate => earliest,
                         AbsRetryTime::Never => latest(),
@@ -1131,22 +1137,20 @@ fn process_document<R: Runtime>(
     config: &BridgeDescDownloadConfig,
     text: &str,
 ) -> Result<Downloaded, Error> {
-    let desc = RouterDesc::parse(text)?;
+    // Some Tor bridges like to serve their routerdesc with an extra newline;
+    // we strip that off here.
+    let text = text.trim_ascii_end();
 
-    // We *could* just trust this because we have trustworthy provenance
-    // we know that the channel machinery authenticated the identity keys in `bridge`.
-    // But let's do some cross-checking anyway.
-    // `check_signature` checks the self-signature.
-    let desc = desc.check_signature().map_err(Arc::new)?;
+    // TODO: We should say whether it is a download or a cached object, at least.
+    let desc = parse2::parse_netdoc::<RouterDescUnverified>(&ParseInput::new(text, "bridge"))?;
+
+    let desc = desc.verify()?;
+    // TODO: We should in theory extend this by our tolerance:
+    // let desc = dir_config.tolerance.extend_bounds(desc);
+    let expires = desc.bounds().end();
 
     let now = runtime.wallclock();
-    desc.check_valid_at(&now)?;
-
-    // Justification that use of "dangerously" is correct:
-    // 1. We have checked this just above, so it is valid now.
-    // 2. We are extracting the timeout and implement our own refetch logic using expires.
-    let (desc, expires) = desc.dangerously_into_parts();
-    let expires = expires.end();
+    let desc = desc.if_valid_at(&now)?;
 
     // Our refetch schedule, and enforcement of descriptor expiry, is somewhat approximate.
     // The following situations can result in a nominally-expired descriptor being used:
@@ -1176,7 +1180,10 @@ fn process_document<R: Runtime>(
             .checked_add(config.max_refetch)
             .ok_or(Error::ExtremeValidityTime)?,
     };
-    let refetch = refetch.clamp(now + config.min_refetch, now + config.max_refetch);
+    let refetch = refetch.clamp(
+        now.saturating_add(config.min_refetch),
+        now.saturating_add(config.max_refetch),
+    );
 
     let desc = BridgeDesc::new(Arc::new(desc));
 
@@ -1244,7 +1251,7 @@ async fn timeout_task<R: Runtime, M: Mockable<R>>(
                 if let Some(next_wakeup) = next_wakeup {
                     let now = runtime.now();
                     if next_wakeup > now {
-                        let duration = next_wakeup - now;
+                        let duration = next_wakeup.saturating_duration_since(now);
                         runtime.sleep(duration).await;
                     }
                 } else {
@@ -1332,11 +1339,11 @@ pub enum Error {
 
     /// Failed to parse descriptor in response
     #[error("Failed to parse descriptor in response")]
-    ParseFailed(#[from] tor_netdoc::Error),
+    ParseFailed(#[from] parse2::ParseError),
 
     /// Signature check failed
     #[error("Signature check failed")]
-    SignatureCheckFailed(#[from] Arc<signature::Error>),
+    SignatureCheckFailed(#[from] parse2::VerifyFailed),
 
     /// Obtained descriptor but it is outside its validity time
     #[error("Descriptor is outside its validity time, as supplied")]
@@ -1529,7 +1536,7 @@ impl State {
         let adj_wall = |wallclock: SystemTime| {
             // Good grief what a palaver!
             if let Ok(ahead) = wallclock.duration_since(now_wall) {
-                now_mono + ahead
+                now_mono.saturating_add(ahead)
             } else if let Ok(behind) = now_wall.duration_since(wallclock) {
                 now_mono
                     .checked_sub(behind)
