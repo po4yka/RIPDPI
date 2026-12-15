@@ -200,13 +200,14 @@ class DiagnosticsNetworkScopeRecoveryTest {
             val bridge = networkScopeRecoveryBridge(original)
             fixtures.activeScanRegistry.registerBridge(bridge, prepared.sessionId, prepared.registerActiveBridge)
             var failedPersistenceAttempts = 0
-            stores.beforePersistCompletedScan = { session ->
+            stores.beforeUpsertScanSession = { session ->
                 if (session.status == "completed") {
                     failedPersistenceAttempts += 1
                     epochProvider.epoch = FakeDiagnosticsNetworkEpoch(2)
                     error("injected terminal persistence failure")
                 }
             }
+            stores.beforePersistCompletedScan = stores.beforeUpsertScanSession
 
             fixtures.coordinator.execute(
                 prepared,
