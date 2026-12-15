@@ -380,6 +380,9 @@ pub fn encode_command_request(
         buf.extend_from_slice(&v6.octets());
     } else {
         // Domain
+        if !valid_domain(&host) {
+            return Err(EncodeError::InvalidTarget { target: "<redacted>".to_owned() });
+        }
         let domain_bytes = host.as_bytes();
         let domain_len = u8::try_from(domain_bytes.len())
             .map_err(|_| EncodeError::DomainTooLong { len: domain_bytes.len(), max: usize::from(u8::MAX) })?;
@@ -559,6 +562,10 @@ pub(crate) fn parse_target(target: &str) -> Result<(String, u16), EncodeError> {
     }
 }
 
+pub(crate) fn valid_domain(domain: &str) -> bool {
+    !domain.is_empty() && domain.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_'))
+}
+
 fn format_target(host: &str, port: u16) -> String {
     if host.contains(':') && !host.starts_with('[') { format!("[{host}]:{port}") } else { format!("{host}:{port}") }
 }
@@ -595,6 +602,15 @@ mod tests {
         assert_eq!(buf[24], 0x02); // addr type = domain
         assert_eq!(buf[25], 11); // domain length
         assert_eq!(&buf[26..37], b"example.com");
+    }
+
+    #[test]
+    fn tcp_domains_follow_the_xray_address_contract() {
+        for target in ["tést.example:443", "bad!.example:443", "bad\n.example:443"] {
+            assert!(matches!(encode_request(&[0; 16], &[], target), Err(EncodeError::InvalidTarget { .. })));
+        }
+        let buf = encode_request(&[0; 16], &[], "_service.example.:443").expect("absolute domain");
+        assert_eq!(&buf[23..], b"_service.example.");
     }
 
     #[test]

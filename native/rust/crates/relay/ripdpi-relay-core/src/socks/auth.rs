@@ -250,7 +250,7 @@ where
             if host.is_empty()
                 || host.chars().any(|c| c.is_whitespace() || c.is_control())
                 || host.starts_with('.')
-                || host.ends_with('.')
+                || host.contains("..")
             {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
@@ -595,6 +595,16 @@ mod tests {
             }
             other => panic!("expected a rejection, got {other:?}"),
         }
+    }
+
+    /// # Cancel safety:
+    /// cancel-safe: each test case owns and drops both ends of the socket.
+    #[tokio::test]
+    async fn absolute_domain_target_retains_its_root_dot() {
+        let (mut client, mut server) = duplex(64);
+        client.write_all(b"\x0cexample.org.\x01\xbb").await.expect("target");
+        let target = super::read_target(&mut server, 3).await.expect("absolute domain");
+        assert_eq!(target, RelayTargetAddr::Domain("example.org.".to_owned(), 443));
     }
 
     #[tokio::test]

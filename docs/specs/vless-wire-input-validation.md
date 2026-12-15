@@ -50,3 +50,12 @@ The eager response helper MUST document that cancellation can consume a partial 
 
 - **WHEN** the caller can cancel a response read and keep the stream
 - **THEN** the documented API directs it to the stateful response wrapper.
+
+### Requirement: REQ-TARGET — Validate VLESS targets
+
+VLESS TCP and XUDP MUST accept ASCII domain bytes supported by Xray, including a final root dot. Both MUST reject raw Unicode and unsupported characters before the request reaches the wire.
+
+#### Scenario: Absolute name
+
+- **WHEN** a SOCKS client sends an absolute domain ending in a dot
+- **THEN** VLESS preserves the final dot.

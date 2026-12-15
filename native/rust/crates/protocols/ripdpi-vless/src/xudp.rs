@@ -374,9 +374,7 @@ fn encode_target(output: &mut Vec<u8>, target: &str) -> Result<(), XudpError> {
 }
 
 fn validate_domain(domain: &str) -> Result<(), XudpError> {
-    if domain.is_empty()
-        || !domain.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_'))
-    {
+    if !crate::wire::valid_domain(domain) {
         return Err(XudpError::InvalidTarget);
     }
     Ok(())

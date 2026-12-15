@@ -132,6 +132,9 @@ pub fn encode_tcp_stream_request(destination: &str) -> io::Result<Vec<u8>> {
         out.push(4);
         out.extend_from_slice(&address.octets());
     } else {
+        if !crate::wire::valid_domain(&host) {
+            return Err(invalid_destination(destination));
+        }
         let host = host.as_bytes();
         let length = u8::try_from(host.len())
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "mux host is too long"))?;
@@ -173,6 +176,9 @@ mod tests {
 
     #[test]
     fn stream_request_uses_socksaddr_domain_format() {
+        assert!(encode_tcp_stream_request("tést.example:443").is_err());
+        let absolute = encode_tcp_stream_request("example.org.:443").expect("absolute name");
+        assert_eq!(&absolute[4..16], b"example.org.");
         assert_eq!(
             encode_tcp_stream_request("example.com:443").unwrap(),
             [0, 0, 3, 11, b'e', b'x', b'a', b'm', b'p', b'l', b'e', b'.', b'c', b'o', b'm', 1, 187]
