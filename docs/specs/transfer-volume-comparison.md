@@ -23,3 +23,8 @@ Each result SHALL show received bytes and the times of first and last body progr
 
 - **WHEN** the short response verifies and the long response stops making progress
 - **THEN** the report records a timeout with the measured bytes and timing of the long response
+
+#### Scenario: A transfer times out without a confirmed stall
+
+- **WHEN** no body bytes arrive, the scan deadline expires, or the user cancels
+- **THEN** the target class summary MUST NOT count a freeze. A read timeout requires positive body progress.

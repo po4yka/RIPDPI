@@ -28,8 +28,7 @@ internal data class TargetGroupCounts(
 private const val NoValue = "none"
 private const val HttpStatusOk = 200
 
-private val MatrixStallReasons = setOf("read_timeout", "cancelled")
-private val FreezeOutcomes = setOf("tcp_freeze_after_threshold", "connection_freeze", "verified_download_timeout")
+private val FreezeOutcomes = setOf("tcp_freeze_after_threshold", "connection_freeze")
 private val ServerResponseOutcomes = setOf("verified_download_size_mismatch", "verified_download_hash_mismatch")
 
 private fun ProbeResult.detail(key: String): String? = details.firstOrNull { it.key == key }?.value
@@ -37,6 +36,15 @@ private fun ProbeResult.detail(key: String): String? = details.firstOrNull { it.
 internal fun ProbeResult.responseClass(): ResponseClass? {
     val bodyReason = detail("bodyReason")
     return when {
+        outcome == "verified_download_timeout" -> {
+            val progressed = (detail("byteReadings")?.toLongOrNull() ?: 0L) > 0
+            if (progressed && detail("readCompletionReadings") == "read_timeout") {
+                ResponseClass.Freeze
+            } else {
+                ResponseClass.Other
+            }
+        }
+
         outcome in FreezeOutcomes -> {
             ResponseClass.Freeze
         }
@@ -72,13 +80,31 @@ internal fun ProbeResult.responseClass(): ResponseClass? {
     }
 }
 
-private fun matrixBodyClass(reason: String): ResponseClass =
+private fun ProbeResult.matrixBodyClass(reason: String): ResponseClass =
     when (reason) {
-        in MatrixStallReasons -> ResponseClass.Freeze
-        "connection_reset" -> ResponseClass.ConnectionReset
-        "early_eof" -> ResponseClass.ConnectionClosed
-        "read_error" -> ResponseClass.Other
-        else -> ResponseClass.ServerResponse
+        "read_timeout" -> {
+            if ((detail("bodyByteCount")?.toLongOrNull() ?: 0L) > 0) ResponseClass.Freeze else ResponseClass.Other
+        }
+
+        "cancelled" -> {
+            ResponseClass.Other
+        }
+
+        "connection_reset" -> {
+            ResponseClass.ConnectionReset
+        }
+
+        "early_eof" -> {
+            ResponseClass.ConnectionClosed
+        }
+
+        "read_error" -> {
+            ResponseClass.Other
+        }
+
+        else -> {
+            ResponseClass.ServerResponse
+        }
     }
 
 private fun ProbeResult.targetGroup(): TargetGroup? {

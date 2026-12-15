@@ -20,6 +20,7 @@ class TargetClassFreezeReportTest {
             ProbeDetail("cohort", cohort),
             targetClass?.let { ProbeDetail("targetClass", it) },
             asn?.let { ProbeDetail("destinationAsn", it.toString()) },
+            ProbeDetail("bodyByteCount", "1024"),
             bodyReason?.let { ProbeDetail("bodyReason", it) },
         ),
     )
@@ -36,11 +37,26 @@ class TargetClassFreezeReportTest {
         outcome,
         listOfNotNull(
             ProbeDetail("transferVolumeLeg", leg),
+            ProbeDetail("byteReadings", "1024"),
+            ProbeDetail("readCompletionReadings", "read_timeout"),
             ProbeDetail("httpStatusCodeReadings", status),
             targetClass?.let { ProbeDetail("targetClass", it) },
             asn?.let { ProbeDetail("destinationAsn", it.toString()) },
         ),
     )
+
+    @Test
+    fun `a timeout needs body progress and a read stall to prove a freeze`() {
+        val stalled = volume("verified_download_timeout", "long")
+        for (key in listOf("byteReadings", "readCompletionReadings")) {
+            val uncertain = stalled.copy(details = stalled.details.filterNot { it.key == key })
+            assertEquals(ResponseClass.Other, uncertain.responseClass())
+        }
+        val matrix = matrix("matrix_target_body_incomplete", bodyReason = "read_timeout")
+        val noProgress = matrix.copy(details = listOf(ProbeDetail("bodyReason", "read_timeout")))
+        assertEquals(ResponseClass.Other, noProgress.responseClass())
+        assertEquals(ResponseClass.Other, incomplete("cancelled"))
+    }
 
     private fun incomplete(reason: String) =
         matrix("matrix_target_body_incomplete", bodyReason = reason).responseClass()
