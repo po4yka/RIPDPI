@@ -147,3 +147,50 @@ fn assert_download(response: &[u8], hold_open: bool, outcome: &str, received: u6
         },
     );
 }
+
+#[test]
+fn silent_tls_peer_is_a_handshake_timeout_for_both_directions() {
+    for upload in [false, true] {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let mut target = ThroughputTarget {
+            id: "verified-download".into(),
+            label: "Verified HTTPS download".into(),
+            url: format!("https://localhost:{port}/control.bin"),
+            connect_ip: None,
+            connect_ips: vec![],
+            port: None,
+            is_control: false,
+            window_bytes: 3,
+            runs: 1,
+            upload_body_bytes: None,
+            target_class: None,
+            destination_asn: None,
+            verification: Some(DownloadVerification {
+                expected_body_bytes: 2,
+                sha256: OK_SHA256.into(),
+                ech_comparison_ip: None,
+            }),
+        };
+
+        target.url = format!("https://127.0.0.1:{port}/control");
+        if upload {
+            target.upload_body_bytes = Some(32);
+            target.verification = None;
+            target.window_bytes = 32;
+            target.id = "verified-https-upload".into();
+        }
+        let result = run_throughput_probe_with_progress(
+            &target,
+            &direct_transport(),
+            None,
+            None,
+            &AtomicBool::new(false),
+            &mut |_| {},
+        );
+        let expected = if upload { "verified_upload_timeout" } else { "verified_download_timeout" };
+        assert_eq!(result.outcome, expected, "{:?}", result.details);
+        let stage = if upload { "tls_handshake_timeout" } else { "tls_handshake" };
+        assert!(result.details.iter().any(|detail| detail.key == "failureStageReadings" && detail.value == stage));
+    }
+}

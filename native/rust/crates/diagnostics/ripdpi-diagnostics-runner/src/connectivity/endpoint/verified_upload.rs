@@ -40,7 +40,7 @@ pub(in crate::connectivity) fn run_verified_upload(
     }
     let outcome = match result {
         Ok(()) => "verified_upload_complete",
-        Err("idle_timeout" | "deadline") => "verified_upload_timeout",
+        Err("idle_timeout" | "deadline" | "tls_handshake_timeout") => "verified_upload_timeout",
         Err("early_eof") => "verified_upload_early_eof",
         Err("cancelled") => "verified_upload_inconclusive",
         Err("wrong_size") => "verified_upload_size_mismatch",
@@ -84,7 +84,7 @@ fn exchange(
         &options,
         &|| interruption(cancel, deadline),
     )
-    .map_err(|_| "stream_setup")?;
+    .map_err(|error| if error.tls_timed_out { "tls_handshake_timeout" } else { error.stage.as_str() })?;
     details.extend([
         detail("transportOpenMsReadings", opened.transport_open_ms.to_string()),
         detail("tlsHandshakeMsReadings", opened.tls_handshake_ms.to_string()),

@@ -140,6 +140,7 @@ pub(crate) fn open_probe_stream_targets_with_options_and_abort(
                         _ => CertificateVerification::NotCompleted,
                     };
                     return Err(ProbeStreamError {
+                        tls_timed_out: err.timed_out,
                         certificate_verification,
                         stage,
                         message: err.message,
@@ -205,6 +206,7 @@ fn open_transport_stream(
     let transport_result =
         connect_transport_observed_with_abort(targets, port, transport, should_abort).map_err(|err| {
             ProbeStreamError {
+                tls_timed_out: false,
                 certificate_verification: CertificateVerification::NotCompleted,
                 stage: err.stage.into(),
                 message: err.message,
@@ -265,6 +267,7 @@ fn stream_error(
     opened: Option<&OpenedTransportStream>,
 ) -> ProbeStreamError {
     ProbeStreamError {
+        tls_timed_out: false,
         certificate_verification: CertificateVerification::NotCompleted,
         stage,
         message: error.to_string(),

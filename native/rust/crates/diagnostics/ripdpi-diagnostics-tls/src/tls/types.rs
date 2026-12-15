@@ -255,6 +255,7 @@ impl From<TransportFailureStage> for ProbeStreamFailureStage {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ProbeStreamError {
+    pub tls_timed_out: bool,
     pub certificate_verification: CertificateVerification,
     pub stage: ProbeStreamFailureStage,
     pub message: String,

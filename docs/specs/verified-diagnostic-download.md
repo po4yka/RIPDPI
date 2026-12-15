@@ -23,3 +23,8 @@ The scan SHALL distinguish a verified body, timeout, early end of stream, wrong 
 
 - **WHEN** the response does not progress before the transfer deadline
 - **THEN** the scan reports a timeout and the measured body progress
+
+#### Scenario: The peer accepts TCP but sends no TLS response
+
+- **WHEN** the TLS handshake times out before the transfer deadline
+- **THEN** the result MUST report a timeout and identify the TLS handshake stage.

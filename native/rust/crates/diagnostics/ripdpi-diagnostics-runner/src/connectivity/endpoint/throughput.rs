@@ -166,7 +166,7 @@ fn measure_run(
         Err(error) => {
             let reason = interruption(cancel, deadline)
                 .or_else(|| error.comparison_ech_failure_outcome())
-                .unwrap_or("setup_error");
+                .unwrap_or(if error.tls_timed_out { "idle_timeout" } else { "setup_error" });
             return (failed_stream_sample(error, transport), reason);
         }
     };

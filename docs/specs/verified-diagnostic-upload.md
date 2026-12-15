@@ -23,3 +23,8 @@ The scan SHALL require HTTP 200 and a complete JSON receipt of at most 512 bytes
 
 - **WHEN** the receipt stalls, ends early, or reports an incorrect size or digest
 - **THEN** the scan reports the corresponding failure outcome
+
+#### Scenario: The peer accepts TCP but sends no TLS response
+
+- **WHEN** the TLS handshake times out before the transfer deadline
+- **THEN** the result MUST report a timeout and identify the TLS handshake stage.

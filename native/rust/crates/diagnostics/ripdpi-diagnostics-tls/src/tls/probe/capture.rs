@@ -38,6 +38,7 @@ pub(crate) struct CapturedTlsHandshake {
 }
 
 pub(crate) struct CaptureTlsError {
+    pub(crate) timed_out: bool,
     pub(crate) message: String,
     pub(crate) server_hello_received: Option<bool>,
     pub(super) peer_response_after_client_hello: Option<bool>,
@@ -61,6 +62,7 @@ impl From<String> for CaptureTlsError {
             peer_response_after_client_hello: None,
             alert: None,
             certificate_anomaly: false,
+            timed_out: false,
             handshake_ms: None,
             client_hello: None,
             ech_config_source: None,
@@ -180,6 +182,7 @@ pub(crate) fn capture_tls_handshake(
                 .filter(|_| client_hello.capture == ClientHelloCapture::Complete)
                 .map(|_| connection.ech_status());
             return Err(CaptureTlsError {
+                timed_out: err.kind() == io::ErrorKind::TimedOut,
                 message,
                 server_hello_received: Some(server_hello_received),
                 peer_response_after_client_hello,
