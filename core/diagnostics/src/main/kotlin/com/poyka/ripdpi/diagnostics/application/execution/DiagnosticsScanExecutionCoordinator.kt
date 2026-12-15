@@ -92,6 +92,7 @@ internal class DiagnosticsScanExecutionCoordinator
             ) {
                 activeScanRegistry.cancelledSessionFailures.putIfAbsent(prepared.sessionId, outcome.failure)
             }
+            val primaryFailure = outcome.failure ?: outcome.externalCancellation
             var primaryCleaned = false
             val cleanupPrimary =
                 suspend {
@@ -100,7 +101,7 @@ internal class DiagnosticsScanExecutionCoordinator
                         cleanupPrimaryScan(
                             prepared = prepared,
                             handle = handle,
-                            failure = outcome.failure ?: outcome.externalCancellation,
+                            failure = primaryFailure,
                             persistFailure = !outcome.rawPathTerminalBarrierIncomplete,
                             pollingState = pollingState,
                         )
@@ -108,8 +109,7 @@ internal class DiagnosticsScanExecutionCoordinator
                 }
             try {
                 if (
-                    outcome.failure == null &&
-                    outcome.externalCancellation == null &&
+                    primaryFailure == null &&
                     outcome.finalizationResult?.shouldReprobeWithCorrectedDns == true &&
                     outcome.restoredRoute != null
                 ) {

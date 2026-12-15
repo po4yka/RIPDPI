@@ -328,12 +328,7 @@ internal class DiagnosticsScanRequestFactory
                 context = scanContext,
                 plan = plan,
                 tlsKeylogPath = engineRequest.diagnosticTlsKeylogPath,
-                requestJson =
-                    json.encodeToString(
-                        com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
-                            .serializer(),
-                        engineRequest,
-                    ),
+                requestJson = json.encodeToString(EngineScanRequestWire.serializer(), engineRequest),
                 scanOrigin = scanOrigin,
                 launchTrigger = launchTrigger,
                 exposeProgress = exposeProgress,
@@ -453,17 +448,18 @@ private fun com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent.applyTargetOve
     pathMode: ScanPathMode,
 ): com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent {
     val overrides = targetOverrides ?: return this
-    overrides.blockcheckVerification?.let { return it.plan(this, pathMode) }
-    require(overrides.selectiveMatrixHosts.isEmpty() || selectiveMatrix != null)
-    return copy(
-        selectiveMatrix = selectiveMatrix?.withUserHosts(overrides.selectiveMatrixHosts),
-        domainTargets = overrides.domainTargets ?: domainTargets,
-        serviceTargets = overrides.serviceTargets ?: serviceTargets,
-        circumventionTargets = overrides.circumventionTargets ?: circumventionTargets,
-        quicTargets = emptyList(),
-        throughputTargets = throughputTargets.filter { it.verification != null || it.uploadBodyBytes != null },
-        requestedPathMode = pathMode,
-    )
+    return overrides.blockcheckVerification?.plan(this, pathMode) ?: run {
+        require(overrides.selectiveMatrixHosts.isEmpty() || selectiveMatrix != null)
+        copy(
+            selectiveMatrix = selectiveMatrix?.withUserHosts(overrides.selectiveMatrixHosts),
+            domainTargets = overrides.domainTargets ?: domainTargets,
+            serviceTargets = overrides.serviceTargets ?: serviceTargets,
+            circumventionTargets = overrides.circumventionTargets ?: circumventionTargets,
+            quicTargets = emptyList(),
+            throughputTargets = throughputTargets.filter { it.verification != null || it.uploadBodyBytes != null },
+            requestedPathMode = pathMode,
+        )
+    }
 }
 
 private fun EngineScanRequestWire.withStrategyProbeBaseConfig(
