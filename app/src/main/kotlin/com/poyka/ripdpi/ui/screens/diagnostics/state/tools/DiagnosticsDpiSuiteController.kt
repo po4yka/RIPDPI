@@ -215,9 +215,9 @@ internal class DiagnosticsDpiSuiteController(
     }
 }
 
-private fun DpiSuiteTargets.hasTargetsFor(selection: Set<DpiProbeKind>): Boolean =
-    when {
-        DpiProbeKind.QUIC_H3 !in selection -> domains.isNotEmpty()
-        selection.size == 1 -> quic.isNotEmpty()
-        else -> quic.isNotEmpty() || domains.isNotEmpty()
-    }
+internal fun DpiSuiteTargets.hasTargetsFor(selection: Set<DpiProbeKind>): Boolean {
+    val dependent = selection - DpiProbeKind.DNS_AVAILABILITY - DpiProbeKind.TELEGRAM
+    return dependent.isEmpty() ||
+        (DpiProbeKind.QUIC_H3 in dependent && quic.isNotEmpty()) ||
+        (dependent.any { it != DpiProbeKind.QUIC_H3 } && domains.isNotEmpty())
+}

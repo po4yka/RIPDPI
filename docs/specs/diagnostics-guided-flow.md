@@ -87,3 +87,8 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** command settings are active
 - **THEN** both Home and Diagnostics prevent Home analysis from starting.
+
+#### Scenario: Custom domains do not apply
+
+- **WHEN** only Telegram or DNS availability probes are selected
+- **THEN** invalid custom domains do not prevent the run.

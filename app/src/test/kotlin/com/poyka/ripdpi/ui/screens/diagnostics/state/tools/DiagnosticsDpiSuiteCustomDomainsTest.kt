@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state.tools
 
+import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -25,6 +26,15 @@ class DiagnosticsDpiSuiteCustomDomainsTest {
         val targets = requireNotNull(parseCustomTargets("https://[2001:DB8::1]:8443/a, 2001:db8::1; Example.org"))
         assertEquals(listOf("example.org"), targets.domains)
         assertEquals(listOf("2001:db8::1", "example.org"), targets.quic)
+    }
+
+    @Test
+    fun `independent probes do not require custom hosts`() {
+        val targets = requireNotNull(parseCustomTargets("https:// ,;/"))
+        val independent = setOf(DpiProbeKind.TELEGRAM, DpiProbeKind.DNS_AVAILABILITY)
+        assertEquals(true, targets.hasTargetsFor(independent))
+        assertEquals(false, targets.hasTargetsFor(independent + DpiProbeKind.QUIC_H3))
+        assertEquals(false, targets.hasTargetsFor(independent + DpiProbeKind.DOMAIN_REACHABILITY))
     }
 
     @Test
