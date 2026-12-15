@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.screens.settings.advanced.sections
 
-import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -28,9 +27,9 @@ import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
+import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsFiles
 import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -43,7 +42,7 @@ import javax.inject.Inject
 internal class DiagnosticsStorageViewModel
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
+        private val diagnosticsFiles: DiagnosticsFiles,
         private val storage: DiagnosticsStorage,
         private val captures: PcapController,
         private val runtime: PcapCaptureRuntimeController,
@@ -97,7 +96,7 @@ internal class DiagnosticsStorageViewModel
 
                 DiagnosticsStorageGroup.Keylogs -> {
                     storageFiles(
-                        diagnosticTlsKeylogDirectory(context.filesDir),
+                        diagnosticTlsKeylogDirectory(diagnosticsFiles.appFilesDir),
                         capturesOnly = false,
                     )
                 }
