@@ -59,3 +59,12 @@ VLESS TCP and XUDP MUST accept ASCII domain bytes supported by Xray, including a
 
 - **WHEN** a SOCKS client sends an absolute domain ending in a dot
 - **THEN** VLESS preserves the final dot.
+
+### Requirement: REQ-XUDP-SOURCE — Recover from invalid datagram sources
+
+The XUDP reader MUST consume the complete bounded frame before reporting an invalid domain. It MUST keep the writer and reader open for the next datagram. Invalid framing remains fatal.
+
+#### Scenario: Invalid source followed by a valid datagram
+
+- **WHEN** the first reply contains an invalid domain and the next reply omits its source
+- **THEN** the client reports an invalid source and delivers the next reply with the original request target.

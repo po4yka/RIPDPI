@@ -435,6 +435,7 @@ fn format_target(host: &str, port: u16) -> String {
 
 enum DecodedFrame {
     Datagram(String, Vec<u8>),
+    InvalidSource(XudpError),
     KeepAlive,
 }
 
@@ -475,7 +476,10 @@ where
                     return Err(XudpError::UnsupportedNetwork(network).into_data_error());
                 }
                 let mut cursor = 5;
-                let target = decode_target(&metadata, &mut cursor).map_err(XudpError::into_data_error)?;
+                let target = match decode_target(&metadata, &mut cursor) {
+                    result @ (Ok(_) | Err(XudpError::InvalidDomainUtf8 | XudpError::InvalidTarget)) => result,
+                    Err(error) => return Err(error.into_data_error()),
+                };
                 if cursor != metadata.len() {
                     return Err(XudpError::TruncatedMetadata.into_data_error());
                 }
@@ -502,6 +506,10 @@ where
     }
     validate_payload(&payload).map_err(XudpError::into_data_error)?;
     // Omitted sources use the initial request, never another packet's explicit source.
+    let target = match target.transpose() {
+        Ok(target) => target,
+        Err(error) => return Ok(DecodedFrame::InvalidSource(error)),
+    };
     let target = target
         .or_else(|| initial_target.get().cloned())
         .ok_or_else(|| XudpError::MissingSourceTarget.into_data_error())?;
@@ -534,19 +542,19 @@ async fn run_reader<R>(
     R: AsyncRead + Unpin,
 {
     loop {
-        match read_frame(&mut reader, &initial_target).await {
-            Ok(DecodedFrame::KeepAlive) => {}
-            Ok(DecodedFrame::Datagram(target, payload)) => {
-                if sender.send(Ok((target, payload))).await.is_err() {
-                    writer_abort.abort();
-                    return;
-                }
-            }
+        let packet = match read_frame(&mut reader, &initial_target).await {
+            Ok(DecodedFrame::KeepAlive) => continue,
+            Ok(DecodedFrame::Datagram(target, payload)) => Ok((target, payload)),
+            Ok(DecodedFrame::InvalidSource(error)) => Err(error.into_data_error()),
             Err(error) => {
                 writer_abort.abort();
                 let _ = sender.send(Err(error)).await;
                 return;
             }
+        };
+        if sender.send(packet).await.is_err() {
+            writer_abort.abort();
+            return;
         }
     }
 }

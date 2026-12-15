@@ -57,10 +57,10 @@ async fn explicit_downlink_domains_follow_the_xray_contract() {
         let mut wire = u16::try_from(metadata.len()).expect("metadata length").to_be_bytes().to_vec();
         wire.extend(metadata);
         wire.extend([0, 1, b'x']);
-        let Err(error) = read_frame(&mut wire.as_slice(), &OnceLock::new()).await else {
-            panic!("invalid downlink domain was accepted");
-        };
-        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert!(matches!(
+            read_frame(&mut wire.as_slice(), &OnceLock::new()).await,
+            Ok(DecodedFrame::InvalidSource(XudpError::InvalidTarget))
+        ));
     }
 }
 
@@ -83,4 +83,28 @@ async fn domain_address_type_retains_xray_ip_literal_sources() {
         let (source, payload) = read_datagram(&mut wire.as_slice(), &OnceLock::new()).await.expect("IP literal source");
         assert_eq!((source, payload), (expected.into(), vec![b'x']));
     }
+}
+
+/// # Cancel safety:
+/// cancel-safe: timeout drops the owned session and both ends of the carrier.
+#[tokio::test]
+async fn invalid_source_does_not_desynchronize_or_close_the_carrier() {
+    timeout(Duration::from_secs(2), async {
+        let (stream, mut peer) = tokio::io::duplex(2048);
+        let mut session = VlessXudpSession::new(stream, false).expect("session");
+        session.send_to("192.0.2.1:53", b"request").await.expect("NEW");
+        read_encoded_frame(&mut peer).await;
+        for bad in [b'!', 0xff] {
+            let mut invalid = keep_frame(Some("a.test:53"), b"discard");
+            invalid[11] = bad;
+            peer.write_all(&invalid).await.expect("invalid source");
+            peer.write_all(&keep_frame(None, b"next")).await.expect("next packet");
+            assert_eq!(session.recv_from().await.expect_err("bad source").kind(), io::ErrorKind::InvalidData);
+            assert_eq!(session.recv_from().await.expect("valid reply"), ("192.0.2.1:53".to_owned(), b"next".to_vec()));
+            session.send_to("192.0.2.1:53", b"retry").await.expect("writer stays open");
+            assert!(read_encoded_frame(&mut peer).await.ends_with(b"retry"));
+        }
+    })
+    .await
+    .expect("carrier deadline");
 }
