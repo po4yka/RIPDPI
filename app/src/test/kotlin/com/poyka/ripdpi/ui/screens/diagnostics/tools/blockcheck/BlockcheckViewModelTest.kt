@@ -6,6 +6,9 @@ import com.poyka.ripdpi.core.detection.verdict.BypassStrategyClass
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidateProvider
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeResult
@@ -33,6 +36,33 @@ import org.junit.Test
 class BlockcheckViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `verification requires every original target on the same completed vpn path`() {
+        val targets = listOf("a.example", "b.example")
+        val rows = targets.map { ProbeResult("domain_reachability", it, "tls_ok") }
+        val session =
+            DiagnosticScanSession(
+                id = "measured",
+                profileId = "default",
+                pathMode = "IN_PATH",
+                serviceMode = "VPN",
+                status = "completed",
+                summary = "",
+                report = DiagnosticsSessionProjection(results = rows),
+                startedAt = 10L,
+                finishedAt = 20L,
+                networkScopeKey = "network",
+            )
+        assertTrue(session.confirmsReachability(targets, "network"))
+        assertFalse(session.confirmsReachability(targets, "other"))
+        assertFalse(session.confirmsReachability(targets + "c.example", "network"))
+        assertFalse(session.copy(status = "failed").confirmsReachability(targets, "network"))
+        assertFalse(session.copy(pathMode = "RAW_PATH").confirmsReachability(targets, "network"))
+        val conflict = rows + ProbeResult("domain_reachability", "a.example", "tls_timeout")
+        val mixed = session.copy(report = DiagnosticsSessionProjection(results = conflict))
+        assertFalse(mixed.confirmsReachability(targets, "network"))
+    }
 
     @Test
     fun `failed probes cannot update settings`() =
@@ -247,6 +277,13 @@ class BlockcheckViewModelTest {
             assertEquals(TcpChainStepKind.Fake, appliedStep.kind)
             assertEquals(1, reloader.reloadCount)
             assertEquals(R.string.blockcheck_message_strategy_applied, viewModel.uiState.value.messageRes)
+            assertEquals(false, viewModel.uiState.value.verified)
+            assertTrue(viewModel.uiState.value.canUndo)
+            viewModel.undo()
+            advanceUntilIdle()
+            assertEquals(AppSettings.getDefaultInstance(), repository.snapshot())
+            assertFalse(viewModel.uiState.value.canUndo)
+            assertEquals(2, reloader.reloadCount)
         }
 
     @Test
@@ -407,6 +444,15 @@ class BlockcheckViewModelTest {
         results: List<StrategyProbeResult>,
     ): BlockcheckViewModel =
         BlockcheckViewModel(
+            recheck =
+                object : BlockcheckRecheck {
+                    override suspend fun network(): String = "test-network"
+
+                    override suspend fun verify(
+                        domains: List<String>,
+                        network: String,
+                    ): Boolean = false
+                },
             orchestrator =
                 BlockcheckProbeOrchestrator(
                     probeService = probeService ?: FakeStrategyProbeService(results),

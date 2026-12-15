@@ -2193,4 +2193,7 @@
     <string name="diagnostics_storage_size">लगभग %1$s · %2$d घंटे तक संग्रहित</string>
     <string name="diagnostics_storage_confirm">डिवाइस से यह श्रेणी मिटाएँ? दूसरी जगह सहेजी गई प्रतियाँ बनी रहेंगी।</string>
     <string name="diagnostics_storage_failed">डेटा का प्रबंधन नहीं किया जा सका। कनेक्शन, जाँच, निर्यात और TLS कुंजी लॉग करना रोककर दोबारा कोशिश करें।</string>
+    <string name="blockcheck_reachable">सभी जाँचे गए लक्ष्यों ने VPN के माध्यम से TLS कनेक्शन पूरा किया।</string>
+    <string name="blockcheck_undo">पिछली रणनीति बहाल करें</string>
+    <string name="blockcheck_restored">पिछली रणनीति बहाल की गई</string>
 </resources>

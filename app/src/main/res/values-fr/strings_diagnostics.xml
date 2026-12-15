@@ -2202,4 +2202,7 @@
     <string name="diagnostics_storage_size">Environ %1$s · conservation de %2$d h</string>
     <string name="diagnostics_storage_confirm">Supprimer cette catégorie de cet appareil ? Les copies enregistrées ailleurs seront conservées.</string>
     <string name="diagnostics_storage_failed">Gestion des données impossible. Arrêtez la connexion, les analyses, les exportations et la journalisation des clés TLS, puis réessayez.</string>
+    <string name="blockcheck_reachable">Tous les serveurs vérifiés ont établi une connexion TLS via le VPN.</string>
+    <string name="blockcheck_undo">Rétablir la stratégie précédente</string>
+    <string name="blockcheck_restored">Stratégie précédente rétablie</string>
 </resources>

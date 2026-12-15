@@ -2257,4 +2257,7 @@
     <string name="diagnostics_storage_size">Около %1$s · хранение %2$d ч</string>
     <string name="diagnostics_storage_confirm">Удалить эту категорию с устройства? Копии, сохранённые в других местах, останутся.</string>
     <string name="diagnostics_storage_failed">Не удалось обработать данные. Остановите соединение, проверки, экспорт и запись ключей TLS, затем повторите попытку.</string>
+    <string name="blockcheck_reachable">Все проверенные узлы установили TLS-соединение через VPN.</string>
+    <string name="blockcheck_undo">Вернуть предыдущую стратегию</string>
+    <string name="blockcheck_restored">Предыдущая стратегия восстановлена</string>
 </resources>

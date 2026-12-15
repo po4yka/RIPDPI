@@ -492,11 +492,14 @@ app:blockcheck_message_strategy_applied
 app:blockcheck_message_strategy_unregistered
 app:blockcheck_no_strategies
 app:blockcheck_purpose
+app:blockcheck_reachable
+app:blockcheck_restored
 app:blockcheck_results_title
 app:blockcheck_run
 app:blockcheck_section_title
 app:blockcheck_try_recommended_strategy
 app:blockcheck_try_recommended_strategy_format
+app:blockcheck_undo
 app:blockcheck_vs_tuner
 app:bye_dpi_proxy_ip_setting
 app:cd_collapse

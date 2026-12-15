@@ -41,3 +41,10 @@ Blockcheck SHALL show and export every observed profile that succeeded on all do
 
 - **WHEN** a second activation arrives before a failed reload has rolled back
 - **THEN** the second activation waits for the rollback and can then apply its own strategy.
+
+#### Scenario: Check the active path after application
+
+- **WHEN** a strategy is applied on the measured network and an owned VPN route is available
+- **THEN** Blockcheck starts an in-path check for the original domains and requires successful TLS observations for each one on the same network and route.
+- **WHEN** the VPN route is unavailable, changes, or has incomplete results
+- **THEN** verification stays incomplete. The user can restore the previous strategy if no other edit replaced it.

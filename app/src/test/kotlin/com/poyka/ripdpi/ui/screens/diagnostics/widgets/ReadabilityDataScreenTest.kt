@@ -40,6 +40,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.history.HistorySectionChips
 import com.poyka.ripdpi.ui.screens.diagnostics.history.cards.FilterCard
 import com.poyka.ripdpi.ui.screens.diagnostics.history.cards.HistoryFilterChipsConfig
 import com.poyka.ripdpi.ui.screens.diagnostics.history.historySection
+import com.poyka.ripdpi.ui.screens.diagnostics.tools.blockcheck.BlockcheckRunState
 import com.poyka.ripdpi.ui.screens.diagnostics.tools.blockcheck.BlockcheckScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.tools.blockcheck.BlockcheckUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -166,6 +167,7 @@ class ReadabilityDataScreenTest {
         var exports = 0
         val state =
             BlockcheckUiState(
+                runState = BlockcheckRunState.Complete,
                 domains = persistentListOf("example.org"),
                 domainsText = "next.example",
                 totalExpectedResults = 2,

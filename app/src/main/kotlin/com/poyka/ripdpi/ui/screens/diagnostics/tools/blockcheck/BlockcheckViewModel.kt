@@ -66,6 +66,9 @@ data class BlockcheckUiState(
     val recommendedStrategyLabel: String? = null,
     val totalExpectedResults: Int = 0,
     val cancelled: Boolean = false,
+    val applying: Boolean = false,
+    val canUndo: Boolean = false,
+    val verified: Boolean? = null,
     val noStrategiesRegistered: Boolean = false,
     val message: String? = null,
     @StringRes val messageRes: Int? = null,
@@ -78,7 +81,7 @@ data class BlockcheckUiState(
         }
     val applicableStrategies: List<RankedStrategyProbeResult>
         get() =
-            if (runState == BlockcheckRunState.Complete && !cancelled) {
+            if (runState == BlockcheckRunState.Complete && !cancelled && !applying) {
                 targetCoverage().confirmed
             } else {
                 emptyList()
@@ -98,11 +101,13 @@ class BlockcheckViewModel
     @Inject
     constructor(
         private val orchestrator: BlockcheckProbeOrchestrator,
+        private val recheck: BlockcheckRecheck,
         private val recommendationRepository: BlockcheckRecommendationRepository,
     ) : ViewModel() {
         private val mutableUiState = MutableStateFlow(BlockcheckUiState())
         val uiState: StateFlow<BlockcheckUiState> = mutableUiState.asStateFlow()
 
+        private var measuredNetwork: String? = null
         private var probeJob: Job? = null
         private var lastCandidates: List<StrategyProbeCandidate> = emptyList()
 
@@ -111,6 +116,7 @@ class BlockcheckViewModel
         }
 
         fun startProbe() {
+            if (uiState.value.applying) return
             val input = uiState.value.domainsText
             val domains =
                 input
@@ -125,7 +131,11 @@ class BlockcheckViewModel
                 BlockcheckUiState(runState = BlockcheckRunState.Running, domains = domains, domainsText = input)
             probeJob =
                 viewModelScope.launch {
-                    val candidateResult = runCatching { orchestrator.listCandidates() }
+                    val candidateResult =
+                        runCatching {
+                            measuredNetwork = recheck.network()
+                            orchestrator.listCandidates()
+                        }
                     candidateResult
                         .onFailure { error ->
                             if (error is CancellationException) throw error
@@ -191,7 +201,15 @@ class BlockcheckViewModel
 
         private fun applyStrategy(strategyId: String) {
             if (uiState.value.applicableStrategies.none { it.strategyId == strategyId }) return
-            viewModelScope.launch {
+            val domains = uiState.value.domains
+            performChange {
+                val network = measuredNetwork
+                if (network == null || recheck.network() != network) {
+                    mutableUiState.update {
+                        it.copy(messageRes = R.string.status_diagnostics_network_scope_unavailable_body)
+                    }
+                    return@performChange
+                }
                 when (val outcome = recommendationRepository.applyStrategy(strategyId, lastCandidates)) {
                     BlockcheckApplyOutcome.Unregistered -> {
                         mutableUiState.update {
@@ -200,23 +218,54 @@ class BlockcheckViewModel
                     }
 
                     BlockcheckApplyOutcome.Applied -> {
-                        mutableUiState.update { state ->
-                            state.copy(
-                                message = null,
-                                messageRes = R.string.blockcheck_message_strategy_applied,
-                            )
+                        mutableUiState.update {
+                            it
+                                .copy(
+                                    message = null,
+                                    messageRes = R.string.blockcheck_message_strategy_applied,
+                                    canUndo = true,
+                                    verified = null,
+                                )
                         }
+                        val verified = recheck.verify(domains, network)
+                        mutableUiState.update { it.copy(verified = verified) }
                     }
 
                     is BlockcheckApplyOutcome.ReloadFailed -> {
-                        mutableUiState.update { state ->
-                            state.copy(
+                        mutableUiState.update {
+                            it.copy(
                                 message = outcome.message,
                                 messageRes = R.string.diagnostics_ip_failed.takeIf { outcome.message == null },
                                 runState = BlockcheckRunState.Error,
                             )
                         }
                     }
+                }
+            }
+        }
+
+        fun undo() {
+            if (!uiState.value.canUndo) return
+            performChange {
+                check(recommendationRepository.undo())
+                mutableUiState.update {
+                    it.copy(canUndo = false, verified = null, messageRes = R.string.blockcheck_restored)
+                }
+            }
+        }
+
+        private fun performChange(block: suspend () -> Unit) {
+            if (uiState.value.applying) return
+            mutableUiState.update { it.copy(applying = true) }
+            viewModelScope.launch {
+                try {
+                    block()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    mutableUiState.update { it.copy(messageRes = error.loggedUserMessageRes(), verified = false) }
+                } finally {
+                    mutableUiState.update { it.copy(applying = false) }
                 }
             }
         }

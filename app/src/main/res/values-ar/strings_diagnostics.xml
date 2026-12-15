@@ -2353,4 +2353,7 @@
     <string name="diagnostics_storage_size">حوالي %1$s · مدة الاحتفاظ %2$d ساعة</string>
     <string name="diagnostics_storage_confirm">هل تريد حذف هذه الفئة من الجهاز؟ ستبقى النسخ المحفوظة في أماكن أخرى.</string>
     <string name="diagnostics_storage_failed">تعذرت إدارة البيانات. أوقف الاتصال والفحوصات والتصدير وتسجيل مفاتيح TLS ثم أعد المحاولة.</string>
+    <string name="blockcheck_reachable">أكملت جميع الوجهات التي تم فحصها اتصال TLS عبر VPN.</string>
+    <string name="blockcheck_undo">استعادة الاستراتيجية السابقة</string>
+    <string name="blockcheck_restored">تمت استعادة الاستراتيجية السابقة</string>
 </resources>

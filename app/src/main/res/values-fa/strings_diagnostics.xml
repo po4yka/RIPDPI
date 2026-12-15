@@ -2186,4 +2186,7 @@
     <string name="diagnostics_storage_size">حدود %1$s · نگهداری %2$d ساعت</string>
     <string name="diagnostics_storage_confirm">این دسته از دستگاه حذف شود؟ نسخه‌های ذخیره‌شده در جای دیگر باقی می‌مانند.</string>
     <string name="diagnostics_storage_failed">مدیریت داده‌ها ممکن نیست. اتصال، بررسی، صدور و ثبت کلیدهای TLS را متوقف کنید و دوباره امتحان کنید.</string>
+    <string name="blockcheck_reachable">همه مقصدهای بررسی‌شده از طریق VPN اتصال TLS برقرار کردند.</string>
+    <string name="blockcheck_undo">بازیابی راهبرد قبلی</string>
+    <string name="blockcheck_restored">راهبرد قبلی بازیابی شد</string>
 </resources>

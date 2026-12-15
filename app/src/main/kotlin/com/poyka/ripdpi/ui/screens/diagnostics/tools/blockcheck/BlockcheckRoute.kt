@@ -66,6 +66,7 @@ fun BlockcheckRoute(
         onRun = viewModel::startProbe,
         onCancel = viewModel::cancelProbe,
         onApplyBest = viewModel::applyBestStrategy,
+        onUndo = viewModel::undo,
         onApplyRecommended = viewModel::applyRecommendedStrategy,
         onExport = {
             val report = viewModel.exportReport()
@@ -91,6 +92,7 @@ internal fun BlockcheckScreen(
     onApplyRecommended: () -> Unit,
     onExport: () -> Unit,
     modifier: Modifier = Modifier,
+    onUndo: () -> Unit = {},
 ) {
     val spacing = RipDpiThemeTokens.spacing
     RipDpiContentScreenScaffold(
@@ -132,6 +134,23 @@ internal fun BlockcheckScreen(
                 modifier = Modifier.fillMaxWidth(),
                 wrapLabel = true,
             )
+            if (state.canUndo) {
+                val feedback =
+                    when (state.verified) {
+                        true -> R.string.blockcheck_reachable
+                        false -> R.string.status_diagnostics_verification_incomplete
+                        null -> R.string.diagnostics_guided_recheck
+                    }
+                Text(stringResource(feedback))
+                RipDpiButton(
+                    text = stringResource(R.string.blockcheck_undo),
+                    onClick = onUndo,
+                    enabled = !state.applying,
+                    variant = RipDpiButtonVariant.Secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                    wrapLabel = true,
+                )
+            }
             if (state.totalExpectedResults > 0 && !state.isRunning) {
                 BlockcheckTargetCoverageCard(state)
             }
@@ -185,6 +204,7 @@ private fun BlockcheckControlsCard(
                         stringResource(R.string.blockcheck_run)
                     },
                 onClick = if (state.isRunning) onCancel else onRun,
+                enabled = !state.applying,
                 variant = if (state.isRunning) RipDpiButtonVariant.Outline else RipDpiButtonVariant.Primary,
                 modifier = Modifier.fillMaxWidth(),
             )

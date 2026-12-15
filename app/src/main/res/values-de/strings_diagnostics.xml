@@ -2186,4 +2186,7 @@
     <string name="diagnostics_storage_size">Ca. %1$s · Aufbewahrung %2$d Std.</string>
     <string name="diagnostics_storage_confirm">Diese Kategorie vom Gerät löschen? Anderswo gespeicherte Kopien bleiben erhalten.</string>
     <string name="diagnostics_storage_failed">Datenverwaltung fehlgeschlagen. Verbindung, Prüfungen, Exporte und TLS-Protokollierung stoppen und erneut versuchen.</string>
+    <string name="blockcheck_reachable">Alle geprüften Ziele haben TLS über das VPN aufgebaut.</string>
+    <string name="blockcheck_undo">Vorherige Strategie wiederherstellen</string>
+    <string name="blockcheck_restored">Vorherige Strategie wiederhergestellt</string>
 </resources>

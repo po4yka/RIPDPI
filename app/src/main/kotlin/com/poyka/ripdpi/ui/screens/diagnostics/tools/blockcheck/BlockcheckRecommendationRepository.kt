@@ -30,6 +30,8 @@ sealed interface BlockcheckApplyOutcome {
 
 /** Persists a chosen strategy candidate and reloads the native config. UI-state free. */
 interface BlockcheckRecommendationRepository {
+    suspend fun undo(): Boolean
+
     suspend fun applyStrategy(
         strategyId: String,
         candidates: List<StrategyProbeCandidate>,
@@ -44,6 +46,24 @@ class DefaultBlockcheckRecommendationRepository
         private val appSettingsRepository: AppSettingsRepository,
         private val reloader: BlockcheckStrategyReloader,
     ) : BlockcheckRecommendationRepository {
+        private var rollback: Pair<AppSettings, AppSettings>? = null
+
+        override suspend fun undo(): Boolean =
+            activationLock.withLock {
+                val (previous, current) = rollback ?: return@withLock false
+                withContext(NonCancellable) {
+                    if (!restoreStrategy(previous, current)) return@withContext false
+                    var restored = false
+                    try {
+                        restored = reloader.reloadConfig() == null
+                        if (restored) rollback = null
+                        restored
+                    } finally {
+                        if (!restored) restoreStrategy(current, previous)
+                    }
+                }
+            }
+
         override suspend fun applyStrategy(
             strategyId: String,
             candidates: List<StrategyProbeCandidate>,
@@ -69,6 +89,7 @@ class DefaultBlockcheckRecommendationRepository
             return try {
                 val error = reloader.reloadConfig()
                 activated = error == null
+                if (activated) rollback = before to applied
                 if (error == null) BlockcheckApplyOutcome.Applied else BlockcheckApplyOutcome.ReloadFailed(error)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -82,23 +103,29 @@ class DefaultBlockcheckRecommendationRepository
         private suspend fun restoreStrategy(
             before: AppSettings,
             applied: AppSettings,
-        ) {
+        ): Boolean {
+            var restored = false
             appSettingsRepository.update {
                 if (strategyChainYaml == applied.strategyChainYaml &&
                     tcpChainStepsList == applied.tcpChainStepsList &&
                     udpChainStepsList == applied.udpChainStepsList
                 ) {
+                    restored = true
                     strategyChainYaml = before.strategyChainYaml
                     clearTcpChainSteps().addAllTcpChainSteps(before.tcpChainStepsList)
                     clearUdpChainSteps().addAllUdpChainSteps(before.udpChainStepsList)
                 }
             }
+            return restored
         }
     }
 
 @Module
 @InstallIn(ViewModelComponent::class)
 abstract class BlockcheckRecommendationModule {
+    @Binds
+    abstract fun bindRecheck(recheck: ActiveBlockcheckRecheck): BlockcheckRecheck
+
     @Binds
     abstract fun bindBlockcheckRecommendationRepository(
         repository: DefaultBlockcheckRecommendationRepository,
