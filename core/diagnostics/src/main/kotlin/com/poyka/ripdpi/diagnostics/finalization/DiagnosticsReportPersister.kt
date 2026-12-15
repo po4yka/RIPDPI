@@ -124,7 +124,7 @@ internal object DiagnosticsReportPersister {
     ) {
         val inline = report?.let { inlineJson(it, json) }
         val saved = session.copy(reportJson = inline)
-        if (report != null && inline == null) {
+        if (report != null) {
             scanRecordStore.persistCompletedScan(saved, report.probeEntities(json))
         } else {
             scanRecordStore.upsertScanSession(saved)

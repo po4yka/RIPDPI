@@ -95,3 +95,8 @@ the observed socket and the measured phase.
 
 - **WHEN** the fallback report exceeds the inline byte limit
 - **THEN** the database stores the measurements separately and omits the inline report
+
+### Requirement: REQ-DIA-PARTIAL-ROWS — Include fallback measurements in history
+
+- **WHEN** a valid checkpoint fits in the inline report column
+- **THEN** the scanner stores the report and all probe rows in one transaction

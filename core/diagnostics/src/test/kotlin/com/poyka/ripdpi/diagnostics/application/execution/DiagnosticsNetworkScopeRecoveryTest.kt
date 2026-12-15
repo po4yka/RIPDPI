@@ -106,6 +106,30 @@ class DiagnosticsNetworkScopeRecoveryTest {
         }
 
     @Test
+    fun `small checkpoint saves probe rows as well as the inline report`() =
+        runTest {
+            val stores = FakeDiagnosticsHistoryStores()
+            val settings = defaultDiagnosticsAppSettings()
+            val prepared = preparedDiagnosticsScan("small", settings, profileId = "automatic-probing")
+            seedPreparedScan(stores, prepared)
+            val sample = scanReportWithStrategyProbe(prepared.sessionId, settings).toEngineScanReportWire()
+            val payload = json.encodeToString(EngineScanReportWire.serializer(), sample)
+            persistPartialScanSession(prepared.initialSession, payload, prepared, stores, json)
+            val saved = requireNotNull(stores.getScanSession(prepared.sessionId)?.reportJson)
+            assertEquals(
+                "example.org",
+                json
+                    .decodeEngineScanReportWire(saved)
+                    .results
+                    .single()
+                    .target,
+            )
+            val row = stores.getProbeResults(prepared.sessionId).single()
+            assertEquals("example.org", row.target)
+            assertEquals("success", row.outcome)
+        }
+
+    @Test
     fun `oversized checkpoint saves all probes without inline JSON`() =
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
@@ -176,10 +200,12 @@ class DiagnosticsNetworkScopeRecoveryTest {
             val bridge = networkScopeRecoveryBridge(original)
             fixtures.activeScanRegistry.registerBridge(bridge, prepared.sessionId, prepared.registerActiveBridge)
             var failedPersistenceAttempts = 0
-            stores.beforePersistCompletedScan = {
-                failedPersistenceAttempts += 1
-                epochProvider.epoch = FakeDiagnosticsNetworkEpoch(2)
-                error("injected terminal persistence failure")
+            stores.beforePersistCompletedScan = { session ->
+                if (session.status == "completed") {
+                    failedPersistenceAttempts += 1
+                    epochProvider.epoch = FakeDiagnosticsNetworkEpoch(2)
+                    error("injected terminal persistence failure")
+                }
             }
 
             fixtures.coordinator.execute(
