@@ -5,7 +5,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -27,9 +30,11 @@ fun NodeAddressCheckRoute(
     val scope = rememberCoroutineScope()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val failure = stringResource(R.string.node_check_export_failed)
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-            val document = (state.result as? NodeAddressCheckResult.Attested)?.document
+            val document = pending
+            pending = null
             if (uri != null && document != null) {
                 scope.launch {
                     val saved =
@@ -50,7 +55,14 @@ fun NodeAddressCheckRoute(
         onPortChanged = viewModel::onPortChanged,
         onServerNameChanged = viewModel::onServerNameChanged,
         onRun = viewModel::run,
-        onExport = { launcher.launch(AttestationFileName) },
+        onExport = {
+            pending = (state.result as? NodeAddressCheckResult.Attested)?.document
+            if (pending != null) launcher.launch(AttestationFileName)
+        },
+        onExportContext = {
+            pending = (state.result as? NodeAddressCheckResult.Attested)?.signedContext
+            if (pending != null) launcher.launch("node-check-context.json")
+        },
         onBack = onBack,
     )
 }

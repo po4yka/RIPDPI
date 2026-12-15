@@ -2190,4 +2190,5 @@
     <string name="blockcheck_undo">بازیابی راهبرد قبلی</string>
     <string name="blockcheck_restored">راهبرد قبلی بازیابی شد</string>
     <string name="diagnostics_compare_unknown_versions">نسخهٔ بسته‌ها نامشخص است. فقط شمارش‌ها نمایش داده می‌شوند.</string>
+    <string name="node_check_export_sni">صدور نتیجهٔ امضاشده با SNI</string>
 </resources>

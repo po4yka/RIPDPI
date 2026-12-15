@@ -47,6 +47,16 @@ class NodeAddressCheckAttestationTest {
     }
 
     @Test
+    fun `signed context binds the measured server name and the original record`() {
+        val document = Json.parseToJsonElement(check.attestWithServerName(signer, "example.org")).jsonObject
+        assertEquals(check.record(), document.getValue("measurement").jsonObject)
+        assertEquals("example.org", document.getValue("server_name").jsonPrimitive.content)
+        assertEquals(true, verifies(document))
+        val changed = JsonObject(document + ("server_name" to kotlinx.serialization.json.JsonPrimitive("example.net")))
+        assertEquals(false, verifies(changed))
+    }
+
+    @Test
     fun `the signed canonical record and attestation equal the vendored golden`() {
         val golden = Json.parseToJsonElement(contractFile("node-address-check.golden.json").readText()).jsonObject
 

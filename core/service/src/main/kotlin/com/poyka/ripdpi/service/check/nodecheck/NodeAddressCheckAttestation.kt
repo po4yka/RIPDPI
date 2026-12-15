@@ -126,8 +126,27 @@ internal fun canonicalJson(element: JsonElement): String =
         }
     }
 
-fun NodeAddressCheck.attest(signer: NodeCheckSigner): String {
-    val record = record()
+fun NodeAddressCheck.attest(signer: NodeCheckSigner): String = signRecord(record(), signer)
+
+internal fun NodeAddressCheck.attestWithServerName(
+    signer: NodeCheckSigner,
+    serverName: String,
+): String =
+    signRecord(
+        JsonObject(
+            mapOf(
+                "type" to JsonPrimitive("ripdpi.node-check-context.v1"),
+                "server_name" to JsonPrimitive(serverName),
+                "measurement" to record(),
+            ),
+        ),
+        signer,
+    )
+
+private fun signRecord(
+    record: JsonObject,
+    signer: NodeCheckSigner,
+): String {
     val signature = signer.sign(canonicalJson(record).toByteArray(Charsets.UTF_8))
     val encoder = Base64.getEncoder()
     return JsonObject(

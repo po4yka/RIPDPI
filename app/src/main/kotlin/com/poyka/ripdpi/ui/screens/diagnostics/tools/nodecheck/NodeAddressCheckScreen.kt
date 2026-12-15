@@ -45,6 +45,7 @@ fun NodeAddressCheckScreen(
     onExport: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onExportContext: () -> Unit = {},
 ) {
     val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val spacing = RipDpiThemeTokens.spacing
@@ -91,7 +92,7 @@ fun NodeAddressCheckScreen(
                         color = RipDpiThemeTokens.colors.destructive,
                     )
                 }
-                NodeCheckResult(result = state.result, target = state.target, onExport = onExport)
+                NodeCheckResult(state.result, state.target, onExport, onExportContext)
                 NodeCheckPublicKey(publicKey = state.publicKey)
             }
         }
@@ -103,6 +104,7 @@ private fun NodeCheckResult(
     result: NodeAddressCheckResult?,
     target: NodeAddressCheckTarget?,
     onExport: () -> Unit,
+    onExportContext: () -> Unit,
 ) {
     val colors = RipDpiThemeTokens.colors
     val type = RipDpiThemeTokens.type
@@ -128,6 +130,14 @@ private fun NodeCheckResult(
                 variant = RipDpiButtonVariant.Outline,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (result.signedContext != null) {
+                RipDpiButton(
+                    text = stringResource(R.string.node_check_export_sni),
+                    onClick = onExportContext,
+                    variant = RipDpiButtonVariant.Outline,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         NodeAddressCheckResult.NoVantage -> {

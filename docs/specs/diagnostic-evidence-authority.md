@@ -84,3 +84,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 - **WHEN** the user selects another run for the same profile
 - **THEN** history MUST compare successful check counts only for completed runs with matching targets, probe counts and pack versions
 - **AND** if neither run records a pack version, show only the observed counts with an explicit warning.
+
+### Requirement: REQ-DGN-NODE-CONTEXT — Bind a node result to its server name
+
+#### Scenario: Export the measured context
+
+- **WHEN** the user selects the export with SNI
+- **THEN** the app MUST sign the canonical server name and the measurement together in a separate context document. The deployment export retains schema v2.

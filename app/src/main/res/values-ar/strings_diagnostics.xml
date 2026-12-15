@@ -2357,4 +2357,5 @@
     <string name="blockcheck_undo">استعادة الاستراتيجية السابقة</string>
     <string name="blockcheck_restored">تمت استعادة الاستراتيجية السابقة</string>
     <string name="diagnostics_compare_unknown_versions">إصدارات الحزم غير معروفة. تظهر الأعداد المقاسة فقط.</string>
+    <string name="node_check_export_sni">تصدير النتيجة الموقعة مع SNI</string>
 </resources>

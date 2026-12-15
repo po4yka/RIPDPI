@@ -3450,6 +3450,7 @@ app:network_strategy_memory_section_title
 app:node_check_address
 app:node_check_export
 app:node_check_export_failed
+app:node_check_export_sni
 app:node_check_no_vantage
 app:node_check_port
 app:node_check_public_key

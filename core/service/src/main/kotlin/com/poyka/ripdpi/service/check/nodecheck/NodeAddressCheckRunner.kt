@@ -94,6 +94,7 @@ sealed interface NodeAddressCheckResult {
     data class Attested(
         val check: NodeAddressCheck,
         val document: String,
+        val signedContext: String? = null,
     ) : NodeAddressCheckResult
 
     data object NoVantage : NodeAddressCheckResult
@@ -118,7 +119,9 @@ class NodeAddressCheckRunner
             val networkType = networkType() ?: return NodeAddressCheckResult.NoVantage
             val outcome = probe.run(address, port, serverName)
             val check = NodeAddressCheck(address, port, Clock.systemUTC().instant(), networkType, outcome)
-            return NodeAddressCheckResult.Attested(check, check.attest(keys.signer()))
+            val signer = keys.signer()
+            return NodeAddressCheckResult
+                .Attested(check, check.attest(signer), check.attestWithServerName(signer, serverName))
         }
 
         private fun networkType(): NodeNetworkType? {

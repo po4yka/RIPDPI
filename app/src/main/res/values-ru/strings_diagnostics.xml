@@ -2261,4 +2261,5 @@
     <string name="blockcheck_undo">Вернуть предыдущую стратегию</string>
     <string name="blockcheck_restored">Предыдущая стратегия восстановлена</string>
     <string name="diagnostics_compare_unknown_versions">Версии наборов неизвестны. Показаны только измеренные значения.</string>
+    <string name="node_check_export_sni">Экспортировать подписанный результат с SNI</string>
 </resources>

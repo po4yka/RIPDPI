@@ -2204,4 +2204,5 @@
     <string name="blockcheck_undo">Restaurar estratégia anterior</string>
     <string name="blockcheck_restored">Estratégia anterior restaurada</string>
     <string name="diagnostics_compare_unknown_versions">Versões dos pacotes desconhecidas. Apenas as medições são exibidas.</string>
+    <string name="node_check_export_sni">Exportar resultado assinado com SNI</string>
 </resources>

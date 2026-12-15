@@ -2216,4 +2216,5 @@
     <string name="blockcheck_undo">Restore previous strategy</string>
     <string name="blockcheck_restored">Previous strategy restored</string>
     <string name="diagnostics_compare_unknown_versions">Pack versions unknown. Only measured counts are shown.</string>
+    <string name="node_check_export_sni">Export signed result with SNI</string>
 </resources>
