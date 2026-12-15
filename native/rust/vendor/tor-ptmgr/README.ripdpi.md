@@ -1,9 +1,10 @@
 # tor-ptmgr vendor notes
 
-This is published tor-ptmgr 0.48.0 from
-https://static.crates.io/crates/tor-ptmgr/tor-ptmgr-0.48.0.crate.
-Archive SHA-256: e5a85e68659fc0627daa90cb7c1993461801ace009fc22aec230a62cdef27747.
-Source revision: 7c038125baef924a4bf287429c192c5af606f79c.
+This is published tor-ptmgr 0.49.0 from
+https://static.crates.io/crates/tor-ptmgr/tor-ptmgr-0.49.0.crate.
+Archive SHA-256: 59bd2845b1d88198041b1bee32d3eabab1f038efe4e1189b6c5af85a307ede64.
+Source revision: 1feb307b60d84e6e87d5477728d2465b785e2f42.
+
 
 The IPC patch gives the child and stdin to a supervisor independent of stdout.
 Dropping AsyncPtChild requests stdin closure, bounded exit and child reaping,
