@@ -18,6 +18,17 @@ class SingBoxSubscriptionParserTest {
     private val groupId = "sub-singbox"
 
     @Test
+    fun `explicitly disabled TLS or REALITY cannot be activated by a public key`() {
+        for ((tls, reality) in listOf(true to false, false to true, false to false)) {
+            val payload = """{"type":"vless","server":"relay.example","server_port":443,"uuid":"example",
+                "tls":{"enabled":$tls,"reality":{"enabled":$reality,"public_key":"private-value"}}}"""
+            val result = success(SingBoxSubscriptionParser.parse(payload, groupId))
+            assertTrue(result.profiles.isEmpty())
+            assertEquals("reality", result.skipped.single().detail)
+        }
+    }
+
+    @Test
     fun `VLESS refuses network policies the profile cannot preserve`() {
         for (network in listOf("udp", "invalid")) {
             val payload = """{"type":"vless","server":"relay.example","server_port":443,

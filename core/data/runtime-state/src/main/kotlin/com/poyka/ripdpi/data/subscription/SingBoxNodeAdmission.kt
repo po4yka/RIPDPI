@@ -40,18 +40,27 @@ internal fun unsupportedSingBoxConnectionOptions(
 ): SingBoxSkippedNode? {
     val multiplex = obj["multiplex"] as? JsonObject
     val multiplexEnabled = (multiplex?.get("enabled") as? JsonPrimitive)?.booleanOrNull == true
+    val isVless = (obj["type"] as? JsonPrimitive)?.content.equals("vless", ignoreCase = true)
     val option =
         when {
             obj["detour"]?.let { it != JsonPrimitive("") } == true -> "detour"
-
             multiplexEnabled -> "multiplex"
-
-            obj["type"]?.let { (it as? JsonPrimitive)?.content.equals("vless", ignoreCase = true) } == true &&
-                obj["network"]?.let { it != JsonPrimitive("tcp") } == true -> "network"
-
+            isVless && obj["network"]?.let { it != JsonPrimitive("tcp") } == true -> "network"
+            isVless && obj.hasConflictingRealitySettings() -> "reality"
             else -> return null
         }
     return SingBoxSkippedNode(index, label, SingBoxSkipReason.UNSUPPORTED_TRANSPORT, option)
+}
+
+private fun JsonObject.hasConflictingRealitySettings(): Boolean {
+    val tls = this["tls"] as? JsonObject ?: return false
+    val reality = tls["reality"] as? JsonObject ?: return "reality" in tls
+    val requested = "public_key" in reality || reality["enabled"] == JsonPrimitive(true)
+    return requested &&
+        (
+            tls["enabled"]?.let { it != JsonPrimitive(true) } == true ||
+                reality["enabled"]?.let { it != JsonPrimitive(true) } == true
+        )
 }
 
 /** Why a whole payload was refused. Carries tags and protocol identifiers, never credentials or addresses. */
