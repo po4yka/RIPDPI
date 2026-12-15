@@ -41,3 +41,9 @@ The RIPDPI implementation MUST satisfy this portfolio criterion: The verdict, it
 
 - **WHEN** the linked change is exercised under the conditions defined by the portfolio task
 - **THEN** the observed result MUST demonstrate that the verdict, its probe evidence and the narrowing reason appear in history and redacted exports without addresses of user networks
+
+#### Scenario: The controls do not show exclusive access
+
+- **WHEN** an unlisted domestic control succeeds in any round, or fewer than two distinct QUIC hosts time out or return no data
+- **THEN** diagnostics MUST NOT report allowlist mode or narrow the transport set.
+- **AND** the manual matrix uses separate Cloudflare and OVHcloud QUIC controls.

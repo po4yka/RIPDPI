@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::types::{Diagnosis, ProbeResult};
 
@@ -60,14 +60,21 @@ pub fn classify_mobile_allowlist(results: &[ProbeResult]) -> Option<Diagnosis> {
     let permitted = targets.values().filter(|rows| rows.cohort == "declared_available").collect::<Vec<_>>();
     let domestic_failed =
         targets.values().filter(|rows| rows.cohort == "domestic" && rows.all("matrix_target_transport_failed")).count();
-    let domestic_available =
-        targets.values().any(|rows| rows.cohort == "domestic" && rows.all("matrix_target_available"));
+    let domestic_available = targets.values().any(|rows| {
+        rows.cohort == "domestic" && rows.outcomes.iter().any(|(outcome, _, _)| *outcome == "matrix_target_available")
+    });
     let foreign = targets
         .values()
         .filter(|rows| rows.cohort != "user" && FOREIGN_TARGET_CLASSES.contains(&rows.target_class))
         .collect::<Vec<_>>();
     let udp = results.iter().filter(|result| result.probe_type == "quic_reachability").collect::<Vec<_>>();
-    let udp_silent = udp.iter().filter(|result| UDP_SILENT_OUTCOMES.contains(&result.outcome.as_str())).count();
+    let udp_silent = udp
+        .iter()
+        .filter(|result| UDP_SILENT_OUTCOMES.contains(&result.outcome.as_str()))
+        .map(|result| result.target.trim().trim_end_matches('.').to_ascii_lowercase())
+        .filter(|host| !host.is_empty())
+        .collect::<BTreeSet<_>>()
+        .len();
     let udp_reply = udp.iter().filter(|result| UDP_REPLY_OUTCOMES.contains(&result.outcome.as_str())).count();
     let allowlist = !permitted.is_empty()
         && permitted.iter().all(|rows| rows.all("matrix_target_available"))
@@ -75,7 +82,7 @@ pub fn classify_mobile_allowlist(results: &[ProbeResult]) -> Option<Diagnosis> {
         && !domestic_available
         && !foreign.is_empty()
         && foreign.iter().all(|rows| rows.address_level_failure())
-        && udp_silent > 0
+        && udp_silent >= 2
         && udp_reply == 0;
     allowlist.then(|| Diagnosis {
         code: MOBILE_ALLOWLIST_DIAGNOSIS_CODE.to_string(),
@@ -152,6 +159,7 @@ mod tests {
         }
         rows.push(row("selective_availability_summary", summary));
         rows.push(row("quic_reachability", udp));
+        rows.push(ProbeResult { target: "second".into(), ..row("quic_reachability", udp) });
         rows
     }
 
@@ -172,12 +180,27 @@ mod tests {
                 "domesticUnlistedFailed=1",
                 "foreignAddressFailed=2",
                 "foreignFailureStage=tcp",
-                "udpSilent=1",
+                "udpSilent=2",
                 "udpReplied=0",
                 "narrowing=standard_https_to_permitted_destination",
                 "excludedTransports=udp|direct_foreign_address",
             ]
         );
+    }
+
+    #[test]
+    fn one_success_in_a_mixed_domestic_series_disproves_exclusivity() {
+        let mut rows = scan(AVAILABLE, FAILED, "tcp", "matrix_selective", "quic_timeout");
+        rows.push(matrix_row("f", "domestic", "domestic_hosting", AVAILABLE, "none"));
+        rows.push(matrix_row("f", "domestic", "domestic_hosting", FAILED, "tcp"));
+        assert!(classify_mobile_allowlist(&rows).is_none());
+    }
+
+    #[test]
+    fn repeated_timeouts_on_one_udp_host_do_not_establish_allowlist_mode() {
+        let mut rows = scan(AVAILABLE, FAILED, "tcp", "matrix_selective", "quic_timeout");
+        rows.last_mut().unwrap().target = "T.".into();
+        assert!(classify_mobile_allowlist(&rows).is_none());
     }
 
     #[test]

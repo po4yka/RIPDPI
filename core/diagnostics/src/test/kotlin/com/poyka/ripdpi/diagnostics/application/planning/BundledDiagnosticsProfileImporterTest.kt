@@ -181,6 +181,12 @@ class BundledDiagnosticsProfileImporterTest {
                     .map { java.net.URI(it.url).host }
             val quicHosts = bundledMatrix.request.quicTargets.map { it.host }
             assertTrue(quicHosts.isNotEmpty() && foreignHosts.containsAll(quicHosts))
+            val providers =
+                matrix.targets
+                    .filter { java.net.URI(it.url).host in quicHosts }
+                    .map { it.infrastructureGroup }
+                    .distinct()
+            assertTrue(providers.size >= 2)
         }
 
     @Test
