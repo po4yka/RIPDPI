@@ -51,7 +51,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ApproachAnalyticsTest {
+class ApproachEvidenceTest {
     @Test
     fun `compatible DNS variation and successful TLS count as a healthy profile`() {
         val report =
@@ -100,7 +100,9 @@ class ApproachAnalyticsTest {
         assertEquals(0, summary.validatedScanCount)
         assertEquals(0, summary.validatedSuccessCount)
     }
+}
 
+class ApproachAnalyticsTest {
     @Test
     fun `approach verification state matrix preserves scan counts across runtime faults`() {
         val matrix =
