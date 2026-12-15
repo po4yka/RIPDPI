@@ -212,7 +212,7 @@ class BlockcheckViewModel
                         mutableUiState.update { state ->
                             state.copy(
                                 message = outcome.message,
-                                messageRes = null,
+                                messageRes = R.string.diagnostics_ip_failed.takeIf { outcome.message == null },
                                 runState = BlockcheckRunState.Error,
                             )
                         }

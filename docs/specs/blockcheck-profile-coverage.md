@@ -36,3 +36,8 @@ Blockcheck SHALL show and export every observed profile that succeeded on all do
 
 - **WHEN** the runtime rejects the strategy
 - **THEN** Blockcheck restores the previous strategy if the user has not replaced it.
+
+#### Scenario: Two activations overlap
+
+- **WHEN** a second activation arrives before a failed reload has rolled back
+- **THEN** the second activation waits for the rollback and can then apply its own strategy.

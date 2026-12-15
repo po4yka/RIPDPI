@@ -1,11 +1,15 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.tools.blockcheck
 
+import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.strategy.TcpChainStepKind
 import com.poyka.ripdpi.data.strategy.effectiveTcpChainSteps
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
 import com.poyka.ripdpi.proto.AppSettings
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,6 +17,49 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BlockcheckRecommendationRepositoryTest {
+    @Test
+    fun `a second activation waits for rollback after a thrown reload`() =
+        runTest {
+            val store = FakeAppSettingsRepository(AppSettings.getDefaultInstance())
+            val release = CompletableDeferred<Unit>()
+            val delayed =
+                object : AppSettingsRepository by store {
+                    override suspend fun update(transform: AppSettings.Builder.() -> Unit) {
+                        store.update(transform)
+                        release.await()
+                    }
+                }
+            val throwing =
+                object : BlockcheckStrategyReloader {
+                    override fun reloadConfig(): String? = error("reload failed")
+                }
+            val first = DefaultBlockcheckRecommendationRepository(delayed, throwing)
+            val second = DefaultBlockcheckRecommendationRepository(store, FakeBlockcheckStrategyReloader())
+            val failed = async { first.applyStrategy("fake", candidates()) }
+            runCurrent()
+            val applied = async { second.applyStrategy("split", candidates()) }
+            runCurrent()
+            assertEquals(
+                TcpChainStepKind.Fake,
+                store
+                    .snapshot()
+                    .effectiveTcpChainSteps()
+                    .single()
+                    .kind,
+            )
+            release.complete(Unit)
+            assertEquals(BlockcheckApplyOutcome.ReloadFailed(null), failed.await())
+            assertEquals(BlockcheckApplyOutcome.Applied, applied.await())
+            assertEquals(
+                TcpChainStepKind.Split,
+                store
+                    .snapshot()
+                    .effectiveTcpChainSteps()
+                    .single()
+                    .kind,
+            )
+        }
+
     @Test
     fun `applyStrategy writes winner config and reloads`() =
         runTest {

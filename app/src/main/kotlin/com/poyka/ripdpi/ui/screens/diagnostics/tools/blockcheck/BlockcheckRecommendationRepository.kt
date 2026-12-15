@@ -10,7 +10,10 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -21,7 +24,7 @@ sealed interface BlockcheckApplyOutcome {
     data object Unregistered : BlockcheckApplyOutcome
 
     data class ReloadFailed(
-        val message: String,
+        val message: String?,
     ) : BlockcheckApplyOutcome
 }
 
@@ -32,6 +35,8 @@ interface BlockcheckRecommendationRepository {
         candidates: List<StrategyProbeCandidate>,
     ): BlockcheckApplyOutcome
 }
+
+private val activationLock = Mutex()
 
 class DefaultBlockcheckRecommendationRepository
     @Inject
@@ -46,23 +51,31 @@ class DefaultBlockcheckRecommendationRepository
             val candidate =
                 candidates.firstOrNull { it.id == strategyId }
                     ?: return BlockcheckApplyOutcome.Unregistered
-            return withContext(NonCancellable) {
-                lateinit var before: AppSettings
-                lateinit var applied: AppSettings
-                appSettingsRepository.update {
-                    before = build()
-                    strategyChainYaml = candidate.toStrategyActivationYaml()
-                    candidate.configDsl?.let(::setRawStrategyChainDsl)
-                    applied = build()
-                }
-                var activated = false
-                try {
-                    val error = reloader.reloadConfig()
-                    activated = error == null
-                    if (error == null) BlockcheckApplyOutcome.Applied else BlockcheckApplyOutcome.ReloadFailed(error)
-                } finally {
-                    if (!activated) restoreStrategy(before, applied)
-                }
+            return activationLock.withLock {
+                withContext(NonCancellable) { activate(candidate) }
+            }
+        }
+
+        private suspend fun activate(candidate: StrategyProbeCandidate): BlockcheckApplyOutcome {
+            lateinit var before: AppSettings
+            lateinit var applied: AppSettings
+            appSettingsRepository.update {
+                before = build()
+                strategyChainYaml = candidate.toStrategyActivationYaml()
+                candidate.configDsl?.let(::setRawStrategyChainDsl)
+                applied = build()
+            }
+            var activated = false
+            return try {
+                val error = reloader.reloadConfig()
+                activated = error == null
+                if (error == null) BlockcheckApplyOutcome.Applied else BlockcheckApplyOutcome.ReloadFailed(error)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                BlockcheckApplyOutcome.ReloadFailed(null)
+            } finally {
+                if (!activated) restoreStrategy(before, applied)
             }
         }
 
