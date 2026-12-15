@@ -72,7 +72,6 @@ enum class RawPathExecutionSettlementOutcome {
 data class RawPathRuntimeContext(
     @SerialName("status") val status: RawPathRuntimeStatus? = null,
     @SerialName("mode") val mode: Mode? = null,
-    // A restored route authorizes a retry in this process only. Never export its identity.
     @Transient val runtimeId: String? = null,
     @Transient val routeGeneration: Long? = null,
 )

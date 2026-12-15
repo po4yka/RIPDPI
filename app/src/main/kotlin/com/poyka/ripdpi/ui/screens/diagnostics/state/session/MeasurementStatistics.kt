@@ -15,7 +15,6 @@ internal fun DiagnosticSessionDetail.checkScore(): String? {
     return "$healthy / ${results.size}"
 }
 
-/** Only combine latency observations that measure the same operation on the same endpoint. */
 internal fun List<ProbeResult>.latencyDistribution(): String? {
     val samples =
         mapNotNull { result ->

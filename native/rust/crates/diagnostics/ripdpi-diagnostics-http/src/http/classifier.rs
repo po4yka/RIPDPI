@@ -62,7 +62,6 @@ fn body_has_explicit_blockpage_message(body: &[u8]) -> bool {
         return messages.iter().any(|needle| text.contains(needle));
     }
 
-    // A long article can quote a warning. Only use a leading notice or a page heading.
     let starts_with_message = |value: &str| messages.iter().any(|needle| value.trim_start().starts_with(needle));
     starts_with_message(&text)
         || text.split('<').skip(1).any(|element| {

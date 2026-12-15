@@ -9,7 +9,6 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.network.LocalObservationState
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
 
-/** Confidence in repeatability only. A reproducible failure does not establish its cause. */
 @StringRes
 internal fun DiagnosticSessionDetail.measurementQuality(): Int {
     val report = session.report
