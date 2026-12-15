@@ -30,6 +30,7 @@ interface DiagnosticsScanDao {
     @Query(
         ScanSessionProjection + """
         WHERE (launchOrigin IS NULL OR launchOrigin != 'home_detection_local')
+          AND status = 'completed' AND finishedAt IS NOT NULL
           AND reportJson LIKE '%"strategyProbeReport"%'
           AND reportJson NOT LIKE '%"strategyProbeReport":null%'
           AND reportJson NOT LIKE '%"strategyProbeReport": null%'

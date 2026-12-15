@@ -239,7 +239,9 @@ internal object DiagnosticsSessionQueries {
         json: Json,
     ): BypassApproachSummary {
         val decodedReports =
-            matchingSessions.mapNotNull { session -> decodeScanReport(json, session.reportJson)?.let { session to it } }
+            matchingSessions
+                .filter { it.status == "completed" && it.finishedAt != null }
+                .mapNotNull { session -> decodeScanReport(json, session.reportJson)?.let { session to it } }
         val strategyAssessments =
             buildStrategyAssessments(kind, id, decodedReports) { session ->
                 decodeStrategySignature(json, session.strategyJson)

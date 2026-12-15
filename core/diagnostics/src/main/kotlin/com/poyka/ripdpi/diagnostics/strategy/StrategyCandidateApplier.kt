@@ -3,6 +3,7 @@ package com.poyka.ripdpi.diagnostics.strategy
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.network.isMeasuredOn
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
+import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeCompletionKind
 import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import kotlinx.coroutines.flow.Flow
@@ -51,6 +52,8 @@ class StrategyCandidateApplier
 
         private fun DiagnosticScanSession.applicableReport(currentNetworkScopeKey: String?): StrategyProbeReport? =
             report
+                ?.takeIf { status == "completed" && finishedAt != null }
+                ?.takeIf { it.completionKind == ScanCompletionKind.NORMAL && it.terminationReason == null }
                 ?.strategyProbeReport
                 ?.takeIf { isMeasuredOn(networkScopeKey, currentNetworkScopeKey) }
                 ?.takeIf { it.completionKind == StrategyProbeCompletionKind.NORMAL }

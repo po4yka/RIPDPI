@@ -24,6 +24,25 @@ class StrategyCandidateApplierTest {
     private val config = RipDpiProxyUIPreferences().toNativeConfigJson()
 
     @Test
+    fun `staged and failed scans cannot change the active settings`() =
+        runTest {
+            val repository = FakeAppSettingsRepository(defaultDiagnosticsAppSettings())
+            val before = repository.snapshot()
+            val applier = StrategyCandidateApplier(repository)
+            val scans =
+                listOf(
+                    session().copy(status = "running"),
+                    session().copy(status = "failed"),
+                    session().copy(finishedAt = null),
+                )
+            for (scan in scans) {
+                assertTrue(applier.applicableIds(scan, Network).first().isEmpty())
+                assertFalse(applier.apply(scan, Network, "tcp-pass"))
+                assertEquals(before, repository.snapshot())
+            }
+        }
+
+    @Test
     fun `a candidate that passed is applied to its own lane`() =
         runTest {
             val repository = FakeAppSettingsRepository(defaultDiagnosticsAppSettings())

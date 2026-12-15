@@ -52,6 +52,20 @@ import org.junit.Test
 
 class ApproachAnalyticsTest {
     @Test
+    fun `unsettled sessions cannot confirm a profile`() {
+        val scan = approachScanSession("staged", successful = true)
+        val summary =
+            DiagnosticsSessionQueries
+                .buildApproachSummaries(
+                    scanSessions = listOf(scan.copy(status = "running"), scan.copy(id = "failed", status = "failed")),
+                    usageSessions = emptyList(),
+                    json = diagnosticsTestJson(),
+                ).single()
+        assertEquals(0, summary.validatedScanCount)
+        assertEquals(0, summary.validatedSuccessCount)
+    }
+
+    @Test
     fun `approach verification state matrix preserves scan counts across runtime faults`() {
         val matrix =
             listOf(

@@ -41,3 +41,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** a completed scan verifies recovery for the affected DNS query through a trusted resolver on the current path
 - **THEN** the app can apply the eligible DNS override and remember the verified path
+
+### Requirement: REQ-DGN-SETTLED — Use settled results
+
+#### Scenario: Use settled results
+
+- **WHEN** a scan has a staged report or the service failed to recover
+- **THEN** the app MUST exclude that scan from strategy activation and profile success counts
