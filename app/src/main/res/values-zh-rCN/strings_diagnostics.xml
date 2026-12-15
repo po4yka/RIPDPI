@@ -2130,4 +2130,9 @@
     <string name="tls_fallback_time_change">使用备用连接的耗时变化：%1$+d 毫秒</string>
     <string name="tls_fallback_byte_change">使用备用连接的 TLS 字节数变化：%1$+d</string>
     <string name="tls_fallback_error">无法完成 TLS 比较。</string>
+    <string name="diagnostics_measurement_quality">测量质量</string>
+    <string name="diagnostics_measured_confirmed">已确认</string>
+    <string name="diagnostics_measured_probable">可能</string>
+    <string name="diagnostics_measured_conflict">结果矛盾</string>
+    <string name="diagnostics_measured_insufficient">证据不足</string>
 </resources>

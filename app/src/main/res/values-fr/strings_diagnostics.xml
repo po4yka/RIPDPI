@@ -2188,4 +2188,9 @@
     <string name="tls_fallback_time_change">Écart de temps avec le secours : %1$+d ms</string>
     <string name="tls_fallback_byte_change">Écart en octets TLS avec le secours : %1$+d</string>
     <string name="tls_fallback_error">Impossible de terminer la comparaison TLS.</string>
+    <string name="diagnostics_measurement_quality">Qualité des mesures</string>
+    <string name="diagnostics_measured_confirmed">Confirmé</string>
+    <string name="diagnostics_measured_probable">Probable</string>
+    <string name="diagnostics_measured_conflict">Résultats contradictoires</string>
+    <string name="diagnostics_measured_insufficient">Données insuffisantes</string>
 </resources>

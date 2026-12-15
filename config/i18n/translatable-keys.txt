@@ -1992,6 +1992,11 @@ app:diagnostics_matrix_unavailable
 app:diagnostics_matrix_unknown
 app:diagnostics_matrix_user
 app:diagnostics_matrix_verified
+app:diagnostics_measured_confirmed
+app:diagnostics_measured_conflict
+app:diagnostics_measured_insufficient
+app:diagnostics_measured_probable
+app:diagnostics_measurement_quality
 app:diagnostics_metric_approach
 app:diagnostics_metric_dns_failures
 app:diagnostics_metric_dns_latency

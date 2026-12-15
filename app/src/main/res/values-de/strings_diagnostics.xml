@@ -2172,4 +2172,9 @@
     <string name="tls_fallback_time_change">Zeitänderung mit Ersatzversuch: %1$+d ms</string>
     <string name="tls_fallback_byte_change">Änderung der TLS-Bytes mit Ersatzversuch: %1$+d</string>
     <string name="tls_fallback_error">TLS-Vergleich konnte nicht abgeschlossen werden.</string>
+    <string name="diagnostics_measurement_quality">Messqualität</string>
+    <string name="diagnostics_measured_confirmed">Bestätigt</string>
+    <string name="diagnostics_measured_probable">Wahrscheinlich</string>
+    <string name="diagnostics_measured_conflict">Widersprüchliche Ergebnisse</string>
+    <string name="diagnostics_measured_insufficient">Zu wenig Daten</string>
 </resources>

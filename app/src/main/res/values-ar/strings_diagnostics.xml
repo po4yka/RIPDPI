@@ -2339,4 +2339,9 @@
     <string name="tls_fallback_time_change">فرق الزمن مع المحاولة الاحتياطية: %1$+d مللي ثانية</string>
     <string name="tls_fallback_byte_change">فرق عدد بايتات TLS مع المحاولة الاحتياطية: %1$+d</string>
     <string name="tls_fallback_error">تعذّر إكمال مقارنة TLS.</string>
+    <string name="diagnostics_measurement_quality">جودة القياس</string>
+    <string name="diagnostics_measured_confirmed">مؤكد</string>
+    <string name="diagnostics_measured_probable">مرجح</string>
+    <string name="diagnostics_measured_conflict">نتائج متعارضة</string>
+    <string name="diagnostics_measured_insufficient">أدلة غير كافية</string>
 </resources>

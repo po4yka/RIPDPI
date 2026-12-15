@@ -26,6 +26,27 @@ class DiagnosticsSessionDetailUiFactoryTest {
     private val factory = DiagnosticsSessionDetailUiFactory(support)
 
     @Test
+    fun `confidence requires settled repeated observations on distinct targets`() {
+        val base = historyDiagnosticsDetail()
+        val success = historyProbeResult().copy(probeType = "strategy_http", outcome = "http_ok")
+        val other = success.copy(target = "example.com")
+        val detail =
+            base.copy(
+                session = base.session.copy(networkScopeKey = "network"),
+                results = listOf(success, other, success, other),
+            )
+        assertEquals(R.string.diagnostics_measured_confirmed, detail.measurementQuality())
+        assertEquals(
+            R.string.diagnostics_measured_probable,
+            detail.copy(results = listOf(success)).measurementQuality(),
+        )
+        val mixed = detail.copy(results = detail.results + success.copy(outcome = "http_unreachable"))
+        assertEquals(R.string.diagnostics_measured_conflict, mixed.measurementQuality())
+        val failed = detail.copy(session = detail.session.copy(status = "failed"))
+        assertEquals(R.string.diagnostics_measured_insufficient, failed.measurementQuality())
+    }
+
+    @Test
     fun `session detail factory groups probes and preserves visibility flags`() {
         val detail =
             factory.toSessionDetailUiModel(

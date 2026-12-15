@@ -89,6 +89,12 @@ internal class DiagnosticsSessionDetailUiFactory
                             support.core.pathModeDescription(detail.session.pathMode),
                         ),
                     )
+                    add(
+                        DiagnosticsFieldUiModel(
+                            support.context.getString(R.string.diagnostics_measurement_quality),
+                            support.context.getString(detail.measurementQuality()),
+                        ),
+                    )
                     report?.let {
                         add(
                             DiagnosticsFieldUiModel(

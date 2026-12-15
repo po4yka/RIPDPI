@@ -2188,4 +2188,9 @@
     <string name="tls_fallback_time_change">Cambio de tiempo con respaldo: %1$+d ms</string>
     <string name="tls_fallback_byte_change">Cambio de bytes TLS con respaldo: %1$+d</string>
     <string name="tls_fallback_error">No se pudo completar la comparación TLS.</string>
+    <string name="diagnostics_measurement_quality">Calidad de las mediciones</string>
+    <string name="diagnostics_measured_confirmed">Confirmado</string>
+    <string name="diagnostics_measured_probable">Probable</string>
+    <string name="diagnostics_measured_conflict">Resultados contradictorios</string>
+    <string name="diagnostics_measured_insufficient">Datos insuficientes</string>
 </resources>

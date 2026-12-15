@@ -62,3 +62,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** a scan with diagnostic key logging ends or the process exits
 - **THEN** the app MUST rotate the log after normal cleanup and remove abandoned logs at the first retention pass after 24 hours
+
+### Requirement: REQ-DGN-QUALITY — Describe measurement repeatability
+
+#### Scenario: Describe measurement repeatability
+
+- **WHEN** measurements conflict or device constraints limit the evidence
+- **THEN** the scan detail MUST distinguish conflict, insufficient evidence, probable results and repeated observations on multiple targets

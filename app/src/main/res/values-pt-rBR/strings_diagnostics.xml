@@ -2186,4 +2186,9 @@
     <string name="tls_fallback_time_change">Variação do tempo com reserva: %1$+d ms</string>
     <string name="tls_fallback_byte_change">Variação em bytes TLS com reserva: %1$+d</string>
     <string name="tls_fallback_error">Não foi possível concluir a comparação TLS.</string>
+    <string name="diagnostics_measurement_quality">Qualidade das medições</string>
+    <string name="diagnostics_measured_confirmed">Confirmado</string>
+    <string name="diagnostics_measured_probable">Provável</string>
+    <string name="diagnostics_measured_conflict">Resultados conflitantes</string>
+    <string name="diagnostics_measured_insufficient">Evidências insuficientes</string>
 </resources>

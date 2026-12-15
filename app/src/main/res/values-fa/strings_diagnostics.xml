@@ -2172,4 +2172,9 @@
     <string name="tls_fallback_time_change">تغییر زمان با تلاش پشتیبان: %1$+d میلی‌ثانیه</string>
     <string name="tls_fallback_byte_change">تغییر تعداد بایت‌های TLS با تلاش پشتیبان: %1$+d</string>
     <string name="tls_fallback_error">مقایسهٔ TLS کامل نشد.</string>
+    <string name="diagnostics_measurement_quality">کیفیت اندازه‌گیری</string>
+    <string name="diagnostics_measured_confirmed">تأییدشده</string>
+    <string name="diagnostics_measured_probable">محتمل</string>
+    <string name="diagnostics_measured_conflict">نتایج متناقض</string>
+    <string name="diagnostics_measured_insufficient">شواهد ناکافی</string>
 </resources>

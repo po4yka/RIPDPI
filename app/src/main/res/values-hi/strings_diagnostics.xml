@@ -2179,4 +2179,9 @@
     <string name="tls_fallback_time_change">बैकअप से समय में बदलाव: %1$+d मिलीसेकंड</string>
     <string name="tls_fallback_byte_change">बैकअप से TLS बाइट में बदलाव: %1$+d</string>
     <string name="tls_fallback_error">TLS तुलना पूरी नहीं हो सकी।</string>
+    <string name="diagnostics_measurement_quality">माप की गुणवत्ता</string>
+    <string name="diagnostics_measured_confirmed">पुष्टि हुई</string>
+    <string name="diagnostics_measured_probable">संभावित</string>
+    <string name="diagnostics_measured_conflict">विरोधी परिणाम</string>
+    <string name="diagnostics_measured_insufficient">अपर्याप्त साक्ष्य</string>
 </resources>

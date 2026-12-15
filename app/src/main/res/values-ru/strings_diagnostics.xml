@@ -2243,4 +2243,9 @@
     <string name="tls_fallback_time_change">Изменение времени с запасной попыткой: %1$+d мс</string>
     <string name="tls_fallback_byte_change">Изменение объёма TLS с запасной попыткой, байт: %1$+d</string>
     <string name="tls_fallback_error">Не удалось завершить сравнение TLS.</string>
+    <string name="diagnostics_measurement_quality">Качество измерений</string>
+    <string name="diagnostics_measured_confirmed">Подтверждено</string>
+    <string name="diagnostics_measured_probable">Вероятно</string>
+    <string name="diagnostics_measured_conflict">Противоречивые результаты</string>
+    <string name="diagnostics_measured_insufficient">Недостаточно данных</string>
 </resources>
