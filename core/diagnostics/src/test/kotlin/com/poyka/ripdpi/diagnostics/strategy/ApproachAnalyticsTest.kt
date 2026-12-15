@@ -20,6 +20,7 @@ import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.domain.toEngineScanReportWire
 import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsSession
 import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsTestJson
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
@@ -51,6 +52,41 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ApproachAnalyticsTest {
+    @Test
+    fun `compatible DNS variation and successful TLS count as a healthy profile`() {
+        val report =
+            ScanReport(
+                sessionId = "cdn",
+                profileId = "profile-fast",
+                pathMode = ScanPathMode.RAW_PATH,
+                startedAt = 10L,
+                finishedAt = 20L,
+                summary = "ok",
+                results =
+                    listOf(
+                        ProbeResult(
+                            "dns_integrity",
+                            "google.com",
+                            "dns_compatible_divergence",
+                            listOf(
+                                ProbeDetail("dnsHttpsClass", "HTTPS_RR_PRESENT"),
+                                ProbeDetail("comparisonScore", "10"),
+                                ProbeDetail("comparisonSignals", "answer_count_divergent"),
+                            ),
+                        ),
+                        ProbeResult("domain_reachability", "www.google.com", "tls_ok"),
+                    ),
+            )
+        val json = diagnosticsTestJson()
+        val scan =
+            approachScanSession("cdn", successful = true).copy(
+                reportJson = json.encodeToString(EngineScanReportWire.serializer(), report.toEngineScanReportWire()),
+            )
+        val summary = DiagnosticsSessionQueries.buildApproachSummaries(listOf(scan), emptyList(), json).single()
+        assertEquals(1, summary.validatedSuccessCount)
+        assertEquals(emptyList<String>(), summary.topFailureOutcomes)
+    }
+
     @Test
     fun `unsettled sessions cannot confirm a profile`() {
         val scan = approachScanSession("staged", successful = true)

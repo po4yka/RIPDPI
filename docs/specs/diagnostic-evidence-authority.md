@@ -48,3 +48,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** a scan has a staged report or the service failed to recover
 - **THEN** the app MUST exclude that scan from strategy activation and profile success counts
+
+### Requirement: REQ-DGN-CONTEXT — Use the same probe context in history
+
+#### Scenario: Use the same probe context in history
+
+- **WHEN** TLS reachability confirms compatible CDN DNS variation
+- **THEN** profile history MUST count the same healthy observation as the scan view

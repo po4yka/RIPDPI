@@ -12,7 +12,6 @@ import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeTaxonomy
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsOutcomeBucket
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
-import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanReport
 import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
@@ -100,17 +99,10 @@ internal object DiagnosticsSessionQueries {
             val failureNotes =
                 matchingSessions
                     .flatMap { session ->
-                        decodeScanReport(json, session.reportJson)
-                            ?.results
-                            .orEmpty()
-                            .filterNot { result ->
-                                DiagnosticsOutcomeTaxonomy
-                                    .classifyProbeOutcome(
-                                        probeType = result.probeType,
-                                        pathMode = parsePathModeOrDefault(session.pathMode),
-                                        outcome = result.outcome,
-                                    ).healthyEnoughForSummary
-                            }.map { result -> "${result.probeType}:${result.target}=${result.outcome}" }
+                        val report = decodeScanReport(json, session.reportJson) ?: return@flatMap emptyList()
+                        report.results
+                            .filterNot { report.classify(it).healthyEnoughForSummary }
+                            .map { result -> "${result.probeType}:${result.target}=${result.outcome}" }
                     }.take(FailureNotesLimit)
             val strategySignature =
                 when (kind) {
@@ -313,29 +305,16 @@ internal object DiagnosticsSessionQueries {
     ): List<ClassifiedReportResult> =
         validatedReports.flatMap { (_, report) ->
             report.results.map { result ->
-                ClassifiedReportResult(
-                    result = result,
-                    classification =
-                        DiagnosticsOutcomeTaxonomy.classifyProbeOutcome(
-                            probeType = result.probeType,
-                            pathMode = report.pathMode,
-                            outcome = result.outcome,
-                        ),
-                )
+                ClassifiedReportResult(result, report.classify(result))
             }
         }
 
+    private fun ScanReport.classify(result: ProbeResult) =
+        DiagnosticsOutcomeTaxonomy.classifyProbeResult(pathMode, result, results)
+
     private fun countSuccessfulReports(validatedReports: List<Pair<ScanSessionEntity, ScanReport>>): Int =
         validatedReports.count { (_, report) ->
-            report.results.isNotEmpty() &&
-                report.results.all { result ->
-                    DiagnosticsOutcomeTaxonomy
-                        .classifyProbeOutcome(
-                            probeType = result.probeType,
-                            pathMode = report.pathMode,
-                            outcome = result.outcome,
-                        ).healthyEnoughForSummary
-                }
+            report.results.isNotEmpty() && report.results.all { report.classify(it).healthyEnoughForSummary }
         }
 
     private fun buildTopFailureOutcomes(allResults: List<ClassifiedReportResult>): List<String> =
@@ -399,9 +378,6 @@ private data class ClassifiedReportResult(
     val result: ProbeResult,
     val classification: DiagnosticsOutcomeClassification,
 )
-
-private fun parsePathModeOrDefault(value: String): ScanPathMode =
-    runCatching { ScanPathMode.valueOf(value) }.getOrDefault(ScanPathMode.RAW_PATH)
 
 private fun verificationStateFor(
     reportCount: Int,
