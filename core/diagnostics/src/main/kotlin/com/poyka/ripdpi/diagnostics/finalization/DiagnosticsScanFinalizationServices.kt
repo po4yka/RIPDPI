@@ -160,7 +160,7 @@ class ScanFinalizationService
                 )
                 postScanRecorder.persist(prepared)
                 finalReport = scope(finalReport)
-                if (scopeLoss() == null) {
+                if (scopeLoss() == null && prepared.intent.blockcheckVerification == null) {
                     persistNetworkEvidence(
                         prepared,
                         finalReport,
@@ -213,6 +213,9 @@ class ScanFinalizationService
                 DiagnosticsDiagnosisAuthority
                     .finalizeReport(rawReport.withLocalNetworkDeferrals(prepared))
                     .withOwnedInPathRouteAuthority(prepared, ownedInPathRouteAtCompletion)
+            if (prepared.intent.blockcheckVerification != null) {
+                return finalizedWire.toScanReport().copy(resolverRecommendation = null, strategyRecommendation = null)
+            }
             return DiagnosticsScanWorkflow.enrichScanReport(
                 report = finalizedWire.toScanReport(),
                 settings = prepared.settings,

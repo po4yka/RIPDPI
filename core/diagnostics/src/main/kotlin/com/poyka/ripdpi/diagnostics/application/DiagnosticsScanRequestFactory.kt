@@ -294,7 +294,10 @@ internal class DiagnosticsScanRequestFactory
                             isManual = scanOrigin == DiagnosticsScanOrigin.USER_INITIATED,
                         )
                     }
+            val includePublicIp =
+                scanOrigin != DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND && intent.blockcheckVerification == null
             val scanContext = scanContextCollector.collect(intent)
+            if (intent.blockcheckVerification != null) check(scanContext.pathMode == ScanPathMode.IN_PATH)
             val plan = diagnosticsPlanner.plan(intent, scanContext)
             val engineRequest =
                 engineRequestEncoder
@@ -340,7 +343,8 @@ internal class DiagnosticsScanRequestFactory
                 preferredDnsPath = scanContext.preferredDnsPath,
                 initialSession =
                     buildInitialSession(sessionId, profile, plan, pathMode, scanOrigin, launchTrigger, now),
-                preScanSnapshot = buildPreScanSnapshot(sessionId, now, scanOrigin),
+                includePublicIpInSnapshots = includePublicIp,
+                preScanSnapshot = buildPreScanSnapshot(sessionId, now, includePublicIp),
                 preScanContext = buildPreScanContext(sessionId, scanContext, now),
             )
         }
@@ -388,7 +392,7 @@ internal class DiagnosticsScanRequestFactory
         private suspend fun buildPreScanSnapshot(
             sessionId: String,
             now: Long,
-            scanOrigin: DiagnosticsScanOrigin,
+            includePublicIp: Boolean,
         ): NetworkSnapshotEntity =
             NetworkSnapshotEntity(
                 id = UUID.randomUUID().toString(),
@@ -398,7 +402,7 @@ internal class DiagnosticsScanRequestFactory
                     json.encodeToString(
                         NetworkSnapshotModel.serializer(),
                         networkMetadataProvider.captureSnapshot(
-                            includePublicIp = scanOrigin != DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND,
+                            includePublicIp = includePublicIp,
                         ),
                     ),
                 capturedAt = now,
@@ -449,6 +453,7 @@ private fun com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent.applyTargetOve
     pathMode: ScanPathMode,
 ): com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent {
     val overrides = targetOverrides ?: return this
+    overrides.blockcheckVerification?.let { return it.plan(this, pathMode) }
     require(overrides.selectiveMatrixHosts.isEmpty() || selectiveMatrix != null)
     return copy(
         selectiveMatrix = selectiveMatrix?.withUserHosts(overrides.selectiveMatrixHosts),

@@ -1,6 +1,9 @@
 package com.poyka.ripdpi.diagnostics.application
 
+import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
+import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
 import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticProfileEntity
+import com.poyka.ripdpi.diagnostics.BlockcheckVerification
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.application.planning.ActiveProbeSafetyPolicy
@@ -10,8 +13,11 @@ import com.poyka.ripdpi.diagnostics.application.planning.DiagnosticsIntentResolv
 import com.poyka.ripdpi.diagnostics.application.planning.DiagnosticsTargetOptimizer
 import com.poyka.ripdpi.diagnostics.application.planning.ScanContextCollector
 import com.poyka.ripdpi.diagnostics.application.planning.strategyProbeIntent
+import com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeTaskFamily
+import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsIntent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsScanOrigin
+import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.domain.ScanContext
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeDiagnosticsNetworkEpochProvider
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeNetworkFingerprintProvider
@@ -28,8 +34,12 @@ import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedDownloadProfileId
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedTransferComparisonInput
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadInput
 import com.poyka.ripdpi.diagnostics.evidence.transfer.VerifiedUploadProfileId
+import com.poyka.ripdpi.diagnostics.model.DnsTarget
+import com.poyka.ripdpi.diagnostics.model.DomainTarget
+import com.poyka.ripdpi.diagnostics.model.RouteProbeConfig
 import com.poyka.ripdpi.diagnostics.model.ScanKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
+import com.poyka.ripdpi.diagnostics.model.TcpTarget
 import com.poyka.ripdpi.diagnostics.model.probe.DownloadVerification
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixConfig
 import com.poyka.ripdpi.diagnostics.model.probe.QuicVersionMatrixProfileId
@@ -43,6 +53,59 @@ import org.junit.Test
 
 class DiagnosticsEndpointScanRequestFactoryTest {
     private val json = diagnosticsTestJson()
+
+    private val route =
+        DiagnosticsInPathRouteLease("runtime", 1L, 1L, "127.0.0.1", 1080, DiagnosticsProxyCredentials("probe", "test"))
+
+    @Test
+    fun `blockcheck rejects route loss replacement or network mismatch`() {
+        val verification = BlockcheckVerification(listOf("a.example"), "network", route)
+        assertEquals(true, verification.matches("network", route))
+        assertEquals(false, verification.matches("other", route))
+        assertEquals(false, verification.matches("network", null))
+        assertEquals(false, verification.matches("network", route.copy(runtimeId = "another")))
+        assertEquals(false, verification.matches("network", route.copy(routeGeneration = 2L)))
+        assertEquals(false, verification.matches("network", route.copy(issuedRevision = 2L)))
+    }
+
+    @Test
+    fun `blockcheck sends only original web targets and suppresses public IP lookup`() =
+        runTest {
+            val metadata = FakeNetworkMetadataProvider()
+            val hosts = listOf("a.example", "b.example")
+            val template =
+                endpointTemplate("default").copy(
+                    domainTargets = listOf(DomainTarget("unrelated.example")),
+                    dnsTargets = listOf(DnsTarget("dns.example")),
+                    tcpTargets = listOf(TcpTarget("tcp", "tcp", "192.0.2.1")),
+                    whitelistSni = listOf("whitelist.example"),
+                    routeProbe = RouteProbeConfig(),
+                )
+            val prepared =
+                prepareRequest(
+                    template,
+                    DiagnosticsScanTargetOverrides(
+                        blockcheckVerification = BlockcheckVerification(hosts, "network", route),
+                    ),
+                    ScanPathMode.IN_PATH,
+                    metadata,
+                )
+            val wire = json.decodeFromString(EngineScanRequestWire.serializer(), prepared.requestJson)
+            assertEquals(ScanPathMode.IN_PATH, wire.pathMode)
+            assertEquals(hosts, wire.domainTargets.map { it.host })
+            assertEquals(
+                hosts.map { EngineProbeTaskFamily.WEB to it },
+                wire.probeTasks.map { it.family to it.targetId },
+            )
+            assertEquals(emptyList<String>(), wire.whitelistSni)
+            assertEquals(0, wire.dnsTargets.size + wire.tcpTargets.size + wire.quicTargets.size)
+            assertEquals(0, wire.throughputTargets.size + wire.circumventionTargets.size + wire.serviceTargets.size)
+            assertNull(wire.routeProbe)
+            assertNull(wire.telegramTarget)
+            assertNull(wire.strategyProbe)
+            assertEquals(listOf(false), metadata.publicIpRequests)
+            assertEquals(false, prepared.includePublicIpInSnapshots)
+        }
 
     @Test
     fun `tls hop starts from the empty catalog template with the user endpoint`() =
@@ -167,14 +230,22 @@ class DiagnosticsEndpointScanRequestFactoryTest {
     private suspend fun prepareEndpointScan(
         template: DiagnosticsIntent,
         overrides: DiagnosticsScanTargetOverrides,
-    ): DiagnosticsIntent {
+    ): DiagnosticsIntent =
+        prepareRequest(template, overrides, ScanPathMode.RAW_PATH, FakeNetworkMetadataProvider()).intent
+
+    private suspend fun prepareRequest(
+        template: DiagnosticsIntent,
+        overrides: DiagnosticsScanTargetOverrides,
+        mode: ScanPathMode,
+        metadata: FakeNetworkMetadataProvider,
+    ): PreparedDiagnosticsScan {
         val settings = defaultDiagnosticsAppSettings()
         val factory =
             DiagnosticsScanRequestFactory(
                 networkEpochProvider = FakeDiagnosticsNetworkEpochProvider(),
                 networkFingerprintProvider = FakeNetworkFingerprintProvider(),
                 context = TestContext(),
-                networkMetadataProvider = FakeNetworkMetadataProvider(),
+                networkMetadataProvider = metadata,
                 intentResolver =
                     object : DiagnosticsIntentResolver {
                         override suspend fun resolve(
@@ -185,7 +256,7 @@ class DiagnosticsEndpointScanRequestFactoryTest {
                 scanContextCollector =
                     object : ScanContextCollector {
                         override suspend fun collect(intent: DiagnosticsIntent): ScanContext =
-                            strategyProbeContext(settings = settings, preferredDnsPath = null)
+                            strategyProbeContext(settings = settings, preferredDnsPath = null).copy(pathMode = mode)
                     },
                 diagnosticsPlanner = DefaultDiagnosticsPlanner(),
                 engineRequestEncoder = DefaultEngineRequestEncoder(),
@@ -205,11 +276,11 @@ class DiagnosticsEndpointScanRequestFactoryTest {
                         updatedAt = 1L,
                     ),
                 settings = settings,
-                pathMode = ScanPathMode.RAW_PATH,
+                pathMode = mode,
                 scanOrigin = DiagnosticsScanOrigin.USER_INITIATED,
                 exposeProgress = false,
                 registerActiveBridge = false,
                 targetOverrides = overrides,
-            ).intent
+            )
     }
 }

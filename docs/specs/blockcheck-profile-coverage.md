@@ -48,3 +48,10 @@ Blockcheck SHALL show and export every observed profile that succeeded on all do
 - **THEN** Blockcheck starts an in-path check for the original domains and requires successful TLS observations for each one on the same network and route.
 - **WHEN** the VPN route is unavailable, changes, or has incomplete results
 - **THEN** verification stays incomplete. The user can restore the previous strategy if no other edit replaced it.
+
+#### Scenario: Keep the recheck within its scope
+
+- **WHEN** the default profile contains unrelated DNS, TCP, route or other probes
+- **THEN** the recheck sends web probes only to the captured hosts. It skips public IP lookups and does not store resolver recommendations or update network preferences.
+- **WHEN** the network or the owned route changes before startup
+- **THEN** the app rejects the recheck before the native engine starts.

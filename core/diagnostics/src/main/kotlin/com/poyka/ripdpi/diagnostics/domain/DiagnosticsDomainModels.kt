@@ -99,6 +99,7 @@ internal data class DiagnosticsIntent(
     val tlsHopComparison: TlsHopComparisonConfig? = null,
     val quicVersionMatrix: QuicVersionMatrixConfig? = null,
     val requestedPathMode: ScanPathMode,
+    val blockcheckVerification: com.poyka.ripdpi.diagnostics.BlockcheckVerification? = null,
 )
 
 internal data class ScanContext(

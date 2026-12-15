@@ -198,6 +198,7 @@ data class DiagnosticsScanTargetOverrides(
     val echComparison: VerifiedTransferComparisonInput? = null,
     val http3Comparison: VerifiedTransferComparisonInput? = null,
     val volumeComparison: TransferVolumeComparisonInput? = null,
+    val blockcheckVerification: BlockcheckVerification? = null,
 )
 
 interface DiagnosticsDetailLoader {

@@ -6,11 +6,11 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.diagnostics.BlockcheckVerification
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanTargetOverrides
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
-import com.poyka.ripdpi.diagnostics.model.DomainTarget
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
@@ -61,9 +61,7 @@ class ActiveBlockcheckRecheck
                             selectedProfileId = "default",
                             targetOverrides =
                                 DiagnosticsScanTargetOverrides(
-                                    domainTargets = domains.map { DomainTarget(host = it) },
-                                    serviceTargets = emptyList(),
-                                    circumventionTargets = emptyList(),
+                                    blockcheckVerification = BlockcheckVerification(domains, network, route.lease),
                                 ),
                         )
                     if (start !is DiagnosticsManualScanStartResult.Started) return@withTimeoutOrNull false

@@ -455,6 +455,10 @@ internal class DefaultDiagnosticsScanController
             val startBridgeBeforeAwait = prepared.pathMode == ScanPathMode.RAW_PATH
             if (startBridgeBeforeAwait) return PreparedBridgeSession(handle, true)
 
+            prepared.intent.blockcheckVerification?.let { verification ->
+                check(prepared.networkScope?.isCurrent() == true)
+                check(verification.matches(prepared.networkFingerprint?.scopeKey(), prepared.inPathRouteLease))
+            }
             prepared.inPathRouteLease?.let { lease ->
                 runtimeCoordinator.validateInPathRouteLease(lease)?.let { unavailable ->
                     throw inPathStartRejected(DiagnosticsInPathUnavailableReason.Route(unavailable))
