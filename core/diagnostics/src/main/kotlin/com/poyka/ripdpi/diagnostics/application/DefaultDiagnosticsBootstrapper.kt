@@ -2,7 +2,6 @@ package com.poyka.ripdpi.diagnostics.application
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
@@ -30,7 +29,6 @@ class DefaultDiagnosticsBootstrapper
         private val policyHandoverEventStore: PolicyHandoverEventStore,
         private val automaticProbeScheduler: AutomaticProbeScheduler,
         private val rawPathSettlementBarrier: RawPathSettlementBarrier,
-        private val scanRecordStore: DiagnosticsScanRecordStore,
         @param:Named("importBundledProfilesOnInitialize")
         private val importBundledProfilesOnInitialize: Boolean,
         @param:ApplicationIoScope
@@ -39,11 +37,7 @@ class DefaultDiagnosticsBootstrapper
         private val initialized = AtomicBoolean(false)
 
         override suspend fun initialize() {
-            runCatching { traceStartupPhase("raw_path_recovery") { rawPathSettlementBarrier.recoverPending() } }
-                .onFailure { error ->
-                    if (error is kotlinx.coroutines.CancellationException) throw error
-                    Logger.w(error, tag = LogTags.DIAGNOSTICS) { "Pending raw-path settlement recovery skipped" }
-                }
+            traceStartupPhase("interrupted_scan_recovery") { rawPathSettlementBarrier.recoverBeforeFirstScan() }
             if (!initialized.compareAndSet(false, true)) {
                 return
             }
@@ -54,9 +48,6 @@ class DefaultDiagnosticsBootstrapper
                 }.onFailure { error ->
                     if (error is kotlinx.coroutines.CancellationException) throw error
                     logRuntimeHistoryBootstrapFailure(error)
-                }
-                traceStartupPhase("interrupted_scan_recovery") {
-                    scanRecordStore.interruptRunningScans(InterruptedScanSummary, System.currentTimeMillis())
                 }
                 if (importBundledProfilesOnInitialize) {
                     runCatching { traceStartupPhase("bundled_profile_import") { profileImporter.importProfiles() } }
@@ -105,7 +96,6 @@ class DefaultDiagnosticsBootstrapper
         }
 
         private companion object {
-            const val InterruptedScanSummary = "Diagnostics scan interrupted by process death"
             const val HandoverRetryBaseDelayMillis = 1_000L
             const val HandoverRetryMaxShift = 6
         }

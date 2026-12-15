@@ -42,6 +42,7 @@ import com.poyka.ripdpi.diagnostics.application.toLaunchTrigger
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticsScanOrigin
 import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
+import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
@@ -74,6 +75,7 @@ internal class DefaultDiagnosticsScanController
     @Inject
     constructor(
         private val appSettingsRepository: AppSettingsRepository,
+        private val rawPathSettlementBarrier: RawPathSettlementBarrier,
         private val scanRecordStore: DiagnosticsScanRecordStore,
         private val artifactWriteStore: DiagnosticsArtifactWriteStore,
         private val runtimeCoordinator: DiagnosticsRuntimeCoordinator,
@@ -418,6 +420,7 @@ internal class DefaultDiagnosticsScanController
                     .inPathPreflightFailure(serviceStateStore.status.value)
                     ?.let { failure -> throw inPathStartRejected(failure.reason) }
             }
+            rawPathSettlementBarrier.recoverBeforeFirstScan()
             activeScanRegistry.rememberPreparedScan(prepared, ownerId)
             ensureStartupActive(scope)
             scanRecordStore.upsertScanSession(prepared.initialSession)

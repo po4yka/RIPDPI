@@ -1782,6 +1782,7 @@ internal fun executionCoordinatorFixtures(
         )
     val scanController =
         DefaultDiagnosticsScanController(
+            rawPathSettlementBarrier = rawPathSettlementBarrier,
             appSettingsRepository = appSettingsRepository,
             scanRecordStore = stores,
             artifactWriteStore = stores,

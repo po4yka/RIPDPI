@@ -69,3 +69,8 @@ the observed socket and the measured phase.
 
 - **WHEN** the process restarts with interrupted scans
 - **THEN** recovery includes hidden sessions and sessions outside the visible history window
+
+### Requirement: REQ-DIA-START — Serialize recovery with admission
+
+- **WHEN** a new scan starts during startup recovery
+- **THEN** the scanner waits for recovery before it writes its running session

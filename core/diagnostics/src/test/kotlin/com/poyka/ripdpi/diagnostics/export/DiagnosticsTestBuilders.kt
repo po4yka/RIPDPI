@@ -409,6 +409,7 @@ internal fun createDiagnosticsServices(
         )
     scanController =
         DefaultDiagnosticsScanController(
+            rawPathSettlementBarrier = rawPathSettlementBarrier,
             appSettingsRepository = appSettingsRepository,
             scanRecordStore = stores,
             artifactWriteStore = stores,
@@ -439,7 +440,6 @@ internal fun createDiagnosticsServices(
                 policyHandoverEventStore = policyHandoverEventStore,
                 automaticProbeScheduler = scheduler,
                 rawPathSettlementBarrier = rawPathSettlementBarrier,
-                scanRecordStore = stores,
                 importBundledProfilesOnInitialize = importBundledProfilesOnInitialize,
                 scope = scope,
             ),

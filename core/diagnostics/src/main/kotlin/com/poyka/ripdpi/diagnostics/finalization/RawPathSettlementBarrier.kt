@@ -12,6 +12,8 @@ import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
 import com.poyka.ripdpi.data.status.RawPathRuntimeStatus
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -99,6 +101,21 @@ class RawPathSettlementBarrier
             const val CommitAttempts = 2
             const val RecoveryBatchSize = 64
             const val MalformedQuarantineValue = "malformed_receipt_v1"
+        }
+
+        private val startup = Mutex()
+        private var recovered = false
+
+        suspend fun recoverBeforeFirstScan() {
+            startup.withLock {
+                if (recovered) return
+                recoverPending()
+                scanRecordStore.interruptRunningScans(
+                    "Diagnostics scan interrupted by process death",
+                    System.currentTimeMillis(),
+                )
+                recovered = true
+            }
         }
 
         suspend fun persist(

@@ -299,6 +299,10 @@ class DiagnosticsBootstrapperTest {
 
             bootstrapper.initialize()
 
+            val live = requireNotNull(stores.getScanSession("session-stale")).copy(id = "live", status = "running")
+            stores.upsertScanSession(live)
+            bootstrapper.initialize()
+            assertEquals(live, stores.getScanSession("live"))
             val recovered = stores.getScanSession("session-stale")
             assertEquals("failed", recovered?.status)
             assertEquals("Diagnostics scan interrupted by process death", recovered?.summary)
@@ -353,7 +357,6 @@ class DiagnosticsBootstrapperTest {
                     scope = scope,
                 ),
             rawPathSettlementBarrier = RawPathSettlementBarrier(stores, stores.rawPathSettlementStore, json),
-            scanRecordStore = stores,
             importBundledProfilesOnInitialize = importBundledProfilesOnInitialize,
             scope = scope,
         )
