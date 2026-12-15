@@ -11,11 +11,10 @@ use crate::test_fixtures::{HttpTextServer, TlsHttpServer, TlsMode, build_udp_dns
 use crate::types::{DnsTarget, DomainTarget, ProbeDetail, ScanPathMode};
 
 #[test]
-#[ignore = "local fixture timing is flaky under full-workspace test load"]
 fn domain_probe_appends_http_trigger_fuzzing_details() {
     let server = HttpTextServer::start(|request| {
         let host_line = String::from_utf8_lossy(&request).to_string();
-        let status_line = if host_line.contains("Host:  blocked.example") {
+        let status_line = if host_line.contains("Host : blocked.example") {
             "HTTP/1.1 200 OK"
         } else {
             "HTTP/1.1 451 Unavailable For Legal Reasons"
@@ -39,6 +38,8 @@ fn domain_probe_appends_http_trigger_fuzzing_details() {
     assert_eq!(result.outcome, "http_blockpage");
     let changed = detail_value(&result.details, "httpFuzzChangedFields").expect("http fuzz detail");
     assert!(changed.contains("host_header_format"));
+    let outcomes = detail_value(&result.details, "httpFuzzOutcomes").expect("HTTP variant outcomes");
+    assert!(outcomes.contains("host_extra_space=http_ok:status=200"), "{outcomes}");
 }
 
 #[test]
