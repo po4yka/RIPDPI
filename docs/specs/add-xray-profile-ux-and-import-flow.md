@@ -24,6 +24,12 @@ The import flow MUST accept the approved Xray profile inputs and reject unsuppor
 - **WHEN** the user imports a supported VLESS share link or JSON representation of the approved client shape
 - **THEN** the flow MUST parse it into a typed Xray profile, validate the rendered configuration, and make it available for Xray provider selection without silently dropping supplied fields or changing their meaning; unsupported fields MUST cause rejection
 
+#### Scenario: Equivalent VLESS inputs
+
+- **WHEN** a TCP share link uses `type=raw` or `headerType=none`, or a VLESS JSON outbound uses flat settings, `method`, or REALITY `password`
+- **THEN** the provider MUST render the same configuration as the equivalent TCP link or single-user `vnext` configuration with `network` and `publicKey`
+- **AND** the provider MUST reject conflicting aliases, mixed settings, and unsupported fields
+
 #### Scenario: Reject unsupported profile
 
 - **WHEN** the user imports an unsupported scheme, unsupported transport, missing required field, malformed JSON, or unsafe option

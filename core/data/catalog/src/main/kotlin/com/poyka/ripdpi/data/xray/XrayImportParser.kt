@@ -117,14 +117,17 @@ class XrayImportParser(
 
         val insecure = parsed.params["allowInsecure"] !in setOf(null, "0", "false")
         val unknownEncryption = parsed.params["encryption"] !in setOf(null, "none")
-        if (parsed.params.keys.any { it !in supportedParametersFor(parsed.params) } || insecure || unknownEncryption) {
+        val unsupportedHeader = parsed.params["headerType"]?.lowercase() !in setOf(null, "none")
+        if (parsed.params.keys.any { it !in supportedParametersFor(parsed.params) } || insecure || unknownEncryption ||
+            unsupportedHeader
+        ) {
             return Result.Rejected(Reason.FAILED_SAFETY_CHECK, "Profile contains unsupported or unsafe options.")
         }
 
         val type = parsed.params["type"]?.lowercase() ?: "tcp"
         val networkEnum =
             when (type) {
-                "tcp" -> {
+                "tcp", "raw" -> {
                     XrayProfile.Network.TCP
                 }
 
@@ -282,7 +285,7 @@ class XrayImportParser(
         profileName: String,
     ): Result {
         val config =
-            runCatching { json.decodeFromString(JsonObject.serializer(), raw) }
+            runCatching { json.decodeFromString(JsonObject.serializer(), raw).canonicalVlessConfig() }
                 .getOrNull()
                 ?: return Result.Rejected(
                     Reason.UNRECOGNISED_INPUT,
@@ -418,7 +421,7 @@ class XrayImportParser(
             val xhttp = params["type"]?.lowercase() == "xhttp"
             val reality = params["security"]?.lowercase() == "reality"
             return supportedParameters +
-                (if (xhttp) setOf("path", "mode", "host") else emptySet()) +
+                (if (xhttp) setOf("path", "mode", "host") else setOf("headerType")) +
                 (if (reality) setOf("pbk", "sid") else setOf("allowInsecure"))
         }
 

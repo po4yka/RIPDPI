@@ -135,3 +135,38 @@ private fun JsonObject.text(
 ): String =
     get(key)?.let { (it as JsonPrimitive).also { value -> require(value.isString) }.content }
         ?: requireNotNull(default)
+
+internal fun JsonObject.canonicalVlessConfig(): JsonObject {
+    val outbounds = this["outbounds"] as? JsonArray ?: return this
+    val first = outbounds.firstOrNull() as? JsonObject ?: return this
+    if (first["protocol"] != JsonPrimitive("vless")) return this
+    val outbound = first.toMutableMap()
+    (first["settings"] as? JsonObject)?.let { outbound["settings"] = it.canonicalSettings() }
+    (first["streamSettings"] as? JsonObject)?.let { outbound["streamSettings"] = it.canonicalStream() }
+    return JsonObject(this + ("outbounds" to JsonArray(listOf(JsonObject(outbound)) + outbounds.drop(1))))
+}
+
+private fun JsonObject.canonicalSettings(): JsonObject {
+    if ("vnext" in this) return this
+    val endpoint = setOf("address", "port")
+    val user = JsonObject(this - endpoint)
+    val peer = JsonObject(filterKeys { it in endpoint } + ("users" to JsonArray(listOf(user))))
+    return JsonObject(mapOf("vnext" to JsonArray(listOf(peer))))
+}
+
+private fun JsonObject.canonicalStream(): JsonObject {
+    val stream = toMutableMap()
+    for (key in listOf("network", "method")) {
+        if (stream[key] == JsonPrimitive("raw")) stream[key] = JsonPrimitive("tcp")
+    }
+    stream.remove("method")?.let { method ->
+        require("network" !in stream || stream["network"] == method)
+        stream["network"] = method
+    }
+    val reality = this["realitySettings"] as? JsonObject
+    reality?.get("password")?.let { password ->
+        require("publicKey" !in reality || reality["publicKey"] == password)
+        stream["realitySettings"] = JsonObject(reality - "password" + ("publicKey" to password))
+    }
+    return JsonObject(stream)
+}

@@ -39,6 +39,46 @@ class XrayImportParserTest {
     }
 
     @Test
+    fun `raw TCP and no header retain the same profile`() {
+        val uri = "vless://$uuid@edge.test:443?security=reality&pbk=$pbk&sni=cover.test&flow=xtls-rprx-vision"
+        val tcp = accepted(parser.parse("$uri&type=tcp", stableTag))
+        assertEquals(tcp.config, accepted(parser.parse("$uri&type=raw&headerType=none", stableTag)).config)
+        rejected(parser.parse("$uri&type=raw&headerType=http", stableTag))
+        rejected(parser.parse("$uri&type=xhttp&headerType=none", stableTag))
+    }
+
+    @Test
+    fun `flat outbound and REALITY aliases preserve the legacy user and reject ambiguity`() {
+        val user = """"id":"$uuid","flow":"xtls-rprx-vision","encryption":"none""""
+        val endpoint = """"address":"edge.test","port":443"""
+        val flat = """{$endpoint,$user}"""
+        val legacy = """{"vnext":[{$endpoint,"users":[{$user}]}]}"""
+
+        fun config(
+            settings: String,
+            transport: String,
+            keys: String,
+        ) = """
+            {"outbounds":[{"protocol":"vless","settings":$settings,"streamSettings":{
+                $transport,"security":"reality","realitySettings":{"serverName":"cover.test",$keys}
+            }}]}
+            """.trimIndent()
+
+        val key = """"publicKey":"$pbk""""
+        val password = """"password":"$pbk""""
+        val tcp = """"network":"tcp""""
+        val raw = """"method":"raw""""
+        val expected = accepted(parser.parse(config(legacy, tcp, key), stableTag)).config
+        assertEquals(expected, accepted(parser.parse(config(flat, raw, password), stableTag)).config)
+        assertEquals(expected, accepted(parser.parse(config(legacy, "$tcp,$raw", "$key,$password"), stableTag)).config)
+        rejected(parser.parse(config(flat, tcp, """$key,"password":"different""""), stableTag))
+        rejected(parser.parse(config(flat, """$tcp,"method":"xhttp"""", key), stableTag))
+        rejected(parser.parse(config("""{$endpoint,$user,"vnext":[]}""", tcp, key), stableTag))
+        rejected(parser.parse(config("""{$endpoint,$user,"unknown":1}""", tcp, key), stableTag))
+        rejected(parser.parse(config(flat, raw, """$password,"mldsa65Verify":"unknown""""), stableTag))
+    }
+
+    @Test
     fun `raw JSON rejects invalid endpoint identity and REALITY values`() {
         val key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         val query = "security=reality&pbk=$key&sni=fixture.test&sid=ab12&flow=xtls-rprx-vision"
