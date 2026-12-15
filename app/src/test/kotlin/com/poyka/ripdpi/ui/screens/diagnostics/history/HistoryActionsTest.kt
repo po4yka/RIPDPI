@@ -212,7 +212,11 @@ class HistoryActionsTest {
         assertEquals(listOf("s1", "s3", "s5"), nearestFirst?.candidates?.map { it.sessionId })
         assertEquals("cellular", pairing.candidates.single().transport)
         assertEquals("example.org", pairing.targetLabels["site"])
-        assertNull(selectiveMatrixPairing(historyDiagnosticsDetail("plain"), sessions, emptyList(), pair = null))
+        val plain = historyDiagnosticsDetail("plain")
+        assertNull(selectiveMatrixPairing(plain, sessions.take(2), emptyList(), pair = null))
+        val general = requireNotNull(selectiveMatrixPairing(plain, sessions, emptyList(), pair = null))
+        assertEquals(true, general.general)
+        assertEquals(listOf("legacy"), general.candidates.map { it.sessionId })
     }
 
     @Test
