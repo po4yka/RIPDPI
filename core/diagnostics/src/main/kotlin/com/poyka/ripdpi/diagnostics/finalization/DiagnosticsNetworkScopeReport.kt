@@ -102,12 +102,9 @@ internal fun PreparedDiagnosticsScan?.partialReport(
         runCatching {
             val scoped = this?.let { payload.withLocalNetworkDeferrals(it, json) } ?: payload
             json.decodeEngineScanReportWire(scoped)
-        }.getOrNull() ?: return null
-    if (report.sessionId != session.id || report.profileId != session.profileId ||
-        report.pathMode.name != session.pathMode
-    ) {
-        return null
-    }
+        }.getOrNull()?.takeIf {
+            it.sessionId == session.id && it.profileId == session.profileId && it.pathMode.name == session.pathMode
+        } ?: return null
     return when {
         this?.networkFingerprint == null || networkScope?.isCurrent() != true -> report.withoutNetworkScopeAuthority()
         else -> report.withoutScopeAuthority(DiagnosticsScopeLoss.INCOMPLETE)
