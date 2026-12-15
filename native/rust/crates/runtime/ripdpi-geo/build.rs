@@ -1,5 +1,7 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let schema_dir = "../../../../../core/data/model/src/main/proto";
+    println!("cargo:rerun-if-env-changed=RIPDPI_REPO_ROOT");
+    let root = std::env::var("RIPDPI_REPO_ROOT").unwrap_or_else(|_| "../../../../..".to_owned());
+    let schema_dir = format!("{root}/core/data/model/src/main/proto");
     let schema = format!("{schema_dir}/geosite.proto");
     println!("cargo:rerun-if-changed={schema}");
     prost_build::Config::new()

@@ -3,6 +3,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
 workspace_manifest="$repo_root/native/rust/Cargo.toml"
+export RIPDPI_REPO_ROOT="$repo_root"
 
 TEST_TOOL="${MUTANTS_TEST_TOOL:-nextest}"
 PACKAGES="${MUTANTS_PACKAGES:-}"
