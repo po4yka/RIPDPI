@@ -82,9 +82,17 @@ async fn vless_reality_success_exports_observed_handshake_and_first_response_sta
 
 /// # Cancel safety
 ///
-/// cancel-safe: the test owns its fixture and transports, which close on drop.
+/// NOT cancel-safe: cancellation can leave the test peer waiting for a client.
 #[tokio::test]
 async fn vless_reality_handshake_close_exports_only_observed_stage_prefix() {
+    for udp in [false, true] {
+        assert_reality_handshake_close(udp).await;
+    }
+}
+
+/// # Cancel safety:
+/// NOT cancel-safe: cancellation can leave the test peer waiting for a client.
+async fn assert_reality_handshake_close(udp: bool) {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.expect("bind closing Reality peer");
     let relay_address = listener.local_addr().expect("closing Reality peer address");
     let peer = tokio::spawn(async move {
@@ -97,6 +105,8 @@ async fn vless_reality_handshake_close_exports_only_observed_stage_prefix() {
     config.common.server_port = i32::from(relay_address.port());
     config.common.server_name = "relay.test".to_string();
     vless_config_mut(&mut config).reality_public_key = valid_reality_public_key();
+    config.common.udp_enabled = udp;
+    vless_config_mut(&mut config).vless_flow = "xtls-rprx-vision".to_owned();
     let backend = build_backend(&config).await.expect("build VLESS Reality backend");
     let target = RelayTargetAddr::Domain("target.test".to_string(), 443);
 
@@ -113,7 +123,13 @@ async fn vless_reality_handshake_close_exports_only_observed_stage_prefix() {
         )
     });
 
-    let Err(error) = backend.connect_tcp(&target).instrument(attempt).with_subscriber(dispatch).await else {
+    let result = async {
+        if udp { backend.open_udp_session().await.map(drop) } else { backend.connect_tcp(&target).await.map(drop) }
+    }
+    .instrument(attempt)
+    .with_subscriber(dispatch)
+    .await;
+    let Err(error) = result else {
         panic!("closing peer must fail the Reality handshake");
     };
     peer.await.expect("closing Reality peer task");

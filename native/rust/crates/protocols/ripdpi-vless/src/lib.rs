@@ -197,7 +197,7 @@ impl VlessRealityClient {
         let max_streams =
             mux.session_stream_limit().map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
         let (tcp, guard) = connect_carrier(config, bind_ip, Some(limiter)).await?;
-        let tls = trace_io_stage("reality_tls", reality::connect_reality_tls(tcp, config)).await?;
+        let tls = reality::connect_reality_tls(tcp, config).await?;
         let carrier = Self::vless_handshake_and_wrap(tls, config, mux::SING_MUX_DESTINATION).await?;
         VlessYamuxSession::establish(Box::new(CarrierGuardedIo { inner: carrier, _guard: guard }), max_streams).await
     }
@@ -226,7 +226,7 @@ impl VlessRealityClient {
         target: &str,
         tcp: TcpStream,
     ) -> io::Result<VlessRealityStream> {
-        let tls = trace_io_stage("reality_tls", reality::connect_reality_tls(tcp, config)).await?;
+        let tls = reality::connect_reality_tls(tcp, config).await?;
         Self::vless_handshake_and_wrap(tls, config, target).await
     }
 
@@ -271,7 +271,6 @@ impl VlessRealityClient {
         if config.flow == crate::addons::VlessFlow::None {
             return Err(io::Error::new(io::ErrorKind::Unsupported, "VLESS XUDP requires an XTLS Vision flow"));
         }
-        tracing::debug!("VLESS+Reality: connecting XUDP carrier");
         let (tcp, guard) = connect_carrier(config, bind_ip, limiter).await?;
         let tls = reality::connect_reality_tls(tcp, config).await?;
         let carrier = Self::vless_handshake_and_wrap_command(tls, config, wire::VlessCommand::Mux, None).await?;

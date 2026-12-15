@@ -77,3 +77,12 @@ Every native REALITY TLS handshake MUST return a timeout error after ten seconds
 
 - **WHEN** the peer accepts TCP and never responds to ClientHello
 - **THEN** the client returns a timeout without sending a VLESS request.
+
+### Requirement: REQ-REALITY-TRACE — Report direct carrier handshakes
+
+TCP, mux and XUDP clients MUST report the REALITY TLS stage for direct carriers.
+
+#### Scenario: Peer closes during the handshake
+
+- **WHEN** TCP connects and the peer closes before the REALITY handshake completes
+- **THEN** the client reports a failed REALITY TLS stage and no VLESS request stage.

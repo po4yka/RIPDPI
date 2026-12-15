@@ -221,7 +221,7 @@ pub async fn connect_reality_tls(
     tcp: TcpStream,
     config: &VlessRealityConfig,
 ) -> io::Result<RealityTlsStream<TcpStream>> {
-    connect_reality_tls_inner(tcp, config, false).await
+    crate::trace_io_stage("reality_tls", connect_reality_tls_inner(tcp, config, false)).await
 }
 
 /// Connect Reality TLS over an arbitrary async transport. Used for
@@ -288,7 +288,7 @@ fn warn_kem_override_without_hybrid() {
 }
 
 /// # Cancel safety:
-/// NOT cancel-safe: borrowed transports must be discarded after cancellation.
+/// NOT cancel-safe: borrowed transports must be discarded after cancellation or timeout.
 /// Owned transports drop safely, and the TLS stream drops before its callback state.
 async fn connect_reality_tls_inner<S>(
     stream: S,
