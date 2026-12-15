@@ -3,10 +3,9 @@ package com.poyka.ripdpi.data.subscription.uri
 import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import java.net.URLDecoder
 
-/** Query options must be represented or explicitly match a supported fixed value. */
-internal fun supportsNativeVlessUriOptions(rawQuery: String?): Boolean =
+internal fun vlessUriOptions(rawQuery: String?): Map<String, String>? =
     runCatching {
-        if (rawQuery.isNullOrBlank()) return@runCatching true
+        if (rawQuery.isNullOrBlank()) return@runCatching emptyMap()
         val entries =
             rawQuery.split('&').map { part ->
                 val separator = part.indexOf('=')
@@ -16,7 +15,12 @@ internal fun supportsNativeVlessUriOptions(rawQuery: String?): Boolean =
                 key to URLDecoder.decode(part.substring(separator + 1), "UTF-8")
             }
         require(entries.map { it.first }.distinct().size == entries.size)
-        val values = entries.toMap()
+        entries.toMap()
+    }.getOrNull()
+
+/** Query options must be represented or explicitly match a supported fixed value. */
+internal fun supportsNativeVlessUriOptions(rawQuery: String?): Boolean =
+    vlessUriOptions(rawQuery)?.let { values ->
         val xhttp = values["type"]?.lowercase() == "xhttp"
         val reality = values["security"]?.lowercase() == "reality" || !values["pbk"].isNullOrBlank()
         val supported =
@@ -29,4 +33,4 @@ internal fun supportsNativeVlessUriOptions(rawQuery: String?): Boolean =
             values["headerType"]?.lowercase() in setOf(null, "none") &&
             values["allowInsecure"]?.lowercase() in setOf(null, "0", "false") &&
             (!reality || values["security"]?.lowercase() in setOf(null, "reality"))
-    }.getOrDefault(false)
+    } ?: false

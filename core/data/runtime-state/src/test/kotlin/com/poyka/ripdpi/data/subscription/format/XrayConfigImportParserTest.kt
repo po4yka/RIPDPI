@@ -412,42 +412,6 @@ class XrayConfigImportParserTest {
     }
 
     @Test
-    fun `plain tls xhttp share link maps to native Vless`() {
-        val link =
-            "vless://$uuid@203.0.113.4:443?security=tls&sni=cdn.example" +
-                "&type=xhttp&path=&host=&flow=&fp=firefox&mode=stream-up#plain"
-
-        val profile = translate(link).profiles.single() as ProxyProfile.Vless
-
-        assertEquals("cdn.example", profile.serverName)
-        assertEquals("", profile.flow)
-        assertEquals("firefox", profile.fingerprint)
-        assertEquals("", profile.xhttpPath)
-        assertEquals("", profile.xhttpHost)
-    }
-
-    @Test
-    fun `unsupported share fingerprint is typed`() {
-        val link =
-            "vless://$uuid@edge.example.com:443?security=reality&pbk=$pbk" +
-                "&sni=edge.example.com&fp=randomized#node"
-
-        val skip = translate(link).skipped.single()
-
-        assertEquals(XraySkipReason.UNSUPPORTED_FINGERPRINT, skip.reason)
-        assertEquals("randomized", skip.detail)
-    }
-
-    @Test
-    fun `unsupported vless share transport is typed`() {
-        val result = translate("vless://$uuid@h.example:443?security=reality&pbk=$pbk&type=grpc#node")
-
-        assertTrue(result.profiles.isEmpty())
-        assertEquals(XraySkipReason.UNSUPPORTED_TRANSPORT, result.skipped.single().reason)
-        assertEquals("grpc", result.skipped.single().detail)
-    }
-
-    @Test
     fun `vless reality over xhttp json without flow imports with no flow`() {
         val config =
             """
@@ -709,4 +673,62 @@ class XrayConfigImportParserTest {
           "streamSettings":{"network":"xhttp","security":"reality",
             "realitySettings":{"publicKey":"$pbk","serverName":"cdn.example","shortId":"abcd","fingerprint":"firefox","show":false},
             "xhttpSettings":{"path":"/supported","host":"cdn.example","mode":"stream-one"}}}]}"""
+}
+
+class XrayVlessShareLinkTest {
+    @Test
+    fun `plain tls xhttp share link maps to native Vless`() {
+        val link =
+            "vless://$testUuid@203.0.113.4:443?security=tls&sni=cdn.example" +
+                "&type=xhttp&path=&host=&flow=&fp=firefox&mode=stream-up#plain"
+
+        val profile = translate(link).profiles.single() as ProxyProfile.Vless
+
+        assertEquals("cdn.example", profile.serverName)
+        assertEquals("", profile.flow)
+        assertEquals("firefox", profile.fingerprint)
+        assertEquals("", profile.xhttpPath)
+        assertEquals("", profile.xhttpHost)
+    }
+
+    @Test
+    fun `unsupported share fingerprint is typed`() {
+        val link =
+            "vless://$testUuid@edge.example.com:443?security=reality&pbk=$testPbk" +
+                "&sni=edge.example.com&fp=randomized#node"
+
+        for (uri in listOf(link, link.replace("fp=randomized#node", "%66p=Ran%64omized#my node"))) {
+            val result = translate(uri)
+            assertTrue(result.profiles.isEmpty())
+            val skip = result.skipped.single()
+            assertEquals(XraySkipReason.UNSUPPORTED_FINGERPRINT, skip.reason)
+            assertEquals("randomized", skip.detail)
+        }
+        val duplicate = translate(link.replace("fp=randomized", "fp=randomized&fp=chrome"))
+        assertTrue(duplicate.profiles.isEmpty())
+        assertEquals(XraySkipReason.MALFORMED, duplicate.skipped.single().reason)
+    }
+
+    @Test
+    fun `rejected links do not expose arbitrary option values`() {
+        for (key in listOf("fp", "type")) {
+            val result = translate("vless://$testUuid@h.example:443?security=reality&pbk=$testPbk&$key=private-value")
+            assertTrue(result.profiles.isEmpty())
+            assertTrue(
+                result.skipped
+                    .single()
+                    .detail
+                    ?.contains("private-value") != true,
+            )
+        }
+    }
+
+    @Test
+    fun `unsupported vless share transport is typed`() {
+        val result = translate("vless://$testUuid@h.example:443?security=reality&pbk=$testPbk&type=grpc#node")
+
+        assertTrue(result.profiles.isEmpty())
+        assertEquals(XraySkipReason.UNSUPPORTED_TRANSPORT, result.skipped.single().reason)
+        assertEquals("grpc", result.skipped.single().detail)
+    }
 }

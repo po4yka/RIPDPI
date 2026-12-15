@@ -15,6 +15,8 @@ import com.poyka.ripdpi.data.subscription.protocol.nativeVlessUser
 import com.poyka.ripdpi.data.subscription.protocol.unsupportedNativeShadowsocksOptions
 import com.poyka.ripdpi.data.subscription.protocol.unsupportedNativeVlessOptions
 import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
+import com.poyka.ripdpi.data.subscription.uri.normalizeProxyUriQuery
+import com.poyka.ripdpi.data.subscription.uri.vlessUriOptions
 import com.poyka.ripdpi.serialization.RipDpiLenientJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -311,7 +313,7 @@ object XrayConfigImportParser {
             }
 
             fingerprint != null && normalizeImportedTlsFingerprint(fingerprint) == null -> {
-                OutboundMapping.Skip(XraySkipReason.UNSUPPORTED_FINGERPRINT, fingerprint.lowercase())
+                OutboundMapping.Skip(XraySkipReason.UNSUPPORTED_FINGERPRINT, safeFingerprintDetail(fingerprint))
             }
 
             !isReality && security == "tls" && transport == "xhttp" -> {
@@ -445,20 +447,10 @@ object XrayConfigImportParser {
         }
         when (profile) {
             is ProxyProfile.VlessReality -> {
-                val unsupportedFingerprint =
-                    profile.fingerprint?.takeIf { normalizeImportedTlsFingerprint(it) == null }
                 // Defensive check for malformed profiles from future parser changes:
                 // REALITY cannot complete a handshake without public key material.
                 if (profile.realityPublicKey.isBlank()) {
                     skipped += XraySkippedNode(index, "$scheme link", XraySkipReason.MALFORMED, scheme)
-                } else if (unsupportedFingerprint != null) {
-                    skipped +=
-                        XraySkippedNode(
-                            index,
-                            "$scheme link",
-                            XraySkipReason.UNSUPPORTED_FINGERPRINT,
-                            unsupportedFingerprint.lowercase(),
-                        )
                 } else {
                     profiles += profile.copy(groupId = groupId)
                 }
@@ -477,35 +469,15 @@ object XrayConfigImportParser {
             }
 
             is ProxyProfile.Vless -> {
-                when {
-                    profile.fingerprint != null && normalizeImportedTlsFingerprint(profile.fingerprint) == null -> {
-                        skipped +=
-                            XraySkippedNode(
-                                index,
-                                "$scheme link",
-                                XraySkipReason.UNSUPPORTED_FINGERPRINT,
-                                profile.fingerprint.lowercase(),
-                            )
-                    }
-
-                    profile.xhttpPath != null || profile.xhttpHost != null -> {
-                        profiles += profile.copy(groupId = groupId)
-                    }
-
-                    else -> {
-                        skipped += XraySkippedNode(index, "$scheme link", XraySkipReason.VLESS_REQUIRES_REALITY)
-                    }
+                if (profile.xhttpPath != null || profile.xhttpHost != null) {
+                    profiles += profile.copy(groupId = groupId)
+                } else {
+                    skipped += XraySkippedNode(index, "$scheme link", XraySkipReason.VLESS_REQUIRES_REALITY)
                 }
             }
 
             null -> {
-                val transport = unsupportedVlessLinkTransport(line)
-                skipped +=
-                    if (transport != null) {
-                        XraySkippedNode(index, "$scheme link", XraySkipReason.UNSUPPORTED_TRANSPORT, transport)
-                    } else {
-                        XraySkippedNode(index, "$scheme link", XraySkipReason.MALFORMED, scheme)
-                    }
+                skipped += rejectedLink(line, index, scheme)
             }
 
             else -> {
@@ -654,23 +626,45 @@ private fun safeVlessTransportDetail(transport: String): String =
 private fun JsonObject?.unsupportedTcpOnlyTransport(): String? =
     this?.string("network")?.lowercase()?.takeIf { it !in setOf("raw", "tcp") }
 
-private fun unsupportedVlessLinkTransport(line: String): String? {
-    val rawQuery =
+private fun safeFingerprintDetail(fingerprint: String): String? =
+    fingerprint.lowercase().takeIf { it in setOf("random", "randomized", "randomizedalpn", "randomizednoalpn") }
+
+private fun rejectedLink(
+    line: String,
+    index: Int,
+    scheme: String,
+): XraySkippedNode {
+    val options =
         line
-            .takeIf { it.startsWith("vless://", ignoreCase = true) }
-            ?.let { runCatching { java.net.URI(it).rawQuery }.getOrNull() }
-    return rawQuery
-        ?.split('&')
-        ?.firstNotNullOfOrNull { part ->
-            val separator = part.indexOf('=')
-            if (separator > 0 && part.substring(0, separator) == "type") {
-                java.net.URLDecoder
-                    .decode(part.substring(separator + 1), "UTF-8")
-                    .lowercase()
-            } else {
-                null
-            }
-        }?.takeIf { it !in setOf("tcp", "xhttp") }
+            .takeIf { scheme == "vless" }
+            ?.substringBefore('#')
+            ?.let { runCatching { java.net.URI(normalizeProxyUriQuery(it)).rawQuery }.getOrNull() }
+            ?.let(::vlessUriOptions)
+    val transport = options?.get("type")?.lowercase()
+    val fingerprint = options?.get("fp")?.lowercase()
+    return when {
+        transport != null && transport !in setOf("tcp", "xhttp") -> {
+            XraySkippedNode(
+                index,
+                "$scheme link",
+                XraySkipReason.UNSUPPORTED_TRANSPORT,
+                safeVlessTransportDetail(transport),
+            )
+        }
+
+        fingerprint != null && normalizeImportedTlsFingerprint(fingerprint) == null -> {
+            XraySkippedNode(
+                index,
+                "$scheme link",
+                XraySkipReason.UNSUPPORTED_FINGERPRINT,
+                safeFingerprintDetail(fingerprint),
+            )
+        }
+
+        else -> {
+            XraySkippedNode(index, "$scheme link", XraySkipReason.MALFORMED, scheme)
+        }
+    }
 }
 
 private fun looksLikeJson(text: String): Boolean = text.startsWith("{") || text.startsWith("[")
