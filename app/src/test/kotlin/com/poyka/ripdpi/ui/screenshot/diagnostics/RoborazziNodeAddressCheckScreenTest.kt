@@ -51,7 +51,7 @@ class RoborazziNodeAddressCheckScreenTest {
                 address = "192.0.2.10",
                 serverName = "node.example.org",
                 publicKey = PublicKey,
-                result = NodeAddressCheckResult.Attested(check, "{}"),
+                result = NodeAddressCheckResult.Attested(check, "{}", signedContext = "{}"),
             ),
         )
     }

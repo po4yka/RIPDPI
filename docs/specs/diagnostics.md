@@ -62,7 +62,7 @@ the observed socket and the measured phase.
 
 ### Requirement: REQ-DIA-CANCEL — Preserve completed scans
 
-- **WHEN** a manual scan requests cancellation after a background scan finishes
+- **WHEN** a manual scan requests cancellation after a background scan finishes normally
 - **THEN** its cancellation message cannot overwrite the completed session or its report
 
 ### Requirement: REQ-DIA-RECOVER — Recover the full scan history
