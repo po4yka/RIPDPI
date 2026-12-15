@@ -52,3 +52,8 @@ The importer MUST preserve explicit Vision, empty flow, and omitted no-flow for 
 
 - **WHEN** a sing-box VLESS node supplies a REALITY key and explicitly disables TLS or REALITY
 - **THEN** reject the conflicting settings before selecting a security layer
+
+#### Scenario: Mihomo Vision
+
+- **WHEN** Clash VLESS requests Vision and permits UDP
+- **THEN** select the Vision UDP 443 policy. Keep a disabled UDP policy and never add an omitted flow.

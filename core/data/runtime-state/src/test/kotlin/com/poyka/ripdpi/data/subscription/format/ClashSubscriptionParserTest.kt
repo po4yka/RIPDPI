@@ -13,6 +13,13 @@ import org.junit.Test
 class ClashSubscriptionParserTest {
     private val groupId = "sub-clash"
 
+    @Test
+    fun `Mihomo Vision permits UDP 443 only when UDP is enabled`() {
+        fun flow(option: String) = (clashVless(option).profiles.single() as ProxyProfile.VlessReality).flow
+        assertEquals("xtls-rprx-vision-udp443", flow("udp: true"))
+        assertEquals("xtls-rprx-vision", flow("udp: false"))
+    }
+
     private fun clashVless(option: String): ClashSubscriptionResult =
         ClashSubscriptionParser.parse(
             """

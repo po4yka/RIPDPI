@@ -7,6 +7,8 @@ import com.charleskorn.kaml.YamlNode
 import com.charleskorn.kaml.YamlScalar
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.relay.Hysteria2SalamanderMinKeyBytes
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVision
+import com.poyka.ripdpi.data.relay.RelayVlessFlowVisionUdp443
 import com.poyka.ripdpi.data.relay.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
@@ -284,7 +286,11 @@ object ClashSubscriptionParser {
                 realityPublicKey = realityPublicKey,
                 realityShortId = node.nestedString("reality-opts", "short-id").orEmpty(),
                 serverName = node.string("servername") ?: node.string("sni") ?: server,
-                flow = runCatching { node.getScalar("flow")?.content }.getOrNull().orEmpty(),
+                flow =
+                    when (val flow = node.getScalar("flow")?.content.orEmpty()) {
+                        RelayVlessFlowVision -> if (udpEnabled) RelayVlessFlowVisionUdp443 else flow
+                        else -> flow
+                    },
                 fingerprint = fingerprint,
             )
         } else {
