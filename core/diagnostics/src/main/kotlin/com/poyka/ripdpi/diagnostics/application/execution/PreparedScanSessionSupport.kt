@@ -7,8 +7,8 @@ import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
-import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanReportWire
 import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
+import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
 import com.poyka.ripdpi.diagnostics.finalization.partialReport
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsInPathUnavailableReason
@@ -23,16 +23,17 @@ internal suspend fun persistPartialScanSession(
     failure: String? = null,
 ) {
     val report = prepared.partialReport(session, partialReportJson, json)
-    val reportJson = report?.let { json.encodeToString(EngineScanReportWire.serializer(), it) }
     val error = failure ?: if (report == null) "Invalid partial diagnostics report" else null
-    scanRecordStore.upsertScanSession(
+    DiagnosticsReportPersister.persistPartialReport(
         session.copy(
             status = if (error == null) "completed" else "failed",
             summary = error ?: "Scan completed with partial results",
             reportCompletionKind = report?.completionKind?.name,
-            reportJson = reportJson,
             finishedAt = System.currentTimeMillis(),
         ),
+        report,
+        scanRecordStore,
+        json,
     )
 }
 

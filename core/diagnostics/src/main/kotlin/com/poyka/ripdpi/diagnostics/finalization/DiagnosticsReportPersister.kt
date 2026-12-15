@@ -40,29 +40,8 @@ internal object DiagnosticsReportPersister {
             )
         val existing = scanRecordStore.getScanSession(report.sessionId)
         val manualConflictCancellation = existing?.takeIf { it.hasAuthoritativeManualConflictCancellation() }
-        val encodedReport = json.encodeToString(EngineScanReportWire.serializer(), normalizedReport)
-        val encodedReportBytes = encodedReport.toByteArray(Charsets.UTF_8).size
-        val safeReportJson =
-            if (encodedReportBytes <= MaxInlineReportJsonBytes) {
-                encodedReport
-            } else {
-                Logger.withTag("DiagnosticsReportPersister").w {
-                    "dropping oversized reportJson session=${normalizedReport.sessionId} bytes=$encodedReportBytes"
-                }
-                null
-            }
-        val resultEntities =
-            normalizedReport.results.map { result ->
-                ProbeResultEntity(
-                    id = UUID.randomUUID().toString(),
-                    sessionId = normalizedReport.sessionId,
-                    probeType = result.probeType,
-                    target = result.target,
-                    outcome = result.outcome,
-                    detailJson = json.encodeToString(ListSerializer(ProbeDetail.serializer()), result.details),
-                    createdAt = normalizedReport.finishedAt,
-                )
-            }
+        val safeReportJson = inlineJson(normalizedReport, json)
+        val resultEntities = normalizedReport.probeEntities(json)
         scanRecordStore.persistCompletedScan(
             ScanSessionEntity(
                 id = normalizedReport.sessionId,
@@ -106,6 +85,50 @@ internal object DiagnosticsReportPersister {
             resultEntities,
         )
         bridgeEventsToHistory(normalizedReport, artifactWriteStore)
+    }
+
+    private fun inlineJson(
+        normalizedReport: EngineScanReportWire,
+        json: Json,
+    ): String? {
+        val encodedReport = json.encodeToString(EngineScanReportWire.serializer(), normalizedReport)
+        val encodedReportBytes = encodedReport.toByteArray(Charsets.UTF_8).size
+        return if (encodedReportBytes <= MaxInlineReportJsonBytes) {
+            encodedReport
+        } else {
+            Logger.withTag("DiagnosticsReportPersister").w {
+                "dropping oversized reportJson session=${normalizedReport.sessionId} bytes=$encodedReportBytes"
+            }
+            null
+        }
+    }
+
+    private fun EngineScanReportWire.probeEntities(json: Json): List<ProbeResultEntity> =
+        results.map { result ->
+            ProbeResultEntity(
+                id = UUID.randomUUID().toString(),
+                sessionId = sessionId,
+                probeType = result.probeType,
+                target = result.target,
+                outcome = result.outcome,
+                detailJson = json.encodeToString(ListSerializer(ProbeDetail.serializer()), result.details),
+                createdAt = finishedAt,
+            )
+        }
+
+    suspend fun persistPartialReport(
+        session: ScanSessionEntity,
+        report: EngineScanReportWire?,
+        scanRecordStore: DiagnosticsScanRecordStore,
+        json: Json,
+    ) {
+        val inline = report?.let { inlineJson(it, json) }
+        val saved = session.copy(reportJson = inline)
+        if (report != null && inline == null) {
+            scanRecordStore.persistCompletedScan(saved, report.probeEntities(json))
+        } else {
+            scanRecordStore.upsertScanSession(saved)
+        }
     }
 
     suspend fun buildRawPathTerminalSession(

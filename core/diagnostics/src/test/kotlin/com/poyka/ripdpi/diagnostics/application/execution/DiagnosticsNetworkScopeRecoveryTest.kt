@@ -106,6 +106,24 @@ class DiagnosticsNetworkScopeRecoveryTest {
         }
 
     @Test
+    fun `oversized checkpoint saves all probes without inline JSON`() =
+        runTest {
+            val stores = FakeDiagnosticsHistoryStores()
+            val settings = defaultDiagnosticsAppSettings()
+            val prepared = preparedDiagnosticsScan("large", settings, profileId = "automatic-probing")
+            seedPreparedScan(stores, prepared)
+            val sample = scanReportWithStrategyProbe(prepared.sessionId, settings).toEngineScanReportWire()
+            val results = List(1600) { sample.results.single().copy(target = "x".repeat(1000) + it) }
+            val payload = json.encodeToString(EngineScanReportWire.serializer(), sample.copy(results = results))
+            persistPartialScanSession(prepared.initialSession, payload, prepared, stores, json)
+
+            val session = requireNotNull(stores.getScanSession(prepared.sessionId))
+            assertNull(session.reportJson)
+            assertEquals("PARTIAL_RESULTS", session.reportCompletionKind)
+            assertEquals(results.map { it.target }, stores.getProbeResults(prepared.sessionId).map { it.target })
+        }
+
+    @Test
     fun `malformed partial report without prepared scope is dropped safely`() =
         runTest {
             val stores = FakeDiagnosticsHistoryStores()

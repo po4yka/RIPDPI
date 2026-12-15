@@ -90,3 +90,8 @@ the observed socket and the measured phase.
 - **WHEN** normal finalization cannot complete
 - **THEN** discard a malformed report or a report for another session, profile or path
 - **AND** retain matching partial measurements without recommendations
+
+### Requirement: REQ-DIA-CHECKPOINT — Preserve large checkpoints
+
+- **WHEN** the fallback report exceeds the inline byte limit
+- **THEN** the database stores the measurements separately and omits the inline report
