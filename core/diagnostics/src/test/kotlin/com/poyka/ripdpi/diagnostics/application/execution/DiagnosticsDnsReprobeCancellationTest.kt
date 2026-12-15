@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
 import com.poyka.ripdpi.diagnostics.contract.profile.seedStrategyProbeProfile
 import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeAppSettingsRepository
@@ -16,6 +17,7 @@ import com.poyka.ripdpi.diagnostics.evidence.context.FakeNetworkDiagnosticsBridg
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeNetworkDiagnosticsBridgeFactory
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeServiceStateStore
 import com.poyka.ripdpi.diagnostics.evidence.context.TestDiagnosticsHistoryClock
+import com.poyka.ripdpi.diagnostics.evidence.context.completedRawPathExecutionResult
 import com.poyka.ripdpi.diagnostics.evidence.context.defaultDiagnosticsAppSettings
 import com.poyka.ripdpi.diagnostics.evidence.context.diagnosticsTestJson
 import com.poyka.ripdpi.diagnostics.evidence.context.runSettledRawPathBlock
@@ -42,6 +44,28 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiagnosticsDnsReprobeCancellationTest {
     private val json = diagnosticsTestJson()
+
+    @Test
+    fun `user stop prevents dns reprobe even when a new vpn is running`() =
+        runTest {
+            val scenario = ownedReprobeCancellationScenario(backgroundScope)
+            scenario.fixtures.coordinator.execute(
+                scenario.prepared,
+                BridgeSessionHandle(scenario.originalBridge, scenario.prepared.sessionId, false),
+                rawPathRunner = { block ->
+                    block()
+                    completedRawPathExecutionResult(
+                        settlementOutcome = RawPathExecutionSettlementOutcome.SupersededByUserStop,
+                    )
+                },
+            )
+            assertEquals(
+                listOf(scenario.prepared.sessionId),
+                scenario.stores.sessionsState.value
+                    .map { it.id },
+            )
+            assertNull(scenario.bridgeFactory.bridge.startedSessionId)
+        }
 
     @Test
     fun `owned dns corrected reprobe retains terminal report when finalization fails`() =

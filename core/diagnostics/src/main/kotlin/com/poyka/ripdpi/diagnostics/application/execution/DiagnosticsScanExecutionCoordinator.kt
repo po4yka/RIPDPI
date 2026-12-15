@@ -7,6 +7,8 @@ import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
 import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
+import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
+import com.poyka.ripdpi.data.status.RawPathRuntimeStatus
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.finalization.DiagnosticsReportPersister
@@ -164,6 +166,14 @@ internal class DiagnosticsScanExecutionCoordinator
                         rawPathSettlementPersisted = true
                         if (recovery.result.executionOutcome != RawPathExecutionOutcome.Completed) {
                             throw RawPathExecutionFailureException(recovery.result)
+                        }
+                        val settlement = recovery.result.settlement
+                        if (
+                            settlement.outcome != RawPathExecutionSettlementOutcome.Restored ||
+                            settlement.postRuntimeContext.status != RawPathRuntimeStatus.Running ||
+                            settlement.postRuntimeContext.mode != Mode.VPN
+                        ) {
+                            finalizationResult = finalizationResult?.copy(shouldReprobeWithCorrectedDns = false)
                         }
                         currentCoroutineContext().ensureActive()
                     }

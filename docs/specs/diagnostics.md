@@ -74,3 +74,8 @@ the observed socket and the measured phase.
 
 - **WHEN** a new scan starts during startup recovery
 - **THEN** the scanner waits for recovery before it writes its running session
+
+### Requirement: REQ-DIA-DNS-RESTORE — Honor the VPN stop decision
+
+- **WHEN** a scan produces a DNS correction but the VPN does not resume
+- **THEN** the scanner does not reserve a follow-up scan
