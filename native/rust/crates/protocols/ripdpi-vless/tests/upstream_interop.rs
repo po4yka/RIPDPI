@@ -168,17 +168,37 @@ async fn xudp_two_targets_exchange_with_upstream() {
 
 /// # Cancel safety:
 /// cancel-safe: rejection owns and drops any partially authenticated stream.
-async fn assert_rejected(profile: &VlessRealityConfig) {
+async fn assert_rejected(profile: &VlessRealityConfig, expect_tls_rejection: bool) {
     let result = tokio::time::timeout(Duration::from_secs(2), async {
         let target = endpoint("RIPDPI_OUTBOUND_TCP").to_string();
-        let mut stream = VlessRealityClient::connect(profile, &target).await?;
+        let connected = VlessRealityClient::connect(profile, &target).await;
+        if expect_tls_rejection {
+            let Err(error) = connected else { panic!("untrusted REALITY peer was accepted") };
+            assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+            assert!(error.to_string().contains("Reality server authentication failed"));
+            return Ok(());
+        }
+        let mut stream = connected.expect("valid REALITY credentials must complete TLS");
         stream.write_all(b"must-not-reach-application").await?;
         stream.flush().await?;
         let mut byte = [0];
-        stream.read_exact(&mut byte).await
+        match stream.read(&mut byte).await {
+            Ok(0) => Ok(()),
+            Ok(_) => panic!("invalid VLESS user received application data"),
+            Err(error) => Err(error),
+        }
     })
-    .await;
-    assert!(!matches!(result, Ok(Ok(_))), "invalid admission delivered application data");
+    .await
+    .expect("peer must reject the invalid admission before the deadline");
+    if let Err(error) = result {
+        assert!(
+            matches!(
+                error.kind(),
+                io::ErrorKind::UnexpectedEof | io::ErrorKind::ConnectionReset | io::ErrorKind::BrokenPipe
+            ),
+            "unexpected rejection: {error}"
+        );
+    }
     let mut stats = tokio::net::TcpStream::connect(endpoint("RIPDPI_OUTBOUND_STATS")).await.expect("stats");
     let mut counter = String::new();
     stats.read_to_string(&mut counter).await.expect("delivery count");
@@ -194,13 +214,13 @@ async fn upstream_rejects_invalid_reality_admission() {
         let good = config("RIPDPI_OUTBOUND_INTEROP_ENDPOINT", "");
         let mut wrong_key = good.clone();
         wrong_key.reality_public_key = [9; 32];
-        assert_rejected(&wrong_key).await;
+        assert_rejected(&wrong_key, true).await;
         let mut wrong_short_id = good.clone();
         wrong_short_id.reality_short_id[0] ^= 1;
-        assert_rejected(&wrong_short_id).await;
+        assert_rejected(&wrong_short_id, true).await;
         let mut wrong_uuid = good.clone();
         wrong_uuid.uuid[0] ^= 1;
-        assert_rejected(&wrong_uuid).await;
+        assert_rejected(&wrong_uuid, false).await;
         exchange(&good).await;
     })
     .await
@@ -213,8 +233,8 @@ async fn upstream_rejects_invalid_reality_admission() {
 #[ignore = "requires pinned upstream peer; run scripts/tests/run-outbound-interop.py"]
 async fn upstream_enforces_reality_version_bounds() {
     tokio::time::timeout(DEADLINE, async {
-        assert_rejected(&config("RIPDPI_OUTBOUND_MINIMUM", "")).await;
-        assert_rejected(&config("RIPDPI_OUTBOUND_MAXIMUM", "")).await;
+        assert_rejected(&config("RIPDPI_OUTBOUND_MINIMUM", ""), true).await;
+        assert_rejected(&config("RIPDPI_OUTBOUND_MAXIMUM", ""), true).await;
         exchange(&config("RIPDPI_OUTBOUND_INTEROP_ENDPOINT", "")).await;
     })
     .await
