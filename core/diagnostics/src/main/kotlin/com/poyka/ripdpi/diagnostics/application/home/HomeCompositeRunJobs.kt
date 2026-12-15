@@ -153,6 +153,12 @@ internal class HomeCompositeCompletionOrder {
     }
 
     @Synchronized
+    fun clear() {
+        latest = null
+        prior = null
+    }
+
+    @Synchronized
     fun previousBefore(currentRunId: String): DiagnosticsHomeCompositeOutcome? =
         if (latest?.runId == currentRunId) prior else latest
 }

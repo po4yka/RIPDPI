@@ -4,7 +4,7 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsStorageRecords
 import com.poyka.ripdpi.data.status.AppStatus
-import com.poyka.ripdpi.diagnostics.application.planning.ProbeResultCache
+import com.poyka.ripdpi.diagnostics.application.home.DefaultDiagnosticsHomeCompositeRunService
 import com.poyka.ripdpi.diagnostics.dpi.reach.KeylogRetentionPolicy
 import com.poyka.ripdpi.diagnostics.export.DefaultDiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFormat
@@ -20,7 +20,7 @@ class DiagnosticsStorage
         private val archives: DefaultDiagnosticsArchiveExporter,
         private val scans: DiagnosticsScanController,
         private val service: ServiceStateStore,
-        private val cache: ProbeResultCache,
+        private val homeRuns: DefaultDiagnosticsHomeCompositeRunService,
         private val settings: AppSettingsRepository,
     ) {
         suspend fun payloadBytes(
@@ -67,8 +67,7 @@ class DiagnosticsStorage
             check(!scans.hasActiveScan() && !scans.hasActiveHomeRun() && !scans.hiddenAutomaticProbeActive.value)
             when (group) {
                 DiagnosticsStorageGroup.History -> {
-                    records.clear(networks = false)
-                    cache.clear()
+                    homeRuns.clearHistory { records.clear(networks = false) }
                 }
 
                 DiagnosticsStorageGroup.Networks -> {

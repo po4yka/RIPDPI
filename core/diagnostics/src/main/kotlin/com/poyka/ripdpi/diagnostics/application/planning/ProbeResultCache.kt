@@ -140,9 +140,12 @@ class DefaultProbeResultCache
 
         override suspend fun clear() =
             mutex.withLock {
-                val map = ensureLoaded()
-                map.clear()
-                persist(map)
+                cacheFile.delete()
+                val path = cacheFile.baseFile.path
+                check(listOf("", ".bak", ".new").none { File(path + it).exists() }) {
+                    "Failed to delete the probe result cache"
+                }
+                entries = null
             }
 
         override fun trimToBackground() {

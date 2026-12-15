@@ -35,6 +35,9 @@ class HomeCompositeRunJobsTest {
         equalCounts.recordCompleted(newTie)
 
         assertEquals(newTie, equalCounts.previousBefore(current.runId))
+        equalCounts.clear()
+        assertEquals(null, equalCounts.previousBefore(current.runId))
+        assertEquals(null, equalCounts.previousBefore(newTie.runId))
     }
 
     private fun homeOutcome(

@@ -43,8 +43,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -97,6 +100,11 @@ class DiagnosticsHomeCompositeRunPersistenceServiceTest {
 
             val restored = recreatedService.getCompletedRun(started.runId)
 
+            runCurrent()
+            firstService.clearHistory { stores.homeRunsState.value = emptyList() }
+            assertEquals(null, firstService.getCompletedRun(started.runId))
+            assertEquals(null, recreatedService.getCompletedRun(started.runId))
+            assertEquals(null, withTimeoutOrNull(50L) { firstService.observeHomeRun(started.runId).first() })
             assertEquals(completed.runId, restored?.runId)
             assertEquals(completed.bundleSessionIds, restored?.bundleSessionIds)
             assertEquals(completed.stageSummaries.map { it.stageKey }, restored?.stageSummaries?.map { it.stageKey })

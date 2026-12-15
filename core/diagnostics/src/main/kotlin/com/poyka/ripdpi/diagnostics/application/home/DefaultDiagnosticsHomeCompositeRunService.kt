@@ -140,7 +140,6 @@ internal class DefaultDiagnosticsHomeCompositeRunService
                         progressState = progressState,
                         completedRuns = completedRuns,
                         completionOrder = completionOrder,
-                        scope = scope,
                     ),
             )
 
@@ -203,10 +202,24 @@ internal class DefaultDiagnosticsHomeCompositeRunService
         }
 
         override suspend fun getCompletedRun(runId: String): DiagnosticsHomeCompositeOutcome? =
-            completedRuns[runId]
-                ?: homeRunPersistence.getCompletedRun(runId)?.also { restored ->
-                    completedRuns[runId] = restored
+            stageExecutor.homeRunLease.withAdmission {
+                completedRuns[runId] ?: homeRunPersistence.getCompletedRun(runId)
+            }
+
+        internal suspend fun clearHistory(clearRecords: suspend () -> Unit) =
+            stageExecutor.homeRunLease.withAdmission {
+                check(!stageExecutor.homeRunLease.isActive() && !stageExecutor.hasActiveScan())
+                withContext(NonCancellable) {
+                    probeResultCache.clear()
+                    clearRecords()
+                    completedRuns.clear()
+                    completionOrder.clear()
+                    runDetectionResults.clear()
+                    progressState.update { runs ->
+                        runs.filterValues { it.status == DiagnosticsHomeCompositeRunStatus.RUNNING }
+                    }
                 }
+            }
 
         override suspend fun lookupCachedOutcome(fingerprintHash: String): CachedProbeOutcome? =
             probeResultCache.lookup(fingerprintHash)

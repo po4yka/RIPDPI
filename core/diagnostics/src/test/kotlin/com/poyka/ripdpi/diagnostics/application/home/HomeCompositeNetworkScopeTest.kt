@@ -17,7 +17,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `changed run does not publish late network measurements`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             val outcome = fixture.finalize(networkChanged = true)
             assertNull(outcome.networkCharacter)
             assertEquals(0, fixture.source.networkCalls)
@@ -26,7 +26,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `stable original scope retains network measurements and recommendation`() =
         runTest {
-            val outcome = HomeNetworkScopeFixture(backgroundScope).finalize()
+            val outcome = HomeNetworkScopeFixture().finalize()
             assertEquals(true, outcome.networkCharacter?.captivePortalDetected)
             assertEquals(false, outcome.networkCharacter?.networkValidated)
             assertNotNull(outcome.bufferbloat)
@@ -37,7 +37,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `missing original physical epoch suppresses network authority and preserves local evidence`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope, FakeDiagnosticsNetworkEpochProvider(null))
+            val fixture = HomeNetworkScopeFixture(FakeDiagnosticsNetworkEpochProvider(null))
             val outcome = fixture.finalize()
             assertEquals(0, fixture.source.networkCalls)
             assertNull(outcome.fingerprintHash)
@@ -50,7 +50,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `physical A B A during DNS drops all earlier network augmentations`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             fixture.source.afterDns = { fixture.epoch.epoch = FakeDiagnosticsNetworkEpoch(3) }
             val outcome = fixture.finalize()
             assertEquals(3, fixture.source.networkCalls)
@@ -65,7 +65,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `network change during persistence removes the local network observation before publication`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             fixture.afterPersist = { fixture.epoch.epoch = FakeDiagnosticsNetworkEpoch(2) }
 
             val outcome = fixture.finalize()
@@ -77,7 +77,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `fingerprint change during DNS drops network recommendation`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             fixture.source.afterDns = {
                 fixture.fingerprint.fingerprint = fixture.fingerprint.fingerprint?.copy(transport = "cellular")
             }
@@ -91,7 +91,7 @@ class HomeCompositeNetworkScopeTest {
     fun `missing original fingerprint cannot regain authority from a later snapshot`() =
         runTest {
             val fixture =
-                HomeNetworkScopeFixture(backgroundScope, fingerprint = MutableNetworkFingerprintProvider(null))
+                HomeNetworkScopeFixture(fingerprint = MutableNetworkFingerprintProvider(null))
             fixture.fingerprint.fingerprint = MutableNetworkFingerprintProvider().fingerprint
             val outcome = fixture.finalize()
             assertNull(outcome.networkCharacter)
@@ -101,7 +101,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `missing run scope is not replaced by a finalization snapshot`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             val outcome = fixture.finalize(networkScope = null)
             assertNull(outcome.networkCharacter)
             assertFalse(outcome.actionable)
@@ -110,7 +110,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `cancellation during DNS is not converted into a completed partial outcome`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             fixture.source.afterDns = { throw CancellationException("Run cancelled") }
             try {
                 fixture.finalize()
@@ -124,7 +124,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `previous run on another network is not a regression baseline`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             val outcome = fixture.finalize(previousOutcome = previousHomeScopeOutcome("another-network"))
             assertNull(outcome.regressionDelta)
         }
@@ -132,7 +132,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `previous run on the same network remains a regression baseline`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope)
+            val fixture = HomeNetworkScopeFixture()
             val previous = previousHomeScopeOutcome(fixture.fingerprint.capture()?.scopeKey())
             val outcome = fixture.finalize(previousOutcome = previous)
             assertEquals(listOf("automatic_audit"), outcome.regressionDelta?.newlyRecoveredStageKeys)
@@ -141,7 +141,7 @@ class HomeCompositeNetworkScopeTest {
     @Test
     fun `changed network retains a valid durable local detection receipt`() =
         runTest {
-            val fixture = HomeNetworkScopeFixture(backgroundScope, detection = mixedHomeScopeDetectionOutcome())
+            val fixture = HomeNetworkScopeFixture(detection = mixedHomeScopeDetectionOutcome())
             val outcome = fixture.finalize(networkChanged = true)
             assertEquals(DiagnosticsHomeDetectionVerdict.NEEDS_REVIEW, outcome.detectionVerdict)
             assertEquals(1, outcome.detectionSignalCount)

@@ -45,6 +45,25 @@ class ProbeResultCacheTrimTest {
         )
 
     @Test
+    fun `clear removes cached results from memory and disk`() =
+        runBlocking {
+            val cache = newCache()
+            cache.store(outcome("private"))
+            cache.clear()
+            assertNull(cache.lookup("private"))
+            assertNull(newCache().lookup("private"))
+        }
+
+    @Test
+    fun `clear reports a failed file deletion`() =
+        runBlocking {
+            assertTrue(cacheFile.mkdir())
+            File(cacheFile, "retained").writeText("data")
+            val failure = runCatching { newCache().clear() }.exceptionOrNull()
+            assertTrue(failure is IllegalStateException)
+        }
+
+    @Test
     fun `trimToBackground drops in-memory state but the entry reloads from disk`() =
         runBlocking {
             val cache = newCache()

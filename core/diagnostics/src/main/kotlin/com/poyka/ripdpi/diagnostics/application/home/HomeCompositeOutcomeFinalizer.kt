@@ -22,11 +22,9 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeRunStatus
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomePacketCaptureDisposition
 import com.poyka.ripdpi.diagnostics.model.home.HomeDetectionStageOutcome
 import com.poyka.ripdpi.diagnostics.strategy.loadStrategyEffectiveness
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.util.concurrent.ConcurrentHashMap
@@ -35,7 +33,6 @@ internal class HomeCompositeFinalizationRuntime(
     val progressState: MutableStateFlow<Map<String, DiagnosticsHomeCompositeProgress>>,
     val completedRuns: ConcurrentHashMap<String, DiagnosticsHomeCompositeOutcome>,
     val completionOrder: HomeCompositeCompletionOrder,
-    val scope: CoroutineScope,
 )
 
 internal data class HomeCompositeFinalizationRequest(
@@ -172,23 +169,19 @@ internal class HomeCompositeOutcomeFinalizer(
         }
     }
 
-    private fun cacheOutcome(outcome: DiagnosticsHomeCompositeOutcome) {
+    private suspend fun cacheOutcome(outcome: DiagnosticsHomeCompositeOutcome) {
         if (outcome.fingerprintHash == null || outcome.completedStageCount <= 0) return
-        runtime.scope.launch {
-            runCatching {
-                persistencePorts.probeResultCache.store(
-                    CachedProbeOutcome(
-                        fingerprintHash = outcome.fingerprintHash,
-                        headline = outcome.headline,
-                        summary = outcome.summary,
-                        appliedSettings = outcome.appliedSettings,
-                        completedStageCount = outcome.completedStageCount,
-                        failedStageCount = outcome.failedStageCount,
-                        cachedAtMs = System.currentTimeMillis(),
-                    ),
-                )
-            }
-        }
+        persistencePorts.probeResultCache.store(
+            CachedProbeOutcome(
+                fingerprintHash = outcome.fingerprintHash,
+                headline = outcome.headline,
+                summary = outcome.summary,
+                appliedSettings = outcome.appliedSettings,
+                completedStageCount = outcome.completedStageCount,
+                failedStageCount = outcome.failedStageCount,
+                cachedAtMs = System.currentTimeMillis(),
+            ),
+        )
     }
 }
 

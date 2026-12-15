@@ -38,12 +38,10 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
 import com.poyka.ripdpi.diagnostics.model.home.HomeDnsResolverClass
 import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.ConcurrentHashMap
 
 internal class HomeNetworkScopeFixture(
-    scope: CoroutineScope,
     val epoch: FakeDiagnosticsNetworkEpochProvider = FakeDiagnosticsNetworkEpochProvider(),
     val fingerprint: MutableNetworkFingerprintProvider = MutableNetworkFingerprintProvider(),
     private val detection: HomeDetectionStageOutcome? = null,
@@ -104,7 +102,6 @@ internal class HomeNetworkScopeFixture(
                         ),
                     completedRuns = completed,
                     completionOrder = HomeCompositeCompletionOrder(),
-                    scope = scope,
                 ),
         )
 
