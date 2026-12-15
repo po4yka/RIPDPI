@@ -62,6 +62,21 @@ class NodeAddressCheckScreenTest {
             document = "{}",
         )
 
+    @Test
+    fun `an edit during a check cannot relabel an attestation`() {
+        val state = NodeAddressCheckUiState(address = "192.0.2.10", serverName = "a.example", running = true)
+        val measured = requireNotNull(state.target)
+        val result = attested(NodeProbeStatus.Pass)
+        assertEquals(result, state.finished(measured, result).result)
+        val edits =
+            listOf(state.copy(address = "192.0.2.11"), state.copy(port = "8443"), state.copy(serverName = "b.example"))
+        for (edited in edits) {
+            val finished = edited.finished(measured, result)
+            assertNull(finished.result)
+            assertEquals(false, finished.running)
+        }
+    }
+
     private fun show(
         state: NodeAddressCheckUiState,
         onRun: () -> Unit = {},

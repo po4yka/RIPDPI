@@ -34,6 +34,11 @@ data class NodeAddressCheckUiState(
     val result: NodeAddressCheckResult? = null,
 ) {
     val target: NodeAddressCheckTarget? get() = nodeCheckTarget(address, port, serverName)
+
+    internal fun finished(
+        measured: NodeAddressCheckTarget,
+        outcome: NodeAddressCheckResult,
+    ): NodeAddressCheckUiState = copy(running = false, result = outcome.takeIf { target == measured })
 }
 
 internal fun nodeCheckTarget(
@@ -77,12 +82,12 @@ class NodeAddressCheckViewModel
         fun onServerNameChanged(value: String) = mutableState.update { it.copy(serverName = value, result = null) }
 
         fun run() {
-            val (address, port, serverName) = state.value.target ?: return
+            val measured = state.value.target ?: return
             if (state.value.running) return
             mutableState.update { it.copy(running = true, result = null) }
             viewModelScope.launch {
-                val result = runner.run(address, port, serverName)
-                mutableState.update { it.copy(running = false, result = result) }
+                val result = runner.run(measured.address, measured.port, measured.serverName)
+                mutableState.update { it.finished(measured, result) }
             }
         }
     }

@@ -70,3 +70,10 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** Blockcheck has only one failed connection observation
 - **THEN** it reports the observation with an unknown mechanism.
+
+### Requirement: Identify the checked node
+
+#### Scenario: The operator edits a target
+
+- **WHEN** the address, port or server name changes during a check
+- **THEN** the app discards the result for the previous target and does not offer its export.
