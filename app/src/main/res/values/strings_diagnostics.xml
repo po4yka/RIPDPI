@@ -2206,4 +2206,10 @@
     <string name="diagnostics_checks_passed">Successful checks</string>
     <string name="diagnostics_compare_runs">Compare runs</string>
     <string name="diagnostics_compare_mismatch">Different targets or configuration</string>
+    <string name="diagnostics_storage_title">Diagnostic data</string>
+    <string name="diagnostics_storage_archives">Cached archives</string>
+    <string name="diagnostics_storage_keylogs">TLS key logs</string>
+    <string name="diagnostics_storage_size">About %1$s · %2$d h retention</string>
+    <string name="diagnostics_storage_confirm">Delete this category from the device? Copies saved elsewhere will remain.</string>
+    <string name="diagnostics_storage_failed">Cannot manage data. Stop the connection, scans, exports and TLS logging, then try again.</string>
 </resources>

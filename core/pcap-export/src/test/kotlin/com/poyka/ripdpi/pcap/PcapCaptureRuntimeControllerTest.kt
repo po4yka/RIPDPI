@@ -23,6 +23,23 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class PcapCaptureRuntimeControllerTest {
     @Test
+    fun `storage management cannot race an open capture`() =
+        runTest {
+            val runtime =
+                PcapCaptureRuntimeController(
+                    startCapture = { 23L },
+                    stopCapture = { PcapStopResult(wasActive = true, files = emptyList()) },
+                    monitorScope = backgroundScope,
+                )
+            runtime.bindAllowed(FakeTunnelBridge(41L))
+            assertEquals(PcapCaptureRuntimeState.Recording(23L), runtime.start())
+            val rejected = runCatching { runtime.whileCaptureIdle { "unsafe" } }
+            assertTrue(rejected.exceptionOrNull() is IllegalStateException)
+            runtime.stop()
+            assertEquals("idle", runtime.whileCaptureIdle { "idle" })
+        }
+
+    @Test
     fun `both start paths require consent`() =
         runTest {
             val controller =

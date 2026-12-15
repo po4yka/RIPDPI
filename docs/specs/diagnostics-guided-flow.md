@@ -102,3 +102,14 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** the app displays a node attestation
 - **THEN** the local result shows the checked address, port and SNI. The external version 2 attestation covers the address and port only.
+
+### Requirement: Manage private diagnostic data
+
+#### Scenario: Remove one category
+
+- **WHEN** the user opens diagnostic data in advanced settings
+- **THEN** the app shows estimated payload sizes and retention for history, remembered networks, cached archives, packet captures and TLS key logs.
+- **WHEN** the user confirms deletion of one category while idle
+- **THEN** only that category is cleared. Exported copies outside the app remain intact.
+- **WHEN** the runtime, a scan, a capture or an export is active
+- **THEN** the app refuses deletion and permits a retry after the operation ends.

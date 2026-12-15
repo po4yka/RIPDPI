@@ -2251,4 +2251,10 @@
     <string name="diagnostics_checks_passed">Успешные проверки</string>
     <string name="diagnostics_compare_runs">Сравнить запуски</string>
     <string name="diagnostics_compare_mismatch">Разные цели или конфигурация</string>
+    <string name="diagnostics_storage_title">Данные диагностики</string>
+    <string name="diagnostics_storage_archives">Архивы в кеше</string>
+    <string name="diagnostics_storage_keylogs">Журналы ключей TLS</string>
+    <string name="diagnostics_storage_size">Около %1$s · хранение %2$d ч</string>
+    <string name="diagnostics_storage_confirm">Удалить эту категорию с устройства? Копии, сохранённые в других местах, останутся.</string>
+    <string name="diagnostics_storage_failed">Не удалось обработать данные. Остановите соединение, проверки, экспорт и запись ключей TLS, затем повторите попытку.</string>
 </resources>

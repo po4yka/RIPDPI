@@ -194,6 +194,7 @@ private fun DiagnosticsRetentionFields(
         onConfirm = onTextConfirmed,
         showDivider = true,
     )
+    DiagnosticsStorageRow(uiState.diagnosticsHistoryRetentionDays)
 }
 
 @Composable

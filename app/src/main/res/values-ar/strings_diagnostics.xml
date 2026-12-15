@@ -2347,4 +2347,10 @@
     <string name="diagnostics_checks_passed">الفحوصات الناجحة</string>
     <string name="diagnostics_compare_runs">مقارنة الفحوصات</string>
     <string name="diagnostics_compare_mismatch">أهداف أو إعدادات مختلفة</string>
+    <string name="diagnostics_storage_title">بيانات التشخيص</string>
+    <string name="diagnostics_storage_archives">الأرشيفات المخزنة مؤقتًا</string>
+    <string name="diagnostics_storage_keylogs">سجلات مفاتيح TLS</string>
+    <string name="diagnostics_storage_size">حوالي %1$s · مدة الاحتفاظ %2$d ساعة</string>
+    <string name="diagnostics_storage_confirm">هل تريد حذف هذه الفئة من الجهاز؟ ستبقى النسخ المحفوظة في أماكن أخرى.</string>
+    <string name="diagnostics_storage_failed">تعذرت إدارة البيانات. أوقف الاتصال والفحوصات والتصدير وتسجيل مفاتيح TLS ثم أعد المحاولة.</string>
 </resources>

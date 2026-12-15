@@ -1033,6 +1033,33 @@ class DiagnosticsNetworkPolicyStoresRoomTest : DiagnosticsRoomStoreTestBase() {
 @Config(sdk = [35])
 class DiagnosticsHistoryRetentionRoomTest : DiagnosticsRoomStoreTestBase() {
     @Test
+    fun `storage categories exclude active scans and preserve unrelated records`() =
+        runTest {
+            val storage = DiagnosticsStorageRecords(db)
+            val scan = scanSession("one", 1L, 2L)
+            dao.upsertScanSession(scan.copy(status = "running", finishedAt = null))
+            dao
+                .upsertRememberedNetworkPolicy(
+                    rememberedPolicy("network", "VPN", RememberedNetworkPolicyStatusObserved, 2L),
+                )
+            assertEquals(2L, storage.historyBytes())
+            assertEquals(2L, storage.networkBytes())
+            assertEquals(
+                true,
+                runCatching { storage.clear(networks = false) }.exceptionOrNull() is IllegalStateException,
+            )
+            assertEquals(1, rowCount("scan_sessions"))
+            dao.upsertScanSession(scan)
+            storage.clear(networks = false)
+            assertEquals(0L, storage.historyBytes())
+            assertEquals(1, rowCount("remembered_network_policies"))
+            dao.upsertScanSession(scan)
+            storage.clear(networks = true)
+            assertEquals(0L, storage.networkBytes())
+            assertEquals(1, rowCount("scan_sessions"))
+        }
+
+    @Test
     @Suppress("LongMethod")
     fun `history retention store trims old rows across diagnostics tables`() =
         runTest {

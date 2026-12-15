@@ -6,6 +6,35 @@ import androidx.room.Query
 @Suppress("TooManyFunctions")
 @Dao
 interface DiagnosticsRetentionDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM scan_sessions WHERE status = 'running')")
+    suspend fun hasRunningScan(): Boolean
+
+    @Query(
+        """
+        SELECT
+            (SELECT IFNULL(SUM(length(CAST(IFNULL(reportJson, summary) AS BLOB))), 0) FROM scan_sessions) +
+            (SELECT IFNULL(SUM(length(CAST(detailJson AS BLOB))), 0) FROM probe_results) +
+            (SELECT IFNULL(SUM(length(CAST(payloadJson AS BLOB))), 0) FROM home_diagnostics_runs) +
+            (SELECT IFNULL(SUM(length(CAST(payloadJson AS BLOB))), 0) FROM network_snapshots) +
+            (SELECT IFNULL(SUM(length(CAST(payloadJson AS BLOB))), 0) FROM diagnostic_context_snapshots) +
+            (SELECT IFNULL(SUM(length(CAST(strategyJson AS BLOB))), 0) FROM bypass_usage_sessions) +
+            (SELECT IFNULL(SUM(length(CAST(message AS BLOB))), 0) FROM native_session_events) +
+            (SELECT IFNULL(SUM(length(CAST(connectionState AS BLOB))), 0) FROM telemetry_samples)
+        """,
+    )
+    suspend fun historyPayloadBytes(): Long
+
+    @Query(
+        """
+        SELECT
+            (SELECT IFNULL(SUM(length(CAST(proxyConfigJson AS BLOB))), 0) FROM remembered_network_policies) +
+            (SELECT IFNULL(SUM(length(CAST(pathJson AS BLOB))), 0) FROM network_dns_path_preferences) +
+            (SELECT IFNULL(SUM(length(CAST(pathKey AS BLOB))), 0) FROM network_dns_blocked_paths) +
+            (SELECT IFNULL(SUM(length(CAST(edgesJson AS BLOB))), 0) FROM network_edge_preferences)
+        """,
+    )
+    suspend fun networkPayloadBytes(): Long
+
     @Query("DELETE FROM network_snapshots WHERE capturedAt < :threshold")
     suspend fun deleteSnapshotsOlderThan(threshold: Long)
 

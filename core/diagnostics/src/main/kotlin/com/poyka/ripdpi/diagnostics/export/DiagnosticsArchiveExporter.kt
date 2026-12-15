@@ -136,6 +136,23 @@ internal class DefaultDiagnosticsArchiveExporter
                 }
             }
 
+        internal suspend fun cachedArchiveBytes(): Long =
+            archiveMutex.withLock { fileStore.managedArchivePaths().sumOf { java.io.File(it).length() } }
+
+        internal suspend fun <T> withIdleArchiveStore(operation: suspend () -> T): T =
+            archiveMutex.withLock {
+                preparedExports.cleanup()
+                check(preparedExports.managedPaths().isEmpty())
+                operation()
+            }
+
+        internal suspend fun deleteCachedArchives() {
+            val paths = fileStore.managedArchivePaths()
+            val ids = exportRecordStore.getExportRecords().filter { it.uri in paths }.map { it.id }
+            paths.forEach { fileStore.deleteArchive(java.io.File(it)) }
+            if (ids.isNotEmpty()) exportRecordStore.deleteExportRecords(ids)
+        }
+
         override suspend fun cleanupCache() = archiveMutex.withLock { reconcileCache(reservedSlots = 0) }
 
         override suspend fun createArchive(request: DiagnosticsArchiveRequest): DiagnosticsArchive =

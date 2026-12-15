@@ -2138,4 +2138,10 @@
     <string name="diagnostics_checks_passed">成功的检查</string>
     <string name="diagnostics_compare_runs">比较检测结果</string>
     <string name="diagnostics_compare_mismatch">目标或配置不同</string>
+    <string name="diagnostics_storage_title">诊断数据</string>
+    <string name="diagnostics_storage_archives">缓存的归档文件</string>
+    <string name="diagnostics_storage_keylogs">TLS 密钥日志</string>
+    <string name="diagnostics_storage_size">约 %1$s · 保留 %2$d 小时</string>
+    <string name="diagnostics_storage_confirm">从设备中删除此类别？保存在其他位置的副本将保留。</string>
+    <string name="diagnostics_storage_failed">无法管理数据。请停止连接、扫描、导出和 TLS 密钥日志记录，然后重试。</string>
 </resources>

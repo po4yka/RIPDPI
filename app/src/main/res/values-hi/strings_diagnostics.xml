@@ -2187,4 +2187,10 @@
     <string name="diagnostics_checks_passed">सफल जाँचें</string>
     <string name="diagnostics_compare_runs">जाँचों की तुलना करें</string>
     <string name="diagnostics_compare_mismatch">अलग लक्ष्य या कॉन्फ़िगरेशन</string>
+    <string name="diagnostics_storage_title">निदान डेटा</string>
+    <string name="diagnostics_storage_archives">कैश में रखे संग्रह</string>
+    <string name="diagnostics_storage_keylogs">TLS कुंजी लॉग</string>
+    <string name="diagnostics_storage_size">लगभग %1$s · %2$d घंटे तक संग्रहित</string>
+    <string name="diagnostics_storage_confirm">डिवाइस से यह श्रेणी मिटाएँ? दूसरी जगह सहेजी गई प्रतियाँ बनी रहेंगी।</string>
+    <string name="diagnostics_storage_failed">डेटा का प्रबंधन नहीं किया जा सका। कनेक्शन, जाँच, निर्यात और TLS कुंजी लॉग करना रोककर दोबारा कोशिश करें।</string>
 </resources>

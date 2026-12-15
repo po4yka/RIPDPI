@@ -2180,4 +2180,10 @@
     <string name="diagnostics_checks_passed">بررسی‌های موفق</string>
     <string name="diagnostics_compare_runs">مقایسهٔ اجراها</string>
     <string name="diagnostics_compare_mismatch">اهداف یا پیکربندی متفاوت</string>
+    <string name="diagnostics_storage_title">داده‌های عیب‌یابی</string>
+    <string name="diagnostics_storage_archives">بایگانی‌های موقت</string>
+    <string name="diagnostics_storage_keylogs">گزارش کلیدهای TLS</string>
+    <string name="diagnostics_storage_size">حدود %1$s · نگهداری %2$d ساعت</string>
+    <string name="diagnostics_storage_confirm">این دسته از دستگاه حذف شود؟ نسخه‌های ذخیره‌شده در جای دیگر باقی می‌مانند.</string>
+    <string name="diagnostics_storage_failed">مدیریت داده‌ها ممکن نیست. اتصال، بررسی، صدور و ثبت کلیدهای TLS را متوقف کنید و دوباره امتحان کنید.</string>
 </resources>

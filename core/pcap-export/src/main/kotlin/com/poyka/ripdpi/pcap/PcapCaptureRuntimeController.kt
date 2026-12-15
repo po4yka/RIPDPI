@@ -91,6 +91,12 @@ class PcapCaptureRuntimeController
 
         val state: StateFlow<PcapCaptureRuntimeState> = mutableState
 
+        suspend fun <T> whileCaptureIdle(operation: suspend () -> T): T =
+            mutex.withLock {
+                check(activeBridge == null && mutableState.value !is PcapCaptureRuntimeState.StopFailed)
+                operation()
+            }
+
         /**
          * # Cancel safety:
          * Binding is non-cancellable once entered, so a live bridge is either

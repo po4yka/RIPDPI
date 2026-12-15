@@ -6,8 +6,24 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.nio.file.Files
 
 class AdvancedSettingsHelpersTest {
+    @Test
+    fun `storage includes only regular capture files and sidecars`() {
+        val folder = Files.createTempDirectory("diagnostic-storage").toFile()
+        try {
+            val capture = folder.resolve("segment.pcap").apply { writeText("capture") }
+            val drops = folder.resolve("segment.pcap.drops").apply { writeText("1") }
+            val pending = folder.resolve("segment.partial").apply { writeText("pending") }
+            Files.createSymbolicLink(folder.resolve("link.pcap").toPath(), pending.toPath())
+            assertEquals(setOf(capture, drops), storageFiles(folder, capturesOnly = true).toSet())
+            assertEquals(setOf(capture, drops, pending), storageFiles(folder, capturesOnly = false).toSet())
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
     @Test
     fun `warp form accepts header ranges and enforces scalar bounds`() {
         assertTrue(warpAmneziaInputIsValid(AdvancedTextSetting.WarpAmneziaH1, "100-199"))
