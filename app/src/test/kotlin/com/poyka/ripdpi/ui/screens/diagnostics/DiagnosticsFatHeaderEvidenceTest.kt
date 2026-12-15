@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.poyka.ripdpi.diagnostics.model.ProbeDetail
@@ -61,9 +62,11 @@ class DiagnosticsFatHeaderEvidenceTest {
                 }
             }
         }
+        listOf("Measurement quality, Insufficient evidence", "Status: Insufficient evidence").forEach { label ->
+            composeRule.onNodeWithContentDescription(label).performScrollTo().assertIsDisplayed()
+        }
         listOf(
             "TCP16 fat header",
-            "Insufficient evidence",
             "HEAD requests written / planned: 1 / 1",
             "Final HEAD responses: 1",
             "Bytes written at last response: 2048",
