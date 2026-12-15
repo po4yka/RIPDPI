@@ -7,7 +7,13 @@ pluginManagement {
             }
         }
         mavenCentral()
-        gradlePluginPortal()
+        exclusiveContent {
+            forRepositories(gradlePluginPortal())
+            filter {
+                includeGroup("org.gradle.kotlin.kotlin-dsl")
+                includeModule("org.gradle.kotlin", "gradle-kotlin-dsl-plugins")
+            }
+        }
     }
 }
 
