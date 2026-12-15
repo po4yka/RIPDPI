@@ -35,11 +35,11 @@ DoT MUST offer only its DNS application protocol and MUST reject an incompatible
 
 ### Requirement: REQ-STD01-F04 — H2 application protocol
 
-MASQUE H2 and native xHTTP MUST require negotiated h2 before the HTTP/2 connection preface, including the REALITY carrier.
+MASQUE H2 and native xHTTP over standard TLS MUST require negotiated h2 before the HTTP/2 connection preface. Native xHTTP over REALITY MAY send the preface without ALPN only after successful server authentication. It MUST reject an explicit selection other than h2.
 
 #### Scenario: H2 application protocol
 
-- **WHEN** a TLS peer selects http/1.1 or omits ALPN
+- **WHEN** a TLS peer selects http/1.1 or a standard TLS peer omits ALPN
 - **THEN** the consumer returns an ALPN error before any HTTP/2 application bytes.
 
 ### Requirement: REQ-STD01-F05 — DoQ query isolation
