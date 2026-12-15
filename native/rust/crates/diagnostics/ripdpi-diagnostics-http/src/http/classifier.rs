@@ -46,10 +46,8 @@ pub fn is_blockpage(observation: &HttpObservation) -> bool {
 }
 
 fn body_has_explicit_blockpage_message(body: &[u8]) -> bool {
-    if body.len() > 8192 {
-        return false;
-    }
-    let text = String::from_utf8_lossy(body).to_ascii_lowercase();
+    let prefix = &body[..body.len().min(8192)];
+    let text = String::from_utf8_lossy(prefix).to_ascii_lowercase();
     [
         "this site has been blocked",
         "this website has been blocked",
@@ -61,7 +59,7 @@ fn body_has_explicit_blockpage_message(body: &[u8]) -> bool {
         "blocked by your network",
     ]
     .iter()
-    .any(|needle| text.contains(needle))
+    .any(|needle| text.trim_start().starts_with(needle) || (body.len() <= 8192 && text.contains(needle)))
 }
 
 #[cfg(test)]

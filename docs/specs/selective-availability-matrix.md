@@ -49,3 +49,8 @@ The app MUST persist matrix facts using existing scan storage and include them i
 
 - **WHEN** a matrix scan is exported
 - **THEN** target provenance, stage outcomes and completion limits survive while sensitive values follow existing redaction policy.
+
+#### Scenario: A block page has HTTP status 200
+
+- **WHEN** the matrix or a strategy control detects a block page in a complete response
+- **THEN** the response MUST NOT establish availability or a verified transfer.

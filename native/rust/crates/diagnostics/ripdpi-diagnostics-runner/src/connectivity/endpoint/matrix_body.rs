@@ -57,6 +57,7 @@ fn parse<R: Read>(
     let mut buffer = [0; 8192];
     let mut wire_remaining = max.saturating_add(16384);
     let mut control_response = None;
+    let mut control_framing = false;
     loop {
         if abort() {
             return Err("cancelled");
@@ -96,12 +97,14 @@ fn parse<R: Read>(
                 if matches!(framing, HttpBodyFraming::Length(length) if length > max as u64) {
                     return Err("response_limit");
                 }
-                if verify_control_body
-                    && head.status_code == 200
-                    && matches!(framing, HttpBodyFraming::Length(_) | HttpBodyFraming::Chunked)
-                    && !head.headers.contains_key("content-range")
-                    && head.headers.get("content-encoding").is_none_or(|coding| coding.eq_ignore_ascii_case("identity"))
-                {
+                if head.status_code == 200 {
+                    control_framing = verify_control_body
+                        && matches!(framing, HttpBodyFraming::Length(_) | HttpBodyFraming::Chunked)
+                        && !head.headers.contains_key("content-range")
+                        && head
+                            .headers
+                            .get("content-encoding")
+                            .is_none_or(|coding| coding.eq_ignore_ascii_case("identity"));
                     control_response = Some(head);
                 }
             }
@@ -118,13 +121,16 @@ fn parse<R: Read>(
                 if result.bytes == 0 {
                     return Err("empty_body");
                 }
-                result.verified = control_response.is_some_and(|response| {
-                    classify_http_response_with_fingerprints(
+                if let Some(response) = control_response {
+                    let (status, _) = classify_http_response_with_fingerprints(
                         &response,
                         ripdpi_failure_classifier::bundled_blockpage_fingerprints(),
-                    )
-                    .0 == "http_ok"
-                });
+                    );
+                    if status == "http_blockpage" {
+                        return Err("blockpage");
+                    }
+                    result.verified = control_framing && status == "http_ok";
+                }
                 return Ok(());
             }
         }
@@ -136,6 +142,18 @@ mod tests {
     use super::*;
     fn run(mut response: &[u8], cap: usize) -> BodyResult {
         read_response(&mut response, cap, &|| false, false)
+    }
+    #[test]
+    fn block_pages_cannot_establish_availability_or_control_success() {
+        for size in [128, 8193, 16384] {
+            let mut response = format!("HTTP/1.1 200 OK\r\nContent-Length: {size}\r\n\r\n");
+            response.push_str(&format!("{:<size$}", "This site has been blocked"));
+            for control in [true, false] {
+                let result = read_response(&mut response.as_bytes(), size, &|| false, control);
+                assert_eq!(result.reason, "blockpage");
+                assert!(!result.complete && !result.verified);
+            }
+        }
     }
     #[test]
     fn requires_complete_framing() {
