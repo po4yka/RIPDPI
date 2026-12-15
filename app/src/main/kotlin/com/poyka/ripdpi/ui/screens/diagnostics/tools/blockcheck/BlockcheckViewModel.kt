@@ -259,11 +259,11 @@ class BlockcheckViewModel
             mutableUiState.update { it.copy(applying = true) }
             viewModelScope.launch {
                 try {
-                    block()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    mutableUiState.update { it.copy(messageRes = error.loggedUserMessageRes(), verified = false) }
+                    runCatching { block() }.onFailure { error ->
+                        if (error !is Exception || error is CancellationException) throw error
+                        val message = error.loggedUserMessageRes()
+                        mutableUiState.update { it.copy(messageRes = message, verified = false) }
+                    }
                 } finally {
                     mutableUiState.update { it.copy(applying = false) }
                 }

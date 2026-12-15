@@ -49,8 +49,13 @@ class ActiveBlockcheckRecheck
             domains: List<String>,
             network: String,
         ): Boolean {
-            if (service.status.value != (AppStatus.Running to Mode.VPN) || network != this.network()) return false
-            val route = runtime.acquireInPathRouteLease() as? InPathRouteLeaseAcquisition.Acquired ?: return false
+            val route =
+                if (service.status.value == (AppStatus.Running to Mode.VPN) && network == this.network()) {
+                    runtime.acquireInPathRouteLease()
+                } else {
+                    null
+                }
+            if (route !is InPathRouteLeaseAcquisition.Acquired) return false
             val owner = UUID.randomUUID().toString()
             return try {
                 withTimeoutOrNull(VerificationTimeoutMillis) {
