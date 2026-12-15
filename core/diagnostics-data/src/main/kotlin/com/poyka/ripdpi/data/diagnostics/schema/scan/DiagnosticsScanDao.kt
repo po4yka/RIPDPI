@@ -52,7 +52,18 @@ interface DiagnosticsScanDao {
         now: Long,
     )
 
-    @Query("UPDATE scan_sessions SET summary = :summary WHERE id = :sessionId AND status = 'running'")
+    @Query(
+        """
+        UPDATE scan_sessions
+        SET summary = :summary, status = CASE WHEN status = 'completed' THEN 'failed' ELSE status END
+        WHERE id = :sessionId AND (
+            status = 'running' OR (
+                status = 'completed' AND reportCompletionKind = 'PARTIAL_RESULTS'
+                AND reportTerminationReason = 'USER_CANCELLED'
+            )
+        )
+        """,
+    )
     suspend fun updateRunningSummary(
         sessionId: String,
         summary: String,

@@ -389,8 +389,14 @@ class DebugAutomationControllerTest {
             sessionId: String,
             summary: String,
         ) {
-            getScanSession(sessionId)?.takeIf { it.status == "running" }?.let {
-                upsertScanSession(it.copy(summary = summary))
+            val row = getScanSession(sessionId) ?: return
+            if (row.status == "running") {
+                upsertScanSession(row.copy(summary = summary))
+            } else if (
+                row.status == "completed" && row.reportCompletionKind == "PARTIAL_RESULTS" &&
+                row.reportTerminationReason == "USER_CANCELLED"
+            ) {
+                upsertScanSession(row.copy(status = "failed", summary = summary))
             }
         }
 
