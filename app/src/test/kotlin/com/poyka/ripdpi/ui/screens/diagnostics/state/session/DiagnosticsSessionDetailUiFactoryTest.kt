@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.screens.diagnostics.state.session
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.Diagnosis
 import com.poyka.ripdpi.diagnostics.model.DiagnosticsSessionProjection
+import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ScanCompletionKind
 import com.poyka.ripdpi.diagnostics.model.ScanTerminationReason
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
@@ -24,6 +25,17 @@ import org.robolectric.RuntimeEnvironment
 class DiagnosticsSessionDetailUiFactoryTest {
     private val support = DiagnosticsUiFactorySupport(RuntimeEnvironment.getApplication())
     private val factory = DiagnosticsSessionDetailUiFactory(support)
+
+    @Test
+    fun `latency distribution omits p95 until twenty measurements`() {
+        val samples =
+            (20 downTo 1).map {
+                historyProbeResult().copy(details = listOf(ProbeDetail("latencyMs", it.toString())))
+            }
+        assertEquals("p50 19.5 ms · 19–20 ms", samples.take(2).latencyDistribution())
+        assertEquals("p50 10.5 ms · p95 19 ms · 1–20 ms", samples.latencyDistribution())
+        assertEquals(null, samples.take(1).latencyDistribution())
+    }
 
     @Test
     fun `confidence requires settled repeated observations on distinct targets`() {

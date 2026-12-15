@@ -2177,4 +2177,5 @@
     <string name="diagnostics_measured_probable">Wahrscheinlich</string>
     <string name="diagnostics_measured_conflict">Widersprüchliche Ergebnisse</string>
     <string name="diagnostics_measured_insufficient">Zu wenig Daten</string>
+    <string name="diagnostics_checks_passed">Erfolgreiche Prüfungen</string>
 </resources>

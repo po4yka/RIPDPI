@@ -2184,4 +2184,5 @@
     <string name="diagnostics_measured_probable">संभावित</string>
     <string name="diagnostics_measured_conflict">विरोधी परिणाम</string>
     <string name="diagnostics_measured_insufficient">अपर्याप्त साक्ष्य</string>
+    <string name="diagnostics_checks_passed">सफल जाँचें</string>
 </resources>

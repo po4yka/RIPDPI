@@ -95,6 +95,20 @@ internal class DiagnosticsSessionDetailUiFactory
                             support.context.getString(detail.measurementQuality()),
                         ),
                     )
+                    detail.checkScore()?.let { score ->
+                        add(
+                            DiagnosticsFieldUiModel(
+                                support.context.getString(R.string.diagnostics_checks_passed),
+                                score,
+                            ),
+                        )
+                    }
+                    finalizedResults.groupBy { it.probeType to it.target }.forEach { (key, attempts) ->
+                        attempts.latencyDistribution()?.let { distribution ->
+                            val label = if (showSensitiveDetails) "${key.first} · ${key.second}" else key.first
+                            add(DiagnosticsFieldUiModel(label, distribution))
+                        }
+                    }
                     report?.let {
                         add(
                             DiagnosticsFieldUiModel(

@@ -2344,4 +2344,5 @@
     <string name="diagnostics_measured_probable">مرجح</string>
     <string name="diagnostics_measured_conflict">نتائج متعارضة</string>
     <string name="diagnostics_measured_insufficient">أدلة غير كافية</string>
+    <string name="diagnostics_checks_passed">الفحوصات الناجحة</string>
 </resources>

@@ -69,3 +69,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** measurements conflict or device constraints limit the evidence
 - **THEN** the scan detail MUST distinguish conflict, insufficient evidence, probable results and repeated observations on multiple targets
+
+### Requirement: REQ-DGN-STATS — Keep latency samples comparable
+
+#### Scenario: Keep latency samples comparable
+
+- **WHEN** a probe repeats for the same endpoint
+- **THEN** the detail MUST show the median and range of available latency samples and show p95 only with at least 20 samples

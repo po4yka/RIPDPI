@@ -2191,4 +2191,5 @@
     <string name="diagnostics_measured_probable">Provável</string>
     <string name="diagnostics_measured_conflict">Resultados conflitantes</string>
     <string name="diagnostics_measured_insufficient">Evidências insuficientes</string>
+    <string name="diagnostics_checks_passed">Verificações bem-sucedidas</string>
 </resources>

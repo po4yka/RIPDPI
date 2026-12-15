@@ -1361,6 +1361,7 @@ app:diagnostics_byoh_url_path_label
 app:diagnostics_byoh_verdict_compatible
 app:diagnostics_candidate_subtitle_format
 app:diagnostics_capability_evidence_title
+app:diagnostics_checks_passed
 app:diagnostics_cidr_whitelist_metric_verdict
 app:diagnostics_cidr_whitelist_status_ok
 app:diagnostics_compatible_sni_empty

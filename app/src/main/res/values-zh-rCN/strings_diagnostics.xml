@@ -2135,4 +2135,5 @@
     <string name="diagnostics_measured_probable">可能</string>
     <string name="diagnostics_measured_conflict">结果矛盾</string>
     <string name="diagnostics_measured_insufficient">证据不足</string>
+    <string name="diagnostics_checks_passed">成功的检查</string>
 </resources>

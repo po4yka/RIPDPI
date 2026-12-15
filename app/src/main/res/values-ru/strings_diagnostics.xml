@@ -2248,4 +2248,5 @@
     <string name="diagnostics_measured_probable">Вероятно</string>
     <string name="diagnostics_measured_conflict">Противоречивые результаты</string>
     <string name="diagnostics_measured_insufficient">Недостаточно данных</string>
+    <string name="diagnostics_checks_passed">Успешные проверки</string>
 </resources>

@@ -2203,4 +2203,5 @@
     <string name="diagnostics_measured_probable">Probable</string>
     <string name="diagnostics_measured_conflict">Conflicting observations</string>
     <string name="diagnostics_measured_insufficient">Insufficient evidence</string>
+    <string name="diagnostics_checks_passed">Successful checks</string>
 </resources>

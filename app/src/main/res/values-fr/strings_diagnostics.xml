@@ -2193,4 +2193,5 @@
     <string name="diagnostics_measured_probable">Probable</string>
     <string name="diagnostics_measured_conflict">Résultats contradictoires</string>
     <string name="diagnostics_measured_insufficient">Données insuffisantes</string>
+    <string name="diagnostics_checks_passed">Tests réussis</string>
 </resources>
