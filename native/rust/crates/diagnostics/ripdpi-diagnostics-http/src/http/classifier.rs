@@ -48,7 +48,7 @@ pub fn is_blockpage(observation: &HttpObservation) -> bool {
 fn body_has_explicit_blockpage_message(body: &[u8]) -> bool {
     let prefix = &body[..body.len().min(8192)];
     let text = String::from_utf8_lossy(prefix).to_ascii_lowercase();
-    [
+    let messages = [
         "this site has been blocked",
         "this website has been blocked",
         "this page has been blocked",
@@ -57,9 +57,18 @@ fn body_has_explicit_blockpage_message(body: &[u8]) -> bool {
         "blocked by your isp",
         "blocked by your provider",
         "blocked by your network",
-    ]
-    .iter()
-    .any(|needle| text.trim_start().starts_with(needle) || (body.len() <= 8192 && text.contains(needle)))
+    ];
+    if body.len() <= 8192 {
+        return messages.iter().any(|needle| text.contains(needle));
+    }
+
+    // A long article can quote a warning. Only use a leading notice or a page heading.
+    let starts_with_message = |value: &str| messages.iter().any(|needle| value.trim_start().starts_with(needle));
+    starts_with_message(&text)
+        || text.split('<').skip(1).any(|element| {
+            let Some((tag, content)) = element.split_once('>') else { return false };
+            matches!(tag.split_ascii_whitespace().next(), Some("title" | "h1")) && starts_with_message(content)
+        })
 }
 
 #[cfg(test)]
@@ -69,6 +78,25 @@ mod tests {
 
     use crate::http::{HttpResponse, match_blockpage, try_http_request};
     use crate::transport::{TargetAddress, direct_transport};
+
+    #[test]
+    fn long_pages_distinguish_block_headings_from_article_quotations() {
+        for (html, expected) in [
+            ("<html><head><title>This site has been blocked</title></head></html>", "http_blockpage"),
+            ("<html><body><H1 class='alert'>  Blocked by your ISP</H1></body></html>", "http_blockpage"),
+            ("<html><h1>News</h1><p>The warning said “This site has been blocked”.</p></html>", "http_ok"),
+        ] {
+            let mut body = html.as_bytes().to_vec();
+            body.resize(16384, b' ');
+            let response = HttpResponse {
+                status_code: 200,
+                reason: String::new(),
+                headers: std::collections::HashMap::new(),
+                body,
+            };
+            assert_eq!(super::classify_http_response(&response), expected, "{html}");
+        }
+    }
 
     #[test]
     fn match_blockpage_detects_shared_fingerprints() {
