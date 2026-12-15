@@ -126,6 +126,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
 
     def test_android_build_contract_and_proto_changes_use_full_ci_route(self) -> None:
         for path in (
+            "native/rust/.cargo/config.toml",
             "app/build.gradle.kts",
             "app/src/main/AndroidManifest.xml",
             "core/data/model/src/main/proto/app_settings.proto",

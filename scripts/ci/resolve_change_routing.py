@@ -70,6 +70,7 @@ RELEASE_BUILD_LOGIC_FILES: Final = frozenset(
         "gradle.properties",
         "gradlew",
         "gradlew.bat",
+        "native/rust/.cargo/config.toml",
         "scripts/ci/resolve_change_routing.py",
         "settings.gradle.kts",
     }
