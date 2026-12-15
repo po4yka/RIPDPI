@@ -41,6 +41,7 @@ class BackupFullVariantTest {
                 xhttpHost = "front.example.com",
                 xhttpMode = "stream-up",
                 xhttpMaxConnections = 2,
+                udpEnabled = false,
             )
         val doc = fullExport(listOf(profile))
         val obj = doc.profiles.single()
@@ -51,6 +52,7 @@ class BackupFullVariantTest {
         assertTrue("id missing in FULL", "id" in obj)
         assertEquals("secret-uuid", obj.getValue("uuid").toString().trim('"'))
         assertEquals(JsonPrimitive(2), obj["xhttpMaxConnections"])
+        assertEquals(JsonPrimitive(false), obj["udpEnabled"])
     }
 
     @Test

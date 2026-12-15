@@ -40,12 +40,14 @@ class BackupShareVariantTest {
                 xhttpHost = "front.example.com",
                 xhttpMode = "stream-up",
                 xhttpMaxConnections = 2,
+                udpEnabled = false,
             )
         val doc = shareExport(listOf(profile))
         val obj = doc.profiles.single()
 
         assertTrue("displayName missing", "displayName" in obj)
         assertEquals(JsonPrimitive(2), obj["xhttpMaxConnections"])
+        assertEquals(JsonPrimitive(false), obj["udpEnabled"])
 
         assertFalse("xhttpPath must be stripped in SHARE", "xhttpPath" in obj)
         assertFalse("xhttpHost must be stripped in SHARE", "xhttpHost" in obj)
@@ -74,12 +76,14 @@ class BackupShareVariantTest {
                 xhttpHost = "cdn.example.com",
                 xhttpMode = "stream-up",
                 xhttpMaxConnections = 2,
+                udpEnabled = false,
             )
         val doc = shareExport(listOf(profile))
         val obj = doc.profiles.single()
 
         assertTrue("displayName missing", "displayName" in obj)
         assertEquals(JsonPrimitive(2), obj["xhttpMaxConnections"])
+        assertEquals(JsonPrimitive(false), obj["udpEnabled"])
         assertTrue("flow missing", "flow" in obj)
         assertTrue("fingerprint missing", "fingerprint" in obj)
         assertTrue("xhttpMode missing", "xhttpMode" in obj)

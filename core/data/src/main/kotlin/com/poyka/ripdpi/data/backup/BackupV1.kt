@@ -180,6 +180,7 @@ object BackupAllowlist {
                 "xhttpHost" to Classification.REDACTED,
                 "xhttpMode" to Classification.PUBLIC,
                 "xhttpMaxConnections" to Classification.PUBLIC,
+                "udpEnabled" to Classification.PUBLIC,
             )
 
     private val shadowsocksFields: Map<String, Classification> =
@@ -233,21 +234,10 @@ object BackupAllowlist {
             )
 
     private val vlessRealityFields: Map<String, Classification> =
-        commonFields +
+        vlessFields +
             mapOf(
-                "server" to Classification.REDACTED,
-                "serverPort" to Classification.REDACTED,
-                "uuid" to Classification.REDACTED,
-                // REALITY key material and carrier route identify the relay and must not survive SHARE.
                 "realityPublicKey" to Classification.REDACTED,
                 "realityShortId" to Classification.REDACTED,
-                "serverName" to Classification.REDACTED,
-                "flow" to Classification.PUBLIC,
-                "fingerprint" to Classification.PUBLIC,
-                "xhttpPath" to Classification.REDACTED,
-                "xhttpHost" to Classification.REDACTED,
-                "xhttpMode" to Classification.PUBLIC,
-                "xhttpMaxConnections" to Classification.PUBLIC,
             )
 
     private val anyTlsFields: Map<String, Classification> =
