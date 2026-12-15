@@ -106,3 +106,10 @@ the observed socket and the measured phase.
 - **WHEN** the VPN runtime or its route generation changes after restoration
 - **THEN** the scanner skips the native DNS retry even if the new route has a valid lease
 - **AND** the restored route identity remains in memory and does not enter the persisted report
+
+### Requirement: REQ-DIA-DNS-CONTROL — Compare one DNS field per query
+
+- **WHEN** a UDP baseline query uses EDNS and the scan compares DNS responses
+- **THEN** both name case variants keep the baseline EDNS settings
+- **AND** the `without_edns0` variant keeps the original name and omits EDNS
+- **AND** the report records each variant outcome under its own field

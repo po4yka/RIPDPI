@@ -67,7 +67,6 @@ fn domain_probe_appends_tls_trigger_fuzzing_details() {
 }
 
 #[test]
-#[ignore = "local fixture timing is flaky under full-workspace test load"]
 fn dns_probe_appends_dns_trigger_fuzzing_details() {
     let server = SelectiveDnsServer::start();
     let doh = HttpTextServer::start_dns_message("198.51.100.77");
@@ -89,6 +88,10 @@ fn dns_probe_appends_dns_trigger_fuzzing_details() {
     let result = run_dns_probe(&target, &direct_transport(), &ScanPathMode::RawPath);
 
     assert_eq!(result.outcome, "dns_sinkhole_substitution");
+    assert_eq!(
+        detail_value(&result.details, "dnsFuzzFieldOutcomes").as_deref(),
+        Some("edns0=without_edns0:dns_match;qname_case=uppercase_qname:dns_match,mixedcase_qname:dns_match"),
+    );
     assert_eq!(detail_value(&result.details, "dnsFuzzChangedFields"), Some("edns0|qname_case".to_string()));
 }
 
@@ -114,13 +117,10 @@ impl SelectiveDnsServer {
             while !stop_flag.load(Ordering::Relaxed) {
                 match socket.recv_from(&mut buf) {
                     Ok((size, peer)) => {
-                        if has_edns0(&buf[..size]) {
-                            continue;
-                        }
                         if size < 12 {
                             continue;
                         }
-                        let answer_ip = if qname_has_uppercase(&buf[..size]) {
+                        let answer_ip = if qname_has_uppercase(&buf[..size]) == has_edns0(&buf[..size]) {
                             Ipv4Addr::new(198, 51, 100, 77)
                         } else {
                             Ipv4Addr::new(203, 0, 113, 10)

@@ -19,7 +19,9 @@ pub use ripdpi_dns_resolver::{
     bootstrap_ips_for_resolver, build_fallback_encrypted_dns_endpoints, encrypted_dns_endpoint_for_resolver_id,
     encrypted_dns_protocol, parse_bootstrap_ips, parse_url_host,
 };
-pub use ripdpi_ech_dns::{EchResolutionOutcome, build_dns_query_with_type, parse_dns_response_for_query};
+pub use ripdpi_ech_dns::{
+    EchResolutionOutcome, build_diagnostic_dns_query, build_dns_query_with_type, parse_dns_response_for_query,
+};
 
 pub use udp::{
     UdpDnsResolution, is_retryable_udp_dns_error, resolve_via_udp_with_observations, resolve_via_udp_with_raw,

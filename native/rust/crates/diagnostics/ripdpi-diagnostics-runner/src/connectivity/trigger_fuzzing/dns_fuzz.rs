@@ -1,6 +1,7 @@
 use super::summary::{TriggerFuzzOutcome, append_trigger_fuzzing_summary};
 use crate::connectivity::adapters::dns::{
-    build_dns_query_with_type, classify_udp_dns_error, is_retryable_udp_dns_error, parse_dns_response_for_query,
+    build_diagnostic_dns_query, build_dns_query_with_type, classify_udp_dns_error, is_retryable_udp_dns_error,
+    parse_dns_response_for_query,
 };
 use crate::connectivity::adapters::transport::{
     TransportConfig, relay_udp_direct, relay_udp_via_socks5, relay_udp_via_socks5_unix, resolve_first_socket_addr,
@@ -28,14 +29,14 @@ pub(crate) fn append_trigger_fuzzing_details(
         (
             "uppercase_qname",
             "qname_case",
-            build_dns_query_with_type(&target.domain.to_ascii_uppercase(), dns_query_id(1), 1),
+            build_diagnostic_dns_query(&target.domain.to_ascii_uppercase(), dns_query_id(1), 1),
         ),
         (
             "mixedcase_qname",
             "qname_case",
-            build_dns_query_with_type(&alternating_case(&target.domain), dns_query_id(2), 1),
+            build_diagnostic_dns_query(&alternating_case(&target.domain), dns_query_id(2), 1),
         ),
-        ("edns0_opt", "edns0", build_dns_query_with_edns0(&target.domain, dns_query_id(3))),
+        ("without_edns0", "edns0", build_dns_query_with_type(&target.domain, dns_query_id(3), 1)),
     ];
 
     let mut outcomes = Vec::new();
@@ -87,14 +88,6 @@ fn execute_variant_with_retry(
             _ => return (result, attempts),
         }
     }
-}
-
-fn build_dns_query_with_edns0(domain: &str, query_id: u16) -> Result<Vec<u8>, String> {
-    let mut packet = build_dns_query_with_type(domain, query_id, 1)?;
-    packet[10] = 0;
-    packet[11] = 1;
-    packet.extend_from_slice(&[0, 0, 41, 0x04, 0xD0, 0, 0, 0, 0, 0, 0]);
-    Ok(packet)
 }
 
 fn alternating_case(value: &str) -> String {

@@ -1,8 +1,8 @@
 pub(crate) mod dns {
     pub use ripdpi_diagnostics_dns::dns::{
-        build_dns_query_with_type, classify_udp_dns_error, is_retryable_udp_dns_error, parse_dns_response_for_query,
-        resolve_https_service_bindings_via_encrypted_dns_with_endpoint, resolve_via_encrypted_dns_with_observations,
-        resolve_via_udp_with_observations,
+        build_diagnostic_dns_query, build_dns_query_with_type, classify_udp_dns_error, is_retryable_udp_dns_error,
+        parse_dns_response_for_query, resolve_https_service_bindings_via_encrypted_dns_with_endpoint,
+        resolve_via_encrypted_dns_with_observations, resolve_via_udp_with_observations,
     };
 }
 
