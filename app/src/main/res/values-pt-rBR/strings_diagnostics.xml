@@ -2192,4 +2192,6 @@
     <string name="diagnostics_measured_conflict">Resultados conflitantes</string>
     <string name="diagnostics_measured_insufficient">Evidências insuficientes</string>
     <string name="diagnostics_checks_passed">Verificações bem-sucedidas</string>
+    <string name="diagnostics_compare_runs">Comparar execuções</string>
+    <string name="diagnostics_compare_mismatch">Destinos ou configurações diferentes</string>
 </resources>

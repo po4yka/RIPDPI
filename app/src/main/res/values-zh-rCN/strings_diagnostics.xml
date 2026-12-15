@@ -2136,4 +2136,6 @@
     <string name="diagnostics_measured_conflict">结果矛盾</string>
     <string name="diagnostics_measured_insufficient">证据不足</string>
     <string name="diagnostics_checks_passed">成功的检查</string>
+    <string name="diagnostics_compare_runs">比较检测结果</string>
+    <string name="diagnostics_compare_mismatch">目标或配置不同</string>
 </resources>

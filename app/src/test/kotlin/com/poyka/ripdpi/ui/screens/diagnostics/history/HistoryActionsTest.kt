@@ -6,6 +6,7 @@ import com.poyka.ripdpi.diagnostics.model.ProbeDetail
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.probe.SelectiveMatrixRevisions
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.compareRuns
 import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.selectiveMatrixPairing
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.loadSessionDetail
 import kotlinx.coroutines.CompletableDeferred
@@ -19,6 +20,18 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryActionsTest {
+    @Test
+    fun `run comparisons require the same measured targets and completed reports`() {
+        val ok = ProbeResult("strategy_http", "example.org", "http_ok")
+        val first = historyDiagnosticsDetail("a").copy(results = listOf(ok))
+        val second = historyDiagnosticsDetail("b").copy(results = listOf(ok.copy(outcome = "http_unreachable")))
+        val scores = requireNotNull(compareRuns(first, second))
+        assertEquals("1 / 1", scores.selected)
+        assertEquals("0 / 1", scores.other)
+        assertNull(compareRuns(first, second.copy(results = listOf(ok.copy(target = "other.org")))))
+        assertNull(compareRuns(first, second.copy(session = second.session.copy(status = "running"))))
+    }
+
     @Test
     fun `connection actions toggle filters and load detail`() =
         runTest {

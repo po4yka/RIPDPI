@@ -20,6 +20,8 @@ data class SelectiveMatrixPairingUiModel(
     val targetLabels: ImmutableMap<String, String>,
     val pairedSessionId: String? = null,
     val comparison: SelectiveMatrixComparison? = null,
+    val general: Boolean = false,
+    val scores: RunScores? = null,
 )
 
 @Immutable
@@ -27,6 +29,7 @@ data class SelectiveMatrixPairCandidateUiModel(
     val sessionId: String,
     val transport: String?,
     val startedAtLabel: String,
+    val pathMode: String? = null,
 )
 
 internal fun selectiveMatrixPairing(
@@ -36,13 +39,26 @@ internal fun selectiveMatrixPairing(
     pair: HistoryMatrixPairState?,
 ): SelectiveMatrixPairingUiModel? {
     val attempts = detail.results.filter { it.probeType == MatrixAttemptProbeType }
-    if (attempts.isEmpty()) return null
+    val general = attempts.isEmpty()
+    if (general && detail.results.isEmpty()) return null
     val startedAtLabels = rows.associate { it.id to it.startedAtLabel }
+    val candidates =
+        sessions.filter { session ->
+            session.id != detail.session.id &&
+                if (general) {
+                    session.profileId == detail.session.profileId && session.status == "completed" &&
+                        session.matrixRevisions == null
+                } else {
+                    session.matrixRevisions != null
+                }
+        }
+    if (general && candidates.isEmpty()) return null
     return SelectiveMatrixPairingUiModel(
+        general = general,
+        scores = pair?.scores,
         // Sessions saved before pairing revisions existed cannot be compared, so they are not offered.
         candidates =
-            sessions
-                .filter { it.id != detail.session.id && it.matrixRevisions != null }
+            candidates
                 // Nearest runs first: only a run within the pairing window can be compared.
                 .sortedBy { abs(it.startedAt - detail.session.startedAt) }
                 .take(MaxPairCandidates)
@@ -51,6 +67,7 @@ internal fun selectiveMatrixPairing(
                         session.id,
                         session.networkTransport,
                         startedAtLabels[session.id].orEmpty(),
+                        if (general) session.pathMode else null,
                     )
                 }.toImmutableList(),
         targetLabels =

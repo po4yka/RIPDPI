@@ -4,6 +4,7 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionDetail
 import com.poyka.ripdpi.diagnostics.evidence.selective.compareSelectiveMatrixSessions
 import com.poyka.ripdpi.diagnostics.evidence.selective.toSelectiveMatrixLeg
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.compareRuns
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.loadSessionDetail
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,6 +98,11 @@ internal class HistoryDiagnosticsActions(
                     ?.session
                     ?.id
             if (request != pairRequest || open != current.session.id) return@launch
+            if (current.results.none { it.probeType == "selective_availability" }) {
+                val pair = HistoryMatrixPairState(sessionId, null, compareRuns(current, other))
+                detailState.update { it.copy(matrixPair = pair) }
+                return@launch
+            }
             val comparison =
                 compareSelectiveMatrixSessions(
                     current.session.toSelectiveMatrixLeg(current.results),

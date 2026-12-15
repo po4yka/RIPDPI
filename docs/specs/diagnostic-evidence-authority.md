@@ -76,3 +76,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** a probe repeats for the same endpoint
 - **THEN** the detail MUST show the median and range of available latency samples and show p95 only with at least 20 samples
+
+### Requirement: REQ-DGN-PAIR — Compare saved runs
+
+#### Scenario: Compare saved runs
+
+- **WHEN** the user selects another run for the same profile
+- **THEN** history MUST compare successful check counts only for completed runs with matching targets, probe counts and pack versions

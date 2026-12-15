@@ -2194,4 +2194,6 @@
     <string name="diagnostics_measured_conflict">Résultats contradictoires</string>
     <string name="diagnostics_measured_insufficient">Données insuffisantes</string>
     <string name="diagnostics_checks_passed">Tests réussis</string>
+    <string name="diagnostics_compare_runs">Comparer les analyses</string>
+    <string name="diagnostics_compare_mismatch">Cibles ou configuration différentes</string>
 </resources>

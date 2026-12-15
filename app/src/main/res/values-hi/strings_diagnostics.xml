@@ -2185,4 +2185,6 @@
     <string name="diagnostics_measured_conflict">विरोधी परिणाम</string>
     <string name="diagnostics_measured_insufficient">अपर्याप्त साक्ष्य</string>
     <string name="diagnostics_checks_passed">सफल जाँचें</string>
+    <string name="diagnostics_compare_runs">जाँचों की तुलना करें</string>
+    <string name="diagnostics_compare_mismatch">अलग लक्ष्य या कॉन्फ़िगरेशन</string>
 </resources>

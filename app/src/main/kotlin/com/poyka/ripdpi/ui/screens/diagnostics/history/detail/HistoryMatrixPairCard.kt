@@ -32,13 +32,32 @@ internal fun SelectiveMatrixPairCard(
     onCompare: (String) -> Unit,
 ) {
     RipDpiCard(variant = RipDpiCardVariant.Tonal) {
-        MatrixHeading(stringResource(R.string.diagnostics_matrix_pair_title))
+        MatrixHeading(
+            stringResource(
+                if (pairing.general) R.string.diagnostics_compare_runs else R.string.diagnostics_matrix_pair_title,
+            ),
+        )
         if (pairing.candidates.isEmpty()) {
             MatrixText(stringResource(R.string.diagnostics_matrix_pair_no_candidates))
         }
         pairing.candidates.forEach { candidate ->
             RipDpiButton(
-                text = "${transportLabel(candidate.transport)} · ${candidate.startedAtLabel}",
+                text =
+                    listOfNotNull(
+                        transportLabel(candidate.transport),
+                        candidate.pathMode?.let {
+                            stringResource(
+                                if (it ==
+                                    "RAW_PATH"
+                                ) {
+                                    R.string.diagnostics_scope_direct_label
+                                } else {
+                                    R.string.diagnostics_scope_active_label
+                                },
+                            )
+                        },
+                        candidate.startedAtLabel,
+                    ).joinToString(" · "),
                 onClick = { onCompare(candidate.sessionId) },
                 variant =
                     if (candidate.sessionId == pairing.pairedSessionId) {
@@ -48,6 +67,16 @@ internal fun SelectiveMatrixPairCard(
                     },
                 wrapLabel = true,
                 modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (pairing.general && pairing.pairedSessionId != null) {
+            val scores = pairing.scores
+            MatrixText(
+                if (scores == null) {
+                    stringResource(R.string.diagnostics_compare_mismatch)
+                } else {
+                    "${stringResource(R.string.diagnostics_checks_passed)}: ${scores.selected} ↔ ${scores.other}"
+                },
             )
         }
         when (val comparison = pairing.comparison) {

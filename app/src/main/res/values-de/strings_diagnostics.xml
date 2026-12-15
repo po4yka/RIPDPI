@@ -2178,4 +2178,6 @@
     <string name="diagnostics_measured_conflict">Widersprüchliche Ergebnisse</string>
     <string name="diagnostics_measured_insufficient">Zu wenig Daten</string>
     <string name="diagnostics_checks_passed">Erfolgreiche Prüfungen</string>
+    <string name="diagnostics_compare_runs">Durchläufe vergleichen</string>
+    <string name="diagnostics_compare_mismatch">Andere Ziele oder Konfiguration</string>
 </resources>

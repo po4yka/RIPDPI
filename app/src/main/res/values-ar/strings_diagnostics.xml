@@ -2345,4 +2345,6 @@
     <string name="diagnostics_measured_conflict">نتائج متعارضة</string>
     <string name="diagnostics_measured_insufficient">أدلة غير كافية</string>
     <string name="diagnostics_checks_passed">الفحوصات الناجحة</string>
+    <string name="diagnostics_compare_runs">مقارنة الفحوصات</string>
+    <string name="diagnostics_compare_mismatch">أهداف أو إعدادات مختلفة</string>
 </resources>

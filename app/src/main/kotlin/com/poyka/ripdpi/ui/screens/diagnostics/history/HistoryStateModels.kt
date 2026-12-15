@@ -6,6 +6,7 @@ import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.evidence.selective.SelectiveMatrixComparison
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.ui.screens.diagnostics.history.detail.RunScores
 
 internal data class HistoryConnectionFilterState(
     val modeFilter: String? = null,
@@ -42,5 +43,6 @@ internal data class HistoryRepositorySnapshot(
 
 internal data class HistoryMatrixPairState(
     val pairedSessionId: String,
-    val comparison: SelectiveMatrixComparison,
+    val comparison: SelectiveMatrixComparison?,
+    val scores: RunScores? = null,
 )

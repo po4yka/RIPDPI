@@ -2249,4 +2249,6 @@
     <string name="diagnostics_measured_conflict">Противоречивые результаты</string>
     <string name="diagnostics_measured_insufficient">Недостаточно данных</string>
     <string name="diagnostics_checks_passed">Успешные проверки</string>
+    <string name="diagnostics_compare_runs">Сравнить запуски</string>
+    <string name="diagnostics_compare_mismatch">Разные цели или конфигурация</string>
 </resources>
