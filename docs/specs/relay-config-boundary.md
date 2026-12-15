@@ -100,3 +100,12 @@ The client MUST convert a valid DNS name to ASCII before the handshake and rejec
 
 - **WHEN** a REALITY profile specifies an international domain name
 - **THEN** the client must convert a valid DNS name to ASCII before the handshake and reject malformed labels.
+
+### Requirement: REQ-VLESS-KEYS — Use validated REALITY credentials
+
+The client MUST remove outer whitespace before decoding without changing the user ID.
+
+#### Scenario: Use validated REALITY credentials
+
+- **WHEN** a pasted public key or short ID has outer whitespace
+- **THEN** the client must remove outer whitespace before decoding without changing the user ID.

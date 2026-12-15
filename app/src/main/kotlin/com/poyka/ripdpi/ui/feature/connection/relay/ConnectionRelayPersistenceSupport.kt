@@ -154,8 +154,8 @@ internal fun ConnectionDraft.toRelayProfileRecord(profileId: String): RelayProfi
             source?.securityLayer
                 ?: if (relayKind == RelayKindVless) RelaySecurityLayerTls else RelayProfileRecord().securityLayer,
         vlessFlow = selectedVlessFlow(),
-        realityPublicKey = relayRealityPublicKey,
-        realityShortId = relayRealityShortId,
+        realityPublicKey = relayRealityPublicKey.trim(),
+        realityShortId = relayRealityShortId.trim(),
         vlessTransport = relayVlessTransport,
         xhttpPath = relayXhttpPath,
         xhttpHost = relayXhttpHost,
@@ -449,8 +449,8 @@ internal suspend fun migrateLegacyChainHopProfile(
             server = server,
             serverPort = serverPort.toIntOrNull() ?: defaultRelayPort,
             serverName = serverName,
-            realityPublicKey = realityPublicKey,
-            realityShortId = realityShortId,
+            realityPublicKey = realityPublicKey.trim(),
+            realityShortId = realityShortId.trim(),
             vlessTransport = RelayVlessTransportRealityTcp,
             udpEnabled = false,
         )

@@ -13,7 +13,11 @@ internal fun mergeRelayConfig(
 ): RipDpiRelayConfig {
     if (profile == null) {
         return if (config.kind == RelayKindVlessReality) {
-            config.copy(serverName = requireNotNull(normalizeRealityServerName(config.serverName)))
+            config.copy(
+                serverName = requireNotNull(normalizeRealityServerName(config.serverName)),
+                realityPublicKey = config.realityPublicKey.trim(),
+                realityShortId = config.realityShortId.trim(),
+            )
         } else {
             config
         }
@@ -31,8 +35,8 @@ internal fun mergeRelayConfig(
             },
         hysteriaPortHopping = profile.hysteriaPortHopping,
         hysteriaRealm = profile.hysteriaRealm,
-        realityPublicKey = profile.realityPublicKey.ifBlank { config.realityPublicKey },
-        realityShortId = profile.realityShortId,
+        realityPublicKey = profile.realityPublicKey.trim(),
+        realityShortId = profile.realityShortId.trim(),
         vlessFlow = profile.vlessFlow,
         vlessTransport = profile.vlessTransport.ifBlank { config.vlessTransport },
         xhttpPath = if (profile.vlessTransport == RelayVlessTransportXhttp) profile.xhttpPath else config.xhttpPath,

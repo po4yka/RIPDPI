@@ -262,8 +262,8 @@ private suspend fun resolveChainRelayHopSupport(
         server = legacyServer,
         serverPort = legacyServerPort,
         serverName = legacyServerName,
-        realityPublicKey = legacyPublicKey,
-        realityShortId = legacyShortId,
+        realityPublicKey = legacyPublicKey.trim(),
+        realityShortId = legacyShortId.trim(),
     )
     val normalizedName = requireNotNull(normalizeRealityServerName(legacyServerName))
     return ResolvedChainRelayHop(
@@ -272,8 +272,8 @@ private suspend fun resolveChainRelayHopSupport(
         server = legacyServer,
         serverPort = legacyServerPort,
         serverName = normalizedName,
-        publicKey = legacyPublicKey,
-        shortId = legacyShortId,
+        publicKey = legacyPublicKey.trim(),
+        shortId = legacyShortId.trim(),
         uuid = checkedLegacyUuid,
         config =
             ResolvedChainRelayHopConfig(
@@ -281,8 +281,8 @@ private suspend fun resolveChainRelayHopSupport(
                 server = legacyServer,
                 serverPort = legacyServerPort,
                 serverName = normalizedName,
-                realityPublicKey = legacyPublicKey,
-                realityShortId = legacyShortId,
+                realityPublicKey = legacyPublicKey.trim(),
+                realityShortId = legacyShortId.trim(),
                 vlessFlow = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
                 vlessTransport = RelayVlessTransportRealityTcp,
                 xhttpMode = com.poyka.ripdpi.data.relay.RelayXhttpModeAuto,
@@ -425,8 +425,8 @@ private fun RelayProfileRecord.toResolvedChainRelayHopConfig(
             } else {
                 serverName
             },
-        realityPublicKey = realityPublicKey,
-        realityShortId = realityShortId,
+        realityPublicKey = realityPublicKey.trim(),
+        realityShortId = realityShortId.trim(),
         vlessFlow = vlessFlow,
         vlessTransport = vlessTransport.ifBlank { RelayVlessTransportRealityTcp },
         xhttpPath = xhttpPath,

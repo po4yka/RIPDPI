@@ -21,6 +21,20 @@ import org.junit.Test
 
 class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFixture() {
     @Test
+    fun `activation uses the same trimmed REALITY fields as validation`() {
+        val profile =
+            RelayProfileRecord(
+                kind = RelayKindVlessReality,
+                serverName = "cover.test",
+                realityPublicKey = " $TestVlessRealityPublicKey ",
+                realityShortId = " abcd ",
+            )
+        val config = mergeRelayConfig(RipDpiRelayConfig(), profile)
+        assertEquals(TestVlessRealityPublicKey, config.realityPublicKey)
+        assertEquals("abcd", config.realityShortId)
+    }
+
+    @Test
     fun `resolve normalizes international REALITY names and rejects malformed labels`() {
         val profile = RelayProfileRecord(kind = RelayKindVlessReality, serverName = "bücher.test")
         assertEquals("xn--bcher-kva.test", mergeRelayConfig(RipDpiRelayConfig(), profile).serverName)
