@@ -341,7 +341,6 @@ class PcapCaptureRuntimeController
         ): PcapCaptureRuntimeState {
             val failure = if (result.wasActive) result.failure else "capture_missing"
             if (failure == "timeout") return stopFailedLocked(captureSetId, failure)
-            clearActiveLocked()
             val receipt =
                 PcapCaptureCompletionReceipt(
                     captureSetId = captureSetId,
@@ -368,7 +367,6 @@ class PcapCaptureRuntimeController
             }
 
         private fun retireFailedStopLocked(stopped: PcapCaptureRuntimeState.StopFailed) {
-            clearActiveLocked()
             publishTerminalLocked(
                 PcapCaptureRuntimeState.Failed(
                     receipt = PcapCaptureCompletionReceipt(stopped.captureSetId, null, PcapCaptureOutcome.Failed),
@@ -377,17 +375,11 @@ class PcapCaptureRuntimeController
             )
         }
 
-        private fun clearActiveLocked() {
+        private fun publishTerminalLocked(state: PcapCaptureRuntimeState): PcapCaptureRuntimeState {
             activeBridge = null
             activeCaptureSetId = null
             completionMonitor?.cancel()
             completionMonitor = null
-        }
-
-        private fun failLocked(code: String): PcapCaptureRuntimeState.Failed =
-            PcapCaptureRuntimeState.Failed(code = code).also { mutableState.value = it }
-
-        private fun publishTerminalLocked(state: PcapCaptureRuntimeState): PcapCaptureRuntimeState {
             terminalCaptureSetId =
                 when (state) {
                     is PcapCaptureRuntimeState.Completed -> state.receipt.captureSetId
@@ -400,6 +392,9 @@ class PcapCaptureRuntimeController
             mutableState.value = state
             return state
         }
+
+        private fun failLocked(code: String): PcapCaptureRuntimeState.Failed =
+            PcapCaptureRuntimeState.Failed(code = code).also { mutableState.value = it }
 
         private companion object {
             const val COMPLETION_POLL_INTERVAL_MS = 250L
