@@ -83,3 +83,4 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** the user selects another run for the same profile
 - **THEN** history MUST compare successful check counts only for completed runs with matching targets, probe counts and pack versions
+- **AND** if neither run records a pack version, show only the observed counts with an explicit warning.

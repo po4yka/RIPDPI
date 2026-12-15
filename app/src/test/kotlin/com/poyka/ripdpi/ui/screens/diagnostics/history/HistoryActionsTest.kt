@@ -32,7 +32,8 @@ class HistoryActionsTest {
                 session = secondRun.session.copy(report = report),
                 results = listOf(ok.copy(outcome = "http_unreachable")),
             )
-        assertNull(compareRuns(firstRun, secondRun))
+        assertEquals(false, requireNotNull(compareRuns(firstRun, secondRun)).versionsKnown)
+        assertNull(compareRuns(first, secondRun))
         val scores = requireNotNull(compareRuns(first, second))
         assertEquals("1 / 1", scores.selected)
         assertEquals("0 / 1", scores.other)

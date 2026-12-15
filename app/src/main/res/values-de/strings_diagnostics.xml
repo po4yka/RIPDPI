@@ -2189,4 +2189,5 @@
     <string name="blockcheck_reachable">Alle geprüften Ziele haben TLS über das VPN aufgebaut.</string>
     <string name="blockcheck_undo">Vorherige Strategie wiederherstellen</string>
     <string name="blockcheck_restored">Vorherige Strategie wiederhergestellt</string>
+    <string name="diagnostics_compare_unknown_versions">Paketversionen unbekannt. Nur Messwerte werden angezeigt.</string>
 </resources>

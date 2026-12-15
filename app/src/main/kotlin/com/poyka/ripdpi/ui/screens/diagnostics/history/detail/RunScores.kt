@@ -9,6 +9,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.state.session.checkScore
 data class RunScores(
     val selected: String,
     val other: String,
+    val versionsKnown: Boolean,
 )
 
 internal fun compareRuns(
@@ -18,9 +19,9 @@ internal fun compareRuns(
     if (selected.session.id == other.session.id || selected.session.profileId != other.session.profileId) return null
     if (!selected.isFinishedRun() || !other.isFinishedRun()) return null
     val versions = selected.session.report?.packVersions
-    if (versions.isNullOrEmpty() || versions != other.session.report?.packVersions) return null
+    if (versions != other.session.report?.packVersions) return null
     if (selected.probeCounts() != other.probeCounts()) return null
-    return RunScores(selected.checkScore() ?: return null, other.checkScore() ?: return null)
+    return RunScores(selected.checkScore() ?: return null, other.checkScore() ?: return null, !versions.isNullOrEmpty())
 }
 
 private fun DiagnosticSessionDetail.probeCounts() = results.groupingBy { it.probeType to it.target }.eachCount()

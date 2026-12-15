@@ -2205,4 +2205,5 @@
     <string name="blockcheck_reachable">Tous les serveurs vérifiés ont établi une connexion TLS via le VPN.</string>
     <string name="blockcheck_undo">Rétablir la stratégie précédente</string>
     <string name="blockcheck_restored">Stratégie précédente rétablie</string>
+    <string name="diagnostics_compare_unknown_versions">Versions des jeux inconnues. Seules les mesures sont affichées.</string>
 </resources>

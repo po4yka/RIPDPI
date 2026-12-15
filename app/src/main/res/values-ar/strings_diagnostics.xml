@@ -2356,4 +2356,5 @@
     <string name="blockcheck_reachable">أكملت جميع الوجهات التي تم فحصها اتصال TLS عبر VPN.</string>
     <string name="blockcheck_undo">استعادة الاستراتيجية السابقة</string>
     <string name="blockcheck_restored">تمت استعادة الاستراتيجية السابقة</string>
+    <string name="diagnostics_compare_unknown_versions">إصدارات الحزم غير معروفة. تظهر الأعداد المقاسة فقط.</string>
 </resources>

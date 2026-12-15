@@ -2196,4 +2196,5 @@
     <string name="blockcheck_reachable">सभी जाँचे गए लक्ष्यों ने VPN के माध्यम से TLS कनेक्शन पूरा किया।</string>
     <string name="blockcheck_undo">पिछली रणनीति बहाल करें</string>
     <string name="blockcheck_restored">पिछली रणनीति बहाल की गई</string>
+    <string name="diagnostics_compare_unknown_versions">पैकेज संस्करण अज्ञात हैं। केवल मापी गई संख्याएँ दिखाई गई हैं।</string>
 </resources>

@@ -1369,6 +1369,7 @@ app:diagnostics_cidr_whitelist_metric_verdict
 app:diagnostics_cidr_whitelist_status_ok
 app:diagnostics_compare_mismatch
 app:diagnostics_compare_runs
+app:diagnostics_compare_unknown_versions
 app:diagnostics_compatible_sni_empty
 app:diagnostics_compression_bytes_format
 app:diagnostics_compression_connection_error

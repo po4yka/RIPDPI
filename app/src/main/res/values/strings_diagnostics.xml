@@ -2215,4 +2215,5 @@
     <string name="blockcheck_reachable">All checked targets completed TLS through the VPN.</string>
     <string name="blockcheck_undo">Restore previous strategy</string>
     <string name="blockcheck_restored">Previous strategy restored</string>
+    <string name="diagnostics_compare_unknown_versions">Pack versions unknown. Only measured counts are shown.</string>
 </resources>

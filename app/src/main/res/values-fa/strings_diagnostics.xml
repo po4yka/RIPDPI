@@ -2189,4 +2189,5 @@
     <string name="blockcheck_reachable">همه مقصدهای بررسی‌شده از طریق VPN اتصال TLS برقرار کردند.</string>
     <string name="blockcheck_undo">بازیابی راهبرد قبلی</string>
     <string name="blockcheck_restored">راهبرد قبلی بازیابی شد</string>
+    <string name="diagnostics_compare_unknown_versions">نسخهٔ بسته‌ها نامشخص است. فقط شمارش‌ها نمایش داده می‌شوند.</string>
 </resources>

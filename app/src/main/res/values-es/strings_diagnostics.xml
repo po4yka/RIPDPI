@@ -2205,4 +2205,5 @@
     <string name="blockcheck_reachable">Todos los destinos completaron TLS a través de la VPN.</string>
     <string name="blockcheck_undo">Restaurar estrategia anterior</string>
     <string name="blockcheck_restored">Estrategia anterior restaurada</string>
+    <string name="diagnostics_compare_unknown_versions">Versiones de paquetes desconocidas. Solo se muestran las mediciones.</string>
 </resources>

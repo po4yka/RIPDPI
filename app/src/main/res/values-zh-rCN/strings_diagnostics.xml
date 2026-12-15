@@ -2147,4 +2147,5 @@
     <string name="blockcheck_reachable">所有检测目标均已通过 VPN 完成 TLS 握手。</string>
     <string name="blockcheck_undo">恢复之前的策略</string>
     <string name="blockcheck_restored">已恢复之前的策略</string>
+    <string name="diagnostics_compare_unknown_versions">数据包版本未知，仅显示实测计数。</string>
 </resources>
