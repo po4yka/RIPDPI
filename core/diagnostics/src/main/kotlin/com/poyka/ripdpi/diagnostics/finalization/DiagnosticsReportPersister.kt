@@ -244,11 +244,11 @@ internal object DiagnosticsReportPersister {
         artifactWriteStore: DiagnosticsArtifactWriteStore,
     ) {
         val reportResults = report.results.map { it.toProbeResult() }
-        report.results.forEach { result ->
+        reportResults.forEach { result ->
             val classification =
                 DiagnosticsOutcomeTaxonomy.classifyProbeResult(
                     pathMode = report.pathMode,
-                    result = result.toProbeResult(),
+                    result = result,
                     reportResults = reportResults,
                 )
             artifactWriteStore.insertNativeSessionEvent(
@@ -264,19 +264,19 @@ internal object DiagnosticsReportPersister {
             )
         }
     }
-
-    private fun com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire.withDerivedProbeRetryCount():
-        com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire {
-        val retryCount = deriveProbeRetryCount(details)
-        return copy(probeRetryCount = probeRetryCount ?: retryCount)
-    }
-
-    private fun com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire.toProbeResult(): ProbeResult =
-        ProbeResult(
-            probeType = probeType,
-            target = target,
-            outcome = outcome,
-            details = details,
-            probeRetryCount = probeRetryCount,
-        )
 }
+
+private fun com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire.withDerivedProbeRetryCount():
+    com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire {
+    val retryCount = deriveProbeRetryCount(details)
+    return copy(probeRetryCount = probeRetryCount ?: retryCount)
+}
+
+private fun com.poyka.ripdpi.diagnostics.contract.engine.EngineProbeResultWire.toProbeResult(): ProbeResult =
+    ProbeResult(
+        probeType = probeType,
+        target = target,
+        outcome = outcome,
+        details = details,
+        probeRetryCount = probeRetryCount,
+    )
