@@ -39,6 +39,10 @@ internal enum class DiagnosticsScopeLoss(
         NetworkScopeUnverifiedDiagnosis,
         "Network continuity could not be verified. Results are inconclusive; repeat the scan.",
     ),
+    INCOMPLETE(
+        "incomplete_diagnostics",
+        "The scan did not finish. Only partial measurements are available.",
+    ),
     VPN_ROUTE(
         "in_path_route_unverified",
         "The VPN route changed during diagnostics. Results are inconclusive; repeat the scan.",
@@ -89,20 +93,26 @@ internal fun ScanReport.withoutNetworkScopeAuthority(): ScanReport = withoutScop
 internal fun ScanReport.withoutScopeAuthority(loss: DiagnosticsScopeLoss): ScanReport =
     toEngineScanReportWire().withoutScopeAuthority(loss).toScanReport()
 
-internal fun PreparedDiagnosticsScan?.scopeReportJson(
-    reportJson: String,
+internal fun PreparedDiagnosticsScan?.partialReport(
+    session: com.poyka.ripdpi.data.diagnostics.schema.scan.ScanSessionEntity,
+    payload: String,
     json: Json,
-): String? =
-    if (this?.networkFingerprint != null && networkScope?.isCurrent() == true) {
-        reportJson
-    } else {
+): EngineScanReportWire? {
+    val report =
         runCatching {
-            json.encodeToString(
-                EngineScanReportWire.serializer(),
-                json.decodeEngineScanReportWire(reportJson).withoutNetworkScopeAuthority(),
-            )
-        }.getOrNull()
+            val scoped = this?.let { payload.withLocalNetworkDeferrals(it, json) } ?: payload
+            json.decodeEngineScanReportWire(scoped)
+        }.getOrNull() ?: return null
+    if (report.sessionId != session.id || report.profileId != session.profileId ||
+        report.pathMode.name != session.pathMode
+    ) {
+        return null
     }
+    return when {
+        this?.networkFingerprint == null || networkScope?.isCurrent() != true -> report.withoutNetworkScopeAuthority()
+        else -> report.withoutScopeAuthority(DiagnosticsScopeLoss.INCOMPLETE)
+    }
+}
 
 internal suspend fun revokePersistedNetworkScope(
     sessionId: String,

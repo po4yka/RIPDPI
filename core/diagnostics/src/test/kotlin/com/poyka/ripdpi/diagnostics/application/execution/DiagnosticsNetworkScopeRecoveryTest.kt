@@ -83,6 +83,29 @@ class DiagnosticsNetworkScopeRecoveryTest {
         }
 
     @Test
+    fun `fallback rejects foreign session profile and path`() =
+        runTest {
+            val stores = FakeDiagnosticsHistoryStores()
+            val settings = defaultDiagnosticsAppSettings()
+            val prepared = preparedDiagnosticsScan("expected", settings, profileId = "automatic-probing")
+            val expected = scanReportWithStrategyProbe(prepared.sessionId, settings).toEngineScanReportWire()
+            val foreign =
+                listOf(
+                    expected.copy(sessionId = "other"),
+                    expected.copy(profileId = "other"),
+                    expected.copy(pathMode = ScanPathMode.IN_PATH),
+                )
+            for (report in foreign) {
+                seedPreparedScan(stores, prepared)
+                val payload = json.encodeToString(EngineScanReportWire.serializer(), report)
+                persistPartialScanSession(prepared.initialSession, payload, prepared, stores, json)
+                val session = requireNotNull(stores.getScanSession(prepared.sessionId))
+                assertEquals("failed", session.status)
+                assertNull(session.reportJson)
+            }
+        }
+
+    @Test
     fun `malformed partial report without prepared scope is dropped safely`() =
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
@@ -98,7 +121,7 @@ class DiagnosticsNetworkScopeRecoveryTest {
             )
 
             val session = requireNotNull(stores.getScanSession(prepared.sessionId))
-            assertEquals("completed", session.status)
+            assertEquals("failed", session.status)
             assertNull(session.reportJson)
             assertTrue(stores.rememberedPoliciesState.value.isEmpty())
         }

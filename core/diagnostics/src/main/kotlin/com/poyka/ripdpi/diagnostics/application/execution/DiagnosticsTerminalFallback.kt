@@ -5,8 +5,6 @@ import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
 import com.poyka.ripdpi.diagnostics.finalization.ScanFinalizationService
-import com.poyka.ripdpi.diagnostics.finalization.scopeReportJson
-import com.poyka.ripdpi.diagnostics.finalization.withLocalNetworkDeferrals
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
@@ -41,18 +39,13 @@ internal suspend fun persistTerminalOrCheckpointFallback(
                     prepared.pathMode == ScanPathMode.IN_PATH &&
                     activeScanRegistry.cancellationSummaryFor(prepared.sessionId) == null
                 ) {
-                    scanRecordStore.upsertScanSession(
-                        runningSession.copy(
-                            status = "failed",
-                            summary = finalizeFailure.message ?: "Diagnostics scan finalization failed",
-                            reportJson =
-                                prepared.scopeReportJson(
-                                    runningSession.reportJson
-                                        ?: outcome.reportJson.withLocalNetworkDeferrals(prepared, json),
-                                    json,
-                                ),
-                            finishedAt = System.currentTimeMillis(),
-                        ),
+                    persistPartialScanSession(
+                        runningSession,
+                        runningSession.reportJson ?: outcome.reportJson,
+                        prepared,
+                        scanRecordStore,
+                        json,
+                        failure = finalizeFailure.message ?: "Diagnostics scan finalization failed",
                     )
                 } else {
                     persistPartialScanSession(

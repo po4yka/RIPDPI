@@ -84,3 +84,9 @@ the observed socket and the measured phase.
 
 - **WHEN** the resumed VPN route is absent or revoked
 - **THEN** the scanner does not start the native DNS retry
+
+### Requirement: REQ-DIA-FALLBACK — Verify partial evidence
+
+- **WHEN** normal finalization cannot complete
+- **THEN** discard a malformed report or a report for another session, profile or path
+- **AND** retain matching partial measurements without recommendations
