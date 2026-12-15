@@ -79,12 +79,12 @@ data class BlockcheckUiState(
             it.dnsTampered ||
                 it.failureKind == StrategyProbeFailureKind.DnsTampered
         }
-    val applicableStrategies: List<RankedStrategyProbeResult>
+    val applicableStrategies: ImmutableList<RankedStrategyProbeResult>
         get() =
             if (runState == BlockcheckRunState.Complete && !cancelled && !applying) {
-                targetCoverage().confirmed
+                targetCoverage().confirmed.toImmutableList()
             } else {
-                emptyList()
+                persistentListOf()
             }
     val bestStrategy: RankedStrategyProbeResult? get() = applicableStrategies.firstOrNull()
     val primaryDiagnosis: BlockcheckSiteDiagnosis? = diagnoses.firstOrNull()
