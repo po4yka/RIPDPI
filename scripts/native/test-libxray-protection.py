@@ -67,7 +67,7 @@ def main() -> None:
         if args.stun:
             subprocess.run(["go", "mod", "edit", "-replace", f"github.com/pion/stun/v3={args.stun.resolve()}"],
                            cwd=source, check=True, timeout=30)
-        environment = dict(os.environ, GOFLAGS="-p=2")
+        environment = dict(os.environ, GOFLAGS="-p=2", GOMAXPROCS="2")
         if args.stun:
             subprocess.run(["go", "test", "-mod=mod", "-count=1", "-timeout=90s", "./..."],
                            cwd=args.stun, env=environment, check=True, timeout=900)
