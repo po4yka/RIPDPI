@@ -14,7 +14,6 @@ import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveExporter
 import com.poyka.ripdpi.diagnostics.finalization.RawPathSettlementBarrier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -56,7 +55,9 @@ class DefaultDiagnosticsBootstrapper
                     if (error is kotlinx.coroutines.CancellationException) throw error
                     logRuntimeHistoryBootstrapFailure(error)
                 }
-                traceStartupPhase("interrupted_scan_recovery") { recoverInterruptedScanSessions() }
+                traceStartupPhase("interrupted_scan_recovery") {
+                    scanRecordStore.interruptRunningScans(InterruptedScanSummary, System.currentTimeMillis())
+                }
                 if (importBundledProfilesOnInitialize) {
                     runCatching { traceStartupPhase("bundled_profile_import") { profileImporter.importProfiles() } }
                         .onFailure { error ->
@@ -96,36 +97,6 @@ class DefaultDiagnosticsBootstrapper
                 ) { "Policy handover event collection failed; resubscribing" }
                 delay(HandoverRetryBaseDelayMillis shl attempt.coerceAtMost(HandoverRetryMaxShift))
                 attempt += 1
-            }
-        }
-
-        private suspend fun recoverInterruptedScanSessions() {
-            val interrupted =
-                runCatching {
-                    scanRecordStore
-                        .observeRecentScanSessions()
-                        .first()
-                        .filter { it.status == "running" }
-                }.onFailure { error ->
-                    if (error is kotlinx.coroutines.CancellationException) throw error
-                    Logger.w(error, tag = LogTags.DIAGNOSTICS) { "Interrupted scan session recovery skipped" }
-                }.getOrNull() ?: return
-            interrupted.forEach { session ->
-                runCatching {
-                    scanRecordStore.upsertScanSession(
-                        session.copy(
-                            status = "failed",
-                            summary = InterruptedScanSummary,
-                            finishedAt = session.finishedAt ?: System.currentTimeMillis(),
-                        ),
-                    )
-                }.onFailure { error ->
-                    if (error is kotlinx.coroutines.CancellationException) throw error
-                    Logger.w(
-                        error,
-                        tag = LogTags.DIAGNOSTICS,
-                    ) { "Interrupted scan session ${session.id} left in running state" }
-                }
             }
         }
 

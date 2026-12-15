@@ -64,3 +64,8 @@ the observed socket and the measured phase.
 
 - **WHEN** a manual scan requests cancellation after a background scan finishes
 - **THEN** its cancellation message cannot overwrite the completed session or its report
+
+### Requirement: REQ-DIA-RECOVER — Recover the full scan history
+
+- **WHEN** the process restarts with interrupted scans
+- **THEN** recovery includes hidden sessions and sessions outside the visible history window

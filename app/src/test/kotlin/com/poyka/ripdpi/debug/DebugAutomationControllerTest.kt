@@ -374,6 +374,17 @@ class DebugAutomationControllerTest {
         override suspend fun getProbeResults(sessionId: String): List<ProbeResultEntity> =
             probeResults[sessionId].orEmpty()
 
+        override suspend fun interruptRunningScans(
+            summary: String,
+            now: Long,
+        ) {
+            sessions.value.filter { it.status == "running" }.forEach { session ->
+                upsertScanSession(
+                    session.copy(status = "failed", summary = summary, finishedAt = session.finishedAt ?: now),
+                )
+            }
+        }
+
         override suspend fun updateRunningSummary(
             sessionId: String,
             summary: String,

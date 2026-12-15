@@ -539,6 +539,17 @@ internal class FakeDiagnosticsHistoryStores :
         packVersions[version.packId] = version
     }
 
+    override suspend fun interruptRunningScans(
+        summary: String,
+        now: Long,
+    ) {
+        sessionsState.value.filter { it.status == "running" }.forEach { session ->
+            upsertScanSession(
+                session.copy(status = "failed", summary = summary, finishedAt = session.finishedAt ?: now),
+            )
+        }
+    }
+
     override suspend fun updateRunningSummary(
         sessionId: String,
         summary: String,

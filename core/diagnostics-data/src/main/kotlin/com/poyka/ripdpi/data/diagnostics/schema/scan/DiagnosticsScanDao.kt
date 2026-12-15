@@ -42,6 +42,15 @@ interface DiagnosticsScanDao {
     @Query("$ScanSessionProjection WHERE id = :sessionId LIMIT 1")
     suspend fun getScanSession(sessionId: String): ScanSessionEntity?
 
+    @Query(
+        "UPDATE scan_sessions SET status = 'failed', summary = :summary, finishedAt = COALESCE(finishedAt, :now) " +
+            "WHERE status = 'running'",
+    )
+    suspend fun interruptRunningScans(
+        summary: String,
+        now: Long,
+    )
+
     @Query("UPDATE scan_sessions SET summary = :summary WHERE id = :sessionId AND status = 'running'")
     suspend fun updateRunningSummary(
         sessionId: String,

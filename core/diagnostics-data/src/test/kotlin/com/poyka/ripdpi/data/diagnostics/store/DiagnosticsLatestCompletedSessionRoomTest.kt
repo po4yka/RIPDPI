@@ -12,6 +12,22 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class DiagnosticsLatestCompletedSessionRoomTest : DiagnosticsRoomStoreTestBase() {
     @Test
+    fun `recovery includes hidden sessions beyond the timeline window`() =
+        runTest {
+            val store = RoomDiagnosticsScanRecordStore(db, dao)
+            val hidden = scanSession("local", startedAt = 1, finishedAt = null)
+            store.upsertScanSession(hidden.copy(status = "running", launchOrigin = "home_detection_local"))
+            repeat(51) { index ->
+                store.upsertScanSession(hidden.copy(id = "other-$index", status = "running"))
+            }
+            store.interruptRunningScans("interrupted", 100)
+            for (id in listOf("local") + List(51) { "other-$it" }) {
+                assertEquals("failed", store.getScanSession(id)?.status)
+                assertEquals(100L, store.getScanSession(id)?.finishedAt)
+            }
+        }
+
+    @Test
     fun `late cancellation cannot overwrite a terminal report`() =
         runTest {
             val store = RoomDiagnosticsScanRecordStore(db, dao)
