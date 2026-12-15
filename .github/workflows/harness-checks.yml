@@ -94,6 +94,8 @@ jobs:
         run: python3 scripts/ci/check_harness_manifests.py
       - name: Validate harness references
         run: python3 scripts/ci/check_harness_links.py --strict
+      - name: Validate release guidance and workflow references
+        run: python3 scripts/ci/check_release_contract.py
       - name: Validate documented lint policy
         run: python3 scripts/ci/check_harness_policy.py
       - name: Validate locked Cargo commands
