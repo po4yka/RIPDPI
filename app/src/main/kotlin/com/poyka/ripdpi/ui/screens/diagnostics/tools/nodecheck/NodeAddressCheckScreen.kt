@@ -83,6 +83,12 @@ fun NodeAddressCheckScreen(
                     loading = state.running,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (state.failed) {
+                    Text(
+                        text = stringResource(R.string.diagnostics_error_start_failed),
+                        color = RipDpiThemeTokens.colors.destructive,
+                    )
+                }
                 NodeCheckResult(result = state.result, onExport = onExport)
                 NodeCheckPublicKey(publicKey = state.publicKey)
             }

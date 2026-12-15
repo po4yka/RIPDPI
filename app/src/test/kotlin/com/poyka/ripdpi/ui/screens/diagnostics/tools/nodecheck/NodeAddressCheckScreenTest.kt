@@ -26,6 +26,7 @@ import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsShareActions
 import com.poyka.ripdpi.ui.screens.diagnostics.sections.DiagnosticsToolsNavActions
 import com.poyka.ripdpi.ui.screens.diagnostics.sections.ToolsSection
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -76,6 +77,13 @@ class NodeAddressCheckScreenTest {
             assertEquals(false, finished.running)
         }
     }
+
+    @Test
+    fun `a key store error permits retry`() =
+        runTest {
+            assertNull(nodeOperation<String> { throw java.security.KeyStoreException() })
+            assertEquals("key", nodeOperation { "key" })
+        }
 
     private fun show(
         state: NodeAddressCheckUiState,

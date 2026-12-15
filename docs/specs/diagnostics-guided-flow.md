@@ -77,3 +77,8 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** the address, port or server name changes during a check
 - **THEN** the app discards the result for the previous target and does not offer its export.
+
+#### Scenario: Node check key unavailable
+
+- **WHEN** the key store fails
+- **THEN** the screen reports the error and permits another check.

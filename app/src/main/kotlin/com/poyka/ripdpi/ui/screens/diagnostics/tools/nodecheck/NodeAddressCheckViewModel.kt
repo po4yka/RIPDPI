@@ -7,6 +7,7 @@ import com.poyka.ripdpi.service.check.nodecheck.NodeAddressCheckRunner
 import com.poyka.ripdpi.service.check.nodecheck.canonicalNodeAddress
 import com.poyka.ripdpi.service.check.nodecheck.canonicalNodeServerName
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,7 @@ data class NodeAddressCheckUiState(
     val serverName: String = "",
     val publicKey: String = "",
     val running: Boolean = false,
+    val failed: Boolean = false,
     val result: NodeAddressCheckResult? = null,
 ) {
     val target: NodeAddressCheckTarget? get() = nodeCheckTarget(address, port, serverName)
@@ -69,8 +71,14 @@ class NodeAddressCheckViewModel
 
         init {
             viewModelScope.launch {
-                val key = withContext(Dispatchers.IO) { runner.publicKey() }
-                mutableState.update { it.copy(publicKey = key) }
+                val key = nodeOperation { runner.publicKey() }
+                mutableState.update { state ->
+                    if (state.running || state.publicKey.isNotEmpty()) {
+                        state
+                    } else {
+                        state.copy(publicKey = key.orEmpty(), failed = key == null)
+                    }
+                }
             }
         }
 
@@ -84,10 +92,28 @@ class NodeAddressCheckViewModel
         fun run() {
             val measured = state.value.target ?: return
             if (state.value.running) return
-            mutableState.update { it.copy(running = true, result = null) }
+            mutableState.update { it.copy(running = true, result = null, failed = false) }
             viewModelScope.launch {
-                val result = runner.run(measured.address, measured.port, measured.serverName)
-                mutableState.update { it.finished(measured, result) }
+                val response =
+                    nodeOperation {
+                        runner.publicKey() to runner.run(measured.address, measured.port, measured.serverName)
+                    }
+                mutableState.update { state ->
+                    if (response == null) {
+                        state.copy(running = false, failed = state.target == measured)
+                    } else {
+                        state.finished(measured, response.second).copy(publicKey = response.first)
+                    }
+                }
             }
         }
+    }
+
+internal suspend fun <T> nodeOperation(operation: suspend () -> T): T? =
+    try {
+        withContext(Dispatchers.IO) { operation() }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
