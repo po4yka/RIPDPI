@@ -68,3 +68,12 @@ The current TUIC provider MUST reject zero_rtt=true as unsupported before networ
 
 - **WHEN** a caller supplies a TUIC profile with zero_rtt=true
 - **THEN** validation returns an explicit unsupported error before resolution or connection; zero_rtt=false retains the normal path.
+
+### Requirement: REQ-REALITY-TIMEOUT — Bound REALITY handshakes
+
+Every native REALITY TLS handshake MUST return a timeout error after ten seconds without completion.
+
+#### Scenario: Unresponsive peer
+
+- **WHEN** the peer accepts TCP and never responds to ClientHello
+- **THEN** the client returns a timeout without sending a VLESS request.

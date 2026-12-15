@@ -398,7 +398,10 @@ where
     //    await point during `ssl_add_client_hello`.
     let stream_builder = tokio_boring::SslStreamBuilder::new(ssl, RealityRecordStream::new(stream));
     let mut handshake = DropOrdered { resource: Box::pin(stream_builder.connect()), guard: hook_guard };
-    let tls_stream = match handshake.resource.as_mut().await {
+    let handshake_result = tokio::time::timeout(std::time::Duration::from_secs(10), handshake.resource.as_mut())
+        .await
+        .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "REALITY TLS handshake timed out"))?;
+    let tls_stream = match handshake_result {
         Ok(stream) => stream,
         Err(_) if !handshake.guard.was_successful() => {
             return Err(io::Error::other("Reality client_hello_cb failed before the TLS flight was sent"));

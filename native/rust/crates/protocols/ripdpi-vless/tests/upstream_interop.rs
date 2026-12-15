@@ -249,11 +249,10 @@ async fn stalled_or_closed_connections_are_bounded() {
     tokio::time::timeout(DEADLINE, async {
         let target = endpoint("RIPDPI_OUTBOUND_TCP").to_string();
         let stalled = config("RIPDPI_OUTBOUND_STALL_RELAY", "");
-        assert!(
-            tokio::time::timeout(Duration::from_millis(200), VlessRealityClient::connect(&stalled, &target))
-                .await
-                .is_err()
-        );
+        let Err(error) = VlessRealityClient::connect(&stalled, &target).await else {
+            panic!("stalled peer completed the handshake");
+        };
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
         let good = config("RIPDPI_OUTBOUND_INTEROP_ENDPOINT", "");
         let mut stream = VlessRealityClient::connect(&good, &endpoint("RIPDPI_OUTBOUND_STALL").to_string())
             .await
