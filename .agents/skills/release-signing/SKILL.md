@@ -1,6 +1,6 @@
 ---
 name: release-signing
-description: 'Reference for RIPDPI release signing config and versioning. Use when touching signing config or version bumps. Keep rules: r8-jni-keep-rules. Tagging and publishing: ripdpi-release.'
+description: 'Reference for RIPDPI release signing config and versioning. Use when touching signing config or version bumps. Use ripdpi-release for tags and publishing.'
 ---
 
 # Release Signing
@@ -63,7 +63,7 @@ When adding a new JNI binding class, add a keep rule to the module's `consumer-r
 }
 ```
 
-A Kotlin callback invoked by name from native code (not a native method itself) needs a different keep shape; see the `.agents/skills/r8-jni-keep-rules/SKILL.md` decision tree for that case and for the general JNI keep-rule failure modes.
+If native code calls a Kotlin callback by name, keep the method on the interface and its implementations. Follow the `SshProbeSocketController` rules in `core/engine/consumer-rules.pro`.
 
 ## Versioning
 
@@ -127,8 +127,6 @@ before the signed-candidate environment. This catches:
 ## See Also
 
 - `.agents/skills/ripdpi-release/SKILL.md` -- the gated tag/publish workflow this skill hands off to
-- `.agents/skills/r8-jni-keep-rules/SKILL.md` -- general JNI/route/proto keep-rule decision tree
-- `.agents/skills/ci-workflow-authoring/SKILL.md` -- CI pipeline guidance
 - `quality/release-gates/release-contract.json` -- machine-readable release flow
 - `.github/workflows/release-candidate.yml` -- signed candidate production
 - `.github/workflows/release.yml` -- tag-bound candidate promotion
