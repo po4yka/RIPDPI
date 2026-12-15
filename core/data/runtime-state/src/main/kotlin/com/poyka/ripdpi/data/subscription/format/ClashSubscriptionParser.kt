@@ -262,6 +262,10 @@ object ClashSubscriptionParser {
         val server = node.requireString("server", index)
         val serverPort = node.requirePort("port", index)
         val uuid = node.requireString("uuid", index)
+        val udpEnabled =
+            node.get<YamlNode>("udp")?.let {
+                (it as? YamlScalar)?.content?.toBooleanStrictOrNull() ?: error("node $index vless has invalid udp")
+            } ?: false
         // Detect REALITY: reality-opts.public-key is non-empty.
         val realityPublicKey = node.nestedString("reality-opts", "public-key")
         val fingerprint = node.string("client-fingerprint")
@@ -276,6 +280,7 @@ object ClashSubscriptionParser {
                 server = server,
                 serverPort = serverPort,
                 uuid = uuid,
+                udpEnabled = udpEnabled,
                 realityPublicKey = realityPublicKey,
                 realityShortId = node.nestedString("reality-opts", "short-id").orEmpty(),
                 serverName = node.string("servername") ?: node.string("sni") ?: server,
@@ -290,6 +295,7 @@ object ClashSubscriptionParser {
                 server = server,
                 serverPort = serverPort,
                 uuid = uuid,
+                udpEnabled = udpEnabled,
             )
         }
     }

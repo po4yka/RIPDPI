@@ -29,7 +29,11 @@ fun mapRelayProfile(
     val udpEnabled =
         relayProfileSupportsUdpAssociation(
             relayKind,
-            true,
+            when (profile) {
+                is ProxyProfile.Vless -> profile.udpEnabled
+                is ProxyProfile.VlessReality -> profile.udpEnabled
+                else -> true
+            },
             vlessTransport,
             vlessFlow,
             shadowsocksMethod = (profile as? ProxyProfile.Shadowsocks)?.method,

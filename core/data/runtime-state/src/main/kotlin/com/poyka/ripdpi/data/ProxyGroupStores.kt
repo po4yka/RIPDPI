@@ -193,6 +193,7 @@ sealed interface ProxyProfile {
         val xhttpHost: String? = null,
         val xhttpMode: String = RelayXhttpModeAuto,
         val xhttpMaxConnections: Int? = null,
+        val udpEnabled: Boolean = true,
     ) : ProxyProfile
 
     /**
@@ -225,6 +226,7 @@ sealed interface ProxyProfile {
         /** xhttp mode (`auto`, `stream-up`, or `stream-one`); used only when xhttp transport is active. */
         val xhttpMode: String = RelayXhttpModeAuto,
         val xhttpMaxConnections: Int? = null,
+        val udpEnabled: Boolean = true,
     ) : ProxyProfile
 
     @Serializable

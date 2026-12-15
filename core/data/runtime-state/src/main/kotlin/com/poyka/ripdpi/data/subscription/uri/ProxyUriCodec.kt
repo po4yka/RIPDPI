@@ -87,11 +87,18 @@ object ProxyUriCodec {
         try {
             when (profile) {
                 is ProxyProfile.Vless -> {
-                    if (profile.xhttpMaxConnections == null) encodeVless(profile) else null
+                    if (profile.udpEnabled && profile.xhttpMaxConnections == null) encodeVless(profile) else null
                 }
 
                 is ProxyProfile.VlessReality -> {
-                    if (profile.xhttpMaxConnections == null) encodeVlessReality(profile) else null
+                    val tcpOnly = profile.xhttpPath == null && profile.xhttpHost == null && profile.flow.isEmpty()
+                    if ((profile.udpEnabled || tcpOnly) &&
+                        profile.xhttpMaxConnections == null
+                    ) {
+                        encodeVlessReality(profile)
+                    } else {
+                        null
+                    }
                 }
 
                 is ProxyProfile.Trojan -> {

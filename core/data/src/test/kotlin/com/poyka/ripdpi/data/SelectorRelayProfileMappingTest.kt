@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.relay.RelayVlessFlowVisionUdp443
 import com.poyka.ripdpi.data.relay.validateNativeRelayProfile
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
+import com.poyka.ripdpi.data.subscription.format.ClashSubscriptionParser
 import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import com.poyka.ripdpi.serialization.RipDpiJson
@@ -22,6 +23,41 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SelectorRelayProfileMappingTest {
+    @Test
+    fun `TCP only VLESS survives storage without enabling UDP or unsafe sharing`() {
+        val key = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        val clash =
+            """
+            proxies:
+              - type: vless
+                server: relay.example
+                port: 443
+                uuid: example
+                flow: xtls-rprx-vision
+                reality-opts: {public-key: "$key"}
+                udp: false
+            """.trimIndent()
+        val member = ClashSubscriptionParser.parse(clash, "group").profiles.single()
+        val singBox = """{"type":"vless","server":"relay.example","server_port":443,"uuid":"example",
+            "network":"tcp","flow":"xtls-rprx-vision","tls":{"enabled":true,"reality":{"public_key":"$key"}}}"""
+        val plain = """{"type":"vless","server":"relay.example","server_port":443,"uuid":"example",
+            "network":"tcp","transport":{"type":"xhttp"},"tls":{"enabled":true}}"""
+        for (profile in listOf(member, tcpOnlyVless(singBox), tcpOnlyVless(plain))) {
+            val stored = storedProfile(profile)
+            assertFalse(checkNotNull(mapRelayProfile(stored)).profile.udpEnabled)
+            assertNull(ProxyUriCodec.encodeOrNull(stored))
+        }
+        val omitted = ClashSubscriptionParser.parse(clash.replace("udp: false", ""), "group").profiles.single()
+        assertFalse(checkNotNull(mapRelayProfile(omitted)).profile.udpEnabled)
+        val tcp = (member as ProxyProfile.VlessReality).copy(flow = "")
+        assertTrue(ProxyUriCodec.encodeOrNull(tcp) != null)
+        val enabled = ClashSubscriptionParser.parse(clash.replace("udp: false", "udp: true"), "group")
+        assertTrue(checkNotNull(mapRelayProfile(enabled.profiles.single())).profile.udpEnabled)
+    }
+
+    private fun tcpOnlyVless(input: String): ProxyProfile =
+        (SingBoxSubscriptionParser.parse(input, "group") as SingBoxParseResult.Success).profiles.single()
+
     @Test
     fun `typed TUIC survives profile storage and maps all native options`() {
         val imported =

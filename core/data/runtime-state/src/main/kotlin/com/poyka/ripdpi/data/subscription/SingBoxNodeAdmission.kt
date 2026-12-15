@@ -43,7 +43,12 @@ internal fun unsupportedSingBoxConnectionOptions(
     val option =
         when {
             obj["detour"]?.let { it != JsonPrimitive("") } == true -> "detour"
+
             multiplexEnabled -> "multiplex"
+
+            obj["type"]?.let { (it as? JsonPrimitive)?.content.equals("vless", ignoreCase = true) } == true &&
+                obj["network"]?.let { it != JsonPrimitive("tcp") } == true -> "network"
+
             else -> return null
         }
     return SingBoxSkippedNode(index, label, SingBoxSkipReason.UNSUPPORTED_TRANSPORT, option)

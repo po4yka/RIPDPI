@@ -42,3 +42,8 @@ The importer MUST preserve explicit Vision, empty flow, and omitted no-flow for 
 
 - **WHEN** a Clash VLESS node requests enabled smux, unsupported encryption or an encoding other than XUDP
 - **THEN** reject the node with a fixed reason before activation
+
+#### Scenario: TCP-only VLESS
+
+- **WHEN** Clash omits or disables UDP or sing-box sets network to tcp
+- **THEN** keep UDP disabled after storage and refuse share links that lose the restriction. Reject unsupported network policies.

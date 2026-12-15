@@ -18,6 +18,17 @@ class SingBoxSubscriptionParserTest {
     private val groupId = "sub-singbox"
 
     @Test
+    fun `VLESS refuses network policies the profile cannot preserve`() {
+        for (network in listOf("udp", "invalid")) {
+            val payload = """{"type":"vless","server":"relay.example","server_port":443,
+                "uuid":"example","network":"$network"}"""
+            val result = success(SingBoxSubscriptionParser.parse(payload, groupId))
+            assertTrue(result.profiles.isEmpty())
+            assertEquals("network", result.skipped.single().detail)
+        }
+    }
+
+    @Test
     fun `rejects insecure subscription mirror metadata as a unit`() {
         val payload = """{"outbounds":[],"ripdpi":{"schema_version":3,"subscription_mirrors":[
             {"id":"direct","url":"http://mirror.example/sub/device","token":"device-token","transport":"direct"}
