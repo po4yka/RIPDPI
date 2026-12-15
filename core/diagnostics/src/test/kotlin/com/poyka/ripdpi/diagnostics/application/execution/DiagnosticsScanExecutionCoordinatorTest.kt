@@ -983,7 +983,7 @@ class DiagnosticsScanDnsCorrectedReprobeTest {
                 fixtures.runtimeCoordinator.updateInPathRouteLease(
                     DiagnosticsInPathRouteLease(
                         runtimeId = "vpn-runtime",
-                        routeGeneration = 7,
+                        routeGeneration = 1,
                         issuedRevision = 1L,
                         host = "127.0.0.1",
                         port = 19080,

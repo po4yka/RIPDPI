@@ -1362,6 +1362,8 @@ internal fun completedRawPathExecutionResult(
                     RawPathRuntimeContext(
                         status = RawPathRuntimeStatus.Running,
                         mode = Mode.VPN,
+                        runtimeId = "vpn-runtime",
+                        routeGeneration = 1L,
                     ),
             ),
         executionOutcome = executionOutcome,

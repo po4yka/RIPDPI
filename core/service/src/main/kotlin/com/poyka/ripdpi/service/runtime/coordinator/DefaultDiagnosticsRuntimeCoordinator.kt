@@ -65,7 +65,7 @@ internal class DefaultDiagnosticsRuntimeCoordinator
         private val appSettingsRepository: AppSettingsRepository,
         private val runtimeResumeIntentTracker: RuntimeResumeIntentTracker,
         private val serviceController: ServiceController,
-        serviceRuntimeRegistry: ServiceRuntimeRegistry,
+        private val serviceRuntimeRegistry: ServiceRuntimeRegistry,
         vpnRouteEvidenceProvider: VpnRouteEvidenceProvider,
     ) : DiagnosticsRuntimeCoordinator {
         private val inPathRouteLeaseAccess =
@@ -302,6 +302,12 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                     }
                 }
             val (postStatus, postMode) = serviceStateStore.status.value
+            val route =
+                if (postStatus == AppStatus.Running && postMode == Mode.VPN) {
+                    serviceRuntimeRegistry.current(Mode.VPN)?.diagnosticsInPathRouteLease
+                } else {
+                    null
+                }
             return RawPathExecutionSettlement(
                 rawWindowGeneration = activeWindow.rawWindowGeneration,
                 resumeIntentGeneration = activeWindow.resumeLease.generation,
@@ -314,6 +320,8 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                     RawPathRuntimeContext(
                         status = postStatus.toRawPathRuntimeStatus(),
                         mode = postMode,
+                        runtimeId = route?.runtimeId,
+                        routeGeneration = route?.routeGeneration,
                     ),
                 restoreFailure = restoration.failure,
             )

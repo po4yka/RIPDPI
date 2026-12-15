@@ -3,6 +3,7 @@ package com.poyka.ripdpi.data.status
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class RawPathExecutionResult(
@@ -71,6 +72,9 @@ enum class RawPathExecutionSettlementOutcome {
 data class RawPathRuntimeContext(
     @SerialName("status") val status: RawPathRuntimeStatus? = null,
     @SerialName("mode") val mode: Mode? = null,
+    // A restored route authorizes a retry in this process only. Never export its identity.
+    @Transient val runtimeId: String? = null,
+    @Transient val routeGeneration: Long? = null,
 )
 
 @Serializable

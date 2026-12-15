@@ -68,6 +68,24 @@ class DiagnosticsDnsReprobeCancellationTest {
         }
 
     @Test
+    fun `a valid lease on a replacement vpn cannot authorize the previous retry`() =
+        runTest {
+            val scenario = ownedReprobeCancellationScenario(backgroundScope)
+            val replacement = testInPathRouteLease().copy(runtimeId = "replacement")
+            scenario.fixtures.runtimeCoordinator.updateInPathRouteLease(replacement)
+            scenario.fixtures.coordinator.execute(
+                scenario.prepared,
+                BridgeSessionHandle(scenario.originalBridge, scenario.prepared.sessionId, false),
+                rawPathRunner = ::runSettledRawPathBlock,
+            )
+            assertNull(scenario.bridgeFactory.bridge.startedSessionId)
+            assertTrue(
+                scenario.stores.sessionsState.value
+                    .any { it.summary.contains("Restored VPN was replaced") },
+            )
+        }
+
+    @Test
     fun `revoked vpn lease stops dns reprobe before bridge startup`() =
         runTest {
             val scenario = ownedReprobeCancellationScenario(backgroundScope)

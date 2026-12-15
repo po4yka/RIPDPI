@@ -100,3 +100,9 @@ the observed socket and the measured phase.
 
 - **WHEN** a valid checkpoint fits in the inline report column
 - **THEN** the scanner stores the report and all probe rows in one transaction
+
+### Requirement: REQ-DIA-DNS-IDENTITY — Bind retries to the restored runtime
+
+- **WHEN** the VPN runtime or its route generation changes after restoration
+- **THEN** the scanner skips the native DNS retry even if the new route has a valid lease
+- **AND** the restored route identity remains in memory and does not enter the persisted report

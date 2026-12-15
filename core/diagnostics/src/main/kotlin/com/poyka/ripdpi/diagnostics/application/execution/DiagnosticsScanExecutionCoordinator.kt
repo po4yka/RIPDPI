@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.status.RawPathExecutionCancelledException
 import com.poyka.ripdpi.data.status.RawPathExecutionOutcome
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.status.RawPathExecutionSettlementOutcome
+import com.poyka.ripdpi.data.status.RawPathRuntimeContext
 import com.poyka.ripdpi.data.status.RawPathRuntimeStatus
 import com.poyka.ripdpi.diagnostics.application.DiagnosticsScanRequestFactory
 import com.poyka.ripdpi.diagnostics.domain.PreparedDiagnosticsScan
@@ -109,10 +110,12 @@ internal class DiagnosticsScanExecutionCoordinator
                 if (
                     outcome.failure == null &&
                     outcome.externalCancellation == null &&
-                    outcome.finalizationResult?.shouldReprobeWithCorrectedDns == true
+                    outcome.finalizationResult?.shouldReprobeWithCorrectedDns == true &&
+                    outcome.restoredRoute != null
                 ) {
                     runDnsCorrectedReprobe(
                         original = prepared,
+                        restoredRoute = outcome.restoredRoute,
                         finalizationResult = requireNotNull(outcome.finalizationResult),
                         ownerId = ownerId,
                         onReserved = cleanupPrimary,
@@ -140,6 +143,7 @@ internal class DiagnosticsScanExecutionCoordinator
             var finalizationResult: ScanFinalizationResult? = null
             var externalCancellation: CancellationException? = null
             var failure: Throwable? = null
+            var restoredRoute: RawPathRuntimeContext? = null
             var rawPathSettlementPersisted = false
             var rawPathTerminalBarrierIncomplete = false
             try {
@@ -168,13 +172,12 @@ internal class DiagnosticsScanExecutionCoordinator
                             throw RawPathExecutionFailureException(recovery.result)
                         }
                         val settlement = recovery.result.settlement
-                        if (
-                            settlement.outcome != RawPathExecutionSettlementOutcome.Restored ||
-                            settlement.postRuntimeContext.status != RawPathRuntimeStatus.Running ||
-                            settlement.postRuntimeContext.mode != Mode.VPN
-                        ) {
-                            finalizationResult = finalizationResult?.copy(shouldReprobeWithCorrectedDns = false)
-                        }
+                        restoredRoute =
+                            settlement.postRuntimeContext.takeIf { context ->
+                                settlement.outcome == RawPathExecutionSettlementOutcome.Restored &&
+                                    context.status == RawPathRuntimeStatus.Running && context.mode == Mode.VPN &&
+                                    context.runtimeId != null && context.routeGeneration != null
+                            }
                         currentCoroutineContext().ensureActive()
                     }
 
@@ -208,6 +211,7 @@ internal class DiagnosticsScanExecutionCoordinator
                 failure = error
             }
             return PrimaryScanOutcome(
+                restoredRoute = restoredRoute,
                 failure = failure,
                 finalizationResult = finalizationResult,
                 externalCancellation = externalCancellation,
@@ -475,6 +479,7 @@ internal class DiagnosticsScanExecutionCoordinator
         }
 
         private suspend fun runDnsCorrectedReprobe(
+            restoredRoute: RawPathRuntimeContext,
             original: PreparedDiagnosticsScan,
             finalizationResult: ScanFinalizationResult,
             ownerId: String?,
@@ -517,6 +522,10 @@ internal class DiagnosticsScanExecutionCoordinator
                         )
                     reprobePollingState = routePollingState(reprobe)
                     val lease = checkNotNull(reprobe.inPathRouteLease) { "DNS re-probe requires a VPN route" }
+                    check(
+                        lease.runtimeId == restoredRoute.runtimeId &&
+                            lease.routeGeneration == restoredRoute.routeGeneration,
+                    ) { "Restored VPN was replaced before DNS re-probe" }
                     check(runtimeCoordinator.validateInPathRouteLease(lease) == null) {
                         "VPN route changed before DNS re-probe"
                     }
@@ -628,6 +637,7 @@ private fun Throwable.summaryForScan(
 ): String = activeScanRegistry.cancellationSummaryFor(sessionId) ?: message ?: "Diagnostics scan failed"
 
 private data class PrimaryScanOutcome(
+    val restoredRoute: RawPathRuntimeContext?,
     val failure: Throwable?,
     val finalizationResult: ScanFinalizationResult?,
     val externalCancellation: CancellationException?,
