@@ -450,6 +450,7 @@ internal class DiagnosticsScanExecutionCoordinator
                     }
                 } finally {
                     runCatching { bridgeExecutionService.destroy(handle) }
+                    prepared.finishKeylog()
                     activeScanRegistry.removePreparedScan(prepared.sessionId)
                     if (prepared.exposeProgress) {
                         activeScanRegistry.updateProgress(prepared.sessionId, null)
@@ -616,9 +617,25 @@ internal class DiagnosticsScanExecutionCoordinator
             activeScanRegistry.removePreparedScan(reprobe.sessionId)
             reprobeHandle?.let { handle ->
                 runCatching { bridgeExecutionService.destroy(handle) }
+                reprobe.finishKeylog()
             }
         }
     }
+
+private suspend fun PreparedDiagnosticsScan.finishKeylog() {
+    val path = tlsKeylogPath ?: return
+    withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            com.poyka.ripdpi.diagnostics.dpi.reach
+                .TlsKeylogRunFinalizer()
+                .finishRun(path)
+        }.onFailure { error ->
+            if (error is Error || error is CancellationException) throw error
+            co.touchlab.kermit.Logger
+                .w { "Could not rotate diagnostic TLS key log" }
+        }
+    }
+}
 
 private const val ServiceResumeWaitAttempts = 50
 private const val ServiceResumeWaitDelayMs = 200L

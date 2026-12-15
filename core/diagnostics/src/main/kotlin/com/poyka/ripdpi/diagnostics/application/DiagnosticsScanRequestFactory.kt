@@ -177,6 +177,7 @@ internal class DiagnosticsScanRequestFactory
                 intent = intent,
                 context = scanContext,
                 plan = plan,
+                tlsKeylogPath = engineRequest.diagnosticTlsKeylogPath,
                 requestJson = json.encodeToString(EngineScanRequestWire.serializer(), engineRequest),
                 scanOrigin = DiagnosticsScanOrigin.DNS_CORRECTED_REPROBE,
                 includePublicIpInSnapshots = original.includePublicIpInSnapshots,
@@ -323,6 +324,7 @@ internal class DiagnosticsScanRequestFactory
                 intent = intent,
                 context = scanContext,
                 plan = plan,
+                tlsKeylogPath = engineRequest.diagnosticTlsKeylogPath,
                 requestJson =
                     json.encodeToString(
                         com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire

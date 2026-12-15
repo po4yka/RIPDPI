@@ -41,8 +41,9 @@ class TlsKeylogWriter(
         mutex.withLock {
             path.parentFile?.mkdirs()
             if (!path.exists()) path.writeText("")
-            val rotated = File("${path.absolutePath}.$timestampSeconds")
-            if (rotated.exists()) rotated.delete()
+            val destination = File("${path.absolutePath}.$timestampSeconds")
+            val rotated =
+                if (destination.exists()) File("$destination.${java.util.UUID.randomUUID()}") else destination
             check(path.renameTo(rotated)) { "Failed to rotate TLS keylog file" }
             path.writeText("")
             rotated
@@ -64,6 +65,21 @@ class TlsKeylogWriter(
 }
 
 fun diagnosticTlsKeylogDirectory(appFilesDir: File): File = appFilesDir.canonicalFile.resolve("keylogs")
+
+fun purgeExpiredDiagnosticKeylogs(
+    appFilesDir: File,
+    nowMs: Long = System.currentTimeMillis(),
+) {
+    val directory = diagnosticTlsKeylogDirectory(appFilesDir)
+    if (!directory.exists()) return
+    check(!Files.isSymbolicLink(directory.toPath()) && directory.canonicalFile == directory)
+    val cutoff = nowMs - KeylogRetentionPolicy().maxAgeMs
+    checkNotNull(directory.listFiles()).forEach { file ->
+        if (!Files.isSymbolicLink(file.toPath()) && file.isFile && file.lastModified() <= cutoff) {
+            Files.deleteIfExists(file.toPath())
+        }
+    }
+}
 
 class TlsKeylogPathValidator(
     private val appFilesDir: File,

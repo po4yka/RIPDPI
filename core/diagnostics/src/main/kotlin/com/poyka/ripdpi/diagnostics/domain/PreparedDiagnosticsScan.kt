@@ -40,4 +40,5 @@ internal data class PreparedDiagnosticsScan(
     val inPathRouteLease: DiagnosticsInPathRouteLease? = null,
     val localNetworkDeferrals: List<ProbeResult> = emptyList(),
     val networkScope: DiagnosticsNetworkScope? = null,
+    val tlsKeylogPath: String? = null,
 )

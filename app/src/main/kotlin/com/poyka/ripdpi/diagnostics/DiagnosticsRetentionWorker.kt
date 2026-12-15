@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryRetentionStore
+import com.poyka.ripdpi.diagnostics.dpi.reach.purgeExpiredDiagnosticKeylogs
 import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFileStore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -33,6 +34,7 @@ class DiagnosticsRetentionWorker
     ) : CoroutineWorker(appContext, workerParams) {
         override suspend fun doWork(): Result =
             runCatching {
+                purgeExpiredDiagnosticKeylogs(applicationContext.filesDir)
                 trimDiagnosticsHistory(settingsRepository.snapshot().diagnosticsHistoryRetentionDays, retentionStore)
                 cleanupDiagnosticsPcapFiles(archiveFileStore)
             }.fold(

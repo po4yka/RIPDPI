@@ -55,3 +55,10 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** TLS reachability confirms compatible CDN DNS variation
 - **THEN** profile history MUST count the same healthy observation as the scan view
+
+### Requirement: REQ-DGN-KEYLOG — Limit the lifetime of debug keys
+
+#### Scenario: Limit the lifetime of debug keys
+
+- **WHEN** a scan with diagnostic key logging ends or the process exits
+- **THEN** the app MUST rotate the log after normal cleanup and remove abandoned logs at the first retention pass after 24 hours

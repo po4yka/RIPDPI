@@ -73,6 +73,21 @@ class TlsKeylogWriterTest {
         assertTrue(fresh.exists())
     }
 
+    @Test
+    fun cleanupIncludesAbandonedLogsAndKeepsOtherFiles() {
+        val root = createTempDirectory().toFile()
+        val directory = diagnosticTlsKeylogDirectory(root).apply { mkdirs() }
+        val old = directory.resolve("tls.keys").apply { writeText("old") }
+        val fresh = directory.resolve("other.keys.2").apply { writeText("fresh") }
+        val outside = root.resolve("tls.keys").apply { writeText("keep") }
+        val now = fresh.lastModified()
+        assertTrue(old.setLastModified(now - KeylogRetentionPolicy().maxAgeMs))
+        purgeExpiredDiagnosticKeylogs(root, now)
+        assertFalse(old.exists())
+        assertTrue(fresh.exists())
+        assertTrue(outside.exists())
+    }
+
     private fun tempFile(): File = createTempDirectory().toFile().resolve("tls.keys")
 
     private val Int.hoursMs: Long get() = this * 60L * 60L * 1_000L
