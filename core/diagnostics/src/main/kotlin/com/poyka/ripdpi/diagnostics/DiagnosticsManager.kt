@@ -267,6 +267,25 @@ data class DiagnosticsHomeRunOptions(
 
 @Module
 @InstallIn(SingletonComponent::class)
+abstract class DiagnosticsStorageModule {
+    @Binds
+    @Singleton
+    abstract fun bindProbeResultCache(cache: DefaultProbeResultCache): ProbeResultCache
+
+    @Binds
+    @IntoSet
+    abstract fun bindProbeResultCacheTrimmable(cache: DefaultProbeResultCache): TrimmableCache
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideDiagnosticsArchiveIdGenerator(): DiagnosticsArchiveIdGenerator =
+            DiagnosticsArchiveIdGenerator { UUID.randomUUID().toString() }
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
 abstract class DiagnosticsManagerModule {
     @Binds
     @Singleton
@@ -330,14 +349,6 @@ abstract class DiagnosticsManagerModule {
 
     @Binds
     @Singleton
-    abstract fun bindProbeResultCache(cache: DefaultProbeResultCache): ProbeResultCache
-
-    @Binds
-    @IntoSet
-    abstract fun bindProbeResultCacheTrimmable(cache: DefaultProbeResultCache): TrimmableCache
-
-    @Binds
-    @Singleton
     abstract fun bindLastExitInspector(inspector: DefaultLastExitInspector): LastExitInspector
 
     @Binds
@@ -370,11 +381,6 @@ abstract class DiagnosticsManagerModule {
         @Singleton
         fun provideDiagnosticsArchiveClock(): DiagnosticsArchiveClock =
             DiagnosticsArchiveClock { System.currentTimeMillis() }
-
-        @Provides
-        @Singleton
-        fun provideDiagnosticsArchiveIdGenerator(): DiagnosticsArchiveIdGenerator =
-            DiagnosticsArchiveIdGenerator { UUID.randomUUID().toString() }
 
         @Provides
         @Singleton
