@@ -537,6 +537,7 @@ mod tests {
                 matrix("b", "global", "cdn", "matrix_target_transport_failed", "tcp"),
                 single("selective_availability_summary", summary),
                 single("quic_reachability", "quic_timeout"),
+                ProbeResult { target: "second".into(), ..single("quic_reachability", "quic_timeout") },
             ];
             build_report(
                 ReportBuildContext {
