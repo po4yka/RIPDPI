@@ -23,8 +23,16 @@ class HistoryActionsTest {
     @Test
     fun `run comparisons require the same measured targets and completed reports`() {
         val ok = ProbeResult("strategy_http", "example.org", "http_ok")
-        val first = historyDiagnosticsDetail("a").copy(results = listOf(ok))
-        val second = historyDiagnosticsDetail("b").copy(results = listOf(ok.copy(outcome = "http_unreachable")))
+        val firstRun = historyDiagnosticsDetail("a")
+        val secondRun = historyDiagnosticsDetail("b")
+        val report = requireNotNull(firstRun.session.report).copy(packVersions = mapOf("controls" to 1))
+        val first = firstRun.copy(session = firstRun.session.copy(report = report), results = listOf(ok))
+        val second =
+            secondRun.copy(
+                session = secondRun.session.copy(report = report),
+                results = listOf(ok.copy(outcome = "http_unreachable")),
+            )
+        assertNull(compareRuns(firstRun, secondRun))
         val scores = requireNotNull(compareRuns(first, second))
         assertEquals("1 / 1", scores.selected)
         assertEquals("0 / 1", scores.other)

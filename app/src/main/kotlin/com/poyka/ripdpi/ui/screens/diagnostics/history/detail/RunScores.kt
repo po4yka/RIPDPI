@@ -17,7 +17,8 @@ internal fun compareRuns(
 ): RunScores? {
     if (selected.session.id == other.session.id || selected.session.profileId != other.session.profileId) return null
     if (!selected.isFinishedRun() || !other.isFinishedRun()) return null
-    if (selected.session.report?.packVersions != other.session.report?.packVersions) return null
+    val versions = selected.session.report?.packVersions
+    if (versions.isNullOrEmpty() || versions != other.session.report?.packVersions) return null
     if (selected.probeCounts() != other.probeCounts()) return null
     return RunScores(selected.checkScore() ?: return null, other.checkScore() ?: return null)
 }
