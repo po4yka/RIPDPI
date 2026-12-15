@@ -3,12 +3,14 @@ package com.poyka.ripdpi.ui.screens.diagnostics.sections
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsActionUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsLatestAuditUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusDiagnosticsUiState
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsLiveUiModel
@@ -124,6 +126,23 @@ class DiagnosticsOutcomeTest {
         assertPrimaryOperation("advanced", "Check network")
     }
 
+    @Test
+    fun `unavailable network check remains disabled after disclosure`() {
+        composeRule.setContent {
+            RipDpiTheme {
+                DiagnosticsScreen(
+                    uiState = DiagnosticsScreenUiState(uiPersona = "simple"),
+                    pagerState = rememberPagerState { DiagnosticsSection.entries.size },
+                    actions = DiagnosticsScreenActions(),
+                )
+            }
+        }
+        val button = composeRule.onNodeWithTag(RipDpiTestTags.DiagnosticsOverviewRunScanAction)
+        button.assertIsNotEnabled()
+        composeRule.onNodeWithTag(RipDpiTestTags.DiagnosticsExpertToggle).performClick()
+        button.assertIsNotEnabled()
+    }
+
     private fun assertPrimaryOperation(
         persona: String,
         label: String,
@@ -133,7 +152,14 @@ class DiagnosticsOutcomeTest {
         composeRule.setContent {
             RipDpiTheme {
                 DiagnosticsScreen(
-                    uiState = DiagnosticsScreenUiState(uiPersona = persona),
+                    uiState =
+                        DiagnosticsScreenUiState(
+                            uiPersona = persona,
+                            homeDiagnostics =
+                                StatusDiagnosticsUiState(
+                                    analysisAction = StatusDiagnosticsActionUiState(enabled = true),
+                                ),
+                        ),
                     pagerState = rememberPagerState { DiagnosticsSection.entries.size },
                     actions =
                         DiagnosticsScreenActions(
