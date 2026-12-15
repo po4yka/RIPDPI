@@ -8,7 +8,12 @@ TBD - created by archiving change diagnostic-transfer-verdict. Update Purpose af
 
 ### Requirement: REQ-DGN-1795277862388284-001 — Observe the stages of a bounded HTTPS control transfer
 
-An in-path strategy scan SHALL use the current diagnostic transport for at most one bounded HTTPS control transfer. It SHALL preserve the last confirmed stage when communication stops before the body completes.
+An in-path strategy scan SHALL use the current diagnostic transport for at most one bounded HTTPS transfer per non-domestic control target. Each transfer SHALL use at most three seconds and 16 KiB of body data within the scan deadline. It SHALL preserve the last confirmed stage when communication stops before the body completes.
+
+#### Scenario: Two independent controls disagree
+
+- **WHEN** one eligible control completes the body and the other stops after headers
+- **THEN** the report retains both stages. The furthest verified stage determines reachability. A domestic control alone cannot prove the active path.
 
 #### Scenario: Response headers arrive before the body stalls
 
