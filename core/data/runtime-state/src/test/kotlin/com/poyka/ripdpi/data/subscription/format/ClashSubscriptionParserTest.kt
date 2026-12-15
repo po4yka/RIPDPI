@@ -13,6 +13,29 @@ import org.junit.Test
 class ClashSubscriptionParserTest {
     private val groupId = "sub-clash"
 
+    private fun clashVless(option: String): ClashSubscriptionResult =
+        ClashSubscriptionParser.parse(
+            """
+            proxies:
+              - type: vless
+                server: relay.example
+                port: 443
+                uuid: 11111111-2222-3333-4444-555555555555
+                flow: xtls-rprx-vision
+                reality-opts:
+                  public-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+                $option
+            """.trimIndent(),
+            groupId,
+        )
+
+    @Test
+    fun `VLESS cannot drop an intermediate proxy`() {
+        val result = clashVless("dialer-proxy: private-hop")
+        assertTrue(result.profiles.isEmpty())
+        assertEquals("node 0 vless uses unsupported dialer-proxy", result.errors.single().reason)
+    }
+
     @Test
     fun `omitted REALITY flow stays empty instead of enabling Vision`() {
         val payload =

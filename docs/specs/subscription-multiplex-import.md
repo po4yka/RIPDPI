@@ -32,3 +32,8 @@ The importer MUST preserve explicit Vision, empty flow, and omitted no-flow for 
 
 - **WHEN** an otherwise supported REALITY outbound omits flow or sets flow to an empty string
 - **THEN** the imported flow remains empty
+
+#### Scenario: Clash proxy chain
+
+- **WHEN** a Clash VLESS node specifies a dialer-proxy
+- **THEN** reject the node without disclosing the name of the intermediate proxy

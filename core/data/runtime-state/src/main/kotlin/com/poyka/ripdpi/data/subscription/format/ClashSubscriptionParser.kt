@@ -254,6 +254,9 @@ object ClashSubscriptionParser {
         name: String,
     ): ProxyProfile {
         requireTcpNetwork(node.string("network"), index, "vless")
+        require(node.entries.keys.none { it.content == "dialer-proxy" }) {
+            "node $index vless uses unsupported dialer-proxy"
+        }
         val server = node.requireString("server", index)
         val serverPort = node.requirePort("port", index)
         val uuid = node.requireString("uuid", index)
