@@ -701,7 +701,8 @@ internal fun String.diagnosticsReportDispositionOrNull(): EngineScanReportDispos
 internal class BridgeReportPollingState(
     private val isInPathRouteCurrent: () -> Boolean = { false },
 ) {
-    private var routeRemainedCurrent = isInPathRouteCurrent()
+    var routeRemainedCurrent = isInPathRouteCurrent()
+        private set
     var ownedInPathRouteAtCompletion: Boolean = false
         private set
 

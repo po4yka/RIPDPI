@@ -527,7 +527,7 @@ internal class DiagnosticsScanExecutionCoordinator
                         lease.runtimeId == restoredRoute.runtimeId &&
                             lease.routeGeneration == restoredRoute.routeGeneration,
                     ) { "Restored VPN was replaced before DNS re-probe" }
-                    check(runtimeCoordinator.validateInPathRouteLease(lease) == null) {
+                    check(reprobePollingState.routeRemainedCurrent) {
                         "VPN route changed before DNS re-probe"
                     }
                     check(original.networkScope.isCurrent()) { "Network changed before DNS-corrected re-probe" }
