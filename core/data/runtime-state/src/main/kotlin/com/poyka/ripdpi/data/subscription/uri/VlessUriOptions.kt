@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data.subscription.uri
 
+import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import java.net.URLDecoder
 
 /** Query options must be represented or explicitly match a supported fixed value. */
@@ -23,6 +24,7 @@ internal fun supportsNativeVlessUriOptions(rawQuery: String?): Boolean =
                 (if (xhttp) setOf("path", "host", "mode") else emptySet()) +
                 (if (reality) setOf("pbk", "sid") else setOf("serverName", "allowInsecure"))
         values.keys.all { it in supported } &&
+            (values["fp"] == null || normalizeImportedTlsFingerprint(values.getValue("fp")) != null) &&
             values["encryption"]?.lowercase() in setOf(null, "none") &&
             values["headerType"]?.lowercase() in setOf(null, "none") &&
             values["allowInsecure"]?.lowercase() in setOf(null, "0", "false") &&

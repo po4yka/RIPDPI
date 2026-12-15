@@ -7,16 +7,20 @@ import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.isValidRelayMieruUsername
+import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import java.util.Base64
 
 internal const val MaxBoundedXhttpConnections = 4
 internal const val Hysteria2SalamanderMinKeyBytes = 4
 
+private fun unsupportedFingerprint(value: String?): String? =
+    "Unsupported VLESS TLS fingerprint".takeIf { value != null && normalizeImportedTlsFingerprint(value) == null }
+
 /** Capability-only check used before import previews and durable writes. */
 fun nativeVlessProfileRejection(profile: ProxyProfile): String? =
     when (profile) {
         is ProxyProfile.VlessReality -> {
-            NativeVlessCapabilities.rejection(
+            unsupportedFingerprint(profile.fingerprint) ?: NativeVlessCapabilities.rejection(
                 RelaySecurityLayerReality,
                 if (profile.xhttpPath != null ||
                     profile.xhttpHost != null
@@ -31,7 +35,7 @@ fun nativeVlessProfileRejection(profile: ProxyProfile): String? =
         }
 
         is ProxyProfile.Vless -> {
-            NativeVlessCapabilities.rejection(
+            unsupportedFingerprint(profile.fingerprint) ?: NativeVlessCapabilities.rejection(
                 RelaySecurityLayerTls,
                 if (profile.xhttpPath != null ||
                     profile.xhttpHost != null

@@ -82,3 +82,12 @@ The client MUST use the selected short ID even if the previous profile had a non
 
 - **WHEN** a selected REALITY profile has an empty short ID
 - **THEN** the client must use the selected short ID even if the previous profile had a nonempty ID.
+
+### Requirement: REQ-VLESS-FP — Check explicit fingerprints
+
+The client MUST reject the profile before activation without substituting a default.
+
+#### Scenario: Check explicit fingerprints
+
+- **WHEN** a VLESS profile specifies an unknown fingerprint
+- **THEN** the client must reject the profile before activation without substituting a default.

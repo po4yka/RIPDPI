@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.data.relay
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +12,15 @@ import org.junit.Test
  * [Result] so UI callers can show an error instead of crashing the coroutine.
  */
 class NativeRelayProfileValidationResultTest {
+    @Test
+    fun `unknown URI fingerprint cannot become a native profile`() {
+        val uri = "vless://user@relay.example:443?security=reality&pbk=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+        assertTrue(ProxyUriCodec.parse("$uri&fp=unknown") == null)
+        val profile = ProxyUriCodec.parse("$uri&fp=chrome") as ProxyProfile.VlessReality
+        assertTrue(validateNativeRelayProfileResult(profile).isSuccess)
+        assertTrue(validateNativeRelayProfileResult(profile.copy(fingerprint = "unknown")).isFailure)
+    }
+
     @Test
     fun `TLS XHTTP admission preserves pool bounds and transport restrictions`() {
         val profile =

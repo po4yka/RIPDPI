@@ -35,7 +35,6 @@ import com.poyka.ripdpi.data.relay.parseTuicAlpn
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
-import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
 import com.poyka.ripdpi.data.strategy.normalizeTlsFingerprintProfile
 import com.poyka.ripdpi.service.relay.config.AndroidTorRuntimePathProvider
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassProvider
@@ -49,6 +48,7 @@ import com.poyka.ripdpi.service.relay.config.TorPluggableTransportProvider
 import com.poyka.ripdpi.service.relay.config.TorRuntimePathProvider
 import com.poyka.ripdpi.service.relay.config.UpstreamRelayRuntimeConfigResolver
 import com.poyka.ripdpi.service.relay.config.mergeRelayConfig
+import com.poyka.ripdpi.service.relay.config.resolveProfileTlsFingerprint
 import com.poyka.ripdpi.service.relay.config.toResolvedFinalmaskConfig
 import com.poyka.ripdpi.service.relay.kind.RelayKindResolverRegistry
 import com.poyka.ripdpi.service.relay.kind.createDefaultRelayKindResolverRegistry
@@ -171,10 +171,7 @@ internal class DefaultUpstreamRelayRuntimeConfigResolver
         ): ResolvedRipDpiRelayConfig {
             val profileId = config.profileId.ifBlank { DefaultRelayProfileId }
             val requestedTlsProfile =
-                storedProfile
-                    ?.vlessFingerprint
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let(::normalizeImportedTlsFingerprint)
+                storedProfile?.let { resolveProfileTlsFingerprint(it, defaultTlsProfile) }
                     ?: normalizeTlsFingerprintProfile(defaultTlsProfile)
             val resolution =
                 relayKindResolverRegistry.resolve(

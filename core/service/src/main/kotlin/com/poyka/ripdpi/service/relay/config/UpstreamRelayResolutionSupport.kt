@@ -391,7 +391,7 @@ private fun rejectUnsupportedChainRelayHopMode(
     }
 }
 
-private fun resolveProfileTlsFingerprint(
+internal fun resolveProfileTlsFingerprint(
     profile: RelayProfileRecord,
     fallbackTlsFingerprintProfile: String,
 ): String {
