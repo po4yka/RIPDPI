@@ -31,3 +31,8 @@ Blockcheck SHALL show and export every observed profile that succeeded on all do
 - **THEN** only profiles with clean success on all captured targets qualify for application or recommendation.
 - **WHEN** a run is cancelled
 - **THEN** the ranking stays visible and application is disabled.
+
+#### Scenario: Activation fails
+
+- **WHEN** the runtime rejects the strategy
+- **THEN** Blockcheck restores the previous strategy if the user has not replaced it.

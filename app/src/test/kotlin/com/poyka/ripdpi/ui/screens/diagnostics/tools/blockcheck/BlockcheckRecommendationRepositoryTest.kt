@@ -76,6 +76,7 @@ class BlockcheckRecommendationRepositoryTest {
     fun `applyStrategy returns ReloadFailed when reload reports an error`() =
         runTest {
             val settings = FakeAppSettingsRepository(AppSettings.getDefaultInstance())
+            val before = settings.snapshot()
             val reloader = FakeBlockcheckStrategyReloader(reloadError = "native reload failed")
             val repository = DefaultBlockcheckRecommendationRepository(settings, reloader)
 
@@ -85,6 +86,7 @@ class BlockcheckRecommendationRepositoryTest {
                     candidates = candidates(),
                 )
 
+            assertEquals(before, settings.snapshot())
             assertEquals(BlockcheckApplyOutcome.ReloadFailed("native reload failed"), outcome)
             assertEquals(1, reloader.reloadCount)
         }

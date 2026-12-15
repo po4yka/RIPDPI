@@ -4,11 +4,14 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.strategy.setRawStrategyChainDsl
 import com.poyka.ripdpi.diagnostics.strategy.StrategyProbeCandidate
 import com.poyka.ripdpi.diagnostics.strategy.toStrategyActivationYaml
+import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** Outcome of applying a strategy recommendation to the persisted app settings. */
@@ -43,15 +46,39 @@ class DefaultBlockcheckRecommendationRepository
             val candidate =
                 candidates.firstOrNull { it.id == strategyId }
                     ?: return BlockcheckApplyOutcome.Unregistered
-            appSettingsRepository.update {
-                strategyChainYaml = candidate.toStrategyActivationYaml()
-                candidate.configDsl?.let(::setRawStrategyChainDsl)
+            return withContext(NonCancellable) {
+                lateinit var before: AppSettings
+                lateinit var applied: AppSettings
+                appSettingsRepository.update {
+                    before = build()
+                    strategyChainYaml = candidate.toStrategyActivationYaml()
+                    candidate.configDsl?.let(::setRawStrategyChainDsl)
+                    applied = build()
+                }
+                var activated = false
+                try {
+                    val error = reloader.reloadConfig()
+                    activated = error == null
+                    if (error == null) BlockcheckApplyOutcome.Applied else BlockcheckApplyOutcome.ReloadFailed(error)
+                } finally {
+                    if (!activated) restoreStrategy(before, applied)
+                }
             }
-            val reloadError = reloader.reloadConfig()
-            return if (reloadError == null) {
-                BlockcheckApplyOutcome.Applied
-            } else {
-                BlockcheckApplyOutcome.ReloadFailed(reloadError)
+        }
+
+        private suspend fun restoreStrategy(
+            before: AppSettings,
+            applied: AppSettings,
+        ) {
+            appSettingsRepository.update {
+                if (strategyChainYaml == applied.strategyChainYaml &&
+                    tcpChainStepsList == applied.tcpChainStepsList &&
+                    udpChainStepsList == applied.udpChainStepsList
+                ) {
+                    strategyChainYaml = before.strategyChainYaml
+                    clearTcpChainSteps().addAllTcpChainSteps(before.tcpChainStepsList)
+                    clearUdpChainSteps().addAllUdpChainSteps(before.udpChainStepsList)
+                }
             }
         }
     }
