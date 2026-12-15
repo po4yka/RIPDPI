@@ -54,6 +54,8 @@ class DiagnosticsSessionDetailUiFactoryTest {
         )
         val mixed = detail.copy(results = detail.results + success.copy(outcome = "http_unreachable"))
         assertEquals(R.string.diagnostics_measured_conflict, mixed.measurementQuality())
+        val outage = detail.copy(results = detail.results.map { it.copy(outcome = "http_unreachable") })
+        assertEquals(R.string.diagnostics_measured_insufficient, outage.measurementQuality())
         val failed = detail.copy(session = detail.session.copy(status = "failed"))
         assertEquals(R.string.diagnostics_measured_insufficient, failed.measurementQuality())
     }

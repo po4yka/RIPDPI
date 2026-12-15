@@ -37,6 +37,10 @@ internal fun DiagnosticSessionDetail.measurementQuality(): Int {
             R.string.diagnostics_measured_insufficient
         }
 
+        verdicts.none { DiagnosticsOutcomeBucket.Healthy in it } -> {
+            R.string.diagnostics_measured_insufficient
+        }
+
         device?.powerSaveMode == LocalObservationState.ENABLED || session.networkScopeKey.isNullOrBlank() ||
             observations.keys
                 .map { it.second }
