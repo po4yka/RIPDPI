@@ -287,6 +287,10 @@ class DiagnosticsRouteTest {
                 DiagnosticsRoute(
                     viewModel = viewModel,
                     callbacks = DiagnosticsRouteCallbacks(onCheckNetwork = { checks++ }),
+                    homeDiagnostics =
+                        StatusDiagnosticsUiState(
+                            analysisAction = StatusDiagnosticsActionUiState(enabled = true),
+                        ),
                 )
             }
         }
