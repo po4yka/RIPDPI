@@ -59,3 +59,8 @@ the observed socket and the measured phase.
 
 - **WHEN** a measurement includes lookup, retries, or proxy negotiation
 - **THEN** the report labels it as elapsed opening time
+
+### Requirement: REQ-DIA-CANCEL — Preserve completed scans
+
+- **WHEN** a manual scan requests cancellation after a background scan finishes
+- **THEN** its cancellation message cannot overwrite the completed session or its report

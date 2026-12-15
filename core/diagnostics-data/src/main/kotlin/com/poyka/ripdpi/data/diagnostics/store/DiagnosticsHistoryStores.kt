@@ -79,6 +79,11 @@ interface DiagnosticsScanRecordStore {
 
     suspend fun getProbeResults(sessionId: String): List<ProbeResultEntity>
 
+    suspend fun updateRunningSummary(
+        sessionId: String,
+        summary: String,
+    )
+
     suspend fun upsertScanSession(session: ScanSessionEntity)
 
     suspend fun persistCompletedScan(
@@ -481,6 +486,13 @@ class RoomDiagnosticsScanRecordStore
 
         override suspend fun getProbeResults(sessionId: String): List<ProbeResultEntity> =
             dao.getProbeResults(sessionId)
+
+        override suspend fun updateRunningSummary(
+            sessionId: String,
+            summary: String,
+        ) {
+            dao.updateRunningSummary(sessionId, summary)
+        }
 
         override suspend fun upsertScanSession(session: ScanSessionEntity) {
             dao.upsertScanSession(session)

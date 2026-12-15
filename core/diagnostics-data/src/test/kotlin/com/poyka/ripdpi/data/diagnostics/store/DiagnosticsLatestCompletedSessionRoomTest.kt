@@ -12,6 +12,20 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class DiagnosticsLatestCompletedSessionRoomTest : DiagnosticsRoomStoreTestBase() {
     @Test
+    fun `late cancellation cannot overwrite a terminal report`() =
+        runTest {
+            val store = RoomDiagnosticsScanRecordStore(db, dao)
+            val running = scanSession("background", startedAt = 1, finishedAt = null).copy(status = "running")
+            store.upsertScanSession(running)
+            store.updateRunningSummary(running.id, "stopping")
+            assertEquals("stopping", store.getScanSession(running.id)?.summary)
+            val completed = running.copy(status = "completed", finishedAt = 2, reportJson = "{}", summary = "done")
+            store.upsertScanSession(completed)
+            store.updateRunningSummary(running.id, "cancelled")
+            assertEquals(completed, store.getScanSession(running.id))
+        }
+
+    @Test
     fun `latest completion beats later starts even with an oversized report`() =
         runTest {
             val store = RoomDiagnosticsScanRecordStore(db, dao)

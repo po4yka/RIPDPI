@@ -539,6 +539,15 @@ internal class FakeDiagnosticsHistoryStores :
         packVersions[version.packId] = version
     }
 
+    override suspend fun updateRunningSummary(
+        sessionId: String,
+        summary: String,
+    ) {
+        getScanSession(sessionId)?.takeIf { it.status == "running" }?.let {
+            upsertScanSession(it.copy(summary = summary))
+        }
+    }
+
     override suspend fun upsertScanSession(session: ScanSessionEntity) {
         beforeUpsertScanSession(session)
         sessionsState.value = sessionsState.value.upsertById(session) { it.id }

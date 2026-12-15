@@ -183,8 +183,7 @@ internal object DiagnosticsReportPersister {
         summary: String,
         scanRecordStore: DiagnosticsScanRecordStore,
     ) {
-        val existing = scanRecordStore.getScanSession(sessionId) ?: return
-        scanRecordStore.upsertScanSession(existing.copy(summary = summary))
+        scanRecordStore.updateRunningSummary(sessionId, summary)
     }
 
     suspend fun persistNativeEvents(

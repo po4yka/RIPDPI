@@ -374,6 +374,15 @@ class DebugAutomationControllerTest {
         override suspend fun getProbeResults(sessionId: String): List<ProbeResultEntity> =
             probeResults[sessionId].orEmpty()
 
+        override suspend fun updateRunningSummary(
+            sessionId: String,
+            summary: String,
+        ) {
+            getScanSession(sessionId)?.takeIf { it.status == "running" }?.let {
+                upsertScanSession(it.copy(summary = summary))
+            }
+        }
+
         override suspend fun upsertScanSession(session: ScanSessionEntity) {
             sessions.value =
                 (sessions.value.filterNot { it.id == session.id } + session)
