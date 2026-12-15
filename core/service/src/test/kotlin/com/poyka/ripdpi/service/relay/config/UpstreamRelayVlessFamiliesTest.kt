@@ -21,9 +21,20 @@ import org.junit.Test
 
 class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFixture() {
     @Test
+    fun `resolve normalizes international REALITY names and rejects malformed labels`() {
+        val profile = RelayProfileRecord(kind = RelayKindVlessReality, serverName = "bücher.test")
+        assertEquals("xn--bcher-kva.test", mergeRelayConfig(RipDpiRelayConfig(), profile).serverName)
+        for (invalid in listOf("a..test", "-a.test", "bad_name", "bad name", "a".repeat(64) + ".test")) {
+            assertTrue(
+                runCatching { mergeRelayConfig(RipDpiRelayConfig(), profile.copy(serverName = invalid)) }.isFailure,
+            )
+        }
+    }
+
+    @Test
     fun `empty stored short ID replaces a previous profile value`() {
         val previous = RipDpiRelayConfig(realityShortId = "abcd")
-        val selected = RelayProfileRecord(kind = RelayKindVlessReality, realityShortId = "")
+        val selected = RelayProfileRecord(kind = RelayKindVlessReality, serverName = "cover.test", realityShortId = "")
         assertEquals("", mergeRelayConfig(previous, selected).realityShortId)
     }
 

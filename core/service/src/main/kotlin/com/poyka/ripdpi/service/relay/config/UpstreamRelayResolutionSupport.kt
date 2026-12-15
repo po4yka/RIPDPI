@@ -31,6 +31,7 @@ import com.poyka.ripdpi.data.relay.RelayTrustDomainWarning
 import com.poyka.ripdpi.data.relay.detectRelayChainTrustWarning
 import com.poyka.ripdpi.data.relay.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.relay.isValidVlessUuid
+import com.poyka.ripdpi.data.relay.normalizeRealityServerName
 import com.poyka.ripdpi.data.relay.parseTuicAlpn
 import com.poyka.ripdpi.data.relay.toRelayTrustDomain
 import com.poyka.ripdpi.data.relay.validateVlessRealityEndpointFields
@@ -168,7 +169,7 @@ internal suspend fun resolveShadowTlsInnerConfigSupport(
                 profileId = innerProfile.id,
                 server = innerProfile.server,
                 serverPort = innerProfile.serverPort,
-                serverName = innerProfile.serverName,
+                serverName = requireNotNull(normalizeRealityServerName(innerProfile.serverName)),
                 // Trimmed like the outer relay normalization, so the validators' rule holds here too.
                 realityPublicKey = innerProfile.realityPublicKey.trim(),
                 realityShortId = innerProfile.realityShortId.trim(),
@@ -264,12 +265,13 @@ private suspend fun resolveChainRelayHopSupport(
         realityPublicKey = legacyPublicKey,
         realityShortId = legacyShortId,
     )
+    val normalizedName = requireNotNull(normalizeRealityServerName(legacyServerName))
     return ResolvedChainRelayHop(
         profileId = "",
         trustDomain = RelayTrustDomain(),
         server = legacyServer,
         serverPort = legacyServerPort,
-        serverName = legacyServerName,
+        serverName = normalizedName,
         publicKey = legacyPublicKey,
         shortId = legacyShortId,
         uuid = checkedLegacyUuid,
@@ -278,7 +280,7 @@ private suspend fun resolveChainRelayHopSupport(
                 kind = RelayKindVlessReality,
                 server = legacyServer,
                 serverPort = legacyServerPort,
-                serverName = legacyServerName,
+                serverName = normalizedName,
                 realityPublicKey = legacyPublicKey,
                 realityShortId = legacyShortId,
                 vlessFlow = com.poyka.ripdpi.data.relay.RelayVlessFlowVision,
@@ -415,7 +417,14 @@ private fun RelayProfileRecord.toResolvedChainRelayHopConfig(
         profileId = id,
         server = server,
         serverPort = serverPort,
-        serverName = serverName,
+        serverName =
+            if (kind ==
+                RelayKindVlessReality
+            ) {
+                requireNotNull(normalizeRealityServerName(serverName))
+            } else {
+                serverName
+            },
         realityPublicKey = realityPublicKey,
         realityShortId = realityShortId,
         vlessFlow = vlessFlow,

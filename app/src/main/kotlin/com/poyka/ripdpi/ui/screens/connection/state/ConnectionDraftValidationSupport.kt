@@ -54,6 +54,7 @@ import com.poyka.ripdpi.data.relay.isValidShadowsocksCredentials
 import com.poyka.ripdpi.data.relay.isValidTuicUuid
 import com.poyka.ripdpi.data.relay.isValidVlessUuid
 import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
+import com.poyka.ripdpi.data.relay.normalizeRealityServerName
 import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
 import com.poyka.ripdpi.data.relay.torBridgeValidationError
 import com.poyka.ripdpi.data.status.Mode
@@ -377,7 +378,11 @@ private fun validateVlessRealityDraft(draft: ConnectionDraft): Map<String, Strin
         putAll(
             validateEndpointRelayDraft(
                 draft,
-                ConnectionFieldRelayServerName to requiredError(draft.relayServerName),
+                ConnectionFieldRelayServerName to
+                    (
+                        requiredError(draft.relayServerName)
+                            ?: "invalid".takeIf { normalizeRealityServerName(draft.relayServerName) == null }
+                    ),
                 ConnectionFieldRelayVlessUuid to vlessUuidError(draft.relayVlessUuid),
                 ConnectionFieldRelayRealityPublicKey to
                     (

@@ -91,3 +91,12 @@ The client MUST reject the profile before activation without substituting a defa
 
 - **WHEN** a VLESS profile specifies an unknown fingerprint
 - **THEN** the client must reject the profile before activation without substituting a default.
+
+### Requirement: REQ-VLESS-NAME — Check REALITY server names
+
+The client MUST convert a valid DNS name to ASCII before the handshake and reject malformed labels.
+
+#### Scenario: Check REALITY server names
+
+- **WHEN** a REALITY profile specifies an international domain name
+- **THEN** the client must convert a valid DNS name to ASCII before the handshake and reject malformed labels.

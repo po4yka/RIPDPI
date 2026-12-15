@@ -2,20 +2,33 @@ package com.poyka.ripdpi.service.relay.config
 
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayFinalmaskConfig
+import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
+import com.poyka.ripdpi.data.relay.normalizeRealityServerName
 
 internal fun mergeRelayConfig(
     config: RipDpiRelayConfig,
     profile: RelayProfileRecord?,
 ): RipDpiRelayConfig {
-    if (profile == null) return config
+    if (profile == null) {
+        return if (config.kind == RelayKindVlessReality) {
+            config.copy(serverName = requireNotNull(normalizeRealityServerName(config.serverName)))
+        } else {
+            config
+        }
+    }
     return config.copy(
         kind = profile.kind.ifBlank { config.kind },
         outboundBindIp = profile.outboundBindIp.ifBlank { config.outboundBindIp },
         server = profile.server.ifBlank { config.server },
         serverPort = profile.serverPort,
-        serverName = profile.serverName.ifBlank { config.serverName },
+        serverName =
+            if (profile.kind == RelayKindVlessReality) {
+                requireNotNull(normalizeRealityServerName(profile.serverName))
+            } else {
+                profile.serverName.ifBlank { config.serverName }
+            },
         hysteriaPortHopping = profile.hysteriaPortHopping,
         hysteriaRealm = profile.hysteriaRealm,
         realityPublicKey = profile.realityPublicKey.ifBlank { config.realityPublicKey },

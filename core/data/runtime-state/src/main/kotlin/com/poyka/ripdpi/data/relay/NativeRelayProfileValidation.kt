@@ -7,7 +7,9 @@ import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.isValidRelayMieruUsername
+import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.data.strategy.normalizeImportedTlsFingerprint
+import java.net.IDN
 import java.util.Base64
 
 internal const val MaxBoundedXhttpConnections = 4
@@ -233,6 +235,22 @@ fun validateVlessRealityProfileFields(
     require(isValidVlessUuid(uuid)) { "VLESS Reality requires a valid UUID" }
 }
 
+fun normalizeRealityServerName(value: String): String? {
+    if (':' in value) {
+        val literal = value.removeSurrounding("[", "]")
+        return literal.takeIf { NumericIp.parseAddress(it)?.isIPv6 == true }
+    }
+    val ascii =
+        try {
+            IDN.toASCII(value, IDN.USE_STD3_ASCII_RULES).removeSuffix(".")
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+    return ascii.takeIf { it.length in 1..MaxDnsNameLength && it.split('.').none(String::isEmpty) }
+}
+
+private const val MaxDnsNameLength = 253
+
 fun validateVlessRealityEndpointFields(
     server: String,
     serverPort: Int,
@@ -242,7 +260,7 @@ fun validateVlessRealityEndpointFields(
 ) {
     require(server.isNotBlank()) { "VLESS Reality requires a server hostname" }
     require(serverPort in RelayPortRange) { "VLESS Reality requires a valid server port" }
-    require(serverName.isNotBlank()) { "VLESS Reality requires a TLS server name" }
+    require(normalizeRealityServerName(serverName) != null) { "VLESS Reality requires a valid TLS server name" }
     require(isValidRealityPublicKey(realityPublicKey)) {
         "VLESS Reality public key must be base64-encoded 32-byte X25519 key material"
     }
