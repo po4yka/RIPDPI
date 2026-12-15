@@ -17,8 +17,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Every production source set (main, flavors, editions) of app and every core module;
-# resources and Rust dev crates do not carry specified behavior.
 CODE = re.compile(r"^(app|core/.+?)/src/(?!test|androidTest)[^/]+/(?!res/)|^native/rust/crates/(?!dev/).+/src/")
 TEST = re.compile(r"/src/(test|androidTest)[^/]*/|^native/rust/crates/.+/tests/|_tests?\.rs$|/tests?\.rs$")
 SPEC = re.compile(r"^docs/specs/.+\.md$")
