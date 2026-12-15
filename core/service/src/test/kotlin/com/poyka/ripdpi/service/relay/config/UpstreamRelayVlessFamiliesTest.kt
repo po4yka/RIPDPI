@@ -21,6 +21,13 @@ import org.junit.Test
 
 class UpstreamRelayVlessFamiliesTest : UpstreamRelayRuntimeConfigResolverTestFixture() {
     @Test
+    fun `empty stored short ID replaces a previous profile value`() {
+        val previous = RipDpiRelayConfig(realityShortId = "abcd")
+        val selected = RelayProfileRecord(kind = RelayKindVlessReality, realityShortId = "")
+        assertEquals("", mergeRelayConfig(previous, selected).realityShortId)
+    }
+
+    @Test
     fun `resolve default family leaves vless settings untouched`() =
         runTest {
             val resolver =

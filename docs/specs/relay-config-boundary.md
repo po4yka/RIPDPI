@@ -73,3 +73,12 @@ The implementation MUST report the same planned reuse capability as the actual b
 
 - **WHEN** Mieru mux is off or Reality TCP uses yamux
 - **THEN** the planned reuse flag matches the built backend without adding a new transport mode
+
+### Requirement: REQ-VLESS-SID — Preserve the selected short ID
+
+The client MUST use the selected short ID even if the previous profile had a nonempty ID.
+
+#### Scenario: Preserve the selected short ID
+
+- **WHEN** a selected REALITY profile has an empty short ID
+- **THEN** the client must use the selected short ID even if the previous profile had a nonempty ID.
