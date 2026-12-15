@@ -140,12 +140,14 @@ class NodeAddressCheckScreenTest {
         show(
             NodeAddressCheckUiState(
                 address = "192.0.2.10",
+                serverName = "a.example",
                 publicKey = "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w=",
                 result = attested(NodeProbeStatus.Fail),
             ),
             onExport = { exports++ },
         )
 
+        composeRule.onNodeWithText("192.0.2.10 · 443 · SNI a.example").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("TCP  Passed").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("TLS  Passed").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Transfer  Failed").performScrollTo().assertIsDisplayed()

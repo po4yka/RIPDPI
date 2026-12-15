@@ -97,3 +97,8 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 
 - **WHEN** a signed node result is available
 - **THEN** the screen translates stage outcomes and preserves their wire values in the signed document.
+
+#### Scenario: Inspect the checked server name
+
+- **WHEN** the app displays a node attestation
+- **THEN** the local result shows the checked address, port and SNI. The external version 2 attestation covers the address and port only.

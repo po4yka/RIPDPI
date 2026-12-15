@@ -91,7 +91,7 @@ fun NodeAddressCheckScreen(
                         color = RipDpiThemeTokens.colors.destructive,
                     )
                 }
-                NodeCheckResult(result = state.result, onExport = onExport)
+                NodeCheckResult(result = state.result, target = state.target, onExport = onExport)
                 NodeCheckPublicKey(publicKey = state.publicKey)
             }
         }
@@ -101,6 +101,7 @@ fun NodeAddressCheckScreen(
 @Composable
 private fun NodeCheckResult(
     result: NodeAddressCheckResult?,
+    target: NodeAddressCheckTarget?,
     onExport: () -> Unit,
 ) {
     val colors = RipDpiThemeTokens.colors
@@ -109,6 +110,9 @@ private fun NodeCheckResult(
         is NodeAddressCheckResult.Attested -> {
             val probes = result.check.outcome
             RipDpiCard {
+                target?.let {
+                    Text(text = "${it.address} · ${it.port} · SNI ${it.serverName}", style = type.monoValue)
+                }
                 listOf(
                     "TCP" to probes.tcp.label(),
                     "TLS" to probes.tls.label(),
