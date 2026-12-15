@@ -30,6 +30,24 @@ class ClashSubscriptionParserTest {
         )
 
     @Test
+    fun `VLESS rejects unsupported framing without including option values`() {
+        for (option in listOf(
+            "smux: {enabled: true}",
+            "smux: true",
+            "encryption: private-key",
+            "packet-encoding: packetaddr",
+            "packet-addr: true",
+        )) {
+            val result = clashVless(option)
+            assertTrue(option, result.profiles.isEmpty())
+            assertEquals("node 0 vless uses unsupported framing", result.errors.single().reason)
+        }
+        for (option in listOf("smux: {enabled: false}", "encryption: none", "packet-encoding: xudp")) {
+            assertTrue(option, clashVless(option).errors.isEmpty())
+        }
+    }
+
+    @Test
     fun `VLESS cannot drop an intermediate proxy`() {
         val result = clashVless("dialer-proxy: private-hop")
         assertTrue(result.profiles.isEmpty())

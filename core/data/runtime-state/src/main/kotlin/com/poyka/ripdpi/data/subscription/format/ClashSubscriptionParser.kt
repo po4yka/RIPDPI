@@ -4,6 +4,7 @@ import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlList
 import com.charleskorn.kaml.YamlMap
 import com.charleskorn.kaml.YamlNode
+import com.charleskorn.kaml.YamlScalar
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.relay.Hysteria2SalamanderMinKeyBytes
 import com.poyka.ripdpi.data.relay.isValidShadowsocksCredentials
@@ -254,6 +255,7 @@ object ClashSubscriptionParser {
         name: String,
     ): ProxyProfile {
         requireTcpNetwork(node.string("network"), index, "vless")
+        require(node.supportsVlessFraming()) { "node $index vless uses unsupported framing" }
         require(node.entries.keys.none { it.content == "dialer-proxy" }) {
             "node $index vless uses unsupported dialer-proxy"
         }
@@ -291,6 +293,20 @@ object ClashSubscriptionParser {
             )
         }
     }
+
+    private fun YamlMap.supportsVlessFraming(): Boolean =
+        entries.all { (key, value) ->
+            when (key.content) {
+                "encryption" -> (value as? YamlScalar)?.content in setOf("", "none")
+                "packet-addr" -> (value as? YamlScalar)?.content == "false"
+                "packet-encoding" -> (value as? YamlScalar)?.content == "xudp"
+                "smux" -> value is YamlMap && value.isSmuxDisabled()
+                else -> true
+            }
+        }
+
+    private fun YamlMap.isSmuxDisabled(): Boolean =
+        entries.all { (name, flag) -> name.content != "enabled" || (flag as? YamlScalar)?.content == "false" }
 
     private fun YamlMap.string(key: String): String? =
         runCatching { getScalar(key)?.content }.getOrNull()?.takeIf { it.isNotBlank() }

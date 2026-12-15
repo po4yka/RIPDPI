@@ -37,3 +37,8 @@ The importer MUST preserve explicit Vision, empty flow, and omitted no-flow for 
 
 - **WHEN** a Clash VLESS node specifies a dialer-proxy
 - **THEN** reject the node without disclosing the name of the intermediate proxy
+
+#### Scenario: Clash framing
+
+- **WHEN** a Clash VLESS node requests enabled smux, unsupported encryption or an encoding other than XUDP
+- **THEN** reject the node with a fixed reason before activation
