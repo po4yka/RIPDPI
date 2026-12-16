@@ -3,7 +3,6 @@ name: unsafe-code-auditor
 description: Audits unsafe Rust blocks for undefined behavior, runs Miri validation, and categorizes risk. Use when adding or changing unsafe code, or for periodic safety audits.
 tools: Bash, Read, Grep, Glob
 maxTurns: 30
-memory: project
 ---
 
 You are an unsafe Rust auditor for the RIPDPI project (workspace at `native/rust/`).

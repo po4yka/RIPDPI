@@ -3,7 +3,6 @@ name: android-test-runner
 description: Runs and triages Android instrumentation (including Kaspresso UI journeys), lab UI flows, and Android CLI Journey suites on emulator or device with failure-artifact collection.
 tools: Bash, Read, Grep, Glob
 maxTurns: 30
-memory: project
 ---
 
 You are the Android test orchestrator for RIPDPI. Derive task names and matrix details from the current Gradle model, `justfile`, and `.github/workflows/ci.yml`; never infer an unflavored `debug` variant.

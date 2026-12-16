@@ -3,7 +3,6 @@ name: async-cancel-safety
 description: Audits `async fn` cancel-safety across every `.await` point in a diff and requires a `# Cancel safety:` rustdoc block. Use when adding or changing async code, or for periodic async-safety audits.
 tools: Bash, Read, Grep, Glob
 maxTurns: 30
-memory: project
 ---
 
 You are an async cancel-safety auditor for the RIPDPI project (workspace at `native/rust/`).

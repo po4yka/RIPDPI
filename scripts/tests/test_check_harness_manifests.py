@@ -140,5 +140,25 @@ class AutomatedBlessTest(unittest.TestCase):
         self.assertEqual(manifests.automated_bless_findings("ci.yml", text), [])
 
 
+class ReadOnlyAgentTest(unittest.TestCase):
+    def validate(self, extra: str) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            agents = Path(temporary) / ".claude/agents"
+            agents.mkdir(parents=True)
+            (agents / "pr-reviewer.md").write_text(
+                f"---\nname: pr-reviewer\ndescription: Review\ntools: Read, Grep\n{extra}---\nBody\n",
+                encoding="utf-8",
+            )
+            with patch.object(manifests, "REPO_ROOT", Path(temporary)):
+                manifests.validate_claude_agents(set())
+
+    def test_read_only_agent_without_memory_passes(self) -> None:
+        self.validate("")
+
+    def test_memory_makes_a_read_only_agent_write_capable(self) -> None:
+        with self.assertRaisesRegex(ValueError, "must not have Write/Edit"):
+            self.validate("memory: project\n")
+
+
 if __name__ == "__main__":
     unittest.main()

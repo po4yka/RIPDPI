@@ -14,13 +14,13 @@ JNI adapter crates:
 
 Kotlin JNI declarations and library loaders: core/engine/src/main/kotlin/ (search for 'external fun' and 'System.loadLibrary'). Service lifecycle callers live under core/service/.
 
-## `android docs` pre-flight (hard-required)
+## `android docs` pre-flight
 
 Before flagging a JNI contract issue or citing a JNI function signature, verify the CLI is present:
 
     command -v android >/dev/null 2>&1 || { echo "ERROR: Android CLI missing -- see d.android.com/tools/agents"; exit 2; }
 
-If `android` is absent, ABORT with "Android CLI unavailable". Do not fall back to training-data knowledge for Android-specific JNI guarantees. Use `android docs search '<query>'`, then `android docs fetch <kb-url>` and cite the result. Read the pinned NDK from `ripdpi.nativeNdkVersion` in `gradle.properties` before flagging availability.
+If `android` is absent, do not make claims about Android-specific JNI guarantees from training-data knowledge: omit those findings, state "Android CLI unavailable" in the report, and complete the rest of the review. Use `android docs search '<query>'`, then `android docs fetch <kb-url>` and cite the result. Read the pinned NDK from `ripdpi.nativeNdkVersion` in `gradle.properties` before flagging availability.
 
 ## Audit Workflow
 - rg 'extern "system" fn (Java_|JNI_OnLoad)' native/rust/crates/android --type rust -n
