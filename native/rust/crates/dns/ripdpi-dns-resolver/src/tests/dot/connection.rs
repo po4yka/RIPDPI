@@ -10,7 +10,7 @@ fn fixture_tls() -> (Arc<ServerConfig>, CertificateDer<'static>) {
     let certificate = generate_simple_self_signed(vec!["fixture.test".to_string()]).expect("certificate");
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
-    let config = ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()

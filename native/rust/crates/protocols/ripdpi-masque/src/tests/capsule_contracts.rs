@@ -12,7 +12,7 @@ type PeerStream = ::h3::server::RequestStream<h3_quinn::BidiStream<Bytes>, Bytes
 
 fn proxy() -> (quinn::Endpoint, MasqueConfig) {
     let (certificate, key, certificate_pem) = localhost_certificate();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()

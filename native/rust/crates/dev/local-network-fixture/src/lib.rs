@@ -582,7 +582,7 @@ mod tests {
         let mut roots = rustls::RootCertStore::empty();
         roots.add(certificate).expect("trust fixture certificate");
         let config = Arc::new(
-            ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .expect("supported TLS versions")
                 .with_root_certificates(roots)
@@ -629,7 +629,7 @@ mod tests {
             .expect("decode fixture certificate");
         let mut roots = rustls::RootCertStore::empty();
         roots.add(certificate).expect("trust fixture certificate");
-        let mut tls = ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let mut tls = ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
             .expect("supported TLS versions")
             .with_root_certificates(roots)
@@ -791,9 +791,9 @@ mod tests {
         stream.set_read_timeout(Some(Duration::from_secs(1))).map_err(|err| err.to_string())?;
         stream.set_write_timeout(Some(Duration::from_secs(1))).map_err(|err| err.to_string())?;
 
-        let config = ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let config = ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
-            .expect("ring provider supports default TLS versions")
+            .expect("aws-lc-rs provider supports default TLS versions")
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(NoCertificateVerification))
             .with_no_client_auth();

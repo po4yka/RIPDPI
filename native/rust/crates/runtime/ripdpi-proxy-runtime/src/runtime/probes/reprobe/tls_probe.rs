@@ -148,7 +148,7 @@ mod tests {
 
     fn probe_rustls_origin(version: &'static rustls::SupportedProtocolVersion) {
         let certificate = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).expect("test certificate");
-        let config = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let config = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_protocol_versions(&[version])
             .expect("test protocol version")
             .with_no_client_auth()

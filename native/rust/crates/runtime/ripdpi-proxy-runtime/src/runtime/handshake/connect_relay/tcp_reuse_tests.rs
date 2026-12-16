@@ -79,7 +79,7 @@ fn delayed_http_tls_group_completes_on_a_single_accepted_connection() {
     use rustls::pki_types::{PrivatePkcs8KeyDer, ServerName};
 
     let certificate = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).unwrap();
-    let provider = rustls::crypto::ring::default_provider();
+    let provider = rustls::crypto::aws_lc_rs::default_provider();
     let server_config = rustls::ServerConfig::builder_with_provider(Arc::new(provider.clone()))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .unwrap()

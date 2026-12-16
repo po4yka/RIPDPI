@@ -7,7 +7,7 @@ use std::time::Duration;
 /// The caller must connect and join the peer, whose blocking accept has no deadline.
 fn start_non_h2_peer(protocol: Option<&[u8]>) -> (SocketAddr, String, thread::JoinHandle<Vec<u8>>) {
     let (certificate, key, certificate_pem) = localhost_certificate();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()

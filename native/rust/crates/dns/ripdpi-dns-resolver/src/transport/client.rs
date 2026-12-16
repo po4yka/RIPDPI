@@ -22,9 +22,9 @@ pub(crate) fn build_client_config(
     verifier: Option<&Arc<dyn ServerCertVerifier>>,
     extra_roots: &[CertificateDer<'static>],
 ) -> Result<Arc<ClientConfig>, EncryptedDnsError> {
-    let builder = ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let builder = ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
-        .expect("ring provider supports default TLS versions");
+        .expect("aws-lc-rs provider supports default TLS versions");
     if let Some(verifier) = verifier {
         Ok(Arc::new(builder.dangerous().with_custom_certificate_verifier(verifier.clone()).with_no_client_auth()))
     } else {

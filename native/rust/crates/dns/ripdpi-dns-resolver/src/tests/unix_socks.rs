@@ -124,9 +124,9 @@ fn tls_server_config(alpn: &[&[u8]]) -> (Arc<ServerConfig>, CertificateDer<'stat
     let certificate = generate_simple_self_signed(vec!["fixture.test".to_string()]).expect("certificate");
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
-    let mut config = ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
-        .expect("ring provider supports default TLS versions")
+        .expect("aws-lc-rs provider supports default TLS versions")
         .with_no_client_auth()
         .with_single_cert(vec![certificate_der.clone()], key_der)
         .expect("server config");

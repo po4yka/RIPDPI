@@ -103,7 +103,7 @@ fn instrumented_tls_verifier() -> Option<Arc<dyn ServerCertVerifier>> {
     roots.add(rustls::pki_types::CertificateDer::from(der.as_slice())).ok()?;
     let verifier = rustls::client::WebPkiServerVerifier::builder_with_provider(
         Arc::new(roots),
-        rustls::crypto::ring::default_provider().into(),
+        rustls::crypto::aws_lc_rs::default_provider().into(),
     )
     .build()
     .ok()?;

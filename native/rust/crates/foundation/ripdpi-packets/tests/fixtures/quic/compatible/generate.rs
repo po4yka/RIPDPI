@@ -8,7 +8,7 @@ use std::{fs, path::Path};
 const V1: u32 = 1;
 const V2: u32 = 0x6b3343cf;
 fn keys(version: u32, dcid: &[u8], side: Side) -> Keys {
-    let suite = rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256.tls13().unwrap();
+    let suite = rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256.tls13().unwrap();
     suite.quic_suite().unwrap().keys(dcid, side, if version == V1 { Version::V1 } else { Version::V2 })
 }
 fn read_varint(bytes: &[u8], at: &mut usize) -> usize {

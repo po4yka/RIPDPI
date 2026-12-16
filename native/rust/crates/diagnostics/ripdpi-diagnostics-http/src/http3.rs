@@ -194,7 +194,7 @@ fn handshake_deadline(deadline: Instant, remaining_attempts: usize) -> Instant {
 }
 
 fn client_config(verifier: Option<&Arc<dyn ServerCertVerifier>>) -> Result<quinn::ClientConfig, Failure> {
-    let builder = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    let builder = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(|_| ("FAILED", "tls_error"))?;
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());

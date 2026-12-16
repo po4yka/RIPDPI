@@ -19,7 +19,7 @@ fn echo_response(query: &[u8]) -> Vec<u8> {
 fn loopback_server(alpn: &[u8]) -> (quinn::Endpoint, CertificateDer<'static>) {
     let certificate = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
     let cert = certificate.cert.der().clone();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_no_client_auth()
@@ -278,12 +278,13 @@ impl ThreadedDoqServer {
         let key = PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der());
         let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(1).enable_all().build().unwrap();
         let endpoint = runtime.block_on(async {
-            let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-                .with_safe_default_protocol_versions()
-                .unwrap()
-                .with_no_client_auth()
-                .with_single_cert(vec![cert.clone()], key.into())
-                .unwrap();
+            let mut tls =
+                rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+                    .with_safe_default_protocol_versions()
+                    .unwrap()
+                    .with_no_client_auth()
+                    .with_single_cert(vec![cert.clone()], key.into())
+                    .unwrap();
             tls.alpn_protocols = vec![b"doq".to_vec()];
             quinn::Endpoint::server(
                 quinn::ServerConfig::with_crypto(Arc::new(

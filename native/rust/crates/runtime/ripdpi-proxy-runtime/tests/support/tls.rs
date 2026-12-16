@@ -75,9 +75,9 @@ pub fn tls_probe(
 ) -> Result<String, String> {
     stream.set_read_timeout(Some(SOCKET_TIMEOUT)).map_err(|e| format!("set tls read timeout: {e}"))?;
     stream.set_write_timeout(Some(SOCKET_TIMEOUT)).map_err(|e| format!("set tls write timeout: {e}"))?;
-    let config = ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let config = ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
-        .expect("ring provider supports default TLS versions")
+        .expect("aws-lc-rs provider supports default TLS versions")
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(NoCertificateVerification))
         .with_no_client_auth();

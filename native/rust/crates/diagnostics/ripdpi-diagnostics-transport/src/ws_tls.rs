@@ -387,9 +387,9 @@ fn upgrade_websocket<S: io::Read + io::Write>(
 fn default_tls_config(key_log: Option<WsTlsKeyLogCallback>) -> Arc<ClientConfig> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let builder = ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let builder = ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
-        .expect("ring provider supports default TLS versions");
+        .expect("aws-lc-rs provider supports default TLS versions");
     let mut config = ripdpi_tls_profiles::cert_blocklist::with_blocklisted_roots(builder, roots)
         .expect("bundled webpki roots are non-empty")
         .with_no_client_auth();

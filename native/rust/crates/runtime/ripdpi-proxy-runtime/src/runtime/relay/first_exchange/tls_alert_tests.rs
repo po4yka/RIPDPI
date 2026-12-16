@@ -16,7 +16,7 @@ fn independent_tls_flight(
     use rustls::pki_types::PrivatePkcs8KeyDer;
 
     let cert = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).expect("test certificate");
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let server_config = rustls::ServerConfig::builder_with_provider(provider.clone())
         .with_protocol_versions(&[version])
         .expect("server protocol")
@@ -241,7 +241,7 @@ fn dpi38_warning_is_not_suppressed_by_a_tls13_server_hello() {
 fn dpi38_tls12_alert_messages_follow_wire_order_before_closure() {
     let (request, flight) = independent_tls_flight(&rustls::version::TLS12, false, None, true);
     for prefix in [vec![0x15, 3, 3, 0, 4, 2, 40, 1, 0], vec![0x15, 3, 3, 0, 4, 1, 112, 2, 40]] {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let config = rustls::ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS12])
             .expect("TLS 1.2 oracle")
@@ -340,7 +340,7 @@ fn dpi38_partial_outbound_header_keeps_alert_observation() {
 #[test]
 fn dpi38_partial_header_malformed_alert_cannot_succeed() {
     let alert = b"\x15\x03\x03\0\x02\0\x28";
-    let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
         .with_protocol_versions(&[&rustls::version::TLS12])
         .expect("TLS 1.2 oracle")
         .with_root_certificates(rustls::RootCertStore::empty())

@@ -168,12 +168,13 @@ fn build_server_config() -> io::Result<(quinn::ServerConfig, String)> {
     let cert_der = rustls::pki_types::CertificateDer::from(cert.cert.der().to_vec());
     let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
 
-    let mut server_tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-        .with_safe_default_protocol_versions()
-        .map_err(|error| io::Error::other(error.to_string()))?
-        .with_no_client_auth()
-        .with_single_cert(vec![cert_der], key_der.into())
-        .map_err(|error| io::Error::other(error.to_string()))?;
+    let mut server_tls =
+        rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .map_err(|error| io::Error::other(error.to_string()))?
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der], key_der.into())
+            .map_err(|error| io::Error::other(error.to_string()))?;
     // The TUIC client negotiates ALPN "h3".
     server_tls.alpn_protocols = vec![b"h3".to_vec()];
 

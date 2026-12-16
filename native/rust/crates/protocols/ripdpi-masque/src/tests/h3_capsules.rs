@@ -8,7 +8,7 @@ type H3ServerConnection = ::h3::server::Connection<h3_quinn::Connection, Bytes>;
 /// A loopback H3 proxy endpoint and a client config that trusts it.
 fn h3_connect_udp_test_proxy() -> (quinn::Endpoint, MasqueConfig) {
     let (certificate_der, key_der, certificate_pem) = localhost_certificate();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()

@@ -118,13 +118,13 @@ impl QuicTransportConfig {
     /// the same way; centralizing that choice here is part of the point of
     /// the shared factory.
     pub fn build_rustls_client_config(&self) -> Result<rustls::ClientConfig> {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let builder = rustls::ClientConfig::builder_with_provider(provider.clone())
             .with_safe_default_protocol_versions()
             .map_err(|error| {
                 HysteriaError::Io(std::io::Error::new(
                     std::io::ErrorKind::InvalidInput,
-                    format!("ring provider does not support the default TLS versions: {error}"),
+                    format!("aws-lc-rs provider does not support the default TLS versions: {error}"),
                 ))
             })?;
         let builder = match (self.pin_sha256, self.insecure) {

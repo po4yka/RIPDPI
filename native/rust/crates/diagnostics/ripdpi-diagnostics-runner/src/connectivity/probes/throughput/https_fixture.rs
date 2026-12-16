@@ -25,7 +25,7 @@ pub(super) fn with_trusted_https_endpoint(
     listener.set_nonblocking(true).unwrap();
     let port = listener.local_addr().unwrap().port();
     let (cert, key) = make_cert(&[name.into()]);
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = ServerConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .unwrap()

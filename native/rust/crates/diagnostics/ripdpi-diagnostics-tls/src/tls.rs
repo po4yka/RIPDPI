@@ -192,23 +192,23 @@ mod tests {
         let profile = TlsClientProfile::Tls13WithEch;
         let _builder = match profile {
             TlsClientProfile::Auto => {
-                ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+                ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                     .with_safe_default_protocol_versions()
-                    .expect("ring provider supports default TLS versions")
+                    .expect("aws-lc-rs provider supports default TLS versions")
             }
             TlsClientProfile::Tls12Only => {
-                ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+                ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                     .with_protocol_versions(&[&rustls::version::TLS12])
-                    .expect("ring provider supports TLS1.2")
+                    .expect("aws-lc-rs provider supports TLS1.2")
             }
             TlsClientProfile::Tls13Only
             | TlsClientProfile::Tls13WithEch
             | TlsClientProfile::ComparisonTls13
             | TlsClientProfile::ComparisonEchGrease
             | TlsClientProfile::ComparisonEch => {
-                ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+                ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                     .with_protocol_versions(&[&rustls::version::TLS13])
-                    .expect("ring provider supports TLS1.3")
+                    .expect("aws-lc-rs provider supports TLS1.3")
             }
         };
     }

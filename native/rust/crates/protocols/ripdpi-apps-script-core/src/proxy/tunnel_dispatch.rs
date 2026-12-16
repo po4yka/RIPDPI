@@ -159,8 +159,13 @@ mod tests {
         let ca = CertificateDer::from_pem_file(fixture.dir.join("relay-ca/ca.crt")).expect("CA certificate");
         let mut roots = RootCertStore::empty();
         roots.add(ca).expect("trust relay CA");
-        let connector =
-            TlsConnector::from(Arc::new(ClientConfig::builder().with_root_certificates(roots).with_no_client_auth()));
+        let connector = TlsConnector::from(Arc::new(
+            ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+                .with_safe_default_protocol_versions()
+                .expect("aws-lc-rs supports default TLS versions")
+                .with_root_certificates(roots)
+                .with_no_client_auth(),
+        ));
 
         let (client, _task) = fixture.dispatch("slow.example", 443).await;
         // Slower than the 300 ms first-bytes guess for server-first protocols.
@@ -179,8 +184,13 @@ mod tests {
         let ca = CertificateDer::from_pem_file(fixture.dir.join("relay-ca/ca.crt")).expect("CA certificate");
         let mut roots = RootCertStore::empty();
         roots.add(ca).expect("trust relay CA");
-        let connector =
-            TlsConnector::from(Arc::new(ClientConfig::builder().with_root_certificates(roots).with_no_client_auth()));
+        let connector = TlsConnector::from(Arc::new(
+            ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+                .with_safe_default_protocol_versions()
+                .expect("aws-lc-rs supports default TLS versions")
+                .with_root_certificates(roots)
+                .with_no_client_auth(),
+        ));
 
         let (client, _task) = fixture.dispatch("imap.example", 993).await;
         // Slower than the 300 ms first-bytes guess for server-first protocols.

@@ -189,12 +189,13 @@ fn upload_pinned_ip_does_not_send_http_data_to_an_untrusted_server() {
         // This self-signed certificate names telegram.org but is outside the trusted roots.
         let cert = rustls::pki_types::CertificateDer::from(include_bytes!("fixtures/untrusted-cert.der").as_slice());
         let key = rustls::pki_types::PrivatePkcs8KeyDer::from(include_bytes!("fixtures/untrusted-key.der").as_slice());
-        let config = rustls::ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .expect("test TLS versions")
-            .with_no_client_auth()
-            .with_single_cert(vec![cert], key.into())
-            .expect("test certificate and key");
+        let config =
+            rustls::ServerConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+                .with_safe_default_protocol_versions()
+                .expect("test TLS versions")
+                .with_no_client_auth()
+                .with_single_cert(vec![cert], key.into())
+                .expect("test certificate and key");
         let (socket, _) = listener.accept().expect("test client");
         socket.set_read_timeout(Some(Duration::from_secs(3))).expect("test read timeout");
         let conn = rustls::ServerConnection::new(Arc::new(config)).expect("test TLS server");

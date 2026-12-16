@@ -18,7 +18,7 @@ fn dot_alpn_exchange(
     let certificate = generate_simple_self_signed(vec!["fixture.test".to_string()]).expect("certificate");
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
-    let mut server_config = ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut server_config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_protocol_versions(&[version])
         .expect("server TLS version")
         .with_no_client_auth()

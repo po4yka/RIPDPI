@@ -130,9 +130,9 @@ impl TlsMaterial {
         let certificate_pem = certificate.cert.pem();
         let key_der = PrivateKeyDer::Pkcs8(certificate.signing_key.serialize_der().into());
         let server_config = Arc::new(
-            ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
-                .expect("ring provider supports default TLS versions")
+                .expect("aws-lc-rs provider supports default TLS versions")
                 .with_no_client_auth()
                 .with_single_cert(vec![cert_der], key_der)
                 .map_err(util::other_io)?,

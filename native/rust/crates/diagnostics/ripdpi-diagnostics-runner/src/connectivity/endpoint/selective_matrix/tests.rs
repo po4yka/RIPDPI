@@ -18,11 +18,11 @@ impl Fixture {
         roots.add(cert.clone()).unwrap();
         let verifier = rustls::client::WebPkiServerVerifier::builder_with_provider(
             Arc::new(roots),
-            rustls::crypto::ring::default_provider().into(),
+            rustls::crypto::aws_lc_rs::default_provider().into(),
         )
         .build()
         .unwrap();
-        let mut config = ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let mut config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()

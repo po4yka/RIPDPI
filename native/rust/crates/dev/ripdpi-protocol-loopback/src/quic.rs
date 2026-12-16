@@ -62,7 +62,7 @@ impl rustls::client::danger::ServerCertVerifier for AcceptAnyServerCert {
     }
 
     fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-        rustls::crypto::ring::default_provider().signature_verification_algorithms.supported_schemes()
+        rustls::crypto::aws_lc_rs::default_provider().signature_verification_algorithms.supported_schemes()
     }
 }
 
@@ -102,7 +102,7 @@ impl QuicLoopback {
         let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
 
         let mut server_tls =
-            rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .map_err(|e| LoopbackError::Setup(e.to_string()))?
                 .with_no_client_auth()
@@ -160,7 +160,7 @@ impl QuicLoopback {
     /// Returns [`LoopbackError`] if the rustls/quinn client crypto fails to build.
     pub fn client_config(&self) -> Result<quinn::ClientConfig, LoopbackError> {
         let mut client_tls =
-            rustls::ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .map_err(|e| LoopbackError::Setup(e.to_string()))?
                 .dangerous()

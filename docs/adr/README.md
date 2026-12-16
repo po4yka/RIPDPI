@@ -39,6 +39,7 @@ This directory indexes protocol and architecture decisions that should be treate
 | [ADR 0032: foundation and dns shared API code decisions](0032-foundation-dns-shared-api-code-decisions.md) | Accepted | 2026-12-05 | Decision records moved out of the comments that the foundation and dns shared-API narrowing left without a rename source: the encrypted-DNS lookup type and its connect hooks, the resolver catalog in `ripdpi-dns-resolver`, the TLS randomize entry point, and the narrowed session, ECH, and WebSocket port APIs. |
 | [ADR 0034: dpi model payload projections](0034-dpi-model-payload-projections.md) | Accepted | 2026-12-05 | `TcpChainStep::typed_payload()` is the one read projection of a step's payload family and `from_typed_step` the one production write entry; the per-family getters are removed and the default-value constructors are crate-private. |
 | [ADR 0035: living specs and a plain backlog replace OpenSpec and taskctl](0035-living-specs-replace-openspec.md) | Accepted | 2026-12-14 | Behavior lives in `docs/specs/`, updated in the commit that changes it; tasks are status-free files deleted when done. |
+| [ADR 0036: rustls uses the aws-lc-rs crypto provider](0036-rustls-aws-lc-rs-provider.md) | Accepted | 2026-12-16 | All rustls and quinn configurations use the aws-lc-rs provider with its default groups, so rustls ClientHellos send an X25519MLKEM768 key share first. ring stays only for non-TLS digests, HMAC, and AEAD. |
 
 ## Cross-Link Rules
 
