@@ -1,9 +1,9 @@
 # russh vendor notes
 
-This is the published russh 0.65.1 crate from
-https://static.crates.io/crates/russh/russh-0.65.1.crate.
-Archive SHA-256: 94be3d86c71b9ed220a675c405e35c7a02565a009bf8da2e9cc13a700320a5c5.
-Source revision: b33092aad1e51c66258a12e8b83fc473a68d9d34 (russh directory).
+This is the published russh 0.66.2 crate from
+https://static.crates.io/crates/russh/russh-0.66.2.crate.
+Archive SHA-256: 25af06e8bdcf60aef54e1aae1f26aa586eabdd7692c5167e15f7d5906c9963ec.
+Source revision: 783e717f416b0d57b4d85ffb64de6853fb519634 (russh directory).
 The package is Apache-2.0 licensed. Cargo.toml.orig retains upstream metadata.
 
 RIPDPI checks the server host key during every key exchange, including rekey.
@@ -23,7 +23,7 @@ cancel it without waiting for its session-state lock. The owner still joins
 the worker, and a worker panic remains a cleanup failure.
 
 RIPDPI adds `keys::validate_secret_key_resources` for admission before network
-work. It uses the decoder's PEM reader and the pinned `ssh-key` 0.7.0-rc.11
+work. It uses the decoder's PEM reader and the pinned `ssh-key` 0.7.0
 and `pkcs8` 0.11.0 / `pkcs5` 0.8.0 metadata decoders. It does not derive keys.
 Callers must still decode the key and check its password. The limits are:
 
