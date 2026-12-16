@@ -104,7 +104,7 @@ fn pending_response_feedback(delayed_publication: bool) {
     let session = FirstOutboundSession::new().into_relay_session().into_shared();
     let other = selected_attempt(&state, &mut parallel);
     assert_eq!(other.ttl, 8);
-    state.note_adaptive_fake_ttl_failure(target, 0, HOST, other).expect("parallel failure from TTL8");
+    state.note_adaptive_fake_ttl_failure(target, 0, HOST, Some(other)).expect("parallel failure from TTL8");
 
     let (attempt_tx, attempt_rx) = mpsc::sync_channel(1);
     let (publish_tx, publish_rx) = mpsc::sync_channel(1);
@@ -124,7 +124,7 @@ fn pending_response_feedback(delayed_publication: bool) {
     });
     let active = attempt_rx.recv_timeout(Duration::from_secs(5)).expect("sender invoked before response");
     assert_eq!(active.ttl, 7);
-    state.note_adaptive_fake_ttl_failure(target, 0, HOST, active).expect("parallel failure from TTL7");
+    state.note_adaptive_fake_ttl_failure(target, 0, HOST, Some(active)).expect("parallel failure from TTL7");
     let before = selected_attempt(&state, &mut parallel);
     assert_eq!(before.ttl, 6);
     let mut publisher = Some(publisher);

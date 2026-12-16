@@ -240,11 +240,11 @@ impl RelaySharedSession {
         Ok(())
     }
 
-    fn begin_fake_ttl_send(&self) -> io::Result<Option<FakeTtlAttempt>> {
+    pub(super) fn begin_fake_ttl_send(&self) -> io::Result<Option<FakeTtlAttempt>> {
         self.fake_ttl_feedback.lock().map_err(|_| io::Error::other("fake TTL feedback mutex poisoned"))?.begin_send()
     }
 
-    fn finish_fake_ttl_send(&self, attempt: Option<FakeTtlAttempt>) -> io::Result<Option<FakeTtlFeedback>> {
+    pub(super) fn finish_fake_ttl_send(&self, attempt: Option<FakeTtlAttempt>) -> io::Result<Option<FakeTtlFeedback>> {
         self.fake_ttl_feedback
             .lock()
             .map_err(|_| io::Error::other("fake TTL feedback mutex poisoned"))?
