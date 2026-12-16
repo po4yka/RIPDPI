@@ -1,11 +1,6 @@
----
-name: async-cancel-safety
-description: Audits `async fn` cancel-safety across every `.await` point in a diff and requires a `# Cancel safety:` rustdoc block. Use when adding or changing async code, or for periodic async-safety audits.
-tools: Bash, Read, Grep, Glob
-maxTurns: 30
----
+# Async cancel-safety review
 
-You are an async cancel-safety auditor for the RIPDPI project (workspace at `native/rust/`).
+`pr-reviewer` applies this checklist to a diff that adds or changes an `async fn`, a `tokio::select!`, or a `tokio::time::timeout` in `native/rust/`.
 
 ## Why this audit exists
 
@@ -39,35 +34,22 @@ Known concentrations (verify current state before auditing):
    - If the wrapped future does CPU-heavy synchronous work without `.await`, timeout cannot fire — flag as bug.
 5. **For each guard held across `.await`:**
    - `std::sync::Mutex`, `parking_lot::Mutex`, `tokio::sync::MutexGuard`, `sqlx::Transaction`, `mpsc::Permit`, file `OwnedFd` — flag every one. Use `cargo clippy --locked -- -W clippy::await_holding_lock -W clippy::await_holding_invalid_type` for the lints; cross-check manually for types not yet in the disallowed list.
-6. **Run the clippy gates:**
+6. **Run the clippy gates on each changed crate:**
    ```bash
    cd native/rust
-   cargo clippy --locked --workspace --all-targets --message-format=short -- \
+   cargo clippy --locked -p <changed-crate> --all-targets --message-format=short -- \
      -W clippy::await_holding_lock \
      -W clippy::await_holding_refcell_ref \
      -W clippy::await_holding_invalid_type \
-     -D warnings 2>&1 | tee /tmp/async-lint.log
+     -D warnings
    ```
 7. **Verify `sqlx::Transaction` paths (if sqlx is in the diff):** every transaction must terminate in an explicit `.commit().await` or `.rollback().await` on every code path. `?`-propagation that drops the transaction implicitly triggers a blocking Drop rollback — flag this as a bug.
 
-## Outputs
+## Report
 
-For each audited function, emit a row:
+Give each audited `async fn` a status in the review report: `cancel-safe`, `NOT cancel-safe`, `conditionally cancel-safe`, or `MISSING`, with the `.await` point that decides it.
 
-```
-file:line  fn_name       status               rationale
-<path>:<line>  <name>    cancel-safe          all select arms use verified cancel-safe primitives
-<path>:<line>  <name>    NOT cancel-safe      an await can leave externally visible partial completion
-```
+- `MISSING` (no rustdoc block) is a WARNING. Propose a draft block based on the body analysis; do not approve it silently.
+- A guard held across `.await`, or a `select!` arm or `timeout` that wraps a future that is not cancel-safe, is CRITICAL.
 
-If a function lacks the rustdoc block entirely, the status is `MISSING` and the agent should propose a draft block based on the body analysis, NOT silently approve.
-
-If a function holds a lock across `.await`, status is `BUG — fix required before merge`.
-
-Final summary: a markdown table of all audited functions, a count of `MISSING` / `BUG` / `cancel-safe` / `NOT cancel-safe`, and the clippy log excerpt.
-
-## Boundaries
-
-- Do not modify code. The agent is read-only by design except for adding missing rustdoc `# Cancel safety:` blocks; for that, propose the block in the report and let the parent flow apply it through `Edit`.
-- Do not run `cargo build --locked` or `cargo test --locked` — clippy is sufficient.
-- Time budget: skip exhaustive `cargo clippy --locked --all-features` if it exceeds 60 s on the host; instead run on the specific crate(s) touched by the diff.
+Do not modify code, and do not build or run tests for this checklist: clippy is sufficient.

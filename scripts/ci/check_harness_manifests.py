@@ -24,12 +24,7 @@ SKILL_MIRRORS = (
 )
 ALLOWED_SANDBOX_MODES = {"read-only", "workspace-write", "danger-full-access"}
 # Auditors and reviewers never modify files: read-only sandbox in Codex, no Write/Edit tools in Claude Code.
-READ_ONLY_AGENTS = {
-    "async-cancel-safety",
-    "jni-bridge-verifier",
-    "pr-reviewer",
-    "unsafe-code-auditor",
-}
+READ_ONLY_AGENTS = {"pr-reviewer"}
 # Claude Code subagent `model:` values. Omitting the key inherits the session model (preferred).
 CLAUDE_MODEL_ALIASES = {"inherit", "opus", "sonnet", "haiku", "fable"}
 # Claude Code SKILL.md frontmatter keys; unknown keys are silently ignored by Claude Code, so a typo disables intent.
@@ -241,6 +236,21 @@ def validate_agent_parity() -> None:
             )
 
 
+def validate_review_checklists() -> None:
+    """pr-reviewer names every checklist in .agents/review, and every path it names exists."""
+    checklists = {
+        path.relative_to(REPO_ROOT).as_posix() for path in (REPO_ROOT / ".agents" / "review").glob("*.md")
+    }
+    if not checklists:
+        raise ValueError(".agents/review: no review checklists found")
+    for reviewer in (".claude/agents/pr-reviewer.md", ".codex/agents/pr-reviewer.toml"):
+        named = set(re.findall(r"\.agents/review/[\w-]+\.md", (REPO_ROOT / reviewer).read_text(encoding="utf-8")))
+        if named != checklists:
+            raise ValueError(
+                f"{reviewer}: review checklists differ from .agents/review: {sorted(named ^ checklists)}"
+            )
+
+
 def validate_rules() -> None:
     for path in sorted((REPO_ROOT / ".claude" / "rules").glob("*.md")):
         metadata = frontmatter(path)
@@ -275,12 +285,16 @@ def validate_worktree_integration_contract() -> None:
 
 
 def validate_specialist_ground_truth() -> None:
-    agent_pairs = {
-        "jni-bridge-verifier": (
+    jni_review = REPO_ROOT / ".agents" / "review" / "jni-bridge.md"
+    surfaces = {
+        (jni_review,): (
             "ripdpi-amneziawg-android",
             "core/engine/src/main/kotlin",
         ),
-        "android-test-runner": (
+        (
+            REPO_ROOT / ".claude" / "agents" / "android-test-runner.md",
+            REPO_ROOT / ".codex" / "agents" / "android-test-runner.toml",
+        ): (
             "connectedGithubDebugAndroidTest",
             "ripdpi.localNativeAbisDefault=host",
             "app-github-universal-debug.apk",
@@ -294,11 +308,7 @@ def validate_specialist_ground_truth() -> None:
         "40-crate",
         "--package ripdpi-runtime ",
     )
-    for agent, required in agent_pairs.items():
-        paths = (
-            REPO_ROOT / ".claude" / "agents" / f"{agent}.md",
-            REPO_ROOT / ".codex" / "agents" / f"{agent}.toml",
-        )
+    for paths, required in surfaces.items():
         for path in paths:
             content = path.read_text(encoding="utf-8")
             for value in required:
@@ -311,12 +321,8 @@ def validate_specialist_ground_truth() -> None:
                     raise ValueError(
                         f"{path.relative_to(REPO_ROOT)}: stale specialist surface {value!r}"
                     )
-        if agent == "jni-bridge-verifier":
-            for path in paths:
-                if "app/src/main/kotlin" in path.read_text(encoding="utf-8"):
-                    raise ValueError(
-                        f"{path.relative_to(REPO_ROOT)}: JNI declarations live under core/engine"
-                    )
+    if "app/src/main/kotlin" in jni_review.read_text(encoding="utf-8"):
+        raise ValueError(f"{jni_review.relative_to(REPO_ROOT)}: JNI declarations live under core/engine")
 
 
 def validate_factual_ground_truth() -> None:
@@ -327,10 +333,8 @@ def validate_factual_ground_truth() -> None:
         raise ValueError("AGENTS.md must point to the ARCHITECTURE.md artifact table, not copy it")
 
     factual_paths = (
-        REPO_ROOT / ".claude" / "agents" / "async-cancel-safety.md",
-        REPO_ROOT / ".claude" / "agents" / "jni-bridge-verifier.md",
-        REPO_ROOT / ".codex" / "agents" / "async-cancel-safety.toml",
-        REPO_ROOT / ".codex" / "agents" / "jni-bridge-verifier.toml",
+        REPO_ROOT / ".agents" / "review" / "async-cancel-safety.md",
+        REPO_ROOT / ".agents" / "review" / "jni-bridge.md",
     )
     factual_content = "\n".join(path.read_text(encoding="utf-8") for path in factual_paths)
     for stale in (
@@ -398,6 +402,7 @@ def main() -> int:
         validate_claude_agents(names)
         validate_codex_agents()
         validate_agent_parity()
+        validate_review_checklists()
         validate_rules()
         validate_instruction_entrypoints()
         validate_worktree_integration_contract()

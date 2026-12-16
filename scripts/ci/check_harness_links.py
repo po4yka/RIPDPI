@@ -2,7 +2,8 @@
 """
 check_harness_links.py -- CI guard for dead cross-references in harness files.
 
-Walks canonical skills and local Markdown references, rules, Claude/Codex agents,
+Walks canonical skills and local Markdown references, review checklists, rules,
+Claude/Codex agents,
 AGENTS.md, and CLAUDE.md. Checks harness links and tracked source pointers,
 file-qualified declarations, and line coordinates in the current checkout.
 
@@ -157,6 +158,9 @@ class HarnessLinkAuditor:
             for skill in sorted(skills_dir.iterdir()):
                 if skill.is_dir() and not skill.is_symlink():
                     files.extend(sorted(path for path in skill.rglob("*.md") if path.name != "SKILL.md"))
+        review_dir = self.root / ".agents" / "review"
+        if review_dir.is_dir():
+            files.extend(sorted(review_dir.glob("*.md")))
         rules_dir = self.claude_root / "rules"
         if rules_dir.is_dir():
             files.extend(sorted(rules_dir.glob("*.md")))

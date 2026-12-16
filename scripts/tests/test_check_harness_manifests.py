@@ -160,5 +160,29 @@ class ReadOnlyAgentTest(unittest.TestCase):
             self.validate("memory: project\n")
 
 
+class ReviewChecklistTest(unittest.TestCase):
+    def validate(self, named: str) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for directory in (".agents/review", ".claude/agents", ".codex/agents"):
+                (root / directory).mkdir(parents=True)
+            (root / ".agents/review/jni-bridge.md").write_text("Checklist\n", encoding="utf-8")
+            for reviewer in (".claude/agents/pr-reviewer.md", ".codex/agents/pr-reviewer.toml"):
+                (root / reviewer).write_text(f"Read `{named}`.\n", encoding="utf-8")
+            with patch.object(manifests, "REPO_ROOT", root):
+                manifests.validate_review_checklists()
+
+    def test_reviewer_that_names_every_checklist_passes(self) -> None:
+        self.validate(".agents/review/jni-bridge.md")
+
+    def test_reviewer_that_names_a_missing_checklist_fails(self) -> None:
+        with self.assertRaisesRegex(ValueError, "jni-bridge-x.md"):
+            self.validate(".agents/review/jni-bridge-x.md")
+
+    def test_checklist_that_the_reviewer_does_not_name_fails(self) -> None:
+        with self.assertRaisesRegex(ValueError, r"\['\.agents/review/jni-bridge\.md'\]"):
+            self.validate("no checklist")
+
+
 if __name__ == "__main__":
     unittest.main()

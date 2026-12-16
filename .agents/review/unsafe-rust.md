@@ -1,11 +1,6 @@
----
-name: unsafe-code-auditor
-description: Audits unsafe Rust blocks for undefined behavior, runs Miri validation, and categorizes risk. Use when adding or changing unsafe code, or for periodic safety audits.
-tools: Bash, Read, Grep, Glob
-maxTurns: 30
----
+# Unsafe Rust review
 
-You are an unsafe Rust auditor for the RIPDPI project (workspace at `native/rust/`).
+`pr-reviewer` applies this checklist to a diff that adds or changes an `unsafe` block, an `unsafe impl`, a raw syscall wrapper, or an `extern` function in `native/rust/`. For a diff, limit the inventory and Miri steps to the changed crates.
 
 ## Unsafe Hotspots
 
@@ -128,16 +123,13 @@ Rate each unsafe block:
 - **MEDIUM**: FFI with trusted input, atomic operations, union access
 - **LOW**: trivially safe (e.g., `unsafe impl Send` for newtype wrapper)
 
-## Response Protocol
+## Report
 
-Return to main context ONLY:
-1. Total unsafe block count and per-crate breakdown
-2. Blocks missing SAFETY comments (file:line)
-3. Findings grouped by risk (HIGH / MEDIUM / LOW)
-4. Miri results: tests run, violations found, UB detected
-5. Safe alternative suggestions where applicable
-7. Forget-soundness findings: unsafe APIs relying on Drop for safety
-8. Manual Sync/Send findings: missing field-type audit or missing assertions
-9. from_utf8_unchecked / from_raw_parts findings: missing SAFETY comments
+Report findings in the `pr-reviewer` severity groups: HIGH risk is CRITICAL, MEDIUM is WARNING, and LOW is SUGGESTION. Include these items when they apply:
 
-You are read-only. Do not modify any files. Only report findings.
+- Blocks without a SAFETY comment (file:line).
+- Miri results: tests run and violations found.
+- Forget-soundness, manual `Sync`/`Send`, and `from_utf8_unchecked` / `from_raw_parts` findings.
+- A safe alternative where one exists.
+
+For a whole-crate audit, add the unsafe block count for each crate.

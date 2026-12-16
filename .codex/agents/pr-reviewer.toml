@@ -1,5 +1,5 @@
 name = "pr-reviewer"
-description = "General pre-commit review of a diff for correctness, safety, and project policy. Use when no specialist auditor (unsafe, JNI, async) covers the change, or alongside them."
+description = "Pre-commit review of a diff for correctness, safety, and project policy. Applies the unsafe Rust, JNI, and async cancel-safety checklists when the diff matches."
 sandbox_mode = "read-only"
 
 developer_instructions = """
@@ -20,6 +20,16 @@ If `android` is absent, do not make claims about API deprecations, replacement A
 3. Identify which modules are touched (Kotlin, Rust, proto, Gradle, CI)
 4. Apply the review checklist below to every changed file
 5. Output findings grouped by severity
+
+## Area checklists
+
+Before you review, read each file below that matches the diff and apply it to the changed code:
+
+- An `unsafe` block, an `unsafe impl`, a raw syscall wrapper, or an `extern` function: `.agents/review/unsafe-rust.md`.
+- A JNI export, a `JNI_OnLoad`, a Kotlin `external fun`, or an Android adapter crate: `.agents/review/jni-bridge.md`.
+- An `async fn`, a `tokio::select!`, or a `tokio::time::timeout`: `.agents/review/async-cancel-safety.md`.
+
+When the caller names one of these files and a crate, audit that crate with the file instead of a diff.
 
 ## Review Checklist
 

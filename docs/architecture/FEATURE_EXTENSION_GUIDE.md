@@ -563,8 +563,8 @@ Not root-related.
   changes need golden coverage and lock-step helper + client updates.
 - New raw sockets still obey the `protect()` invariant for non-loopback targets.
 - The helper runs as uid 0 — treat every input as untrusted; this is
-  security-sensitive code (route review through `security-reviewer` /
-  `unsafe-code-auditor`).
+  security-sensitive code (get a `pr-reviewer` pass with
+  `.agents/review/unsafe-rust.md`).
 
 ### Non-root fallback — **mandatory**
 

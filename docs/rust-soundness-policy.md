@@ -1540,7 +1540,7 @@ or:
 
 ### Enforcement
 
-The cancel-safety comment requirement is enforced at PR-review time and by the `async-cancel-safety` agent (see `.claude/agents/async-cancel-safety.md`). The agent runs as part of the soundness audit pass and the every-PR review when async code is touched. There is no per-line CI scanner for this rule.
+The cancel-safety comment requirement is enforced at PR-review time: `pr-reviewer` applies `.agents/review/async-cancel-safety.md` when a diff touches async code. There is no per-line CI scanner for this rule.
 
 ## Blocking inside async runtime
 

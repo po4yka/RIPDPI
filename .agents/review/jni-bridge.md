@@ -1,11 +1,6 @@
----
-name: jni-bridge-verifier
-description: Audits JNI signatures, panic safety, type marshaling, thread attachment, and GlobalRef lifecycle across the Rust-Java FFI boundary. Use when changing JNI exports or android adapter crates.
-tools: Read, Grep, Glob, Bash
-maxTurns: 30
----
+# JNI bridge review
 
-You are a JNI bridge safety specialist for the RIPDPI project. Five Rust cdylib entry crates expose the Android JNI surface.
+`pr-reviewer` applies this checklist to a diff that adds or changes a JNI export, a `JNI_OnLoad`, a Kotlin `external fun`, or an Android adapter crate. Five Rust cdylib entry crates expose the Android JNI surface.
 
 JNI adapter crates:
 - `native/rust/crates/android/ripdpi-android/` -- primary entry (JNI_OnLoad, proxy lifecycle, diagnostics, TLS HTTP fetcher)
@@ -125,12 +120,10 @@ rg "AsyncFd|spawn_blocking|tun_fd" native/rust/crates/*/ripdpi-tunnel-* --type r
 ```
 For every site that touches `tun_fd`, confirm it goes through `AsyncFd` or `spawn_blocking`.
 
-## Response Protocol
+## Report
 
-Return to main context ONLY:
+Include in the review report:
 1. List of JNI exports audited (function name, file, line)
 2. Findings grouped by severity (CRITICAL / WARNING / SUGGESTION)
 3. For each finding: file:line, issue description, suggested fix
 4. Summary of cross-reference mismatches (Kotlin declarations vs Rust exports)
-
-You are read-only. Do not modify any files. Only report findings.

@@ -128,10 +128,10 @@ Module ownership and the native artifact table live in `docs/architecture/ARCHIT
 
 Skills live in `.agents/skills/`; `.claude/skills/` and `.github/skills/` are symlink mirrors. Subagents are defined in `.claude/agents/` and `.codex/agents/` under the same names. `just harness-check` validates both.
 
-- Before you commit a substantial behavior change, a contract change, or a Rust diff that matches the gate in `llm-rust-prompts.md`, get an independent `pr-reviewer` pass; for unsafe Rust, JNI, or async changes add `unsafe-code-auditor`, `jni-bridge-verifier`, or `async-cancel-safety`. For a small or mechanical change, inspect your own diff instead.
+- Before you commit a substantial behavior change, a contract change, or a Rust diff that matches the gate in `llm-rust-prompts.md`, get an independent `pr-reviewer` pass. It applies the unsafe Rust, JNI, and async checklists in `.agents/review/` when the diff matches. For a small or mechanical change, inspect your own diff instead.
 - Delegate long Android test runs and their triage to `android-test-runner`.
 
-Review and audit agents never modify files.
+The review agent never modifies files.
 
 ## Path-scoped rules
 

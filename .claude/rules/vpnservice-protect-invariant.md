@@ -31,5 +31,5 @@ A non-loopback direct socket that can run while the VPN callback is active and b
 
 ### Cross-references
 
-- `jni-bridge-verifier` agent for Kotlin/Rust bridge verification.
+- `.agents/review/jni-bridge.md` for Kotlin/Rust bridge review.
 - `llm-rust-prompts.md` for review sentinels.
