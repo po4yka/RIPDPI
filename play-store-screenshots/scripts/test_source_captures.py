@@ -514,11 +514,12 @@ class SourceCaptureTests(unittest.TestCase):
 
     def test_hash_needs_no_commit_history_and_excludes_tests(self):
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-        for path in ("app/src/main/res/values/strings.xml", "app/src/test/example.kt"):
+        for path in ("app/src/main/res/values/strings.xml", "app/src/test/example.kt",
+                     "gradle/libs.versions.toml", "gradle.properties", "app/build.gradle.kts"):
             output = self.root / path
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text("current")
-        subprocess.run(["git", "add", "app"], cwd=self.root, check=True)
+        subprocess.run(["git", "add", "app", "gradle", "gradle.properties"], cwd=self.root, check=True)
         snapshot = input_hashes(self.root)
         self.assertEqual(set(snapshot), {"app/src/main/res/values/strings.xml"})
         ui = self.root / "app/src/main/res/values/strings.xml"
