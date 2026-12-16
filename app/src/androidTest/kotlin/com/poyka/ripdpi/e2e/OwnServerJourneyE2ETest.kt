@@ -148,7 +148,7 @@ class OwnServerJourneyE2ETest :
                 val proxyPort = runBlocking { settings.snapshot() }.proxyPort
                 awaitPeerEcho(control) {
                     runCatching {
-                        socksTcpRoundTrip(proxyPort, PeerDestination, 80, EchoRequest.encodeToByteArray())
+                        socksTcpRequestResponse(proxyPort, PeerDestination, 80, EchoRequest.encodeToByteArray())
                             .decodeToString()
                     }.getOrNull()
                 }

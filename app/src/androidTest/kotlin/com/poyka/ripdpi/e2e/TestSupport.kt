@@ -2146,6 +2146,18 @@ fun socksTcpRoundTrip(
         DataInputStream(socket.inputStream).readExact(payload.size)
     }
 
+fun socksTcpRequestResponse(
+    proxyPort: Int,
+    host: String,
+    port: Int,
+    request: ByteArray,
+): ByteArray =
+    socksConnect(proxyPort, host, port).use { socket ->
+        socket.getOutputStream().write(request)
+        socket.getOutputStream().flush()
+        socket.getInputStream().readBytes()
+    }
+
 fun directTcpRoundTrip(
     host: String,
     port: Int,
