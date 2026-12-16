@@ -24,11 +24,7 @@ SCREENS = {
     "strategies": ("strategy_config", "strategies"),
     "backup": ("backup_restore", "backup"),
 }
-INPUT_PATHS = (
-    "app/src/main", "app/src/debug", "app/src/play", "core",
-    "app/build.gradle.kts", "gradle.properties", "gradle/libs.versions.toml",
-    "build-logic/convention/src/main",
-)
+INPUT_PATHS = ("app/src/main", "app/src/debug", "app/src/play", "core")
 
 
 def sha256(path: Path) -> str:
