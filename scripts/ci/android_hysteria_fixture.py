@@ -226,6 +226,7 @@ class HysteriaFixture:
                     *owned_https_acl(self.manifest),
                     f"direct(192.0.2.77, tcp/{self.manifest['transportPort']}, 127.0.0.1)",
                     f"owned_dns(192.0.2.53, udp/{self.manifest['dnsPort']})",
+                    "direct(connectivitycheck.gstatic.com, tcp/443)",
                     "reject(all)",
                 ]
             },
