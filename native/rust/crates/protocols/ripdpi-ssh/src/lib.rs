@@ -30,6 +30,21 @@
 //! opens `direct-tcpip` channels; [`SshClient::close`] cancels transport I/O and joins
 //! construction and session work. Drop signals cancellation only; it is not proof
 //! of completed shutdown. The relay descriptor uses one session per flow.
+//!
+//! ## Crypto in the auth path
+//!
+//! `russh` 0.66.2 (vendored under `native/rust/vendor/russh`) uses stable
+//! releases in the SSH authentication path: `rsa` 0.10.0, `ssh-key` 0.7.0,
+//! and `pkcs1` 0.8.0. `rsa` 0.10.0 is the patched release for
+//! RUSTSEC-2023-0071. The default `kex-mlkem` feature adds ML-KEM key
+//! exchange to the algorithms the client offers in KEXINIT.
+//!
+//! The RUSTSEC-2023-0071 waiver in `native/rust/deny.toml` covers only the
+//! `rsa` 0.9 copy that Arti pulls in; it does not apply to this crate.
+//! Private keys pass `validate_secret_key_resources` before decoding, so an
+//! OpenSSH key with an out-of-range bcrypt round count is rejected with
+//! `KeyResourceLimit` before any key derivation runs. Vendored patches and
+//! the upstream source revision are listed in the vendor `README.ripdpi.md`.
 
 mod client;
 mod config;
