@@ -1,16 +1,16 @@
 {
  "schemaVersion": 2,
- "capturedAtUtc": "2026-12-04T10:19:22.422901+00:00",
- "builtFromRevision": "e5f52e94c025e221e4914c76f36692867af7abae",
- "capturedWithRevision": "e5f52e94c025e221e4914c76f36692867af7abae",
+ "capturedAtUtc": "2026-12-16T05:15:50.894341+00:00",
+ "builtFromRevision": "c3253a9f0212c971afa00c29f47ee40c48ce0468",
+ "capturedWithRevision": "c3253a9f0212c971afa00c29f47ee40c48ce0468",
  "apk": {
   "variant": "playDebug",
   "filename": "app-play-debug.apk",
-  "sha256": "ef1b9cb7346e7657a7da50073f35337935ea9254324bcd19101ef23f18962950"
+  "sha256": "61420c47a8d289ceeb379b690c5f06a52c886776488a9502a1a866c40c9fca6b"
  },
  "libXray": {
-  "manifestSha256": "7a47be634fa185576394e86ad9a00e44f6edb081fbe81f68be880aac6fba6788",
-  "aarSha256": "aff0915e98b253d9b8d119cb24206fe8393a6c46242cc684c0d7d9ab3e031829",
+  "manifestSha256": "e1ccdf94985b915d71b5d1c8ac92babd22d26f08af69793f131065e5b1b24ec8",
+  "aarSha256": "126cd3aab88809bbac53c9fc5903f9c7269e07964614367ea6041f0afb6fe62e",
   "verification": "verify-libxray-artifacts.sh --release passed"
  },
  "device": {
@@ -181,18 +181,104 @@
  "limitations": "App UI illustrations. Permission state uses the debug automation contract. No network, VPN, server or physical-device acceptance is claimed.",
  "runReceipts": {
   "buildBundle": {
-   "builtFromRevision": "e5f52e94c025e221e4914c76f36692867af7abae",
-   "manifestSha256": "44bf304ae5ee0cb2c57bc09d89f118fb4023a4843eb7ab3098a0f111c793b366"
+   "builtFromRevision": "c3253a9f0212c971afa00c29f47ee40c48ce0468",
+   "manifestSha256": "3d26f10e7cf4ff7b5c1744e2c9c2fcc7f988f588ae2b6f964b8a314187646980"
   },
   "apkProducer": {
    "variant": "playDebug",
    "abi": "x86_64",
    "filename": "app-play-x86_64-debug.apk",
-   "gradleOutputMetadataSha256": "1e6b167bf14ac77d828d8de3e05742ba6d949641a85a4bf689ab079e3b0dbd2c"
+   "gradleOutputMetadataSha256": "a052f0fbb08dd8a56d0b0e55f42d8b1c93da35cf2a52beccc5a02fb2fb968a1d"
   },
+  "hierarchyRetries": [
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-1.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-1.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-3.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-3.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-28.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-28.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-69.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-69.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-79.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-79.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-104.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-104.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-153.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-153.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-181.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-181.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-206.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-206.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-252.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-252.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-324.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-324.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   },
+   {
+    "attempt": 1,
+    "path": "/sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-348.xml",
+    "dumpOutput": "",
+    "rawResponse": "cat: /sdcard/ripdpi-docs-992205e3c7d849f48c3f48979689b7a9-348.xml: No such file or directory",
+    "error": "syntax error: line 1, column 0"
+   }
+  ],
   "vpnConsent": {
    "method": "Normal Android VPN consent dialog accepted on disposable emulator",
-   "observedAtUtc": "2026-12-04T09:54:55.596817+00:00"
+   "observedAtUtc": "2026-12-16T04:49:33.994559+00:00"
   },
   "permissions": {
    "api": 37,
@@ -200,54 +286,54 @@
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.ACCESS_LOCAL_NETWORK"
    ],
-   "observedAtUtc": "2026-12-04T09:54:55.596864+00:00"
+   "observedAtUtc": "2026-12-16T04:49:33.994603+00:00"
   },
   "vpn": {
-   "observedAtUtc": "2026-12-04T10:16:12.911980+00:00",
+   "observedAtUtc": "2026-12-16T05:12:32.934611+00:00",
    "service": "RipDpiVpnService",
    "transport": "VPN CONNECTED; owner com.poyka.ripdpi",
-   "stoppedNormallyAtUtc": "2026-12-04T10:16:43.837446+00:00"
+   "stoppedNormallyAtUtc": "2026-12-16T05:12:48.301773+00:00"
   },
   "homeMeasurements": {
    "en": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T09:55:22.086510+00:00",
+    "observedAtUtc": "2026-12-16T04:50:08.736206+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    },
    "ru": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T09:59:42.339416+00:00",
+    "observedAtUtc": "2026-12-16T04:54:40.592534+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    },
    "es": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T10:02:59.546074+00:00",
+    "observedAtUtc": "2026-12-16T04:58:19.291450+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    },
    "de": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T10:06:19.691442+00:00",
+    "observedAtUtc": "2026-12-16T05:02:02.803682+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    },
    "fr": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T10:09:36.513602+00:00",
+    "observedAtUtc": "2026-12-16T05:05:32.136943+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    },
    "fa": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T10:12:57.783241+00:00",
+    "observedAtUtc": "2026-12-16T05:09:12.378283+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    },
    "zh-CN": {
     "sampleCount": 2,
-    "observedAtUtc": "2026-12-04T10:16:31.683076+00:00",
+    "observedAtUtc": "2026-12-16T05:12:35.861106+00:00",
     "contentScrollPixels": 0,
     "observedContentScrollPixels": 0
    }
@@ -507,19 +593,19 @@
    }
   },
   "diagnostics": {
-   "id": "f5526262-3ab2-40aa-ad7f-62e79af8ef6c",
+   "id": "48469368-baf9-4b26-b8ce-dae1dc14775c",
    "profileId": "default",
    "status": "completed",
    "reportCompletionKind": null,
    "reportTerminationReason": null,
-   "startedAt": 1796378156772,
-   "finishedAt": 1796378196330,
-   "reportBytes": 198062,
-   "reportSha256": "c72b99b2f154f8d81a4f646387a362237144e6cf95b197499f8ec0bdd0501121",
+   "startedAt": 1797396645217,
+   "finishedAt": 1797396685155,
+   "reportBytes": 199438,
+   "reportSha256": "9a5fd5868a53623fe8d9997dee9d032f180c88c7b5ed7f8dddb72094c8cac09f",
    "resultCount": 20,
    "outcomes": {
-    "dns_compatible_divergence": 6,
-    "dns_match": 3,
+    "dns_compatible_divergence": 5,
+    "dns_match": 4,
     "network_available": 1,
     "ok": 3,
     "tcp_fat_header_ok": 2,
@@ -527,10 +613,10 @@
     "tls_ok": 4
    },
    "previousSessionId": null,
-   "clickedAt": 1796378146000
+   "clickedAt": 1797396634000
   },
   "alignment": {
-   "diagnostics-session-f5526262-3ab2-40aa-ad7f-62e79af8ef6c": [
+   "diagnostics-session-48469368-baf9-4b26-b8ce-dae1dc14775c": [
     {
      "missing": true
     },
@@ -543,39 +629,39 @@
     {
      "bounds": [
       45,
-      1249,
+      1277,
       1035,
-      1589
+      1617
      ],
      "viewport": null,
      "targetTop": 470,
-     "delta": 779,
+     "delta": 807,
      "expectedHeight": null,
      "swipePixels": 600
     },
     {
      "bounds": [
       45,
-      625,
+      708,
       1035,
-      965
+      1048
      ],
      "viewport": null,
      "targetTop": 470,
-     "delta": 155,
+     "delta": 238,
      "expectedHeight": null,
-     "swipePixels": 173
+     "swipePixels": 256
     },
     {
      "bounds": [
       45,
-      467,
+      472,
       1035,
-      807
+      812
      ],
      "viewport": null,
      "targetTop": 470,
-     "delta": -3,
+     "delta": 2,
      "expectedHeight": null
     }
    ]
@@ -861,9 +947,9 @@
     {
      "bounds": [
       877,
-      1409,
+      1425,
       964,
-      1490
+      1506
      ],
      "viewport": [
       87,
@@ -876,9 +962,9 @@
     {
      "bounds": [
       877,
-      1409,
+      1425,
       964,
-      1490
+      1506
      ],
      "viewport": [
       87,
@@ -891,9 +977,9 @@
     {
      "bounds": [
       877,
-      1409,
+      1425,
       964,
-      1490
+      1506
      ],
      "viewport": [
       87,
@@ -906,9 +992,9 @@
     {
      "bounds": [
       877,
-      1409,
+      1425,
       964,
-      1490
+      1506
      ],
      "viewport": [
       87,
@@ -921,9 +1007,9 @@
     {
      "bounds": [
       877,
-      1409,
+      1425,
       964,
-      1490
+      1506
      ],
      "viewport": [
       87,
@@ -936,9 +1022,9 @@
     {
      "bounds": [
       877,
-      1409,
+      1425,
       964,
-      1490
+      1506
      ],
      "viewport": [
       87,
@@ -1137,9 +1223,9 @@
     {
      "bounds": [
       857,
-      1507,
+      1550,
       939,
-      1583
+      1626
      ],
      "viewport": [
       114,
@@ -1152,9 +1238,9 @@
     {
      "bounds": [
       857,
-      1507,
+      1550,
       939,
-      1583
+      1626
      ],
      "viewport": [
       114,
@@ -1167,9 +1253,9 @@
     {
      "bounds": [
       857,
-      1507,
+      1550,
       939,
-      1583
+      1626
      ],
      "viewport": [
       114,
@@ -1182,9 +1268,9 @@
     {
      "bounds": [
       857,
-      1507,
+      1550,
       939,
-      1583
+      1626
      ],
      "viewport": [
       114,
@@ -1197,9 +1283,9 @@
     {
      "bounds": [
       857,
-      1507,
+      1550,
       939,
-      1583
+      1626
      ],
      "viewport": [
       114,
@@ -1212,9 +1298,9 @@
     {
      "bounds": [
       857,
-      1507,
+      1550,
       939,
-      1583
+      1626
      ],
      "viewport": [
       114,
@@ -1242,7 +1328,7 @@
       {
        "bounds": [
         109,
-        1614,
+        1643,
         532,
         1689
        ],
@@ -1256,9 +1342,9 @@
       {
        "bounds": [
         109,
-        1355,
+        1398,
         532,
-        1437
+        1480
        ],
        "viewport": [
         79,
@@ -1270,9 +1356,9 @@
       {
        "bounds": [
         109,
-        1355,
+        1398,
         532,
-        1437
+        1480
        ],
        "viewport": [
         79,
@@ -1284,9 +1370,9 @@
       {
        "bounds": [
         109,
-        1355,
+        1398,
         532,
-        1437
+        1480
        ],
        "viewport": [
         79,
@@ -1300,9 +1386,9 @@
      "height": 82,
      "bounds": [
       109,
-      1355,
+      1398,
       532,
-      1437
+      1480
      ],
      "viewport": [
       79,
@@ -1335,9 +1421,9 @@
       {
        "bounds": [
         109,
-        1439,
+        1525,
         971,
-        1523
+        1609
        ],
        "viewport": [
         79,
@@ -1349,9 +1435,9 @@
       {
        "bounds": [
         109,
-        1439,
+        1525,
         971,
-        1523
+        1609
        ],
        "viewport": [
         79,
@@ -1363,9 +1449,9 @@
       {
        "bounds": [
         109,
-        1439,
+        1525,
         971,
-        1523
+        1609
        ],
        "viewport": [
         79,
@@ -1379,9 +1465,9 @@
      "height": 84,
      "bounds": [
       109,
-      1439,
+      1525,
       971,
-      1523
+      1609
      ],
      "viewport": [
       79,
@@ -1407,7 +1493,7 @@
       {
        "bounds": [
         117,
-        1640,
+        1643,
         538,
         1689
        ],
@@ -1421,9 +1507,9 @@
       {
        "bounds": [
         117,
-        1378,
+        1399,
         538,
-        1458
+        1479
        ],
        "viewport": [
         87,
@@ -1435,9 +1521,9 @@
       {
        "bounds": [
         117,
-        1378,
+        1399,
         538,
-        1458
+        1479
        ],
        "viewport": [
         87,
@@ -1449,9 +1535,9 @@
       {
        "bounds": [
         117,
-        1378,
+        1399,
         538,
-        1458
+        1479
        ],
        "viewport": [
         87,
@@ -1465,9 +1551,9 @@
      "height": 80,
      "bounds": [
       117,
-      1378,
+      1399,
       538,
-      1458
+      1479
      ],
      "viewport": [
       87,
@@ -1500,9 +1586,9 @@
       {
        "bounds": [
         117,
-        1452,
+        1538,
         964,
-        1536
+        1622
        ],
        "viewport": [
         87,
@@ -1514,9 +1600,9 @@
       {
        "bounds": [
         117,
-        1452,
+        1538,
         964,
-        1536
+        1622
        ],
        "viewport": [
         87,
@@ -1528,9 +1614,9 @@
       {
        "bounds": [
         117,
-        1452,
+        1538,
         964,
-        1536
+        1622
        ],
        "viewport": [
         87,
@@ -1544,9 +1630,9 @@
      "height": 84,
      "bounds": [
       117,
-      1452,
+      1538,
       964,
-      1536
+      1622
      ],
      "viewport": [
       87,
@@ -1558,336 +1644,6 @@
     }
    },
    "es": {
-    "mode-editor-relay-chip-ru-mobile-relay": {
-     "observations": [
-      {
-       "missing": true,
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1642,
-        538,
-        1689
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1385,
-        538,
-        1465
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1385,
-        538,
-        1465
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1385,
-        538,
-        1465
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      }
-     ],
-     "width": 421,
-     "height": 80,
-     "bounds": [
-      117,
-      1385,
-      538,
-      1465
-     ],
-     "viewport": [
-      87,
-      227,
-      994,
-      1662
-     ],
-     "unchangedObservations": 3
-    },
-    "relay-editor-advanced": {
-     "observations": [
-      {
-       "missing": true,
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "missing": true,
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1473,
-        964,
-        1557
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1473,
-        964,
-        1557
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1473,
-        964,
-        1557
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      }
-     ],
-     "width": 847,
-     "height": 84,
-     "bounds": [
-      117,
-      1473,
-      964,
-      1557
-     ],
-     "viewport": [
-      87,
-      227,
-      994,
-      1662
-     ],
-     "unchangedObservations": 3
-    }
-   },
-   "de": {
-    "mode-editor-relay-chip-ru-mobile-relay": {
-     "observations": [
-      {
-       "missing": true,
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1636,
-        538,
-        1689
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1379,
-        538,
-        1459
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1379,
-        538,
-        1459
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1379,
-        538,
-        1459
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      }
-     ],
-     "width": 421,
-     "height": 80,
-     "bounds": [
-      117,
-      1379,
-      538,
-      1459
-     ],
-     "viewport": [
-      87,
-      227,
-      994,
-      1662
-     ],
-     "unchangedObservations": 3
-    },
-    "relay-editor-advanced": {
-     "observations": [
-      {
-       "missing": true,
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "missing": true,
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1483,
-        964,
-        1567
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1483,
-        964,
-        1567
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      },
-      {
-       "bounds": [
-        117,
-        1483,
-        964,
-        1567
-       ],
-       "viewport": [
-        87,
-        227,
-        994,
-        1662
-       ]
-      }
-     ],
-     "width": 847,
-     "height": 84,
-     "bounds": [
-      117,
-      1483,
-      964,
-      1567
-     ],
-     "viewport": [
-      87,
-      227,
-      994,
-      1662
-     ],
-     "unchangedObservations": 3
-    }
-   },
-   "fr": {
     "mode-editor-relay-chip-ru-mobile-relay": {
      "observations": [
       {
@@ -1916,9 +1672,9 @@
       {
        "bounds": [
         117,
-        1391,
+        1388,
         538,
-        1471
+        1468
        ],
        "viewport": [
         87,
@@ -1930,9 +1686,9 @@
       {
        "bounds": [
         117,
-        1391,
+        1388,
         538,
-        1471
+        1468
        ],
        "viewport": [
         87,
@@ -1944,9 +1700,9 @@
       {
        "bounds": [
         117,
-        1391,
+        1388,
         538,
-        1471
+        1468
        ],
        "viewport": [
         87,
@@ -1960,9 +1716,9 @@
      "height": 80,
      "bounds": [
       117,
-      1391,
+      1388,
       538,
-      1471
+      1468
      ],
      "viewport": [
       87,
@@ -1995,9 +1751,9 @@
       {
        "bounds": [
         117,
-        1469,
+        1498,
         964,
-        1553
+        1582
        ],
        "viewport": [
         87,
@@ -2009,9 +1765,9 @@
       {
        "bounds": [
         117,
-        1469,
+        1498,
         964,
-        1553
+        1582
        ],
        "viewport": [
         87,
@@ -2023,9 +1779,9 @@
       {
        "bounds": [
         117,
-        1469,
+        1498,
         964,
-        1553
+        1582
        ],
        "viewport": [
         87,
@@ -2039,9 +1795,339 @@
      "height": 84,
      "bounds": [
       117,
-      1469,
+      1498,
       964,
-      1553
+      1582
+     ],
+     "viewport": [
+      87,
+      227,
+      994,
+      1662
+     ],
+     "unchangedObservations": 3
+    }
+   },
+   "de": {
+    "mode-editor-relay-chip-ru-mobile-relay": {
+     "observations": [
+      {
+       "missing": true,
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1658,
+        538,
+        1689
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1401,
+        538,
+        1481
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1401,
+        538,
+        1481
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1401,
+        538,
+        1481
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      }
+     ],
+     "width": 421,
+     "height": 80,
+     "bounds": [
+      117,
+      1401,
+      538,
+      1481
+     ],
+     "viewport": [
+      87,
+      227,
+      994,
+      1662
+     ],
+     "unchangedObservations": 3
+    },
+    "relay-editor-advanced": {
+     "observations": [
+      {
+       "missing": true,
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "missing": true,
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1470,
+        964,
+        1554
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1470,
+        964,
+        1554
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1470,
+        964,
+        1554
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      }
+     ],
+     "width": 847,
+     "height": 84,
+     "bounds": [
+      117,
+      1470,
+      964,
+      1554
+     ],
+     "viewport": [
+      87,
+      227,
+      994,
+      1662
+     ],
+     "unchangedObservations": 3
+    }
+   },
+   "fr": {
+    "mode-editor-relay-chip-ru-mobile-relay": {
+     "observations": [
+      {
+       "missing": true,
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1642,
+        538,
+        1689
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1400,
+        538,
+        1480
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1400,
+        538,
+        1480
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1400,
+        538,
+        1480
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      }
+     ],
+     "width": 421,
+     "height": 80,
+     "bounds": [
+      117,
+      1400,
+      538,
+      1480
+     ],
+     "viewport": [
+      87,
+      227,
+      994,
+      1662
+     ],
+     "unchangedObservations": 3
+    },
+    "relay-editor-advanced": {
+     "observations": [
+      {
+       "missing": true,
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "missing": true,
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1523,
+        964,
+        1607
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1523,
+        964,
+        1607
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      },
+      {
+       "bounds": [
+        117,
+        1523,
+        964,
+        1607
+       ],
+       "viewport": [
+        87,
+        227,
+        994,
+        1662
+       ]
+      }
+     ],
+     "width": 847,
+     "height": 84,
+     "bounds": [
+      117,
+      1523,
+      964,
+      1607
      ],
      "viewport": [
       87,
@@ -2067,9 +2153,9 @@
       {
        "bounds": [
         531,
-        1589,
+        1586,
         923,
-        1661
+        1658
        ],
        "viewport": [
         130,
@@ -2081,9 +2167,9 @@
       {
        "bounds": [
         531,
-        1327,
+        1586,
         923,
-        1399
+        1658
        ],
        "viewport": [
         130,
@@ -2095,23 +2181,9 @@
       {
        "bounds": [
         531,
-        1327,
+        1586,
         923,
-        1399
-       ],
-       "viewport": [
-        130,
-        209,
-        950,
-        1663
-       ]
-      },
-      {
-       "bounds": [
-        531,
-        1327,
-        923,
-        1399
+        1658
        ],
        "viewport": [
         130,
@@ -2125,9 +2197,9 @@
      "height": 72,
      "bounds": [
       531,
-      1327,
+      1586,
       923,
-      1399
+      1658
      ],
      "viewport": [
       130,
@@ -2158,11 +2230,20 @@
        ]
       },
       {
+       "missing": true,
+       "viewport": [
+        130,
+        209,
+        950,
+        1663
+       ]
+      },
+      {
        "bounds": [
         157,
-        1427,
+        1404,
         923,
-        1516
+        1493
        ],
        "viewport": [
         130,
@@ -2174,9 +2255,9 @@
       {
        "bounds": [
         157,
-        1427,
+        1404,
         923,
-        1516
+        1493
        ],
        "viewport": [
         130,
@@ -2188,9 +2269,9 @@
       {
        "bounds": [
         157,
-        1427,
+        1404,
         923,
-        1516
+        1493
        ],
        "viewport": [
         130,
@@ -2204,9 +2285,9 @@
      "height": 89,
      "bounds": [
       157,
-      1427,
+      1404,
       923,
-      1516
+      1493
      ],
      "viewport": [
       130,
@@ -2241,9 +2322,9 @@
       {
        "bounds": [
         142,
-        1244,
+        1355,
         541,
-        1320
+        1431
        ],
        "viewport": [
         114,
@@ -2255,9 +2336,9 @@
       {
        "bounds": [
         142,
-        1244,
+        1355,
         541,
-        1320
+        1431
        ],
        "viewport": [
         114,
@@ -2269,9 +2350,9 @@
       {
        "bounds": [
         142,
-        1244,
+        1355,
         541,
-        1320
+        1431
        ],
        "viewport": [
         114,
@@ -2285,9 +2366,9 @@
      "height": 76,
      "bounds": [
       142,
-      1244,
+      1355,
       541,
-      1320
+      1431
      ],
      "viewport": [
       114,
@@ -2320,9 +2401,9 @@
       {
        "bounds": [
         142,
-        1410,
+        1464,
         939,
-        1495
+        1549
        ],
        "viewport": [
         114,
@@ -2334,9 +2415,9 @@
       {
        "bounds": [
         142,
-        1410,
+        1464,
         939,
-        1495
+        1549
        ],
        "viewport": [
         114,
@@ -2348,9 +2429,9 @@
       {
        "bounds": [
         142,
-        1410,
+        1464,
         939,
-        1495
+        1549
        ],
        "viewport": [
         114,
@@ -2364,9 +2445,9 @@
      "height": 85,
      "bounds": [
       142,
-      1410,
+      1464,
       939,
-      1495
+      1549
      ],
      "viewport": [
       114,
@@ -3063,7 +3144,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T09:58:47.208861+00:00"
+    "observedAtUtc": "2026-12-16T04:53:45.842537+00:00"
    },
    "ru": {
     "controls": {
@@ -3124,7 +3205,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:02:15.838136+00:00"
+    "observedAtUtc": "2026-12-16T04:57:31.261415+00:00"
    },
    "es": {
     "controls": {
@@ -3185,7 +3266,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:05:32.039189+00:00"
+    "observedAtUtc": "2026-12-16T05:01:10.964683+00:00"
    },
    "de": {
     "controls": {
@@ -3246,7 +3327,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:08:52.343299+00:00"
+    "observedAtUtc": "2026-12-16T05:04:44.533957+00:00"
    },
    "fr": {
     "controls": {
@@ -3307,7 +3388,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:12:08.193910+00:00"
+    "observedAtUtc": "2026-12-16T05:08:11.584903+00:00"
    },
    "fa": {
     "controls": {
@@ -3368,7 +3449,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:15:31.999333+00:00"
+    "observedAtUtc": "2026-12-16T05:11:49.558304+00:00"
    },
    "zh-CN": {
     "controls": {
@@ -3429,7 +3510,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:18:56.096956+00:00"
+    "observedAtUtc": "2026-12-16T05:15:21.622939+00:00"
    }
   },
   "backupFocus": {
@@ -3478,7 +3559,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T09:59:11.608463+00:00"
+    "observedAtUtc": "2026-12-16T04:54:12.015579+00:00"
    },
    "ru": {
     "controls": {
@@ -3525,7 +3606,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:02:41.125350+00:00"
+    "observedAtUtc": "2026-12-16T04:57:59.438201+00:00"
    },
    "es": {
     "controls": {
@@ -3572,7 +3653,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:05:57.310361+00:00"
+    "observedAtUtc": "2026-12-16T05:01:38.403410+00:00"
    },
    "de": {
     "controls": {
@@ -3619,7 +3700,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:09:18.240506+00:00"
+    "observedAtUtc": "2026-12-16T05:05:11.749402+00:00"
    },
    "fr": {
     "controls": {
@@ -3666,7 +3747,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:12:34.861863+00:00"
+    "observedAtUtc": "2026-12-16T05:08:39.976986+00:00"
    },
    "fa": {
     "controls": {
@@ -3713,7 +3794,7 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:15:57.216288+00:00"
+    "observedAtUtc": "2026-12-16T05:12:16.444519+00:00"
    },
    "zh-CN": {
     "controls": {
@@ -3760,13 +3841,12 @@
       ]
      }
     },
-    "observedAtUtc": "2026-12-04T10:19:20.610075+00:00"
+    "observedAtUtc": "2026-12-16T05:15:48.714708+00:00"
    }
   }
  },
- "uiInputsSha256": "1fd9e9386fd5d8c2d31c725b7fc725a8a33b7343c28399c9cd73c3ee05b88fda",
+ "uiInputsSha256": "e907542a5da520f1a51bf0dcd4acd4367bb10add4429549fd7a0a4b3e2e6a3d7",
  "uiInputs": {
-  "app/build.gradle.kts": "f3c11bd1f3ef1fcc406ca1aff5786a22fac26ff4f393b711cec665c9ab659c30",
   "app/src/debug/AndroidManifest.xml": "a56056643598b1cfaed5b5d2c94a37e828d8c786d164a146e56ce80564862ba0",
   "app/src/debug/kotlin/com/poyka/ripdpi/debug/AppStartupReadinessDebugReceiver.kt": "f53be8e8b0ab003b6fb1834db65e773225f1b88e0406515f2ac07003963663f5",
   "app/src/debug/kotlin/com/poyka/ripdpi/debug/DebugAutomationController.kt": "fbc2cd20bc1c267d4c152496b6799224c7c590dbe8785c7a3ec9aad09b3271c3",
@@ -3816,7 +3896,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/DefaultDeveloperAnalyticsSource.kt": "1a0f48ddca77d98f7daae8f413b2cfa00587ac4799c8a756edc1566d726ac510",
   "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/DefaultHomeAnalysisAugmentationSource.kt": "4404f77e3911a241cab62c40e50d06e662b6551b9af2b4c480ef24a800ed8ce7",
   "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsArchiveFileProvider.kt": "4b590e56d9dd31a9afd9733fc83b8b73dc979f5b14424253b8b6c1d67e71e15c",
-  "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsRetentionWorker.kt": "67b2f59c4d49dd05a125cfc55afd177f5651366377d0b4b1ca90c1741acf55be",
+  "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsRetentionWorker.kt": "b40568a812d96e4c62f73362118ac18c68abee0a7137827c4448a527b1caba7e",
   "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/HomeBufferbloatEvidence.kt": "18f594e45bcade06107b4a0f08bf99431335189f0145ef0b10eb6db1e7388ea6",
   "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/HomeDnsEvidence.kt": "ac00d6c8a1bda515a3af9f0596ae0a43783a07f832b967a6099d575f7462e791",
   "app/src/main/kotlin/com/poyka/ripdpi/diagnostics/HomeNetworkMeasurements.kt": "f73ae95740acf4bd280ddcf141ce2b65292e78fb12c782426574b872f3b98f90",
@@ -3987,7 +4067,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionRelayChainUiState.kt": "31c9cfedd3c1fd17e3da8633018399447f6846f6550afc4f82e380155712a34c",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionRelayDraftMapping.kt": "279406f346efef626714f51fa942daa684030df99ed1491f637a343aa77831eb",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionRelayFinalmaskSupport.kt": "22d98289592b197273353e20845fc0cbcf55bbbb3411129e78c9ba985cb99703",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionRelayPersistenceSupport.kt": "c416445bc1bff10ad7b4954fada45595610dde0af04025747e5557688cfc1ae0",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionRelayPersistenceSupport.kt": "fc244ca7a727d53dcae57ca604d3981d563c2334f7bbd0c4373bc9738c4eff5b",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionRelayPresetSupport.kt": "00b7e9650d3e2d112bcd302da13cc177d09957c7f792e2e24f91555705819abf",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/RelayChainHopStatusUiState.kt": "d9671275907ba56560b1de70b40a7f230bebaa5eaad292db1e3689d762967f7f",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/RelayEditorControls.kt": "dfb1ff92bd4cf3b4536234092ad3b9f20bb16a2bf70a20e14dc982ae0601164b",
@@ -4000,7 +4080,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/xray/NativeRelayProfileActivator.kt": "4728b0d666c95ea00260b403bd430d71a42b57b091a82c3b495b259b0f337b57",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/xray/XrayProfileImportViewModel.kt": "1eadf5080776347241d869dac1eb42f5ac05769174c6c7e1f7662cfcbb96a1eb",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/xray/XrayProviderSelection.kt": "127c81f30ac04aba336227448442212a1492982b6f1eaa963f1c2a67468492ed",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/xray/XrayProviderStatusPresentation.kt": "714035673814cd76f6fb326c390cbd8b277c44a5d1942a50328e618b415814fd",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/connection/xray/XrayProviderStatusPresentation.kt": "0e0714f815617205cc95907274ec032ab501c7702e6f7f7b139aa47ee6af5d68",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/DiagnosticsDpiSuitePresentation.kt": "3676d96176de27930adfd1eac7695772ac6a04d6c8f64ea4c9d921db95076acb",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/DiagnosticsEchProbeRows.kt": "418509a39dcb6fef0ded63affd29e8c3e22a660cb470a80289a0c8eaaca67aba",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/DiagnosticsToolLabelPresentation.kt": "28f6ecdae596247e063b2749769d8fccff4b391a30aba4f1bd9dcba279747aec",
@@ -4225,12 +4305,12 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/servers/VpnProfileSearch.kt": "c1787c6ddb2faec99aa953f56f27f731cd7e313171c3a79584b8728086049aa7",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/servers/VpnProfileSearchSheet.kt": "306a50ee12bdef2f2dff4abf77932989f2455817260d21c834f27addb473b6d1",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionCapabilityObserver.kt": "65dbcfbd25a4ae34d9767358dd1dc92428c10293549caad5df56faac7701909c",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionDraftValidationSupport.kt": "c482f0ba75b7303cc3c3ce755359ba73db4e1544d1744bcebca4d0910d829eeb",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionDraftValidationSupport.kt": "c55d8bdd5d9dafd52c65b7e6376011dfbc645614f08e099dea3117b303b5b71d",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionEditorDraftStore.kt": "ef7263befb5d821cc57293fc45d5bd0d5f0ecf3f52d45e266d394c86f8f0e2da",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionEditorHydrationSupport.kt": "24be7ca34469431b60d4d40e513aa7876c1457291b794d305996d3f2c15f3902",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionEditorRecoverySupport.kt": "891a71300903b7fcd4672bb580c4575c50f481bae8665962b17ecc46af1f6727",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionPathMemory.kt": "655d85ca11a49b719283d657b3f21914cfa45939257f4654db7d573f6c43f7bf",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionRelayArtifactRepository.kt": "49c6a5ca4ed637d8b2f4b77b73a7fe1e416b08808a40963d135d9a36cccd7d29",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionRelayArtifactRepository.kt": "eb7990bfe307b9c4d57cb6c1ec7aefd61c0d48684d2b264e42fcc0ca2bdfb841",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionRelayProfileSelector.kt": "06107f19de7a511a3df047fcca22b2d19fc5b14d7c0f6cd3f5d4976e6f6dd6d4",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionRuntimeFeedback.kt": "2149ee9abb111514fee742b027443d047993b8ffd1e75c446014d6bc8d20507e",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/connection/state/ConnectionRuntimePresentation.kt": "6d311ffd15648b28ad5cd7772de0c1f48a4eab9a6e634c02b32106b277cc30e5",
@@ -4295,7 +4375,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsEchTransferPresentation.kt": "0b1278f7f7fbe11cdc0ae59569eb4d68d136b6685eb25fdcdee5284bebb35b81",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsGuidedActions.kt": "4d02da0578861109d4a2f9f9c974648e270325f60ebb9ac9c152e5f4808a8968",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsHttp3TransferPresentation.kt": "38051a33a5421dbf0fa7fb0b5b4684de44f1f67bdaac8437358edf521fa1cccd",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsOutcomeCard.kt": "4b9aadc6b7f7a5ef91a98ecfeb901aa75c6e8d9f851e19d22f7e2718fb0313f1",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsOutcomeCard.kt": "df80f8efb76c7e691bb0a2fb5cee54558c698365e6bc0bf4c492258062c967e2",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsProbeEvidenceCards.kt": "58df3c99c20f57605901fd4ba8b4eee3b9cfd33c72eddbb58b53628ba90767e1",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsProbePresentation.kt": "602309bb4b056c3bd865d7b866d248c1bbc2093a04951f372df6ce79cc93c2c3",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/DiagnosticsProbeToolCards.kt": "22749a8dd0c92c96872fdd46aa49c2a7e31e3c8ecc2533adb7fabbe93fdc1407",
@@ -4304,13 +4384,13 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/RemoteDeviceAcceptanceCard.kt": "e51214aa2a7765aa6c2cfa100a55365f1c4c12b9b812a41932680d24dc68e87e",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/evidence/XrayProviderStatusCard.kt": "83bdb1d4cdcc8c455f1d61ab48cc6016c117a3613e1bc53ce611aabd03327aac",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/EventArrivalTracker.kt": "da4459b071b70a4ef006fd54f533492c0d6836ff39ce672f4874b6a7e020b992",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryConnectionActions.kt": "493d36fea2c656e39ee37d4554924d4f7a3884e1c0fec3a4b8132e16211ab31c",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryConnectionActions.kt": "c1aa51d7003019dd48efb3487998726816ded7abda2cdce79aba0d0532ada895",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryConnectionDetailUiFactory.kt": "b254e88383b9fb87426005eb8397278f4659d0fa012f7d2bc209a7439cc7c8f1",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryDependencies.kt": "77589c562e268f572e4eadfdc59f2c5b19136492c808da099dfc62166af1f21b",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryScreen.kt": "680c317626c3b6f48f2fb1381f29c6d0d272aa55bafc543c6ce3ab1acf1463e5",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryScreenPreview.kt": "684e796ae4757b3764b443e2ef7f70f1230a49ef4617d315d50e1f5b5d960e19",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistorySections.kt": "60bfa1efc6473e3a3f04ac50f34de87a568c4a5146539767c5b2ba4694496772",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryStateModels.kt": "d131b42ef2441c42501c524c8ce08ec6b94de03c8be5d2d23db753d2c306f4e7",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryStateModels.kt": "52df7c50c818a4c438a64c73dabfa1120b510625950d211a332b06bb13544de9",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryTestTags.kt": "fb05cbf0e3da5607363a3cda91726393a457f86659135a0bc5cd2016efa07962",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryUiModels.kt": "eb4d62d700625ced7f1ecf2eef8890bf437d58502efa2e9364e5fa9ccaef7498",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/HistoryUiStateFactory.kt": "0ad2e324ab69b28ba5f4000c9f68d97239eef1a7fc4182526b9af58f12e77e81",
@@ -4321,8 +4401,9 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/cards/HistoryFilters.kt": "25e0ab28f6bb5a717d98c48a608df85f4d403860db9cbe7ac8f490565d3c40f2",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/HistoryDetailPane.kt": "717087bfcac1793839e5151ba2601b5e37e1d5d9a2f9deb3e87fc94c12d85111",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/HistoryDetailSheets.kt": "ffa2925f8bbe4cc6ffe671e6cd38d9870bfe79fb29027f422cfb768c6e183669",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/HistoryMatrixPairCard.kt": "12a8c1babc0d785279d93c825de4dbd3e92e778e5bdc05ae21e11019221b7180",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/HistoryMatrixPairing.kt": "7f83f00dadc7975a8afec291085ee62de01607d36ce4450fd8e3e35709e33e33",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/HistoryMatrixPairCard.kt": "124a62d32e912f128c2652ae13c28c5c19166479a332339247778405c2103c3b",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/HistoryMatrixPairing.kt": "8a30aeb0ce6cb05ac6a0b1794e46fdcb6d2ef5e1c2bd87286e13b1aae18a2fc3",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/history/detail/RunScores.kt": "f173d00499b2b3f46f346ae7f7c69675b725acd9e293599b2377b36df728c3fe",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/logs/LogsDetailPane.kt": "a1035517bfe0ef3b7038bc87045757405b801bb299d3d2bb0f775a11351bf4e8",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/logs/LogsScreen.kt": "bc6e21fd6430c8c2c873d019f92d922e8f343c71841cfa7efa7c3720f42490ec",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/logs/LogsSubsystemLabels.kt": "6c65e8b4818f438a9db31e0fc1ac0af5910f9769abb95f48cded3e5ab9f66857",
@@ -4391,10 +4472,12 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsOutcomeProjection.kt": "bb47cf7c78bf1f71348ed1b82c3610f1ec3e79db35b662a8681d526b4e506d97",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsPerformanceUiStateFactory.kt": "d6a3d57e52f5d8fbe555eafe032c8096b02d14e360494c18caa630cc828ba696",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsSelectiveMatrixSupport.kt": "a86f2e82af4980a9c272b0c782a1d22fda47e6283887555d87ca3f4f369f00ca",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsSessionDetailUiFactory.kt": "983cc8b01ffb186722a4ccc28d5b2a6e2f0cc1d12ce65d58532f6d0073be51a8",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsSessionDetailUiFactory.kt": "332db3c3a351df458adab540d15dcef4538997087f002d311b71cb2c21ee5e45",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsTelegramPresentation.kt": "1d7dd685a053a980c9e540097354386aed1d62469c0cfc89878b58e16528e714",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsUiModelMappers.kt": "9b539c30d74d07ed0db321908375a074a400f5e02bceab3c0286516a921e32d9",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/DiagnosticsUiStrategyCompatibility.kt": "d18130c74bfe91f614ed292986aa123a05f2a1a0c84210a51912845d67bbbdd7",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/MeasurementQuality.kt": "920bb8d461b9a1c582a1b5c553fb9fa9d17cf78d49973b624ce8a2f0723de0df",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/session/MeasurementStatistics.kt": "9f342feb3d2cc6ac32e3c02f93bb196156e213e4a18491bedee011f3b9507d82",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/strategy/DiagnosticsUiStrategyFamilySupport.kt": "93866324e30ee44b39d2cb856cbaa159326900f5ef0a9d293d23bba6346b4314",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/strategy/DiagnosticsUiStrategyPresenters.kt": "9f1084da6e4ee2dc2671fcd9f55ac8aa0ae8fa0ec325e3eccfa7bd764b1faae0",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/strategy/DiagnosticsUiStrategySignatureSupport.kt": "3f575bd7c1413c4bbb45ec4677770be9b00fce8f86a2e11728ec8bb5eb87ce70",
@@ -4404,7 +4487,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/strategy/StrategySignatureExtraLabels.kt": "9ca2a6a3a3418879bbdc311d49f12d182a292c4df1f9fa188434c9617463f1de",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsAllowlistSniUiMapper.kt": "06f381d619e613da7ddf609965c5e79e3e1cd11ad98359ee3511aa3b644afd3c",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsByohCompatibilityController.kt": "9e07c92b101aeb7dfad8e34a06ca4d0c94f973ba0815e265a7c1457253bb60db",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsDpiSuiteController.kt": "b05477f93391bab8c2653e267cb7a4d2a9606777a71e30f3c5ce9e2be1b5a960",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsDpiSuiteController.kt": "5bdad5e5bb01e21b5fd469ce2df93392f2b4597138a5a33c9f083a9114e56801",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsDpiSuiteExecutionSupport.kt": "95fe640460618bde7ee0c4d193b586f67b86f1f37eff150652bdc687b17cb434",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsDpiToolsController.kt": "4cf7658e01b78289a016ff16f87af257ed13244754d543d513c393c5946bbe5c",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/state/tools/DiagnosticsIpv4WhitelistController.kt": "43b34350a59b6584dc87a0540ea23d49add2e2bf07496802c09b37a619a2a679",
@@ -4416,17 +4499,18 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/strategy/DiagnosticProfileSearchEntry.kt": "541f1c38746a91b164dedb902506b6c0704a055b3f4e6e1845b37deb9c2e0ae0",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/strategy/DiagnosticsProfilePresentation.kt": "092536f1585c2bf9f38d48d7e06c502876d157a66fb9ad6355d23e05963ee841",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/strategy/DiagnosticsStrategyProbeReport.kt": "4ad5fbc8920428cfc6f3af372ff422ded4f5ba81bbb7b50b05583b0876eaac35",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckProbeOrchestrator.kt": "733444edcd98ca82577d3559d20745219474626868f8296202e695e1e1273697",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckRecommendationRepository.kt": "a99ef5a35f990871f18830423dbbca4e3ee9b8c0ab4128cf0891705c78c03588",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckProbeOrchestrator.kt": "bd12e6c30c13197c98c770ab712ac45b8522bc9e4f856ab6cc8bf4bdbf6b9cfe",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckRecheck.kt": "0a4230e8417e3306fe4312bd09d8dbb499c515f2ec9bed381629f13c398cd1ed",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckRecommendationRepository.kt": "7c9cacb2041a21837eaedd1529a916d7464e8bebb4f08141fa83c65811ed7530",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckReport.kt": "bdaca01a08a1dad9928dad9209ca7ad690a514b6c66ced08ac656d38a6dc1120",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckRoute.kt": "f4e7f0636535bd35a2dea06b54d13639434e94cab8f9f22103074c7f6698df1f",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckViewModel.kt": "bcde66a43dc1b92d50bcf9454b2522fc1faabe4ed923d307425f9803d125f195",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckRoute.kt": "c703db314b3bcd5bd80cdd2c1970b9ae0d0d77c50c67f19d5a419f25b292a10e",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/blockcheck/BlockcheckViewModel.kt": "8b4c46bd80b786bc27d08a469f105fafcb0dd681171d2baff680ca63efd37063",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/browser/OwnedStackBrowserScreen.kt": "9e2b7abf3516ad32a01699d7ae67567a948de8a30b6a1f785e776c9a47af8597",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/browser/OwnedStackBrowserViewModel.kt": "cbea81c4b60ffb2b143769b963d26ac0bb2b5f4c470b58dbf745697b835abf9f",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/DiagnosticsNodeAddressCheckEntry.kt": "9eb04111671a9c9a43ea8ccd33b0b04e6dfe9e493f9f5bc18553b9426a329a0e",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/NodeAddressCheckRoute.kt": "8f5a5d42c0ec43f6dae4c81b14ebe24032c94734de5b02756c4b212f15f1a95f",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/NodeAddressCheckScreen.kt": "acb107ca5d42c8d0a1538728d35202e1898e22ec77cf15a4c5dc9b750e9cca97",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/NodeAddressCheckViewModel.kt": "dcb3c2e3945c083d4e62a4f9fc48893ac4aa0927a95a17b4b13720ca9e847d9f",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/NodeAddressCheckRoute.kt": "4c6c64af659140eb8e671a20724775d6502840dfb4c45a1d2c98053e2b345ec4",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/NodeAddressCheckScreen.kt": "8fa36b8209869b66f302187f4174dd0f85a06d12100fa59140deb4b0e90dafce",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/nodecheck/NodeAddressCheckViewModel.kt": "2b9601e5dc05f4d6c8ddd0b7dbaef7f27c21397f549bf879cd4c2ebae61ee3de",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/pcap/DiagnosticsPcapCapturesEntry.kt": "4937a171adcd5299d40cc3ddf636d1c16992a90d022bd33e96620f7362e31d7b",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/pcap/PcapCaptureContent.kt": "8544d32589e27740f9aaffab3f718169b684325f519533beaf55e797a23dcaf6",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/pcap/PcapCaptureListRoute.kt": "182863e77746d1c092e7bcc7bca258027ebfdf9c7196b52fa1c2ab10a74bbabe",
@@ -4536,9 +4620,10 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsComponents.kt": "019fca2d495d78eaceb75acfc41eef0ceb3e8eed328d7698527e2ac1201399d5",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsHelpers.kt": "6657eee6ca25530ea6bd3abfc5badf85bdc4ae3a6629414b7fb199566e34e7fb",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsNotices.kt": "af3976194731e4a443f7bb3ba10b49269b652af3c063b411a53925e94d97531f",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsSections.kt": "eb5f5c8e6b3d5a82d2a4b27057accb938f56b0aa4959f69eaf3b72959fa07715",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsSections.kt": "3fff6e91a8dc9c10e602faf9184e68884ccc8d92c26ff427a5dcad008983c117",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsTaxonomy.kt": "1616ff761ce3c98d62968b61a4801a699285e2b345e365ec059ab098ac2d0489",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/DetectionResistanceSection.kt": "481a31f7cb3d5b9e86d46d5b20395e42c8760d425e0caf111f5e050658918d23",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/DiagnosticsStorageRow.kt": "11a97228f23a4cfbda756f85668560992c673487832d9d1204e266938274e219",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/HttpParserSection.kt": "483693553c336902cc99a3f1d7057566dc9127f0231a92df0300d27eaa3cbaa0",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/HttpsSection.kt": "76cf5dbc664f3921e9e5aacbd19d4423d08a8a21ad84aae76abed152ebea167c",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/ProfileAddressLookupDialog.kt": "b1abb36b4efa5e0e7955cd57c8c0a4a2961efa3aec5c985eb37f07db05dbfe8d",
@@ -4637,7 +4722,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/connect/MainConnectionActions.kt": "90f1e286d824bc0bbfd6fa346293c3e73915d78f56b5b6a28b515ed2bb99fec8",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/connect/MainStrategyConfigApplyActions.kt": "1fbe8a532deacc01143655ceac772c1353e256bab66354e342917101975abd33",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/connect/StatusStrategyLabel.kt": "cc85317e65f512142f6529afef19174058e8b8c11e0424bed7fda6c2f7990f29",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsActions.kt": "0d8594b30d9c7692f4d72ed6a4dbe448de633c66ef178ff815825b80821afd3f",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsActions.kt": "892540b659614abba8dab46e660ed00caee959a23c79f74076d603400a429fc9",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsExports.kt": "48bff1af6c1862691861d3e149036a57fccc0158e2b73faaaa9efd091b884a81",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/MainHomeDiagnosticsUiState.kt": "c549ef424ea940cf37b283c5d79f0051b4dd41a05e83d3d68326f9118810ddff",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusActionableSummaryPresentation.kt": "2a4a975b62b83831734e9c5dba214968bd082e557db0b67e6a300d40caeeac3d",
@@ -4645,7 +4730,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusAnalysisSheetSections.kt": "3adad26b059a7728413a213bd31b28d3a67557434d1a0824362d9f1a28cf244b",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusCapabilityEvidencePresentation.kt": "f9646870f53bd76f43345ce88531dfcc2767b63d60f0548c99ae3937cbec6551",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusDiagnosticsServices.kt": "e1415a83741ecbe8a26225aa9cc41f5a64861db8bcafe35a1e30fea916d5ece9",
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusDiagnosticsStateOwner.kt": "7e322998fd867ce1e7046a66f1e56157505fd98e5d3d4559166ebcc287921901",
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusDiagnosticsStateOwner.kt": "160410c333517d5161691196f4a7051f01cb729616cde0b07b041c3919a4a142",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusGeneratedAppliedPresentation.kt": "2329bcb41eefa06957b6e55d2c111309744faaceaeae44ed5c88fd7c9e7e5c1c",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusGeneratedEvidencePresentation.kt": "fb00c193e4daed12fd9a91936a564dbe59304d4f263bf0503b1e756776e3cec5",
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/status/diagnostics/StatusPcapCaptureLeaseCoordinator.kt": "723673c6f28b9172d6d50251a5f709c7fdc69db737ffe6d122f483af4b5cbeba",
@@ -4800,7 +4885,7 @@
   "app/src/main/res/values-ar/migration_strings.xml": "80260f5a5d9e46bafa453091ea271fdb13bd41614eae024bd1b3d4261fd1f753",
   "app/src/main/res/values-ar/strings_common.xml": "0df15eb4e828a80dc84876f2029cc0fcaadb1bd9b7b096d1f8a60f1bdf4e0bea",
   "app/src/main/res/values-ar/strings_config.xml": "b43fe7c8d1c19598f9f1913d982aacaf474c20162e49a0259ae6fe783d61ede2",
-  "app/src/main/res/values-ar/strings_diagnostics.xml": "584cd243571b2ae58de04b26d08583a478ff740bfe134a1ff69b134191736fe9",
+  "app/src/main/res/values-ar/strings_diagnostics.xml": "a38313ad3a997024eef5d80677827284bf7552cc79c2dcf02f2e336794b1259a",
   "app/src/main/res/values-ar/strings_dns.xml": "f839c1790855c9185002023196542110838ab97f4d3cfd762b616dcd780ad096",
   "app/src/main/res/values-ar/strings_history.xml": "7b0fe2caf6f6f2a8bbb149f9efdefcc74a3cdb5874744c973ce26bfe1399e14a",
   "app/src/main/res/values-ar/strings_logs.xml": "6ff6519dfe8e93b5ac296c22dfddc1164b8ed832a58ab68d2c68511fda6b9818",
@@ -4819,7 +4904,7 @@
   "app/src/main/res/values-de/migration_strings.xml": "b511f4214946da41397b8d21e245678b7db893c6dca01d0259eb178246472400",
   "app/src/main/res/values-de/strings_common.xml": "167ec482b89e6010a6074705d33fe75e73e9a6bd35f0437d22fdb651b412fd83",
   "app/src/main/res/values-de/strings_config.xml": "c55aea3dfa6868c5f93f797f906e70f2edee8f06b42f1f2c9d7c2c9db26d4d80",
-  "app/src/main/res/values-de/strings_diagnostics.xml": "38490f6dddb22b915db045d6873adeaaace203ccf354f7c41da48c3919e1108f",
+  "app/src/main/res/values-de/strings_diagnostics.xml": "6aae391ffea343e1eb4fee08bcc5a9eb9e87101615ecf94b8c1035a555becd3c",
   "app/src/main/res/values-de/strings_dns.xml": "293bcdf71ede4588f47e98f90902afac5c7e2cb44943934ef9ac92286bff19e3",
   "app/src/main/res/values-de/strings_history.xml": "f5c17128f4c793903e412f134a4ee64f4345b177196ba2b1202649c5646083c0",
   "app/src/main/res/values-de/strings_logs.xml": "d5736527e60549ddec56decbd214b20cd6b789fcc359fa9cd45d218a7dbbbdd9",
@@ -4838,7 +4923,7 @@
   "app/src/main/res/values-es/migration_strings.xml": "85dd57fe109190ec848604be041ffcaf49757c17f89cdef536cb842f902bdc25",
   "app/src/main/res/values-es/strings_common.xml": "553c7a14656d1993604ce25778d0cc66dfc55b4a18819c7420138fa452e43606",
   "app/src/main/res/values-es/strings_config.xml": "365df324c8b12e7faa811e1575485a9cc1b61a295c365c7ebd398b1e323f58cf",
-  "app/src/main/res/values-es/strings_diagnostics.xml": "f45626803e4a22d5fd4655e9f030629bc5dd9eb5ef1caadc0bb4f2bfdf7964cf",
+  "app/src/main/res/values-es/strings_diagnostics.xml": "86ccc22844b05469c028b788ca8650eb62aebc02e0c2c80bf2b65ade07d691e4",
   "app/src/main/res/values-es/strings_dns.xml": "84f0dbaed8c74443e81e173106d5bac685c092f566b1484030374080c121cbf3",
   "app/src/main/res/values-es/strings_history.xml": "8d35ad370027c77f95787889952b8e86f79e1ecbc84f3c1348231addeba1008b",
   "app/src/main/res/values-es/strings_logs.xml": "41667701b310ca408c0eec2cd9ab371bcdbb7542b936d4ab3a081a8f752d1625",
@@ -4857,7 +4942,7 @@
   "app/src/main/res/values-fa/migration_strings.xml": "ed3b4ac0aaeff32d73ee4a25ebea26caf95fab61fa4b3d2271357a00586a2a25",
   "app/src/main/res/values-fa/strings_common.xml": "3629e27a2981f0fcfe46626cff2d23497af0d9d5958221b9424a861a703f05ae",
   "app/src/main/res/values-fa/strings_config.xml": "92ec2a847c4e050707d7fa62538f63ba2cb5e0f7e396a86a6ded2e26830f8249",
-  "app/src/main/res/values-fa/strings_diagnostics.xml": "307ffdf7ebd44d9e60bfed7b742e1fed5ad1e3879e5e2524944c8e36dcfbde5e",
+  "app/src/main/res/values-fa/strings_diagnostics.xml": "bfc49ae024cc0ef62a0a9ef551b88d249685793b7082431a74bbf2233f402e7f",
   "app/src/main/res/values-fa/strings_dns.xml": "d4b07c80975de5532e31eeea4ef0cab93588d94a1ddda343e6cc49867a88b921",
   "app/src/main/res/values-fa/strings_history.xml": "0c43b076855356b672a175b649cfc501c596779025cdb1613abbdc05302009ea",
   "app/src/main/res/values-fa/strings_logs.xml": "b2a27b78cc43c8ea04c0b0e0de59aed0b8b919ffeea7a9b17cbd39c01fc2862c",
@@ -4876,7 +4961,7 @@
   "app/src/main/res/values-fr/migration_strings.xml": "a73aa2e6169d497022cd96caf01342df24496decbc24573c7f803c2f5c608c02",
   "app/src/main/res/values-fr/strings_common.xml": "a4e22437ec736aa4d5ae86156e478c83bd2203d2c6a33dd5648ad3889e9520e7",
   "app/src/main/res/values-fr/strings_config.xml": "8921f7bfa7920ef3a7a2646c50205de37ed94ec4299fb2f264467648556644aa",
-  "app/src/main/res/values-fr/strings_diagnostics.xml": "1f20d0fdb6da3f7099fde4f06cc7c9dbf58f9afb39f8576c200332dac593e532",
+  "app/src/main/res/values-fr/strings_diagnostics.xml": "0c057ac842a143f05ac5d9154ae60ae8e600cbdfb5fbacbb604a283bda2b201c",
   "app/src/main/res/values-fr/strings_dns.xml": "d2df1ca6a243fc5057bc2607ea0c560fd576ae8abc53f4f613182cc9422eac81",
   "app/src/main/res/values-fr/strings_history.xml": "fc168025543ecfcb434330fe3a74421ec63d2b2012ada39a9bcd29c97efec732",
   "app/src/main/res/values-fr/strings_logs.xml": "cc6fb9583cadd0583ff67b9a0508fd3ae7e44e8ce2237f66278653315c749749",
@@ -4895,7 +4980,7 @@
   "app/src/main/res/values-hi/migration_strings.xml": "fdf6e1f0da55b4860ac724c6caa74f24d69fe6bbbe8adaacf716faa316ca958b",
   "app/src/main/res/values-hi/strings_common.xml": "5fff74300e4f1795eade3a26e3c943eac7e4952914246649bc64607b17049cc5",
   "app/src/main/res/values-hi/strings_config.xml": "2e992271a7d3547d1c94f826393cc1f87efd3068b93c46939fe5c28831a0115d",
-  "app/src/main/res/values-hi/strings_diagnostics.xml": "be60977dbfe624f83abf9ec108e3b91848d16b6fcd39b9727a6fd10aa39ceaee",
+  "app/src/main/res/values-hi/strings_diagnostics.xml": "117ca84132de199238661b951ceb27f0b409ce0d9d8631438537390a7f32fea7",
   "app/src/main/res/values-hi/strings_dns.xml": "f5f0a1adae066e821f9cc528af64a37111c1e6ed8c3a8b1aa78df5568f91b59f",
   "app/src/main/res/values-hi/strings_history.xml": "efd66474b5dd0665dd56bbea2f363c2f8ae54235b2066b2af7c656e32e7275ad",
   "app/src/main/res/values-hi/strings_logs.xml": "fe5d866cfcd6135d5098be9d0da9c683a698f7a5bc0d9ac3ffe659556d83c262",
@@ -4915,7 +5000,7 @@
   "app/src/main/res/values-pt-rBR/migration_strings.xml": "af54c1b125619e8232809249de97bd674c4615a86ca3973001aa0de5cd776c22",
   "app/src/main/res/values-pt-rBR/strings_common.xml": "05d16af032b1f75c15e46645ebde7c17ae33430993ddd170e04606c03a5e8703",
   "app/src/main/res/values-pt-rBR/strings_config.xml": "cdc34445c27791c18bf283248ff52ce05ed1a9ab2de912bb948249ff160d8b60",
-  "app/src/main/res/values-pt-rBR/strings_diagnostics.xml": "e9b53a32c02174fc71261131b76b665348abd12203ecad6a77382c4e0bb6dc43",
+  "app/src/main/res/values-pt-rBR/strings_diagnostics.xml": "7cbe0f72cae1c357b58e468f31bf475cfe2ecc18075688d4469e0232194d7e95",
   "app/src/main/res/values-pt-rBR/strings_dns.xml": "95fcb7217b3ff71243a6a4dabdd38e8e62e5112448f990b888e6de2fa70ece7d",
   "app/src/main/res/values-pt-rBR/strings_history.xml": "f7861d3bae6913d648a44f18ec2a7893d7855a10d9ed0cd811b88084a398add4",
   "app/src/main/res/values-pt-rBR/strings_logs.xml": "2368a494b7c4c6232f8e8592799a569851a4741ab00e40813cee25f30a759f41",
@@ -4935,7 +5020,7 @@
   "app/src/main/res/values-ru/migration_strings.xml": "ebef2c10dbf2fc615033843975db3d71699b7eb122e383d5e835b517e79523c8",
   "app/src/main/res/values-ru/strings_common.xml": "39ee59bc9bb2d2049dce74aafa098161fbc52d59d0044e3befb7df0ee9a047b0",
   "app/src/main/res/values-ru/strings_config.xml": "2b638c8eb1736f3fa05dde5398026d408bfb3fa57f652c8836312870ac088b80",
-  "app/src/main/res/values-ru/strings_diagnostics.xml": "31e7f373fb7e0168016cd9059e1969ed1abac1b6edd235d3e34ab16db5173899",
+  "app/src/main/res/values-ru/strings_diagnostics.xml": "77decd7b8890b5c5be6ebbfa721782522165abf3e847d663cab86fa347038d53",
   "app/src/main/res/values-ru/strings_dns.xml": "696d9b6f6794664cd28e5d397fe5a45978165d1547c874d1a6475c6b25151716",
   "app/src/main/res/values-ru/strings_history.xml": "89a753a4d23fa1504d893fe880c5df9303e47f6c50c871c86b6dfbd0f1718a75",
   "app/src/main/res/values-ru/strings_logs.xml": "74744442d4f7de4fb19269c6bad6b3a577297a9630fbb642a7bba828d914bd55",
@@ -4956,7 +5041,7 @@
   "app/src/main/res/values-zh-rCN/migration_strings.xml": "d6146a6caa6cbad76e38da279dc6152248333fd2de92b157aaa2310077ec2992",
   "app/src/main/res/values-zh-rCN/strings_common.xml": "b14d7d75c5fab362b97d2c5686fec9197fae63aba62a3d61bc2c33ccbe5d84bf",
   "app/src/main/res/values-zh-rCN/strings_config.xml": "038e7f81e5830b4a95abbe39d7da65811c429407efc6d1509bf182849b84d72f",
-  "app/src/main/res/values-zh-rCN/strings_diagnostics.xml": "ce03b7a368d9df0dfdc2d1446b10cc881457b631029e807b9e12ead51f1e45bd",
+  "app/src/main/res/values-zh-rCN/strings_diagnostics.xml": "d542e6e41ca041d8c5fb31be1ead304ba1ad97f6bfddec2e1fd6e59ad9ec3b93",
   "app/src/main/res/values-zh-rCN/strings_dns.xml": "47e49b2917887f103aa6fd756f9bb89df1fae7dd876be07c49ed4e9ca7bdf9d0",
   "app/src/main/res/values-zh-rCN/strings_history.xml": "1056d4fc53c703e68cc89ef903075d10097398cab31bbefdd332411d496a61e6",
   "app/src/main/res/values-zh-rCN/strings_logs.xml": "c4dbc4a99aff22011aa2a9eed89a0bdf817a2a992ef99a7718341acf33cd974a",
@@ -4979,7 +5064,7 @@
   "app/src/main/res/values/migration_strings.xml": "4386140add0466a76d4e8681abc2fd8f7f274bdc7351619d8c4eedeb7b847eac",
   "app/src/main/res/values/strings_common.xml": "6776bdec469cc251a8315bf7053606f6c9aebdabc8b51785152d88ee77fa1e62",
   "app/src/main/res/values/strings_config.xml": "13d280eca23f246bc2fc61049432013a11f96f3ad9f45618c6e5d8e85f326bdc",
-  "app/src/main/res/values/strings_diagnostics.xml": "a05ab3b34c7f4e3370f8fb6fcf1609cc1360cdd0bcdba0a415e40f818b1158ff",
+  "app/src/main/res/values/strings_diagnostics.xml": "ebe11e781f2c012b140efdbea4af645237f89f2a214f22fed80c6205368d5db1",
   "app/src/main/res/values/strings_dns.xml": "077e8f0f55af1832dec448c17ab8a2fb85c340d7cc464c5652041453879f22a3",
   "app/src/main/res/values/strings_history.xml": "6ba1c564da5a12890524d77eaa686354715fc65a2b2e6b47dabdb7e18782bd5d",
   "app/src/main/res/values/strings_logs.xml": "195ee483e556660190806afe0c92a293305edb6dd3ed23e779d8c2c24a6538f6",
@@ -5027,58 +5112,6 @@
   "app/src/play/res/values-zh-rCN/strings_packet_ui.xml": "1a397fe718c6af2e5fc2b8e376521680075f5cde2c21bc680c96fa620fc3c515",
   "app/src/play/res/values/strings_packet_ui.xml": "3d008cb6ad77baf5d458488df33784bc07ec0ab486b492fb9eae951863fe7573",
   "app/src/play/res/values/strings_strategy_compatibility.xml": "f64a82a097705c53abbc59657db9d72c00357964be5bb9d8db564055be1dcefe",
-  "build-logic/convention/src/main/kotlin/ApplicationPackagingPolicy.kt": "c7e4334bd7bfc3a3d18f572fc013179e070527c965283dbbd833e77f551c6273",
-  "build-logic/convention/src/main/kotlin/DefaultDiagnosticsCatalogPackSource.kt": "f3293591d791c8affbbe008981aefa5d429626c665d8d0e3985b04b5a18e544e",
-  "build-logic/convention/src/main/kotlin/DefaultDiagnosticsCatalogProfileSource.kt": "0b040523cd575435f299d8826b4dbdbcc0ce10e3155f9c00d666b51585d7247f",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogAssembler.kt": "8902e439a129a6844aecbefc91ed0d69e6c52e61a9ca28f79b6d87bed2717eba",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogDefinitions.kt": "3ebc9ebd8511d76caea78338c82d271bd8fbd4b95d0d3c74d30a780d278c0991",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogDomain.kt": "4bf5134fbb5778200b32267eb8ea7dc287caa936505e86fd623cfef7aabba9ec",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogDpiData.kt": "29f2596b5df6cee21c19e0106c97c50845bf2786f07291c8be1141a42c847f44",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogEchComparison.kt": "a7e2c6b7f272555218e79c8527defe7c481060d9e554d87f3ab5109c024b9aae",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogHttp3.kt": "b5ffd2fa6b67a1142816ff5a9126fa8d65d7550b5c83950495be3da2cd25191f",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogHttp3TransferComparison.kt": "27696b49932c8bfee26c67b133662894ea20c6c60c76406856b782b3039220c9",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogIpFamily.kt": "f7c4cdf69a06dd5635da72cd2aaf583eb8650d1e323f66f68147ebc84afec654",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogPmtu.kt": "6d47c9c4f72093b22f83dac805650f5091b3e520f5880e36c5b307a7d9a9fa9a",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogQuicVersion.kt": "e7704257953784507a0c32a3a30ee84a4607d95fe15aa5a8847c00860e7693a3",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogRendering.kt": "dc283d0387c7ecfb4d24fe52ef27d9347207d6edd9bb06f81c2798979b4a6e8d",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogSelectiveMatrix.kt": "4689b3bf4a42615842252359f10a9477d60ba6e580fb51e93eaa95a0521c71d0",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogSharedData.kt": "887dc0f4f54313fc09a9d595710b4090bbab551025ecd7d84990dcbde06a61dd",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogSupport.kt": "198839e09cc9d861efec596b877950d83f75d1a4113f1fde42e0aae412b312d2",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogTlsHop.kt": "d8ac1b749d0b39edeb6b21ba93c97a1d1126eccccd255c4179494a5bfcf763c0",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogTransferVolumeComparison.kt": "9fb3f321a289a87876448e7c0962948d4d5c58711f2c3fcf9b551d9a3acb8525",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogVerifiedDownload.kt": "a7b171aa4c63501773479bf8da37f79b2469dc463631a654eb2e368c8c88da18",
-  "build-logic/convention/src/main/kotlin/DiagnosticsCatalogVerifiedUpload.kt": "e4104f4252174a7e398e92ad1f9dc20e79088933a3ea018dbc1615f4031a3dd5",
-  "build-logic/convention/src/main/kotlin/HelperExecutableJniLibsTask.kt": "1f63ff4d352684bfb67a1b2fd38fa9473b9d935df72f5b42f0e7d5dd85c97886",
-  "build-logic/convention/src/main/kotlin/KspExecutionLock.kt": "dc310a9ef560a5a8c2bc58c4361c6b0492eafc348a021290fa75915e82f22c89",
-  "build-logic/convention/src/main/kotlin/LyrebirdObfs4Patch.kt": "20a68fa3dda9d9d9b801230a38a7e10a3281ded05fac0883355ff636a0a3fafa",
-  "build-logic/convention/src/main/kotlin/NativeBuildPolicy.kt": "22aafdf96bd595a44018f2290aa154cf258689ce928042b4f5c2181c25c34cab",
-  "build-logic/convention/src/main/kotlin/Nfqws2BuildTask.kt": "565b39dd71aa53239981de0969eb5abfef308d0473a2bc4a7929add0ff7469ce",
-  "build-logic/convention/src/main/kotlin/PluggableTransportGoLinkerFlags.kt": "9e1fa69ffd8aa4be33491af6ed69f70df1cf60d3c2844bc35242d57e8a852a15",
-  "build-logic/convention/src/main/kotlin/PluggableTransportSource.kt": "b340a741512d4e4a2780ecda36e008e066afdebbd5d4cd8298456497d346c52c",
-  "build-logic/convention/src/main/kotlin/PreparePresetTask.kt": "3d69b4451661167c3ad4aa4bb303f95670103608e8b805d28e88e55ed4afa4ef",
-  "build-logic/convention/src/main/kotlin/RipDpiManagedDevices.kt": "6a4a52f546cb22d9dba913dce81e5fe1f605ecff9364a34c2e6999e408e6ded7",
-  "build-logic/convention/src/main/kotlin/RipDpiRobolectric.kt": "bf9cd83b116fe0a5ea02038831a8d91cc0cbd579cd962a484ae5ffa17fd0df12",
-  "build-logic/convention/src/main/kotlin/RobolectricNativeResources.kt": "dbd72fdede705761c5ee45042ebe4a4a5ec288174c6df8c201e36838a249e3ef",
-  "build-logic/convention/src/main/kotlin/RoomSchemaArgProvider.kt": "f0d0f4505569af364edff2c3f9934b50a71ea1cab9313d5932b22e054761c7d0",
-  "build-logic/convention/src/main/kotlin/com/poyka/ripdpi/buildlogic/SharedPriorsBuildProperty.kt": "48c906fb85c3c27f19529c7a7754a37541f46b5c653b391f3876ee5e8041a465",
-  "build-logic/convention/src/main/kotlin/com/poyka/ripdpi/buildlogic/SharedPriorsKey.kt": "5fbd241be017d1a9fd2910a39421d64ac7dbd4885b11da11027c7860358387f3",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.application.gradle.kts": "2131b7fcb246f80beb5035b26a84a8701d96da847b8c156c00c792801fce2005",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.compose.gradle.kts": "3dd30aa47b108c8d46116b495a6fa9837c1651e447c01e9b12a0b709d7cb5182",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.coverage.gradle.kts": "7435abcdad212e7fd476f24e35c3df481ac84709d7f83e212390dbae221e14ca",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.detekt.gradle.kts": "3c7da59699dcaf2f295421f62c49b3bc518c0fbafc59fc4407bea11ef356e33f",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.hilt.gradle.kts": "68316ae92b14c92e6ab1c278c110f163fb74d05b5b84c619d6c863788ae8b824",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.jacoco.gradle.kts": "65be437206069bdb1b9380f31ebf05ce2b3dfd3bf1281c491d813dc15ee702b9",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.ktlint.gradle.kts": "e874dd98887c5c22c011d01eaac675bba78fa3f77fa7efc83dda52e490484bc3",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.library.gradle.kts": "2870c6d479ca09896d4d1cb512f18e8dda097bd1bde3f3b8cf27a0138565c16d",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.lint.gradle.kts": "460c5feb5fc3429654339218c6c88cd6ffd9b0987d8ceaef41dd1358050064d3",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.native.gradle.kts": "f2fdbad6d9ce21adfe4876df99c94ec76ec2fbfc39f0fb90c23b80887e68c71d",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.protobuf.gradle.kts": "2dc803190e50d24bc889809e873a9d6c7e8ce8210f834e145892ad64971a2ebb",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.quality.gradle.kts": "44f55f4e614229006a7ca036251815cf05fdac89567a24cb8ed026a48d1ab1d7",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.roborazzi.gradle.kts": "083f956543f784e3f572c6b4e778962889753c0858a8e11955f7697006a24f6c",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.rust-native.gradle.kts": "debcbdba20b43a7b6a1eb56dc9967d737287a5c71d54ec6c47e5bc0beb82f913",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.serialization.gradle.kts": "58bf2e93acfa442edfc237b10ca7d1118257e6c5e4fbd610bbb95be3de11795a",
-  "build-logic/convention/src/main/kotlin/ripdpi.android.test.gradle.kts": "7b6920a2d12c5fc9d16bfcb001d54334100ddb95363d475d6825b98cd4432d8a",
-  "build-logic/convention/src/main/kotlin/ripdpi.diagnostics.catalog.gradle.kts": "4cf2b5746b4ac51ec6d7e5ff4460e22f63918470e0b08d44bb3f5aa34bffbc94",
   "core/data/build.gradle.kts": "f25522fa70b79f4d48e2fde4cff897cb56bbd825131a2b9c24d16e0a080c364c",
   "core/data/catalog/build.gradle.kts": "a75c5c73fe3f05baf692e85739429152ee3d8ec351e82b53ea231252c8fb4d24",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/HostPackCatalog.kt": "f1e68ee69eeb4c085efa669f8a72cf0bea095a5eab9e6fe7d4fa7b52c21007e6",
@@ -5088,10 +5121,10 @@
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt": "4551b02d20617c155842b6881e957a9a129cb0db2722a759c7ae24ca89c2e84d",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/uri/UriEncodingValidation.kt": "34df2213c5e64f6d9121e6cf65270e89dfe5d7c04ba3d9b89e3857d720163f53",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayCapability.kt": "1ad47922eb98d3cf01a97443f0496e9f531a33317790ff377deb1b4bb243025a",
-  "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayConfigRenderer.kt": "e7fb9570b06e11c81da969a3e57e8cbed2a00376039159c98385dc8f2aee3c9c",
+  "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayConfigRenderer.kt": "dbfe85370aeae19fc5b4a3559d40cfbd8e6f23039e2564678f135d7ea8854943",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayConfigTester.kt": "5c31ff3e8b50d6c68ad8bc3b018d5e4f747677a242c66254076769688aa30023",
-  "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayImportParser.kt": "9e337168bf43e1425cf7c93dba1987d9b48db15f161f3ea81bab203d561927f3",
-  "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayJsonProfileReader.kt": "1074c0ebefbffa2c7a47e0eb801ce17500c2f4d8741b51561fa30fad32e67860",
+  "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayImportParser.kt": "6e7a51ed03cb4e2fc2d378bd3eb4ba8a13025fe0a6a486ad18bd8d3b449d146a",
+  "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayJsonProfileReader.kt": "24652f36fedf6faecf466ed09bd21d256a08e0c4803355b7d9e962d1ababcc49",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayProfile.kt": "04826c07b0e8a1cfe4b82e22ec195419f5db1c4a35d03395c53a168275b3bf48",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayProfileRedactor.kt": "f761c8072b5fb8aa5261ac3ee08783b53a0e7c5f8abc9d2354d849bdb8514291",
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/XrayProfileValidation.kt": "385d34da04d163b13b5b06657e6c81c661c6db54568088c3ced746fb5a9b5233",
@@ -5103,7 +5136,7 @@
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/CloudflareWorkerTransportConfig.kt": "aa0534e79b200557291feeb3d3c6fc457ff467fb6b08bffe6dfc15fb5767b3c9",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/EditionSettingsWire.kt": "2609f8e216414c2df319db3758aaea9341ee4a1e8609867b5958f8b9ccb85259",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/LogTags.kt": "09b5916b7c9c5f4bd0e571972b9f42a4a3d2fb879438c531ffbe21fd72d987f1",
-  "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeBridgeErrorPayload.kt": "ccb35c60742e86804f88e16ac2d9d60ba2a349787620a64c1286f56199b3dfe6",
+  "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeBridgeErrorPayload.kt": "a2857589e41f37f32363fe570b654aa79ede713d7e3d8e3d1b6aa1632f8cdffe",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeRuntimeSnapshot.kt": "f5938a2583fa4d7eadc46612155cdba4dd69665687fcc1a0ade12e2e3fa57c99",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/SecretString.kt": "8547489af0fdde8598d079be48396d2caa64cf66ec124ad86594d45ff4c07789",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/SettingsSections.kt": "1fa417a2265e4acf7e0a0ccf0b96534ba9e02e8e371d2d1f1ebf40f3ec3d6934",
@@ -5134,7 +5167,7 @@
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/ConnectionQualitySnapshot.kt": "5c27f76779c40ac8a1649bc8a42950d7ed9f707ee1451f3bc21f560fe76fcdf1",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/ControlPlaneCacheDegradation.kt": "dae3a3dfbaaf5a4ba553f435b55bf6408b192512530a4ec36643323912002106",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/NativeError.kt": "a4d5c84f3c29ff669bab07d441fc1c019ca02976bf5a36206c77d084c850397e",
-  "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/RawPathExecutionSettlement.kt": "13e58dc95bc4a81e338f2a28e4bdc9eb0a05ef6019de12b3df28d28ded4cab6e",
+  "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/RawPathExecutionSettlement.kt": "7c25986419966b72a8708dfb13e177a45e2c42abdbc81d0743a69fb569d0dfbc",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/RuntimeTelemetry.kt": "9ef509b4826a33dfa8eb33980c7d6e834a16fdf26fd6d3b96ec50ed86a043486",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/Sender.kt": "e5c7736a85c9b4d7ed0dba88e9ef54f7dd2701ab3936ea252323928cb8ee1675",
   "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/status/ServiceFailure.kt": "a0cf1b680dc7fa15cf63a17b60cf71a9cff437b70e578a19406031c328f396b0",
@@ -5168,7 +5201,7 @@
   "core/data/runtime-state/src/main/assets/integrations/relay-presets.json": "0559d9da437a4cbcdc1dc27ef72a3ac849eaaddd701060aa8f0c4543bd61f196",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/DiagnosticsRuntimeCoordinator.kt": "6db3c049d536bd6768e8ba41e22425a1ef693c6327e056966da3b1697644caa8",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/ProxyGroupCatalog.kt": "e2259d5a3c31b735348b378b965accc27f9431c383fa847d310bfa8926d3f3d4",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/ProxyGroupStores.kt": "cc45c8aec2a9148983df6c10bdbca180646b9511e28193148833cd1bea37890c",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/ProxyGroupStores.kt": "f28cd61dfb762d009c659a97e77a32d85f463842a3c5f491e0e8b1f93fe5be6d",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/ProxyProfileIdentity.kt": "36febcadb8714b80d1d95c3cf4fd8d012124fb4a609a3b16744fc6b579d68a91",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/RelayPresetCatalog.kt": "a00056a9a91e7808e99ccd07442b9112f0d57d16913cd4577f3e63da540e09fe",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/RelayStores.kt": "e6612bad7d3dc3d743550e86884a5eab53097fe73cd802764e3aac403d891222",
@@ -5211,7 +5244,7 @@
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/MieruTrafficPattern.kt": "d29d3fc5b4568a1dc4fafee27595ae942a0261f56ece11d1fa2d933f5e39329e",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/NaiveCredentials.kt": "15e6ccffbcbbdabfec253a98f81691fb90b05fc163998b9be80ee15030da9c83",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/NaiveExtraHeaders.kt": "642495c14b9ff13bb15cbfe2105dcf3f260f278377cd5fe0d82c3a84d1bd7ccd",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/NativeRelayProfileValidation.kt": "c616294c74e68ca10dfda933ae1dc2d5a024db40969f02862edd9bf00a05e26d",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/NativeRelayProfileValidation.kt": "06142a03a39e1baf34a89393ca1a23420137795f0c394ceaf9009ec9233cd27c",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/RelayTrustDomains.kt": "9bbfa4d7f3f87329a79f90e5e1d17b6821faf55bc233a0fc4fda960dedc4db33",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/RelayUdpCapabilities.kt": "c9d638b1e5894d8acd67e2bec25fcf29a754bb80432582b787da74e72f4ad9d4",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/relay/ShadowsocksCredentials.kt": "d72ba191faa919c721ce2caa892bcdb3def02e7b69b149a339e4b3c0450a99d2",
@@ -5258,8 +5291,8 @@
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/DeviceMigration.kt": "68014f6bf6f037016fde662f7471f45e1a72b31d8580ff5d06e9f59bcfca3294",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/DeviceMigrationContract.kt": "23977bb8204cee77f542aadac46855adb5516991843f2b75075d18f4232b1a4f",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/RipdpiEndpointHealth.kt": "6e7a30ae8c974c050b2e5d70f3f5b818598152899585464b221c8fe02d8572a8",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/SingBoxNodeAdmission.kt": "7784f06a33db737250db842a4e50d6972e73d9bd6c34a982a2d46dd521d55739",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/SingBoxSubscriptionParser.kt": "bdd85971f187292c516e1eee98d62d3bbdc3a575054e378472e8243ebfcf4b2a",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/SingBoxNodeAdmission.kt": "7e1eaa48571263a308daf55c29f20c48a2f5f44b79cd2e667ad9019204752c94",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/SingBoxSubscriptionParser.kt": "8857742070a9efefb2443bc30a6610aaa20c91ae7fdf9e92b488fec40dbf924b",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/SubscriptionDeliveryMetadata.kt": "28d3369b5bccf6449a9e910317d782a64119d2aed7e38cf49e92ad579cfbed95",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/SubscriptionPayloadLimits.kt": "4513a42d2f577e8854f2660bb69c117d6447228f27b68fbac34f81595c67640a",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/WireGuardIniSubscriptionParser.kt": "ff36173f0cc471bf384ffa486c05b22c122d06a8f9590b5f4abac1e51c1ec06f",
@@ -5268,8 +5301,8 @@
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/delivery/SubscriptionMirror.kt": "4317b08855d448f83cbb11269afa00f71d440be82d5fb54b0f800d32eb9bfb8d",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/delivery/SubscriptionUserinfo.kt": "ddfbb1a0ff033784c2124bf77cc7b749d3e3d35adb89b63f07123c85fdcb98df",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/delivery/SubscriptionUserinfoApply.kt": "bc6accf11230c0bea8df058fcfce057f1f12394e24befa187c3a8c1a3bd08e01",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/format/ClashSubscriptionParser.kt": "46ef30782d221fe6acc9454e2097a6c54009c5ba1bb6cd775e5dbda8827f990b",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/format/XrayConfigImportParser.kt": "4f1f3100597fd37d3c976f5ea00e1ace840ba4ed2fe6046740aeb7190e4f0aee",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/format/ClashSubscriptionParser.kt": "1b0942e38e6ad64253f910e0fa4c8195d0082336bc8a5d9134541d3187d51abc",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/format/XrayConfigImportParser.kt": "0dd434f08243e1ffc328f1285b6f8e99af322651a64015e9df16c2b87a0351ca",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/protocol/AwgSubscriptionWireValidation.kt": "ba82ea8d8161acd6b377379437c7449256c26b0a6a4779d815af4b87401e4595",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/protocol/Hysteria2BundleImport.kt": "83ba1217663919963d593b7e29c31cfec7902f35aa985676d889ee3c24aa1604",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/protocol/Hysteria2PortHoppingImport.kt": "30cd4e02d6aecee92e372d5b60950e8d3b9c79b462b2294444fd1273e0c2ad20",
@@ -5295,11 +5328,11 @@
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/MieruTrafficPatternCodec.kt": "137d4181c50bdbd2b491bd9a20fd4a15929c52e6c3d74751f415ed1ba1074ca6",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/MieruUriCodec.kt": "2d6c9cf221c1fdbdf2565fe2827ceb32125d07e723b541062c08baa95a0758c1",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/NaiveUriCodec.kt": "56ae0d81e860e253387357397db575cece4f9b9e2fb004b44b3060911b40ea9a",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/ProxyUriCodec.kt": "4b82413fedb15942b8504ff13f5c78d584566c76b686cf067b04dca757f09124",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/ProxyUriCodec.kt": "b9c60cb7e43bdfe0933df371c6f0552590878887ab01d6150c0ef60d0f955481",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/ProxyUriQuery.kt": "a7f989efaf5e4898e66a6b74ca039aea8b8d9bf5763d0929d8b064833be5aa77",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/TuicUriCodec.kt": "47f5a0b21ca1975e26c74bd9e56da7bc72a2905dd98084421380fea9ba10a29a",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/UriTextEncoding.kt": "72bf8d78d1f98fc5f9ddebe60ee1dcef54ed56dac653291d58c5d3c08429d10e",
-  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/VlessUriOptions.kt": "1b3466816edde3aa2cf8dbc1a7b72fb61510ecf4bcb9db532e705978c750248b",
+  "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/uri/VlessUriOptions.kt": "e0ca75057ee03b4310cf5056f13f19a44672102e2b13dfc4db916a4c96607a99",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/wireguard/AmneziaWgProfile.kt": "acc115575219f5f64836018480155280e04af312d3361cbfc3ce372a5b5929aa",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/wireguard/AmneziaWgWgQuickConf.kt": "70c38e3b1765046590b11d4d83798eca7613bf24e8dd907319e83d5b41b781c1",
   "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/wireguard/WireGuardConfAwg3Keys.kt": "f2e673e48db5ed5e0d0e34f22438beefdeca9f1468d073fa955b42ef8418686f",
@@ -5364,7 +5397,7 @@
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/NetworkMetadataCaptureScope.kt": "48148446494738b099231984a0e713861ea18ffdb387929ddc17fcd8f07244e3",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/ProfileMutationGenerationPublisher.kt": "040d132e4e851fccac39cd89519e21c5717176f9880cb2afa13d8e1a27a471c9",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/ProfileMutationRecoveryAccess.kt": "e07d46001ada716b6dec8417e9cfa2bbbd1fecb98f331d794dd52c774be7ed1f",
-  "core/data/src/main/kotlin/com/poyka/ripdpi/data/SelectorRelayProfileMapping.kt": "0d3c0fb5b75b935786b997dad39e431804c85aa29cc2af512e8b9ee1cc3c7f0c",
+  "core/data/src/main/kotlin/com/poyka/ripdpi/data/SelectorRelayProfileMapping.kt": "a0d49a3a9780300d24c00ef1c0249fc64399da21c405e71b95531f9c5d793a0b",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/WarpRuntimeMutationRevisions.kt": "96b6409717c18752ba1983407bb8aa2091f7b983772aea905bd1269210ab7831",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/XrayProviderMutationCoordinator.kt": "4f13b9e24134376829fc8249c66f9ce14f91e052a6f4207b9e300c296467c71d",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/assets/AssetProviderCatalog.kt": "32596be06d68b33d092d1bfd2d76cce2d157434bce652c9f1790c8d69e5cbdf6",
@@ -5378,7 +5411,7 @@
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupPrivateDataValidation.kt": "5df5d72f0b50a432199df2b464e4e5782561d3c6d0fd0a05c19a383a5c7c863f",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupSerializer.kt": "f098bd326604ec8e3c50be130b067c4809ab1f2ad3caa5976603371aae61f8c9",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupSettingsConverter.kt": "5adaf023b1e58a573c4cd08f527938d2fa9134c3213e513b71607e5a0bf17206",
-  "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupV1.kt": "2e39b7f901e7f1d4e614af3af5b3ec0b71bc2abf165d4197ea33908ae5ebeb19",
+  "core/data/src/main/kotlin/com/poyka/ripdpi/data/backup/BackupV1.kt": "5597be9008b5eb2c9b7123e04cafcded4867fb7ea8e072aa9cce6ccc99a9ef69",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/database/ProfileDatabase.kt": "f766e7520662f2a0f1fdda119060f2b1840560389cf93a882b92b5503d1c0bd4",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/database/ProfileRows.kt": "23a2eff814490024cb4e314140bffa32be38981fbf786f8a92b5775c4b5bc9b9",
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/mutation/LegacyProfileImporter.kt": "f19c9714460cf2b4f16dc58b58ac4aebe1851d6bba05d7f628f16b717707f1e9",
@@ -5564,7 +5597,7 @@
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsDurableStateDao.kt": "958bfd24608463eaa5e4f56ea732b5397fc28509e1dadfa27e0afa8e19c08ad6",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsDurableStateEntity.kt": "05e8b31a0f4925fe7f58a1697a676796aa98ae3852c3fd12ac834e7db04faf00",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsExportDao.kt": "8fb791480557c154e3f977bb5b5b38d5e3872b79862a7c88c8e084f31fbbd606",
-  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsRetentionDao.kt": "d98453f94706218fcc88829c2b4d24174a1b47fd8702b1c0b77c39879b4bf921",
+  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/DiagnosticsRetentionDao.kt": "57a5ccf264a58a40a5c7283efd941b0c929edb7fcbabc2154fceb9b5f7dbcfe4",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/ExportRecordEntity.kt": "963474e4d9fec65919f7ec08060ed32c33e540294ee847e893709fe0a509a536",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/LegacyNetworkSnapshotRedactor.kt": "824db30b3d7f2dc573ab6af26c53c33698066b83d92ae198604c050fc197cffa",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/LegacyNetworkSnapshotShape.kt": "eb8ef126fa77637b9702c875024fd33de72ea6890c87bdfe40a3a3ed1ce32390",
@@ -5575,7 +5608,7 @@
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/policy/DnsRoutingEntities.kt": "be4a85ccfb719c53cb93dbe522afbd20751e424f51ece3c69c19f898ba65368d",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsProfileDao.kt": "05d1b8b6afee4c500bf78ca918ede787c87de5a9baeec304b57a35b770bec7e0",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsProfileEntities.kt": "2d10662e729eb6f64056e8ee9e0b730d63ac9ba5d747c17d6b317535682e698c",
-  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsScanDao.kt": "b14854f82581ec736c0f225024e8d7991e24281d8c6afa158ba28bf1a3306af3",
+  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsScanDao.kt": "2a470431158c882194776afcfa0369ccdd9151aefec0450cc3e52a32e84cd31a",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsScanEntities.kt": "6b6f166f77460f6cd06798167b8e8614a960ab146a6e1df0e09093a5fae1cf67",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsSnapshotDao.kt": "691942bd0d7a54b5cc8b1895d5803ff35304cf6ffce8c7e549bff90a38f65203",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/schema/scan/DiagnosticsSnapshotEntities.kt": "81a1fe8e0564747feb5599fa5976bcfdc88b6c048d130aa0df4c130fa33c5399",
@@ -5589,8 +5622,9 @@
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/ArtifactArchiveEventReadStore.kt": "85cb6b46df66b33e97cd80083c888e7977bccd0e3ab3762928d6ecbfd3572009",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/ArtifactReadStore.kt": "c2037fc7e3e6b3ac636cbf4a4e68ff7e68ddee2f37e0c034c8dbaa682b10c746",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsExportRecordStore.kt": "d82088227cb2b907f341793a4938b0977d1b03948e2c8f2e37a4147319448d01",
-  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsHistoryStores.kt": "46fe40e9bdb2b7d94220d5b060d3462eaa98bc769fab72eb8c8006d325d0114c",
+  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsHistoryStores.kt": "a456194a39ae6ff52132d59cf67384a54ff00d19d7f40eece6eddcde9748cd11",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsHistoryStoresModule.kt": "41533f1685f9eced02e51639ef6a1f9496128b9b6cd87b4870f36760a2250a2a",
+  "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsStorageRecords.kt": "6c6574fae27f2f3c1ada65229ae453ae42f65123067f3e9d3236e578d4d03efd",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/DiagnosticsTerminalOutboxStore.kt": "f1629b52381a97e6569a529ab2c8f9f6c2b943bedfb4b99dbf13fb3a61e8efa6",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/NetworkDnsPathPreferenceStore.kt": "8a795cf56935d5b14722e17296fd4f9ddecf6c56c41f819ccd21788e202d0183",
   "core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/NetworkEdgePreferenceStore.kt": "b5222099cf4db0368f868d9fd1d2af72fe254f9ae8571fd83c3d3da35bbf36b5",
@@ -5602,7 +5636,7 @@
   "core/diagnostics/src/extended/kotlin/com/poyka/ripdpi/diagnostics/model/strategy/DiagnosticsEditionMetadata.kt": "028b30f78fc7b4b67f6c4d34c25634179f5d74f40594a18d198fdfe6d1136ae7",
   "core/diagnostics/src/extended/kotlin/com/poyka/ripdpi/diagnostics/model/strategy/StrategyEmitterTier.kt": "94593f82a3f33d31a28034e6fe209374b24676727577fc7b549a4880ac5bc145",
   "core/diagnostics/src/extended/kotlin/com/poyka/ripdpi/diagnostics/strategy/replay/EditionStrategySettingsSlots.kt": "cf8e6b3ea6fd3688f6415b2ac8c7fa86eae4a56e38f72e38466e8bf46926ba63",
-  "core/diagnostics/src/main/assets/diagnostics/default_profiles.json": "dfb3129b83570692180b8c9703b001b3d36a52613ee204399a2588062c7da347",
+  "core/diagnostics/src/main/assets/diagnostics/default_profiles.json": "9347d2ecc4454602144fac67edd39370bd8ed1eecab6c10640bdf57b3cff4fa3",
   "core/diagnostics/src/main/assets/diagnostics/replay_recommendations.json": "92b0dbcaad1d5ee6cf1780b11fce6fcbdbc12be5c7b3b8ab0011129b85a6ac56",
   "core/diagnostics/src/main/assets/dpi/quic_fingerprints/chrome120.bin": "7faa095fdef5a000de40a129b593e04af50bae015c932c75256f4df60abc35e7",
   "core/diagnostics/src/main/assets/dpi/quic_fingerprints/firefox121.bin": "d5b8396208f1a5717a8560ab4a72d5142a11bf03010d81f3d234fc68055c84ad",
@@ -5611,13 +5645,15 @@
   "core/diagnostics/src/main/assets/dpich/doh_bootstrap_subnet_metadata.json": "ce3767c0d200306ff294a4b79a4fe7cffad0d387505c2fbb88babd92faf77378",
   "core/diagnostics/src/main/assets/dpich/doh_provider_filters.yaml": "bfb9cac4d6423069dc2770e8148a8fd0ebc8d8b94b263e362fb690ea046a9a58",
   "core/diagnostics/src/main/assets/dpich/ipv4_whitelist_asns.json": "4a5caa43f2c07003378f5fd094aa9c7795349ef4479a66a9ebab5ca56f6aff17",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsManager.kt": "9b6bdf0b0858e5522869f543a71eec572b635c8e079b77bc2e7e932ace784036",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsBootstrapper.kt": "58390a0beb6f85dc7204407ab268fc0cf7caddd804236b9db20480c9dfd04134",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/BlockcheckVerification.kt": "5bd2f819d175dff340d1ac2257d035ed2f7cb2092b78e47b1a375ceb5a4905fb",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsManager.kt": "4d2e16da73b788f53b5d1670844cbf7800ccee4235886279b352f67540a52677",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/DiagnosticsStorage.kt": "9752d315971701200bbdba2fed86477869b13274cd8f2f22c6ee44f0e5228538",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsBootstrapper.kt": "621ef0094e7de081e784e335954cff5ebc5b87837ff7699d3b1417f9f6742f63",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsResolverActions.kt": "6d62bbcd2dcec21e740ca41f70f2039a76615d50ebdafbbba792629b1a317ed6",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsScanController.kt": "1e31b8fd848fdb1d25ef294a22f689376070933c508ad58e5f432842caae5330",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DefaultDiagnosticsScanController.kt": "8be7499af34b359305f38621f5c79cf1642f864707432a7ed981e43b134b606a",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsRecommendationStore.kt": "fbe6fead8b770e3e12d5fb4f35e8ecddb37c5d4a76bc89962cf9bff2a9f458d7",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsScanLaunchMetadata.kt": "9db9bdeb616ce5e4a50db62213ed96af352f4abf1f748b1f2f8b08f0d72fcebd",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsScanRequestFactory.kt": "4212baf2a15c28ab70249c4c3b7a00009303235a40b2afd6a7b20b9688a35471",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/DiagnosticsScanRequestFactory.kt": "e204d7ee72e2a64f31a9f49f51f6c530f5024f3c255bb6f1890215d2938f7d24",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/automatic/AutomaticProbeCoordinator.kt": "cb88945fff0be30411b8dbc72e540026dcadbb4a837e15ff0c40164b8b2b0082",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/automatic/AutomaticProbeScheduler.kt": "48443f622470342a3012a00e893f3a6e039534c076cbb23be3c168a3f71d0142",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/AutomaticProbeLauncher.kt": "855a741f2576dccdcb07c84c335657749f800df28031e82d0efc50595c9001f0",
@@ -5627,16 +5663,16 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsHomeRunLease.kt": "73efe31ca4653cc3efefce23e510ef3e51c99e96ff5a2e068c77efbc5271a07d",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsInPathStartRejection.kt": "c5d81766d18d7ab202ca7a23aae88c973159ae1813f330bc49dec67a9ce98b15",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsScanCancellationModels.kt": "4abaf61a307c89a9d867e8904ea61b64236d707e7b933d21dd7c1dcc488b9338",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsScanExecutionCoordinator.kt": "3735d684ea3348f0c4b334d25861b623cb3d95920d321d362efa814e170b2144",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsScanOrchestrationServices.kt": "bda2fd617c42b79beff665c563b56019b4efbaf7aa5f34effd7ed79ba317456d",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsTerminalFallback.kt": "3a2201da49e999406592708211d9dbe1366dbadcc11d8909b13713ddf5c8104b",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/PreparedScanSessionSupport.kt": "723621b50629d965876d724ec9b605a9fdf0865411612034094da7966274f905",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/DefaultDiagnosticsHomeCompositeRunService.kt": "7c8d99e001f943e2940a0a5d92becd71c0dc07cc99ec3d1834ef9ce3a3b1e670",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsScanExecutionCoordinator.kt": "763576a3039757afd4c6a2e57cde8725d3f1921b7a47450c1a5b002c7620862c",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsScanOrchestrationServices.kt": "4c25db4e2c092158729a5f8405f8307ed1fb99dd349323ec30087781930dc81d",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/DiagnosticsTerminalFallback.kt": "a141ffb170e5dc7cb866289351f4b6ca42dffb418f25d095be4af069afeddbd8",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/execution/PreparedScanSessionSupport.kt": "be37e3c9b7f1a925cd46299b07a83e9d66bdf03e05e1ac907319b9f1aeea1dbc",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/DefaultDiagnosticsHomeCompositeRunService.kt": "92299f1981e19e9f4d345a5edf4bd9ba5171924b502f9459d594214b6de71e4f",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/DiagnosticsHomeWorkflowServiceImpl.kt": "9b3a6428eede134511fd294d65aad11025f8e19638d5cbae0eaa3ffb40c17d59",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/DiagnosticsQuickScanRunner.kt": "33956ce1ba6caebf312dee565ca5dd8b7c5b1f3d644901f71cc1a76cbac97093",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeCompositeNetworkScope.kt": "308aa4227e30aada3fe27a322f60374badfdda02783bda150f3683549c3b642f",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeCompositeOutcomeFinalizer.kt": "92a5573962f93d2de1a3fb1a38e466f7d5372c422ba91274f178b42defe6947c",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeCompositeRunJobs.kt": "306bfffab6a70cf2bd681c5cdbce287d32713cc71e2df4f9714294bce4c8eef5",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeCompositeOutcomeFinalizer.kt": "3f6caff2fbf097a290259a927b32e5670aaac1fb55ee55eb51d1f5ddbf4c3cc2",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeCompositeRunJobs.kt": "43bad5c44b3ff2b10d212e80796717c4c09f4db02daa45a4b15367234301a368",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeCompositeStageExecutor.kt": "2d0384015ad7ea2e3f32ce0bf7d04d496a20c5d7c6b904cea32326c74135eca0",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomeDetectionStageCoordinator.kt": "d58b67836352c8570063dac6ceed97617ce58b7c89f042742d0355aa6a0b5c3e",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/home/HomePacketCaptureTerminalCoordinator.kt": "95c336db0e176540256e04f5db7ecd57ecfa9ce3270eecfcd7387d671b2cd855",
@@ -5657,15 +5693,15 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/planning/DiagnosticsLocalNetworkPreflight.kt": "c737b795e7f903d05601481040a6e6b8838cb12c5571abf71a61411b564ade26",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/planning/DiagnosticsPlanningServices.kt": "099d722e9c977de62c1c1cc109f69f24e63b5766906258a501286ea9e317390a",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/planning/DiagnosticsTargetOptimizer.kt": "a9b842eaa3c0adabe3433974977ca8458d2a08333269ef065ed55f652e94301f",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/planning/ProbeResultCache.kt": "6c1344cbcc89578694782a9675716b44fdbdca7f730c7551f723ab08cf17615c",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/application/planning/ProbeResultCache.kt": "fe6dd0fede2f02a0a75358b20711b0d748f4562c1c4441211378766c533b1fbb",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/contract/engine/EngineContract.kt": "e8824b9fc3c6b5044afcc322131eb2a68ebfaa799fbb8086c4d60f3ef3346c41",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/contract/profile/ProfileContract.kt": "f1fe558fab052b608c497ef4b9298c132f43af8cf855f8d73ecde9288dab768e",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsBoundaryModels.kt": "8cfd8e09067531afea6c725350dd0120289d3cf8a9ac26d9c45132521c3d5eb2",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsContractCodecs.kt": "be912d84ede4d08723f829fd2283498ac3ffca3ddb64bc67cb20f3c54e03d26d",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsDomainModels.kt": "0168819e0c35ed1636902684b7dc571e36c73955dd5c5a02b4cdc8ed64b45d74",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsDomainModels.kt": "4d0dc6d444c2afc1bae9d51f2f50e5cb32e470be7fe6a52dc34aa3c24fd5a0ee",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsLegalSafetyPolicy.kt": "c89b471cefd3205bf15d69137b2d184b6afc96b6178a7c44723982c93c44ec87",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/DiagnosticsNetworkScope.kt": "f48e7a82ecf3930c80d60b83f9c7c56b805fb81c610bb139167ba36f31e020a4",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/PreparedDiagnosticsScan.kt": "f01c2759d7de811c77158f9962c02bf9a320a91ebe6d738fb4ff3b04e56d7cd1",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/domain/PreparedDiagnosticsScan.kt": "db6692ace4ea4ca3808207f58c6c9ae795d0d2743df9c1f4c38a0813ac709fc7",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DatagramSocketQuicUdpProbe.kt": "d83e3ed1a95e824459ad9598b3ef3d45d1b24c8caee635b2de6a9be13153324f",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DpiAssetLoader.kt": "017acc0a83e16484131c42fb51504650903247599e3ef450549a0948e18e4d32",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/DpiDiagnosticsRuntimeFlags.kt": "0fdbc60b0e539481e8057b70d75653e55b911ca27461b391d6fedf7491d1e88e",
@@ -5703,7 +5739,7 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/reach/TelegramDcPinger.kt": "6200c4031884dd2cf11a3b89e471e11bcead02d80568d97be296791cb5dbed42",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/reach/TelegramSpeedTest.kt": "683af83e6d63bc0b88cc4ff54af08fd33201b6c7823ff71a03f10c98c21ff6cf",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/reach/TelegramTransferClients.kt": "676d6f853869613917836c124869f6437105b735785c8f0d76ad3451b9ebc6fc",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/reach/TlsKeylogWriter.kt": "0d82458b1966c1010469fe27e26575a667163f3a375060317bb772e984285a9c",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/reach/TlsKeylogWriter.kt": "da83ea9ec6c3d457d193de75823399fbca59dfced5d01aefeb66997ff6b82faa",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/rkn/RknAggregateVerdict.kt": "a16fbea927c0579acdf2d8056ab4504b11a30be7ec0cc2b23f4dd827361dd7bd",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/rkn/RknLayeredProbePipeline.kt": "ee17878bbb248f05b528dc357a8e934907a7854380c8467f7a1a986bb0102b01",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/dpi/rkn/RknProbeHeaders.kt": "a06664dee78912379e540e7ee3e8fcb1458e6562a553687bbb16ee92851e6878",
@@ -5743,7 +5779,7 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/DiagnosticsOutcomeContextualization.kt": "390cf5091d51487e36c49cbfce9a60621bed1d1bc8226401cfaa888d6c528dce",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/DiagnosticsOutcomeTaxonomy.kt": "0dbfb60b101964666a4576a3e94c720e069cf5990f26d1f70a3fb8ab25e30034",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/DiagnosticsSyntheticBlockingSupport.kt": "1d9bae949f803ade059b7b199a2ac3a1a7b7dd5c4a6fc131a93a63cfd25edd85",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/TargetClassFreezeReport.kt": "63e2a449c5e8ecfa332d0060c3cda2708a8e37cf10aa694b317e2dc01b96d7a3",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/TargetClassFreezeReport.kt": "9739aa984a11a2bc66a8900c573701d5582fe99f34b00c9fa233d1f984fd6ad0",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/TelegramTargetValidation.kt": "197ec3071b15a8cf9e82a4d125e4d08673def622a9336be987fa488ec8b28263",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/comparison/ComparisonScanCoordinator.kt": "e62c556fb5e1d19e41750e48c993a5ff9dc628f3f50b56e4e1e52d81aea8669a",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/evidence/comparison/ConnectivityPathComparison.kt": "b560e4d68f7c2426ed0798b34446fe26f4881ef8c85d7c2702329d8235957527",
@@ -5811,7 +5847,7 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DefaultDiagnosticsShareService.kt": "27b21f8d61798bb1de6aebe0a5b1fa3cae75e014a295355d7f31245c2cb15b8f",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveBuildInfoProvider.kt": "96973b517c81c8ce288c49dcb81c6efd49960dea51909f68545418392fbe5964",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveCsvEntryBuilder.kt": "844494669d5f97dcbe907735eae7dfcc5ec4711cefea6c0f9754844086f8d1aa",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveExporter.kt": "759160dc5ad1125c7dea7206de54964184e1ca5c42a34a787e58381f3c5f0d91",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveExporter.kt": "98c0a8bca35a1756cedff1aa3d7dfd1cdcefac3146aa8166ed996a64827d1a47",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveFileStore.kt": "25f0740b117a6eeb54408665ca034ac91892d917770ee9ef4cc70ad084ba31c5",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveJsonEntryBuilder.kt": "728129fda0f3c89e37d945b038d9f6d54d9c7160f778c11ff0a3c3efe7e7431b",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/DiagnosticsArchiveModels.kt": "51067b6392791d603e43c61d1f037ec548bc42e0385cfd75330d0c8cc30952bf",
@@ -5854,12 +5890,12 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/export/runtime/XrayProviderExportContext.kt": "ad1ade719d4ad53928d639dcfe12f820af0fa14e5bb1151596d76a871a6f0498",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsDiagnosisAuthority.kt": "cf62ae7c9f10fba844456061aa518876867b63f4490cce7804b70debda8dc249",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsLocalNetworkReport.kt": "0537339816f21c5347230a95b108c9f0bd28b1954c4b523f81ebf83f65628f88",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsNetworkScopeReport.kt": "42362376f24bbd0450684111155883afcc208fa0fce0e76e40117321fa434b14",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsNetworkScopeReport.kt": "236cc129d9e81ad21beb65d992b36cac2bc9154c8fe8880feb8b0873a42b543c",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsPostScanRecorder.kt": "df0a2fd75c69a0794b004cd5ac59cc1440f0189aa5a0dc0ff0a2e44faf8f8d22",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsReportPersister.kt": "330944ff512ca993493ad7f2430fd5e3544dc75a93b7bc4611aeb0d07790d864",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsScanFinalizationServices.kt": "6a968159fe9de30f1f86c03f746ecb16275a0062ab73c857f05f82d5cb236bd9",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsReportPersister.kt": "8c80041c1b404dc2163661cc88f3d6022521628ea7425cc2a43ae9b44bcd1a6b",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsScanFinalizationServices.kt": "512dccbff7aed1b91dc5f7d3701ff4c3baca5fdcbe85f7b0f7ab427d89cdfa34",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/DiagnosticsScanWorkflow.kt": "5a4472c540133fb96dc2a525eb1128e6d7202cc655658a880079bb4b47566f7a",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/RawPathSettlementBarrier.kt": "68915765744a5a4673c12b31643c8a7837393b9ed03c247a67f4d7481c9c9c14",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/RawPathSettlementBarrier.kt": "1f99b42c6e47c3bcb88c8626d65b63d419f5b6a64ff832190fa79f66542263d0",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/finalization/ScanTargetOutcomeRecorder.kt": "6024c62c7ed2ca92f4f5bdd0d6ae3a963f54842080bde39f9366115856d1e146",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/model/ControlTier.kt": "a53bf370e35962b5b843139cf9368a29b6d9fb84e36bed99d194e1f09a1fe6d3",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/model/DiagnosticsCodes.kt": "82c8d7b9690eddd1bfb6d48864cda57a1fe4b32564fea0f9917d3eed7b301316",
@@ -5917,14 +5953,14 @@
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/queries/DefaultDiagnosticsTimelineSource.kt": "b01d11fa6aa6c55dc4a830510d99ab18b2142d8f8893c5a6fa68c78265395f46",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/queries/DiagnosticSessionDetail.kt": "3da89ea289b491adc9d3881a0ab20e9249da800e405ceef964705098ca791a9c",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/queries/DiagnosticsBoundarySources.kt": "7077b12d99b9f52edc508078559b1e9c635f31297d8ae1b734e9b4615a30a927",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/queries/DiagnosticsSessionQueries.kt": "d3dd5c26165e5ed27d1c4e11f46c62994fcd165e88d57b26818d5d2e72a7cffe",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/queries/DiagnosticsSessionQueries.kt": "cbb53a8e41ea60e0dfd3c8960738ef9133de3cfac8c10ca2f4957cc7f8fe002b",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/recommendation/ResolverRecommendationEngine.kt": "842f96ffb818138c8b808a163a67dc811a9ef81fc062f6eb1ef03b3d782b5d5c",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/recommendation/StrategyRecommendationEngine.kt": "3c4421645db685828e5e8b856b352480edda95a6c60f81bfb51572f103403988",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/ApproachAnalytics.kt": "47afbc589ae800ba113edf223daf291dc980d356b5849af13e88649c76a8faac",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/BypassCombinationScorer.kt": "80fc90045c995a0e4bc97df0d8c8293e425edf83e8e319533dccfa9f8cf21b12",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/CurrentStrategyAssessmentPredicates.kt": "a35ee42c5c20576e4436b7a48a52b7e41597b86d3e33d4765aa852b86dff5b1f",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/CurrentStrategyVerdictEvaluator.kt": "2ea01471ce8995787465704c2e4240606918fbcf0a73c8425be43daf92d43451",
-  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/StrategyCandidateApplier.kt": "b6cc2ded53f5250999b84a79f306d6131e0600882b5ebb70470af5e95b8525d2",
+  "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/StrategyCandidateApplier.kt": "4097adec4457ca9e88dafe19bd4dbe24c0b0045945528def6e37d41768d1527c",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/StrategyCandidateSettings.kt": "a6ccde670793cb19b9544ae5f493313247d848ead6841490073cf721966592fd",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/StrategyEffectivenessLoader.kt": "f2e339cf5c36b3615681e05d157612e65d15ae20e91f2ded8add5e4827cb1c26",
   "core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/strategy/StrategyProbeRunGuard.kt": "9fca8870cb1df418fe48400ac630031a18f176801e9729707bc77a3af90c6759",
@@ -6047,7 +6083,7 @@
   "core/pcap-export/build.gradle.kts": "deb3b5e5b9a9c9ed9910870dcbc734bcf98692bfc7cc923f2e8d7a9376f1e39f",
   "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/jni/PcapBridge.kt": "459bf4df934bbb13604f24fd27e2932ff31ab7de8b188dec6c85ef62af21d168",
   "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/pcap/PcapCaptureMetadata.kt": "cbf0725b703266bc456d7d48a3ba5cc17ef7ea35c999a74ad56c0b94f65b9676",
-  "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/pcap/PcapCaptureRuntimeController.kt": "9bc45182a259279f3807797a7709a2939a3efe434be2e075906616c228eefdd3",
+  "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/pcap/PcapCaptureRuntimeController.kt": "156a783222853708e886e37413abfd962c1c0de647ac4e0e86e0a9e5dea42782",
   "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/pcap/PcapController.kt": "ec751f90442420a4fa0c9eebe304fcbdce3185022243ea5bba559b191f0b10d2",
   "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/pcap/PcapDocumentExport.kt": "8ddba0d8d9ad0e982a16b6635ecc791413c130cf35445c78405a69051766f0e1",
   "core/pcap-export/src/main/kotlin/com/poyka/ripdpi/pcap/PcapExportStaging.kt": "a51417613806a24a8d73078aaf6d7857dda2048cbe8aabe0e3595a537dcc4204",
@@ -6068,7 +6104,7 @@
   "core/service/src/main/AndroidManifest.xml": "a1b12bbfbb2199ff567b2c3339ad3c88de9678e2743b96da9a44b89600bb97db",
   "core/service/src/main/assets/dns/dns-providers.json": "93e47664c72318906cc487c3d4085b6820b668a473763782fa5d4754c0a003e1",
   "core/service/src/main/assets/host-packs/catalog.json": "9322ba0f1395eb9fff7aa8e809520bfdcdd17832eb492100ef887903b7e61024",
-  "core/service/src/main/assets/strategy-packs/catalog.json": "a315b8cfedb0a7f29e994b11cf75f7e65a6260e8fcf5d63bc22fc7d018379e0b",
+  "core/service/src/main/assets/strategy-packs/catalog.json": "7f4ef45155a064bb6a4873a65915d97a4fcfc5a04a97a842424d25388f212bb2",
   "core/service/src/main/kotlin/com/poyka/ripdpi/assets/DnsProviderCatalogLoader.kt": "063e2e220de70b68555eae6578389c06faed272c70f3f8ceab923571d7a9e600",
   "core/service/src/main/kotlin/com/poyka/ripdpi/assets/GeoAssetDownloadService.kt": "d0c46e16b8c8acd63a6e82e8c44f12a21697f113c8cd9fd8f069b33df0b1eb8c",
   "core/service/src/main/kotlin/com/poyka/ripdpi/assets/GeoAssetProvenance.kt": "820aeba34f81586014166ad873e28ab3eb244b7fd9ff9394db63d29af01a9a1f",
@@ -6094,8 +6130,8 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/acceptance/RemoteDeviceRecoveryReceipt.kt": "6829cf1c16be20d50bb0e8c543d5359e0d597227dbbd8ab40a39baa746f76400",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/acceptance/RemoteDeviceRecoveryReceiptPersistence.kt": "5628faf7fd397f647db5a6752646926b2b90af544eb6c313024ecf7bd804f84d",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/acceptance/RemoteScreenOffDwellTracker.kt": "ca87872f72a56ac32de9ed98dc7e2696638c7db445549492eeb89ee60e7baeef",
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/nodecheck/NodeAddressCheckAttestation.kt": "4f464a38fdecaab25d4a9dd950d1da43e79fe2aae9f540595af879c53c5a1490",
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/nodecheck/NodeAddressCheckRunner.kt": "b8a8987771628931b18eac14f996dbcb4ee32910af409b06a143aeadfeff0af2",
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/nodecheck/NodeAddressCheckAttestation.kt": "33bce048bf13ce5e132a5f89416a857e4f12b3eaba9511792d1b7f3c1d4bec5d",
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/nodecheck/NodeAddressCheckRunner.kt": "19e3f8dedb4a5d761117277425c6dc7837c28941c55c36288f829edee6496d21",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/nodecheck/NodeAddressProbe.kt": "4120dee582522e4d310257092c859caedc7ea02ff2a847affd07c5d3626eeddb",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/ownedstack/BuildVersionOwnedStackBrowserSupportProvider.kt": "d248d17ec9ca64f9b0fc3264302aac30ef87095bf594bac30cc5209aefec18e3",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/check/ownedstack/HttpEngineOwnedStackPlatformBrowserExecutor.kt": "7b6cefa5b66b02f99c37cd3c5f0f19ef8071419cb51d2dcc1d36ce8573c19615",
@@ -6257,8 +6293,8 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/RelayRuntimeProfileReader.kt": "3b2ddc11b23df67690ed1f6d84541972678b3dd9e716dd0cc42ba0328573e446",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/SelectorRelayRuntimeProfileResolver.kt": "e67c5a5a68b8144f9492142d0ec3cc8964455e7b9f148b1fc19bb98ab9ae6767",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/TunnelKeyPairGenerator.kt": "31ed163d2662934e25195bb8d3dac5986535fcf6a65bd095768b619f6fba5ec5",
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/UpstreamRelayMergeSupport.kt": "a53305410db59396fbe41de0384437a0b9c4d31c97114ad64e09a243bec27819",
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/UpstreamRelayResolutionSupport.kt": "e8d488ab69c604c6b66580b01dcc013b54b6a11eec60663881aff54b28c9dd38",
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/UpstreamRelayMergeSupport.kt": "475a2812ec613bd583d1aab2b4df71aedeeb6a9435a664a0774e6ae029fadb32",
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/UpstreamRelayResolutionSupport.kt": "3c6c04803bcfcfe4bd85a3ca8ba0c79e865ded8b2c521bb6a5be58e19aedc6a8",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/UpstreamRelayRuntimeConfigResolver.kt": "58a3815a5ebb27ffd5cc989b78ab231d269c73a5cae4aa39095bf1cec1ad3d2c",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/config/UpstreamRelayValidationSupport.kt": "3c769732821cd59aa56be2313ff27698c473e68c37ca6bdc8c4e323bd0843002",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/health/CandidateRelayMeasurement.kt": "3b7b1053230f72327119da19b91104cff2b5cc44e2d9852bdaf2bb986d93141d",
@@ -6296,7 +6332,7 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/naive/NaiveUpstreamErrorCodes.kt": "d02879f67b658c9db1dfa7f9e07d411e8e7f1d1aaa05539af31fe3198b099abe",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/naive/NaiveUpstreamOutputParser.kt": "06885d9aff69fb7df3965451d3593135bf15e10463da48c12dc1fddde7ecface",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/naive/NaiveUpstreamVersionProbe.kt": "938db707d9bb28a1f27350353875c5aa9c1aee6a2b11be0effdcd7cf13fa064a",
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/resolver/DefaultUpstreamRelayRuntimeConfigResolver.kt": "d5f717416104091f67b518d8d718cd60e80e1a1857ebaa8d00a7cd9140845ae4",
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/resolver/DefaultUpstreamRelayRuntimeConfigResolver.kt": "516cd3bd5f65e08bb232a0fb1656de05d8764726ccc6710d7dd6863998b75ef0",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/resolver/PermissionCheckedRelayConfigResolver.kt": "9888353a026fa87ceb068d9741c3c3934b4601deab05a4a2b6a5ba01f2ee8ae6",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/resolver/RelayEgressRequirementsValidation.kt": "371e2d77292b201f9286792e1b1ca7ad7a2f5d2b2db3b5a0bdc75a4036c64bc0",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/runtime/CloudflarePublishRuntime.kt": "df4060de83252fc0a9a52879a90f1e20e670751630a65f19d74876670589fdb8",
@@ -6345,7 +6381,7 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/bootstrap/ManagedWarpBootstrapProxyRunner.kt": "0e4e824eff0e3618ec9fe7f5710cc839112f8fb2968c667e6f9bf3cd87c593ef",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/bootstrap/WarpEnrollmentBindingsModule.kt": "6647c4f089d24a0706b6716dbe23a0e1f18d110c5e1225d40bd3d42c6a2c62c4",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/coordinator/BaseServiceRuntimeCoordinator.kt": "6585761978c6065dec84a29b853e6077ea00320cf99a449da58e51b0826475a4",
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/coordinator/DefaultDiagnosticsRuntimeCoordinator.kt": "856427c20f2c4b554454c3f0d9a6bbbf90763ac08f4ae7648c09c00f8b68b2dd",
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/coordinator/DefaultDiagnosticsRuntimeCoordinator.kt": "248f968622b0164769347365d00b74c6fc4bb114121b05e3bf39785fa9a70c13",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/coordinator/DiagnosticsInPathRouteLeaseAccess.kt": "53397be0f4bfb2504a942a1fe89ddd12bd70590077d9e5a1bee05b684f6ba0f1",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/coordinator/FailedSwitchRestorer.kt": "dcee571817fa96f03491455f8ba94f4f1c8bba3c24d472777d0526bbeb3977a2",
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/coordinator/RunningServiceReconnectCoordinator.kt": "4b6f5443b9df9e47293d714c31664bd02bbfeb6d0193086f0cfb0f10c3914696",
@@ -6527,100 +6563,98 @@
   "core/service/src/main/res/values/strings_pause.xml": "db6e97c542d08dfb78201ed86fa3ecfea05918f94586100e818a244e60354728",
   "core/service/src/main/res/values/strings_runtime_localization.xml": "bfbb57a7801bd4275be84b2dc91bcfa4d5d71a7db4f40edd8dbd7681c8665495",
   "core/service/src/standard/kotlin/com/poyka/ripdpi/service/packetbackend/PacketBackendRuntimeModule.kt": "d6edb26da847a4d1b9019ce7262c78b1cc2f0e40798ba8801a54c01d7d2c169e",
-  "core/service/src/standard/kotlin/com/poyka/ripdpi/service/session/config/StandardCommandProfile.kt": "c9d28d978e71a1042ef8dd0bd377bf4c0d1a0e3db718b9fb002ad84d0244b825",
-  "gradle.properties": "d04118405083b7ac73a184a36a3ffd11feb74f7db068b47fb600fbb0c65306db",
-  "gradle/libs.versions.toml": "ef17b41f63696c79c25c6567c792b58327a44f732cc785b205f2b8f4c40050a7"
+  "core/service/src/standard/kotlin/com/poyka/ripdpi/service/session/config/StandardCommandProfile.kt": "c9d28d978e71a1042ef8dd0bd377bf4c0d1a0e3db718b9fb002ad84d0244b825"
  },
  "images": {
-  "play-store-screenshots/public/screenshots/en/home-light.png": "f3dbaf83743d0b8f05797e852f7aed4db226813d833f692b1a0ae6c3e86a83ba",
-  "docs/screenshots/ui/en/home.png": "f3dbaf83743d0b8f05797e852f7aed4db226813d833f692b1a0ae6c3e86a83ba",
-  "play-store-screenshots/public/screenshots/en/diagnostics.png": "0e33d19bf6b81b594ad885169b24dff7a981f23c6688662e2c8320fb23c19f9d",
-  "docs/screenshots/ui/en/diagnostics.png": "0e33d19bf6b81b594ad885169b24dff7a981f23c6688662e2c8320fb23c19f9d",
-  "play-store-screenshots/public/screenshots/en/relay.png": "fe050285a9408025e9d99031c5253a5623442dbba1aabee5dfd02beb39f2fb5b",
-  "docs/screenshots/ui/en/relay.png": "fe050285a9408025e9d99031c5253a5623442dbba1aabee5dfd02beb39f2fb5b",
-  "play-store-screenshots/public/screenshots/en/dns-settings.png": "c2b30e7bda40428706559a8f5829c242403c1d91470a88e28b97945d69bd28fb",
-  "docs/screenshots/ui/en/dns-settings.png": "c2b30e7bda40428706559a8f5829c242403c1d91470a88e28b97945d69bd28fb",
-  "play-store-screenshots/public/screenshots/en/strategies.png": "c4c82184129c7e8b08eaf2c1522e817421b712653bff834bfa47357440ea3c5d",
-  "docs/screenshots/ui/en/strategies.png": "c4c82184129c7e8b08eaf2c1522e817421b712653bff834bfa47357440ea3c5d",
-  "play-store-screenshots/public/screenshots/en/backup.png": "3819797c0547b69db2a0eeca0c6f03300eac3f4279aafcde2f7bb282a76111ac",
-  "docs/screenshots/ui/en/backup.png": "3819797c0547b69db2a0eeca0c6f03300eac3f4279aafcde2f7bb282a76111ac",
-  "play-store-screenshots/public/screenshots/ru/home-light.png": "6e8cbdc1adf9955c0cf0a1580bacdb26c631efc17807289dd5f746bb179f53d9",
-  "docs/screenshots/ui/ru/home.png": "6e8cbdc1adf9955c0cf0a1580bacdb26c631efc17807289dd5f746bb179f53d9",
-  "play-store-screenshots/public/screenshots/ru/diagnostics.png": "e2ac86d9768993289ef6bf8cbb1152ba664f698df8121173340a66daeefa29e9",
-  "docs/screenshots/ui/ru/diagnostics.png": "e2ac86d9768993289ef6bf8cbb1152ba664f698df8121173340a66daeefa29e9",
-  "play-store-screenshots/public/screenshots/ru/relay.png": "fd244338df6ba14bb4ccb3b8c2f933c80d3c632ae74a8c435a7062349cf042e5",
-  "docs/screenshots/ui/ru/relay.png": "fd244338df6ba14bb4ccb3b8c2f933c80d3c632ae74a8c435a7062349cf042e5",
-  "play-store-screenshots/public/screenshots/ru/dns-settings.png": "e89f1d06102cd6ee006cf5560975f8880231e5c8fe95d67e5e2051f3f92c18c7",
-  "docs/screenshots/ui/ru/dns-settings.png": "e89f1d06102cd6ee006cf5560975f8880231e5c8fe95d67e5e2051f3f92c18c7",
-  "play-store-screenshots/public/screenshots/ru/strategies.png": "c8ed15d2ce00203165c70fcd4e806cc0d6bf01dcf5d41836b7515e78b4239254",
-  "docs/screenshots/ui/ru/strategies.png": "c8ed15d2ce00203165c70fcd4e806cc0d6bf01dcf5d41836b7515e78b4239254",
-  "play-store-screenshots/public/screenshots/ru/backup.png": "35cf1bb5aeb6e2834b9d3b40b9987b788d30a13449348c9e7e3bb27cac2f7407",
-  "docs/screenshots/ui/ru/backup.png": "35cf1bb5aeb6e2834b9d3b40b9987b788d30a13449348c9e7e3bb27cac2f7407",
-  "play-store-screenshots/public/screenshots/es/home-light.png": "a822cfd679567038703c68cd9e2e94a4170dda8083463564b3fd50d7bc6832ed",
-  "docs/screenshots/ui/es/home.png": "a822cfd679567038703c68cd9e2e94a4170dda8083463564b3fd50d7bc6832ed",
-  "play-store-screenshots/public/screenshots/es/diagnostics.png": "e841a7f1cd6c6697aafef78e8dec2146591f26e06637eb667cdc7993e97ed3ae",
-  "docs/screenshots/ui/es/diagnostics.png": "e841a7f1cd6c6697aafef78e8dec2146591f26e06637eb667cdc7993e97ed3ae",
-  "play-store-screenshots/public/screenshots/es/relay.png": "626906b04be3873983485802a1e2029d77514cf6d5c44b3aa82061fbc8adacbf",
-  "docs/screenshots/ui/es/relay.png": "626906b04be3873983485802a1e2029d77514cf6d5c44b3aa82061fbc8adacbf",
-  "play-store-screenshots/public/screenshots/es/dns-settings.png": "1f51e51f1f3827d48e267a4751157049dffbd923731f883341e138b02a233d15",
-  "docs/screenshots/ui/es/dns-settings.png": "1f51e51f1f3827d48e267a4751157049dffbd923731f883341e138b02a233d15",
-  "play-store-screenshots/public/screenshots/es/strategies.png": "a19acc0352f9e438e9138324d3f34aba3fcf73093b9d46e95a934358e54f4dbf",
-  "docs/screenshots/ui/es/strategies.png": "a19acc0352f9e438e9138324d3f34aba3fcf73093b9d46e95a934358e54f4dbf",
-  "play-store-screenshots/public/screenshots/es/backup.png": "af21a2b9a2f4844d6db3e6a0ca243ed9e82c4be58b04273d68a87d704ba872da",
-  "docs/screenshots/ui/es/backup.png": "af21a2b9a2f4844d6db3e6a0ca243ed9e82c4be58b04273d68a87d704ba872da",
-  "play-store-screenshots/public/screenshots/de/home-light.png": "ed335cbaa01991ab191e74a8ece308ad403e76069c6ef85f26e07b4d329caed4",
-  "docs/screenshots/ui/de/home.png": "ed335cbaa01991ab191e74a8ece308ad403e76069c6ef85f26e07b4d329caed4",
-  "play-store-screenshots/public/screenshots/de/diagnostics.png": "525fd3ec7ac565304202acd34126b27163ff988de50583fbd1919fc813c1178e",
-  "docs/screenshots/ui/de/diagnostics.png": "525fd3ec7ac565304202acd34126b27163ff988de50583fbd1919fc813c1178e",
-  "play-store-screenshots/public/screenshots/de/relay.png": "1e5de3347f27e254cebf547c18ad1eca65672af1d7dabd4e343aca8d6467f41c",
-  "docs/screenshots/ui/de/relay.png": "1e5de3347f27e254cebf547c18ad1eca65672af1d7dabd4e343aca8d6467f41c",
-  "play-store-screenshots/public/screenshots/de/dns-settings.png": "073f0b30a21d6d294219df6ba4f494f52b071c40e5886f0ae267c732baa649ba",
-  "docs/screenshots/ui/de/dns-settings.png": "073f0b30a21d6d294219df6ba4f494f52b071c40e5886f0ae267c732baa649ba",
-  "play-store-screenshots/public/screenshots/de/strategies.png": "a4b702612de78ce0a468f0b9d4741335002047e926c30c8fe942fc096511b8a9",
-  "docs/screenshots/ui/de/strategies.png": "a4b702612de78ce0a468f0b9d4741335002047e926c30c8fe942fc096511b8a9",
-  "play-store-screenshots/public/screenshots/de/backup.png": "309c80811b16fcc16dea3ed51dc4ad1afd7ad09b42bd6f8681a76eddb85d65d6",
-  "docs/screenshots/ui/de/backup.png": "309c80811b16fcc16dea3ed51dc4ad1afd7ad09b42bd6f8681a76eddb85d65d6",
-  "play-store-screenshots/public/screenshots/fr/home-light.png": "e1d3c4aff507dfc0d5871102d015bd9e60b6d2a60f7577c94db9d3de4367396f",
-  "docs/screenshots/ui/fr/home.png": "e1d3c4aff507dfc0d5871102d015bd9e60b6d2a60f7577c94db9d3de4367396f",
-  "play-store-screenshots/public/screenshots/fr/diagnostics.png": "a772bde6d54b128f12bde5b3c7ed5e79e270309d999c50f84d72b88b2f5de4c1",
-  "docs/screenshots/ui/fr/diagnostics.png": "a772bde6d54b128f12bde5b3c7ed5e79e270309d999c50f84d72b88b2f5de4c1",
-  "play-store-screenshots/public/screenshots/fr/relay.png": "b41f4decbc910136dc281bb9a2cb852466d2f853936411a7856c47931da960e2",
-  "docs/screenshots/ui/fr/relay.png": "b41f4decbc910136dc281bb9a2cb852466d2f853936411a7856c47931da960e2",
-  "play-store-screenshots/public/screenshots/fr/dns-settings.png": "28ad11ed82a8993cc3c82e597446198cb7d73314bc70b94624e2fad825ccf6f6",
-  "docs/screenshots/ui/fr/dns-settings.png": "28ad11ed82a8993cc3c82e597446198cb7d73314bc70b94624e2fad825ccf6f6",
-  "play-store-screenshots/public/screenshots/fr/strategies.png": "d6aa2778d8422052676cae15a1e5c455339e7620c7cf9c9317f2cdcff7ea411c",
-  "docs/screenshots/ui/fr/strategies.png": "d6aa2778d8422052676cae15a1e5c455339e7620c7cf9c9317f2cdcff7ea411c",
-  "play-store-screenshots/public/screenshots/fr/backup.png": "b0e209e59adac0b1b7d17a96fa15155958310c67a054cf036755149dc60b5bb4",
-  "docs/screenshots/ui/fr/backup.png": "b0e209e59adac0b1b7d17a96fa15155958310c67a054cf036755149dc60b5bb4",
-  "play-store-screenshots/public/screenshots/fa/home-light.png": "7dc8c303e2899c4de7e2b55506acb5e51164c3425e85380c4a89a4388e7fd08c",
-  "docs/screenshots/ui/fa/home.png": "7dc8c303e2899c4de7e2b55506acb5e51164c3425e85380c4a89a4388e7fd08c",
-  "play-store-screenshots/public/screenshots/fa/diagnostics.png": "5dda804b6b0aef03eca99d22ebb2aadb1449e779792de438c2989e9bb382b7e1",
-  "docs/screenshots/ui/fa/diagnostics.png": "5dda804b6b0aef03eca99d22ebb2aadb1449e779792de438c2989e9bb382b7e1",
-  "play-store-screenshots/public/screenshots/fa/relay.png": "7bd12f61b04f314b98df5c4a763ba12bfad077f0083425c40ae9c62c5b2123ba",
-  "docs/screenshots/ui/fa/relay.png": "7bd12f61b04f314b98df5c4a763ba12bfad077f0083425c40ae9c62c5b2123ba",
-  "play-store-screenshots/public/screenshots/fa/dns-settings.png": "633e3780bbdc74163ae24e0b6da54e4dcf56c623ef9e1ff4135fe80276466564",
-  "docs/screenshots/ui/fa/dns-settings.png": "633e3780bbdc74163ae24e0b6da54e4dcf56c623ef9e1ff4135fe80276466564",
-  "play-store-screenshots/public/screenshots/fa/strategies.png": "8f68489dcb919ca9cba60172712fc60bc4167880a5a62cf16b65aed4921144ea",
-  "docs/screenshots/ui/fa/strategies.png": "8f68489dcb919ca9cba60172712fc60bc4167880a5a62cf16b65aed4921144ea",
-  "play-store-screenshots/public/screenshots/fa/backup.png": "5a1a3b325cc4ad33c94c1b75445573076ef230ad956baf3720670ccf943ba519",
-  "docs/screenshots/ui/fa/backup.png": "5a1a3b325cc4ad33c94c1b75445573076ef230ad956baf3720670ccf943ba519",
-  "play-store-screenshots/public/screenshots/zh-CN/home-light.png": "f3728db83bf88147997e9fa309d81e6262e28690dc7180d57c4ebf87433908c6",
-  "docs/screenshots/ui/zh-CN/home.png": "f3728db83bf88147997e9fa309d81e6262e28690dc7180d57c4ebf87433908c6",
-  "play-store-screenshots/public/screenshots/zh-CN/diagnostics.png": "865f729ee09a5fc12d4692d686c51be09c87054a354a1d6d1f4992e900c207e3",
-  "docs/screenshots/ui/zh-CN/diagnostics.png": "865f729ee09a5fc12d4692d686c51be09c87054a354a1d6d1f4992e900c207e3",
-  "play-store-screenshots/public/screenshots/zh-CN/relay.png": "d0e8b44b385d41fdfbe200615f59840eaefc981bfde1752462da44f34ffb0941",
-  "docs/screenshots/ui/zh-CN/relay.png": "d0e8b44b385d41fdfbe200615f59840eaefc981bfde1752462da44f34ffb0941",
-  "play-store-screenshots/public/screenshots/zh-CN/dns-settings.png": "064a4bd374230d73cc6c976c6bf737fb9b8b7ccee34fdc6dc1f3157d735f8e44",
-  "docs/screenshots/ui/zh-CN/dns-settings.png": "064a4bd374230d73cc6c976c6bf737fb9b8b7ccee34fdc6dc1f3157d735f8e44",
-  "play-store-screenshots/public/screenshots/zh-CN/strategies.png": "35acdd1fcaf78317a6ed849c8a40febb4bb9c5a941cf00c5b26a7d1d138b56bb",
-  "docs/screenshots/ui/zh-CN/strategies.png": "35acdd1fcaf78317a6ed849c8a40febb4bb9c5a941cf00c5b26a7d1d138b56bb",
-  "play-store-screenshots/public/screenshots/zh-CN/backup.png": "59dc97c982ba8a79c9cd3e96fe197b4f8e6a1fa9fb7360e1feba89fcfaf87710",
-  "docs/screenshots/ui/zh-CN/backup.png": "59dc97c982ba8a79c9cd3e96fe197b4f8e6a1fa9fb7360e1feba89fcfaf87710",
-  "play-store-screenshots/public/screenshots/home-light.png": "f3dbaf83743d0b8f05797e852f7aed4db226813d833f692b1a0ae6c3e86a83ba",
-  "play-store-screenshots/public/screenshots/diagnostics.png": "0e33d19bf6b81b594ad885169b24dff7a981f23c6688662e2c8320fb23c19f9d",
-  "play-store-screenshots/public/screenshots/relay.png": "fe050285a9408025e9d99031c5253a5623442dbba1aabee5dfd02beb39f2fb5b",
-  "play-store-screenshots/public/screenshots/dns-settings.png": "c2b30e7bda40428706559a8f5829c242403c1d91470a88e28b97945d69bd28fb",
-  "play-store-screenshots/public/screenshots/strategies.png": "c4c82184129c7e8b08eaf2c1522e817421b712653bff834bfa47357440ea3c5d",
-  "play-store-screenshots/public/screenshots/backup.png": "3819797c0547b69db2a0eeca0c6f03300eac3f4279aafcde2f7bb282a76111ac"
+  "play-store-screenshots/public/screenshots/en/home-light.png": "f92706f9f3c950979fd5e97f7b7dd5b22b333a9fbd23dcc4e52a5e062cd3014b",
+  "docs/screenshots/ui/en/home.png": "f92706f9f3c950979fd5e97f7b7dd5b22b333a9fbd23dcc4e52a5e062cd3014b",
+  "play-store-screenshots/public/screenshots/en/diagnostics.png": "0010f4644e4efbad0464251e905fa359af17df6d42431e8efbe66c43952864ed",
+  "docs/screenshots/ui/en/diagnostics.png": "0010f4644e4efbad0464251e905fa359af17df6d42431e8efbe66c43952864ed",
+  "play-store-screenshots/public/screenshots/en/relay.png": "2e6599abfc9066049fa8158e468ed2e49d04066de0e04f4116bdb89e8072177e",
+  "docs/screenshots/ui/en/relay.png": "2e6599abfc9066049fa8158e468ed2e49d04066de0e04f4116bdb89e8072177e",
+  "play-store-screenshots/public/screenshots/en/dns-settings.png": "47c6febc7a318589f2f61c3d6519ba4f8c36ea590640a27aa8b53f83c0ec0369",
+  "docs/screenshots/ui/en/dns-settings.png": "47c6febc7a318589f2f61c3d6519ba4f8c36ea590640a27aa8b53f83c0ec0369",
+  "play-store-screenshots/public/screenshots/en/strategies.png": "704f138de76e8762d759c2facc37f684cc6917a27394786c225e916836cb8b87",
+  "docs/screenshots/ui/en/strategies.png": "704f138de76e8762d759c2facc37f684cc6917a27394786c225e916836cb8b87",
+  "play-store-screenshots/public/screenshots/en/backup.png": "0675fc3ae344735bc70dc29376a7f247b586591a2b00f829c34e74f9e31bbb1e",
+  "docs/screenshots/ui/en/backup.png": "0675fc3ae344735bc70dc29376a7f247b586591a2b00f829c34e74f9e31bbb1e",
+  "play-store-screenshots/public/screenshots/ru/home-light.png": "97421bb515a62c1fd86e9d18d5317007d0a0d3fad488a869cd8fa884b6d1bc15",
+  "docs/screenshots/ui/ru/home.png": "97421bb515a62c1fd86e9d18d5317007d0a0d3fad488a869cd8fa884b6d1bc15",
+  "play-store-screenshots/public/screenshots/ru/diagnostics.png": "1a3e24daf7c4621460bccc53d137a67eeb666f2c8f8477356b7fa5d4a30a37d9",
+  "docs/screenshots/ui/ru/diagnostics.png": "1a3e24daf7c4621460bccc53d137a67eeb666f2c8f8477356b7fa5d4a30a37d9",
+  "play-store-screenshots/public/screenshots/ru/relay.png": "653d2154140a51187d3f560e48370e43eee9ee18b4ad983fabd4391f7996c368",
+  "docs/screenshots/ui/ru/relay.png": "653d2154140a51187d3f560e48370e43eee9ee18b4ad983fabd4391f7996c368",
+  "play-store-screenshots/public/screenshots/ru/dns-settings.png": "efd778dad533d5655e60ec232374e38b34ac235a9bfbabf416f2596a732ec8d7",
+  "docs/screenshots/ui/ru/dns-settings.png": "efd778dad533d5655e60ec232374e38b34ac235a9bfbabf416f2596a732ec8d7",
+  "play-store-screenshots/public/screenshots/ru/strategies.png": "52264e9ac2af7ba8fee8e2a52577e95159773385aa8e0877dc00e0ba859f8ccc",
+  "docs/screenshots/ui/ru/strategies.png": "52264e9ac2af7ba8fee8e2a52577e95159773385aa8e0877dc00e0ba859f8ccc",
+  "play-store-screenshots/public/screenshots/ru/backup.png": "9b48bcee9e6b4a116f54e1afd28a141bafddc0bdefda03f8f3e3abff8a6bd17e",
+  "docs/screenshots/ui/ru/backup.png": "9b48bcee9e6b4a116f54e1afd28a141bafddc0bdefda03f8f3e3abff8a6bd17e",
+  "play-store-screenshots/public/screenshots/es/home-light.png": "0ac6e15be722c8f0150719f2bef227e9eff42e4a6fb1193f10d19f4430e4010a",
+  "docs/screenshots/ui/es/home.png": "0ac6e15be722c8f0150719f2bef227e9eff42e4a6fb1193f10d19f4430e4010a",
+  "play-store-screenshots/public/screenshots/es/diagnostics.png": "378c508c97f9f028b84cf9c051f5ed897e3816931d7cf3de96e323e5a91799a3",
+  "docs/screenshots/ui/es/diagnostics.png": "378c508c97f9f028b84cf9c051f5ed897e3816931d7cf3de96e323e5a91799a3",
+  "play-store-screenshots/public/screenshots/es/relay.png": "f4a7b9f96a078d2ce90f2a5d698a8db7fd2d712c76da1a3297bab340bbe6863d",
+  "docs/screenshots/ui/es/relay.png": "f4a7b9f96a078d2ce90f2a5d698a8db7fd2d712c76da1a3297bab340bbe6863d",
+  "play-store-screenshots/public/screenshots/es/dns-settings.png": "d0662b21c0b84352a1c783e49e6224c976995016f50f11cd465835469e1b439c",
+  "docs/screenshots/ui/es/dns-settings.png": "d0662b21c0b84352a1c783e49e6224c976995016f50f11cd465835469e1b439c",
+  "play-store-screenshots/public/screenshots/es/strategies.png": "dbc0d576363f0c8f70059a32137422f0dc46bf0e3b552de5eea966ab4725b116",
+  "docs/screenshots/ui/es/strategies.png": "dbc0d576363f0c8f70059a32137422f0dc46bf0e3b552de5eea966ab4725b116",
+  "play-store-screenshots/public/screenshots/es/backup.png": "2f98073b811f7e4ba7f0f46fa431c413f1b667b25beb76a9e19e3087d38e3920",
+  "docs/screenshots/ui/es/backup.png": "2f98073b811f7e4ba7f0f46fa431c413f1b667b25beb76a9e19e3087d38e3920",
+  "play-store-screenshots/public/screenshots/de/home-light.png": "8d19a46a1d3401e8b9552c699610caf92c92533c30cdb243be83b24e427cb979",
+  "docs/screenshots/ui/de/home.png": "8d19a46a1d3401e8b9552c699610caf92c92533c30cdb243be83b24e427cb979",
+  "play-store-screenshots/public/screenshots/de/diagnostics.png": "4c08926e6a0ba1734800bab3d12e818350b56498928bda168d68ddb39149c994",
+  "docs/screenshots/ui/de/diagnostics.png": "4c08926e6a0ba1734800bab3d12e818350b56498928bda168d68ddb39149c994",
+  "play-store-screenshots/public/screenshots/de/relay.png": "4fc2d1cfdc1257d835301dee82bc49bdbc2886a6c7024d9e17ba74291e0d644c",
+  "docs/screenshots/ui/de/relay.png": "4fc2d1cfdc1257d835301dee82bc49bdbc2886a6c7024d9e17ba74291e0d644c",
+  "play-store-screenshots/public/screenshots/de/dns-settings.png": "00e9507b5478e24da63674c239d80aeb4bf0fc8b5875b4a3b78970f4ce2d56bf",
+  "docs/screenshots/ui/de/dns-settings.png": "00e9507b5478e24da63674c239d80aeb4bf0fc8b5875b4a3b78970f4ce2d56bf",
+  "play-store-screenshots/public/screenshots/de/strategies.png": "627a5f3fa0456b7a44775a04683da6e9a61b5849bb39fa29dfd05997f533e631",
+  "docs/screenshots/ui/de/strategies.png": "627a5f3fa0456b7a44775a04683da6e9a61b5849bb39fa29dfd05997f533e631",
+  "play-store-screenshots/public/screenshots/de/backup.png": "4d369f2ef83dc0ca40290cc9ce3281d676be050718d77a6049fac602cf911de2",
+  "docs/screenshots/ui/de/backup.png": "4d369f2ef83dc0ca40290cc9ce3281d676be050718d77a6049fac602cf911de2",
+  "play-store-screenshots/public/screenshots/fr/home-light.png": "3df7dd757a295d7ea496a417baf5bf5d57eb971ac79c8f19b9645c9faf32064e",
+  "docs/screenshots/ui/fr/home.png": "3df7dd757a295d7ea496a417baf5bf5d57eb971ac79c8f19b9645c9faf32064e",
+  "play-store-screenshots/public/screenshots/fr/diagnostics.png": "1da99acef275e17db305bf4288f500dba7dc58bd5cca111172bf141b43ef4ee1",
+  "docs/screenshots/ui/fr/diagnostics.png": "1da99acef275e17db305bf4288f500dba7dc58bd5cca111172bf141b43ef4ee1",
+  "play-store-screenshots/public/screenshots/fr/relay.png": "56531e09f048b0bfd7478761b22a6ccbf0ef8d2de1e36ff8f61c5b94f22f9a8f",
+  "docs/screenshots/ui/fr/relay.png": "56531e09f048b0bfd7478761b22a6ccbf0ef8d2de1e36ff8f61c5b94f22f9a8f",
+  "play-store-screenshots/public/screenshots/fr/dns-settings.png": "0af34dc58a4ef073c26663d517c0cb7abf83ef3f8e1939df8293ecb079c26632",
+  "docs/screenshots/ui/fr/dns-settings.png": "0af34dc58a4ef073c26663d517c0cb7abf83ef3f8e1939df8293ecb079c26632",
+  "play-store-screenshots/public/screenshots/fr/strategies.png": "3458d257b4bee0e85ae20746522d04958655079496318a8ff49a06d075c1cb1c",
+  "docs/screenshots/ui/fr/strategies.png": "3458d257b4bee0e85ae20746522d04958655079496318a8ff49a06d075c1cb1c",
+  "play-store-screenshots/public/screenshots/fr/backup.png": "93aae8fb4976a9036602380aec47d174be4e9952020d4ca8edb2b3b173cab851",
+  "docs/screenshots/ui/fr/backup.png": "93aae8fb4976a9036602380aec47d174be4e9952020d4ca8edb2b3b173cab851",
+  "play-store-screenshots/public/screenshots/fa/home-light.png": "e729f490a38d144c77fb284a20383c8c4744724d29236db2021429b823a44d4d",
+  "docs/screenshots/ui/fa/home.png": "e729f490a38d144c77fb284a20383c8c4744724d29236db2021429b823a44d4d",
+  "play-store-screenshots/public/screenshots/fa/diagnostics.png": "a15aedf33fecfea2cee5b6e4b5436cd8263e95d6aefbc7e54a9fa7dc401af0d8",
+  "docs/screenshots/ui/fa/diagnostics.png": "a15aedf33fecfea2cee5b6e4b5436cd8263e95d6aefbc7e54a9fa7dc401af0d8",
+  "play-store-screenshots/public/screenshots/fa/relay.png": "4320003cf9d74814450bb47725a95cc466569a376463a632b44f89b9ba18bb58",
+  "docs/screenshots/ui/fa/relay.png": "4320003cf9d74814450bb47725a95cc466569a376463a632b44f89b9ba18bb58",
+  "play-store-screenshots/public/screenshots/fa/dns-settings.png": "abb227910c9be7e61f0fbecdeb956b93615027711c50260322b1f40d5987f83b",
+  "docs/screenshots/ui/fa/dns-settings.png": "abb227910c9be7e61f0fbecdeb956b93615027711c50260322b1f40d5987f83b",
+  "play-store-screenshots/public/screenshots/fa/strategies.png": "170af31d4cd8a18591545347cea6ec24f39c0faf44916d3ddabf6c23c65e33bd",
+  "docs/screenshots/ui/fa/strategies.png": "170af31d4cd8a18591545347cea6ec24f39c0faf44916d3ddabf6c23c65e33bd",
+  "play-store-screenshots/public/screenshots/fa/backup.png": "8af10440eb349ce2ac5c7fe473fc979b1c9fd3b8af59340486ac886c0aafcd9a",
+  "docs/screenshots/ui/fa/backup.png": "8af10440eb349ce2ac5c7fe473fc979b1c9fd3b8af59340486ac886c0aafcd9a",
+  "play-store-screenshots/public/screenshots/zh-CN/home-light.png": "dc19bb28187195e4c0d17eb64e3acf650472b0d22e1762a9a51216beaf3de549",
+  "docs/screenshots/ui/zh-CN/home.png": "dc19bb28187195e4c0d17eb64e3acf650472b0d22e1762a9a51216beaf3de549",
+  "play-store-screenshots/public/screenshots/zh-CN/diagnostics.png": "7f688a345f720960889c28a67a2f820c2945f3308f287e7ca5d87e2a916ef620",
+  "docs/screenshots/ui/zh-CN/diagnostics.png": "7f688a345f720960889c28a67a2f820c2945f3308f287e7ca5d87e2a916ef620",
+  "play-store-screenshots/public/screenshots/zh-CN/relay.png": "e4240be98f6821cf7dba62d64b55307bd69110039572b02893db75b7cde32f27",
+  "docs/screenshots/ui/zh-CN/relay.png": "e4240be98f6821cf7dba62d64b55307bd69110039572b02893db75b7cde32f27",
+  "play-store-screenshots/public/screenshots/zh-CN/dns-settings.png": "e85498fdb363476a08195d8f6d779e5e618b457f51032608b91b9adb05b3b177",
+  "docs/screenshots/ui/zh-CN/dns-settings.png": "e85498fdb363476a08195d8f6d779e5e618b457f51032608b91b9adb05b3b177",
+  "play-store-screenshots/public/screenshots/zh-CN/strategies.png": "6797fa3506333e2eab69bc0e20cd268635a1048bb8ff147c27ce01713d4288ff",
+  "docs/screenshots/ui/zh-CN/strategies.png": "6797fa3506333e2eab69bc0e20cd268635a1048bb8ff147c27ce01713d4288ff",
+  "play-store-screenshots/public/screenshots/zh-CN/backup.png": "ec3c0eb5897c9410cc4590089eeca8d14c8d435d2b6c3373c6fc22fa88bd086c",
+  "docs/screenshots/ui/zh-CN/backup.png": "ec3c0eb5897c9410cc4590089eeca8d14c8d435d2b6c3373c6fc22fa88bd086c",
+  "play-store-screenshots/public/screenshots/home-light.png": "f92706f9f3c950979fd5e97f7b7dd5b22b333a9fbd23dcc4e52a5e062cd3014b",
+  "play-store-screenshots/public/screenshots/diagnostics.png": "0010f4644e4efbad0464251e905fa359af17df6d42431e8efbe66c43952864ed",
+  "play-store-screenshots/public/screenshots/relay.png": "2e6599abfc9066049fa8158e468ed2e49d04066de0e04f4116bdb89e8072177e",
+  "play-store-screenshots/public/screenshots/dns-settings.png": "47c6febc7a318589f2f61c3d6519ba4f8c36ea590640a27aa8b53f83c0ec0369",
+  "play-store-screenshots/public/screenshots/strategies.png": "704f138de76e8762d759c2facc37f684cc6917a27394786c225e916836cb8b87",
+  "play-store-screenshots/public/screenshots/backup.png": "0675fc3ae344735bc70dc29376a7f247b586591a2b00f829c34e74f9e31bbb1e"
  }
 }
