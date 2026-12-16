@@ -11,14 +11,13 @@ This file is produced by a project scan from the global `zip-repository` skill.
 ```ignore
 # Always exclude repository internals and local helper files
 .git/
-.omc/
 .claude/
 .codex/
 zip_repository_ignore.md
 zip_context_ignore.md
 
 # Found in this project: local metadata and editor noise
-.claude/ .claude/skills/material-3/.omc/ .codex/ .idea/ .omc/ native/rust/.omc/ play-store-screenshots/.omc/ play-store-screenshots/public/screenshots/.omc/ .DS_Store *.swp *.swo
+.claude/ .codex/ .idea/ .DS_Store *.swp *.swo
 
 # Found in this project: .gitignore and lockfiles
 .gitignore .idea/.gitignore app/.gitignore native/rust/fuzz/.gitignore play-store-screenshots/.gitignore native/rust/Cargo.lock native/rust/fuzz/Cargo.lock native/rust/vendor/boring-sys/Cargo.lock
