@@ -196,13 +196,18 @@ fmt-check:
 # Validate agent harness files (AGENTS.md, CLAUDE.md, .agents/, .claude/, .codex/); mirrors the harness-checks workflow
 [group('lint')]
 harness-check:
-    python3 scripts/ci/check_harness_manifests.py
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The manifest check needs PyYAML. CI installs it; uv supplies it where python3 has none.
+    yaml_python=(python3)
+    python3 -c 'import yaml' 2>/dev/null || yaml_python=(uv run --no-project --with PyYAML==6.0.3 python3)
+    "${yaml_python[@]}" scripts/ci/check_harness_manifests.py
     python3 scripts/ci/check_harness_links.py --strict
     python3 scripts/ci/check_release_contract.py
     python3 scripts/ci/check_harness_policy.py
     python3 scripts/ci/check_harness_cargo_locked.py
     python3 scripts/tests/test_agent_hooks.py
-    python3 -m unittest scripts.tests.test_check_harness_cargo_locked scripts.tests.test_check_harness_links scripts.tests.test_check_harness_manifests scripts.tests.test_checkout_doctor scripts.tests.test_cargo_guarded scripts.tests.test_staged_rust_crates
+    "${yaml_python[@]}" -m unittest scripts.tests.test_check_harness_cargo_locked scripts.tests.test_check_harness_links scripts.tests.test_check_harness_manifests scripts.tests.test_checkout_doctor scripts.tests.test_cargo_guarded scripts.tests.test_staged_rust_crates
 
 # Regenerate the module dependency graph (docs/architecture/MODULE_GRAPH.md)
 [group('lint')]
