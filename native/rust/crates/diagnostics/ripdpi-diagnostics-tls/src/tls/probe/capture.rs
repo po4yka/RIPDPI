@@ -409,7 +409,7 @@ mod tests {
             (TlsClientProfile::Tls13Only, rustls::ProtocolVersion::TLSv1_3, None),
         ] {
             let certificate = rcgen::generate_simple_self_signed(vec!["localhost".to_owned()]).unwrap();
-            let provider = Arc::new(rustls::crypto::ring::default_provider());
+            let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
             let mut roots = RootCertStore::empty();
             roots.add(certificate.cert.der().clone()).unwrap();
             let verifier: Arc<dyn ServerCertVerifier> =
@@ -592,8 +592,8 @@ mod tests {
         let (port, server) = scripted_server(|hello| {
             let certificate = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).unwrap();
             let key = rustls::pki_types::PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der());
-            let mut provider = rustls::crypto::ring::default_provider();
-            provider.kx_groups = vec![rustls::crypto::ring::kx_group::SECP256R1];
+            let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+            provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::SECP256R1];
             let config = ServerConfig::builder_with_provider(Arc::new(provider))
                 .with_safe_default_protocol_versions()
                 .unwrap()

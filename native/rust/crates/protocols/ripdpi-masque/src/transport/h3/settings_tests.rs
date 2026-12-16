@@ -10,7 +10,7 @@ use crate::config::{MasqueConfig, MasqueTcpProtocol};
 
 fn raw_proxy(quic_datagrams: bool) -> (quinn::Endpoint, MasqueConfig) {
     let certificate = rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).expect("certificate");
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()

@@ -26,7 +26,7 @@ use ripdpi_relay_session::{
 /// version the library targets. Runs once at library load.
 pub(crate) fn jni_on_load_entry() -> jint {
     let version = android_support::on_load("ripdpi-relay-native");
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     version
 }
 

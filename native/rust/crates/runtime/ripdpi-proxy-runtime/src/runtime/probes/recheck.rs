@@ -160,7 +160,7 @@ mod tests {
     fn fresh_group_exchanges_a_real_client_hello_with_the_selected_origin() {
         let host = "lab.example";
         let cert = rcgen::generate_simple_self_signed(vec![host.into()]).unwrap();
-        let cfg = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let cfg = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_protocol_versions(&[&rustls::version::TLS13])
             .unwrap()
             .with_no_client_auth()

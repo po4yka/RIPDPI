@@ -77,7 +77,7 @@ fn hex_value(digit: u8) -> Option<u8> {
 /// The SHA-256 implementation of the `ring` provider, taken from a TLS 1.3
 /// SHA-256 cipher suite. This avoids a direct `ring` or `sha2` dependency.
 fn sha256_hasher() -> Option<&'static dyn Hash> {
-    let SupportedCipherSuite::Tls13(suite) = rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256 else {
+    let SupportedCipherSuite::Tls13(suite) = rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256 else {
         return None;
     };
     let hasher = suite.common.hash_provider;
@@ -179,7 +179,7 @@ mod tests {
     use rustls::internal::msgs::codec::Codec;
 
     fn ring_provider() -> Arc<CryptoProvider> {
-        Arc::new(rustls::crypto::ring::default_provider())
+        Arc::new(rustls::crypto::aws_lc_rs::default_provider())
     }
 
     fn self_signed() -> rcgen::CertifiedKey<rcgen::KeyPair> {

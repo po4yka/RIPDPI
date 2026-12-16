@@ -146,10 +146,13 @@ async fn tuic_client_relays_tcp_and_udp() {
         let certificate = generate_simple_self_signed(vec!["localhost".to_owned()]).expect("certificate");
         let cert_der = certificate.cert.der().clone();
         let key_der = PrivateKeyDer::Pkcs8(certificate.signing_key.serialize_der().into());
-        let mut server_tls = RustlsServerConfig::builder()
-            .with_no_client_auth()
-            .with_single_cert(vec![cert_der.clone()], key_der)
-            .expect("server cert");
+        let mut server_tls =
+            RustlsServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+                .with_safe_default_protocol_versions()
+                .expect("aws-lc-rs supports default TLS versions")
+                .with_no_client_auth()
+                .with_single_cert(vec![cert_der.clone()], key_der)
+                .expect("server cert");
         server_tls.alpn_protocols = vec![b"h3".to_vec()];
         let server_config = quinn::ServerConfig::with_crypto(Arc::new(
             quinn::crypto::rustls::QuicServerConfig::try_from(server_tls).expect("quic server config"),
@@ -306,10 +309,13 @@ async fn tuic_client_sends_heartbeats_only_while_tasks_are_active() {
     let certificate = generate_simple_self_signed(vec!["localhost".to_owned()]).expect("certificate");
     let cert_der = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(certificate.signing_key.serialize_der().into());
-    let mut server_tls = RustlsServerConfig::builder()
-        .with_no_client_auth()
-        .with_single_cert(vec![cert_der.clone()], key_der)
-        .expect("server cert");
+    let mut server_tls =
+        RustlsServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs supports default TLS versions")
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der.clone()], key_der)
+            .expect("server cert");
     server_tls.alpn_protocols = vec![b"h3".to_vec()];
     let server_config = quinn::ServerConfig::with_crypto(Arc::new(
         quinn::crypto::rustls::QuicServerConfig::try_from(server_tls).expect("quic server config"),
@@ -374,10 +380,13 @@ fn fixture_server_with_alpn(alpn: &[u8]) -> (Endpoint, rustls::pki_types::Certif
     let certificate = generate_simple_self_signed(vec!["localhost".to_owned()]).expect("certificate");
     let cert_der = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(certificate.signing_key.serialize_der().into());
-    let mut server_tls = RustlsServerConfig::builder()
-        .with_no_client_auth()
-        .with_single_cert(vec![cert_der.clone()], key_der)
-        .expect("server cert");
+    let mut server_tls =
+        RustlsServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs supports default TLS versions")
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der.clone()], key_der)
+            .expect("server cert");
     server_tls.alpn_protocols = vec![alpn.to_vec()];
     let server_config = quinn::ServerConfig::with_crypto(Arc::new(
         quinn::crypto::rustls::QuicServerConfig::try_from(server_tls).expect("quic server config"),

@@ -1067,7 +1067,7 @@ mod tests {
             Ok(rustls::client::danger::HandshakeSignatureValid::assertion())
         }
         fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-            rustls::crypto::ring::default_provider().signature_verification_algorithms.supported_schemes()
+            rustls::crypto::aws_lc_rs::default_provider().signature_verification_algorithms.supported_schemes()
         }
     }
 
@@ -1090,7 +1090,7 @@ mod tests {
         let key_der = PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
 
         let mut server_tls =
-            rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .expect("ring supports default TLS versions")
                 .with_no_client_auth()
@@ -1199,7 +1199,7 @@ mod tests {
     /// timeout, and keep-alive (robust under heavy parallel test load).
     #[cfg(all(not(target_os = "android"), target_os = "macos"))]
     fn build_insecure_quinn_client_config(alpn: &[u8]) -> quinn::ClientConfig {
-        let mut tls = rustls::ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let mut tls = rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
             .expect("ring supports default TLS versions")
             // SAFETY: test-only — server uses an rcgen self-signed cert with no chain.

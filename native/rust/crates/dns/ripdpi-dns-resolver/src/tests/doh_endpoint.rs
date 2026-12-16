@@ -9,9 +9,9 @@ async fn exchange_with_foreign_certificate(connect_hooks: EncryptedDnsConnectHoo
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
     let server_config = Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
-            .expect("ring provider supports default TLS versions")
+            .expect("aws-lc-rs provider supports default TLS versions")
             .with_no_client_auth()
             .with_single_cert(vec![certificate_der.clone()], key_der)
             .expect("server config"),
@@ -72,9 +72,9 @@ async fn doh_uses_bootstrap_ips_when_the_url_host_differs_from_the_endpoint_host
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
     let server_config = Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
-            .expect("ring provider supports default TLS versions")
+            .expect("aws-lc-rs provider supports default TLS versions")
             .with_no_client_auth()
             .with_single_cert(vec![certificate_der.clone()], key_der)
             .expect("server config"),
@@ -163,9 +163,9 @@ async fn hooked_doh_retries_without_grease_ech_for_a_tls12_only_server() {
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
     let server_config = Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_protocol_versions(&[&rustls::version::TLS12])
-            .expect("ring provider supports TLS 1.2")
+            .expect("aws-lc-rs provider supports TLS 1.2")
             .with_no_client_auth()
             .with_single_cert(vec![certificate_der.clone()], key_der)
             .expect("server config"),
@@ -216,9 +216,9 @@ async fn reqwest_doh_retries_without_grease_ech_for_a_tls12_only_server() {
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
     let server_config = Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_protocol_versions(&[&rustls::version::TLS12])
-            .expect("ring provider supports TLS 1.2")
+            .expect("aws-lc-rs provider supports TLS 1.2")
             .with_no_client_auth()
             .with_single_cert(vec![certificate_der.clone()], key_der)
             .expect("server config"),
@@ -267,9 +267,9 @@ async fn hooked_doh_verifies_the_url_host_not_the_tls_server_name() {
     let certificate_der: CertificateDer<'static> = certificate.cert.der().clone();
     let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
     let server_config = Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
-            .expect("ring provider supports default TLS versions")
+            .expect("aws-lc-rs provider supports default TLS versions")
             .with_no_client_auth()
             .with_single_cert(vec![certificate_der.clone()], key_der)
             .expect("server config"),

@@ -65,9 +65,9 @@ fn cover_config(only_p256: bool) -> Arc<rustls::ServerConfig> {
     let cert = rcgen::generate_simple_self_signed(vec!["cover.example".to_string()]).unwrap();
     let cert_der = rustls::pki_types::CertificateDer::from(cert.cert.der().to_vec());
     let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
-    let mut provider = rustls::crypto::ring::default_provider();
+    let mut provider = rustls::crypto::aws_lc_rs::default_provider();
     if only_p256 {
-        provider.kx_groups = vec![rustls::crypto::ring::kx_group::SECP256R1];
+        provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::SECP256R1];
     }
     Arc::new(
         rustls::ServerConfig::builder_with_provider(provider.into())

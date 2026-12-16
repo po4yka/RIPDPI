@@ -26,7 +26,7 @@ async fn check_request_isolation(abort_first: bool) {
     let certificate = generate_simple_self_signed(vec!["localhost".into()]).unwrap();
     let cert = certificate.cert.der().clone();
     let key = PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der());
-    let mut tls = ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_no_client_auth()

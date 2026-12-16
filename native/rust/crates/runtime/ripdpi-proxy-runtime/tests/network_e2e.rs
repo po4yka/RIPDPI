@@ -1660,7 +1660,7 @@ fn quic_handshake_and_echo_round_trip_through_socks5_udp_relay() {
         let key_der = PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
 
         let mut server_tls =
-            rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .expect("ring supports default TLS")
                 .with_no_client_auth()
@@ -1713,7 +1713,7 @@ fn quic_handshake_and_echo_round_trip_through_socks5_udp_relay() {
         let adapter = Arc::new(Socks5UdpAdapter { socket: raw_udp, quic_server_addr });
 
         let mut client_tls =
-            rustls::ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .expect("ring supports default TLS")
                 // SAFETY: test-only; server uses an rcgen self-signed cert with no chain.
@@ -1818,7 +1818,7 @@ impl rustls::client::danger::ServerCertVerifier for AcceptAnyCert {
     }
 
     fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-        rustls::crypto::ring::default_provider().signature_verification_algorithms.supported_schemes()
+        rustls::crypto::aws_lc_rs::default_provider().signature_verification_algorithms.supported_schemes()
     }
 }
 

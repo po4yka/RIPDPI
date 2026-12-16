@@ -253,9 +253,9 @@ impl H2PreferringHttp1Server {
             rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).expect("self-signed certificate");
         let cert_der = certificate.cert.der().clone();
         let key_der = PrivateKeyDer::Pkcs8(certificate.signing_key.serialize_der().into());
-        let mut config = ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let mut config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
-            .expect("ring provider supports default TLS versions")
+            .expect("aws-lc-rs provider supports default TLS versions")
             .with_no_client_auth()
             .with_single_cert(vec![cert_der], key_der)
             .expect("server config");

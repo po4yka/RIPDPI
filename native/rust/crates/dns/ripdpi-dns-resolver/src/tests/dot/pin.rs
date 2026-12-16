@@ -9,7 +9,7 @@ fn dot_rejects_wrong_pin_even_when_the_certificate_is_trusted() {
     let cert = certificate.cert.der().clone();
     let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der()));
     let config = Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()

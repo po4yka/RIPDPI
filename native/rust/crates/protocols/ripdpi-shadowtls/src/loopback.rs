@@ -125,12 +125,13 @@ async fn handle_v2_reject_connection(mut stream: TcpStream) -> io::Result<()> {
         .map_err(|e| io::Error::other(e.to_string()))?;
     let cert_der = rustls::pki_types::CertificateDer::from(cert.cert.der().to_vec());
     let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
-    let server_config = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-        .with_protocol_versions(&[&rustls::version::TLS13])
-        .map_err(|e| io::Error::other(e.to_string()))?
-        .with_no_client_auth()
-        .with_single_cert(vec![cert_der], key_der.into())
-        .map_err(|e| io::Error::other(e.to_string()))?;
+    let server_config =
+        rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .map_err(|e| io::Error::other(e.to_string()))?
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der], key_der.into())
+            .map_err(|e| io::Error::other(e.to_string()))?;
     let mut server_conn =
         rustls::ServerConnection::new(Arc::new(server_config)).map_err(|e| io::Error::other(e.to_string()))?;
     server_conn.read_tls(&mut Cursor::new(&client_hello))?;
@@ -170,12 +171,13 @@ async fn handle_connection(mut stream: TcpStream, password: &str) -> io::Result<
         .map_err(|e| io::Error::other(e.to_string()))?;
     let cert_der = rustls::pki_types::CertificateDer::from(cert.cert.der().to_vec());
     let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
-    let server_config = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-        .with_protocol_versions(&[&rustls::version::TLS13])
-        .map_err(|e| io::Error::other(e.to_string()))?
-        .with_no_client_auth()
-        .with_single_cert(vec![cert_der], key_der.into())
-        .map_err(|e| io::Error::other(e.to_string()))?;
+    let server_config =
+        rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .map_err(|e| io::Error::other(e.to_string()))?
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der], key_der.into())
+            .map_err(|e| io::Error::other(e.to_string()))?;
     let mut server_conn =
         rustls::ServerConnection::new(Arc::new(server_config)).map_err(|e| io::Error::other(e.to_string()))?;
     server_conn.read_tls(&mut Cursor::new(&client_hello))?;

@@ -1281,7 +1281,7 @@ fn localhost_certificate() -> (Vec<u8>, Vec<u8>, String) {
 #[tokio::test]
 async fn h3_connect_udp_keeps_request_stream_open_after_the_response() {
     let (certificate_der, key_der, certificate_pem) = localhost_certificate();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()
@@ -1336,7 +1336,7 @@ async fn h3_connect_udp_keeps_request_stream_open_after_the_response() {
 #[tokio::test]
 async fn h3_connect_udp_reopens_the_flow_after_the_proxy_closes_the_stream() {
     let (certificate_der, key_der, certificate_pem) = localhost_certificate();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()
@@ -1495,7 +1495,7 @@ async fn new_udp_flows_go_straight_to_http2_after_a_recent_h3_failure() {
 #[tokio::test]
 async fn an_h3_refusal_of_one_target_does_not_arm_the_h3_cooldown() {
     let (certificate_der, key_der, certificate_pem) = localhost_certificate();
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .expect("TLS versions")
         .with_no_client_auth()

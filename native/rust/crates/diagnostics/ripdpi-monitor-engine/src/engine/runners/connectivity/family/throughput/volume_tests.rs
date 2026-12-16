@@ -67,7 +67,7 @@ fn run_pair(short: (&[u8], bool), long: (&[u8], bool), collect: bool) -> Vec<Pro
     listener.set_nonblocking(true).unwrap();
     let port = listener.local_addr().unwrap().port();
     let (certificate, key) = crate::test_fixtures::make_cert(&["control.invalid".into()]);
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = ServerConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .unwrap()

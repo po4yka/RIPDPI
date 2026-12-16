@@ -63,15 +63,16 @@ fn identity_handshake(
     let issuer = Issuer::new(ca_params, ca_key);
     let key = KeyPair::generate().expect("leaf key");
     let certificate = params.signed_by(&key, &issuer).expect("leaf certificate");
-    let server_config = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-        .with_protocol_versions(&[version])
-        .expect("protocol version")
-        .with_no_client_auth()
-        .with_single_cert(
-            vec![certificate.der().clone()],
-            PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key.serialize_der())),
-        )
-        .expect("server certificate");
+    let server_config =
+        rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_protocol_versions(&[version])
+            .expect("protocol version")
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![certificate.der().clone()],
+                PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key.serialize_der())),
+            )
+            .expect("server certificate");
     let listener = TcpListener::bind("127.0.0.1:0").expect("loopback listener");
     let address = listener.local_addr().expect("listener address");
     let server = thread::spawn(move || {

@@ -760,14 +760,22 @@ fn self_signed_upstream_tls() -> (rustls::ServerConfig, rustls::ClientConfig) {
     let certified = rcgen::generate_simple_self_signed(vec!["proxy.example".to_owned()]).expect("self-signed cert");
     let cert_der = certified.cert.der().clone();
     let key_der = PrivateKeyDer::from(PrivatePkcs8KeyDer::from(certified.signing_key.serialize_der()));
-    let mut server_config = rustls::ServerConfig::builder()
-        .with_no_client_auth()
-        .with_single_cert(vec![cert_der.clone()], key_der)
-        .expect("server config");
+    let mut server_config =
+        rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs supports default TLS versions")
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der.clone()], key_der)
+            .expect("server config");
     server_config.alpn_protocols = vec![b"h2".to_vec()];
     let mut roots = rustls::RootCertStore::empty();
     roots.add(cert_der).expect("trust fixture cert");
-    let mut client_config = rustls::ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+    let mut client_config =
+        rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs supports default TLS versions")
+            .with_root_certificates(roots)
+            .with_no_client_auth();
     client_config.alpn_protocols = vec![b"h2".to_vec()];
     (server_config, client_config)
 }
@@ -973,7 +981,11 @@ async fn start_h2_upstream(foreign_key: bool) -> (u16, String, Arc<std::sync::at
         rustls::crypto::aws_lc_rs::default_provider().key_provider.load_private_key(key_der).expect("signing key");
     let resolver = FixedServerCert(Arc::new(rustls::sign::CertifiedKey::new(vec![cert_der], signing_key)));
     let mut server_config =
-        rustls::ServerConfig::builder().with_no_client_auth().with_cert_resolver(Arc::new(resolver));
+        rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .expect("aws-lc-rs supports default TLS versions")
+            .with_no_client_auth()
+            .with_cert_resolver(Arc::new(resolver));
     server_config.alpn_protocols = vec![b"h2".to_vec()];
     let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(server_config));
     let upstream = TcpListener::bind("127.0.0.1:0").await.expect("bind upstream");

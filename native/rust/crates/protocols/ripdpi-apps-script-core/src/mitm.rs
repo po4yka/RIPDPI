@@ -45,7 +45,7 @@ pub struct MitmCertManager {
 
 impl MitmCertManager {
     pub fn new_in(base_dir: &Path) -> Result<Self, MitmError> {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
         let ca_dir = base_dir.join(CA_DIR);
         let ca_key_path = base_dir.join(CA_KEY_FILE);
@@ -245,7 +245,10 @@ fn build_server_config(
     let chain = vec![leaf_der, ca_cert_der];
     let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key_der));
 
-    let mut config = ServerConfig::builder().with_no_client_auth().with_single_cert(chain, key)?;
+    let mut config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+        .with_safe_default_protocol_versions()?
+        .with_no_client_auth()
+        .with_single_cert(chain, key)?;
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
     Ok(Arc::new(config))
 }
@@ -340,7 +343,12 @@ mod tests {
         if trust_ca {
             roots.add(manager.lock().await.ca_cert_der.clone()).map_err(|e| e.to_string())?;
         }
-        let client_config = rustls::ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+        let client_config =
+            rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+                .with_safe_default_protocol_versions()
+                .expect("aws-lc-rs supports default TLS versions")
+                .with_root_certificates(roots)
+                .with_no_client_auth();
         let name = ServerName::try_from(host.to_string()).map_err(|e| e.to_string())?;
 
         let (client_io, server_io) = tokio::io::duplex(16 * 1024);

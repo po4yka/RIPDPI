@@ -6,7 +6,9 @@ use ripdpi_packets::{QUIC_V1_VERSION, QUIC_V2_VERSION, QuicProbeProfile, build_p
 fn active_quic_client_hellos_are_accepted_by_rustls() {
     let certificate = rcgen::generate_simple_self_signed(vec!["example.test".into()]).expect("certificate");
     let key = rustls::pki_types::PrivatePkcs8KeyDer::from(certificate.signing_key.serialize_der());
-    let mut config = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+    provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+    let mut config = rustls::ServerConfig::builder_with_provider(provider.into())
         .with_protocol_versions(&[&rustls::version::TLS13])
         .expect("TLS 1.3")
         .with_no_client_auth()
@@ -28,7 +30,7 @@ fn active_quic_client_hellos_are_accepted_by_rustls() {
                 let mut connection =
                     rustls::quic::ServerConnection::new(config.clone(), tls_version, Vec::new()).expect("server");
 
-                connection.read_hs(&hello).unwrap_or_else(|error| {
+                connection.read_hs_in_space(&hello, rustls::quic::Space::Initial).unwrap_or_else(|error| {
                     panic!("{profile:?} QUIC {wire_version:08x} host {host}: {error}");
                 });
 
@@ -56,7 +58,7 @@ fn decrypt_generated_initial(wire: &[u8], version: rustls::quic::Version) -> (Ve
     let pn_offset = cursor;
     assert_eq!(pn_offset + packet_len, wire.len(), "one generated Initial");
 
-    let keys = rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256
+    let keys = rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256
         .tls13()
         .unwrap()
         .quic_suite()

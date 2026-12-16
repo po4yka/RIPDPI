@@ -334,7 +334,7 @@ mod tests {
         let key_der = rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
 
         let mut server_tls =
-            rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .expect("tls versions")
                 .with_no_client_auth()
@@ -418,7 +418,7 @@ mod tests {
         let mut roots = rustls::RootCertStore::empty();
         roots.add(rustls::pki_types::CertificateDer::from(cert_der.to_vec())).expect("add root");
         let mut client_tls =
-            rustls::ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
                 .expect("tls versions")
                 .with_root_certificates(roots)

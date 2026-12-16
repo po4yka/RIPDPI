@@ -98,7 +98,7 @@ impl MasqueH3ClassicConnectFixture {
         roots.add(self.certificate.clone()).map_err(|error| {
             io::Error::new(io::ErrorKind::InvalidData, format!("trust fixture certificate: {error}"))
         })?;
-        let mut tls = rustls::ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        let mut tls = rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
             .map_err(|error| io::Error::other(format!("build fixture client TLS versions: {error}")))?
             .with_root_certificates(roots)
@@ -449,7 +449,7 @@ pub(crate) fn server_config() -> io::Result<(quinn::ServerConfig, CertificateDer
     let certificate_pem = certified.cert.pem();
     let certificate = CertificateDer::from(certified.cert.der().to_vec());
     let private_key = PrivatePkcs8KeyDer::from(certified.signing_key.serialize_der());
-    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let mut tls = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .map_err(|error| io::Error::other(format!("build fixture server TLS versions: {error}")))?
         .with_no_client_auth()

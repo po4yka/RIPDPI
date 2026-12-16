@@ -115,10 +115,14 @@ pub(crate) fn build_tls_config(
         }
     }
 
-    let mut tls_config =
-        ripdpi_tls_profiles::cert_blocklist::with_blocklisted_roots(RustlsClientConfig::builder(), roots)
-            .map_err(io::Error::other)?
-            .with_no_client_auth();
+    let mut tls_config = ripdpi_tls_profiles::cert_blocklist::with_blocklisted_roots(
+        RustlsClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .map_err(io::Error::other)?,
+        roots,
+    )
+    .map_err(io::Error::other)?
+    .with_no_client_auth();
     tls_config.alpn_protocols = if alpn.is_empty() {
         vec![b"h3".to_vec()]
     } else {
@@ -129,7 +133,7 @@ pub(crate) fn build_tls_config(
 
 pub(crate) fn ensure_crypto_provider() {
     RUSTLS_PROVIDER.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     });
 }
 

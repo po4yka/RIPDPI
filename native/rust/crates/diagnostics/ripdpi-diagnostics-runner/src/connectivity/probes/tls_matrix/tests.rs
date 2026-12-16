@@ -52,7 +52,7 @@ fn pins_the_socket_to_the_ip_sends_the_requested_sni_and_rejects_untrusted_certi
     let second = TcpListener::bind((Ipv6Addr::LOCALHOST, destination.port())).unwrap();
     let second_ip = second.local_addr().unwrap().ip();
     let cert = rcgen::generate_simple_self_signed(vec!["one.example".into(), "two.example".into()]).unwrap();
-    let config = rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let config = rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_no_client_auth()

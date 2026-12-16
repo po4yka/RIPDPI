@@ -89,7 +89,7 @@ fn plain_address_blocks_coalesced_late_and_fragmented_http() {
 
 #[test]
 fn plain_address_blocks_coalesced_late_and_fragmented_tls() {
-    let config = rustls::ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+    let config = rustls::ClientConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_root_certificates(rustls::RootCertStore::empty())

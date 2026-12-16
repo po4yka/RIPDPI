@@ -2,7 +2,7 @@
 
 These public packets check response accounting. They do not establish a real TLS handshake or endpoint compatibility. Initial integrity does not authenticate a server.
 
-`generate.rs` uses the pinned rustls 0.23.46 QUIC packet/header protection API with its ring provider. For Retry it uses ring 0.17.14 AEAD sealing with the public RFC 9001/RFC 9369 Retry constants. It does not call RIPDPI packet crypto or parsing. The plaintext inputs come from the adjacent RFC 9001 Appendix A and RFC 9369 Appendix A public vectors.
+`generate.rs` uses the pinned rustls 0.23.49 QUIC packet/header protection API with its aws-lc-rs provider. For Retry it uses ring 0.17.14 AEAD sealing with the public RFC 9001/RFC 9369 Retry constants. It does not call RIPDPI packet crypto or parsing. The plaintext inputs come from the adjacent RFC 9001 Appendix A and RFC 9369 Appendix A public vectors.
 
 The full clients offer v1 and v2 in `version_information` (0x11). Partial clients carry half of ClientHello in a valid Initial. The no-SNI client has a complete ClientHello without server_name. Unrelated responses have valid packet protection with a different destination CID. The post-Retry pair uses its request DCID, `706f737472657472`, and a public test token.
 
@@ -29,7 +29,7 @@ This command completed with Rust 1.100.0. TShark 4.6.9 independently decoded raw
 All Initial datagrams are 1200 bytes. Retry packets are 43 bytes (44 for unrelated-CID negative cases). SHA-256:
 
 ```text
-266ebb480b7155c3373e352906c817dc2cfb7a0506b082c12a170f1f6f3d7e2b  generate.rs
+2a37b225f21d528758ac5ba69be6a609f6a6d30a17cb349ef5ef32744a97fa24  generate.rs
 9080aef23a07a9c04e29a0cd2eea3bd708fb5b497d7600d66120f3e974508a0a  v1-grease-client.bin
 6eadbccb20168303a64cd858ab46a78dd465bd5fdf0215dfd2ff09dc9e897728  v1-grease-initial.bin
 71867029a073df432400b796053b6f190b8a67d0df174794e277774826482fe9  v1-grease-partial-client.bin

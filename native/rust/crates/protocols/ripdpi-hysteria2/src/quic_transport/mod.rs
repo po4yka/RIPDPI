@@ -80,9 +80,9 @@ mod tests {
         // auto-pick one -- the same reason the shared client-config factory
         // pins `ring`.
         let mut server_crypto =
-            rustls::ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+            rustls::ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
                 .with_safe_default_protocol_versions()
-                .expect("ring provider supports default TLS versions")
+                .expect("aws-lc-rs provider supports default TLS versions")
                 .with_no_client_auth()
                 .with_single_cert(vec![cert_der], key_der.into())
                 .expect("server tls config");
@@ -99,7 +99,8 @@ mod tests {
 
     /// SHA-256 of `data`, computed with the `ring` provider's TLS 1.3 hash.
     fn sha256(data: &[u8]) -> [u8; 32] {
-        let rustls::SupportedCipherSuite::Tls13(suite) = rustls::crypto::ring::cipher_suite::TLS13_AES_128_GCM_SHA256
+        let rustls::SupportedCipherSuite::Tls13(suite) =
+            rustls::crypto::aws_lc_rs::cipher_suite::TLS13_AES_128_GCM_SHA256
         else {
             panic!("TLS13_AES_128_GCM_SHA256 is a TLS 1.3 suite");
         };
