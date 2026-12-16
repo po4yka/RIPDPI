@@ -4,6 +4,7 @@ name: RIPDPI CodeQL config
 # #[cfg(test)] modules cannot be excluded by path.
 paths-ignore:
   - native/rust/crates/*/*/tests
+  - native/rust/vendor/*/tests
   - native/rust/crates/*/*/benches
   - native/rust/crates/dev/local-network-fixture
 
