@@ -132,6 +132,49 @@ class AwgExecutionTest(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertEqual(result["status"], "failed")
 
+    def run_matrix_runner(self, matrix_run):
+        oracle = {"run": matrix_run, "peer_go_toolchain": lambda: "go1.26.0"}
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "result"
+            with patch.object(runner.runpy, "run_path", return_value=oracle), \
+                    patch.object(runner.go_toolchain, "resolve", return_value=({}, "go1.26.0")):
+                code = runner.main(["--scenario", "independent-awg-tcp-udp",
+                                    "--run-id", "awg-runner", "--out-dir", str(out)])
+            return code, json.loads((out / "result.json").read_text())
+
+    def test_matrix_runner_logs_become_the_verified_sessions(self):
+        calls = []
+
+        def matrix_run(argv):
+            calls.append(argv)
+            output = Path(argv[argv.index("--output-dir") + 1])
+            output.mkdir()
+            cases = []
+            for mtu in (1280, 1420):
+                case = output / f"v3.1.20260828-awg-3.1-ranges-v1-payload-{mtu}"
+                case.mkdir()
+                (case / "runtime.log").write_text("".join(
+                    f"session {cycle}\nrunning 1 test\ntest {self.TEST} ... ok\n\n"
+                    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s\n\n"
+                    for cycle in range(4)))
+                cases.append({"peer_version": "v3.1.20260828", "peer_sha": "b5928efb6ca19f0153958460c3d141f04abc5c2e",
+                              "peer_binary_sha256": "c" * 64, "profile": "awg-3.1-ranges-v1",
+                              "scenario": "payload", "mtu": mtu, "status": "passed"})
+            (output / "results.json").write_text(json.dumps({"cases": cases}))
+
+        code, result = self.run_matrix_runner(matrix_run)
+        self.assertEqual((code, result["status"]), (0, "passed"))
+        self.assertEqual(result["peer_identity"]["sha256"], "c" * 64)
+        self.assertEqual(calls[0][:6], ["--peer", "v3.1.20260828", "--profile", "awg-3.1-ranges-v1",
+                                        "--scenario", "payload"])
+
+    def test_matrix_runner_exit_still_writes_a_failed_result(self):
+        def matrix_run(argv):
+            raise SystemExit("AWG matrix has failed cases")
+
+        code, result = self.run_matrix_runner(matrix_run)
+        self.assertEqual((code, result["status"]), (2, "failed"))
+
 
 class HoppingFailureEvidenceTest(unittest.TestCase):
     def test_shared_hysteria_cases_use_the_verified_binary_pin(self):

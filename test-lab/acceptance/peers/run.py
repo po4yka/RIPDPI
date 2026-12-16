@@ -133,6 +133,20 @@ def awg_success(output, name):
     )
 
 
+def awg_transcript(matrix):
+    """Print the runner's per-case logs as the banner and MTU sessions that awg_success verifies."""
+    results = matrix / "results.json"
+    if not results.is_file():
+        return
+    for index, item in enumerate(json.loads(results.read_text())["cases"]):
+        if index == 0:
+            print(f"Independent peer: amneziawg-go {item['peer_version']} ({item['peer_sha']}); "
+                  f"sha256={item['peer_binary_sha256']}")
+        log = matrix / f"{item['peer_version']}-{item['profile']}-{item['scenario']}-{item['mtu']}" / "runtime.log"
+        for line in log.read_text(errors="replace").splitlines():
+            print(f"MTU {item['mtu']}, {line}" if re.fullmatch(r"session \d+", line) else line)
+
+
 @contextmanager
 def capture(path):
     """Capture both Python output and inherited child descriptors in private artifacts."""
@@ -282,8 +296,15 @@ def execute(case, args, result):
             args.cache_dir, oracle["peer_go_toolchain"]()
         )
         result["peer_identity"]["compiler"] = identity
-        with environment(go_env):
-            oracle["run"]()
+        matrix = args.out_dir / "awg"
+        try:
+            with environment(go_env):
+                oracle["run"](["--peer", case["peer_identity"]["version"], "--profile", "awg-3.1-ranges-v1",
+                               "--scenario", "payload", "--output-dir", str(matrix)])
+        except SystemExit as error:
+            raise RuntimeError(f"AWG interop runner exited: {error.code}") from error
+        finally:
+            awg_transcript(matrix)
     elif driver == "hysteria2-hopping":
         checked(cargo_command(endpoint_case(case), True), RUST)
         result["_peer_cleanup"] = {"passed": True}

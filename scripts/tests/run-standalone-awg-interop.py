@@ -153,14 +153,14 @@ def run_case(binary: Path, test_binary: Path, case: Path, env: dict[str, str], c
                 terminate_process_group(peer)
 
 
-def run() -> None:
+def run(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--peer", action="append", choices=PEERS)
     parser.add_argument("--profile", action="append", choices=PROFILES)
     parser.add_argument("--scenario", action="append", choices=("payload", "small-datagrams", *WIRE.TIMER_SCENARIOS, *WIRE.COOKIE_SCENARIOS, *WIRE.NEGATIVE_SCENARIOS))
     parser.add_argument("--output-dir", type=Path, default=ROOT / "build/reports/awg-standalone" / str(time.time_ns()))
     parser.add_argument("--candidate-patch", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     output = args.output_dir.resolve()
     status = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, text=True)
     if status and not args.candidate_patch:
