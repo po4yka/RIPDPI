@@ -30,21 +30,6 @@
 //! opens `direct-tcpip` channels; [`SshClient::close`] cancels transport I/O and joins
 //! construction and session work. Drop signals cancellation only; it is not proof
 //! of completed shutdown. The relay descriptor uses one session per flow.
-//!
-//! ## Prerelease crypto in the auth path
-//!
-//! `russh` 0.62.7 pulls **prerelease crypto** into the SSH authentication path:
-//! `rsa 0.10.0-rc`, `ed25519-dalek 3.0-pre`, `ssh-key 0.7-rc`, `p521 0.14-rc`,
-//! and `ml-kem`. These `-rc` / `-pre` releases have not gone through a stable
-//! release's audit/freeze cycle. RIPDPI ships them because no `russh` release
-//! without prerelease transitive crypto exists yet; the `rsa` exposure
-//! specifically is documented as not-practically-exploitable in
-//! `native/rust/deny.toml` (RUSTSEC-2023-0071), because SSH publickey auth signs
-//! the session identifier rather than attacker-chosen plaintext.
-//!
-//! TODO(author): revisit and bump to stable-deps once `russh` ships a release
-//! without `-rc` / `-pre` transitive crypto (rsa, ed25519-dalek, ssh-key, p521,
-//! ml-kem). Tracking: epic-extended-outbound-protocol-support.
 
 mod client;
 mod config;

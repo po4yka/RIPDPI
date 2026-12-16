@@ -28,11 +28,17 @@ pub fn validate_secret_key_resources(secret: &str) -> Result<(), Error> {
     }
     let (format, secret) = read_pem(secret)?;
     match format {
-        Some(Format::Openssh) => match PrivateKey::from_bytes(&secret)?.kdf() {
-            SshKdf::None => Ok(()),
-            SshKdf::Bcrypt { rounds, .. } if (1..=64).contains(rounds) => Ok(()),
-            _ => Err(Error::KeyResourceLimit),
-        },
+        Some(Format::Openssh) => {
+            // ssh-key rejects some round counts itself with a generic error; check the header first.
+            if openssh_bcrypt_rounds(&secret).is_some_and(|rounds| !(1..=64).contains(&rounds)) {
+                return Err(Error::KeyResourceLimit);
+            }
+            match PrivateKey::from_bytes(&secret)?.kdf() {
+                SshKdf::None => Ok(()),
+                SshKdf::Bcrypt { rounds, .. } if (1..=64).contains(rounds) => Ok(()),
+                _ => Err(Error::KeyResourceLimit),
+            }
+        }
         Some(Format::Pkcs8Encrypted) => validate_pkcs8_resources(EncryptedPrivateKeyInfoRef::from_der(&secret)?),
         Some(Format::Pkcs8) => {
             // The decoder also accepts encrypted DER under plain PEM armor.
@@ -43,6 +49,30 @@ pub fn validate_secret_key_resources(secret: &str) -> Result<(), Error> {
         }
         _ => Ok(()),
     }
+}
+
+/// Read the bcrypt round count from an `openssh-key-v1` header without decoding the key.
+fn openssh_bcrypt_rounds(der: &[u8]) -> Option<u32> {
+    fn take<'a>(input: &mut &'a [u8], len: usize) -> Option<&'a [u8]> {
+        let (head, rest) = input.split_at_checked(len)?;
+        *input = rest;
+        Some(head)
+    }
+    fn u32_be(input: &mut &[u8]) -> Option<u32> {
+        take(input, 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+    }
+    fn string<'a>(input: &mut &'a [u8]) -> Option<&'a [u8]> {
+        let len = usize::try_from(u32_be(input)?).ok()?;
+        take(input, len)
+    }
+    let mut input = der.strip_prefix(b"openssh-key-v1\0")?;
+    string(&mut input)?;
+    if string(&mut input)? != b"bcrypt" {
+        return None;
+    }
+    let mut options = string(&mut input)?;
+    string(&mut options)?;
+    u32_be(&mut options)
 }
 
 fn validate_pkcs8_resources(info: EncryptedPrivateKeyInfoRef<'_>) -> Result<(), Error> {

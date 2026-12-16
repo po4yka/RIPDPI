@@ -242,11 +242,8 @@ ripdpi-mieru = { path = "crates/protocols/ripdpi-mieru" }
 ripdpi-network-time = { path = "crates/foundation/ripdpi-network-time" }
 ripdpi-wireguard-ws = { path = "crates/wireguard/ripdpi-wireguard-ws" }
 ripdpi-ssh = { path = "crates/protocols/ripdpi-ssh" }
-# russh 0.62.4 exact-pins the SSH relay's RustCrypto graph. Some transitive
-# primitives (rsa, ssh-key, ssh-cipher) remain release candidates and ship in every
-# build via the always-on SSH relay. Track the remaining upstream stabilization in
-# deny.toml [advisories] "Known RC-crypto exposure" and Eugeny/russh #697 / PR #702.
-russh = "=0.65.1"
+# Exact pin: vendor/russh carries local patches against this release (README.ripdpi.md).
+russh = "=0.66.2"
 criterion = { version = "0.8", features = ["html_reports"] }
 enum-map = "3"
 arti-client = { version = "0.49.0", default-features = false, features = ["tokio", "rustls", "pt-client", "bridge-client", "onion-service-client", "static-sqlite"] }
