@@ -315,9 +315,7 @@ class XrayProviderE2ETest {
         runBlocking { controller.stop() }
         awaitUntil { state.status.value.first == AppStatus.Halted }
         ensureLocalNetworkAccessGranted(context)
-        if (android.os.Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi) {
-            ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
-        }
+        ensureProbeLocalNetworkAccessGranted()
         ensureVpnConsentGranted(context)
         manifest = readControl("manifest")
         udpBridge = TestUdpBridge.fromArguments()
@@ -864,6 +862,7 @@ class XrayProviderE2ETest {
             fun startHysteria(
                 pin: String,
                 automaticSelection: Boolean = false,
+                expectRunning: Boolean = true,
             ) {
                 runBlocking { controller.stop() }
                 awaitServiceStatus(state, AppStatus.Halted, Mode.VPN, timeoutMs = 30_000)
@@ -898,7 +897,7 @@ class XrayProviderE2ETest {
                     if (automaticSelection) automatic.selectPrimaryBeforeStart()
                     assertTrue(controller.start(Mode.VPN) is ServiceStartResult.Accepted)
                 }
-                awaitServiceStatus(state, AppStatus.Running, Mode.VPN, timeoutMs = 30_000)
+                if (expectRunning) awaitServiceStatus(state, AppStatus.Running, Mode.VPN, timeoutMs = 30_000)
             }
             try {
                 automatic.prepareStandalonePreflight()
@@ -907,13 +906,17 @@ class XrayProviderE2ETest {
                 awaitOwnedPeerEcho("predelivered-reserve")
                 runBlocking { controller.stop() }
                 awaitServiceStatus(state, AppStatus.Halted, Mode.VPN)
-                startHysteria("0".repeat(64))
-                bindTestProcessDnsProbeService(10_000).use { probe ->
-                    assertTrue(probe.awaitVpnDefaultNetwork(10_000))
-                    val before = readControl("transport-receipts").getJSONArray("receipts").length()
-                    assertFalse(probe.transfer("download", "hysteria-wrong-pin", port = transportPort).getBoolean("ok"))
-                    assertEquals(before, readControl("transport-receipts").getJSONArray("receipts").length())
+                val receiptsBeforeWrongPin = readControl("transport-receipts").getJSONArray("receipts").length()
+                lastFailure = null
+                startHysteria("0".repeat(64), expectRunning = false)
+                awaitUntil(timeoutMs = 30_000, failureMessage = { "Wrong pin did not fail the start: $lastFailure" }) {
+                    lastFailure == "Relay server could not be reached"
                 }
+                awaitServiceStatus(state, AppStatus.Halted, Mode.VPN, timeoutMs = 30_000)
+                assertEquals(
+                    receiptsBeforeWrongPin,
+                    readControl("transport-receipts").getJSONArray("receipts").length(),
+                )
                 val qualityBefore = completedQualityProbeCount()
                 startHysteria(manifest.getString("hysteriaCertificatePin"), automaticSelection = true)
                 val primaryApplied = automatic.awaitPrimary()

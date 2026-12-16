@@ -947,6 +947,12 @@ fun ensureLocalNetworkAccessGranted(context: Context) {
     }
 }
 
+fun ensureProbeLocalNetworkAccessGranted() {
+    if (Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi) {
+        ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
+    }
+}
+
 fun selectReachableFixtureManifest(
     context: Context,
     fixture: FixtureManifestDto,
@@ -2138,6 +2144,18 @@ fun socksTcpRoundTrip(
         socket.getOutputStream().write(payload)
         socket.getOutputStream().flush()
         DataInputStream(socket.inputStream).readExact(payload.size)
+    }
+
+fun socksTcpRequestResponse(
+    proxyPort: Int,
+    host: String,
+    port: Int,
+    request: ByteArray,
+): ByteArray =
+    socksConnect(proxyPort, host, port).use { socket ->
+        socket.getOutputStream().write(request)
+        socket.getOutputStream().flush()
+        socket.getInputStream().readBytes()
     }
 
 fun directTcpRoundTrip(

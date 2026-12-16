@@ -562,6 +562,7 @@ def start_migration_peer(
             run_id,
             "--client-id",
             client_id,
+            "--connectivity-check",
         ]
         + (["--bind-host", host, "--advertise-host", host] if host else []),
         out / f"{name}-peer.log",
@@ -1354,7 +1355,8 @@ def main() -> int:
                     + (["--debug"] if args.xray_debug else [])
                     + (
                         ["--connectivity-check"]
-                        if args.scenario == "android-own-server-vless"
+                        if args.scenario
+                        in ("android-own-server-vless", "android-migration")
                         else []
                     ),
                     out / "peer.log",

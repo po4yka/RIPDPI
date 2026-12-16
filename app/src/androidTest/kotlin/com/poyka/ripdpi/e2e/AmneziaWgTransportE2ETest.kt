@@ -94,7 +94,7 @@ class AmneziaWgTransportE2ETest {
             runBlocking { controller.stop() }
             awaitUntil { state.status.value.first == AppStatus.Halted }
             ensureLocalNetworkAccessGranted(context)
-            ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
+            ensureProbeLocalNetworkAccessGranted()
             ensureVpnConsentGranted(context)
             val manifest = JSONObject(control("manifest"))
             bridge = TestUdpBridge.fromArguments()

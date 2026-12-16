@@ -142,7 +142,7 @@ class MigrationTransportE2ETest {
             runBlocking { controller.stop() }
             awaitUntil { state.status.value.first == AppStatus.Halted }
             ensureLocalNetworkAccessGranted(context)
-            ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
+            ensureProbeLocalNetworkAccessGranted()
             ensureVpnConsentGranted(context)
             val certificate =
                 CertificateFactory.getInstance("X.509").generateCertificate(
@@ -200,8 +200,9 @@ class MigrationTransportE2ETest {
             assertFalse(requireNotNull(imported.subscription).mirrors.mirrors.isEmpty())
 
             fun activate(member: String) {
+                runBlocking { controller.stop() }
+                awaitUntil { state.status.value.first == AppStatus.Halted }
                 runBlocking {
-                    controller.stop()
                     selections.select(groupId, member)
                     assertTrue(controller.start(Mode.VPN) is ServiceStartResult.Accepted)
                 }
