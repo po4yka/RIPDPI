@@ -947,6 +947,12 @@ fun ensureLocalNetworkAccessGranted(context: Context) {
     }
 }
 
+fun ensureProbeLocalNetworkAccessGranted() {
+    if (Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi) {
+        ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
+    }
+}
+
 fun selectReachableFixtureManifest(
     context: Context,
     fixture: FixtureManifestDto,

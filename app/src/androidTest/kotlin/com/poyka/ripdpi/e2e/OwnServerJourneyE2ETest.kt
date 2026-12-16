@@ -18,7 +18,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.network.LocalNetworkPermissionApi
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.integration.RipDpiKaspressoTest
@@ -91,9 +90,7 @@ class OwnServerJourneyE2ETest :
         )
         check(isLikelyEmulator()) { "The own-server journey runs on a leased emulator" }
         ensureLocalNetworkAccessGranted(context)
-        if (android.os.Build.VERSION.SDK_INT >= LocalNetworkPermissionApi) {
-            ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
-        }
+        ensureProbeLocalNetworkAccessGranted()
         ensureVpnConsentGranted(context)
     }
 

@@ -315,9 +315,7 @@ class XrayProviderE2ETest {
         runBlocking { controller.stop() }
         awaitUntil { state.status.value.first == AppStatus.Halted }
         ensureLocalNetworkAccessGranted(context)
-        if (android.os.Build.VERSION.SDK_INT >= com.poyka.ripdpi.data.network.LocalNetworkPermissionApi) {
-            ensureLocalNetworkAccessGranted(InstrumentationRegistry.getInstrumentation().context)
-        }
+        ensureProbeLocalNetworkAccessGranted()
         ensureVpnConsentGranted(context)
         manifest = readControl("manifest")
         udpBridge = TestUdpBridge.fromArguments()
