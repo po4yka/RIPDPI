@@ -69,7 +69,7 @@ Work is done when the requested change is implemented, its relevant gate passes 
 
 ## Change discipline
 
-Load the `ponytail` skill at the start of every task that writes, fixes, or refactors code, and follow it at the `full` level unless the user picks another. It decides how little to build; this file decides what must be verified, so required tests, gates, contracts, and safety rules stay in scope. Use `ponytail-review` for a lean-code review of a diff and `ponytail-audit` for a whole-repository audit; neither replaces a required `pr-reviewer` pass (see Skills and subagents). Where Ponytail and this file differ, this file wins: an existing test that covers the behavior, or the gate above, meets Ponytail's "one small test or self-check", and a new test follows the test rule. The skills are vendored from upstream; see `.agents/vendor/ponytail/README.md` for source, license, and updates.
+Load the `ponytail` skill at the start of every task that writes, fixes, or refactors code, and follow it at the `full` level unless the user picks another. It decides how little to build; this file decides what must be verified, so required tests, gates, contracts, and safety rules stay in scope. Use `ponytail-review` for a lean-code review of a diff and `ponytail-audit` for a whole-repository audit; neither replaces a required `pr-reviewer` pass (see Skills and subagents). A user instruction in the current conversation outranks any skill text. Where Ponytail and this file differ, this file wins: an existing test that covers the behavior, or the gate above, meets Ponytail's "one small test or self-check", and a new test follows the test rule. The skills are vendored from upstream; see `.agents/vendor/ponytail/README.md` for source, license, and updates.
 
 Investigate in proportion to the task's uncertainty and impact. Locate code with a targeted `git grep -n` or a known path, then read only the range you need from a large file instead of printing whole files. Bound command output (`| head`, `--stat`, `-l`, or a log file plus `tail`). Reuse findings while their inputs are unchanged: do not reread an unedited file or repeat a search. Wait for a background command's completion notice instead of polling its log. Delegate only independent, substantial work, such as a broad audit or a long test run; give the delegate the findings you already have, and do not repeat its search afterward.
 
@@ -128,7 +128,7 @@ Module ownership and the native artifact table live in `docs/architecture/ARCHIT
 
 Skills live in `.agents/skills/`; `.claude/skills/` and `.github/skills/` are symlink mirrors. Subagents are defined in `.claude/agents/` and `.codex/agents/` under the same names. `just harness-check` validates both.
 
-- Before you commit a substantial behavior change, a contract change, or a Rust diff that matches the gate in `llm-rust-prompts.md`, get an independent `pr-reviewer` pass. It applies the unsafe Rust, JNI, and async checklists in `.agents/review/` when the diff matches. For a small or mechanical change, inspect your own diff instead.
+- Before you commit a substantial behavior change, a contract change, or a Rust diff that matches the gate in `llm-rust-prompts.md`, get an independent `pr-reviewer` pass and give it the commit range or the patch file. It applies the unsafe Rust, JNI, and async checklists in `.agents/review/` when the diff matches. For a small or mechanical change, inspect your own diff instead.
 - Delegate long Android test runs and their triage to `android-test-runner`.
 
 The review agent never modifies files.

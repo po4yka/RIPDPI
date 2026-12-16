@@ -47,14 +47,14 @@ If `android` is absent, do not make claims about JNI or libnativehelper contract
 - Long-lived Java object references must use `env.new_global_ref()` -> `GlobalRef`
 - Verify `GlobalRef` is stored in `OnceCell`/`OnceLock`, not in raw statics
 - Check for use-after-free: `GlobalRef` must outlive any thread that uses it
-- `JavaVM::from_raw(vm.get_raw())` clones MUST carry a formal `// SAFETY:` comment documenting liveness; inspect the current adapter implementation rather than relying on historical line anchors.
+- `JavaVM::from_raw(vm.get_raw())` clones must carry a formal `// SAFETY:` comment documenting liveness; inspect the current adapter implementation rather than relying on historical line anchors.
 
 ### `JNI_OnLoad` uniform pattern (all 5 cdylib crates)
 
 Audit `JNI_OnLoad` in `ripdpi-android`, `ripdpi-tunnel-android`, `ripdpi-relay-android`, `ripdpi-warp-android`, and `ripdpi-amneziawg-android`. Locate symbols at runtime with `rg`; do not carry line-number snapshots in the profile.
 
 When reviewing a diff that adds a new JNI adapter crate OR modifies an existing `JNI_OnLoad`, verify the diff preserves this pattern:
-- `install_panic_hook()` runs INSIDE `catch_unwind` (so hooks are installed even if earlier init fails).
+- `install_panic_hook()` runs inside `catch_unwind` (so hooks are installed even if earlier init fails).
 - The outer match returns `JNI_ERR` on the panic arm, not 0 (0 means "requested JNI version unsupported" which is a different failure mode).
 - Any new `extern "system" fn Java_*` method uses `EnvUnowned::with_env` + `into_outcome`.
 
@@ -91,7 +91,7 @@ rg "TcpStream::connect|UdpSocket::bind|mio::net::TcpSocket::connect|tokio::net::
 ```
 For each hit, walk up the call chain. If the target is loopback (127.0.0.1, [::1], or matched by the SOCKS5 local-bind address constants), accept silently. Otherwise verify a `protect_socket` / `vpn_protect` / equivalent call precedes it. Missing protect = CRITICAL.
 
-Forbidden alternative: `NetdClient.h::protectFromVpn` is NOT part of the NDK ABI. Flag any reference as CRITICAL.
+Forbidden alternative: `NetdClient.h::protectFromVpn` is not part of the NDK ABI. Flag any reference as CRITICAL.
 
 Reference: `.claude/rules/vpnservice-protect-invariant.md`.
 

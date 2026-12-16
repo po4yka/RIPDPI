@@ -15,16 +15,16 @@ paths:
 
 ## Android VPN Service lifecycle invariants
 
-Android's process model imposes constraints that Rust code rarely encounters elsewhere: `SIGKILL` from LMK with no Drop running, Doze freezer-cgroup suspension, App Standby Buckets demoting Foreground Services, JNI-shutdown deadlocks. This rule documents the invariants that Rust code MUST honor.
+Android's process model imposes constraints that Rust code rarely encounters elsewhere: `SIGKILL` from LMK with no Drop running, Doze freezer-cgroup suspension, App Standby Buckets demoting Foreground Services, JNI-shutdown deadlocks. This rule documents the invariants that Rust code must honor.
 
 ### State persistence — assume process death
 
-Low Memory Killer (LMK) terminates the process with `SIGKILL`. NO Drop runs. NO `tokio::runtime::Runtime::shutdown_background()` runs. Any state required across a kill cycle MUST be persisted via:
+Low Memory Killer (LMK) terminates the process with `SIGKILL`. No Drop runs, and no `tokio::runtime::Runtime::shutdown_background()` runs. Persist any state required across a kill cycle through one of:
 
 - DataStore for settings or Room for diagnostics/runtime history — durability is owned by the repository layer.
 - For small native state only (`< 1 KiB`, infrequent updates): write a temporary file, explicitly `fsync`, then atomically rename it.
 
-Writing required state without the repository's durable store or an fsynced atomic file is FORBIDDEN. The next LMK kill may discard it.
+Do not write required state without the repository's durable store or an fsynced atomic file: the next LMK kill may discard it.
 
 ### Tokio runtime shutdown — avoid the self-deadlock
 
@@ -32,10 +32,10 @@ If a JNI method runs inside a tokio task (via `block_on`), and that method tries
 
 1. `Service.onDestroy()` → JNI callback `daemon_shutdown()`.
 2. `daemon_shutdown` sends a `Shutdown` command over an mpsc channel and returns immediately.
-3. The tokio main loop receives `Shutdown`, completes in-flight work, drops the runtime from OUTSIDE a tokio context.
+3. The tokio main loop receives `Shutdown`, completes in-flight work, drops the runtime from outside a tokio context.
 4. `JNI_OnUnload` then runs cleanly.
 
-NEVER call `runtime.block_on(runtime.shutdown_*)` from a JNI method.
+Do not call `runtime.block_on(runtime.shutdown_*)` from a JNI method: the runtime then waits for itself.
 
 ### Foreground Service contract
 
@@ -67,7 +67,7 @@ An unhandled SIGPIPE terminates the process by signal; it is not a Rust panic an
 
 ### Process death simulation in tests
 
-CI matrix MUST include `adb shell am kill <package>` mid-session and verify the next session reconstructs state correctly. Without this, persistence regressions ship unnoticed.
+`app/src/androidTest/kotlin/com/poyka/ripdpi/lifecycle/ProcessDeathReconstructionTest.kt` kills the process with `adb shell am kill` mid-session and checks that the next session reconstructs its state. Extend it when you add state that must survive a kill; without that coverage a persistence regression ships unnoticed.
 
 ### Detecting an Android 17 memory-limiter kill
 

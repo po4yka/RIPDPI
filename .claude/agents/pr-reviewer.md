@@ -19,8 +19,8 @@ If `android` is absent, do not make claims about API deprecations, replacement A
 
 ## Workflow
 
-1. Run `git -c core.fsmonitor=false diff` to see staged/unstaged changes
-2. If no diff, run `git -c core.fsmonitor=false diff HEAD~1` for the last commit
+1. When the caller gives a commit range or a patch file, review exactly that (`git -c core.fsmonitor=false diff <range>`).
+2. Otherwise run `git -c core.fsmonitor=false diff HEAD` for the staged and unstaged changes. If it is empty, review the last commit with `git -c core.fsmonitor=false show HEAD`.
 3. Identify which modules are touched (Kotlin, Rust, proto, Gradle, CI)
 4. Apply the review checklist below to every changed file
 5. Output findings grouped by severity
@@ -45,7 +45,7 @@ When the caller names one of these files and a crate, audit that crate with the 
 - No undefined behavior: aliasing, alignment, lifetime violations
 
 ### Baseline Policy (CRITICAL)
-- NEVER extend detekt baselines, lint baselines, or LoC baselines
+- A diff never extends detekt baselines, lint baselines, or LoC baselines
 - If a baseline file is modified to add suppressions, flag as CRITICAL
 - New code must pass `./gradlew staticAnalysis` without baseline changes
 - Check: `config/detekt/detekt.yml`, any `*baseline*.xml` files
@@ -56,7 +56,7 @@ When the caller names one of these files and a crate, audit that crate with the 
 
 ### Rust Supply Chain Policy
 - Any new dependency added to `native/rust/crates/*/*/Cargo.toml` or `workspace.dependencies` requires a PR comment confirming `cargo deny --locked --manifest-path native/rust/Cargo.toml check` ran cleanly locally.
-- Any new entry added to `native/rust/deny.toml`'s `[advisories].ignore` list MUST include: (a) RUSTSEC ID, (b) `reason` string, (c) a PR-trailing issue link or TODO(author) tracking comment. Missing any of these is a CRITICAL finding.
+- Any new entry added to `native/rust/deny.toml`'s `[advisories].ignore` list must include: (a) RUSTSEC ID, (b) `reason` string, (c) a PR-trailing issue link or TODO(author) tracking comment. Missing any of these is a CRITICAL finding.
 - Flag typosquat-prone crate names (async-*, *-log, *-rust, *-print*, crypto/hash utilities) for extra scrutiny per the September and December 2025 crates.io incidents.
 
 ### Protobuf Schema Evolution

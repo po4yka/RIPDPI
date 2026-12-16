@@ -23,7 +23,7 @@ Known concentrations (verify current state before auditing):
 2. **For each `async fn`:**
    - Confirm a `# Cancel safety:` rustdoc block exists.
    - The block must classify as one of: `cancel-safe: <reason>`, `cancel-safe except for fairness: <reason>`, `NOT cancel-safe: <reason>`, `conditionally cancel-safe: <reason>`.
-   - The reason must reference concrete `.await` points and the state they would leave behind on cancellation. "cancel-safe because idempotent" is REJECTED — idempotence is a property of operations, not scheduling.
+   - The reason must reference concrete `.await` points and the state they would leave behind on cancellation. "cancel-safe because idempotent" is not an accepted reason: idempotence is a property of operations, not scheduling.
    - If the function `.await`s on `read_exact`, `write_all`, `sqlx::Transaction::commit`, or `Notify::notified` (bare), the cancel-safe claim is suspect.
 3. **For each `tokio::select!`:**
    - Every arm's future must be cancel-safe, OR the arm must be using `tokio::pin!` + manual hold pattern.

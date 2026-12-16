@@ -77,7 +77,7 @@ When auditing a diff that touches `ripdpi-privileged-ops/src/linux/`, check each
 
 ## `extern` boundary `catch_unwind` audit
 
-Every `pub extern "C" fn` / `pub extern "system" fn` body MUST terminate a panic before the function returns (a panic unwinding across an `extern` boundary is UB).
+Every `pub extern "C" fn` / `pub extern "system" fn` body must terminate a panic before the function returns (a panic unwinding across an `extern` boundary is UB).
 
 Grep pattern: `rg 'pub extern "(C|system)"' native/rust/ --type rust -B 2 -A 10`
 
