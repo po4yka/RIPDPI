@@ -62,8 +62,6 @@ PROMPT.md
 # Per-workspace agent scratch state (e.g. native/rust/.claude/agent-memory/)
 native/rust/.claude/
 security-audit-report.*
-.omc/
-.omo/
 docs/superpowers/
 
 # Local-only regulatory-framing review skill (Claude Code + Codex).
