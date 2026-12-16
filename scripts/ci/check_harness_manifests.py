@@ -197,7 +197,6 @@ def validate_claude_agents(names: set[str]) -> None:
             raise ValueError(f"{path.relative_to(REPO_ROOT)}: unknown skill preloads {missing}")
         tools = metadata.get("tools", "")
         tool_names = {item.strip() for item in tools.split(",")} if isinstance(tools, str) else set()
-        # Claude Code adds Write and Edit to an agent that declares `memory`.
         mutating_tools = not tool_names.isdisjoint({"Write", "Edit"}) or "memory" in metadata
         if path.stem in READ_ONLY_AGENTS and mutating_tools:
             raise ValueError(f"{path.relative_to(REPO_ROOT)}: read-only audit agent must not have Write/Edit tools")
