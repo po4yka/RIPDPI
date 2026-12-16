@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -81,6 +83,18 @@ class HookPolicyTest(unittest.TestCase):
             result.stdout.splitlines(),
             ["native/rust/crates/one/src/lib.rs", "native/rust/crates/two/src/lib.rs"],
         )
+
+    def test_subagent_stop_log_flags_only_an_empty_final_message(self) -> None:
+        script = ROOT / ".claude/scripts/subagent-stop-audit-log.sh"
+        with tempfile.TemporaryDirectory() as directory:
+            for message in ("Замечаний нет.", ""):
+                payload = {"agent_type": "pr-reviewer", "agent_id": "a1", "last_assistant_message": message}
+                subprocess.run(
+                    ["bash", str(script)], input=json.dumps(payload), text=True, check=True, cwd=directory,
+                    env={"PATH": os.environ["PATH"]},
+                )
+            lines = (Path(directory) / ".claude/logs/subagent-stop.log").read_text().splitlines()
+        self.assertEqual([" WARNING " in line for line in lines], [False, False, True])
 
     def test_committed_hook_manifests_cover_enforcement_events(self) -> None:
         # Claude Code edits arrive as Edit/Write; Codex edits arrive as apply_patch.

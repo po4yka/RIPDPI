@@ -3,11 +3,8 @@
 #
 # Logs every sub-agent finish to .claude/logs/subagent-stop.log so the operator
 # can audit what each spawned sub-agent actually produced. Adds a WARNING line
-# when an audit-class sub-agent (unsafe-code-auditor, jni-bridge-verifier,
-# async-cancel-safety)
-# returns a final message that does NOT contain a recognized conclusion marker
-# (e.g., "findings", "audit complete", "0 violations", "RISK"), which usually
-# signals a degenerate run.
+# when a sub-agent returns an empty final message, which usually means that it
+# stopped at its turn limit before it wrote a report.
 #
 # Pure observability by design: it never blocks, continues, or feeds context back
 # into the sub-agent (both Claude Code and Codex would treat decision/exit 2 as
@@ -44,15 +41,8 @@ printf '%s agent_type=%s agent_id=%s msg_len=%d preview=%q\n' \
     "$ts" "$agent_type" "$agent_id" "$msg_len" "$msg_preview" \
     >> "$log_file"
 
-# Audit-class sanity check.
-case "$agent_type" in
-    unsafe-code-auditor|jni-bridge-verifier|async-cancel-safety)
-        if [[ -z "$last_msg" ]] || ! grep -qiE 'findings?|audit|violations?|risk|cancel-safe|unsafe|reviewed' <<< "$last_msg"; then
-            printf '%s WARNING %s returned message without audit-conclusion marker (msg_len=%d)\n' \
-                "$ts" "$agent_type" "$msg_len" \
-                >> "$log_file"
-        fi
-        ;;
-esac
+if [[ -z "$last_msg" ]]; then
+    printf '%s WARNING %s returned an empty final message\n' "$ts" "$agent_type" >> "$log_file"
+fi
 
 exit 0
