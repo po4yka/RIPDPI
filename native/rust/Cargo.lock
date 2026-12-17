@@ -6631,13 +6631,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ripdpi-runtime-dns-cache"
-version = "0.1.0"
-dependencies = [
- "lru",
-]
-
-[[package]]
 name = "ripdpi-runtime-platform"
 version = "0.1.0"
 dependencies = [
@@ -7214,9 +7207,9 @@ name = "ripdpi-ws-bootstrap"
 version = "0.1.0"
 dependencies = [
  "local-network-fixture",
+ "lru",
  "ripdpi-dns-resolver",
  "ripdpi-proxy-config",
- "ripdpi-runtime-dns-cache",
  "ripdpi-runtime-platform",
  "ripdpi-ws-transport-port",
  "socket2",

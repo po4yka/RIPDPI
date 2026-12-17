@@ -118,8 +118,8 @@ impl ProxyHostLookup<'_> {
                 };
                 io::Error::new(kind, err)
             })?;
-        if let Some(&ip) = candidates.first() {
-            record_successful_resolver(host, &self.scope.context, ip, self.scope.network_scope.as_deref());
+        if !candidates.is_empty() {
+            record_successful_resolver(host, &self.scope.context, self.scope.network_scope.as_deref());
         }
         Ok(candidates)
     }
@@ -186,14 +186,14 @@ impl ProxyHostLookup<'_> {
         if let Some(ip) =
             resolve_first_ip(&self.scope.resolver, host, DNS_RECORD_TYPE_A, |ip| ip.is_ipv4(), should_cancel)?
         {
-            record_successful_resolver(host, &self.scope.context, ip, self.scope.network_scope.as_deref());
+            record_successful_resolver(host, &self.scope.context, self.scope.network_scope.as_deref());
             return Ok(SocketAddr::new(ip, 0));
         }
         if ipv6_enabled
             && let Some(ip) =
                 resolve_first_ip(&self.scope.resolver, host, DNS_RECORD_TYPE_AAAA, |ip| ip.is_ipv6(), should_cancel)?
         {
-            record_successful_resolver(host, &self.scope.context, ip, self.scope.network_scope.as_deref());
+            record_successful_resolver(host, &self.scope.context, self.scope.network_scope.as_deref());
             return Ok(SocketAddr::new(ip, 0));
         }
 

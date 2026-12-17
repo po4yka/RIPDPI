@@ -12,19 +12,19 @@ The 2026-06-10 architecture audit flagged diagnostics prune candidates. Re-verif
 
 - **`ripdpi-diagnostics-parsers`** — genuine no-runtime-consumer prune candidate. It IS documented (`NATIVE_RUST.md:260`, "Prune candidate unless parser extraction is revived"; also listed at `:435`). The open work is the verdict + metadata, not adding it to the table.
 - **`ripdpi-diagnostics-probes`** — NOT an orphan. It is documented as **Keep** (`NATIVE_RUST.md:262`), has real runtime consumers (`ripdpi-diagnostics-runner`, `feature-contract-harness`), and is non-empty (many probe modules + a 185-line `lib.rs`). Drop it from any prune list. (The earlier "empty scaffold / no consumers / not in NATIVE_RUST.md" claim was wrong.)
-- **Known prune candidates still present** — `ripdpi-routing`, `ripdpi-diagnostics-net`, `ripdpi-runtime-dns-cache` (one consumer: `ripdpi-ws-bootstrap`), `ripdpi-protocol-detect`, `ripdpi-protocol-loopback`.
+- **Known prune candidates still present** — `ripdpi-routing`, `ripdpi-diagnostics-net`, `ripdpi-protocol-detect`, `ripdpi-protocol-loopback`.
 
 Each unreferenced crate adds compile time and obscures the live architecture.
 
 ## Proposed change
 
 1. For `ripdpi-diagnostics-parsers` (the only genuine no-consumer crate of the two): decide — (a) delete if dead, or (b) keep with an explicit verdict ("scaffold for planned feature X") recorded under `[workspace.metadata.ripdpi] planned-crates` so the intent is visible. `ripdpi-diagnostics-probes` needs no action — it is a documented Keep with live consumers.
-2. For the five known prune candidates: either delete, or record under `[workspace.metadata.ripdpi] prune-candidates` in the workspace `Cargo.toml`.
+2. For the four known prune candidates: either delete, or record under `[workspace.metadata.ripdpi] prune-candidates` in the workspace `Cargo.toml`.
 3. Add a CI rule that fails if a crate not on the prune/planned list gains a new direct dep on a prune-candidate crate (freezes accidental coupling without forcing immediate deletion).
 
 ## Acceptance criteria
 
-- [ ] PR states a verdict for each of the two new orphans and the five prune candidates.
+- [ ] PR states a verdict for each of the two new orphans and the four prune candidates.
 - [ ] `NATIVE_RUST.md` lists every workspace crate (no undocumented crate remains) or the orphan is deleted.
 - [ ] `prune-candidates` / `planned-crates` metadata lists exist where crates are kept.
 - [ ] CI guard prevents new direct deps on prune-candidate crates.
@@ -33,7 +33,6 @@ Each unreferenced crate adds compile time and obscures the live architecture.
 ## Risks / open questions
 
 - Deleting a crate that a future planned task needs wastes the scaffold — prefer documenting-as-planned over deletion when intent is unclear; confirm against `ROADMAP.md` and open epics.
-- `ripdpi-runtime-dns-cache` has one real consumer (`ripdpi-ws-bootstrap`) — it is "prune candidate" only if that consumer is also retired; do not delete blindly.
 
 ## References
 
@@ -56,14 +55,14 @@ Define the observable completion contract for Triage undocumented orphan crates 
 
 ##### ADDED Requirements
 
-###### Requirement: REQ-RST-1786264762917099-001 — PR states a verdict for each of the two new orphans and the five prune candidat…
+###### Requirement: REQ-RST-1786264762917099-001 — PR states a verdict for each of the two new orphans and the four prune candidat…
 
-The RIPDPI implementation MUST satisfy this portfolio criterion: PR states a verdict for each of the two new orphans and the five prune candidates.
+The RIPDPI implementation MUST satisfy this portfolio criterion: PR states a verdict for each of the two new orphans and the four prune candidates.
 
 ####### Scenario: Verify criterion 1
 
 - **WHEN** the linked change is exercised under the conditions defined by the portfolio task
-- **THEN** the observed result MUST demonstrate that PR states a verdict for each of the two new orphans and the five prune candidates
+- **THEN** the observed result MUST demonstrate that PR states a verdict for each of the two new orphans and the four prune candidates
 
 ###### Requirement: REQ-RST-1786264762917099-002 — NATIVERUST.md lists every workspace crate (no undocumented crate remains) or th…
 

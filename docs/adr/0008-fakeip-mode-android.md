@@ -26,7 +26,7 @@ So the real question is not "build FakeIP" but "**expose MapDNS as a user-select
 mode**," and the spike's compatibility analysis must be read against that.
 
 The production default it would compete with is **Real IP + a route-aware cache**:
-[`ripdpi-runtime-dns-cache/src/route_aware_cache.rs`](../../native/rust/crates/runtime/ripdpi-runtime-dns-cache/src/route_aware_cache.rs) keys answers by `(domain, qtype, RouteDecision)` and stores the **real** IPs plus `ResolverPath` and `route_decision`. The "resolver-path metadata" the task says to compare against is `enum ResolverPath { BootstrapDirect, BootstrapProxy, TunneledDoh, SystemFallback }`, remembered per network-fingerprint scope key via [`NetworkDnsPathPreferenceStore.kt`](../../core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/NetworkDnsPathPreferenceStore.kt). This already delivers domain-aware routing **without** handing apps a synthetic IP.
+`ripdpi-runtime-dns-cache/src/route_aware_cache.rs` (removed, see the amendment below) keys answers by `(domain, qtype, RouteDecision)` and stores the **real** IPs plus `ResolverPath` and `route_decision`. The "resolver-path metadata" the task says to compare against is `enum ResolverPath { BootstrapDirect, BootstrapProxy, TunneledDoh, SystemFallback }`, remembered per network-fingerprint scope key via [`NetworkDnsPathPreferenceStore.kt`](../../core/diagnostics-data/src/main/kotlin/com/poyka/ripdpi/data/diagnostics/store/NetworkDnsPathPreferenceStore.kt). This already delivers domain-aware routing **without** handing apps a synthetic IP.
 
 ### Compatibility envelope (the spike's required flow coverage)
 
@@ -91,6 +91,10 @@ detail; no profile schema change, no new settings surface, no IPv6-mode matrix t
   `ResolverPath` metadata, which carry no synthetic-IP compatibility tax.
 - The spike task is closed as a documented no-go; its stale "no implementation exists"
   work-log note is corrected to point here and at the MapDNS docs.
+
+## Amendment (2026-12-17)
+
+The route-aware cache (`RouteAwareDnsCache` and its `ResolverPath`, `RouteDecision` and negative-cache types) never had a caller outside its own tests, so it was not the production default this ADR describes. It is removed together with the `ripdpi-runtime-dns-cache` crate. The production default is plain Real-IP resolution; the per-network resolver preference lives in `ripdpi-ws-bootstrap` (`resolver_selection_cache.rs`) and in `NetworkDnsPathPreferenceStore.kt`. The decision stands: it does not depend on that cache.
 
 ## Revisit Trigger
 

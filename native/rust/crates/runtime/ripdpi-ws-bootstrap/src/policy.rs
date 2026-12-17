@@ -1,22 +1,21 @@
-use std::net::IpAddr;
 use std::sync::LazyLock;
 
 use ripdpi_proxy_config::{
     ProxyDirectPathCapability, ProxyEncryptedDnsContext, ProxyRuntimeContext, active_network_scope,
 };
-use ripdpi_runtime_dns_cache::{ResolvedMapping, ResolverMappingCache, ResolverMappingKey, ResolverMappingSource};
 
 use crate::catalog::{
     PRIMARY_DOH_RESOLVER_ID, SECONDARY_DOH_RESOLVER_ID, WS_TUNNEL_PORT, default_encrypted_dns_context,
     primary_encrypted_dns_context, secondary_encrypted_dns_context,
 };
+use crate::resolver_selection_cache::{ResolverMappingCache, ResolverMappingKey, ResolverMappingSource};
 
 /// Process-wide learned resolver-selection cache, keyed by `(host, NetProfile)`
 /// where the NetProfile component is the ambient network scope
 /// ([`active_network_scope`]). It is consulted as the *default* resolver
 /// preference when no explicit per-host capability or runtime override applies,
 /// and populated on successful encrypted-DNS resolution. Entries age out on the
-/// family-cache 7-day TTL ([`ResolverMappingCache::DEFAULT_TTL`]).
+/// family-cache 7-day TTL.
 static RESOLVER_SELECTION_CACHE: LazyLock<ResolverMappingCache> = LazyLock::new(ResolverMappingCache::default);
 
 pub fn runtime_encrypted_dns_context_for_host(
@@ -50,13 +49,8 @@ pub(crate) fn runtime_encrypted_dns_context_for_host_with_default(
 /// resolutions on the same network prefer it. No-op when no network scope is
 /// published (caching stays disabled until the runtime publishes one) or when
 /// the context is not a learnable DoH preference.
-pub(crate) fn record_successful_resolver(
-    host: &str,
-    context: &ProxyEncryptedDnsContext,
-    resolved_ip: IpAddr,
-    network_scope: Option<&str>,
-) {
-    record_successful_resolver_in(&RESOLVER_SELECTION_CACHE, network_scope, host, context, resolved_ip);
+pub(crate) fn record_successful_resolver(host: &str, context: &ProxyEncryptedDnsContext, network_scope: Option<&str>) {
+    record_successful_resolver_in(&RESOLVER_SELECTION_CACHE, network_scope, host, context);
 }
 
 // ── selection / recording internals (cache + scope injected for tests) ─────────
@@ -84,7 +78,6 @@ pub(crate) fn record_successful_resolver_in(
     network_scope: Option<&str>,
     host: &str,
     context: &ProxyEncryptedDnsContext,
-    resolved_ip: IpAddr,
 ) {
     // No usable network scope => `(host, NetProfile)` caching is a no-op, so
     // selection behaves exactly as it did before the cache existed.
@@ -99,7 +92,7 @@ pub(crate) fn record_successful_resolver_in(
         return;
     }
     let key = ResolverMappingKey::new(host, scope);
-    cache.insert_default_ttl(key, ResolvedMapping { best_ip: resolved_ip, ip_family: resolved_ip.into(), source });
+    cache.insert_default_ttl(key, source);
     // Observability marker (per-resolution, not per-packet — infrequent). Lets a
     // device/instrumented test confirm the learned-resolver path actually fired.
     tracing::info!(
@@ -117,8 +110,8 @@ fn cached_encrypted_dns_context(
     cache: &ResolverMappingCache,
 ) -> Option<ProxyEncryptedDnsContext> {
     let scope = network_scope.filter(|value| !value.trim().is_empty())?;
-    let mapping = cache.lookup(&ResolverMappingKey::new(host, scope))?;
-    let context = encrypted_dns_context_for_source(&mapping.source)?;
+    let source = cache.lookup(&ResolverMappingKey::new(host, scope))?;
+    let context = encrypted_dns_context_for_source(&source)?;
     // Observability marker (per-resolution, not per-packet — infrequent).
     tracing::info!(
         target: "ripdpi::resolver_selection",
@@ -201,14 +194,6 @@ fn normalize_authority(value: &str) -> Option<String> {
 mod cache_tests {
     use super::*;
 
-    fn doh_secondary_mapping() -> ResolvedMapping {
-        ResolvedMapping {
-            best_ip: IpAddr::from([203, 0, 113, 9]),
-            ip_family: IpAddr::from([203, 0, 113, 9]).into(),
-            source: ResolverMappingSource::DohSecondary,
-        }
-    }
-
     fn capability_with_dns_mode(authority: &str, dns_mode: &str) -> ProxyDirectPathCapability {
         ProxyDirectPathCapability {
             authority: authority.to_string(),
@@ -236,7 +221,7 @@ mod cache_tests {
         let cache = ResolverMappingCache::default();
         let host = "cache-fill.example";
         let scope = "wifi:scope-a";
-        cache.insert_default_ttl(ResolverMappingKey::new(host, scope), doh_secondary_mapping());
+        cache.insert_default_ttl(ResolverMappingKey::new(host, scope), ResolverMappingSource::DohSecondary);
 
         let context =
             select_encrypted_dns_context_scoped(host, None, &cache, Some(scope), default_encrypted_dns_context);
@@ -249,7 +234,7 @@ mod cache_tests {
     fn no_scope_disables_the_cache_no_regression() {
         let cache = ResolverMappingCache::default();
         let host = "cache-fill.example";
-        cache.insert_default_ttl(ResolverMappingKey::new(host, "wifi:scope-a"), doh_secondary_mapping());
+        cache.insert_default_ttl(ResolverMappingKey::new(host, "wifi:scope-a"), ResolverMappingSource::DohSecondary);
 
         // With no published scope the cache is bypassed entirely: behaviour is
         // identical to the pre-cache default.
@@ -261,7 +246,7 @@ mod cache_tests {
     fn different_scope_misses_the_cache() {
         let cache = ResolverMappingCache::default();
         let host = "cache-fill.example";
-        cache.insert_default_ttl(ResolverMappingKey::new(host, "wifi:scope-a"), doh_secondary_mapping());
+        cache.insert_default_ttl(ResolverMappingKey::new(host, "wifi:scope-a"), ResolverMappingSource::DohSecondary);
 
         let context = select_encrypted_dns_context_scoped(
             host,
@@ -279,7 +264,7 @@ mod cache_tests {
         let host = "cache-fill.example";
         let scope = "wifi:scope-a";
         // Cache says secondary, but an explicit DOH_PRIMARY capability must win.
-        cache.insert_default_ttl(ResolverMappingKey::new(host, scope), doh_secondary_mapping());
+        cache.insert_default_ttl(ResolverMappingKey::new(host, scope), ResolverMappingSource::DohSecondary);
         let runtime_context = ProxyRuntimeContext {
             direct_path_capabilities: vec![capability_with_dns_mode(host, "DOH_PRIMARY")],
             ..Default::default()
@@ -300,13 +285,7 @@ mod cache_tests {
         let cache = ResolverMappingCache::default();
         let host = "record.example";
         let scope = "wifi:scope-c";
-        record_successful_resolver_in(
-            &cache,
-            Some(scope),
-            host,
-            &primary_encrypted_dns_context(),
-            IpAddr::from([198, 51, 100, 7]),
-        );
+        record_successful_resolver_in(&cache, Some(scope), host, &primary_encrypted_dns_context());
 
         let context =
             select_encrypted_dns_context_scoped(host, None, &cache, Some(scope), default_encrypted_dns_context);
@@ -319,13 +298,7 @@ mod cache_tests {
         let host = "record-default.example";
         let scope = "wifi:scope-d";
         // The Cloudflare default maps to System and must not be learned.
-        record_successful_resolver_in(
-            &cache,
-            Some(scope),
-            host,
-            &default_encrypted_dns_context(),
-            IpAddr::from([198, 51, 100, 8]),
-        );
+        record_successful_resolver_in(&cache, Some(scope), host, &default_encrypted_dns_context());
 
         assert!(cache.lookup(&ResolverMappingKey::new(host, scope)).is_none());
     }
@@ -334,13 +307,7 @@ mod cache_tests {
     fn recording_without_scope_is_a_no_op() {
         let cache = ResolverMappingCache::default();
         let host = "record-noscope.example";
-        record_successful_resolver_in(
-            &cache,
-            None,
-            host,
-            &primary_encrypted_dns_context(),
-            IpAddr::from([198, 51, 100, 9]),
-        );
+        record_successful_resolver_in(&cache, None, host, &primary_encrypted_dns_context());
         assert!(cache.lookup(&ResolverMappingKey::new(host, "any")).is_none());
     }
 }

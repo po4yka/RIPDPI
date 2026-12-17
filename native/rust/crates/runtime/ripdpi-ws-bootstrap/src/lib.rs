@@ -6,6 +6,7 @@ mod policy;
 mod protect_hooks;
 mod query;
 mod resolver;
+mod resolver_selection_cache;
 
 pub use endpoint::encrypted_dns_label;
 pub use policy::runtime_encrypted_dns_context_for_host;

@@ -1,7 +1,7 @@
 # Verifying the (host, NetProfile) resolver-selection cache
 
 The fastest-resolver selection cache (`ResolverMappingCache` in
-`ripdpi-runtime-dns-cache`, wired through `ripdpi-ws-bootstrap` policy) learns
+`ripdpi-ws-bootstrap`, consulted by its policy module) learns
 which encrypted-DNS resolver succeeded for a `(host, network_scope)` pair and
 prefers it on later resolutions for the same network. This note records how it
 is verified, and why the on-device *effect* check is a field procedure rather
@@ -13,8 +13,8 @@ than an instrumented test.
   cover hit/miss, scope isolation, selection precedence (capability > runtime
   DNS > learned preference > default), recording on success, and the
   no-scope no-op guard.
-- **TTL + key shape** — `ripdpi-runtime-dns-cache` tests cover the family-cache
-  7-day TTL and `(host, network_scope)` keying.
+- **Expiry + key shape** — `ripdpi-ws-bootstrap` (`resolver_selection_cache::tests`)
+  covers entry expiry and `(host, network_scope)` keying.
 - **Scope plumbing** — `ripdpi_proxy_config::active_network_scope` round-trips,
   and `ripdpi-runtime-services` publishes the scope on network change.
 
@@ -63,5 +63,5 @@ logged.
 ## Links
 
 - `native/rust/crates/runtime/ripdpi-ws-bootstrap/src/policy.rs` — selection + events.
-- `native/rust/crates/runtime/ripdpi-runtime-dns-cache/src/resolver_mapping_cache.rs` — cache + TTL.
+- `native/rust/crates/runtime/ripdpi-ws-bootstrap/src/resolver_selection_cache.rs` — cache + TTL.
 - `docs/contributor/dns-measurement-consent.md` — adjacent DNS privacy posture.

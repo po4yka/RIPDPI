@@ -286,7 +286,7 @@ These are current source-state notes for triage. None block the build.
 - **`ripdpi-relay-android` Kotlin counterpart exists** — `RipDpiRelayNativeBindings`
   is in `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiRelay.kt`, and
   `RipDpiRelayNativeLoader` loads `"ripdpi-relay"`.
-- **Library crates with no runtime consumer** — `ripdpi-protocol-detect` has no workspace consumer beyond its own crate entry and remains a prune candidate unless a feature or test plan wires it. `ripdpi-runtime-dns-cache` is consumed by `ripdpi-ws-bootstrap`. `ripdpi-protocol-loopback` is test infrastructure consumed by `ripdpi-hysteria2`, so it is not part of this prune-candidate set.
+- **Library crates with no runtime consumer** — `ripdpi-protocol-detect` has no workspace consumer beyond its own crate entry and remains a prune candidate unless a feature or test plan wires it. `ripdpi-protocol-loopback` is test infrastructure consumed by `ripdpi-hysteria2`, so it is not part of this prune-candidate set.
 - **Relay transport crates are wired** — `ripdpi-shadowsocks` and
   `ripdpi-trojan` are consumed by `ripdpi-relay-tls-transports`, which is
   consumed by `ripdpi-relay-core`; they are not prune candidates.
