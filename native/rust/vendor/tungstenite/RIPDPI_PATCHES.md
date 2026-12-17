@@ -16,3 +16,12 @@ Request, endpoint, message, frame, and Close diagnostics record metadata in plac
 The response verifier rejects repeated Sec-WebSocket-Accept and Sec-WebSocket-Protocol fields, including identical values and names with different case. RFC 6455 sections 11.3.3 and 11.3.4 require these fields to occur at most once. Connection fields remain repeatable. The handshake contract tests cover both sync and async clients.
 
 WS Upgrade validation rejects repeated field lines as well as comma lists. Their combined value does not equal the single websocket value required by RFC 6455 section 4.1. A single value with different ASCII case remains valid. This keeps extra selected protocols from bypassing the first-value check.
+
+## 2026-12-17: removal blockers
+
+The fork stays. tungstenite 0.30.0 is the newest published release, and upstream at that version blocks removal in two ways:
+
+- Upstream accepts a `Connection` response field only when its whole value equals `Upgrade`. It rejects valid responses such as `Connection: keep-alive, Upgrade` and repeated `Connection` fields inside `VerifyData::verify_response`, before the caller receives the response. A caller cannot accept a response that the library already rejected. The other response checks (negotiated extensions, repeated `Upgrade`, `Sec-WebSocket-Accept` and `Sec-WebSocket-Protocol` field lines) can move to the callers, because the returned `HeaderMap` keeps repeated field lines.
+- Upstream writes the serialized request, redirect URIs, frames, messages and Close reasons to the `log` crate at trace and debug level. The crate has no feature or hook that changes these records, and a filter in the log bridge would have to drop the whole `tungstenite` target. `ripdpi-ws-tunnel/tests/handshake_logging.rs` calls the library directly with a trace-level subscriber and fails against upstream.
+
+Remove the fork when a published tungstenite release accepts `Upgrade` as one token of the `Connection` option list across repeated fields, and either stops logging header values, URIs, payloads and Close reasons or gives a compile-time switch for those records. The acceptance check is that `ripdpi-ws-tunnel/tests/handshake_contract.rs` and `tests/handshake_logging.rs` pass against the registry crate with no assertion change, after the remaining response checks move to `ripdpi-ws-tunnel`, `ripdpi-wireguard-ws` and `ripdpi-diagnostics-transport`.
