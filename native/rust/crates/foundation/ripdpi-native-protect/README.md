@@ -10,6 +10,9 @@
   `protect` facade; `ripdpi-relay-core` consumes `SocketProtectionPolicy` only
   through the `ripdpi-relay-tls-transports` re-export so it holds no direct
   registry dependency.
+- `protocols` and `relay` crates never call the registry. They receive a
+  `SocketProtectionPolicy` whose `VpnRequired` variant carries the
+  `ProtectCallback`; an Android composition root passes `RegisteredProtector`.
 - Relay transport crates currently declare direct dependencies for the policy
   type (and for test fakes). New crates should not add further direct edges;
   follow the `relay-core` re-export pattern or use the facade, and update this

@@ -37,7 +37,8 @@ pub(crate) fn relay_create_entry(mut env: EnvUnowned<'_>, config_json: JString) 
     match env
         .with_env(move |env| -> jni::errors::Result<jlong> {
             let config_json: String = config_json.mutf8_chars(env)?.to_str().into_owned();
-            let Some(session) = create_session(&config_json) else {
+            let protector = std::sync::Arc::new(ripdpi_native_protect::RegisteredProtector);
+            let Some(session) = create_session(&config_json, Some(protector)) else {
                 return Ok(0);
             };
 

@@ -146,7 +146,7 @@ async fn establish(
 
     let transport = async {
         let server_addrs = socket_protection.resolve_host(&config.host, config.port).await.map_err(SshError::Io)?;
-        connect_first_reachable(&server_addrs, socket_protection, control.deadline).await
+        connect_first_reachable(&server_addrs, &socket_protection, control.deadline).await
     };
     let stream = tokio::select! {
         biased;
@@ -197,7 +197,7 @@ async fn establish(
 /// cancel-safe: dropping the future drops the socket being connected.
 async fn connect_first_reachable(
     server_addrs: &[std::net::SocketAddr],
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
     deadline: tokio::time::Instant,
 ) -> Result<tokio::net::TcpStream> {
     use std::os::fd::AsRawFd as _;
@@ -352,7 +352,7 @@ mod tests {
 
         let stream = connect_first_reachable(
             &[refused_addr, live_addr],
-            ripdpi_native_protect::SocketProtectionPolicy::Inactive,
+            &ripdpi_native_protect::SocketProtectionPolicy::Inactive,
             deadline,
         )
         .await
@@ -379,6 +379,10 @@ mod tests {
     const FP_A: &str = "SHA256:n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg";
     const FP_B: &str = "SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
+    fn missing_protector() -> ripdpi_native_protect::SocketProtectionPolicy {
+        ripdpi_native_protect::SocketProtectionPolicy::VpnRequired(Arc::new(ripdpi_native_protect::MissingProtector))
+    }
+
     fn valid_config() -> SshConfig {
         SshConfig {
             host: "ssh.example".to_string(),
@@ -400,13 +404,10 @@ mod tests {
 
     #[tokio::test]
     async fn vpn_required_hostname_fails_without_protected_resolver() {
-        ripdpi_native_protect::unregister_protect_callback();
         let mut config = valid_config();
         config.host = "must-not-resolve.invalid".to_string();
 
-        let client =
-            connect_with_socket_protection(&config, ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
-                .expect("owned connection");
+        let client = connect_with_socket_protection(&config, missing_protector()).expect("owned connection");
         let error = client.ready().await.expect_err("VPN SSH hostname must fail without the protected resolver");
 
         client.close().await.expect("cleanup failed connection");
@@ -418,13 +419,10 @@ mod tests {
 
     #[tokio::test]
     async fn vpn_required_ip_without_callback_fails_before_connect() {
-        ripdpi_native_protect::unregister_protect_callback();
         let mut config = valid_config();
         config.host = "192.0.2.1".to_string();
 
-        let client =
-            connect_with_socket_protection(&config, ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
-                .expect("owned connection");
+        let client = connect_with_socket_protection(&config, missing_protector()).expect("owned connection");
         let error = client.ready().await.expect_err("missing callback must fail before connect");
 
         client.close().await.expect("cleanup failed connection");

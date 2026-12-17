@@ -14,7 +14,7 @@ use crate::config::MasqueConfig;
 pub(super) fn build_client_udp_socket(
     ipv6: bool,
     bind_low_port: bool,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<std::net::UdpSocket> {
     // VpnService.protect() invariant: the returned QUIC client socket is
     // protected INSIDE `ripdpi_hysteria2::build_client_udp_socket` (the WARP
@@ -35,6 +35,6 @@ pub(super) fn maybe_rebind_quic_endpoint(
         return Ok(());
     }
     let replacement =
-        build_client_udp_socket(proxy_addr.is_ipv6(), config.quic_bind_low_port, config.socket_protection)?;
+        build_client_udp_socket(proxy_addr.is_ipv6(), config.quic_bind_low_port, &config.socket_protection)?;
     endpoint.rebind(replacement)
 }

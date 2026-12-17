@@ -30,14 +30,14 @@ const LOW_PORT_CANDIDATES: [u16; 7] = [2048, 2053, 2080, 2443, 3000, 3074, 4096]
 /// IPv6 socket is configured dual-stack (`set_only_v6(false)`) where the OS
 /// allows it.
 pub fn build_client_udp_socket(ipv6: bool, bind_low_port: bool) -> io::Result<std::net::UdpSocket> {
-    build_client_udp_socket_with_policy(ipv6, bind_low_port, SocketProtectionPolicy::Inactive)
+    build_client_udp_socket_with_policy(ipv6, bind_low_port, &SocketProtectionPolicy::Inactive)
 }
 
 /// Build a client UDP socket and apply the explicit runtime protection policy.
 pub fn build_client_udp_socket_with_policy(
     ipv6: bool,
     bind_low_port: bool,
-    socket_protection: SocketProtectionPolicy,
+    socket_protection: &SocketProtectionPolicy,
 ) -> io::Result<std::net::UdpSocket> {
     let bind_addr =
         if ipv6 { SocketAddr::from((Ipv6Addr::UNSPECIFIED, 0)) } else { SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)) };
@@ -75,7 +75,7 @@ fn try_bind_low_port(socket: &Socket, bind_ip: IpAddr) -> io::Result<()> {
 /// client config installed as the default, so the caller only has to
 /// `endpoint.connect(addr, server_name)`.
 pub fn build_quic_endpoint(config: &QuicTransportConfig, ipv6: bool) -> Result<quinn::Endpoint> {
-    let socket = build_client_udp_socket_with_policy(ipv6, config.bind_low_port, config.socket_protection)?;
+    let socket = build_client_udp_socket_with_policy(ipv6, config.bind_low_port, &config.socket_protection)?;
     let mut endpoint =
         quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, Arc::new(quinn::TokioRuntime))?;
     endpoint.set_default_client_config(config.build_quinn_client_config()?);
@@ -89,7 +89,7 @@ pub fn maybe_rebind_endpoint(config: &QuicTransportConfig, endpoint: &quinn::End
     if !config.migrate_after_handshake {
         return Ok(());
     }
-    let replacement = build_client_udp_socket_with_policy(ipv6, config.bind_low_port, config.socket_protection)?;
+    let replacement = build_client_udp_socket_with_policy(ipv6, config.bind_low_port, &config.socket_protection)?;
     endpoint.rebind(replacement)
 }
 
@@ -161,27 +161,15 @@ mod tests {
 }
 
 #[cfg(test)]
-pub(crate) mod protect_tests {
+mod protect_tests {
     //! `build_client_udp_socket` must protect the QUIC carrier fd before the
-    //! socket reaches `quinn` (vpnservice-protect-invariant.md). The protect
-    //! callback registry is process-global, so these tests serialize on
-    //! `PROTECT_TEST_LOCK` and clear the slot before releasing it.
+    //! socket reaches `quinn` (vpnservice-protect-invariant.md).
 
     use super::*;
     use std::os::fd::RawFd;
     use std::sync::Mutex;
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
-
-    // The protect registry is process-global AND other unit tests in this crate
-    // (the bind / port-hop soak tests) call `build_client_udp_socket`
-    // concurrently. We serialize the two callback-registering tests on
-    // `PROTECT_TEST_LOCK`, but concurrent builds from those other tests can still
-    // invoke a registered callback — so the recording callback collects ALL
-    // protected fds and the assertion checks membership (the carrier socket's own
-    // fd is among them), never an exact call count. The guard never spans an
-    // `.await`, so a std `Mutex` is correct here.
-    pub(crate) static PROTECT_TEST_LOCK: Mutex<()> = Mutex::new(());
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback};
 
     struct RecordingCallback {
         fds: Mutex<Vec<RawFd>>,
@@ -212,33 +200,20 @@ pub(crate) mod protect_tests {
 
     #[test]
     fn carrier_socket_is_protected_before_bind() {
-        let _guard = PROTECT_TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let cb = RecordingCallback::new();
-        register_protect_callback(cb.clone());
 
-        let socket = build_client_udp_socket_with_policy(false, false, SocketProtectionPolicy::VpnRequired)
-            .expect("bind ipv4 carrier socket");
-        let fd = socket.as_raw_fd();
+        let socket =
+            build_client_udp_socket_with_policy(false, false, &SocketProtectionPolicy::VpnRequired(cb.clone()))
+                .expect("bind ipv4 carrier socket");
 
-        // Unregister BEFORE asserting so an assertion failure cannot poison the
-        // lock, and so no further concurrent build records into `cb`.
-        unregister_protect_callback();
-
-        // The carrier socket's own fd must be among the protected fds — proving
-        // protect ran on it before it reached `quinn`. (Concurrent builds from
-        // sibling tests may have recorded their fds too; membership is robust.)
+        // Protect ran on the carrier socket's own fd before it reached `quinn`.
         let recorded = cb.fds.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        assert!(recorded.contains(&fd), "protect must be called with the carrier socket's own fd");
+        assert_eq!(*recorded, [socket.as_raw_fd()], "protect must be called once with the carrier socket's own fd");
         drop(socket);
     }
 
     #[test]
     fn inactive_policy_is_a_noop_so_host_loopback_tests_still_bind() {
-        let _guard = PROTECT_TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
-
-        // The inactive proxy/host policy does not consult callback lifecycle
-        // state, so binding succeeds with no callback registered.
         let socket = build_client_udp_socket(false, false).expect("bind must succeed without a callback");
         assert_ne!(socket.local_addr().expect("local addr").port(), 0, "socket must be bound");
         drop(socket);
@@ -246,10 +221,8 @@ pub(crate) mod protect_tests {
 
     #[test]
     fn vpn_required_without_callback_fails_closed() {
-        let _guard = PROTECT_TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
-
-        let error = build_client_udp_socket_with_policy(false, false, SocketProtectionPolicy::VpnRequired)
+        let policy = SocketProtectionPolicy::VpnRequired(Arc::new(MissingProtector));
+        let error = build_client_udp_socket_with_policy(false, false, &policy)
             .expect_err("VPN mode must reject a missing callback before QUIC owns the socket");
         assert_eq!(error.kind(), io::ErrorKind::NotConnected);
     }

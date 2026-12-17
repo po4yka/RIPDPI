@@ -239,6 +239,29 @@ async fn relay_runtime_builds_trojan_backend_and_connects_tcp_fixture() {
 }
 
 #[tokio::test]
+async fn vpn_required_backend_dials_through_the_supplied_protector() {
+    struct Reject(std::sync::atomic::AtomicUsize);
+    impl crate::ProtectCallback for Reject {
+        fn protect(&self, _fd: std::os::fd::RawFd) -> std::io::Result<()> {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "rejected"))
+        }
+    }
+
+    let mut config = sample_config("trojan");
+    config.common.server = "192.0.2.1".to_string();
+    config.common.socket_protection = crate::config::SocketProtection::VpnRequired;
+    let protector = std::sync::Arc::new(Reject(std::sync::atomic::AtomicUsize::new(0)));
+
+    let backend = crate::backend_build::build_backend_with_socket_protector(&config, Some(protector.clone()))
+        .await
+        .expect("trojan backend");
+    let target = RelayTargetAddr::Ip(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 9));
+    assert!(backend.connect_tcp(&target).await.is_err(), "a rejected socket must not connect");
+    assert_eq!(protector.0.load(std::sync::atomic::Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
 async fn relay_runtime_builds_trojan_udp_associate_fixture() {
     const PAYLOAD: &[u8] = b"relay-core trojan udp payload";
 

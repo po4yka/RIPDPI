@@ -38,9 +38,13 @@ impl TuicClient {
     /// carrier is owned until publication.
     pub(crate) async fn connect_with_tls(config: Config, tls_config: RustlsClientConfig) -> io::Result<Self> {
         validate_config(&config)?;
-        let addrs =
-            resolve_server_addrs(&config.server, config.server_port, config.outbound_bind_ip, config.socket_protection)
-                .await?;
+        let addrs = resolve_server_addrs(
+            &config.server,
+            config.server_port,
+            config.outbound_bind_ip,
+            &config.socket_protection,
+        )
+        .await?;
         Self::connect_with_addrs(config, tls_config, &addrs).await
     }
 

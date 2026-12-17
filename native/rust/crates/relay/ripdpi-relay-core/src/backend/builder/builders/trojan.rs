@@ -22,7 +22,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
                 password,
                 tls_fingerprint_profile: config.common.tls_fingerprint_profile.clone(),
                 root_certificate_pem: trojan.root_certificate_pem.clone(),
-                socket_protection: context.socket_protection,
+                socket_protection: context.socket_protection.clone(),
                 outbound_bind_ip: context.outbound_bind_ip,
             },
         },

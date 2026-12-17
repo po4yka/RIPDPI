@@ -224,7 +224,7 @@ impl RelaySession for ShadowsocksSession {
         let server_addr = ordered_server_addrs(addrs, config.outbound_bind_ip).into_iter().next().ok_or_else(|| {
             io::Error::new(io::ErrorKind::AddrNotAvailable, "no server address matches socket family")
         })?;
-        let socket = bind_udp(config.outbound_bind_ip, server_addr, config.socket_protection)?;
+        let socket = bind_udp(config.outbound_bind_ip, server_addr, &config.socket_protection)?;
         socket.connect(server_addr).await?;
         // Keep packet freshness and replay-window retirement on the same stable timeline.
         let clock = config
@@ -403,7 +403,7 @@ async fn connect_server(config: &ShadowsocksClientConfig) -> io::Result<TcpStrea
     connect_first(
         ordered_server_addrs(addrs, config.outbound_bind_ip),
         config.outbound_bind_ip,
-        config.socket_protection,
+        &config.socket_protection,
     )
     .await
 }
@@ -417,7 +417,7 @@ async fn connect_server(config: &ShadowsocksClientConfig) -> io::Result<TcpStrea
 pub(crate) async fn connect_first(
     addrs: Vec<SocketAddr>,
     bind_ip: Option<IpAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<TcpStream> {
     let mut last_error = io::Error::new(io::ErrorKind::AddrNotAvailable, "no usable relay server address");
     let last_index = addrs.len().saturating_sub(1);
@@ -453,7 +453,7 @@ pub(crate) async fn connect_first(
 fn bind_udp(
     bind_ip: Option<IpAddr>,
     server_addr: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<UdpSocket> {
     let ip = bind_ip.unwrap_or(match server_addr {
         SocketAddr::V4(_) => IpAddr::V4(Ipv4Addr::UNSPECIFIED),

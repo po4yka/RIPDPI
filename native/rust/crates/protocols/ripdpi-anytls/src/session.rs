@@ -40,7 +40,7 @@ async fn connect_protected_tcp(
     host: &str,
     port: u16,
     bind_ip: Option<std::net::IpAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<TcpStream> {
     let addrs = socket_protection.resolve_host(host, port).await?;
     connect_first_reachable(addrs, bind_ip, socket_protection, ADDRESS_CONNECT_TIMEOUT).await
@@ -51,7 +51,7 @@ async fn connect_protected_tcp(
 async fn connect_first_reachable(
     addrs: Vec<SocketAddr>,
     bind_ip: Option<std::net::IpAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
     attempt_timeout: Duration,
 ) -> io::Result<TcpStream> {
     let mut candidates =
@@ -82,7 +82,7 @@ async fn connect_first_reachable(
 async fn connect_protected_addr(
     server_addr: SocketAddr,
     bind_ip: Option<std::net::IpAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<TcpStream> {
     let socket = match server_addr {
         SocketAddr::V4(_) => TcpSocket::new_v4()?,
@@ -100,7 +100,7 @@ async fn connect_protected_addr(
 fn protect_outbound_socket<T: AsRawFd>(
     socket: &T,
     target: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<()> {
     socket_protection
         .protect_non_loopback(socket.as_raw_fd(), target)
@@ -606,7 +606,7 @@ impl AnyTlsClient {
             self.config.server_host.as_str(),
             self.config.server_port,
             self.config.outbound_bind_ip,
-            self.config.socket_protection,
+            &self.config.socket_protection,
         )
         .await?;
         self.establish_session(tcp).await

@@ -392,14 +392,12 @@ mod session_cache_tests {
 mod protect_tests {
     use std::net::{Ipv4Addr, SocketAddr, TcpListener};
     use std::os::fd::{AsRawFd, RawFd};
+    use std::sync::Arc;
     use std::sync::atomic::{AtomicI32, Ordering};
-    use std::sync::{Arc, Mutex};
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 
     use super::{io, protect_outbound_socket};
-
-    static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     struct RecordingCallback {
         last_fd: AtomicI32,
@@ -418,13 +416,11 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_without_callback_fails_closed() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         let err = protect_outbound_socket(
             &listener,
             non_loopback(),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(Arc::new(MissingProtector)),
         )
         .expect_err("must fail closed");
         assert_eq!(err.kind(), io::ErrorKind::NotConnected);
@@ -432,32 +428,24 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_is_protected_via_callback() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
-        protect_outbound_socket(&listener, non_loopback(), ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
+        protect_outbound_socket(&listener, non_loopback(), &SocketProtectionPolicy::VpnRequired(cb.clone()))
             .expect("protect succeeds");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), listener.as_raw_fd());
-        unregister_protect_callback();
     }
 
     #[test]
     fn loopback_is_not_protected() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         protect_outbound_socket(
             &listener,
             SocketAddr::from((Ipv4Addr::LOCALHOST, 1)),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(cb.clone()),
         )
         .expect("loopback no-op");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), -1);
-        unregister_protect_callback();
     }
 }
 
@@ -482,7 +470,7 @@ mod connect_tests {
         let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.expect("listener");
         let reachable = listener.local_addr().expect("address");
         let tcp =
-            connect_first_reachable(vec![closed_addr(), reachable], None, INACTIVE, ATTEMPT).await.expect("fallback");
+            connect_first_reachable(vec![closed_addr(), reachable], None, &INACTIVE, ATTEMPT).await.expect("fallback");
         assert_eq!(tcp.peer_addr().expect("peer"), reachable);
     }
 
@@ -492,17 +480,21 @@ mod connect_tests {
         let reachable = listener.local_addr().expect("address");
         let black_hole: SocketAddr = "192.0.2.1:9".parse().expect("test net address");
         let started = std::time::Instant::now();
-        let tcp =
-            connect_first_reachable(vec![black_hole, reachable], None, INACTIVE, std::time::Duration::from_millis(300))
-                .await
-                .expect("the next address is tried");
+        let tcp = connect_first_reachable(
+            vec![black_hole, reachable],
+            None,
+            &INACTIVE,
+            std::time::Duration::from_millis(300),
+        )
+        .await
+        .expect("the next address is tried");
         assert_eq!(tcp.peer_addr().expect("peer"), reachable);
         assert!(started.elapsed() < std::time::Duration::from_secs(3), "took {:?}", started.elapsed());
     }
 
     #[tokio::test]
     async fn connect_returns_the_last_error_when_every_address_fails() {
-        let error = connect_first_reachable(vec![closed_addr(), closed_addr()], None, INACTIVE, ATTEMPT)
+        let error = connect_first_reachable(vec![closed_addr(), closed_addr()], None, &INACTIVE, ATTEMPT)
             .await
             .expect_err("all addresses closed");
         assert_eq!(error.kind(), std::io::ErrorKind::ConnectionRefused);
@@ -514,9 +506,9 @@ mod connect_tests {
         let reachable = listener.local_addr().expect("address");
         let v6: SocketAddr = "[::1]:9".parse().expect("v6");
         let bind = Some(std::net::IpAddr::V4(Ipv4Addr::LOCALHOST));
-        let tcp = connect_first_reachable(vec![v6, reachable], bind, INACTIVE, ATTEMPT).await.expect("v4 only");
+        let tcp = connect_first_reachable(vec![v6, reachable], bind, &INACTIVE, ATTEMPT).await.expect("v4 only");
         assert_eq!(tcp.peer_addr().expect("peer"), reachable);
-        let error = connect_first_reachable(vec![v6], bind, INACTIVE, ATTEMPT).await.expect_err("no v4 address");
+        let error = connect_first_reachable(vec![v6], bind, &INACTIVE, ATTEMPT).await.expect_err("no v4 address");
         assert!(error.to_string().contains("outbound bind IP family"), "unexpected error: {error}");
     }
 }

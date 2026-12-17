@@ -100,7 +100,7 @@ fn build_reality(config: &ResolvedRelayRuntimeConfig, context: &BuildContext) ->
             )
             .map_err(invalid_input)?;
     }
-    vless_config.socket_protection = context.socket_protection;
+    vless_config.socket_protection = context.socket_protection.clone();
     Ok(RelayBackend::VlessReality(PooledRelayBackend::new(
         VlessRealitySessionFactory {
             config: vless_config,

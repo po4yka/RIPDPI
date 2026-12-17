@@ -163,7 +163,7 @@ impl QuicMigration {
         }
 
         let old_socket = state.current_socket.try_clone()?;
-        let new_socket = build_client_udp_socket(self.socket_spec)?;
+        let new_socket = build_client_udp_socket(&self.socket_spec)?;
         let new_socket_clone = new_socket.try_clone()?;
         match self.endpoint.rebind(new_socket) {
             Ok(()) => {

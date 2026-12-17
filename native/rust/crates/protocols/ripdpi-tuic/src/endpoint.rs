@@ -21,7 +21,7 @@ const MAX_PEER_STREAMS: u32 = 0;
 const MAX_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 static RUSTLS_PROVIDER: Once = Once::new();
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) struct ClientSocketSpec {
     pub(crate) ipv6: bool,
     pub(crate) bind_low_port: bool,
@@ -35,7 +35,7 @@ pub(crate) struct ClientSocketSpec {
 pub(crate) fn build_endpoint(
     config: &Config,
     tls_config: RustlsClientConfig,
-    socket_spec: ClientSocketSpec,
+    socket_spec: &ClientSocketSpec,
 ) -> io::Result<(Endpoint, std::net::UdpSocket)> {
     let transport = build_transport_config(config.keepalive_interval_ms, &config.congestion_control)?;
 
@@ -70,7 +70,7 @@ fn build_transport_config(keepalive_interval_ms: u32, congestion_control: &str) 
     Ok(transport)
 }
 
-pub(crate) fn build_client_udp_socket(socket_spec: ClientSocketSpec) -> io::Result<std::net::UdpSocket> {
+pub(crate) fn build_client_udp_socket(socket_spec: &ClientSocketSpec) -> io::Result<std::net::UdpSocket> {
     let mut ipv6 = socket_spec.ipv6;
     let mut bind_addr =
         if ipv6 { SocketAddr::from((Ipv6Addr::UNSPECIFIED, 0)) } else { SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)) };
@@ -198,7 +198,7 @@ pub(crate) async fn resolve_server_addrs(
     server: &str,
     port: i32,
     outbound_bind_ip: Option<std::net::IpAddr>,
-    socket_protection: SocketProtectionPolicy,
+    socket_protection: &SocketProtectionPolicy,
 ) -> io::Result<Vec<SocketAddr>> {
     let mut addrs = socket_protection.resolve_host(server, port as u16).await?;
     if let Some(bind_ip) = outbound_bind_ip {
@@ -248,13 +248,13 @@ pub(crate) async fn connect_first_reachable(
         let socket_spec = ClientSocketSpec {
             ipv6: server_addr.is_ipv6(),
             bind_low_port: config.quic_bind_low_port,
-            socket_protection: config.socket_protection,
+            socket_protection: config.socket_protection.clone(),
             outbound_bind_ip: config.outbound_bind_ip,
         };
         // A socket that cannot be built or protected is never used, so moving
         // on to the next address stays fail-closed: a missing or refusing
         // protect callback fails every attempt and its error is returned.
-        let (endpoint, current_socket) = match build_endpoint(config, tls_config.clone(), socket_spec) {
+        let (endpoint, current_socket) = match build_endpoint(config, tls_config.clone(), &socket_spec) {
             Ok(built) => built,
             Err(error) => {
                 last_error = error;
@@ -307,22 +307,13 @@ mod protect_tests {
     //! `build_client_udp_socket` must protect the QUIC carrier fd BEFORE quinn
     //! ever uses it (vpnservice-protect-invariant.md). The carrier binds to
     //! 0.0.0.0:0 and quinn connects later, so the WARP no-fail-closed-when-absent
-    //! posture applies (no remote is known at the bind site). The protect
-    //! callback registry is process-global, so every test serializes on
-    //! `PROTECT_TEST_LOCK` and clears the slot before releasing it.
+    //! posture applies (no remote is known at the bind site).
 
     use super::*;
     use std::os::fd::RawFd;
-    use std::sync::Mutex;
     use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
 
-    use ripdpi_native_protect::{
-        ProtectCallback, has_protect_callback, register_protect_callback, unregister_protect_callback,
-    };
-
-    // These tests are fully synchronous (no `.await`), so a std Mutex guard is
-    // safe and does not risk clippy `await_holding_lock`.
-    static PROTECT_TEST_LOCK: Mutex<()> = Mutex::new(());
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback};
 
     struct RecordingCallback {
         last_fd: AtomicI32,
@@ -357,23 +348,19 @@ mod protect_tests {
         }
     }
 
-    const SPEC: ClientSocketSpec = ClientSocketSpec {
-        ipv6: false,
-        bind_low_port: false,
-        socket_protection: SocketProtectionPolicy::VpnRequired,
-        outbound_bind_ip: None,
-    };
+    fn spec(socket_protection: SocketProtectionPolicy) -> ClientSocketSpec {
+        ClientSocketSpec { ipv6: false, bind_low_port: false, socket_protection, outbound_bind_ip: None }
+    }
 
-    const INACTIVE_SPEC: ClientSocketSpec =
-        ClientSocketSpec { socket_protection: SocketProtectionPolicy::Inactive, ..SPEC };
+    fn vpn_spec(protector: Arc<dyn ProtectCallback>) -> ClientSocketSpec {
+        spec(SocketProtectionPolicy::VpnRequired(protector))
+    }
 
     #[test]
     fn carrier_socket_is_protected_before_bind() {
-        let _guard = PROTECT_TEST_LOCK.lock().expect("test lock");
         let cb = RecordingCallback::new(None);
-        register_protect_callback(cb.clone());
 
-        let socket = build_client_udp_socket(SPEC).expect("bind + protect carrier socket");
+        let socket = build_client_udp_socket(&vpn_spec(cb.clone())).expect("bind + protect carrier socket");
         // The callback recorded the live fd of the bound socket — proving protect
         // ran before bind and before the socket was returned to quinn.
         assert_eq!(cb.calls.load(Ordering::SeqCst), 1, "protect callback must fire exactly once");
@@ -382,40 +369,29 @@ mod protect_tests {
             socket.as_raw_fd(),
             "callback must receive the bound carrier socket fd"
         );
-
-        unregister_protect_callback();
     }
 
     #[test]
     fn protect_failure_fails_socket_build_closed() {
-        let _guard = PROTECT_TEST_LOCK.lock().expect("test lock");
         let cb = RecordingCallback::new(Some(io::ErrorKind::PermissionDenied));
-        register_protect_callback(cb.clone());
 
-        let err = build_client_udp_socket(SPEC).expect_err("protect rejection must fail the socket build");
+        let err =
+            build_client_udp_socket(&vpn_spec(cb.clone())).expect_err("protect rejection must fail the socket build");
         assert_eq!(cb.calls.load(Ordering::SeqCst), 1, "protect callback must be invoked");
         assert_eq!(err.kind(), io::ErrorKind::PermissionDenied, "protect error kind must propagate (fail-closed)");
-
-        unregister_protect_callback();
     }
 
     #[test]
     fn no_callback_is_a_noop_so_host_paths_still_bind() {
-        let _guard = PROTECT_TEST_LOCK.lock().expect("test lock");
-        unregister_protect_callback();
-        assert!(!has_protect_callback(), "test precondition: no protect callback registered");
-
-        // The inactive proxy/host policy does not depend on callback presence.
-        let socket = build_client_udp_socket(INACTIVE_SPEC).expect("carrier bind must succeed with no callback");
+        let socket = build_client_udp_socket(&spec(SocketProtectionPolicy::Inactive))
+            .expect("carrier bind must succeed with no callback");
         assert!(socket.local_addr().is_ok(), "socket must be a live, bound UDP socket");
     }
 
     #[test]
     fn vpn_required_without_callback_fails_closed() {
-        let _guard = PROTECT_TEST_LOCK.lock().expect("test lock");
-        unregister_protect_callback();
-
-        let error = build_client_udp_socket(SPEC).expect_err("VPN mode must reject a missing callback");
+        let error = build_client_udp_socket(&vpn_spec(Arc::new(MissingProtector)))
+            .expect_err("VPN mode must reject a missing callback");
         assert_eq!(error.kind(), io::ErrorKind::NotConnected);
     }
 }

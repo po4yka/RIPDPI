@@ -18,7 +18,7 @@ use crate::{ShadowTlsFailureKind, ShadowTlsHandshakeError, classify_failure_payl
 fn protect_outbound_socket<T: AsRawFd>(
     socket: &T,
     target: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<()> {
     socket_protection
         .protect_non_loopback(socket.as_raw_fd(), target)
@@ -123,7 +123,7 @@ impl ShadowTlsClient {
             SocketAddr::V6(_) => TcpSocket::new_v6(),
         }
         .map_err(Attempt::Next)?;
-        protect_outbound_socket(&socket, address, self.config.socket_protection).map_err(Attempt::Abort)?;
+        protect_outbound_socket(&socket, address, &self.config.socket_protection).map_err(Attempt::Abort)?;
         self.bind_and_connect(socket, address).await.map_err(Attempt::Next)
     }
 
@@ -329,14 +329,12 @@ mod connect_tests {
 mod protect_tests {
     use std::net::{Ipv4Addr, SocketAddr, TcpListener};
     use std::os::fd::{AsRawFd, RawFd};
+    use std::sync::Arc;
     use std::sync::atomic::{AtomicI32, Ordering};
-    use std::sync::{Arc, Mutex};
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 
     use super::{io, protect_outbound_socket};
-
-    static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     struct RecordingCallback {
         last_fd: AtomicI32,
@@ -355,13 +353,11 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_without_callback_fails_closed() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         let err = protect_outbound_socket(
             &listener,
             non_loopback(),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(Arc::new(MissingProtector)),
         )
         .expect_err("must fail closed");
         assert_eq!(err.kind(), io::ErrorKind::NotConnected);
@@ -369,31 +365,23 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_is_protected_via_callback() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
-        protect_outbound_socket(&listener, non_loopback(), ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
+        protect_outbound_socket(&listener, non_loopback(), &SocketProtectionPolicy::VpnRequired(cb.clone()))
             .expect("protect succeeds");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), listener.as_raw_fd());
-        unregister_protect_callback();
     }
 
     #[test]
     fn loopback_is_not_protected() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         protect_outbound_socket(
             &listener,
             SocketAddr::from((Ipv4Addr::LOCALHOST, 1)),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(cb.clone()),
         )
         .expect("loopback no-op");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), -1);
-        unregister_protect_callback();
     }
 }

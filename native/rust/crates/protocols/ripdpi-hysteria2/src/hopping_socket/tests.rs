@@ -2,9 +2,7 @@ use std::future::poll_fn;
 use std::os::fd::RawFd;
 use std::time::Duration;
 
-use ripdpi_native_protect::{
-    ProtectCallback, SocketProtectionPolicy, register_protect_callback, unregister_protect_callback,
-};
+use ripdpi_native_protect::{ProtectCallback, SocketProtectionPolicy};
 use tokio::net::UdpSocket;
 use tokio::time::timeout;
 
@@ -130,13 +128,11 @@ impl ProtectCallback for RejectReplacement {
 
 #[test]
 fn replacement_protection_failure_keeps_current_path_and_retries_next_hop() {
-    let _lock = crate::quic_transport::endpoint::protect_tests::PROTECT_TEST_LOCK.lock().unwrap();
     let callback = Arc::new(RejectReplacement(Mutex::new(Vec::new())));
-    register_protect_callback(callback.clone());
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
     // cancel-safe: the local runtime and guard own every carrier; no spawned worker.
     let result = runtime.block_on(async {
-        let spec = spec(SocketProtectionPolicy::VpnRequired);
+        let spec = spec(SocketProtectionPolicy::VpnRequired(callback.clone()));
         let policy = PortHoppingConfig::from_wire(Some("443,444"), Some(5_000), None).unwrap().unwrap();
         let socket = HoppingSocket::new(
             "127.0.0.1:443".parse().unwrap(),
@@ -160,7 +156,6 @@ fn replacement_protection_failure_keeps_current_path_and_retries_next_hop() {
         socket.stop();
         (after_first == (current, index), calls_after_first, calls_after_second, kept == current, live)
     });
-    unregister_protect_callback();
     assert_eq!(result, (true, 2, 3, true, true));
 }
 

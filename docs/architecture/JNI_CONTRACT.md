@@ -544,7 +544,11 @@ ack.
 `RwLock<Option<Arc<dyn ProtectCallback>>>` with `register_protect_callback`,
 `unregister_protect_callback`, `has_protect_callback`, and
 `protect_socket_via_callback`. `ripdpi-runtime-platform` picks Mechanism A when
-`has_protect_callback()` is true, else Mechanism B.
+`has_protect_callback()` is true, else Mechanism B. Relay and protocol crates do
+not read the registry. `ripdpi-relay-android` passes `RegisteredProtector`, a
+`ProtectCallback` that reads the slot on each call, to
+`ripdpi_relay_session::create_session`; the relay runtime carries it to each
+dialer inside `SocketProtectionPolicy::VpnRequired`.
 
 **Rules.**
 

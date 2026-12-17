@@ -17,7 +17,7 @@ impl<T> AsyncIo for T where T: AsyncRead + AsyncWrite + Unpin + Send {}
 
 #[derive(Clone)]
 pub enum XhttpSocketProtector {
-    Vpn,
+    Vpn(Arc<dyn ripdpi_native_protect::ProtectCallback>),
     Custom(Arc<dyn Fn(RawFd) -> io::Result<()> + Send + Sync>),
 }
 
@@ -31,7 +31,7 @@ impl XhttpSocketProtector {
 
     pub(crate) fn protect(&self, fd: RawFd) -> io::Result<()> {
         match self {
-            Self::Vpn => ripdpi_native_protect::SocketProtectionPolicy::VpnRequired.protect(fd),
+            Self::Vpn(protector) => protector.protect(fd),
             Self::Custom(protect) => protect(fd),
         }
     }

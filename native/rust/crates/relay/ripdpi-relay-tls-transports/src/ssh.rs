@@ -68,7 +68,7 @@ impl RelaySessionFactory for SshSessionFactory {
         let session = self
             .sessions
             .create(async {
-                let client = ripdpi_ssh::connect_with_socket_protection(&self.config, self.socket_protection)
+                let client = ripdpi_ssh::connect_with_socket_protection(&self.config, self.socket_protection.clone())
                     .map_err(to_io_error)?;
                 Ok(SshCarrier { client })
             })

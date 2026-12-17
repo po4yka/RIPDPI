@@ -7,8 +7,8 @@ use jni::objects::{JObject, JValue};
 use jni::refs::Global;
 use jni::{EnvUnowned, JavaVM, Outcome};
 use ripdpi_native_protect::{
-    ProtectCallback, ProtectGeneration, SocketProtectionPolicy, register_protect_callback_versioned,
-    unregister_protect_callback_if,
+    ProtectCallback, ProtectGeneration, RegisteredProtector, SocketProtectionPolicy,
+    register_protect_callback_versioned, unregister_protect_callback_if,
 };
 use ripdpi_warp_core::WarpPlatform;
 
@@ -81,7 +81,11 @@ impl ProtectCallback for JniProtectCallback {
 
 /// Apply the captured runtime policy; callback presence never selects a mode.
 pub(crate) fn warp_platform(vpn_required: bool) -> WarpPlatform {
-    let policy = if vpn_required { SocketProtectionPolicy::VpnRequired } else { SocketProtectionPolicy::Inactive };
+    let policy = if vpn_required {
+        SocketProtectionPolicy::VpnRequired(Arc::new(RegisteredProtector))
+    } else {
+        SocketProtectionPolicy::Inactive
+    };
     WarpPlatform::new().with_socket_protector(move |fd| policy.protect(fd))
 }
 

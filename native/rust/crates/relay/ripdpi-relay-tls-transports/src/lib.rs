@@ -21,7 +21,7 @@ pub use chain_hop::TlsChainHop;
 pub use mieru::{MieruConfig, MieruMux, MieruProtocol, MieruSession, MieruSessionFactory, MieruTrafficPattern};
 /// Shared explicit policy re-exported through the relay transport facade so
 /// relay-core does not depend on Android callback registry implementation details.
-pub use ripdpi_native_protect::SocketProtectionPolicy;
+pub use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 pub use shadowsocks::{ShadowsocksSession, ShadowsocksSessionFactory, ShadowsocksStream, ShadowsocksUdpSession};
 pub use shadowtls::{
     ShadowTlsClientConfig, ShadowTlsInnerConfig, ShadowTlsSessionFactory, is_shadowtls_version_mismatch,
@@ -30,6 +30,3 @@ pub use snell::{SnellSession, SnellSessionFactory};
 pub use ssh::{SshAuth, SshConfig, SshHostKeyPolicy, SshSession, SshSessionFactory};
 pub use tor::{TorBridgePtRelayConfig, TorPluggableTransportConfig, TorRelayBackend, TorRelayStream, TorRelayTarget};
 pub use trojan::{TrojanClientConfig, TrojanSession, TrojanSessionFactory, TrojanUdpSession};
-
-#[cfg(test)]
-pub(crate) static PROTECT_CALLBACK_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());

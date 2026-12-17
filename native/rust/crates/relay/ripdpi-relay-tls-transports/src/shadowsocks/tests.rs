@@ -513,19 +513,8 @@ async fn split_reader_does_not_steal_pending_writers_wakeup() {
     }
 }
 
-/// # Cancel safety:
-/// cancel-safe except for fairness: cancelling lock().await loses its queue
-/// position; after registration, cancellation drops the owned datagram and
-/// unregisters the callback before releasing the test lock.
 #[tokio::test(flavor = "current_thread")]
 async fn ss2022_udp_is_protected_before_bind() {
-    let _lock = crate::PROTECT_CALLBACK_TEST_LOCK.lock().await;
-    struct Registration(ripdpi_native_protect::ProtectGeneration);
-    impl Drop for Registration {
-        fn drop(&mut self) {
-            let _ = ripdpi_native_protect::unregister_protect_callback_if(self.0);
-        }
-    }
     struct UnboundSocketRequired;
     impl ripdpi_native_protect::ProtectCallback for UnboundSocketRequired {
         fn protect(&self, fd: std::os::fd::RawFd) -> io::Result<()> {
@@ -542,15 +531,13 @@ async fn ss2022_udp_is_protected_before_bind() {
             Ok(())
         }
     }
-    let _registration =
-        Registration(ripdpi_native_protect::register_protect_callback_versioned(Arc::new(UnboundSocketRequired)));
     let factory = ShadowsocksSessionFactory::new(
         "203.0.113.7".into(),
         443,
         METHODS[3].0.into(),
         METHODS[3].1.into(),
         None,
-        ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+        ripdpi_native_protect::SocketProtectionPolicy::VpnRequired(Arc::new(UnboundSocketRequired)),
     )
     .expect("SS2022 factory");
     let session = factory.create_session().await.expect("SS2022 session");
@@ -581,18 +568,19 @@ async fn tcp_connect_falls_through_to_the_next_address() {
     };
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
     let open = listener.local_addr().unwrap();
-    let stream =
-        connect_first(vec![closed, open], None, ripdpi_native_protect::SocketProtectionPolicy::Inactive).await.unwrap();
+    let stream = connect_first(vec![closed, open], None, &ripdpi_native_protect::SocketProtectionPolicy::Inactive)
+        .await
+        .unwrap();
     assert_eq!(stream.peer_addr().unwrap(), open);
 
     let error =
-        connect_first(vec![closed], None, ripdpi_native_protect::SocketProtectionPolicy::Inactive).await.unwrap_err();
+        connect_first(vec![closed], None, &ripdpi_native_protect::SocketProtectionPolicy::Inactive).await.unwrap_err();
     assert_eq!(error.kind(), io::ErrorKind::ConnectionRefused);
 
     // TEST-NET-1 is blackholed or unreachable; either way the live address must follow in budget.
     let blackholed: SocketAddr = "192.0.2.1:443".parse().unwrap();
     let started = std::time::Instant::now();
-    let stream = connect_first(vec![blackholed, open], None, ripdpi_native_protect::SocketProtectionPolicy::Inactive)
+    let stream = connect_first(vec![blackholed, open], None, &ripdpi_native_protect::SocketProtectionPolicy::Inactive)
         .await
         .unwrap();
     assert_eq!(stream.peer_addr().unwrap(), open);

@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use jni::objects::{JClass, JClassLoader};
 use jni::{InitArgsBuilder, JNIVersion};
-use ripdpi_native_protect::SocketProtectionPolicy;
+use ripdpi_native_protect::{RegisteredProtector, SocketProtectionPolicy};
 
 use super::*;
 
@@ -94,7 +94,7 @@ fn registered_relay_callback_survives_stale_unregister_and_fails_closed_after_re
     let current = register_vpn_protect(vm, callback().vpn_service);
     unregister_entry(stale);
     let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().expect("runtime");
-    let policy = SocketProtectionPolicy::VpnRequired;
+    let policy = SocketProtectionPolicy::VpnRequired(Arc::new(RegisteredProtector));
     let addresses = runtime.block_on(policy.resolve_host("relay.invalid", 443)).expect("registered resolver");
     assert_eq!(addresses, vec!["203.0.113.7:443".parse().unwrap(), "[2001:db8::7]:443".parse().unwrap()]);
     unregister_entry(current);

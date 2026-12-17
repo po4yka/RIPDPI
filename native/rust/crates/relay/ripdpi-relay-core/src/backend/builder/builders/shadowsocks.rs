@@ -25,7 +25,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
         shadowsocks.method.clone(),
         password,
         context.outbound_bind_ip,
-        context.socket_protection,
+        context.socket_protection.clone(),
     )?;
     Ok(RelayBackend::Shadowsocks(PooledRelayBackend::new(factory, context.pool_config, None)))
 }

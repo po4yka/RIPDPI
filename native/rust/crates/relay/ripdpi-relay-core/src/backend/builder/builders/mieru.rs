@@ -53,7 +53,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
     client_config.validate().map_err(to_io_error)?;
 
     Ok(RelayBackend::Mieru(PooledRelayBackend::new(
-        MieruSessionFactory::new(client_config, context.socket_protection),
+        MieruSessionFactory::new(client_config, context.socket_protection.clone()),
         context.pool_config,
         None,
     )))

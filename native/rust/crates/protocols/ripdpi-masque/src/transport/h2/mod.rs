@@ -74,7 +74,7 @@ fn build_h2_connect_tcp_request(
 /// on drop, so no protected-but-leaked fd survives cancellation.
 async fn connect_proxy_tcp(
     proxy_addr: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<tokio::net::TcpStream> {
     let socket = match proxy_addr {
         SocketAddr::V4(_) => TcpSocket::new_v4()?,
@@ -100,7 +100,7 @@ async fn connect_proxy_tcp(
 fn protect_outbound_socket<T: AsRawFd>(
     socket: &T,
     target: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<()> {
     socket_protection
         .protect_non_loopback(socket.as_raw_fd(), target)
@@ -116,7 +116,7 @@ pub(crate) async fn attempt_h2_connect_tcp(
 ) -> Result<impl AsyncIo + use<>, AttemptError> {
     let proxy_origin = parse_proxy_origin(config)?;
     let tcp =
-        connect_proxy_tcp(resolve_proxy_socket_addr(config, &proxy_origin).await?, config.socket_protection).await?;
+        connect_proxy_tcp(resolve_proxy_socket_addr(config, &proxy_origin).await?, &config.socket_protection).await?;
     let peer = tcp.peer_addr()?;
     attempt_h2_connect_tcp_over_transport_with_peer(config, tcp, target, auth_header, Some(peer)).await
 }
@@ -168,7 +168,7 @@ pub(crate) async fn attempt_h2_connect_udp(
     let target_label = target.authority();
     let proxy_origin = parse_proxy_origin(config)?;
     let tcp =
-        connect_proxy_tcp(resolve_proxy_socket_addr(config, &proxy_origin).await?, config.socket_protection).await?;
+        connect_proxy_tcp(resolve_proxy_socket_addr(config, &proxy_origin).await?, &config.socket_protection).await?;
 
     let peer = tcp.peer_addr()?;
     let tls = tls_retry::connect(config, &proxy_origin, tcp, Some(peer)).await?;
@@ -315,20 +315,17 @@ mod capsule_stream_tests {
 #[cfg(test)]
 mod protect_tests {
     //! The H2 fallback carrier socket must be protected before it touches the
-    //! wire (vpnservice-protect-invariant.md). The protect callback registry is
-    //! process-global, so every test serializes on `TEST_LOCK` and clears the
-    //! slot before releasing it.
+    //! wire (vpnservice-protect-invariant.md). Each test passes its own
+    //! protector in the policy.
 
     use std::net::{Ipv4Addr, SocketAddr, TcpListener};
     use std::os::fd::{AsRawFd, RawFd};
+    use std::sync::Arc;
     use std::sync::atomic::{AtomicI32, Ordering};
-    use std::sync::{Arc, Mutex};
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 
     use super::{io, protect_outbound_socket};
-
-    static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     struct RecordingCallback {
         last_fd: AtomicI32,
@@ -346,15 +343,17 @@ mod protect_tests {
     fn ech_bootstrap_hooks_preserve_socket_policy() {
         use ripdpi_native_protect::SocketProtectionPolicy::{Inactive, VpnRequired};
         use std::time::Duration;
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
         let bind = Some("203.0.113.254".parse().expect("unassigned source"));
-        let hooks = crate::config::ech::connect_hooks(bind, VpnRequired);
-        let tcp = hooks.direct_tcp_connector.expect("required TCP connector");
+        let hooks = |protector: Arc<dyn ProtectCallback>| {
+            let policy = VpnRequired(protector);
+            let tcp = crate::config::ech::connect_hooks(bind, policy.clone()).direct_tcp_connector;
+            let udp = crate::config::ech::connect_hooks(None, policy).direct_udp_binder;
+            (tcp.expect("required TCP connector"), udp.expect("UDP binder"))
+        };
+        let (tcp, udp) = hooks(Arc::new(MissingProtector));
         let error = runtime.block_on(tcp(non_loopback(), Duration::from_millis(20))).err().expect("no callback");
         assert_eq!(error.kind(), io::ErrorKind::NotConnected, "protect must precede bind/connect");
-        let udp = crate::config::ech::connect_hooks(None, VpnRequired).direct_udp_binder.expect("UDP binder");
         assert_eq!(udp("0.0.0.0:0".parse().unwrap()).unwrap_err().kind(), io::ErrorKind::NotConnected);
 
         struct RejectCallback;
@@ -363,7 +362,7 @@ mod protect_tests {
                 Err(io::Error::new(io::ErrorKind::PermissionDenied, "fixture rejection"))
             }
         }
-        register_protect_callback(Arc::new(RejectCallback));
+        let (tcp, udp) = hooks(Arc::new(RejectCallback));
         assert_eq!(
             runtime.block_on(tcp(non_loopback(), Duration::from_millis(20))).err().unwrap().kind(),
             io::ErrorKind::PermissionDenied
@@ -371,13 +370,12 @@ mod protect_tests {
         assert_eq!(udp("0.0.0.0:0".parse().unwrap()).unwrap_err().kind(), io::ErrorKind::PermissionDenied);
 
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
+        let (tcp, udp) = hooks(cb.clone());
         let error = runtime.block_on(tcp(non_loopback(), Duration::from_millis(20))).err().unwrap();
         assert_eq!(error.kind(), io::ErrorKind::AddrNotAvailable);
         assert!(cb.last_fd.load(Ordering::Acquire) >= 0, "protect ran before source bind");
         let socket = udp("0.0.0.0:0".parse().unwrap()).expect("protected UDP");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), socket.as_raw_fd());
-        unregister_protect_callback();
 
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("loopback server");
         let hooks = crate::config::ech::connect_hooks(None, Inactive);
@@ -404,9 +402,7 @@ mod protect_tests {
                 Err(io::Error::new(io::ErrorKind::PermissionDenied, "fixture rejection"))
             }
         }
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let cb = Arc::new(SlowReject(AtomicUsize::new(0)));
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
 
         let (result, ticks) = runtime.block_on(async {
@@ -421,13 +417,12 @@ mod protect_tests {
             let result = crate::config::resolve_ech_config_via_encrypted_dns(
                 "example.com",
                 None,
-                ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+                SocketProtectionPolicy::VpnRequired(cb.clone()),
             )
             .await;
             ticker.abort();
             (result, ticks.load(Ordering::Relaxed))
         });
-        unregister_protect_callback();
 
         assert!(matches!(result, Ok(None)), "a refused bootstrap degrades to GREASE: {result:?}");
         assert!(cb.0.load(Ordering::Relaxed) > 0, "the lookup never reached the bootstrap connect");
@@ -440,13 +435,11 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_without_callback_fails_closed() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         let err = protect_outbound_socket(
             &listener,
             non_loopback(),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(Arc::new(MissingProtector)),
         )
         .expect_err("must fail closed");
         assert_eq!(err.kind(), io::ErrorKind::NotConnected);
@@ -454,33 +447,25 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_is_protected_via_callback() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
-        protect_outbound_socket(&listener, non_loopback(), ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
+        protect_outbound_socket(&listener, non_loopback(), &SocketProtectionPolicy::VpnRequired(cb.clone()))
             .expect("protect succeeds");
         // The exact fd handed to the callback must be the carrier socket's fd.
         assert_eq!(cb.last_fd.load(Ordering::Acquire), listener.as_raw_fd());
-        unregister_protect_callback();
     }
 
     #[test]
     fn loopback_is_not_protected() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         protect_outbound_socket(
             &listener,
             SocketAddr::from((Ipv4Addr::LOCALHOST, 1)),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(cb.clone()),
         )
         .expect("loopback no-op");
         // Loopback skip: the callback must never have been invoked.
         assert_eq!(cb.last_fd.load(Ordering::Acquire), -1);
-        unregister_protect_callback();
     }
 }

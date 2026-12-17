@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use ripdpi_apps_script_core::{AppsScriptRuntimeConfig, RelayRuntime as AppsScriptRelayRuntime};
 use ripdpi_relay_core::{
-    RelayRuntime as StandardRelayRuntime, ResolvedRelayRuntimeConfig, SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION,
+    ProtectCallback, RelayRuntime as StandardRelayRuntime, ResolvedRelayRuntimeConfig,
+    SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION,
 };
 
 #[derive(Clone)]
@@ -48,7 +49,7 @@ struct RelayConfigEnvelope {
     kind: String,
 }
 
-pub fn create_session(config_json: &str) -> Option<SessionRuntime> {
+pub fn create_session(config_json: &str, protector: Option<Arc<dyn ProtectCallback>>) -> Option<SessionRuntime> {
     let envelope: RelayConfigEnvelope = serde_json::from_str(config_json).ok()?;
     if envelope.schema_version != SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION {
         return None;
@@ -58,7 +59,10 @@ pub fn create_session(config_json: &str) -> Option<SessionRuntime> {
         Some(SessionRuntime::AppsScript(AppsScriptRelayRuntime::new(config)))
     } else {
         let config = serde_json::from_str::<ResolvedRelayRuntimeConfig>(config_json).ok()?;
-        Some(SessionRuntime::Standard(StandardRelayRuntime::new(config)))
+        Some(SessionRuntime::Standard(match protector {
+            Some(protector) => StandardRelayRuntime::with_socket_protector(config, protector),
+            None => StandardRelayRuntime::new(config),
+        }))
     }
 }
 
@@ -93,8 +97,8 @@ mod tests {
 
     #[test]
     fn current_schema_dispatches_standard_and_apps_script_sessions() {
-        assert!(matches!(create_session(&config("trojan").to_string()), Some(SessionRuntime::Standard(_))));
-        assert!(matches!(create_session(&apps_script_config().to_string()), Some(SessionRuntime::AppsScript(_))));
+        assert!(matches!(create_session(&config("trojan").to_string(), None), Some(SessionRuntime::Standard(_))));
+        assert!(matches!(create_session(&apps_script_config().to_string(), None), Some(SessionRuntime::AppsScript(_))));
     }
 
     #[test]
@@ -102,11 +106,11 @@ mod tests {
         for payload in [config("trojan"), apps_script_config()] {
             let mut missing = payload.clone();
             missing.as_object_mut().expect("object").remove("schemaVersion");
-            assert!(create_session(&missing.to_string()).is_none(), "missing schema must fail");
+            assert!(create_session(&missing.to_string(), None).is_none(), "missing schema must fail");
             for schema in [json!(9), json!(11), json!(-1), json!(10.5), json!("10"), Value::Null] {
                 let mut invalid = payload.clone();
                 invalid["schemaVersion"] = schema;
-                assert!(create_session(&invalid.to_string()).is_none(), "invalid schema must fail");
+                assert!(create_session(&invalid.to_string(), None).is_none(), "invalid schema must fail");
             }
         }
     }
@@ -114,7 +118,7 @@ mod tests {
     #[test]
     fn current_apps_script_schema_keeps_supported_aliases() {
         let payload = json!({"schemaVersion": 10, "kind": "google_apps_script", "script_ids": ["schema-fixture"], "auth_key": "schema-fixture-auth"});
-        assert!(matches!(create_session(&payload.to_string()), Some(SessionRuntime::AppsScript(_))));
+        assert!(matches!(create_session(&payload.to_string(), None), Some(SessionRuntime::AppsScript(_))));
     }
 
     #[test]
@@ -123,7 +127,7 @@ mod tests {
             r#"{"schemaVersion":9,"schemaVersion":10,"kind":"google_apps_script","scriptIds":["schema-fixture"],"authKey":"schema-fixture-auth"}"#,
             r#"{"schemaVersion":10,"kind":"trojan","kind":"google_apps_script","scriptIds":["schema-fixture"],"authKey":"schema-fixture-auth"}"#,
         ] {
-            assert!(create_session(payload).is_none(), "duplicate envelope field must fail");
+            assert!(create_session(payload, None).is_none(), "duplicate envelope field must fail");
         }
     }
 }

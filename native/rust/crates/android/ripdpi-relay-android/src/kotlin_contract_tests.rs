@@ -15,7 +15,7 @@ fn kotlin_relay_payloads_reach_the_native_session_decoder() {
         let name = case["name"].as_str().expect("case name");
         let payload = case["payload"].as_str().expect("original Kotlin payload bytes");
         let expected = case["accepted"].as_bool().expect("expected admission");
-        assert_eq!(expected, create_session(payload).is_some(), "native decoder admission for {name}");
+        assert_eq!(expected, create_session(payload, None).is_some(), "native decoder admission for {name}");
         if expected {
             let wire: serde_json::Value = serde_json::from_str(payload).expect("Kotlin payload object");
             if wire["kind"] != "google_apps_script" {

@@ -10,10 +10,8 @@ use std::time::Duration;
 
 use tokio::net::TcpListener;
 
-use ripdpi_xhttp::XhttpSocketProtector;
-
 use crate::backend::RelayBackend;
-use crate::backend_build::{build_backend, build_backend_with_socket_protector};
+use crate::backend_build::build_backend_with_socket_protector;
 use crate::config::ResolvedRelayRuntimeConfig;
 use crate::runtime::events::{emit_runtime_ready, emit_runtime_stopped};
 use crate::runtime::state::{RuntimeState, SessionDrainOutcome};
@@ -32,7 +30,7 @@ const SESSION_DRAIN_GRACE: Duration = Duration::from_secs(5);
 
 pub struct RelayRuntime {
     config: ResolvedRelayRuntimeConfig,
-    socket_protector: Option<XhttpSocketProtector>,
+    socket_protector: Option<Arc<dyn ripdpi_relay_tls_transports::ProtectCallback>>,
     state: RuntimeState,
 }
 
@@ -41,15 +39,11 @@ impl RelayRuntime {
         Arc::new(Self { config, socket_protector: None, state: RuntimeState::new() })
     }
 
-    pub fn with_socket_protector<P>(config: ResolvedRelayRuntimeConfig, protector: P) -> Arc<Self>
-    where
-        P: Fn(std::os::fd::RawFd) -> io::Result<()> + Send + Sync + 'static,
-    {
-        Arc::new(Self {
-            config,
-            socket_protector: Some(XhttpSocketProtector::new(protector)),
-            state: RuntimeState::new(),
-        })
+    pub fn with_socket_protector(
+        config: ResolvedRelayRuntimeConfig,
+        protector: Arc<dyn ripdpi_relay_tls_transports::ProtectCallback>,
+    ) -> Arc<Self> {
+        Arc::new(Self { config, socket_protector: Some(protector), state: RuntimeState::new() })
     }
 
     pub fn stop(&self) {
@@ -101,10 +95,7 @@ impl RelayRuntime {
             // ready-then-stopped event pair.
             return Ok(());
         }
-        let backend = match self.socket_protector.clone() {
-            Some(protector) => Arc::new(build_backend_with_socket_protector(&self.config, Some(protector)).await?),
-            None => Arc::new(build_backend(&self.config).await?),
-        };
+        let backend = Arc::new(build_backend_with_socket_protector(&self.config, self.socket_protector.clone()).await?);
         validate_runtime_config(&self.config, &backend)?;
         // Fail closed on a backend that cannot serve in-process (`off`, an
         // unknown kind, or a subprocess-only kind wired to the native runtime).

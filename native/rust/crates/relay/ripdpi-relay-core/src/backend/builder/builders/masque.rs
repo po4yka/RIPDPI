@@ -1,6 +1,8 @@
 use std::io;
 use std::net::IpAddr;
 
+use ripdpi_relay_tls_transports::SocketProtectionPolicy;
+
 use crate::backend::builder::BuildContext;
 use crate::backend::{PooledRelayBackend, RelayBackend};
 use crate::config::{RelayBackendConfig, ResolvedRelayRuntimeConfig};
@@ -8,7 +10,9 @@ use crate::protocols::MasqueSessionFactory;
 
 pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext) -> io::Result<RelayBackend> {
     // `build_backend` resolved the ECH bootstrap asynchronously beforehand.
-    let masque_config = build_masque_client_config_with_ech_lookup(config, |_| Ok(context.masque_ech_config.clone()))?;
+    let masque_config = build_masque_client_config_with_ech_lookup(config, context.socket_protection.clone(), |_| {
+        Ok(context.masque_ech_config.clone())
+    })?;
     Ok(RelayBackend::Masque(PooledRelayBackend::new(
         MasqueSessionFactory { config: masque_config, migration: context.quic_migration.clone() },
         context.pool_config,
@@ -27,6 +31,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
 pub(crate) async fn resolve_ech_before_build(
     config: &ResolvedRelayRuntimeConfig,
     outbound_bind_ip: Option<IpAddr>,
+    socket_protection: &SocketProtectionPolicy,
 ) -> io::Result<Option<ripdpi_masque::config::OutboundEchConfig>> {
     let RelayBackendConfig::Masque(masque) = &config.backend else {
         return Ok(None);
@@ -36,7 +41,7 @@ pub(crate) async fn resolve_ech_before_build(
     ripdpi_masque::config::resolve_ech_config_via_encrypted_dns(
         &masque_url_host(&masque.url)?,
         outbound_bind_ip,
-        config.common.socket_protection.into(),
+        socket_protection.clone(),
     )
     .await
 }
@@ -69,12 +74,13 @@ fn validate_masque_config(
 
 fn build_masque_client_config_with_ech_lookup(
     config: &ResolvedRelayRuntimeConfig,
+    socket_protection: SocketProtectionPolicy,
     ech_lookup: impl FnOnce(&str) -> io::Result<Option<ripdpi_masque::config::OutboundEchConfig>>,
 ) -> io::Result<ripdpi_masque::config::MasqueConfig> {
     let (masque, tcp_protocol) = validate_masque_config(config)?;
     let ech_config = ech_lookup(&masque_url_host(&masque.url)?)?;
     Ok(ripdpi_masque::config::MasqueConfig {
-        socket_protection: config.common.socket_protection.into(),
+        socket_protection,
         url: masque.url.clone(),
         proxy_socket_addr: masque.proxy_socket_addr,
         tcp_protocol,
@@ -132,8 +138,10 @@ mod tests {
         let lookup = FakeEchLookup::available("ech.com", BORING_ECH_CONFIG_LIST);
         let config = sample_masque_runtime_config();
 
-        let masque = build_masque_client_config_with_ech_lookup(&config, |host| lookup.lookup(host))
-            .expect("MASQUE client config");
+        let masque = build_masque_client_config_with_ech_lookup(&config, SocketProtectionPolicy::Inactive, |host| {
+            lookup.lookup(host)
+        })
+        .expect("MASQUE client config");
 
         assert_eq!(
             masque.ech_config,
@@ -155,8 +163,10 @@ mod tests {
         masque.auth_mode = Some("privacy_pass".to_string());
         masque.privacy_pass_provider_url = Some("https://provider.example/token".to_string());
 
-        let error = build_masque_client_config_with_ech_lookup(&config, |host| lookup.lookup(host))
-            .expect_err("unprotectable Privacy Pass provider must fail before ECH lookup");
+        let error = build_masque_client_config_with_ech_lookup(&config, SocketProtectionPolicy::Inactive, |host| {
+            lookup.lookup(host)
+        })
+        .expect_err("unprotectable Privacy Pass provider must fail before ECH lookup");
 
         assert_eq!(error.kind(), io::ErrorKind::Unsupported);
         assert!(lookup.requests().is_empty(), "VPN rejection must precede encrypted-DNS network I/O");
@@ -166,7 +176,8 @@ mod tests {
     fn masque_root_certificate_pem_reaches_client_config_and_blank_means_none() {
         let mut config = sample_masque_runtime_config();
         let build = |config: &ResolvedRelayRuntimeConfig| {
-            build_masque_client_config_with_ech_lookup(config, |_| Ok(None)).expect("MASQUE client config")
+            build_masque_client_config_with_ech_lookup(config, SocketProtectionPolicy::Inactive, |_| Ok(None))
+                .expect("MASQUE client config")
         };
         assert_eq!(build(&config).root_certificate_pem, None);
         set_root_pem(&mut config, "  \n");
@@ -194,8 +205,10 @@ mod tests {
         };
         masque.tcp_protocol = "http3".to_string();
 
-        let error = build_masque_client_config_with_ech_lookup(&config, |host| lookup.lookup(host))
-            .expect_err("H3 TCP must fail before ECH lookup");
+        let error = build_masque_client_config_with_ech_lookup(&config, SocketProtectionPolicy::Inactive, |host| {
+            lookup.lookup(host)
+        })
+        .expect_err("H3 TCP must fail before ECH lookup");
 
         assert_eq!(error.kind(), io::ErrorKind::Unsupported);
         assert_eq!(
@@ -215,7 +228,9 @@ mod tests {
         };
         masque.tcp_protocol = "http3".to_string();
 
-        let error = resolve_ech_before_build(&config, None).await.expect_err("H3 TCP must fail before ECH lookup");
+        let error = resolve_ech_before_build(&config, None, &SocketProtectionPolicy::Inactive)
+            .await
+            .expect_err("H3 TCP must fail before ECH lookup");
 
         assert_eq!(
             Some(ripdpi_failure_classifier::FailureClass::MasqueH3TcpUnsupported),

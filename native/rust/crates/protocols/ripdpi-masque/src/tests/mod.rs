@@ -80,7 +80,9 @@ fn privacy_pass_test_config(provider_url: String, provider_auth_token: Option<&s
 #[test]
 fn privacy_pass_vpn_mode_fails_before_unprotectable_provider_dial() {
     let mut config = privacy_pass_test_config("https://provider.example/token".to_string(), None);
-    config.socket_protection = ripdpi_native_protect::SocketProtectionPolicy::VpnRequired;
+    config.socket_protection = ripdpi_native_protect::SocketProtectionPolicy::VpnRequired(std::sync::Arc::new(
+        ripdpi_native_protect::MissingProtector,
+    ));
 
     let Err(error) = MasqueClient::new(config) else {
         panic!("unprotectable provider fetch must fail closed");

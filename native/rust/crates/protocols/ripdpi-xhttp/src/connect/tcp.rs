@@ -16,12 +16,14 @@ pub(super) async fn connect_tcp_stream(
     socket_protector: Option<&XhttpSocketProtector>,
 ) -> io::Result<TcpStream> {
     let targets = match socket_protector {
-        Some(XhttpSocketProtector::Vpn) => ripdpi_native_protect::SocketProtectionPolicy::VpnRequired
-            .resolve_host(server, port)
-            .await?
-            .into_iter()
-            .filter(|address| bind_ip.is_none_or(|ip| address.is_ipv4() == ip.is_ipv4()))
-            .collect(),
+        Some(XhttpSocketProtector::Vpn(protector)) => {
+            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired(std::sync::Arc::clone(protector))
+                .resolve_host(server, port)
+                .await?
+                .into_iter()
+                .filter(|address| bind_ip.is_none_or(|ip| address.is_ipv4() == ip.is_ipv4()))
+                .collect()
+        }
         other => {
             let protect = other.cloned().map(|protector| {
                 Box::new(move |fd| protector.protect(fd)) as Box<ripdpi_vless::endpoint_resolver::SocketProtectFn>

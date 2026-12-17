@@ -278,7 +278,7 @@ impl std::fmt::Debug for TrojanClientConfig {
 /// cancel-safe: the future owns the socket being connected; dropping it closes it.
 async fn connect_server_tcp(config: &TrojanClientConfig) -> io::Result<TcpStream> {
     let addrs = config.socket_protection.resolve_host(&config.server_host, config.server_port).await?;
-    connect_first_reachable(addrs, config.outbound_bind_ip, config.socket_protection).await
+    connect_first_reachable(addrs, config.outbound_bind_ip, &config.socket_protection).await
 }
 
 const PER_ADDRESS_CONNECT_TIMEOUT: Duration =
@@ -290,7 +290,7 @@ const PER_ADDRESS_CONNECT_TIMEOUT: Duration =
 async fn connect_first_reachable(
     addrs: Vec<SocketAddr>,
     bind_ip: Option<IpAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<TcpStream> {
     try_each_address(addrs, bind_ip, PER_ADDRESS_CONNECT_TIMEOUT, |addr| connect_one(addr, bind_ip, socket_protection))
         .await
@@ -355,7 +355,7 @@ fn interleave_address_families(addrs: Vec<SocketAddr>) -> Vec<SocketAddr> {
 async fn connect_one(
     server_addr: SocketAddr,
     bind_ip: Option<IpAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<TcpStream> {
     let socket = match server_addr {
         SocketAddr::V4(_) => TcpSocket::new_v4()?,
@@ -373,7 +373,7 @@ async fn connect_one(
 fn protect_outbound_socket<T: AsRawFd>(
     socket: &T,
     target: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<()> {
     socket_protection
         .protect_non_loopback(socket.as_raw_fd(), target)
@@ -627,14 +627,17 @@ mod tests {
         let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.expect("bind live");
         let live = listener.local_addr().expect("live addr");
 
-        let tcp =
-            connect_first_reachable(vec![refused, live], None, ripdpi_native_protect::SocketProtectionPolicy::Inactive)
-                .await
-                .expect("second address is reachable");
+        let tcp = connect_first_reachable(
+            vec![refused, live],
+            None,
+            &ripdpi_native_protect::SocketProtectionPolicy::Inactive,
+        )
+        .await
+        .expect("second address is reachable");
         assert_eq!(tcp.peer_addr().expect("peer"), live);
 
         let error =
-            connect_first_reachable(vec![refused], None, ripdpi_native_protect::SocketProtectionPolicy::Inactive)
+            connect_first_reachable(vec![refused], None, &ripdpi_native_protect::SocketProtectionPolicy::Inactive)
                 .await
                 .expect_err("all addresses refused");
         assert_eq!(error.kind(), io::ErrorKind::ConnectionRefused);
@@ -978,14 +981,12 @@ mod tests {
 mod protect_tests {
     use std::net::{Ipv4Addr, SocketAddr, TcpListener};
     use std::os::fd::{AsRawFd, RawFd};
+    use std::sync::Arc;
     use std::sync::atomic::{AtomicI32, Ordering};
-    use std::sync::{Arc, Mutex};
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 
     use super::{io, protect_outbound_socket};
-
-    static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     struct RecordingCallback {
         last_fd: AtomicI32,
@@ -1004,13 +1005,11 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_without_callback_fails_closed() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         let err = protect_outbound_socket(
             &listener,
             non_loopback(),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(Arc::new(MissingProtector)),
         )
         .expect_err("must fail closed");
         assert_eq!(err.kind(), io::ErrorKind::NotConnected);
@@ -1018,32 +1017,24 @@ mod protect_tests {
 
     #[test]
     fn non_loopback_is_protected_via_callback() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
-        protect_outbound_socket(&listener, non_loopback(), ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
+        protect_outbound_socket(&listener, non_loopback(), &SocketProtectionPolicy::VpnRequired(cb.clone()))
             .expect("protect succeeds");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), listener.as_raw_fd());
-        unregister_protect_callback();
     }
 
     #[test]
     fn loopback_is_not_protected() {
-        let _g = TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         protect_outbound_socket(
             &listener,
             SocketAddr::from((Ipv4Addr::LOCALHOST, 1)),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(cb.clone()),
         )
         .expect("loopback no-op");
         assert_eq!(cb.last_fd.load(Ordering::Acquire), -1);
-        unregister_protect_callback();
     }
 }
 

@@ -57,7 +57,7 @@ pub(super) async fn connect<S: AsyncIo + 'static>(
                 {
                     setup = ripdpi_tls_profiles::EchSetup::Real(retry);
                     drop(error);
-                    carrier = Box::new(super::connect_proxy_tcp(peer, config.socket_protection).await?);
+                    carrier = Box::new(super::connect_proxy_tcp(peer, &config.socket_protection).await?);
                     continue;
                 }
                 return Err(io::Error::new(

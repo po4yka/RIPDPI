@@ -93,7 +93,7 @@ impl RelaySessionFactory for MieruSessionFactory {
                     let addrs = self.socket_protection.resolve_host(&config.server, config.port).await?;
                     let stream = connect_first_reachable(
                         addrs,
-                        self.socket_protection,
+                        &self.socket_protection,
                         CARRIER_CONNECT_DEADLINE.saturating_sub(started.elapsed()),
                     )
                     .await?;
@@ -128,7 +128,7 @@ const MIN_ATTEMPT: std::time::Duration = std::time::Duration::from_secs(1);
 /// Cancel-safe: the future owns the socket being connected; dropping it closes it.
 async fn connect_first_reachable(
     addrs: Vec<std::net::SocketAddr>,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
     budget: std::time::Duration,
 ) -> io::Result<tokio::net::TcpStream> {
     connect_in_order(addrs, budget, |server_addr| async move {
@@ -184,12 +184,12 @@ mod tests {
         let live = listener.local_addr().expect("live addr");
         let policy = ripdpi_native_protect::SocketProtectionPolicy::Inactive;
 
-        let stream = connect_first_reachable(vec![refused, live], policy, CARRIER_CONNECT_DEADLINE)
+        let stream = connect_first_reachable(vec![refused, live], &policy, CARRIER_CONNECT_DEADLINE)
             .await
             .expect("second address is reachable");
         assert_eq!(stream.peer_addr().expect("peer"), live);
 
-        let error = connect_first_reachable(vec![refused], policy, CARRIER_CONNECT_DEADLINE)
+        let error = connect_first_reachable(vec![refused], &policy, CARRIER_CONNECT_DEADLINE)
             .await
             .expect_err("all addresses refused");
         assert_eq!(error.kind(), io::ErrorKind::ConnectionRefused);
@@ -226,7 +226,7 @@ mod tests {
             traffic_pattern: None,
         };
         let policy = ripdpi_native_protect::SocketProtectionPolicy::Inactive;
-        let initial = MieruSessionFactory::new(config.clone(), policy);
+        let initial = MieruSessionFactory::new(config.clone(), policy.clone());
         let old_anchor = SystemClock.wall_unix_secs() + 3_600;
         assert!(initial.time.calibrate_at(old_anchor, 30, initial.time.sample()));
         assert!(initial.clone().time.is_calibrated());

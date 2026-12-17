@@ -31,6 +31,6 @@ pub(crate) fn build_client_udp_socket(socket_spec: &ClientSocketSpec) -> io::Res
     quic_transport::build_client_udp_socket_with_policy(
         socket_spec.ipv6,
         socket_spec.bind_low_port,
-        socket_spec.socket_protection,
+        &socket_spec.socket_protection,
     )
 }

@@ -34,7 +34,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
                 hop,
                 position,
                 context.outbound_bind_ip,
-                context.socket_protection,
+                context.socket_protection.clone(),
                 context.quic_migration.clone(),
             )
         })

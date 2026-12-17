@@ -36,7 +36,7 @@ pub async fn connect(config: &Config) -> Result<HysteriaClient> {
     // A realm peer is reached on the punched socket, never at `server_addr`.
     let punched = match &config.realm {
         Some(realm) => {
-            Some(crate::realm::rendezvous(realm, config.quic_bind_low_port, config.socket_protection).await?)
+            Some(crate::realm::rendezvous(realm, config.quic_bind_low_port, &config.socket_protection).await?)
         }
         None => None,
     };
@@ -56,7 +56,7 @@ pub async fn connect(config: &Config) -> Result<HysteriaClient> {
         ipv6: server_addr.is_ipv6(),
         bind_low_port: config.quic_bind_low_port,
         salamander_key: config.salamander_key.clone(),
-        socket_protection: config.socket_protection,
+        socket_protection: config.socket_protection.clone(),
     };
     let (endpoint, current_socket, hopping_socket) = match punched {
         Some((socket, _)) => build_endpoint_on(config, tls_config, socket_spec.clone(), server_addr, socket)?,

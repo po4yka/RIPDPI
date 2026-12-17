@@ -346,9 +346,8 @@ mod tests {
         }
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("listener");
         let port = listener.local_addr().expect("listener address").port();
-        let registration = ripdpi_native_protect::register_protect_callback_versioned(Arc::new(PrivateNetwork));
-        let stream = connect_tcp_stream("private-relay.invalid", port, None, Some(&XhttpSocketProtector::Vpn)).await;
-        assert!(ripdpi_native_protect::unregister_protect_callback_if(registration));
+        let protector = XhttpSocketProtector::Vpn(Arc::new(PrivateNetwork));
+        let stream = connect_tcp_stream("private-relay.invalid", port, None, Some(&protector)).await;
         assert_eq!(stream.expect("private hostname connects").peer_addr().expect("peer").port(), port);
     }
 

@@ -16,7 +16,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
             format!("tor builder received a {} config", config.kind_id()),
         ));
     };
-    if context.socket_protection == ripdpi_relay_tls_transports::SocketProtectionPolicy::VpnRequired {
+    if context.socket_protection.is_vpn_required() {
         return Err(io::Error::new(
             io::ErrorKind::Unsupported,
             "Tor relay cannot protect Arti-owned carrier sockets in VPN mode",

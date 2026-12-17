@@ -33,7 +33,7 @@ pub(crate) fn validate_config(config: &MasqueConfig) -> io::Result<()> {
             let _ = load_client_identity(config)?;
         }
         MasqueAuthMode::PrivacyPass => {
-            if config.socket_protection == ripdpi_native_protect::SocketProtectionPolicy::VpnRequired {
+            if config.socket_protection.is_vpn_required() {
                 return Err(io::Error::new(
                     io::ErrorKind::Unsupported,
                     "MASQUE Privacy Pass provider fetch cannot protect its HTTP client sockets in VPN mode",

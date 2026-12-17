@@ -58,7 +58,7 @@ impl RelaySession for SnellSession {
         let carrier = connect_first(
             ordered_server_addrs(addrs, config.outbound_bind_ip),
             config.outbound_bind_ip,
-            config.socket_protection,
+            &config.socket_protection,
         )
         .await?;
         carrier.set_nodelay(true)?;

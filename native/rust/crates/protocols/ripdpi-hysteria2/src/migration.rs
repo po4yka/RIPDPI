@@ -326,25 +326,20 @@ mod tests {
 
     #[test]
     fn migration_setup_failure_keeps_the_healthy_path_and_arms_the_cooldown() {
-        let _lock = crate::quic_transport::endpoint::protect_tests::PROTECT_TEST_LOCK
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let callback = Arc::new(RejectAfterFirst(AtomicUsize::new(0)));
-        ripdpi_native_protect::register_protect_callback(callback.clone());
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
         // cancel-safe: the local runtime owns every client and server task.
         let outcome = runtime.block_on(async {
             let server = crate::test_server::TestServer::start(crate::test_server::ServerOptions::default())
                 .expect("test server");
             let mut config = server.client_config();
-            config.socket_protection = ripdpi_native_protect::SocketProtectionPolicy::VpnRequired;
+            config.socket_protection = ripdpi_native_protect::SocketProtectionPolicy::VpnRequired(callback.clone());
             config.quic_migrate_after_handshake = true;
             let client = crate::connect(&config).await.expect("connect on a protected carrier");
             let first = client.tcp_connect("192.0.2.1:80").await.map(drop);
             let second = client.tcp_connect("192.0.2.1:80").await.map(drop);
             (first, second, client.quic_migration_snapshot())
         });
-        ripdpi_native_protect::unregister_protect_callback();
 
         let (first, second, (status, reason)) = outcome;
         assert!(first.is_ok(), "a failed optional migration must not fail the stream: {first:?}");

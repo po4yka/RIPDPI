@@ -7,10 +7,11 @@ use ripdpi_ech_dns::EncryptedDnsConnectHooks;
 use ripdpi_native_protect::SocketProtectionPolicy;
 
 pub(crate) fn connect_hooks(bind_ip: Option<IpAddr>, policy: SocketProtectionPolicy) -> EncryptedDnsConnectHooks {
+    let tcp_policy = policy.clone();
     EncryptedDnsConnectHooks::new()
         .require_direct_tcp_connector()
         .require_direct_udp_binder()
-        .with_direct_tcp_connector(move |target, timeout| connect_tcp(target, timeout, bind_ip, policy))
+        .with_direct_tcp_connector(move |target, timeout| connect_tcp(target, timeout, bind_ip, tcp_policy.clone()))
         .with_direct_udp_binder(move |address| {
             let address = bind_ip.map_or(address, |ip| SocketAddr::new(ip, address.port()));
             let socket = UdpSocket::bind(address)?;

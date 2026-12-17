@@ -41,9 +41,9 @@
 //! [`protect_socket_via_callback`] call a VPN session can start or stop, so a
 //! probed skip can leave a socket unprotected while a TUN is coming up
 //! (routing-loop window) and a probed hit can fail with
-//! [`io::ErrorKind::NotConnected`] after teardown. New integrations must thread
-//! an explicit [`SocketProtectionPolicy`] from their runtime configuration;
-//! existing probe sites are tracked for migration to that pattern.
+//! [`io::ErrorKind::NotConnected`] after teardown. Network code must receive an
+//! explicit [`SocketProtectionPolicy`] from its composition root and never call
+//! the registry; an Android root passes [`RegisteredProtector`].
 
 #![forbid(unsafe_code)]
 
@@ -64,31 +64,68 @@ pub trait ProtectCallback: Send + Sync {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct MissingProtector;
+
+impl ProtectCallback for MissingProtector {
+    fn protect(&self, _fd: RawFd) -> io::Result<()> {
+        Err(io::Error::new(io::ErrorKind::NotConnected, "VPN socket protector not supplied"))
+    }
+
+    fn resolve_host(&self, _host: &str) -> io::Result<Vec<IpAddr>> {
+        Err(io::Error::new(io::ErrorKind::NotConnected, "VPN socket protector not supplied"))
+    }
+}
+
 /// Per-runtime policy for outbound sockets created by a relay dialer.
 ///
-/// Callback registration is process-global lifecycle state; it is not a safe
-/// proxy for whether a particular runtime is inside an Android VPN. Callers
-/// must carry this policy from their runtime configuration to every dialer.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+/// The composition root builds this once and passes it down to every dialer.
+/// `VpnRequired` carries the protector, so no dialer reads process-global state.
+#[derive(Default, Clone)]
 pub enum SocketProtectionPolicy {
     /// No TUN is active for this runtime, so outbound sockets connect directly.
     #[default]
     Inactive,
-    /// A TUN is active and every non-loopback outbound socket must be protected.
-    VpnRequired,
+    /// A TUN is active; the carried callback must protect every non-loopback socket.
+    VpnRequired(Arc<dyn ProtectCallback>),
+}
+
+impl PartialEq for SocketProtectionPolicy {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Inactive, Self::Inactive) => true,
+            (Self::VpnRequired(left), Self::VpnRequired(right)) => {
+                std::ptr::addr_eq(Arc::as_ptr(left), Arc::as_ptr(right))
+            }
+            _ => false,
+        }
+    }
+}
+
+impl Eq for SocketProtectionPolicy {}
+
+impl std::fmt::Debug for SocketProtectionPolicy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(if self.is_vpn_required() { "VpnRequired" } else { "Inactive" })
+    }
 }
 
 impl SocketProtectionPolicy {
+    #[must_use]
+    pub fn is_vpn_required(&self) -> bool {
+        matches!(self, Self::VpnRequired(_))
+    }
+
     /// Apply the configured policy before any connect, bind, or network I/O.
-    pub fn protect(self, fd: RawFd) -> io::Result<()> {
+    pub fn protect(&self, fd: RawFd) -> io::Result<()> {
         match self {
             Self::Inactive => Ok(()),
-            Self::VpnRequired => protect_socket_via_callback(fd),
+            Self::VpnRequired(protector) => protector.protect(fd),
         }
     }
 
     /// Apply the configured policy, preserving the documented loopback exemption.
-    pub fn protect_non_loopback(self, fd: RawFd, target: SocketAddr) -> io::Result<()> {
+    pub fn protect_non_loopback(&self, fd: RawFd, target: SocketAddr) -> io::Result<()> {
         if target.ip().is_loopback() {
             return Ok(());
         }
@@ -96,26 +133,28 @@ impl SocketProtectionPolicy {
     }
 
     /// Resolve a relay hostname without sending a DNS query through the app TUN.
-    /// VPN mode delegates to the registered Android underlying-network callback
-    /// and fails with [`io::ErrorKind::TimedOut`] after 10 s; non-VPN mode
-    /// retains the ordinary system resolver.
+    /// VPN mode delegates to the carried underlying-network callback and fails
+    /// with [`io::ErrorKind::TimedOut`] after 10 s; non-VPN mode retains the
+    /// ordinary system resolver.
     ///
     /// # Cancel safety
     ///
     /// cancel-safe: no caller-visible state spans an `.await`. A dropped
     /// resolution leaves at most one detached lookup thread, which exits when
     /// the platform resolver returns.
-    pub async fn resolve_host(self, host: &str, port: u16) -> io::Result<Vec<SocketAddr>> {
+    pub async fn resolve_host(&self, host: &str, port: u16) -> io::Result<Vec<SocketAddr>> {
         if let Ok(ip) = host.parse::<IpAddr>() {
             return Ok(vec![SocketAddr::new(ip, port)]);
         }
         let addresses = match self {
             Self::Inactive => tokio::net::lookup_host((host, port)).await?.collect::<Vec<_>>(),
-            Self::VpnRequired => resolve_host_via_callback_within(host.to_owned(), PROTECTED_RESOLVE_TIMEOUT)
-                .await?
-                .into_iter()
-                .map(|ip| SocketAddr::new(ip, port))
-                .collect(),
+            Self::VpnRequired(protector) => {
+                resolve_host_within(Arc::clone(protector), host.to_owned(), PROTECTED_RESOLVE_TIMEOUT)
+                    .await?
+                    .into_iter()
+                    .map(|ip| SocketAddr::new(ip, port))
+                    .collect()
+            }
         };
         if addresses.is_empty() {
             Err(io::Error::new(io::ErrorKind::AddrNotAvailable, "relay hostname resolved to no addresses"))
@@ -125,7 +164,7 @@ impl SocketProtectionPolicy {
     }
 
     /// Resolve a `host:port` authority through the policy-aware resolver.
-    pub async fn resolve_authority(self, authority: &str) -> io::Result<Vec<SocketAddr>> {
+    pub async fn resolve_authority(&self, authority: &str) -> io::Result<Vec<SocketAddr>> {
         if let Ok(address) = authority.parse::<SocketAddr>() {
             return Ok(vec![address]);
         }
@@ -297,6 +336,20 @@ pub fn resolve_host_via_callback(host: &str) -> io::Result<Vec<IpAddr>> {
         .resolve_host(host)
 }
 
+/// Reads the registry on every call: late-bound, and fail-closed on an empty slot.
+#[derive(Debug, Clone, Copy)]
+pub struct RegisteredProtector;
+
+impl ProtectCallback for RegisteredProtector {
+    fn protect(&self, fd: RawFd) -> io::Result<()> {
+        protect_socket_via_callback(fd)
+    }
+
+    fn resolve_host(&self, host: &str) -> io::Result<Vec<IpAddr>> {
+        resolve_host_via_callback(host)
+    }
+}
+
 /// Upper bound on one protected (underlying-network) hostname resolution.
 /// `Network.getAllByName` cannot be cancelled and can retry for tens of seconds
 /// when the underlying network has no working DNS.
@@ -312,13 +365,17 @@ static RESOLVE_SLOTS: Semaphore = Semaphore::const_new(MAX_PROTECTED_RESOLVE_THR
 /// # Cancel safety:
 /// cancel-safe: queued callers release their place on drop. After dispatch the
 /// detached platform worker holds its own permit until the blocking lookup exits.
-async fn resolve_host_via_callback_within(host: String, limit: Duration) -> io::Result<Vec<IpAddr>> {
+async fn resolve_host_within(
+    protector: Arc<dyn ProtectCallback>,
+    host: String,
+    limit: Duration,
+) -> io::Result<Vec<IpAddr>> {
     tokio::time::timeout(limit, async move {
         let slot = RESOLVE_SLOTS.acquire().await.map_err(|_| io::Error::other("protected DNS workers closed"))?;
         let (sender, receiver) = oneshot::channel();
         std::thread::Builder::new().name("ripdpi-protect-dns".to_string()).spawn(move || {
             let _slot = slot;
-            let _ = sender.send(resolve_host_via_callback(&host));
+            let _ = sender.send(protector.resolve_host(&host));
         })?;
         receiver.await.map_err(|_| io::Error::other("protected DNS worker exited without a result"))?
     })
@@ -360,7 +417,7 @@ mod tests {
             .enable_time()
             .build()
             .expect("runtime")
-            .block_on(resolve_host_via_callback_within("relay.example".to_string(), limit))
+            .block_on(resolve_host_within(Arc::new(RegisteredProtector), "relay.example".to_string(), limit))
     }
 
     static TEST_MUTEX: Mutex<()> = Mutex::new(());
@@ -410,7 +467,9 @@ mod tests {
         let _lock = TEST_MUTEX.lock().expect("test mutex");
         unregister_protect_callback();
 
-        let error = SocketProtectionPolicy::VpnRequired.protect(42).expect_err("must fail closed");
+        let error = SocketProtectionPolicy::VpnRequired(Arc::new(RegisteredProtector))
+            .protect(42)
+            .expect_err("must fail closed");
         assert_eq!(error.kind(), io::ErrorKind::NotConnected);
     }
 
@@ -422,7 +481,9 @@ mod tests {
 
         let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().expect("runtime");
         let addresses = runtime
-            .block_on(SocketProtectionPolicy::VpnRequired.resolve_host("relay.example", 443))
+            .block_on(
+                SocketProtectionPolicy::VpnRequired(Arc::new(RegisteredProtector)).resolve_host("relay.example", 443),
+            )
             .expect("protected resolution");
 
         assert_eq!(addresses, vec!["203.0.113.7:443".parse().expect("address")]);
@@ -548,7 +609,9 @@ mod tests {
 
         let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().expect("runtime");
         let error = runtime
-            .block_on(SocketProtectionPolicy::VpnRequired.resolve_host("relay.example", 443))
+            .block_on(
+                SocketProtectionPolicy::VpnRequired(Arc::new(RegisteredProtector)).resolve_host("relay.example", 443),
+            )
             .expect_err("missing resolver callback must fail closed");
 
         assert_eq!(error.kind(), io::ErrorKind::NotConnected);
@@ -567,7 +630,9 @@ mod tests {
         let _lock = TEST_MUTEX.lock().expect("test mutex");
         register_protect_callback(Arc::new(RejectingCallback));
 
-        let error = SocketProtectionPolicy::VpnRequired.protect(42).expect_err("must fail closed");
+        let error = SocketProtectionPolicy::VpnRequired(Arc::new(RegisteredProtector))
+            .protect(42)
+            .expect_err("must fail closed");
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
         unregister_protect_callback();
     }

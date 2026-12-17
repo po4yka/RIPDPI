@@ -22,7 +22,7 @@ use std::os::fd::AsRawFd;
 pub(crate) fn protect_carrier_socket<T: AsRawFd>(
     socket: &T,
     target: SocketAddr,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<()> {
     socket_protection
         .protect_non_loopback(socket.as_raw_fd(), target)
@@ -36,7 +36,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicI32, Ordering};
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 
     use super::*;
 
@@ -57,33 +57,27 @@ mod tests {
 
     #[test]
     fn loopback_target_is_not_protected() {
-        let _g = crate::PROTECT_CALLBACK_TEST_LOCK.blocking_lock();
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
 
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         protect_carrier_socket(
             &listener,
             SocketAddr::from((Ipv4Addr::LOCALHOST, 1)),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(cb.clone()),
         )
         .expect("loopback no-op");
 
         assert_eq!(cb.last_fd.load(Ordering::Acquire), -1, "loopback target must not be protected");
-        unregister_protect_callback();
     }
 
     #[test]
     fn non_loopback_without_callback_fails_closed() {
-        let _g = crate::PROTECT_CALLBACK_TEST_LOCK.blocking_lock();
-        unregister_protect_callback();
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
 
         let err = protect_carrier_socket(
             &listener,
             non_loopback(),
-            ripdpi_native_protect::SocketProtectionPolicy::VpnRequired,
+            &SocketProtectionPolicy::VpnRequired(Arc::new(MissingProtector)),
         )
         .expect_err("must fail closed");
         assert_eq!(err.kind(), io::ErrorKind::NotConnected);
@@ -91,16 +85,12 @@ mod tests {
 
     #[test]
     fn non_loopback_is_protected_via_callback() {
-        let _g = crate::PROTECT_CALLBACK_TEST_LOCK.blocking_lock();
-        unregister_protect_callback();
         let cb = Arc::new(RecordingCallback { last_fd: AtomicI32::new(-1) });
-        register_protect_callback(Arc::clone(&cb) as Arc<dyn ProtectCallback>);
 
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
-        protect_carrier_socket(&listener, non_loopback(), ripdpi_native_protect::SocketProtectionPolicy::VpnRequired)
+        protect_carrier_socket(&listener, non_loopback(), &SocketProtectionPolicy::VpnRequired(cb.clone()))
             .expect("protect succeeds");
 
         assert_eq!(cb.last_fd.load(Ordering::Acquire), listener.as_raw_fd(), "non-loopback fd must be protected");
-        unregister_protect_callback();
     }
 }

@@ -29,6 +29,7 @@ pub use config::{
     TorPluggableTransportConfig, TorRelayConfig, TrojanRelayConfig, TuicRelayConfig, UnsupportedRelayConfig,
     VlessRealityRelayConfig, VlessRelayConfig,
 };
+pub use ripdpi_relay_tls_transports::ProtectCallback;
 pub use runtime::RelayRuntime;
 pub use telemetry::{RelayTelemetry, TcpConnectObservation, XudpTelemetrySnapshot};
 pub use transport_descriptor::{RelayTransportDescriptor, relay_transport_descriptor};

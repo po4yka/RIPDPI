@@ -22,7 +22,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
         psk,
         snell.user_key.clone().unwrap_or_default(),
         context.outbound_bind_ip,
-        context.socket_protection,
+        context.socket_protection.clone(),
     )?;
     Ok(RelayBackend::Snell(PooledRelayBackend::new(factory, context.pool_config, None)))
 }

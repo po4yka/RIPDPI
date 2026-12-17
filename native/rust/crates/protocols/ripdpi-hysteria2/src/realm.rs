@@ -91,7 +91,7 @@ struct PunchMetadata {
 pub(crate) async fn rendezvous(
     realm: &RealmConfig,
     bind_low_port: bool,
-    protection: SocketProtectionPolicy,
+    protection: &SocketProtectionPolicy,
 ) -> Result<(std::net::UdpSocket, SocketAddr)> {
     timeout(RENDEZVOUS_TIMEOUT, rendezvous_unbounded(realm, bind_low_port, protection))
         .await
@@ -103,7 +103,7 @@ pub(crate) async fn rendezvous(
 async fn rendezvous_unbounded(
     realm: &RealmConfig,
     bind_low_port: bool,
-    protection: SocketProtectionPolicy,
+    protection: &SocketProtectionPolicy,
 ) -> Result<(std::net::UdpSocket, SocketAddr)> {
     // shortcut: IPv4 only, upgrade when a realm peer is reachable over IPv6 alone.
     let socket = build_client_udp_socket_with_policy(false, bind_low_port, protection)?;
@@ -125,7 +125,7 @@ async fn rendezvous_unbounded(
 async fn discover(
     socket: &UdpSocket,
     servers: &[String],
-    protection: SocketProtectionPolicy,
+    protection: &SocketProtectionPolicy,
 ) -> Result<Vec<SocketAddr>> {
     let mut pending = HashSet::new();
     for server in servers {
@@ -226,7 +226,7 @@ fn xor_mapped_address(value: &[u8], key: &[u8]) -> Option<SocketAddr> {
 /// task. A request that was already sent may still make the peer punch.
 async fn control_connect(
     realm: &RealmConfig,
-    protection: SocketProtectionPolicy,
+    protection: &SocketProtectionPolicy,
     local: &[SocketAddr],
     offered: PunchMetadata,
 ) -> Result<Vec<SocketAddr>> {
@@ -661,7 +661,7 @@ mod tests {
             ("https://realm.example.com", ".."),
             ("ftp://realm.example.com", "realm-a"),
         ] {
-            let result = control_connect(&realm(url, id), SocketProtectionPolicy::Inactive, &[], offered).await;
+            let result = control_connect(&realm(url, id), &SocketProtectionPolicy::Inactive, &[], offered).await;
             assert!(matches!(result, Err(HysteriaError::RealmControl(_))), "{url} {id}");
         }
     }

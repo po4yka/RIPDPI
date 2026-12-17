@@ -375,11 +375,16 @@ pub enum SocketProtection {
     VpnRequired,
 }
 
-impl From<SocketProtection> for ripdpi_relay_tls_transports::SocketProtectionPolicy {
-    fn from(value: SocketProtection) -> Self {
-        match value {
-            SocketProtection::Inactive => Self::Inactive,
-            SocketProtection::VpnRequired => Self::VpnRequired,
+impl SocketProtection {
+    pub(crate) fn policy(
+        self,
+        protector: Option<std::sync::Arc<dyn ripdpi_relay_tls_transports::ProtectCallback>>,
+    ) -> ripdpi_relay_tls_transports::SocketProtectionPolicy {
+        match self {
+            Self::Inactive => ripdpi_relay_tls_transports::SocketProtectionPolicy::Inactive,
+            Self::VpnRequired => ripdpi_relay_tls_transports::SocketProtectionPolicy::VpnRequired(
+                protector.unwrap_or_else(|| std::sync::Arc::new(ripdpi_relay_tls_transports::MissingProtector)),
+            ),
         }
     }
 }
@@ -422,6 +427,21 @@ mod tests {
             "hysteriaPassword": "secret"
         });
         value.as_object_mut().expect("relay config object").clone()
+    }
+
+    #[test]
+    fn vpn_required_uses_the_supplied_protector_and_fails_closed_without_one() {
+        struct Accept;
+        impl ripdpi_relay_tls_transports::ProtectCallback for Accept {
+            fn protect(&self, _fd: std::os::fd::RawFd) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+
+        assert!(SocketProtection::Inactive.policy(None).protect(42).is_ok());
+        assert!(SocketProtection::VpnRequired.policy(Some(std::sync::Arc::new(Accept))).protect(42).is_ok());
+        let error = SocketProtection::VpnRequired.policy(None).protect(42).expect_err("no protector must fail closed");
+        assert_eq!(error.kind(), std::io::ErrorKind::NotConnected);
     }
 
     #[test]

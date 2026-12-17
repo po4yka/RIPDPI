@@ -33,7 +33,7 @@ pub(crate) fn build(config: &ResolvedRelayRuntimeConfig, context: &BuildContext)
                 udp_enabled: config.common.udp_enabled,
                 quic_bind_low_port: config.common.quic_bind_low_port,
                 quic_migrate_after_handshake: config.common.quic_migrate_after_handshake,
-                socket_protection: context.socket_protection,
+                socket_protection: context.socket_protection.clone(),
                 outbound_bind_ip: context.outbound_bind_ip,
                 // QUIC PING keepalive stays off: ripdpi-tuic sends TUIC
                 // Heartbeats while relay tasks are active, so an idle carrier

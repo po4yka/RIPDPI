@@ -141,7 +141,12 @@ Rules:
 7. **Platform ports, not platform implementations.** `ripdpi-runtime-platform`
    and `ripdpi-native-protect` define the platform capability and protection
    ports. Core and runtime crates depend on the port; the `android` adapters and
-   the privileged binary supply the implementation.
+   the privileged binary supply the implementation. The `protocols` and `relay`
+   crates receive socket protection as a `SocketProtectionPolicy` value that
+   carries its `ProtectCallback`. They do not call the process-global callback
+   registry in `ripdpi-native-protect`. The registry serves the composition
+   roots only: the `android` adapters, `ripdpi-runtime-platform`, and the
+   diagnostics probes.
 8. **Contracts are a stable ABI.** A crate that carries a wire contract or a
    port (`ripdpi-runtime-api`, `ripdpi-strategy-trait`,
    `ripdpi-diagnostics-contracts`, `ripdpi-root-helper-protocol`, the config

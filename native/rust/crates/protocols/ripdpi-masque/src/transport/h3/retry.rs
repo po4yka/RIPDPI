@@ -72,7 +72,8 @@ pub(super) async fn connect_quic_with_ech_retry(
         transport.mtu_discovery_config(Some(mtu));
         transport.keep_alive_interval(Some(H3_KEEP_ALIVE_INTERVAL));
         quic.transport_config(Arc::new(transport));
-        let socket = build_client_udp_socket(address.is_ipv6(), current.quic_bind_low_port, current.socket_protection)?;
+        let socket =
+            build_client_udp_socket(address.is_ipv6(), current.quic_bind_low_port, &current.socket_protection)?;
         let mut endpoint =
             quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, Arc::new(quinn::TokioRuntime))?;
         endpoint.set_default_client_config(quic);

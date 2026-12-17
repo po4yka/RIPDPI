@@ -557,7 +557,7 @@ async fn connect_tcp_to(
     // socket-creation site that needs this. See
     // .claude/rules/vpnservice-protect-invariant.md.
     if !address.ip().is_loopback() {
-        protect_outbound_socket(&socket, config.socket_protection)?;
+        protect_outbound_socket(&socket, &config.socket_protection)?;
     }
     if let Some(bind_ip) = bind_ip {
         let bind_addr = match (bind_ip, address) {
@@ -688,7 +688,7 @@ fn configure_tcp_liveness(stream: &TcpStream) -> io::Result<()> {
 /// .claude/rules/vpnservice-protect-invariant.md.
 fn protect_outbound_socket<T: AsRawFd>(
     socket: &T,
-    socket_protection: ripdpi_native_protect::SocketProtectionPolicy,
+    socket_protection: &ripdpi_native_protect::SocketProtectionPolicy,
 ) -> io::Result<()> {
     socket_protection
         .protect(socket.as_raw_fd())
@@ -698,9 +698,8 @@ fn protect_outbound_socket<T: AsRawFd>(
 #[cfg(test)]
 mod protect_tests {
     //! `connect_tcp` must protect the outbound socket before it touches the
-    //! wire (vpnservice-protect-invariant.md). The protect callback registry
-    //! is process-global, so every test serializes on `PROTECT_TEST_LOCK` and
-    //! clears the slot before releasing it.
+    //! wire (vpnservice-protect-invariant.md). Each test passes its own
+    //! protector in the config.
 
     use super::*;
     use base64::prelude::*;
@@ -709,13 +708,7 @@ mod protect_tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicI32, AtomicUsize, Ordering};
 
-    use ripdpi_native_protect::{
-        ProtectCallback, has_protect_callback, register_protect_callback, unregister_protect_callback,
-    };
-
-    // Held across `.await`, so it must be an async-aware mutex (clippy
-    // `await_holding_lock` would fire on a std Mutex guard).
-    static PROTECT_TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    use ripdpi_native_protect::{MissingProtector, ProtectCallback, SocketProtectionPolicy};
 
     struct RecordingCallback {
         last_fd: AtomicI32,
@@ -740,7 +733,7 @@ mod protect_tests {
         }
     }
 
-    fn config_for(server: &str, port: u16) -> VlessRealityConfig {
+    fn config_for(server: &str, port: u16, protector: Arc<dyn ProtectCallback>) -> VlessRealityConfig {
         let key = BASE64_STANDARD.encode([0xABu8; 32]);
         let mut config = VlessRealityConfig::from_strings(
             server,
@@ -752,7 +745,7 @@ mod protect_tests {
             "chrome_stable",
         )
         .expect("valid base config");
-        config.socket_protection = ripdpi_native_protect::SocketProtectionPolicy::VpnRequired;
+        config.socket_protection = SocketProtectionPolicy::VpnRequired(protector);
         config
     }
 
@@ -773,14 +766,10 @@ mod protect_tests {
 
     #[tokio::test]
     async fn vpn_mode_connects_to_next_resolved_address_after_first_refuses() {
-        let _guard = PROTECT_TEST_LOCK.lock().await;
-        register_protect_callback(Arc::new(ResolvingCallback));
-
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("listener");
         let address = listener.local_addr().expect("bound address");
-        let stream = connect_tcp(&config_for("relay.invalid", address.port()), None).await;
+        let stream = connect_tcp(&config_for("relay.invalid", address.port(), Arc::new(ResolvingCallback)), None).await;
 
-        unregister_protect_callback();
         assert_eq!(stream.expect("second resolved address connects").peer_addr().expect("peer"), address);
     }
 
@@ -790,10 +779,8 @@ mod protect_tests {
     /// this fails if proxy mode goes back to the third-party DoH path.
     #[tokio::test]
     async fn proxy_mode_resolves_relay_hostname_through_the_system_resolver() {
-        let _guard = PROTECT_TEST_LOCK.lock().await;
-        unregister_protect_callback();
-        let mut config = config_for("127.1", 443);
-        config.socket_protection = ripdpi_native_protect::SocketProtectionPolicy::Inactive;
+        let mut config = config_for("127.1", 443, Arc::new(MissingProtector));
+        config.socket_protection = SocketProtectionPolicy::Inactive;
 
         let resolved = VlessRealityClient::resolve_server_endpoints(&config, None).await.expect("system resolution");
 
@@ -807,21 +794,17 @@ mod protect_tests {
 
     #[tokio::test]
     async fn proxy_mode_allows_nonloopback_socket_without_callback() {
-        let _guard = PROTECT_TEST_LOCK.lock().await;
-        unregister_protect_callback();
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind test socket");
 
-        protect_outbound_socket(&listener, ripdpi_native_protect::SocketProtectionPolicy::Inactive)
+        protect_outbound_socket(&listener, &SocketProtectionPolicy::Inactive)
             .expect("proxy mode must not require VpnService protection");
     }
 
     #[tokio::test]
     async fn nonloopback_socket_is_protected_before_connect() {
-        let _guard = PROTECT_TEST_LOCK.lock().await;
         let cb = RecordingCallback::new(Some(io::ErrorKind::PermissionDenied));
-        register_protect_callback(cb.clone());
 
-        let cfg = config_for(NON_LOOPBACK, 9);
+        let cfg = config_for(NON_LOOPBACK, 9, cb.clone());
         let err = connect_tcp(&cfg, None).await.expect_err("protect failure must abort the connect");
 
         // The callback fired (recorded a real fd) and its error kind is
@@ -829,45 +812,31 @@ mod protect_tests {
         assert_eq!(cb.calls.load(Ordering::SeqCst), 1, "protect callback must be invoked exactly once");
         assert!(cb.last_fd.load(Ordering::SeqCst) >= 0, "callback must receive the socket fd");
         assert_eq!(err.kind(), io::ErrorKind::PermissionDenied, "protect error kind must propagate");
-
-        unregister_protect_callback();
     }
 
     #[tokio::test]
     async fn nonloopback_without_callback_fails_closed() {
-        let _guard = PROTECT_TEST_LOCK.lock().await;
-        unregister_protect_callback();
-        assert!(!has_protect_callback(), "test precondition: no protect callback registered");
-
-        let cfg = config_for(NON_LOOPBACK, 9);
+        let cfg = config_for(NON_LOOPBACK, 9, Arc::new(MissingProtector));
         let err = connect_tcp(&cfg, None).await.expect_err("non-loopback dial must fail closed without a callback");
 
         assert_eq!(err.kind(), io::ErrorKind::NotConnected, "missing protect mechanism must fail closed");
     }
 
     #[tokio::test]
-    /// # Cancel safety
-    ///
-    /// NOT cancel-safe: cancellation can leave the process-global protect
-    /// callback registered. The test is never externally raced or timed out.
     async fn loopback_socket_skips_protect_and_connects() {
-        let _guard = PROTECT_TEST_LOCK.lock().await;
         // A recording callback that would fail if ever called — loopback must
         // never reach it.
         let cb = RecordingCallback::new(Some(io::ErrorKind::PermissionDenied));
-        register_protect_callback(cb.clone());
 
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback listener");
         let port = listener.local_addr().expect("listener addr").port();
 
-        let cfg = config_for("127.0.0.1", port);
+        let cfg = config_for("127.0.0.1", port, cb.clone());
         let stream = connect_tcp(&cfg, None).await.expect("loopback connect must succeed without protect");
         assert!(SockRef::from(&stream).keepalive().expect("read SO_KEEPALIVE"), "connect_tcp must apply TCP liveness");
         drop(stream);
 
         assert_eq!(cb.calls.load(Ordering::SeqCst), 0, "loopback target must be exempt from protect");
-
-        unregister_protect_callback();
         drop(listener);
     }
 }
