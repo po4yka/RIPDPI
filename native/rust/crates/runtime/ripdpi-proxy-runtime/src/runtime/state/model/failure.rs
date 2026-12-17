@@ -74,19 +74,19 @@ pub(in crate::runtime::state) fn runtime_classify_relay_connection_freeze(
     classify_relay_connection_freeze(stall, timeouts)
 }
 
-pub(in crate::runtime::state) fn runtime_classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
+pub(in crate::runtime) fn runtime_classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_connect_error(source))
 }
 
-pub(in crate::runtime::state) fn runtime_classify_probe_write_error(source: &io::Error) -> RuntimeProbeResult {
+pub(in crate::runtime) fn runtime_classify_probe_write_error(source: &io::Error) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_write_error(source))
 }
 
-pub(in crate::runtime::state) fn runtime_classify_probe_read_error(source: &io::Error) -> RuntimeProbeResult {
+pub(in crate::runtime) fn runtime_classify_probe_read_error(source: &io::Error) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_read_error(source))
 }
 
-pub(in crate::runtime::state) fn runtime_classify_probe_tls_response(
+pub(in crate::runtime) fn runtime_classify_probe_tls_response(
     header: [u8; 5],
     handshake_type: Option<u8>,
 ) -> RuntimeProbeResult {

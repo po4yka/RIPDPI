@@ -87,7 +87,9 @@ mod tests {
         RUNTIME_FIRST_TLS_CLIENT_HELLO_BYTES_LIMIT, RuntimeFirstResponseBoundaryTracker,
         RuntimeOutboundTlsClientHelloAssembler, RuntimeTlsRecordBoundaryTracker,
     };
-    use crate::runtime::state::model::response::RuntimeTriggerEvent;
+    use crate::runtime::state::model::response::{
+        RuntimeTriggerEvent, runtime_response_trigger_flag, runtime_response_trigger_supported,
+    };
 
     mod rust_packet_seeds {
         include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../foundation/ripdpi-packets/tests/rust_packet_seeds.rs"));
@@ -289,11 +291,11 @@ mod tests {
         let settings = first_response_settings(&config);
         assert_eq!(first_response_timeout(settings, &inactive_tracker), Some(Duration::from_millis(250)));
         assert_eq!(timeout_count_limit(settings), 1);
-        assert!(RuntimeState::response_trigger_supported(&config, RuntimeTriggerEvent::Redirect));
-        assert!(RuntimeState::response_trigger_supported(&config, RuntimeTriggerEvent::Connect));
-        assert!(!RuntimeState::response_trigger_supported(&config, RuntimeTriggerEvent::Torst));
-        assert_eq!(RuntimeState::trigger_flag(RuntimeTriggerEvent::SslErr), DETECT_TLS_HANDSHAKE_FAILURE);
-        assert_eq!(RuntimeState::trigger_flag(RuntimeTriggerEvent::Torst), DETECT_TORST);
+        assert!(runtime_response_trigger_supported(&config, RuntimeTriggerEvent::Redirect));
+        assert!(runtime_response_trigger_supported(&config, RuntimeTriggerEvent::Connect));
+        assert!(!runtime_response_trigger_supported(&config, RuntimeTriggerEvent::Torst));
+        assert_eq!(runtime_response_trigger_flag(RuntimeTriggerEvent::SslErr), DETECT_TLS_HANDSHAKE_FAILURE);
+        assert_eq!(runtime_response_trigger_flag(RuntimeTriggerEvent::Torst), DETECT_TORST);
 
         config.groups[0].matches.detect = 0;
         let settings = first_response_settings(&config);

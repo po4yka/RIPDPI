@@ -31,12 +31,15 @@ use crate::runtime::state::model::desync::{
 };
 use crate::runtime::state::model::failure::{
     RuntimeBlockSignal, RuntimeClassifiedFailure, RuntimeDnsTamperingEvidence, RuntimeFailureAction,
-    RuntimeFailureClass, RuntimeFailureStage, RuntimeFreezeStallPoint, RuntimeProbeResult,
-    runtime_block_signal_from_failure, runtime_classify_probe_connect_error, runtime_classify_probe_read_error,
-    runtime_classify_probe_tls_response, runtime_classify_probe_write_error, runtime_classify_quic_probe,
-    runtime_classify_relay_connection_freeze, runtime_classify_response_failure,
+    RuntimeFailureClass, RuntimeFailureStage, RuntimeFreezeStallPoint, runtime_block_signal_from_failure,
+    runtime_classify_quic_probe, runtime_classify_relay_connection_freeze, runtime_classify_response_failure,
     runtime_classify_strategy_execution_failure, runtime_classify_transport_error,
     runtime_response_requires_dns_tampering_evidence,
+};
+#[cfg(test)]
+use crate::runtime::state::model::failure::{
+    RuntimeProbeResult, runtime_classify_probe_connect_error, runtime_classify_probe_read_error,
+    runtime_classify_probe_tls_response, runtime_classify_probe_write_error,
 };
 use crate::runtime::state::model::payload::{
     RuntimeFirstResponseBoundaryTracker, runtime_first_response_boundary_tracker,
@@ -49,27 +52,22 @@ use crate::runtime::state::model::response::{
     RuntimeFirstResponseExchangePolicy, RuntimeResponseProjection, runtime_failure_trigger_mask,
     runtime_first_response_exchange_required, runtime_response_projection,
 };
-#[cfg(test)]
-use crate::runtime::state::model::response::{
-    RuntimeTriggerEvent, runtime_response_trigger_flag, runtime_response_trigger_supported,
-};
 use crate::runtime::state::model::session::{
     ClientRequest, FirstOutboundPayloadPolicy, HttpConnectFailure, HttpConnectHead, OutboundPayloadInfo,
     ParsedSocks5UdpPacket, PayloadHostExtractor, ProxyReply, RuntimeSessionProjection, S_ATP_I4, S_ATP_I6, S_AUTH_BAD,
     S_AUTH_NONE, S_AUTH_USERPASS, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser,
-    UdpPayloadClassifier, UdpPayloadInfo, extract_payload_host_with, has_inbound_payload, new_session_state,
-    observe_datagram_outbound_payload, observe_first_response_payload, observe_inbound_payload,
-    observe_outbound_payload, observe_retry_response_payload, outbound_payload_count_this_round,
-    parse_shadowsocks_target, runtime_classify_udp_payload, runtime_parse_socks5_udp_packet_with_host,
-    runtime_session_projection,
+    UdpPayloadClassifier, UdpPayloadInfo, extract_payload_host_with, parse_shadowsocks_target,
+    runtime_classify_udp_payload, runtime_parse_socks5_udp_packet_with_host, runtime_session_projection,
 };
 #[cfg(test)]
 use crate::runtime::state::model::session::{encode_socks5_udp_packet, runtime_parse_socks5_udp_packet};
+#[cfg(test)]
+use crate::runtime::state::model::types::RuntimeSessionState;
 use crate::runtime::state::model::types::{
     RuntimeClientRequest, RuntimeConnectionRoute, RuntimeOutboundProgress, RuntimeProxyProtocolMode,
     RuntimeRelayGroupSettings, RuntimeRelayRotationSeed, RuntimeRelayTimeouts, RuntimeRetrySelectionPenalty,
-    RuntimeRouteAdvance, RuntimeSessionError, RuntimeSessionState, RuntimeTransportProtocol,
-    runtime_classify_first_outbound_payload, runtime_client_request, runtime_outbound_progress, runtime_session_error,
+    RuntimeRouteAdvance, RuntimeSessionError, RuntimeTransportProtocol, runtime_classify_first_outbound_payload,
+    runtime_client_request, runtime_session_error,
 };
 use crate::runtime::state::model::udp::{
     RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
@@ -599,18 +597,18 @@ mod state_coverage_tests {
                 .is_some()
         );
 
-        let mut session = RuntimeState::new_session_state();
-        assert!(!RuntimeState::session_has_inbound_payload(&session));
-        RuntimeState::observe_session_inbound_payload(&mut session, b"hello");
-        assert!(RuntimeState::session_has_inbound_payload(&session));
-        let progress = RuntimeState::observe_session_outbound_payload(&mut session, b"GET / HTTP/1.1\r\n\r\n");
+        let mut session = RuntimeSessionState::new();
+        assert!(!session.has_inbound_payload());
+        session.observe_inbound_payload(b"hello");
+        assert!(session.has_inbound_payload());
+        let progress = session.observe_outbound_payload(b"GET / HTTP/1.1\r\n\r\n");
         assert_eq!(progress.payload_size, 18);
-        assert_eq!(RuntimeState::single_payload_progress(7).payload_size, 7);
-        RuntimeState::observe_session_datagram_outbound_payload(&mut session, b"payload");
-        RuntimeState::observe_session_first_response_payload(&mut session, b"HTTP/1.1 200 OK\r\n\r\n");
-        RuntimeState::observe_session_retry_response_payload(&mut session, b"HTTP/1.1 403 Forbidden\r\n\r\n");
-        let _ = RuntimeState::outbound_payload_count_this_round(&session);
-        assert!(RuntimeState::session_round_count(&session) > 0);
+        assert_eq!(RuntimeOutboundProgress::single_payload(7).payload_size, 7);
+        session.observe_datagram_outbound_payload(b"payload");
+        session.observe_first_response_payload(b"HTTP/1.1 200 OK\r\n\r\n");
+        session.observe_retry_response_payload(b"HTTP/1.1 403 Forbidden\r\n\r\n");
+        let _ = session.outbound_payload_count_this_round();
+        assert!(session.round_count() > 0);
 
         let udp_payload = b"\0\0\0\x01\x7f\0\0\x01\0\x35abc";
         let parsed = state
@@ -749,19 +747,19 @@ mod state_coverage_tests {
         assert!(state.relay_timeouts(0).is_ok());
 
         assert!(matches!(
-            RuntimeState::classify_probe_connect_error(&io::Error::new(io::ErrorKind::TimedOut, "timeout")),
+            runtime_classify_probe_connect_error(&io::Error::new(io::ErrorKind::TimedOut, "timeout")),
             RuntimeProbeResult::DpiFailure(_)
         ));
         assert!(matches!(
-            RuntimeState::classify_probe_write_error(&io::Error::new(io::ErrorKind::ConnectionReset, "reset")),
+            runtime_classify_probe_write_error(&io::Error::new(io::ErrorKind::ConnectionReset, "reset")),
             RuntimeProbeResult::DpiFailure(_)
         ));
         assert!(matches!(
-            RuntimeState::classify_probe_read_error(&io::Error::new(io::ErrorKind::UnexpectedEof, "eof")),
+            runtime_classify_probe_read_error(&io::Error::new(io::ErrorKind::UnexpectedEof, "eof")),
             RuntimeProbeResult::DpiFailure(_)
         ));
         assert_eq!(
-            RuntimeState::classify_probe_tls_response([0x16, 0x03, 0x03, 0, 1], Some(0x02)),
+            runtime_classify_probe_tls_response([0x16, 0x03, 0x03, 0, 1], Some(0x02)),
             RuntimeProbeResult::Success
         );
         assert!(state.warmup_probe_response_buffer_size() > 0);
@@ -787,7 +785,7 @@ mod state_coverage_tests {
             FailureClass::SilentDrop
         );
         assert!(ripdpi_proxy_runtime_adapter::response_triggers::failure_penalizes_strategy(&failure));
-        assert_ne!(RuntimeState::failure_trigger_mask(&failure), 0);
+        assert_ne!(runtime_failure_trigger_mask(&failure), 0);
         assert!(RuntimeState::udp_flow_timeout_failure().is_some());
         assert_eq!(
             ripdpi_proxy_runtime_adapter::failure::classify_transport_error(

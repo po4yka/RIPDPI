@@ -8,7 +8,7 @@ use crate::runtime::state::RuntimeState;
 use crate::runtime::state::learning::direct_path::now_millis;
 use crate::runtime::state::model::desync::{DesyncSendRequest, OutboundSendError, TcpExecutionDisposition};
 use crate::runtime::state::model::payload::tls_server_hello_version;
-use crate::runtime::state::model::types::RuntimeTransportProtocol;
+use crate::runtime::state::model::types::{RuntimeOutboundProgress, RuntimeTransportProtocol};
 use ripdpi_proxy_runtime_adapter::model::{proxy_config::network_snapshot_identity, services::LearnedHostProbe};
 
 pub(in crate::runtime) struct HostRecheck(RuntimeState);
@@ -91,7 +91,7 @@ impl HostRecheck {
     ) -> io::Result<usize> {
         stream
             .set_write_timeout(Some(deadline.checked_duration_since(Instant::now()).ok_or(io::ErrorKind::TimedOut)?))?;
-        let progress = RuntimeState::single_payload_progress(payload.len());
+        let progress = RuntimeOutboundProgress::single_payload(payload.len());
         let lua = self.0.new_lua_flow();
         let sent = self
             .0

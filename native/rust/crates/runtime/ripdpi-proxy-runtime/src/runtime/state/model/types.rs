@@ -8,7 +8,9 @@ use ripdpi_proxy_runtime_adapter::model::decision::{
 };
 use ripdpi_proxy_runtime_adapter::model::session::{
     ClientRequest, FirstOutboundPayloadPolicy, OutboundPayloadInfo, OutboundProgress, SessionError, SessionState,
-    classify_first_outbound_payload,
+    classify_first_outbound_payload, has_inbound_payload, new_session_state, observe_datagram_outbound_payload,
+    observe_first_response_payload, observe_inbound_payload, observe_outbound_payload, observe_retry_response_payload,
+    outbound_payload_count_this_round,
 };
 
 pub(in crate::runtime) type RuntimeConnectionRoute = ConnectionRoute;
@@ -50,7 +52,37 @@ pub(in crate::runtime) struct RuntimeSessionError {
 }
 
 #[derive(Clone)]
-pub(in crate::runtime) struct RuntimeSessionState(pub(in crate::runtime) SessionState);
+pub(in crate::runtime) struct RuntimeSessionState(SessionState);
+
+impl RuntimeSessionState {
+    pub(in crate::runtime) fn new() -> Self {
+        Self(new_session_state())
+    }
+    pub(in crate::runtime) fn observe_inbound_payload(&mut self, payload: &[u8]) {
+        observe_inbound_payload(&mut self.0, payload);
+    }
+    pub(in crate::runtime) fn has_inbound_payload(&self) -> bool {
+        has_inbound_payload(&self.0)
+    }
+    pub(in crate::runtime) fn observe_outbound_payload(&mut self, payload: &[u8]) -> RuntimeOutboundProgress {
+        runtime_outbound_progress(observe_outbound_payload(&mut self.0, payload))
+    }
+    pub(in crate::runtime) fn observe_datagram_outbound_payload(&mut self, payload: &[u8]) -> RuntimeOutboundProgress {
+        runtime_outbound_progress(observe_datagram_outbound_payload(&mut self.0, payload))
+    }
+    pub(in crate::runtime) fn observe_first_response_payload(&mut self, payload: &[u8]) -> bool {
+        observe_first_response_payload(&mut self.0, payload)
+    }
+    pub(in crate::runtime) fn observe_retry_response_payload(&mut self, payload: &[u8]) {
+        observe_retry_response_payload(&mut self.0, payload);
+    }
+    pub(in crate::runtime) fn outbound_payload_count_this_round(&self) -> usize {
+        outbound_payload_count_this_round(&self.0)
+    }
+    pub(in crate::runtime) fn round_count(&self) -> u32 {
+        self.0.round_count
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::runtime) struct RuntimeOutboundProgress {
@@ -58,6 +90,12 @@ pub(in crate::runtime) struct RuntimeOutboundProgress {
     pub(in crate::runtime) payload_size: usize,
     pub(in crate::runtime) stream_start: usize,
     pub(in crate::runtime) stream_end: usize,
+}
+
+impl RuntimeOutboundProgress {
+    pub(in crate::runtime) fn single_payload(payload_size: usize) -> Self {
+        Self { round: 1, payload_size, stream_start: 0, stream_end: payload_size.saturating_sub(1) }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -126,7 +164,7 @@ pub(in crate::runtime::state) fn runtime_session_error(error: SessionError) -> R
     RuntimeSessionError { code: error.code }
 }
 
-pub(in crate::runtime::state) fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOutboundProgress {
+fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOutboundProgress {
     RuntimeOutboundProgress {
         round: progress.round,
         payload_size: progress.payload_size,

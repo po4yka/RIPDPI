@@ -30,17 +30,17 @@ pub(in crate::runtime::state) fn runtime_first_response_exchange_required(
     first_response_exchange_required_with(policy, trigger_supported)
 }
 
-pub(in crate::runtime::state) fn runtime_failure_trigger_mask(failure: &ClassifiedFailure) -> u32 {
+pub(in crate::runtime) fn runtime_failure_trigger_mask(failure: &ClassifiedFailure) -> u32 {
     failure_trigger_mask(failure)
 }
 
 #[cfg(test)]
-pub(in crate::runtime::state) fn runtime_response_trigger_flag(trigger: RuntimeTriggerEvent) -> u32 {
+pub(in crate::runtime) fn runtime_response_trigger_flag(trigger: RuntimeTriggerEvent) -> u32 {
     response_trigger_flag(trigger)
 }
 
 #[cfg(test)]
-pub(in crate::runtime::state) fn runtime_response_trigger_supported(
+pub(in crate::runtime) fn runtime_response_trigger_supported(
     config: &RuntimeConfig,
     trigger: RuntimeTriggerEvent,
 ) -> bool {

@@ -73,7 +73,7 @@ pub(super) struct FirstOutboundSession {
 impl FirstOutboundSession {
     pub(super) fn new() -> Self {
         Self {
-            state: RuntimeState::new_session_state(),
+            state: RuntimeSessionState::new(),
             first_response: FirstResponseOutcome::Unobserved,
             pending_response: None,
             fake_ttl_attempt: None,
@@ -122,15 +122,15 @@ impl FirstOutboundSession {
     }
 
     pub(super) fn observe_first_outbound_payload(&mut self, original_request: &[u8]) -> RuntimeOutboundProgress {
-        RuntimeState::observe_session_outbound_payload(&mut self.state, original_request)
+        self.state.observe_outbound_payload(original_request)
     }
 
     pub(super) fn observe_first_response_payload(&mut self, bytes: &[u8]) -> bool {
-        RuntimeState::observe_session_first_response_payload(&mut self.state, bytes)
+        self.state.observe_first_response_payload(bytes)
     }
 
     pub(super) fn observe_retry_response_payload(&mut self, bytes: &[u8]) {
-        RuntimeState::observe_session_retry_response_payload(&mut self.state, bytes);
+        self.state.observe_retry_response_payload(bytes);
     }
 }
 
@@ -161,7 +161,7 @@ impl RelaySession {
     }
 
     pub(super) fn has_inbound_payload(&self) -> bool {
-        RuntimeState::session_has_inbound_payload(&self.state)
+        self.state.has_inbound_payload()
     }
 
     pub(super) fn rotation_controller(
@@ -310,30 +310,30 @@ impl RelaySharedSession {
 
     pub(super) fn rotation_eligible(&self) -> bool {
         self.first_response.lock().is_ok_and(|outcome| outcome.permits_rotation())
-            && self.state.lock().is_ok_and(|state| RuntimeState::session_has_inbound_payload(&state))
+            && self.state.lock().is_ok_and(|state| state.has_inbound_payload())
     }
 
     pub(super) fn observe_first_response_payload(&self, payload: &[u8]) -> io::Result<bool> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        Ok(RuntimeState::observe_session_first_response_payload(&mut state, payload))
+        Ok(state.observe_first_response_payload(payload))
     }
 
     pub(super) fn observe_retry_response_payload(&self, payload: &[u8]) -> io::Result<()> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        RuntimeState::observe_session_retry_response_payload(&mut state, payload);
+        state.observe_retry_response_payload(payload);
         Ok(())
     }
 
     pub(super) fn observe_inbound_payload(&self, payload: &[u8]) {
         if let Ok(mut state) = self.state.lock() {
-            RuntimeState::observe_session_inbound_payload(&mut state, payload);
+            state.observe_inbound_payload(payload);
         }
     }
 
     pub(super) fn observe_outbound_payload(&self, payload: &[u8]) -> io::Result<(bool, RuntimeOutboundProgress)> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        let is_new_round = RuntimeState::outbound_payload_count_this_round(&state) == 0;
-        let progress = RuntimeState::observe_session_outbound_payload(&mut state, payload);
+        let is_new_round = state.outbound_payload_count_this_round() == 0;
+        let progress = state.observe_outbound_payload(payload);
         Ok((is_new_round, progress))
     }
 }

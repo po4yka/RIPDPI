@@ -1,18 +1,6 @@
 use super::*;
 
 impl RuntimeState {
-    #[cfg(test)]
-    pub(in crate::runtime) fn failure_trigger_mask(failure: &RuntimeClassifiedFailure) -> u32 {
-        runtime_failure_trigger_mask(failure)
-    }
-    #[cfg(test)]
-    pub(in crate::runtime) fn trigger_flag(trigger: RuntimeTriggerEvent) -> u32 {
-        runtime_response_trigger_flag(trigger)
-    }
-    #[cfg(test)]
-    pub(in crate::runtime) fn response_trigger_supported(config: &RuntimeConfig, trigger: RuntimeTriggerEvent) -> bool {
-        runtime_response_trigger_supported(config, trigger)
-    }
     pub(in crate::runtime) fn udp_flow_timeout_failure() -> Option<RuntimeClassifiedFailure> {
         runtime_classify_quic_probe("quic_timeout", Some("UDP flow expired before first response"))
     }
@@ -62,21 +50,6 @@ impl RuntimeState {
             failure.action = RuntimeFailureAction::SurfaceOnly;
         }
         failure
-    }
-    pub(in crate::runtime) fn classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
-        runtime_classify_probe_connect_error(source)
-    }
-    pub(in crate::runtime) fn classify_probe_write_error(source: &io::Error) -> RuntimeProbeResult {
-        runtime_classify_probe_write_error(source)
-    }
-    pub(in crate::runtime) fn classify_probe_read_error(source: &io::Error) -> RuntimeProbeResult {
-        runtime_classify_probe_read_error(source)
-    }
-    pub(in crate::runtime) fn classify_probe_tls_response(
-        header: [u8; 5],
-        handshake_type: Option<u8>,
-    ) -> RuntimeProbeResult {
-        runtime_classify_probe_tls_response(header, handshake_type)
     }
     pub(in crate::runtime) fn classify_response_failure(
         &self,

@@ -3,8 +3,10 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use super::target_catalog::PROBE_TIMEOUT;
 use crate::runtime::routing::connect_socket;
-use crate::runtime::state::RuntimeState;
-use crate::runtime::state::model::failure::RuntimeProbeResult;
+use crate::runtime::state::model::failure::{
+    RuntimeProbeResult, runtime_classify_probe_connect_error, runtime_classify_probe_read_error,
+    runtime_classify_probe_tls_response, runtime_classify_probe_write_error,
+};
 
 /// Send a baseline TLS ClientHello and check for a ServerHello.
 /// This probe does not apply the current desync strategy or complete an authenticated handshake.
@@ -12,7 +14,7 @@ pub(crate) fn probe_tls_handshake(target: SocketAddr, sni: &str, protect_path: O
     let stream =
         match connect_socket(target, IpAddr::V4(Ipv4Addr::UNSPECIFIED), protect_path, false, Some(PROBE_TIMEOUT)) {
             Ok(s) => s,
-            Err(err) => return RuntimeState::classify_probe_connect_error(&err),
+            Err(err) => return runtime_classify_probe_connect_error(&err),
         };
 
     if stream.set_read_timeout(Some(PROBE_TIMEOUT)).is_err() {
@@ -25,13 +27,13 @@ pub(crate) fn probe_tls_handshake(target: SocketAddr, sni: &str, protect_path: O
     let client_hello = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello(sni);
     let mut stream = stream;
     if let Err(err) = stream.write_all(&client_hello) {
-        return RuntimeState::classify_probe_write_error(&err);
+        return runtime_classify_probe_write_error(&err);
     }
 
     let mut header = [0u8; 5];
     match stream.read_exact(&mut header) {
         Ok(()) => match read_handshake_type(&mut stream, header) {
-            Ok(handshake_type) => RuntimeState::classify_probe_tls_response(header, handshake_type),
+            Ok(handshake_type) => runtime_classify_probe_tls_response(header, handshake_type),
             Err(err) => classify_bounded_read_error(&err),
         },
         Err(err) => classify_bounded_read_error(&err),
@@ -43,7 +45,7 @@ fn classify_bounded_read_error(error: &io::Error) -> RuntimeProbeResult {
     if error.kind() == io::ErrorKind::WouldBlock {
         RuntimeProbeResult::DpiFailure("timeout")
     } else {
-        RuntimeState::classify_probe_read_error(error)
+        runtime_classify_probe_read_error(error)
     }
 }
 
@@ -109,7 +111,7 @@ mod tests {
         client.set_nonblocking(true).expect("nonblocking client");
         let error = client.read(&mut [0; 5]).expect_err("no response is ready");
         assert_eq!(error.kind(), std::io::ErrorKind::WouldBlock);
-        assert_eq!(RuntimeState::classify_probe_read_error(&error), RuntimeProbeResult::NetworkError("read_failed"));
+        assert_eq!(runtime_classify_probe_read_error(&error), RuntimeProbeResult::NetworkError("read_failed"));
     }
 
     #[test]

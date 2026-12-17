@@ -10,7 +10,7 @@ use crate::runtime::routing::{classify_response_failure, connect_target, emit_fa
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::desync::{DesyncSendRequest, FakeTtlAttempt};
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
-use crate::runtime::state::model::types::RuntimeConnectionRoute;
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeOutboundProgress};
 
 /// Probe a single domain by resolving it, connecting through the desync
 /// pipeline, sending a TLS ClientHello, and reading the first response.
@@ -28,7 +28,7 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
     let _ = upstream.set_read_timeout(Some(PROBE_TIMEOUT));
 
     let lua_flow = state.new_lua_flow();
-    let progress = RuntimeState::single_payload_progress(payload.len());
+    let progress = RuntimeOutboundProgress::single_payload(payload.len());
     let mut fake_ttl_attempt = None;
     let send_result = state.send_tcp_desync_payload(
         &mut upstream,
