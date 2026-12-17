@@ -89,10 +89,6 @@
       "maxProductionLoc": 122
     },
     {
-      "path": "native/rust/crates/android/ripdpi-android-fetch-adapter/src/entry.rs",
-      "maxProductionLoc": 22
-    },
-    {
       "path": "native/rust/crates/host/ripdpi-owned-fetch/src/http/executor.rs",
       "maxProductionLoc": 74
     },

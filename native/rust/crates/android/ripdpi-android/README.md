@@ -19,10 +19,12 @@ crate a loader/export boundary, not a feature hub.
 
 ## Rust crates it calls
 
-The seven `ripdpi-android-*` adapter crates (`-bridge-support`,
-`-diagnostics-adapter`, `-fetch-adapter`, `-platform-adapter`, `-proxy-adapter`,
-`-telemetry-adapter`, `-vpn-protect-adapter`) plus `android-support`,
-`ripdpi-strategy-config`, and `ripdpi-strategy-lua`.
+The `ripdpi-android-*` adapter crates (`-bridge-support`,
+`-diagnostics-adapter`, `-platform-adapter`, `-proxy-adapter`,
+`-vpn-protect-adapter`) plus `android-support`, `ripdpi-owned-fetch`,
+`ripdpi-proxy-telemetry`, `ripdpi-strategy-config`, and `ripdpi-strategy-lua`.
+The owned-TLS fetch and native ECH exports marshal their JSON strings in
+`src/json_entry.rs`.
 
 ## JNI handle / error / panic / lifecycle expectations
 

@@ -59,7 +59,6 @@ members = [
     "crates/host/ripdpi-proxy-telemetry",
     "crates/android/ripdpi-android-proxy-adapter",
     "crates/android/ripdpi-android-diagnostics-adapter",
-    "crates/android/ripdpi-android-fetch-adapter",
     "crates/android/ripdpi-android-platform-adapter",
     "crates/android/ripdpi-android-vpn-protect-adapter",
     "crates/android/ripdpi-android",
@@ -193,7 +192,6 @@ ripdpi-android-bridge-support = { path = "crates/android/ripdpi-android-bridge-s
 ripdpi-proxy-telemetry = { path = "crates/host/ripdpi-proxy-telemetry" }
 ripdpi-android-proxy-adapter = { path = "crates/android/ripdpi-android-proxy-adapter", default-features = false }
 ripdpi-android-diagnostics-adapter = { path = "crates/android/ripdpi-android-diagnostics-adapter", default-features = false }
-ripdpi-android-fetch-adapter = { path = "crates/android/ripdpi-android-fetch-adapter" }
 ripdpi-android-platform-adapter = { path = "crates/android/ripdpi-android-platform-adapter" }
 ripdpi-android-vpn-protect-adapter = { path = "crates/android/ripdpi-android-vpn-protect-adapter" }
 ripdpi-relay-core = { path = "crates/relay/ripdpi-relay-core" }

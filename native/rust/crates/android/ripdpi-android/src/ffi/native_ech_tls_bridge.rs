@@ -4,6 +4,8 @@ use jni::sys::{jlong, jstring};
 use ripdpi_ffi_support::ffi_boundary;
 use ripdpi_owned_fetch::EchRequestId;
 
+use crate::json_entry::json_entry;
+
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_poyka_ripdpi_core_NativeEchTlsHandshakeBridge_jniConnect(
     env: EnvUnowned<'_>,
@@ -12,7 +14,8 @@ pub extern "system" fn Java_com_poyka_ripdpi_core_NativeEchTlsHandshakeBridge_jn
     request_json: JString<'_>,
 ) -> jstring {
     ffi_boundary(core::ptr::null_mut(), move || {
-        ripdpi_android_fetch_adapter::connect_ech_entry(env, EchRequestId::from_i64(handle), request_json)
+        let handle = EchRequestId::from_i64(handle);
+        json_entry(env, request_json, |request| ripdpi_owned_fetch::connect_ech_request(handle, request))
     })
 }
 

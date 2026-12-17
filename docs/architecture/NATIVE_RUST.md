@@ -60,8 +60,8 @@ convention plugin
 
 First-level composition of each artifact root (direct internal dependencies):
 
-- **`ripdpi-android`** → the seven `ripdpi-android-*` adapters + `android-support`
-  + `ripdpi-strategy-config` + `ripdpi-strategy-lua`.
+- **`ripdpi-android`** → its `ripdpi-android-*` adapters + `android-support`
+  + `ripdpi-owned-fetch` + `ripdpi-strategy-config` + `ripdpi-strategy-lua`.
 - **`ripdpi-tunnel-android`** → `ripdpi-tunnel-core`, `ripdpi-tunnel-config`,
   `ripdpi-runtime-platform`, `ripdpi-telemetry`, `ripdpi-pcap`,
   `ripdpi-quality`, `android-support`.

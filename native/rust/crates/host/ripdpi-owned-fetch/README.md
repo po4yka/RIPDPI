@@ -5,7 +5,7 @@
 ## Dependencies
 
 - **Upstream:** `ripdpi-dns-resolver`, `ripdpi-runtime-platform`, `ripdpi-tls-profiles`, `ripdpi-http1-framing`, `ripdpi-ffi-support`, and HTTP/TLS support crates.
-- **Downstream:** `ripdpi-android-fetch-adapter` (JNI string marshalling) and `ripdpi-android` (ECH request handles).
+- **Downstream:** `ripdpi-android` (JNI string marshalling and ECH request handles).
 
 ## Boundaries
 

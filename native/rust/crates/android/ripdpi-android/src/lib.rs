@@ -15,6 +15,7 @@
 #![warn(clippy::undocumented_unsafe_blocks, clippy::multiple_unsafe_ops_per_block)]
 
 mod ffi;
+mod json_entry;
 
 use jni::JavaVM;
 use jni::sys::jint;

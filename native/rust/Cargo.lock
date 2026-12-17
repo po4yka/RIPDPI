@@ -5487,7 +5487,6 @@ dependencies = [
  "jni",
  "ripdpi-android-bridge-support",
  "ripdpi-android-diagnostics-adapter",
- "ripdpi-android-fetch-adapter",
  "ripdpi-android-platform-adapter",
  "ripdpi-android-proxy-adapter",
  "ripdpi-android-vpn-protect-adapter",
@@ -5524,15 +5523,6 @@ dependencies = [
  "ripdpi-ffi-support",
  "ripdpi-monitor-engine",
  "ripdpi-monitor-session",
- "serde_json",
-]
-
-[[package]]
-name = "ripdpi-android-fetch-adapter"
-version = "0.1.0"
-dependencies = [
- "jni",
- "ripdpi-owned-fetch",
  "serde_json",
 ]
 
