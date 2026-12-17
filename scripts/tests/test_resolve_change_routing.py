@@ -485,6 +485,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
             "rust-miri",
             "rust-lint",
             "rust-cross-check",
+            "rust-ios-check",
             "rust-workspace-tests",
             "rust-fuzz-smoke",
             "runtime-api-snapshot",

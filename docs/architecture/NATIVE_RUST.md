@@ -213,6 +213,24 @@ runtime cores compiled into the `.so` files, and they contain no JNI.
 `scripts/ci/check_native_architecture_contracts.py` enforces this: it takes the
 group of a crate from its directory, so the script has no list of crate names.
 
+### Crates that must compile for iOS
+
+`[workspace.metadata.ripdpi.ios-check]` in `native/rust/Cargo.toml` lists the
+crates of the `foundation`, `dns`, `protocols`, `wireguard`, and `relay` groups
+that compile for `aarch64-apple-ios`. `scripts/ci/check_ios_crates.py`
+(`just check-ios`, CI job `rust-ios-check`) runs `cargo check --locked` on each
+listed crate alone, with its default features. It fails when a listed crate
+does not compile or is not a workspace member. The job runs on macOS, because
+`ring`, `aws-lc-sys`, and `boring-sys` compile C code that needs the Apple SDK.
+
+The check proves that a crate compiles for the target. It does not link or run
+anything, and it does not cover the simulator targets.
+
+To add a crate, make `cargo check --locked -p <crate> --target
+aarch64-apple-ios` pass (from `native/rust/`), then add the name to the list.
+`ripdpi-tor` is the one network crate that is not in the list: Arti's
+`tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS.
+
 ---
 
 ## 6. Outer Android adapter crates

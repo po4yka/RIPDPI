@@ -597,6 +597,47 @@ android = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platf
 helpers = ["foundation", "protocols", "platform"]
 dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "android", "helpers"]
 
+# The network crates that must compile for iOS. scripts/ci/check_ios_crates.py
+# (`just check-ios`, CI job rust-ios-check) checks each one alone for
+# aarch64-apple-ios. docs/architecture/NATIVE_RUST.md says how to add a crate.
+[workspace.metadata.ripdpi.ios-check]
+crates = [
+    "ripdpi-anytls",
+    "ripdpi-apps-script-core",
+    "ripdpi-dns-morph",
+    "ripdpi-dns-resolver",
+    "ripdpi-ech-dns",
+    "ripdpi-failure-classifier",
+    "ripdpi-http1-framing",
+    "ripdpi-hysteria2",
+    "ripdpi-ipfrag",
+    "ripdpi-masque",
+    "ripdpi-mieru",
+    "ripdpi-native-protect",
+    "ripdpi-network-time",
+    "ripdpi-packets",
+    "ripdpi-relay-core",
+    "ripdpi-relay-mux",
+    "ripdpi-relay-tls-transports",
+    "ripdpi-session",
+    "ripdpi-session-limit",
+    "ripdpi-shadowsocks",
+    "ripdpi-shadowtls",
+    "ripdpi-snell",
+    "ripdpi-socks5-core",
+    "ripdpi-ssh",
+    "ripdpi-subprocess-protect",
+    "ripdpi-tls-profiles",
+    "ripdpi-trojan",
+    "ripdpi-tuic",
+    "ripdpi-vless",
+    "ripdpi-warp-core",
+    "ripdpi-wireguard-ws",
+    "ripdpi-ws-transport-port",
+    "ripdpi-ws-tunnel",
+    "ripdpi-xhttp",
+]
+
 [patch.crates-io]
 paste = { path = "vendor/paste" }
 russh = { path = "vendor/russh" }

@@ -1739,6 +1739,36 @@ jobs:
         with:
           artifact-name: build-observability-rust-cross-check
 
+  # The listed network crates compile C code (ring, aws-lc-sys, boring-sys)
+  # for the iOS target, which needs the Apple SDK, so this job runs on macOS.
+  rust-ios-check:
+    needs: [change-routing, ci-preflight]
+    if: >-
+      !cancelled() &&
+      needs.ci-preflight.result == 'success' &&
+      github.event_name != 'schedule' &&
+      (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Keep in sync with native/rust/rust-toolchain.toml
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: "1.100.0"
+          targets: aarch64-apple-ios
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: native/rust -> target
+          cache-on-failure: true
+          shared-key: rust-ios-check
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Check the iOS crate list
+        run: python3 scripts/ci/check_ios_crates.py
+
   # Host-only Rust lanes run on the free arm64 runners that public
   # repositories get. Every job that shares the rust-host-test cache moves
   # together, because the Rust cache key includes the runner architecture.
@@ -3909,6 +3939,7 @@ jobs:
       - cargo-deny-advisories
       - rust-lint
       - rust-cross-check
+      - rust-ios-check
       - rust-workspace-tests
       - rust-workspace-test-shards
       - rust-network-e2e
@@ -4015,6 +4046,7 @@ jobs:
                           "cargo-deny",
                           "rust-lint",
                           "rust-cross-check",
+                          "rust-ios-check",
                           "rust-workspace-tests",
                           "rust-workspace-test-shards",
                           "rust-network-e2e",
