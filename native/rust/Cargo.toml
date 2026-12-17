@@ -36,6 +36,7 @@ members = [
     "crates/host/ripdpi-quality",
     "crates/host/ripdpi-native-log",
     "crates/host/ripdpi-ffi-support",
+    "crates/host/ripdpi-ios-proof",
     "crates/host/ripdpi-owned-fetch",
     "crates/host/ripdpi-tunnel-session",
     "crates/host/ripdpi-relay-session",

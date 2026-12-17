@@ -1,0 +1,4 @@
+module RipdpiIosProofFFI {
+    header "ripdpi_ios_proof.h"
+    export *
+}

@@ -648,3 +648,39 @@ preconditions = "The `arg` pointer was set by `install_reality_client_hello_hook
 enforcement = "Ownership chain: `Box::into_raw` (install) → `arg: *mut c_void` (BoringSSL) → `arg.cast::<RealityCallbackState>()` (callback) → `Box::from_raw` (Drop of RealityHookGuard). The `RealityHookGuard::Drop` runs after the SSL handshake completes, which is after the last possible callback fire. Miri test `reality_hook` (4/4 stages in `run-rust-miri.sh`) exercises install/callback/drop and validates the pointer provenance round-trip"
 owner = "vless"
 review_date = "2026-11-15"
+
+[[entries]]
+file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+pattern = 'extern "C" fn'
+reason = "The hand-written C ABI of the iOS link-and-run proof; the header is `include/ripdpi_ios_proof.h`"
+preconditions = "The C or Swift caller upholds the `# Safety` section of each `unsafe extern \"C\" fn`: valid NUL-terminated strings, valid buffers of the passed length, writable out pointers. A session is a `u64` id, never a pointer"
+enforcement = "Each entry point runs its body inside `ripdpi_ffi_support::ffi_boundary` (catch_unwind) and returns `RIPDPI_PANIC` in a profile with panic=unwind; with panic=abort a panic aborts the process and does not unwind into the caller; session ids resolve through `HandleRegistry`, so an unknown or closed id returns `RIPDPI_INVALID_SESSION`; every pointer is null-checked before use. Covered by `src/tests.rs` and the simulator XCTest of `just ios-proof`"
+owner = "host-ffi"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+pattern = "CStr::from_ptr"
+reason = "`owned_string` reads a C string argument of `ripdpi_trojan_connect` and copies it into a `String` at once"
+preconditions = "The pointer is non-null and names a NUL-terminated string that stays valid and unchanged for the call (FFI caller contract in the `# Safety` section of `ripdpi_trojan_connect`)"
+enforcement = "`owned_string` is a private `unsafe fn` that returns an error for null; the `&CStr` does not leave the function, so no borrow outlives the call"
+owner = "host-ffi"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+pattern = "slice::from_raw_parts"
+reason = "`ripdpi_trojan_write` and `ripdpi_trojan_read_exact` view the caller's byte buffer for the length of one blocking call"
+preconditions = "The pointer names `len` bytes (initialized; exclusive for the read) that stay valid for the call (FFI caller contract in each `# Safety` section). `u8` has alignment 1"
+enforcement = "Null and `len > isize::MAX` return `RIPDPI_INVALID_ARGUMENT` before the slice is made; the slice is used only inside the synchronous `block_on` of the same call and is not stored"
+owner = "host-ffi"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+pattern = "CString::from_raw"
+reason = "`ripdpi_string_free` takes back an error message that `finish` released with `CString::into_raw`"
+preconditions = "The pointer is null or a value this library wrote to an `out_error`, freed at most once (FFI caller contract in the `# Safety` section of `ripdpi_string_free`)"
+enforcement = "`finish` is the only producer and always uses `CString::into_raw`, so both ends use the Rust global allocator; null returns early"
+owner = "host-ffi"
+review_date = "2027-06-17"

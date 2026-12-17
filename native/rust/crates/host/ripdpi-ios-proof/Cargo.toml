@@ -1,0 +1,22 @@
+[package]
+name = "ripdpi-ios-proof"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+ripdpi-ffi-support = { workspace = true }
+ripdpi-native-protect = { workspace = true }
+ripdpi-trojan = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "net", "rt", "time"] }
+tokio-boring = { workspace = true }
+
+[dev-dependencies]
+local-network-fixture = { workspace = true }

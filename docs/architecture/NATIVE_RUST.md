@@ -233,6 +233,14 @@ Arti's `tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS,
 so `native/rust/vendor/sysinfo` carries that release with the upstream iOS fix.
 See [ADR 0039](../adr/0039-vendored-sysinfo-for-ios.md).
 
+### iOS link and run proof
+
+`ripdpi-ios-proof` (`native/rust/crates/host/ripdpi-ios-proof`) is a `staticlib` with a hand-written C ABI over the `ripdpi-trojan` TCP client. It proves that the network crates and the vendored BoringSSL link for iOS and complete a TLS connection there. It is in the `host` group because it composes network crates for a host that is not JNI. It is a proof and not the API of an iOS application; it is not an Android artifact.
+
+`just ios-proof` (`scripts/native/ios-proof.sh`) is the one command. It builds the library for `aarch64-apple-ios-sim` and `aarch64-apple-ios`, packages `swift/build/RipdpiIosProofFFI.xcframework`, links the XCTest bundle for a device (link only, unsigned), starts the Trojan loopback of `local-network-fixture` on the Mac, and runs the XCTest target of the Swift package on an existing iPhone simulator. The test opens a Trojan session over TLS to the loopback of the Mac, sends a payload, and compares the echo; a second test checks that an untrusted certificate fails the handshake. `RIPDPI_IOS_SIMULATOR=<UDID>` selects the simulator; the script does not create or erase a device.
+
+The proof has no CI job: it needs a cold BoringSSL build for two more targets and a simulator boot, which is too long for the `rust-ios-check` job. The script sets `IPHONEOS_DEPLOYMENT_TARGET=17.0`, but the build script of the vendored `boring-sys` does not pass a deployment target to CMake, so the BoringSSL objects are built for the SDK version and the linker warns for each of them (`was built for newer 'iOS' version`). The link succeeds; a release for an older iOS needs that build script to set `CMAKE_OSX_DEPLOYMENT_TARGET`. Nothing was run on a physical device, and the proof does not cover a packet tunnel extension, socket protection, or any protocol other than Trojan TCP.
+
 ---
 
 ## 6. Outer Android adapter crates

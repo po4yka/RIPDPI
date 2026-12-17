@@ -6066,6 +6066,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-ios-proof"
+version = "0.1.0"
+dependencies = [
+ "local-network-fixture",
+ "ripdpi-ffi-support",
+ "ripdpi-native-protect",
+ "ripdpi-trojan",
+ "tokio",
+ "tokio-boring",
+]
+
+[[package]]
 name = "ripdpi-ipfrag"
 version = "0.1.0"
 dependencies = [
