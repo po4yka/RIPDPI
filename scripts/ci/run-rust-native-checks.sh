@@ -12,7 +12,7 @@ workspace_manifest="$repo_root/native/rust/Cargo.toml"
 export RIPDPI_GOLDEN_ARTIFACT_DIR="${RIPDPI_GOLDEN_ARTIFACT_DIR:-$repo_root/native/rust/target/golden-diffs}"
 
 echo "==> rustfmt"
-cargo fmt --manifest-path "$workspace_manifest" --all --check
+(cd "$repo_root/native/rust" && cargo fmt --check)
 
 echo "==> clippy"
 bash "$repo_root/scripts/ci/cargo-guarded.sh" cargo clippy --locked --manifest-path "$workspace_manifest" --workspace --all-targets -- -D warnings

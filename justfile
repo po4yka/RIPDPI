@@ -181,7 +181,8 @@ fmt:
     echo "Formatting Kotlin..."
     ktlint --format "**/*.kt" "**/*.kts" || true
     echo "Formatting Rust..."
-    cargo fmt --manifest-path {{rust_dir}}/Cargo.toml --all
+    # No --all: it also formats path dependencies, which include vendored upstream sources.
+    (cd {{rust_dir}} && cargo fmt)
 
 # Check formatting without modifying files
 [group('lint')]
@@ -191,7 +192,8 @@ fmt-check:
     echo "Checking Kotlin formatting..."
     ktlint "**/*.kt" "**/*.kts"
     echo "Checking Rust formatting..."
-    cargo fmt --manifest-path {{rust_dir}}/Cargo.toml --all --check
+    # No --all: it also formats path dependencies, which include vendored upstream sources.
+    (cd {{rust_dir}} && cargo fmt --check)
 
 # Validate agent harness files (AGENTS.md, CLAUDE.md, .agents/, .claude/, .codex/); mirrors the harness-checks workflow
 [group('lint')]

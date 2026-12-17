@@ -55,7 +55,7 @@ From `native/rust`:
 cargo test --locked -p ripdpi-tunnel-intercept -p ripdpi-monitor-engine
 cargo clippy --locked --no-deps --all-targets \
   -p ripdpi-tunnel-intercept -p ripdpi-monitor-engine -- -D warnings
-cargo fmt --all --check
+cargo fmt --check
 ```
 
 Run the same complete native library test binaries on Android with the owning

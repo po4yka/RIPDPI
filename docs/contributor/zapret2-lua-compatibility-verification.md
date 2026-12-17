@@ -41,7 +41,7 @@ cargo test --locked --offline -p ripdpi-strategy-lua -p ripdpi-strategy-registry
 cargo clippy --locked --offline -p ripdpi-strategy-lua \
   -p ripdpi-proxy-runtime-desync-adapter -p ripdpi-protocol-detect \
   -p ripdpi-root-helper -p ripdpi-root-helper-protocol --all-targets -- -D warnings
-cargo fmt --all --check
+cargo fmt --check
 cd ../..
 ./gradlew -Pripdpi.skipNativeBuild=true :core:service:testExtendedDebugUnitTest \
   :core:engine:testExtendedDebugUnitTest :core:service:detekt :core:engine:detekt \

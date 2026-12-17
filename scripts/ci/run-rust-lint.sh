@@ -8,7 +8,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
 workspace_manifest="$repo_root/native/rust/Cargo.toml"
 
 echo "==> rustfmt"
-cargo fmt --manifest-path "$workspace_manifest" --all --check
+(cd "$repo_root/native/rust" && cargo fmt --check)
 
 echo "==> runtime crate boundaries"
 python3 "$repo_root/scripts/ci/check_runtime_crate_boundaries.py"
