@@ -45,7 +45,7 @@ impl RuntimeState {
         dead_code,
         reason = "owned-stack connectors use this entry point; browser pass-through routes intentionally retain the fallback cap"
     )]
-    pub(in crate::runtime) fn try_acquire_owned_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
+    pub(super) fn try_acquire_owned_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
         self.limits.same_sni_profile_limiter.try_acquire(sni, &self.limits.selected_tls_profile)
     }
 

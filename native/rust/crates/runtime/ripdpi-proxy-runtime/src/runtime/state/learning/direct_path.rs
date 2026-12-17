@@ -91,7 +91,7 @@ impl RuntimeState {
         );
         true
     }
-    pub(in crate::runtime) fn note_direct_path_udp_suppressed(
+    pub(in crate::runtime::state) fn note_direct_path_udp_suppressed(
         &self,
         host: Option<&str>,
         targets: &[SocketAddr],

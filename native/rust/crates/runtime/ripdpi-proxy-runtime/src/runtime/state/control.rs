@@ -93,10 +93,7 @@ impl RuntimeState {
     pub(in crate::runtime) fn network_reprobe_protect_path(&self) -> Option<String> {
         self.control.network_reprobe_settings.protect_path.clone()
     }
-    pub(in crate::runtime) fn encrypted_dns_ip_answers_for_host(
-        &self,
-        host: &str,
-    ) -> io::Result<RuntimeEncryptedDnsIpAnswers> {
+    pub(super) fn encrypted_dns_ip_answers_for_host(&self, host: &str) -> io::Result<RuntimeEncryptedDnsIpAnswers> {
         self.require_public_name(host)?;
         self.control
             .evidence_dns_resolvers
@@ -122,7 +119,7 @@ impl RuntimeState {
     pub(in crate::runtime) fn should_reprobe_network(&self, snapshot: &NetworkSnapshot) -> bool {
         self.control.reprobe_tracker.check_snapshot(snapshot)
     }
-    pub(in crate::runtime) fn block_signal_confirmation_allowed(&self) -> bool {
+    pub(super) fn block_signal_confirmation_allowed(&self) -> bool {
         self.current_network_snapshot().is_none_or(|snapshot| snapshot.validated && !snapshot.captive_portal)
     }
     pub(super) fn dns_lookup<'a>(
@@ -188,7 +185,7 @@ impl RuntimeState {
         reprobe_reset_handle(&self.control.services)
     }
 
-    pub(in crate::runtime) fn note_retry_paced(
+    pub(super) fn note_retry_paced(
         &self,
         target: SocketAddr,
         group_index: usize,

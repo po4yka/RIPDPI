@@ -32,7 +32,9 @@ pub(in crate::runtime) struct RuntimeUdpSourceRebindPolicy {
     pub(in crate::runtime) after_handshake: bool,
 }
 
-pub(in crate::runtime) fn runtime_udp_packet_settings(settings: UdpGroupPacketSettings) -> RuntimeUdpPacketSettings {
+pub(in crate::runtime::state) fn runtime_udp_packet_settings(
+    settings: UdpGroupPacketSettings,
+) -> RuntimeUdpPacketSettings {
     RuntimeUdpPacketSettings { default_ttl: settings.default_ttl, ip_id_mode: settings.ip_id_mode }
 }
 

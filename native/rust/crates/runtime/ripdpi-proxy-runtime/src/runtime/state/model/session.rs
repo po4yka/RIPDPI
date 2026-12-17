@@ -27,7 +27,7 @@ pub(in crate::runtime) struct RuntimeSessionProjection {
     pub(in crate::runtime) first_outbound_payload_policy: FirstOutboundPayloadPolicy,
 }
 
-pub(in crate::runtime) fn runtime_session_projection(config: &RuntimeConfig) -> RuntimeSessionProjection {
+pub(in crate::runtime::state) fn runtime_session_projection(config: &RuntimeConfig) -> RuntimeSessionProjection {
     RuntimeSessionProjection {
         udp_packet_parser: udp_packet_parser(config),
         udp_payload_classifier: udp_payload_classifier(config),
@@ -37,7 +37,7 @@ pub(in crate::runtime) fn runtime_session_projection(config: &RuntimeConfig) -> 
 }
 
 #[cfg(test)]
-pub(in crate::runtime) fn runtime_parse_socks5_udp_packet<'a>(
+pub(in crate::runtime::state) fn runtime_parse_socks5_udp_packet<'a>(
     parser: &UdpPacketParser,
     packet: &'a [u8],
     resolve_name: impl FnMut(&str, SocketType) -> Option<SocketAddr>,
@@ -45,7 +45,7 @@ pub(in crate::runtime) fn runtime_parse_socks5_udp_packet<'a>(
     parse_socks5_udp_packet_with(parser, packet, resolve_name)
 }
 
-pub(in crate::runtime) fn runtime_parse_socks5_udp_packet_with_host<'a>(
+pub(in crate::runtime::state) fn runtime_parse_socks5_udp_packet_with_host<'a>(
     parser: &UdpPacketParser,
     packet: &'a [u8],
     resolve_name: impl FnMut(&str, SocketType) -> Option<SocketAddr>,
@@ -53,7 +53,7 @@ pub(in crate::runtime) fn runtime_parse_socks5_udp_packet_with_host<'a>(
     parse_socks5_udp_packet_with_host_from_parser(parser, packet, resolve_name)
 }
 
-pub(in crate::runtime) fn runtime_classify_udp_payload(
+pub(in crate::runtime::state) fn runtime_classify_udp_payload(
     classifier: &UdpPayloadClassifier,
     payload: &[u8],
 ) -> UdpPayloadInfo {

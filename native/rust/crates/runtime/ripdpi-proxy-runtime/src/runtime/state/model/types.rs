@@ -15,7 +15,7 @@ pub(in crate::runtime) type RuntimeConnectionRoute = ConnectionRoute;
 pub(in crate::runtime) type RuntimeRetrySelectionPenalty = RetrySelectionPenalty;
 pub(in crate::runtime) type RuntimeRouteAdvance<'a> = RouteAdvance<'a>;
 pub(in crate::runtime) type RuntimeTransportProtocol = TransportProtocol;
-pub(in crate::runtime) fn runtime_classify_first_outbound_payload(
+pub(in crate::runtime::state) fn runtime_classify_first_outbound_payload(
     policy: &FirstOutboundPayloadPolicy,
     payload: &[u8],
 ) -> OutboundPayloadInfo {
@@ -75,7 +75,7 @@ pub(in crate::runtime) struct RuntimeRelayGroupSettings {
 }
 
 impl RuntimeRelayGroupSettings {
-    pub(in crate::runtime) fn from_adapter(inner: RelayGroupSettings) -> Self {
+    pub(in crate::runtime::state) fn from_adapter(inner: RelayGroupSettings) -> Self {
         Self { inner }
     }
 
@@ -88,7 +88,7 @@ impl RuntimeRelayGroupSettings {
     }
 }
 
-pub(in crate::runtime) fn runtime_relay_timeouts(settings: RuntimeTimeoutSettings) -> RuntimeRelayTimeouts {
+pub(in crate::runtime::state) fn runtime_relay_timeouts(settings: RuntimeTimeoutSettings) -> RuntimeRelayTimeouts {
     RuntimeRelayTimeouts {
         freeze_window_ms: settings.freeze_window_ms,
         freeze_min_bytes: settings.freeze_min_bytes,
@@ -107,7 +107,7 @@ impl RuntimeRelayTimeouts {
     }
 }
 
-pub(in crate::runtime) fn runtime_client_request(request: ClientRequest) -> RuntimeClientRequest {
+pub(in crate::runtime::state) fn runtime_client_request(request: ClientRequest) -> RuntimeClientRequest {
     match request {
         ClientRequest::Socks4Connect(target) => {
             RuntimeClientRequest::Socks4Connect(RuntimeTarget { addr: target.addr, host: target.host })
@@ -122,11 +122,11 @@ pub(in crate::runtime) fn runtime_client_request(request: ClientRequest) -> Runt
     }
 }
 
-pub(in crate::runtime) fn runtime_session_error(error: SessionError) -> RuntimeSessionError {
+pub(in crate::runtime::state) fn runtime_session_error(error: SessionError) -> RuntimeSessionError {
     RuntimeSessionError { code: error.code }
 }
 
-pub(in crate::runtime) fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOutboundProgress {
+pub(in crate::runtime::state) fn runtime_outbound_progress(progress: OutboundProgress) -> RuntimeOutboundProgress {
     RuntimeOutboundProgress {
         round: progress.round,
         payload_size: progress.payload_size,

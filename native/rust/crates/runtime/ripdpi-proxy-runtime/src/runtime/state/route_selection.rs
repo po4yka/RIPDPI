@@ -243,7 +243,7 @@ impl RuntimeState {
     ) -> io::Result<()> {
         PolicyLearningPort::note_success(self.control.services(), target, route, host, transport)
     }
-    pub(in crate::runtime) fn runtime_supports_trigger(&self, trigger: u32) -> bool {
+    pub(super) fn runtime_supports_trigger(&self, trigger: u32) -> bool {
         PolicySelectionPort::supports_trigger(self.control.services(), trigger)
     }
     pub(in crate::runtime) fn retry_trigger_for_failure(&self, failure: &RuntimeClassifiedFailure) -> Option<u32> {

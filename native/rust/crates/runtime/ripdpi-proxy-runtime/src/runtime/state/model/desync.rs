@@ -18,7 +18,7 @@ pub(in crate::runtime) struct RuntimeDesyncProjection {
     pub(in crate::runtime) udp_desync_planner: UdpDesyncPlanner,
 }
 
-pub(in crate::runtime) fn runtime_desync_projection(config: &RuntimeConfig) -> RuntimeDesyncProjection {
+pub(in crate::runtime::state) fn runtime_desync_projection(config: &RuntimeConfig) -> RuntimeDesyncProjection {
     RuntimeDesyncProjection {
         tcp_desync_executor: tcp_desync_executor(config),
         udp_desync_planner: udp_desync_planner(config),

@@ -19,28 +19,28 @@ pub(in crate::runtime) struct RuntimeResponseProjection {
     pub(in crate::runtime) first_response_exchange_policy: RuntimeFirstResponseExchangePolicy,
 }
 
-pub(in crate::runtime) fn runtime_response_projection(config: &RuntimeConfig) -> RuntimeResponseProjection {
+pub(in crate::runtime::state) fn runtime_response_projection(config: &RuntimeConfig) -> RuntimeResponseProjection {
     RuntimeResponseProjection { first_response_exchange_policy: first_response_exchange_policy(config) }
 }
 
-pub(in crate::runtime) fn runtime_first_response_exchange_required(
+pub(in crate::runtime::state) fn runtime_first_response_exchange_required(
     policy: RuntimeFirstResponseExchangePolicy,
     trigger_supported: impl FnMut(u32) -> io::Result<bool>,
 ) -> io::Result<bool> {
     first_response_exchange_required_with(policy, trigger_supported)
 }
 
-pub(in crate::runtime) fn runtime_failure_trigger_mask(failure: &ClassifiedFailure) -> u32 {
+pub(in crate::runtime::state) fn runtime_failure_trigger_mask(failure: &ClassifiedFailure) -> u32 {
     failure_trigger_mask(failure)
 }
 
 #[cfg(test)]
-pub(in crate::runtime) fn runtime_response_trigger_flag(trigger: RuntimeTriggerEvent) -> u32 {
+pub(in crate::runtime::state) fn runtime_response_trigger_flag(trigger: RuntimeTriggerEvent) -> u32 {
     response_trigger_flag(trigger)
 }
 
 #[cfg(test)]
-pub(in crate::runtime) fn runtime_response_trigger_supported(
+pub(in crate::runtime::state) fn runtime_response_trigger_supported(
     config: &RuntimeConfig,
     trigger: RuntimeTriggerEvent,
 ) -> bool {

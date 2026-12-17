@@ -10,21 +10,21 @@ use ripdpi_proxy_runtime_adapter::ws_bootstrap::{
 
 pub(in crate::runtime) type RuntimeEncryptedDnsIpAnswers = EncryptedDnsIpAnswers;
 
-pub(in crate::runtime) fn runtime_should_ws_tunnel_first(
+pub(in crate::runtime::state) fn runtime_should_ws_tunnel_first(
     target: SocketAddr,
     settings: &WsTunnelSettings,
 ) -> Option<RuntimeTelegramDc> {
     should_tunnel_first_with(target, settings).map(RuntimeTelegramDc::from_adapter)
 }
 
-pub(in crate::runtime) fn runtime_should_ws_tunnel_fallback(
+pub(in crate::runtime::state) fn runtime_should_ws_tunnel_fallback(
     target: SocketAddr,
     settings: &WsTunnelSettings,
 ) -> Option<RuntimeTelegramDc> {
     should_tunnel_fallback_with(target, settings).map(RuntimeTelegramDc::from_adapter)
 }
 
-pub(in crate::runtime) fn runtime_ws_tunnel_config(
+pub(in crate::runtime::state) fn runtime_ws_tunnel_config(
     settings: &WsTunnelSettings,
     resolved_addr: Option<SocketAddr>,
 ) -> RuntimeWsTunnelConfig {
@@ -104,7 +104,7 @@ impl RuntimeWsTunnelConfig {
         self
     }
 
-    pub(in crate::runtime) fn as_adapter(&self) -> &WsTunnelConfig {
+    pub(in crate::runtime::state) fn as_adapter(&self) -> &WsTunnelConfig {
         &self.inner
     }
 }
@@ -115,7 +115,7 @@ pub(in crate::runtime) enum WsSeedClassification {
     ValidatedMtproto { dc: RuntimeTelegramDc },
 }
 
-pub(in crate::runtime) fn runtime_classify_mtproto_seed(
+pub(in crate::runtime::state) fn runtime_classify_mtproto_seed(
     transport: &dyn WsTransport,
     seed: &[u8],
 ) -> WsSeedClassification {
@@ -130,7 +130,7 @@ pub(in crate::runtime) fn runtime_classify_mtproto_seed(
     }
 }
 
-pub(in crate::runtime) fn runtime_relay_ws_tunnel(
+pub(in crate::runtime::state) fn runtime_relay_ws_tunnel(
     transport: &dyn WsTransport,
     client: ClientStream,
     dc: RuntimeTelegramDc,

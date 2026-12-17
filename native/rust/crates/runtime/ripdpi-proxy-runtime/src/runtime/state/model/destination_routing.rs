@@ -53,11 +53,11 @@ impl DestinationRoutingEvaluator {
         !self.rules.is_empty()
     }
 
-    pub(in crate::runtime) fn may_need_host(&self) -> bool {
+    pub(in crate::runtime::state) fn may_need_host(&self) -> bool {
         self.rules.iter().any(CompiledRule::matches_domains)
     }
 
-    pub(in crate::runtime) fn evaluate(
+    pub(in crate::runtime::state) fn evaluate(
         &self,
         target: SocketAddr,
         host: Option<&str>,
@@ -67,7 +67,7 @@ impl DestinationRoutingEvaluator {
         self.evaluate_target(Some(target.ip()), target.port(), host, transport, geo)
     }
 
-    pub(in crate::runtime) fn evaluate_unresolved(
+    pub(in crate::runtime::state) fn evaluate_unresolved(
         &self,
         host: &str,
         port: u16,

@@ -40,7 +40,7 @@ pub(in crate::runtime) struct RuntimeConfigProjection {
     pub(in crate::runtime) response_failure_evidence_settings: ResponseFailureEvidenceSettings,
 }
 
-pub(in crate::runtime) fn runtime_config_projection_with_geo(
+pub(in crate::runtime::state) fn runtime_config_projection_with_geo(
     config: &RuntimeConfig,
     geo: Option<Arc<dyn GeoMatcher + Send + Sync>>,
 ) -> RuntimeConfigProjection {

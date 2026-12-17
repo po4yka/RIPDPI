@@ -147,7 +147,7 @@ impl RuntimeState {
     ) -> io::Result<()> {
         runtime_relay_ws_tunnel(self.relay.ws_transport.as_ref(), client, dc, seed_request, config, should_cancel)
     }
-    pub(in crate::runtime) fn note_telegram_dc_detected(&self, target: SocketAddr, dc: u8) {
+    pub(super) fn note_telegram_dc_detected(&self, target: SocketAddr, dc: u8) {
         if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_telegram_dc_detected(target, dc);
         }

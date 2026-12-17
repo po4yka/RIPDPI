@@ -28,11 +28,14 @@ pub(in crate::runtime) enum RuntimeProbeResult {
     NetworkError(&'static str),
 }
 
-pub(in crate::runtime) fn runtime_response_requires_dns_tampering_evidence(request: &[u8], response: &[u8]) -> bool {
+pub(in crate::runtime::state) fn runtime_response_requires_dns_tampering_evidence(
+    request: &[u8],
+    response: &[u8],
+) -> bool {
     response_requires_dns_tampering_evidence(request, response)
 }
 
-pub(in crate::runtime) fn runtime_classify_response_failure(
+pub(in crate::runtime::state) fn runtime_classify_response_failure(
     request: &[u8],
     response: &[u8],
     dns_evidence: Option<RuntimeDnsTamperingEvidence<'_>>,
@@ -40,21 +43,21 @@ pub(in crate::runtime) fn runtime_classify_response_failure(
     classify_response_failure(request, response, dns_evidence)
 }
 
-pub(in crate::runtime) fn runtime_classify_quic_probe(
+pub(in crate::runtime::state) fn runtime_classify_quic_probe(
     outcome: &str,
     error: Option<&str>,
 ) -> Option<RuntimeClassifiedFailure> {
     classify_quic_probe(outcome, error)
 }
 
-pub(in crate::runtime) fn runtime_classify_transport_error(
+pub(in crate::runtime::state) fn runtime_classify_transport_error(
     stage: RuntimeFailureStage,
     source: &io::Error,
 ) -> RuntimeClassifiedFailure {
     classify_transport_error(stage, source)
 }
 
-pub(in crate::runtime) fn runtime_classify_strategy_execution_failure(
+pub(in crate::runtime::state) fn runtime_classify_strategy_execution_failure(
     stage: RuntimeFailureStage,
     action: &'static str,
     source_kind: io::ErrorKind,
@@ -64,33 +67,33 @@ pub(in crate::runtime) fn runtime_classify_strategy_execution_failure(
     classify_strategy_execution_failure(stage, action, source_kind, source_errno, description)
 }
 
-pub(in crate::runtime) fn runtime_classify_relay_connection_freeze(
+pub(in crate::runtime::state) fn runtime_classify_relay_connection_freeze(
     stall: RuntimeFreezeStallPoint,
     timeouts: RuntimeTimeoutSettings,
 ) -> RuntimeClassifiedFailure {
     classify_relay_connection_freeze(stall, timeouts)
 }
 
-pub(in crate::runtime) fn runtime_classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
+pub(in crate::runtime::state) fn runtime_classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_connect_error(source))
 }
 
-pub(in crate::runtime) fn runtime_classify_probe_write_error(source: &io::Error) -> RuntimeProbeResult {
+pub(in crate::runtime::state) fn runtime_classify_probe_write_error(source: &io::Error) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_write_error(source))
 }
 
-pub(in crate::runtime) fn runtime_classify_probe_read_error(source: &io::Error) -> RuntimeProbeResult {
+pub(in crate::runtime::state) fn runtime_classify_probe_read_error(source: &io::Error) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_read_error(source))
 }
 
-pub(in crate::runtime) fn runtime_classify_probe_tls_response(
+pub(in crate::runtime::state) fn runtime_classify_probe_tls_response(
     header: [u8; 5],
     handshake_type: Option<u8>,
 ) -> RuntimeProbeResult {
     runtime_probe_result(classify_probe_tls_response(header, handshake_type))
 }
 
-pub(in crate::runtime) fn runtime_block_signal_from_failure(
+pub(in crate::runtime::state) fn runtime_block_signal_from_failure(
     failure: &RuntimeClassifiedFailure,
     tcp_total_retransmissions: Option<u32>,
 ) -> Option<RuntimeBlockSignalObservation> {

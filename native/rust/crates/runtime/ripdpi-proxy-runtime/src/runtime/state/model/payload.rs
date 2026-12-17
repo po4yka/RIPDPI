@@ -20,7 +20,7 @@ pub(in crate::runtime) const RUNTIME_FIRST_TLS_CLIENT_HELLO_ASSEMBLY_TIMEOUT: st
 #[cfg(test)]
 pub(in crate::runtime) const RUNTIME_FIRST_TLS_CLIENT_HELLO_BYTES_LIMIT: usize = FIRST_TLS_CLIENT_HELLO_BYTES_LIMIT;
 
-pub(in crate::runtime) fn runtime_first_response_boundary_tracker(
+pub(in crate::runtime::state) fn runtime_first_response_boundary_tracker(
     request: &[u8],
     settings: FirstResponseSettings,
 ) -> RuntimeFirstResponseBoundaryTracker {
