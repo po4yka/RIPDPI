@@ -64,7 +64,7 @@ class MeasuredActivationRegistry
             val requested = requestedCapture.capture(mode, settings.snapshot(), null)
             return recovery.readRecovered {
                 if (!entry.lease.payloadMatches()) return@readRecovered null
-                authority.intentLinearizer.serialize {
+                authority.linearize {
                     if (!matches(receipt.commandId, entry)) {
                         null
                     } else {

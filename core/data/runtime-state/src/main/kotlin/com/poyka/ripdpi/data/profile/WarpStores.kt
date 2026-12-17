@@ -193,7 +193,7 @@ class SharedPreferencesWarpProfileStore
             commandId: String,
         ): Boolean =
             withContext(Dispatchers.IO) {
-                authority.intentLinearizer.serialize {
+                authority.linearize {
                     if (!(
                             authority.reference() == reference &&
                                 authority.snapshotAuthority().command?.commandId == commandId

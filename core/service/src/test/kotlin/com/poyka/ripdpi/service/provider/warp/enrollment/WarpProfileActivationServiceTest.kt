@@ -72,7 +72,7 @@ class WarpProfileActivationServiceTest {
             reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
             commandId: String,
         ): Boolean =
-            authority.intentLinearizer.serialize {
+            authority.linearize {
                 if (!(
                         authority.reference() == reference &&
                             authority.snapshotAuthority().command?.commandId == commandId

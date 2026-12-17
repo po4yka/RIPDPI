@@ -176,7 +176,7 @@ internal class OwnedFailoverSelector(
                 mutations.prepareStandaloneSelectionForStart(
                     object : com.poyka.ripdpi.data.profile.ProfileTransactionGuard {
                         override fun runIfCurrent(action: () -> Unit): Boolean =
-                            authority.intentLinearizer.serialize {
+                            authority.linearize {
                                 if (authority.reference() != expected) {
                                     false
                                 } else {

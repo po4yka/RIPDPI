@@ -167,7 +167,7 @@ internal class RuntimeAppliedReceiptConsumer
                     RuntimeAppliedUseIdentity(attempt.runtimeId, attempt.revision, attempt.mode.preferenceValue),
                 )
                     ?: return false
-            return authority.intentLinearizer.publishIf({ authority.allowsPublication(permit) }, publish)
+            return authority.publishIfAllowed(permit, publish)
         }
 
         fun failed(

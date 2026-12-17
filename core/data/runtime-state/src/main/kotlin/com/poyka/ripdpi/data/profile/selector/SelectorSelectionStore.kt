@@ -92,7 +92,7 @@ class DefaultSelectorSelectionStore
             }
 
         override fun invalidatePendingSelection(groupId: String) {
-            authority.intentLinearizer.serialize {
+            authority.linearize {
                 revisions[groupId] = Math.addExact(revisions[groupId] ?: 0L, 1L)
             }
         }

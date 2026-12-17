@@ -158,7 +158,7 @@ internal class ProfileUtilityViewModel
             value: Boolean,
         ) = command {
             recovery.readRecovered {
-                authority.intentLinearizer.serialize {
+                authority.linearize {
                     val utility = checkNotNull(authority.states.value).profileUtility
                     check(utility.catalogReady && utility.catalogGeneration == generation) { "Catalog changed" }
                     authority.profileUtility.setFavorite(reference, value)

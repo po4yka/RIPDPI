@@ -23,7 +23,7 @@ import javax.inject.Singleton
 class PauseIntentAuthority private constructor(
     private val cell: PauseAuthorityStateCell,
     private val clock: PauseClock,
-    val intentLinearizer: RuntimeIntentLinearizer,
+    private val intentLinearizer: RuntimeIntentLinearizer,
 ) : PauseAuthorityQueries by PauseAuthorityQueryReader(cell),
     RuntimeCommandReservations by CheckedRuntimeCommandReservations(cell),
     RuntimeCommandApplications by CheckedRuntimeCommandApplications(cell),
@@ -39,6 +39,13 @@ class PauseIntentAuthority private constructor(
     val states: StateFlow<PauseAuthorityState?> get() = cell.states
     val profileUtility: ProfileUtilityAccess =
         CheckedProfileUtilityAccess(cell)
+
+    fun <T> linearize(action: () -> T): T = intentLinearizer.serialize(action)
+
+    fun publishIfAllowed(
+        permit: RuntimePublicationPermit,
+        publish: () -> Unit,
+    ): Boolean = intentLinearizer.publishIf({ allowsPublication(permit) }, publish)
 
     fun initializeAfterMigration() =
         cell.locked {

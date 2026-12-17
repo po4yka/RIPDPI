@@ -799,7 +799,7 @@ class StandaloneAmneziaWgActivatorTest {
             profileId: String,
         ): ProfileMutationOutcome {
             val outcome =
-                authority.intentLinearizer.serialize {
+                authority.linearize {
                     require(preparation.origin == ProfileMutationOrigin.ExplicitActivation)
                     val outcome =
                         authority.invalidateForMutation(
@@ -831,15 +831,15 @@ class StandaloneAmneziaWgActivatorTest {
             receipt: ProfileActivationReceipt,
             expectedProfileId: String,
         ): Boolean =
-            authority.intentLinearizer.serialize {
+            authority.linearize {
                 compensations += receipt
                 compensationFailure?.let { throw it }
                 if (!authority.isCurrent(receipt) || store.awgProfileId != expectedProfileId ||
                     provider.snapshotRecord().kind != com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native
                 ) {
-                    return@serialize false
+                    return@linearize false
                 }
-                val before = beforeImages[receipt.commandId] ?: return@serialize false
+                val before = beforeImages[receipt.commandId] ?: return@linearize false
                 val bound =
                     authority.activationReceiptFromEnvelope(
                         RuntimeActivationEnvelope(
@@ -855,7 +855,7 @@ class StandaloneAmneziaWgActivatorTest {
                     } else {
                         authority.cancelProfileActivation(receipt)
                     }
-                if (!cancelled) return@serialize false
+                if (!cancelled) return@linearize false
                 store.awgProfileId = before.profileId
                 provider.set(before.provider)
                 beforeImages.remove(receipt.commandId)
@@ -867,13 +867,13 @@ class StandaloneAmneziaWgActivatorTest {
             expectedProfileId: String,
         ): Boolean {
             beforeClear?.invoke()
-            return authority.intentLinearizer.serialize {
+            return authority.linearize {
                 clears += receipt
                 clearFailure?.let { throw it }
                 if (!authority.isCurrent(receipt) || store.awgProfileId != expectedProfileId ||
                     provider.snapshotRecord().kind != com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native
                 ) {
-                    return@serialize false
+                    return@linearize false
                 }
                 store.awgProfileId = null
                 true

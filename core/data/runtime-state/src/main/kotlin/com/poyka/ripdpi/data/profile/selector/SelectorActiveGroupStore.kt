@@ -57,7 +57,7 @@ class SelectorActiveGroupStore
             groupId: String,
             origin: SelectorChoiceOrigin,
         ) {
-            authority.intentLinearizer.serialize {
+            authority.linearize {
                 when (origin) {
                     is SelectorChoiceOrigin.Manual -> {
                         if (authority.isCurrent(origin.receipt)) {
@@ -73,7 +73,7 @@ class SelectorActiveGroupStore
             }
         }
 
-        internal fun manualReceipt(groupId: String) = authority.intentLinearizer.serialize { manual[groupId] }
+        internal fun manualReceipt(groupId: String) = authority.linearize { manual[groupId] }
 
         override suspend fun clearStandalone() = persistence.transaction { it.setActiveGroup(null) }
 
@@ -90,14 +90,14 @@ class SelectorActiveGroupStore
         }
 
         internal fun forgetManualReceipt(groupId: String) =
-            authority.intentLinearizer.serialize {
+            authority.linearize {
                 manual.remove(groupId)
                 changes.value = Math.addExact(changes.value, 1L)
                 Unit
             }
 
         internal fun clearManualReceipts() =
-            authority.intentLinearizer.serialize {
+            authority.linearize {
                 manual.clear()
                 changes.value = Math.addExact(changes.value, 1L)
             }

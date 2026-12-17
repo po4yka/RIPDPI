@@ -59,7 +59,7 @@ internal class ProfileDatabase
             initialize()
             return withContext(Dispatchers.IO) {
                 val context = currentCoroutineContext()
-                authority.intentLinearizer.serialize {
+                authority.linearize {
                     transaction { rows ->
                         context.ensureActive()
                         block(rows).also { context.ensureActive() }
@@ -94,7 +94,7 @@ internal class ProfileDatabase
             return withContext(Dispatchers.IO) {
                 val context = currentCoroutineContext()
                 guard.runIfCurrent {
-                    authority.intentLinearizer.serialize {
+                    authority.linearize {
                         transaction { rows ->
                             context.ensureActive()
                             block(rows)
@@ -109,7 +109,7 @@ internal class ProfileDatabase
         suspend fun resetProfiles(authority: PauseIntentAuthority) {
             initialization.withLock {
                 withContext(Dispatchers.IO) {
-                    authority.intentLinearizer.serialize {
+                    authority.linearize {
                         transaction { rows ->
                             database.profileRecordDao().deleteAll()
                             rows.awgProfiles.deleteAll()
@@ -149,7 +149,7 @@ internal class ProfileDatabase
                     if (!imported) {
                         val importLegacy = legacy.prepare()
                         val context = currentCoroutineContext()
-                        legacy.authority.intentLinearizer.serialize {
+                        legacy.authority.linearize {
                             transaction { rows ->
                                 context.ensureActive()
                                 importLegacy(rows)
