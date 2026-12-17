@@ -5,7 +5,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::Poll;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use tokio::sync::Semaphore;
 
@@ -16,11 +16,13 @@ struct LateDialFactory {
     endpoint: SocketAddr,
     release: Arc<Semaphore>,
     reusable: bool,
+    dialed: Arc<AtomicUsize>,
 }
 
 struct LateDialSession {
     endpoint: SocketAddr,
     release: Arc<Semaphore>,
+    dialed: Arc<AtomicUsize>,
 }
 
 impl LateDialSession {
@@ -28,6 +30,7 @@ impl LateDialSession {
     /// cancel-safe: a pending handshake owns and drops its loopback socket.
     async fn connect(&self) -> io::Result<TcpStream> {
         let socket = TcpStream::connect_timeout(&self.endpoint, Duration::from_secs(1))?;
+        self.dialed.fetch_add(1, Ordering::Relaxed);
         self.release.acquire().await.expect("handshake release stays open").forget();
         Ok(socket)
     }
@@ -62,7 +65,11 @@ impl RelaySessionFactory for LateDialFactory {
     /// # Cancel safety:
     /// cancel-safe: construction has no suspension or worker task.
     async fn create_session(&self) -> io::Result<Arc<Self::Session>> {
-        Ok(Arc::new(LateDialSession { endpoint: self.endpoint, release: Arc::clone(&self.release) }))
+        Ok(Arc::new(LateDialSession {
+            endpoint: self.endpoint,
+            release: Arc::clone(&self.release),
+            dialed: Arc::clone(&self.dialed),
+        }))
     }
 
     /// # Cancel safety:
@@ -72,25 +79,36 @@ impl RelaySessionFactory for LateDialFactory {
     }
 }
 
-fn fixture(reusable: bool) -> (TcpListener, RelayMux<LateDialFactory>, Arc<Semaphore>) {
+fn fixture(reusable: bool) -> (TcpListener, RelayMux<LateDialFactory>, Arc<Semaphore>, Arc<AtomicUsize>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback peer");
     listener.set_nonblocking(true).expect("nonblocking peer");
     let release = Arc::new(Semaphore::new(0));
-    let factory =
-        LateDialFactory { endpoint: listener.local_addr().expect("peer address"), release: release.clone(), reusable };
+    let dialed = Arc::new(AtomicUsize::new(0));
+    let factory = LateDialFactory {
+        endpoint: listener.local_addr().expect("peer address"),
+        release: release.clone(),
+        reusable,
+        dialed: dialed.clone(),
+    };
     let mux = RelayMux::new(factory, RelayPoolConfig { max_active_leases: 64, ..RelayPoolConfig::default() });
-    (listener, mux, release)
+    (listener, mux, release, dialed)
 }
 
-fn accept_ready(listener: &TcpListener) -> Vec<TcpStream> {
+fn accept_dialed(listener: &TcpListener, dialed: &AtomicUsize, accepted: usize) -> Vec<TcpStream> {
+    let expected = dialed.load(Ordering::Relaxed) - accepted;
+    let deadline = Instant::now() + Duration::from_secs(2);
     let mut peers = Vec::new();
-    loop {
+    while peers.len() < expected {
         match listener.accept() {
             Ok((peer, _)) => peers.push(peer),
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => return peers,
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                assert!(Instant::now() < deadline, "{} of {expected} dialed connections reached the peer", peers.len());
+                std::thread::yield_now();
+            }
             Err(error) => panic!("accept loopback connection: {error}"),
         }
     }
+    peers
 }
 
 /// # Cancel safety:
@@ -105,15 +123,19 @@ async fn poll_pending<F: Future>(mut future: Pin<&mut F>) {
 
 /// # Cancel safety:
 /// cancel-safe: the caller retains pending opens and accepted peers stay local until return.
-async fn next_peers_after_polling<F: Future>(listener: &TcpListener, opens: &mut [Pin<Box<F>>]) -> Vec<TcpStream> {
+async fn next_peers_after_polling<F: Future>(
+    listener: &TcpListener,
+    dialed: &AtomicUsize,
+    accepted: usize,
+    opens: &mut [Pin<Box<F>>],
+) -> Vec<TcpStream> {
     tokio::time::timeout(Duration::from_secs(2), async {
         loop {
             for open in opens.iter_mut() {
                 poll_pending(open.as_mut()).await;
             }
-            let peers = accept_ready(listener);
-            if !peers.is_empty() {
-                return peers;
+            if dialed.load(Ordering::Relaxed) > accepted {
+                return accept_dialed(listener, dialed, accepted);
             }
             // Manual polling may stop at Tokio's cooperative budget before connect.
             tokio::task::yield_now().await;
@@ -126,17 +148,17 @@ async fn next_peers_after_polling<F: Future>(listener: &TcpListener, opens: &mut
 /// # Cancel safety:
 /// cancel-safe: all pending opens and peer sockets remain local to this future.
 async fn late_stream_opens_are_bounded(reusable: bool) {
-    let (listener, mux, release) = fixture(reusable);
+    let (listener, mux, release, dialed) = fixture(reusable);
     let mut opens: Vec<_> = (0..40).map(|_| Box::pin(mux.open_stream("unused.example:443"))).collect();
     for open in &mut opens {
         poll_pending(open.as_mut()).await;
     }
-    let mut peers = accept_ready(&listener);
+    let mut peers = accept_dialed(&listener, &dialed, 0);
     assert_eq!(8, peers.len(), "only eight incomplete opens may reach the peer");
 
     release.add_permits(1);
     let established = opens.remove(0).await.expect("finish one handshake");
-    let next = next_peers_after_polling(&listener, &mut opens).await;
+    let next = next_peers_after_polling(&listener, &dialed, 8, &mut opens).await;
     assert_eq!(1, next.len(), "an established stream must release its opening slot");
     peers.extend(next);
     drop(established);
@@ -174,7 +196,7 @@ async fn reusable_context_late_dials_are_bounded_through_initial_open() {
 /// cancel-safe: dropping pending stream and datagram opens closes their sockets.
 #[tokio::test(flavor = "current_thread")]
 async fn streams_and_datagrams_share_the_establishment_budget() {
-    let (listener, mux, release) = fixture(true);
+    let (listener, mux, release, dialed) = fixture(true);
     let mut streams: Vec<_> = (0..8).map(|_| Box::pin(mux.open_stream("unused.example:443"))).collect();
     let mut datagrams: Vec<_> = (0..8).map(|_| Box::pin(mux.open_datagram())).collect();
     for stream in &mut streams {
@@ -183,16 +205,16 @@ async fn streams_and_datagrams_share_the_establishment_budget() {
     for datagram in &mut datagrams {
         poll_pending(datagram.as_mut()).await;
     }
-    assert_eq!(8, accept_ready(&listener).len(), "TCP and datagram opens share eight slots");
+    assert_eq!(8, accept_dialed(&listener, &dialed, 0).len(), "TCP and datagram opens share eight slots");
     drop(streams.remove(0));
-    let next = next_peers_after_polling(&listener, std::slice::from_mut(&mut datagrams[0])).await;
+    let next = next_peers_after_polling(&listener, &dialed, 8, std::slice::from_mut(&mut datagrams[0])).await;
     assert_eq!(1, next.len(), "cancelled TCP open admits a datagram open");
     release.add_permits(8);
     let established = tokio::time::timeout(Duration::from_secs(1), datagrams.remove(0))
         .await
         .expect("datagram handshake released")
         .expect("finish datagram handshake");
-    let next = next_peers_after_polling(&listener, std::slice::from_mut(&mut datagrams[0])).await;
+    let next = next_peers_after_polling(&listener, &dialed, 9, std::slice::from_mut(&mut datagrams[0])).await;
     assert_eq!(1, next.len(), "an established datagram releases its opening slot");
     drop(established);
     drop(streams);
