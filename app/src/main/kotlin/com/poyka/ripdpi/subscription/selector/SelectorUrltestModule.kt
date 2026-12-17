@@ -36,11 +36,11 @@ import javax.inject.Singleton
 @Retention(AnnotationRetention.BINARY)
 annotation class SelectorReloadScope
 
-/** Hilt wiring for the urltest latency prober and its lifecycle coordinator. */
 private const val NanosecondsPerMillisecond = 1_000_000L
 
 internal val SystemMonotonicMillis: () -> Long = { SystemAppClock.nanoTime() / NanosecondsPerMillisecond }
 
+/** Hilt wiring for the urltest latency prober and its lifecycle coordinator. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SelectorUrltestModule {
