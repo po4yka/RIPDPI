@@ -36,6 +36,7 @@ class ForegroundNotificationControllerTest {
             target = ConnectionNotificationTarget.Vpn,
             telemetry = { telemetry },
             pauseIntent = { paused },
+            pausedNotification = { pausedNotification(service, it, ConnectionNotificationTarget.Vpn.channelId) },
         )
 
     private val posted: Notification?
@@ -201,6 +202,7 @@ class ForegroundNotificationControllerTest {
                 target = ConnectionNotificationTarget.Vpn,
                 telemetry = { telemetry },
                 pauseIntent = { paused },
+                pausedNotification = { pausedNotification(service, it, ConnectionNotificationTarget.Vpn.channelId) },
                 allowsStop = { allowed },
             )
         guarded.onCommandAccepted(null)

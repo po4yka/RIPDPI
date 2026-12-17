@@ -322,13 +322,12 @@ class AndroidStringResolverLocaleTest {
             null,
         )
         val deadlineMillis = 48_600_000L
-        val startPausedForeground =
-            Class.forName("com.poyka.ripdpi.services.ForegroundNotificationControllerKt").getDeclaredMethod(
-                "startPausedForeground",
-                Service::class.java,
+        val pausedNotification =
+            Class.forName("com.poyka.ripdpi.services.PausedNotificationKt").getDeclaredMethod(
+                "pausedNotification",
+                Context::class.java,
                 com.poyka.ripdpi.data.runtime.state.PauseIntent::class.java,
                 String::class.java,
-                Int::class.javaPrimitiveType,
             )
         val messages = pausedNotificationMessages()
         try {
@@ -351,11 +350,7 @@ class AndroidStringResolverLocaleTest {
                         phase = phase,
                         failure = null,
                     )
-                startPausedForeground.invoke(null, service, intent, "locale-test", 1)
-                val notification =
-                    org.robolectric.Shadows
-                        .shadowOf(service)
-                        .lastForegroundNotification
+                val notification = pausedNotification.invoke(null, service, intent, "locale-test") as Notification
                 assertEquals("На паузе", notification.extras.getString(Notification.EXTRA_TITLE))
                 assertEquals(expectedContent, notification.extras.getString(Notification.EXTRA_TEXT))
                 val actionLabels =

@@ -121,6 +121,7 @@ class RipDpiProxyService :
             target = ConnectionNotificationTarget.Proxy,
             telemetry = { sessionStateStore?.telemetry?.value },
             pauseIntent = { pauseAuthority.snapshot() },
+            pausedNotification = { pausedNotification(this, it, ConnectionNotificationTarget.Proxy.channelId) },
         )
 
     override fun onCreate() {

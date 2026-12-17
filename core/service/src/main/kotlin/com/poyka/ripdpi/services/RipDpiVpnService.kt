@@ -210,6 +210,7 @@ class RipDpiVpnService :
                 target = ConnectionNotificationTarget.Vpn,
                 telemetry = { serviceStateStore.telemetry.value },
                 pauseIntent = { pauseAuthority.snapshot() },
+                pausedNotification = { pausedNotification(this, it, ConnectionNotificationTarget.Vpn.channelId) },
                 allowsStop = { action -> AndroidHardKillSwitchStateReader.read(this).allowsServiceStop(action) },
             )
         recoveryUserUnlockReceiver =

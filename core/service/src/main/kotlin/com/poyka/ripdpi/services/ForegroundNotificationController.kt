@@ -15,7 +15,6 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.TunnelStats
 import com.poyka.ripdpi.data.runtime.state.PauseIntent
-import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.service.lifecycle.alert.ConnectionNotificationPhase
@@ -37,7 +36,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.util.Date
 
 /**
  * One owner for the foreground notification of a VPN or proxy service.
@@ -48,6 +46,7 @@ internal class ForegroundNotificationController(
     private val target: ConnectionNotificationTarget,
     private val telemetry: () -> ServiceTelemetrySnapshot?,
     private val pauseIntent: () -> PauseIntent?,
+    private val pausedNotification: (PauseIntent) -> Notification,
     private val allowsStop: (action: String) -> Boolean = { true },
 ) {
     private val lock = Any()
@@ -85,7 +84,7 @@ internal class ForegroundNotificationController(
         synchronized(lock) {
             phase = ConnectionNotificationPhase.Connecting
             shownPause = intent
-            startPausedForeground(service, intent, target.channelId, target.notificationId)
+            service.startConnectionForeground(target.notificationId, pausedNotification(intent))
         }
 
     /** Removes the notification for good: a late event must not leave an ongoing one that no service owns. */
@@ -227,44 +226,3 @@ fun createConnectionNotification(
                 )
             }
         }.build()
-
-internal fun startPausedForeground(
-    service: Service,
-    intent: PauseIntent,
-    channel: String,
-    notificationId: Int,
-) {
-    val localizedContext = ContextCompat.getContextForLanguage(service)
-    val deadline =
-        android.text.format.DateFormat
-            .getTimeFormat(localizedContext)
-            .format(Date(intent.deadlineWallMillis))
-    val content =
-        localizedContext.getString(
-            when (intent.phase) {
-                PausePhase.Paused -> R.string.pause_notification_until
-                PausePhase.CleanupPending, PausePhase.Releasing -> R.string.pause_notification_cleanup
-                PausePhase.Resuming -> R.string.pause_notification_resuming
-                PausePhase.Deferred -> R.string.pause_notification_deferred
-            },
-            deadline,
-        )
-    val notification =
-        connectionNotificationBuilder(service, channel)
-            .setContentTitle(localizedContext.getString(R.string.pause_notification_title))
-            .setContentText(content)
-            .apply {
-                if (intent.phase == PausePhase.Paused || intent.phase == PausePhase.Deferred) {
-                    addAction(
-                        R.drawable.ic_notification,
-                        localizedContext.getString(R.string.pause_notification_resume),
-                        TimedPauseController.pendingIntent(service, intent, TimedPauseController.PauseResumeAction),
-                    )
-                }
-            }.addAction(
-                R.drawable.ic_notification,
-                localizedContext.getString(R.string.notification_stop),
-                TimedPauseController.pendingIntent(service, intent, TimedPauseController.PauseStopAction),
-            ).build()
-    service.startConnectionForeground(notificationId, notification)
-}
