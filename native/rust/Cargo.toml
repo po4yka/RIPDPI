@@ -628,6 +628,7 @@ crates = [
     "ripdpi-ssh",
     "ripdpi-subprocess-protect",
     "ripdpi-tls-profiles",
+    "ripdpi-tor",
     "ripdpi-trojan",
     "ripdpi-tuic",
     "ripdpi-vless",
@@ -648,5 +649,6 @@ quinn-proto = { path = "vendor/quinn-proto" }
 boring-sys = { path = "vendor/boring-sys" }
 boringtun = { path = "vendor/boringtun" }
 smoltcp = { path = "vendor/smoltcp" }
+sysinfo = { path = "vendor/sysinfo" }
 
 tungstenite = { path = "vendor/tungstenite" }

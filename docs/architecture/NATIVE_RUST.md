@@ -228,8 +228,10 @@ anything, and it does not cover the simulator targets.
 
 To add a crate, make `cargo check --locked -p <crate> --target
 aarch64-apple-ios` pass (from `native/rust/`), then add the name to the list.
-`ripdpi-tor` is the one network crate that is not in the list: Arti's
-`tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS.
+`ripdpi-tor` compiles for iOS only with the `[patch.crates-io] sysinfo` entry:
+Arti's `tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS,
+so `native/rust/vendor/sysinfo` carries that release with the upstream iOS fix.
+See [ADR 0039](../adr/0039-vendored-sysinfo-for-ios.md).
 
 ---
 
