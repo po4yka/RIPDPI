@@ -149,7 +149,7 @@ INSTRUMENTATION_CODE: -1
                      patch("subprocess.check_output", return_value="List of devices attached\nemulator-5554\tdevice\n"), \
                      patch("scripts.ci.prebuilt_android_instrumentation.CRASH_RETRY_DELAY_SECONDS", 0), \
                      patch("subprocess.Popen"), \
-                 patch("subprocess.run", side_effect=adb) as run_invocations:
+                     patch("subprocess.run", side_effect=adb) as run_invocations:
                     with self.assertRaisesRegex(ValueError, message):
                         run(args)
                 self.assertEqual(1, len(instrumentations))
@@ -240,6 +240,7 @@ INSTRUMENTATION_CODE: -1
                              variant="githubDebug", test_class="example.Test", test_package=None, xray_port=1234)
             with patch("scripts.ci.prebuilt_android_instrumentation.verify", return_value=manifest), \
                  patch("subprocess.check_output", return_value="List of devices attached\nemulator-5554\tdevice\n"), \
+                 patch("subprocess.Popen") as logcat, \
                  patch("subprocess.run", side_effect=adb):
                 run(args)
                 self.assertEqual(0, validate(args.results, "example.Test#works", expected_count=1,
@@ -255,3 +256,4 @@ INSTRUMENTATION_CODE: -1
                 self.assertTrue((args.results / "instrumentation.txt").is_file())
                 self.assertFalse((args.results / "TEST-instrumentation.xml").exists())
                 self.assertEqual(8, sum(call[3] == "uninstall" for call in calls))
+                self.assertEqual(2, logcat.return_value.terminate.call_count)
