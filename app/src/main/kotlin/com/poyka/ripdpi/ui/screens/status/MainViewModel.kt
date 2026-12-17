@@ -143,6 +143,7 @@ class MainViewModel
                 scope = viewModelScope,
                 effects = _effects,
                 currentUiState = { uiState.value },
+                clock = mainControlPlaneDependencies.clock,
             )
         private val lifecycleOwner =
             MainLifecycleStateOwner(

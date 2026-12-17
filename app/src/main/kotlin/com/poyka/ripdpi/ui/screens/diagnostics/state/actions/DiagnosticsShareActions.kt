@@ -33,7 +33,7 @@ internal class DiagnosticsShareActions(
                                     } else {
                                         DiagnosticsArchiveReason.SHARE_ARCHIVE
                                     },
-                                requestedAt = System.currentTimeMillis(),
+                                requestedAt = mutations.clock.wallMillis(),
                             ),
                         purpose = purpose,
                     ),

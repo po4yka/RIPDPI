@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.proxyimport
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.read.isWithinImportTextLimit
 import com.poyka.ripdpi.proxyimport.read.isWithinLocalBundleLimit
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +23,7 @@ import java.util.UUID
 internal class PendingProxyImportStore(
     private val capacity: Int = DefaultCapacity,
     private val ttlNanos: Long = DefaultTtlNanos,
-    private val nanoTime: () -> Long = System::nanoTime,
+    private val nanoTime: () -> Long = SystemAppClock::nanoTime,
     private val expiryScope: CoroutineScope? = null,
 ) {
     private data class Entry(

@@ -9,6 +9,7 @@ import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.mutation.applyRelayAfterImage
 import com.poyka.ripdpi.data.secret.loadReplaceableCredential
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.relay.applyConfigDraft
 import com.poyka.ripdpi.ui.feature.connection.relay.migrateLegacyChainRelayDraft
@@ -31,6 +32,7 @@ class ConnectionRelayArtifactRepository
         private val relayProfileStore: RelayProfileStore,
         private val relayCredentialStore: RelayCredentialRepository,
         private val profileMutations: ProfileMutationCoordinator,
+        private val clock: AppClock,
     ) {
         private val mutationMutex = Mutex()
 
@@ -137,7 +139,8 @@ class ConnectionRelayArtifactRepository
                 requireWritableProfileId(draft)
                 val profileId = draft.relayProfileId.ifBlank { DefaultRelayProfileId }
                 val profile = draft.toRelayProfileRecord(profileId)
-                val credentials = draft.toRelayCredentialRecord(profileId)
+                val credentials =
+                    draft.toRelayCredentialRecord(profileId).copy(updatedAtEpochMillis = clock.wallMillis())
                 val savedDraft = draft.withSavedRelayIdentity(profile, credentials)
                 run {
                     val settingsBaseImage = appSettingsRepository.snapshot()

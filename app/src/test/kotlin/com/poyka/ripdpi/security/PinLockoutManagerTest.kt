@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.security
 
 import androidx.test.core.app.ApplicationProvider
+import com.poyka.ripdpi.platform.SystemAppClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,7 +17,7 @@ class PinLockoutManagerTest {
 
     @Before
     fun setUp() {
-        manager = PinLockoutManager(ApplicationProvider.getApplicationContext())
+        manager = PinLockoutManager(ApplicationProvider.getApplicationContext(), clock = SystemAppClock)
         manager.timeSource = { currentTimeMs }
         manager.elapsedTimeSource = { currentTimeMs }
         manager.bootCountSource = { 1 }
@@ -126,7 +127,7 @@ class PinLockoutManagerTest {
             .remove("lockout_end_elapsed_ms")
             .commit()
 
-        assertTrue(PinLockoutManager(context).isLockedOut())
+        assertTrue(PinLockoutManager(context, clock = SystemAppClock).isLockedOut())
     }
 
     @Test

@@ -19,11 +19,13 @@ import com.poyka.ripdpi.diagnostics.export.prepared.CheckedDiagnosticsExportHand
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPreparation
 import com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsExportPurpose
 import com.poyka.ripdpi.diagnostics.export.prepared.PreparedDiagnosticsExportService
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsDocumentExportException
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsDocumentExportStage
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsExportSupportCodes
+import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsExportSupportContext
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.DiagnosticsShareIntents
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.diagnosticsArchiveSaveFeedback
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.launchDiagnosticsExport
@@ -95,6 +97,7 @@ internal class DefaultMainActivityHost
     constructor(
         private val preparedExports: PreparedDiagnosticsExportService,
         private val automationHostCommandInterceptor: Optional<AutomationHostCommandInterceptor>,
+        private val clock: AppClock,
     ) : MainActivityHost {
         private lateinit var activity: AppCompatActivity
         private lateinit var viewModel: MainViewModel
@@ -227,7 +230,7 @@ internal class DefaultMainActivityHost
                         DiagnosticsExportPreparation.Archive(
                             DiagnosticsArchiveRequest(
                                 reason = DiagnosticsArchiveReason.SHARE_DEBUG_BUNDLE,
-                                requestedAt = System.currentTimeMillis(),
+                                requestedAt = clock.wallMillis(),
                             ),
                             DiagnosticsExportPurpose.ShareArchive,
                         ),
@@ -342,7 +345,11 @@ internal class DefaultMainActivityHost
                         }
 
                         else -> {
-                            val feedback = diagnosticsArchiveSaveFeedback(error)
+                            val feedback =
+                                diagnosticsArchiveSaveFeedback(
+                                    error,
+                                    DiagnosticsExportSupportContext.current(clock.wallMillis()),
+                                )
                             val message =
                                 if (verifiedPurpose == DiagnosticsExportPurpose.SaveArchive) {
                                     feedback.messageRes

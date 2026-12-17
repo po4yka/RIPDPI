@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.poyka.ripdpi.platform.LocalAppClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -33,7 +34,7 @@ internal fun awgConfFileName(serverName: String): String =
 
 internal fun pruneAwgConfShares(
     cacheDir: File,
-    nowMs: Long = System.currentTimeMillis(),
+    nowMs: Long,
 ) {
     File(cacheDir, ShareDirectory).listFiles()?.forEach { entry ->
         val ageMs = nowMs - entry.lastModified()
@@ -44,8 +45,9 @@ internal fun pruneAwgConfShares(
 internal fun writeAwgConfShareFile(
     cacheDir: File,
     share: AwgConfShare,
+    nowMs: Long,
 ): File {
-    pruneAwgConfShares(cacheDir)
+    pruneAwgConfShares(cacheDir, nowMs)
     val directory = File(File(cacheDir, ShareDirectory), UUID.randomUUID().toString()).apply { mkdirs() }
     return File(directory, awgConfFileName(share.name)).apply { writeText(share.conf) }
 }
@@ -68,12 +70,14 @@ private fun openAwgConfShareSheet(
 @Composable
 internal fun AwgConfShareEffect(servers: ServerListViewModel) {
     val context = LocalContext.current
+    val clock = LocalAppClock.current
     LaunchedEffect(servers, context) {
         servers.awgShares.collect { share ->
             var file: File? = null
             var opened = false
             try {
-                file = withContext(Dispatchers.IO) { writeAwgConfShareFile(context.cacheDir, share) }
+                file =
+                    withContext(Dispatchers.IO) { writeAwgConfShareFile(context.cacheDir, share, clock.wallMillis()) }
                 opened = openAwgConfShareSheet(context, file)
             } catch (_: IOException) {
                 opened = false

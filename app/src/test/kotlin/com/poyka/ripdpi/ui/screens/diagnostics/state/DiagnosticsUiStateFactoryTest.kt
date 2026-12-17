@@ -52,7 +52,7 @@ class DiagnosticsUiStateFactoryTest {
             approachesFactory = DiagnosticsApproachesUiStateFactory(support),
             eventsFactory = DiagnosticsEventsUiStateFactory(support),
             shareFactory = DiagnosticsShareUiStateFactory(support),
-            performanceFactory = DiagnosticsPerformanceUiStateFactory(),
+            performanceFactory = DiagnosticsPerformanceUiStateFactory(com.poyka.ripdpi.platform.SystemAppClock),
         )
 
     @Test

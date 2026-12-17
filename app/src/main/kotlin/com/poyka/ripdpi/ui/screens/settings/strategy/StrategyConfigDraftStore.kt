@@ -2,6 +2,8 @@ package com.poyka.ripdpi.ui.screens.settings.strategy
 
 import android.content.Context
 import android.util.AtomicFile
+import com.poyka.ripdpi.platform.AppClock
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
 import dagger.Module
@@ -64,19 +66,21 @@ internal sealed interface StrategyConfigDraftRestoreResult {
 internal class FileStrategyConfigDraftStore
     internal constructor(
         private val directory: File,
+        private val clock: AppClock = SystemAppClock,
         private val atomicFileFactory: (File) -> StrategyConfigAtomicFile = ::AndroidStrategyConfigAtomicFile,
     ) : StrategyConfigDraftStore {
         @Inject
         constructor(
             @ApplicationContext context: Context,
-        ) : this(File(context.noBackupFilesDir, StrategyConfigDraftDirectoryName))
+            clock: AppClock,
+        ) : this(File(context.noBackupFilesDir, StrategyConfigDraftDirectoryName), clock)
 
         override suspend fun restore(sessionId: String): StrategyConfigDraftRestoreResult =
             withContext(Dispatchers.IO) {
                 if (!isValidStrategyConfigSessionId(sessionId)) {
                     return@withContext StrategyConfigDraftRestoreResult.MissingOrCorrupt
                 }
-                val now = System.currentTimeMillis()
+                val now = clock.wallMillis()
                 cleanupStaleFiles(now)
                 val file = fileFor(sessionId)
                 if (!file.hasAtomicRecord()) return@withContext StrategyConfigDraftRestoreResult.MissingOrCorrupt
@@ -107,7 +111,7 @@ internal class FileStrategyConfigDraftStore
                 return@withContext
             }
             ensureDirectory()
-            val record = StrategyConfigDraftRecord.from(session, System.currentTimeMillis())
+            val record = StrategyConfigDraftRecord.from(session, clock.wallMillis())
             val bytes = StrategyConfigDraftJson.encodeToString(record).toByteArray(Charsets.UTF_8)
             if (bytes.size > StrategyConfigMaxRecordBytes) {
                 atomicFileFactory(fileFor(sessionId)).delete()

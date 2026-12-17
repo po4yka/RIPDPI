@@ -29,6 +29,7 @@ import com.poyka.ripdpi.activities.StubDiagnosticsTimelineSource
 import com.poyka.ripdpi.activities.TestEmptyProxyGroupRepository
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.diagnostics.model.NetworkPathValidationEvidence
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
@@ -254,6 +255,7 @@ private fun homeRouteControlPlaneDependencies(): MainControlPlaneDependencies =
         subscriptionExpiryClock =
             com.poyka.ripdpi.subscription
                 .SubscriptionExpiryClock { 0L },
+        clock = SystemAppClock,
     )
 
 private fun homeRouteLifecycleDependencies(
@@ -264,7 +266,7 @@ private fun homeRouteLifecycleDependencies(
         appLockLifecycleCoordinator =
             MainAppLockLifecycleCoordinator(
                 com.poyka.ripdpi.security
-                    .AppLockLifecycleObserver(RuntimeEnvironment.getApplication()),
+                    .AppLockLifecycleObserver(RuntimeEnvironment.getApplication(), clock = SystemAppClock),
             ),
         startupSideEffectsCoordinator =
             MainStartupSideEffectsCoordinator(

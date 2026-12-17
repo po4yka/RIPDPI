@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.service.session.config.LearnedHostEntry
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
@@ -57,7 +58,7 @@ internal fun LearnedHostDetail(
 
 @Composable
 private fun LearnedHostEvidence(host: LearnedHostEntry) {
-    val now = System.currentTimeMillis()
+    val now = LocalAppClock.current.wallMillis()
     val locale = LocalConfiguration.current.locales[0]
     val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
     host.groupStats.toSortedMap().forEach { (group, stats) ->

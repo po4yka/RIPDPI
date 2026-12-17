@@ -13,6 +13,7 @@ import com.poyka.ripdpi.data.runtime.ApplicationCoroutineScopeTerminator
 import com.poyka.ripdpi.diagnostics.evidence.runtime.crash.CrashReportWriter
 import com.poyka.ripdpi.diagnostics.evidence.runtime.log.BreadcrumbLogWriter
 import com.poyka.ripdpi.diagnostics.evidence.runtime.log.FileLogWriter
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.MemoryTrimCoordinator
 import com.poyka.ripdpi.service.telemetry.evidence.AndroidRuntimeEvidenceReporter
 import com.poyka.ripdpi.startup.AppStartupInitializer
@@ -27,6 +28,9 @@ class RipDpiApp :
     Configuration.Provider {
     @Inject
     lateinit var fileLogWriter: FileLogWriter
+
+    @Inject
+    lateinit var clock: AppClock
 
     @Inject
     lateinit var startupInitializer: AppStartupInitializer
@@ -69,8 +73,8 @@ class RipDpiApp :
             breadcrumbProvider = breadcrumbWriter::snapshot,
         )
         super.onCreate()
-        BackupShareTempFileOwner().pruneExpired(cacheDir)
-        pruneAwgConfShares(cacheDir)
+        BackupShareTempFileOwner().pruneExpired(cacheDir, clock.wallMillis())
+        pruneAwgConfShares(cacheDir, clock.wallMillis())
         Logger.setTag("ripdpi")
         Logger.setLogWriters(platformLogWriter(), fileLogWriter, breadcrumbWriter)
         Logger.setMinSeverity(if (BuildConfig.DEBUG) Severity.Verbose else Severity.Warn)

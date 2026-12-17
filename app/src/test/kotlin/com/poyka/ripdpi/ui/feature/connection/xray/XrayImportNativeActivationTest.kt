@@ -31,6 +31,7 @@ import com.poyka.ripdpi.data.subscription.format.XrayConfigImportParser
 import com.poyka.ripdpi.data.subscription.format.XrayConfigImportResult
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
@@ -86,6 +87,7 @@ class XrayImportNativeActivationTest {
                             credentials,
                             settings,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
             val profile =
@@ -129,6 +131,7 @@ class XrayImportNativeActivationTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
 
@@ -180,6 +183,7 @@ class XrayImportNativeActivationTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
             val malformedPublicKey = "not-a-valid-reality-public-key"
@@ -228,6 +232,7 @@ class XrayImportNativeActivationTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
             val unsupportedMode = "stream-down"
@@ -282,6 +287,7 @@ class XrayImportNativeActivationTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
 
@@ -328,6 +334,7 @@ class XrayImportNativeActivationTest {
                         relayCredentialStore,
                         settingsRepository,
                     ),
+                    clock = SystemAppClock,
                 )
             val profile =
                 ProxyProfile.VlessReality(
@@ -378,6 +385,7 @@ class XrayImportNativeActivationTest {
                         relayCredentialStore,
                         settingsRepository,
                     ),
+                    clock = SystemAppClock,
                 )
             val profile =
                 ProxyProfile.Hysteria2(
@@ -422,6 +430,7 @@ class XrayImportNativeActivationTest {
                         relayCredentialStore,
                         FakeAppSettingsRepository(),
                     ),
+                    clock = SystemAppClock,
                 )
             val profile =
                 ProxyProfile.Vless(
@@ -474,6 +483,7 @@ class XrayImportNativeActivationTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
 
@@ -526,7 +536,8 @@ class XrayProviderPersistenceTest {
                     relayProfileStore = profiles,
                     relayCredentialStore = credentials,
                 )
-            val activator = NativeRelayProfileActivator(groups, RelayProfileActivator(mutations))
+            val activator =
+                NativeRelayProfileActivator(groups, RelayProfileActivator(mutations, clock = SystemAppClock))
             val initial = firstProfile("trojan://saved-fixture@prior.example:8443#Saved")
             activator.activate(
                 activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
@@ -627,7 +638,8 @@ class XrayProviderPersistenceTest {
                     relayProfileStore = relayProfileStore,
                     relayCredentialStore = relayCredentialStore,
                 )
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations, clock = SystemAppClock))
             val persistence =
                 persistence(
                     settingsRepository,
@@ -691,6 +703,7 @@ class XrayProviderPersistenceTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
             val persistence =
@@ -739,6 +752,7 @@ class XrayProviderPersistenceTest {
                             relayCredentialStore,
                             settingsRepository,
                         ),
+                        clock = SystemAppClock,
                     ),
                 )
             val persistence =
@@ -800,7 +814,8 @@ class XrayProviderPersistenceTest {
                     relayCredentialStore = relayCredentialStore,
                     failure = failure,
                 )
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations, clock = SystemAppClock))
             val persistence =
                 persistence(
                     settingsRepository = settingsRepository,
@@ -855,7 +870,8 @@ class XrayProviderPersistenceTest {
                     relayProfileStore = relayProfileStore,
                     relayCredentialStore = relayCredentialStore,
                 )
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations, clock = SystemAppClock))
             val persistence =
                 persistence(
                     settingsRepository,
@@ -903,7 +919,8 @@ class XrayProviderPersistenceTest {
                     relayProfileStore = relayProfileStore,
                     relayCredentialStore = relayCredentialStore,
                 )
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(profileMutations, clock = SystemAppClock))
             val persistence =
                 persistence(
                     settingsRepository,
@@ -1205,7 +1222,7 @@ class NativeRelayActivationFenceTest {
                     importedGroup: com.poyka.ripdpi.data.ProxyGroup?,
                 ): com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome = throw failure
             }
-        val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(rejected))
+        val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(rejected, clock = SystemAppClock))
         val actual =
             runCatching {
                 activator.activate(
@@ -1288,7 +1305,8 @@ class NativeRelayActivationFenceTest {
                         )
                     }
                 }
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(checked))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(checked, clock = SystemAppClock))
             activator.activate(
                 activator.captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation),
                 profile(),
@@ -1326,7 +1344,8 @@ class NativeRelayActivationFenceTest {
                         return real.list()
                     }
                 }
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(mutations))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(mutations, clock = SystemAppClock))
             val preparation =
                 activator.captureMutation(
                     com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.ExplicitActivation,
@@ -1359,7 +1378,8 @@ class NativeRelayActivationFenceTest {
                             .ProxyGroupCatalog(blob),
                         mutations,
                     )
-            val activator = NativeRelayProfileActivator(repository, RelayProfileActivator(mutations))
+            val activator =
+                NativeRelayProfileActivator(repository, RelayProfileActivator(mutations, clock = SystemAppClock))
             val pause = mutations.testAuthority.begin(Mode.Proxy, 300_000, mutations.testAuthority.snapshotAuthority())
             assertTrue(
                 runCatching {

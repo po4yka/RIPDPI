@@ -60,7 +60,7 @@ class BackupShareTempFileOwnerTest {
             assertTrue(next != recent)
             next.writeText("new")
             owner.releaseForShare()
-            val another = owner.createFile(cacheDir, "ripdpi-backup")
+            val another = owner.createFile(cacheDir, "ripdpi-backup", System.currentTimeMillis())
             assertTrue(next.exists())
             assertTrue(another != next)
             owner.clear()

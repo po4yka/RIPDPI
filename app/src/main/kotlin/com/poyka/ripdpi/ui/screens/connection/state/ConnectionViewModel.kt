@@ -9,6 +9,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
@@ -64,6 +65,7 @@ class ConnectionViewModel
         private val stringResolver: StringResolver,
         strategyLanesSource: ConnectionStrategyLanesSource,
         private val pathMemory: ConnectionPathMemory,
+        clock: AppClock,
     ) : ViewModel() {
         private val appSettingsRepository = dependencies.appSettingsRepository
         private val relayArtifacts = dependencies.relayArtifacts
@@ -144,6 +146,7 @@ class ConnectionViewModel
                 importDependencies.naiveProxyProfileCheck,
                 _effects,
                 stringResolver,
+                clock,
             )
         private val snapshotRefreshes = MutableStateFlow(0)
         internal val relayProfileSelector =

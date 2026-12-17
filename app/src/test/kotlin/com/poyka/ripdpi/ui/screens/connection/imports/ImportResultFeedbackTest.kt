@@ -11,6 +11,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator
@@ -71,6 +72,7 @@ class ImportResultFeedbackTest {
                         FakeRelayCredentialStore(),
                         FakeAppSettingsRepository(),
                     ),
+                    clock = SystemAppClock,
                 ),
                 serverSelection = { ImportedServerSelectionResult.Selected },
             )

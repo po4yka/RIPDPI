@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.screens.status.connect
 
-import android.os.SystemClock
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.LogTags
@@ -306,7 +305,7 @@ internal class MainConnectionActions(
         failureFeedbackEpoch++
         cancelConnectingTimeout()
         val baselineBytes = currentTransferredBytes()
-        val connectedAtMs = SystemClock.elapsedRealtime()
+        val connectedAtMs = mutations.clock.elapsedRealtimeMillis()
 
         runtimeState.update { current ->
             if (current.connectionState == ConnectionState.Connected && current.connectionStartedAtMs != null) {
@@ -407,7 +406,7 @@ internal class MainConnectionActions(
             it.copy(
                 connectionState = ConnectionState.Connecting,
                 errorMessage = null,
-                connectingStartedAtMs = SystemClock.elapsedRealtime(),
+                connectingStartedAtMs = mutations.clock.elapsedRealtimeMillis(),
                 connectionStartedAtMs = null,
                 baselineTransferredBytes = 0L,
                 dataTransferred = 0L,
@@ -448,7 +447,7 @@ internal class MainConnectionActions(
             return
         }
 
-        val nowMs = SystemClock.elapsedRealtime()
+        val nowMs = mutations.clock.elapsedRealtimeMillis()
         val totalBytes = currentTransferredBytes()
         runtimeState.update { current ->
             val currentStartedAtMs = current.connectionStartedAtMs ?: return@update current

@@ -41,6 +41,7 @@ import com.poyka.ripdpi.diagnostics.dpi.subnet.SubnetAliveProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.subnet.SubnetsCache
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16FatHeaderProbe
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceGate
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
@@ -111,7 +112,7 @@ internal fun createDiagnosticsViewModel(
                 approachesFactory = DiagnosticsApproachesUiStateFactory(support),
                 eventsFactory = DiagnosticsEventsUiStateFactory(support),
                 shareFactory = DiagnosticsShareUiStateFactory(support),
-                performanceFactory = DiagnosticsPerformanceUiStateFactory(),
+                performanceFactory = DiagnosticsPerformanceUiStateFactory(com.poyka.ripdpi.platform.SystemAppClock),
             )
         DiagnosticsViewModel(
             savedStateHandle = savedStateHandle,
@@ -146,6 +147,7 @@ internal fun createDiagnosticsViewModel(
                     dispatchers = AppCoroutineDispatchers(Dispatchers.Main, Dispatchers.Main, Dispatchers.Main),
                 ),
             uiStateFactory = uiStateFactory,
+            clock = SystemAppClock,
         ).also { viewModel ->
             if (initialize) {
                 viewModel.initialize()

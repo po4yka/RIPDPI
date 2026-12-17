@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.PinVerifyResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
@@ -50,6 +51,7 @@ class SettingsViewModel
         settingsUiStateAssembler: SettingsUiStateAssembler,
         reconnectCoordinator: com.poyka.ripdpi.service.runtime.coordinator.RunningServiceReconnect,
         serviceIntentArbiter: ServiceIntentArbiter,
+        clock: AppClock,
     ) : ViewModel() {
         private val settingsEffects =
             MutableSharedFlow<SettingsEffect>(
@@ -126,6 +128,7 @@ class SettingsViewModel
                 onReconnectSuccess = dnsNoticeState::clear,
                 onNotice = dnsNoticeState::post,
                 serviceIntentArbiter = serviceIntentArbiter,
+                clock = clock,
             )
         internal val customizationActions by lazy {
             SettingsCustomizationActions(

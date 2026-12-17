@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.SubscriptionClientSignal
 import com.poyka.ripdpi.data.actionableSubscriptionSignals
 import com.poyka.ripdpi.data.profile.serverNames
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.locale.TimestampTime
@@ -85,6 +86,7 @@ class SubscriptionFailoverViewModel
         private val relayProfileStore: RelayProfileStore,
         private val stringResolver: StringResolver,
         private val timestamps: LocalizedTimestampFormatter,
+        private val clock: AppClock,
     ) : ViewModel() {
         private val profiles = MutableStateFlow<List<RelayProfileRecord>>(emptyList())
         private val localeState = MutableStateFlow("")
@@ -100,7 +102,7 @@ class SubscriptionFailoverViewModel
                     profiles = relayProfiles,
                     groups = groups,
                     snapshot = telemetry.relayTelemetry,
-                    nowMillis = System.currentTimeMillis(),
+                    nowMillis = clock.wallMillis(),
                     strings = stringResolver,
                     formatTime = { timestamps.format(it, TimestampTime) },
                 )

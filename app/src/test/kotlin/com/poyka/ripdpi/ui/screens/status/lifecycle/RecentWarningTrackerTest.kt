@@ -54,7 +54,7 @@ class RecentWarningTrackerTest {
     fun `a failure with no screen open keeps its real time`() =
         runTest {
             val store = FakeServiceStateStore()
-            val observed = RecentWarningTracker(store, backgroundScope)
+            val observed = RecentWarningTracker(store, backgroundScope, com.poyka.ripdpi.platform.SystemAppClock)
             runCurrent()
             store.updateTelemetry(
                 ServiceTelemetrySnapshot(

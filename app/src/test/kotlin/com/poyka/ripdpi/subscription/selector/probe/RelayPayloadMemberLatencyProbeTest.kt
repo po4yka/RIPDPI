@@ -2,6 +2,7 @@ package com.poyka.ripdpi.subscription.selector.probe
 
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
 import com.poyka.ripdpi.service.runtime.activation.ProfileUtilityProbeFixtures
 import com.poyka.ripdpi.service.runtime.activation.reachableCandidateHttpProbe
@@ -47,7 +48,7 @@ class RelayPayloadMemberLatencyProbeTest {
 
             val result =
                 withContext(Dispatchers.IO) {
-                    RelayPayloadMemberLatencyProbe(probes.relay, noConsentFieldReports())
+                    RelayPayloadMemberLatencyProbe(probes.relay, noConsentFieldReports(), clock = SystemAppClock)
                         .measure(member, MemberProbeTarget.Reachability(url))
                 }
 
@@ -68,7 +69,7 @@ class RelayPayloadMemberLatencyProbeTest {
                 )
             val counted =
                 withContext(Dispatchers.IO) {
-                    RelayPayloadMemberLatencyProbe(probes.relay, failingCount)
+                    RelayPayloadMemberLatencyProbe(probes.relay, failingCount, clock = SystemAppClock)
                         .measure(member, MemberProbeTarget.Reachability(url))
                 }
             assertEquals(MemberProbeResult(0L, reason = ProfileQualityReason.Verified), counted)
@@ -76,7 +77,7 @@ class RelayPayloadMemberLatencyProbeTest {
 
             val participating =
                 withContext(Dispatchers.IO) {
-                    RelayPayloadMemberLatencyProbe(probes.relay, failingCount)
+                    RelayPayloadMemberLatencyProbe(probes.relay, failingCount, clock = SystemAppClock)
                         .measure(member, MemberProbeTarget.Reachability(url, member.groupId))
                 }
             assertEquals(MemberProbeResult(0L, reason = ProfileQualityReason.Verified), participating)
@@ -144,7 +145,7 @@ class RelayPayloadMemberLatencyProbeTest {
         try {
             val result =
                 withContext(Dispatchers.IO) {
-                    RelayPayloadMemberLatencyProbe(probes.relay, ledger)
+                    RelayPayloadMemberLatencyProbe(probes.relay, ledger, clock = SystemAppClock)
                         .measure(member, MemberProbeTarget.Reachability(url, member.groupId))
                 }
 

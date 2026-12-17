@@ -6,6 +6,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.share.RelayProfileShareMapper
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.testsupport.testPauseAuthority
@@ -48,7 +49,7 @@ class ProfileImportPersistenceTest {
                 val profile = requireNotNull(ProxyUriCodec.parse("trojan://audit-$label@$label.example:443#$label"))
                 ids += profile.id
                 val viewModel =
-                    ProfileImportConfirmViewModel(RelayProfileActivator(storage.coordinator))
+                    ProfileImportConfirmViewModel(RelayProfileActivator(storage.coordinator, clock = SystemAppClock))
                 viewModel.setProfile(profile)
                 viewModel.confirm()
                 assertNull(viewModel.uiState.first { !it.importing }.errorRes)
@@ -116,7 +117,7 @@ class ProfileImportPersistenceTest {
                 ) as ProxyProfile.Tuic
             val viewModel =
                 ProfileImportConfirmViewModel(
-                    RelayProfileActivator(storage.coordinator),
+                    RelayProfileActivator(storage.coordinator, clock = SystemAppClock),
                 )
             viewModel.setProfile(profile)
             viewModel.confirm()

@@ -8,32 +8,36 @@ import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
-import android.os.SystemClock
 import android.widget.ImageView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.geometry.Rect
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.ui.screens.onboarding.OnboardingBadgeAnchor
 import com.poyka.ripdpi.ui.theme.DefaultRipDpiMotion
 import com.poyka.ripdpi.ui.theme.RipDpiMotion
 
 // The longest that the splash screen waits for the first onboarding frame. After it, the splash screen fades out.
 private const val BadgePlacementTimeoutMillis = 500L
+private const val NanosPerMilli = 1_000_000L
 
 /**
  * Keeps the splash screen until the onboarding step badge is placed. The startup gate draws for a few frames
  * while onboarding composes; without the hold it shows between the splash screen and onboarding, and the splash
  * icon has no badge to move to. The returned condition takes whether the app starts on onboarding.
  */
-internal fun splashHoldForBadge(badgeAnchor: OnboardingBadgeAnchor): (Boolean) -> Boolean {
+internal fun splashHoldForBadge(
+    badgeAnchor: OnboardingBadgeAnchor,
+    clock: AppClock,
+): (Boolean) -> Boolean {
     var since = 0L
     return { startsOnOnboarding ->
         if (!startsOnOnboarding || badgeAnchor.bounds != null) {
             false
         } else {
-            val now = SystemClock.uptimeMillis()
+            val now = clock.nanoTime() / NanosPerMilli
             if (since == 0L) since = now
             now - since < BadgePlacementTimeoutMillis
         }

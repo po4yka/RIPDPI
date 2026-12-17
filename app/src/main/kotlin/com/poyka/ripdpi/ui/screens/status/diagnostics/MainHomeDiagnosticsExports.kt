@@ -31,7 +31,7 @@ internal class MainHomeDiagnosticsExports(
                             } else {
                                 DiagnosticsArchiveReason.SHARE_HOME_ANALYSIS
                             },
-                        requestedAt = System.currentTimeMillis(),
+                        requestedAt = mutations.clock.wallMillis(),
                     ),
                 purpose = purpose,
             )

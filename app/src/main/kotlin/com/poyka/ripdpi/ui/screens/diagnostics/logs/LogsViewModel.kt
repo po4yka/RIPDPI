@@ -151,7 +151,7 @@ class LogsViewModel
         fun clearLogs() {
             manualLogBuffer.value = emptyList()
             serviceLifecycleBuffer.value = emptyList()
-            clearedAfterMs.value = System.currentTimeMillis()
+            clearedAfterMs.value = dependencies.clock.wallMillis()
         }
 
         fun setAutoScroll(enabled: Boolean) {
@@ -162,7 +162,7 @@ class LogsViewModel
             message: String,
             type: LogType = classifyLogType(message),
         ) {
-            val now = System.currentTimeMillis()
+            val now = dependencies.clock.wallMillis()
             appendManualEntry(
                 dependencies.logEntryMapper.manualEntry(
                     message = message,

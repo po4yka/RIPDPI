@@ -5,6 +5,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
+import com.poyka.ripdpi.platform.SystemAppClock
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -19,6 +20,7 @@ internal fun readImportDescriptor(
     asset: AssetFileDescriptor,
     deadlineNanos: Long,
     maxBytes: Int = MaxImportFileBytes,
+    nanoTime: () -> Long = SystemAppClock::nanoTime,
     // Last, so callers can pass it as a trailing lambda.
     cancelled: () -> Boolean,
 ): String? {
@@ -29,9 +31,9 @@ internal fun readImportDescriptor(
         rewindImportDescriptor(asset)
         asset.createInputStream().use { stream ->
             val channel = stream.channel
-            val closeTask = ImportReadDeadlines.watch(channel, deadlineNanos, cancelled)
+            val closeTask = ImportReadDeadlines.watch(channel, deadlineNanos, nanoTime, cancelled)
             try {
-                readImportChannel(channel, asset, capacity, deadlineNanos, cancelled, maxBytes)
+                readImportChannel(channel, asset, capacity, deadlineNanos, nanoTime, cancelled, maxBytes)
             } finally {
                 closeTask.cancel(false)
             }
@@ -63,9 +65,10 @@ private object ImportReadDeadlines {
     fun watch(
         channel: FileChannel,
         deadlineNanos: Long,
+        nanoTime: () -> Long,
         cancelled: () -> Boolean,
     ) = executor.scheduleAtFixedRate(
-        { if (cancelled() || System.nanoTime() >= deadlineNanos) runCatching { channel.close() } },
+        { if (cancelled() || nanoTime() >= deadlineNanos) runCatching { channel.close() } },
         0L,
         ImportPollSliceMillis,
         TimeUnit.MILLISECONDS,
@@ -77,6 +80,7 @@ private fun readImportChannel(
     asset: AssetFileDescriptor,
     capacity: Int,
     deadlineNanos: Long,
+    nanoTime: () -> Long,
     cancelled: () -> Boolean,
     maxBytes: Int,
 ): String? {
@@ -88,7 +92,7 @@ private fun readImportChannel(
         }
     var readCount = 0
     while (buffer.hasRemaining() && readCount != -1) {
-        val remainingNanos = deadlineNanos - System.nanoTime()
+        val remainingNanos = deadlineNanos - nanoTime()
         if (cancelled() || remainingNanos <= 0L) break
         readCount = channel.read(buffer)
         // Providers may supply a nonblocking descriptor or change its flags while we read.
@@ -101,7 +105,7 @@ private fun readImportChannel(
             waitForImportBytes(poll, waitMillis)
         }
     }
-    return if (!cancelled() && System.nanoTime() < deadlineNanos) {
+    return if (!cancelled() && nanoTime() < deadlineNanos) {
         decodeImportText(buffer.array().copyOf(buffer.position()), maxBytes)
     } else {
         null

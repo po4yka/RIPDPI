@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.serialization.RipDpiJson
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionEditorSession
@@ -91,10 +92,11 @@ internal class EncryptedConfigEditorDraftStore
         @Inject
         constructor(
             @ApplicationContext context: Context,
+            clock: AppClock,
         ) : this(
             preferences = context.getSharedPreferences(ConnectionEditorDraftPreferencesName, Context.MODE_PRIVATE),
             cipher = AndroidKeystoreConfigEditorDraftCipher(),
-            currentTimeMillis = System::currentTimeMillis,
+            currentTimeMillis = clock::wallMillis,
         )
 
         private val recordLock = Any()

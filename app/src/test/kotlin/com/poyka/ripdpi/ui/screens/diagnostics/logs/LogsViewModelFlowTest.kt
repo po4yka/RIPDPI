@@ -13,6 +13,7 @@ import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
 import com.poyka.ripdpi.diagnostics.model.ScanProgress
 import com.poyka.ripdpi.diagnostics.presentation.DiagnosticsBoundaryMapper
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
@@ -54,13 +55,14 @@ class LogsViewModelFlowTest {
                     diagnosticsTimelineSource = timelineSource,
                     logEntryMapper = mapper,
                     logAggregatorUseCase = LogAggregatorUseCase(mapper),
-                    serviceEventObserver = LogsServiceEventObserver(mapper),
+                    serviceEventObserver = LogsServiceEventObserver(mapper, clock = SystemAppClock),
                     dispatchers =
                         AppCoroutineDispatchers(
                             default = defaultDispatcher,
                             io = defaultDispatcher,
                             main = Dispatchers.Main,
                         ),
+                    clock = SystemAppClock,
                 ),
         )
     }

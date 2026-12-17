@@ -13,6 +13,7 @@ import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepEvent
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepKind
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.locale.TimestampTimeMillis
@@ -60,6 +61,7 @@ class ReplayFailureViewModel
         private val stringResolver: StringResolver,
         private val timestamps: LocalizedTimestampFormatter,
         private val serviceStateStore: ServiceStateStore,
+        private val clock: AppClock,
     ) : ViewModel() {
         private val mutableUiState = MutableStateFlow(ReplayFailureUiState())
         val uiState: StateFlow<ReplayFailureUiState> = mutableUiState.asStateFlow()
@@ -309,7 +311,7 @@ class ReplayFailureViewModel
                 },
             )
 
-        private fun currentTimestamp(): String = timestamps.format(System.currentTimeMillis(), TimestampTimeSeconds)
+        private fun currentTimestamp(): String = timestamps.format(clock.wallMillis(), TimestampTimeSeconds)
 
         private fun formatTime(epochMs: Long): String = timestamps.format(epochMs, TimestampTimeMillis)
 

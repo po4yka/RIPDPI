@@ -5,6 +5,7 @@ import com.poyka.ripdpi.activities.FakeAppSettingsRepository
 import com.poyka.ripdpi.activities.FakeLauncherIconController
 import com.poyka.ripdpi.activities.FakePinVerifier
 import com.poyka.ripdpi.platform.StartOnBootController
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.VpnEngineFailureAction
 import com.poyka.ripdpi.security.PinLockoutManager
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
@@ -147,7 +148,11 @@ class SettingsCustomizationActionsTest {
                 startOnBootController = controller,
                 currentUiState = { SettingsUiState() },
                 pinVerifier = FakePinVerifier(),
-                pinLockoutManager = PinLockoutManager(ApplicationProvider.getApplicationContext()),
+                pinLockoutManager =
+                    PinLockoutManager(
+                        ApplicationProvider.getApplicationContext(),
+                        clock = SystemAppClock,
+                    ),
             )
         return Harness(actions, controller, repository, effectFlow)
     }

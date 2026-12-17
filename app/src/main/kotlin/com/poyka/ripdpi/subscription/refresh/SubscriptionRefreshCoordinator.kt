@@ -38,6 +38,7 @@ import com.poyka.ripdpi.data.subscription.receivedMigration
 import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
 import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
 import com.poyka.ripdpi.data.subscription.splitNativeProfiles
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetworkContext
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.SubscriptionMemberPersistence
@@ -721,7 +722,8 @@ class SubscriptionRefreshCoordinator private constructor(
 object SubscriptionRefreshModule {
     @Provides
     @Singleton
-    fun provideSubscriptionExpiryClock(): SubscriptionExpiryClock = SubscriptionExpiryClock(System::currentTimeMillis)
+    fun provideSubscriptionExpiryClock(clock: AppClock): SubscriptionExpiryClock =
+        SubscriptionExpiryClock(clock::wallMillis)
 }
 
 private const val MaxProfileTitleLength = 64

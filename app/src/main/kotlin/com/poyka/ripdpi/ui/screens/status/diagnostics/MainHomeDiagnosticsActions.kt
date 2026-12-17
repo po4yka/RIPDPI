@@ -474,7 +474,7 @@ internal class MainHomeDiagnosticsActions(
                     result = verdict.result,
                     reasonCode = verdict.reasonCode,
                     transportClass = verdict.transportClass,
-                    recordedAt = System.currentTimeMillis(),
+                    recordedAt = mutations.clock.wallMillis(),
                 )
             }
         latestDirectModeOutcomeStore.publish(snapshot)

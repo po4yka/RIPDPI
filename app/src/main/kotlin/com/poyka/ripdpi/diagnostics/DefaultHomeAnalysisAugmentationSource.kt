@@ -12,6 +12,7 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
 import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanitySummary
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
@@ -53,6 +54,7 @@ class DefaultHomeAnalysisAugmentationSource
         @param:ApplicationContext private val context: Context,
         private val networkFingerprintProvider: NetworkFingerprintProvider,
         private val catalogService: RoutingProtectionCatalogService,
+        private val clock: AppClock,
     ) : HomeAnalysisAugmentationSource {
         private val dohReference = DohReferenceResolver()
 
@@ -211,12 +213,12 @@ class DefaultHomeAnalysisAugmentationSource
         private fun measureSingleRtt(host: String): HomeRttSample? =
             runCatching {
                 Socket().use { socket ->
-                    val startedNs = System.nanoTime()
+                    val startedNs = clock.nanoTime()
                     socket.connect(
                         java.net.InetSocketAddress(host, BufferbloatTcpPort),
                         BufferbloatProbeTimeoutMs.toInt(),
                     )
-                    val finishedNs = System.nanoTime()
+                    val finishedNs = clock.nanoTime()
                     HomeRttSample(startedNs, finishedNs, TimeUnit.NANOSECONDS.toMillis(finishedNs - startedNs))
                 }
             }.getOrNull()
@@ -250,7 +252,7 @@ class DefaultHomeAnalysisAugmentationSource
                                 if (count < 0) break
                                 if (count > 0) {
                                     bytesRead += count
-                                    lastByteNs = System.nanoTime()
+                                    lastByteNs = clock.nanoTime()
                                     if (firstByteNs == null) {
                                         firstByteNs = lastByteNs
                                         started.complete(true)

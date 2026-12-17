@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.platform.locale.dateTimeSecondsSkeleton
 import com.poyka.ripdpi.platform.locale.localizedTimestamp
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
@@ -32,13 +33,14 @@ internal fun MeasurementCaption(text: String) {
 
 @Composable
 internal fun measurementTimestamp(timestamp: Long): String =
-    localizedTimestamp(timestamp, dateTimeSecondsSkeleton(timestamp, nowMillis = System.currentTimeMillis()))
+    localizedTimestamp(timestamp, dateTimeSecondsSkeleton(timestamp, nowMillis = LocalAppClock.current.wallMillis()))
 
 @Composable
 internal fun measurementNow(source: RuntimeMeasurementSource?): Long {
-    val now by produceState(initialValue = System.currentTimeMillis(), source) {
+    val clock = LocalAppClock.current
+    val now by produceState(initialValue = clock.wallMillis(), source) {
         while (true) {
-            value = System.currentTimeMillis()
+            value = clock.wallMillis()
             delay(RuntimeTelemetrySamplingPolicy.InteractiveIntervalMillis)
         }
     }

@@ -11,6 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class DetectionExportShareTest {
@@ -24,6 +25,7 @@ class DetectionExportShareTest {
                     result = minimalResult(),
                     privacyModeEnabled = false,
                     format = DetectionExportFormat.JSON,
+                    now = Instant.EPOCH,
                     exportDirectory = fileInsteadOfDirectory,
                 )
 

@@ -58,6 +58,7 @@ import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.security.ImportedMasqueClientIdentity
 import com.poyka.ripdpi.security.MasqueClientCredentialImporter
 import com.poyka.ripdpi.service.relay.config.MasquePrivacyPassAvailability
@@ -1176,6 +1177,7 @@ class ConnectionViewModelProviderModeTest {
                                     relayCredentialStore,
                                     appSettingsRepository,
                                 ),
+                            clock = SystemAppClock,
                         ),
                     relayPresetCatalog = RelayPresetCatalog(RuntimeEnvironment.getApplication()),
                     networkSnapshotProvider = FakeNativeNetworkSnapshotProvider(),
@@ -1201,6 +1203,7 @@ class ConnectionViewModelProviderModeTest {
                     naiveProxyProfileCheck = { _, _ -> NaiveProxyCheckOutcome.Failed },
                 ),
             stringResolver = ResourceStringResolver(),
+            clock = SystemAppClock,
         )
     }
 }
@@ -2177,6 +2180,7 @@ private fun createConfigViewModel(
                                 relayCredentialStore,
                                 appSettingsRepository,
                             ),
+                        clock = SystemAppClock,
                     ),
                 relayPresetCatalog = RelayPresetCatalog(RuntimeEnvironment.getApplication()),
                 networkSnapshotProvider = FakeNativeNetworkSnapshotProvider(),
@@ -2202,6 +2206,7 @@ private fun createConfigViewModel(
                 naiveProxyProfileCheck = { _, _ -> NaiveProxyCheckOutcome.Failed },
             ),
         stringResolver = ResourceStringResolver(),
+        clock = SystemAppClock,
     )
 
 internal class InMemoryConfigEditorDraftStore(
@@ -2499,6 +2504,7 @@ class ConnectionViewModelRelayRecommendationTest {
                         credentialStore,
                         settings,
                     ),
+                    clock = SystemAppClock,
                 )
             val migrated =
                 repository.prepareForPersistence(

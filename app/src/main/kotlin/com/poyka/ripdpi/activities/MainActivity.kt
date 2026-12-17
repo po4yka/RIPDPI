@@ -26,7 +26,9 @@ import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParseResult
 import com.poyka.ripdpi.data.support.SupportSettingsDeepLinkParser
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.AutomationController
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.platform.launcher.SelectorShortcutCapability
 import com.poyka.ripdpi.platform.locale.ProvideDeviceHourCycle
 import com.poyka.ripdpi.platform.permissions.PermissionKind
@@ -55,6 +57,9 @@ import javax.inject.Inject
 class MainActivity : AppCompatActivity() {
     @Inject
     internal lateinit var mainActivityHost: MainActivityHost
+
+    @Inject
+    internal lateinit var clock: AppClock
 
     @Inject
     internal lateinit var automationController: Optional<AutomationController>
@@ -132,7 +137,7 @@ class MainActivity : AppCompatActivity() {
         val startsOnOnboarding = {
             viewModel.startupState.value.run { isReady && startDestination == Route.Onboarding }
         }
-        val holdForBadge = splashHoldForBadge(badgeAnchor)
+        val holdForBadge = splashHoldForBadge(badgeAnchor, clock)
         var startupShellComposed = false
         splashScreen.setKeepOnScreenCondition {
             val readiness = viewModel.startupState.value.readiness
@@ -158,7 +163,8 @@ class MainActivity : AppCompatActivity() {
                     contentStarted = true
                     if (startupState.isReady) readyContentStarted = true
                 }
-                CompositionLocalProvider(LocalOnboardingBadgeAnchor provides badgeAnchor) {
+                val appClock = LocalAppClock provides clock
+                CompositionLocalProvider(LocalOnboardingBadgeAnchor provides badgeAnchor, appClock) {
                     ProvideDeviceHourCycle {
                         MainActivityContent(
                             viewModel = viewModel,

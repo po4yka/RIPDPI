@@ -61,6 +61,7 @@ import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachSummary
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachVerificationState
 import com.poyka.ripdpi.diagnostics.strategy.BypassRuntimeHealthSummary
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
@@ -2755,13 +2756,14 @@ class MainViewModelTest {
                     subscriptionExpiryClock =
                         com.poyka.ripdpi.subscription
                             .SubscriptionExpiryClock { 0L },
+                    clock = SystemAppClock,
                 ),
             mainLifecycleDependencies =
                 MainLifecycleDependencies(
                     appLockLifecycleCoordinator =
                         MainAppLockLifecycleCoordinator(
                             com.poyka.ripdpi.security
-                                .AppLockLifecycleObserver(RuntimeEnvironment.getApplication()),
+                                .AppLockLifecycleObserver(RuntimeEnvironment.getApplication(), clock = SystemAppClock),
                         ),
                     startupSideEffectsCoordinator =
                         MainStartupSideEffectsCoordinator(

@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetrySamplingPolicy
 import com.poyka.ripdpi.ui.components.chrome.overlineText
 import com.poyka.ripdpi.ui.components.foundation.distinctFrom
@@ -227,13 +228,14 @@ internal fun LiveHeroCard(live: DiagnosticsLiveUiModel) {
 @Composable
 private fun FreshnessIndicator(live: DiagnosticsLiveUiModel) {
     val timestamp = live.currentTelemetryTimestampMs
+    val clock = LocalAppClock.current
     val ageMs by produceState(initialValue = 0L, timestamp) {
         if (timestamp == null) {
             value = 0L
             return@produceState
         }
         while (true) {
-            value = (System.currentTimeMillis() - timestamp).coerceAtLeast(0L)
+            value = (clock.wallMillis() - timestamp).coerceAtLeast(0L)
             delay(StaleBadgeTickMs)
         }
     }

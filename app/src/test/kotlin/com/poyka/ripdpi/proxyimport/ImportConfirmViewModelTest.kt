@@ -21,6 +21,7 @@ import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
 import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.proxyimport.activation.TestDirectRelayProfileMutationCoordinator
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
@@ -80,6 +81,7 @@ class ImportConfirmViewModelTest {
                                 FakeRelayCredentialStore(),
                                 FakeAppSettingsRepository(),
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -115,6 +117,7 @@ class ImportConfirmViewModelTest {
                                 FakeRelayCredentialStore(),
                                 FakeAppSettingsRepository(),
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -155,6 +158,7 @@ class ImportConfirmViewModelTest {
                                 FakeRelayCredentialStore(),
                                 FakeAppSettingsRepository(),
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -245,6 +249,7 @@ class ImportConfirmViewModelTest {
                 FakeRelayCredentialStore(),
                 FakeAppSettingsRepository(),
             ),
+            clock = SystemAppClock,
         )
 
     @Test
@@ -272,6 +277,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -319,6 +325,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -361,6 +368,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -407,6 +415,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -459,6 +468,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -509,6 +519,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 
@@ -556,6 +567,7 @@ class ImportConfirmViewModelTest {
                                 relayCredentialStore,
                                 settingsRepository,
                             ),
+                            clock = SystemAppClock,
                         ),
                 )
 

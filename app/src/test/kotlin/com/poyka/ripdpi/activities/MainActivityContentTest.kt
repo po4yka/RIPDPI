@@ -21,6 +21,7 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
@@ -484,7 +485,7 @@ class MainActivityContentHostTest {
             val activity = activityController.get()
             val service = PreviewService()
             val owner = ExportPreviewViewModel(service, SavedStateHandle(), backgroundScope)
-            val host = DefaultMainActivityHost(service, java.util.Optional.empty())
+            val host = DefaultMainActivityHost(service, java.util.Optional.empty(), clock = SystemAppClock)
             host.register(activity, createViewModel(), owner)
             activityController.start().resume()
             val commands =
@@ -525,7 +526,7 @@ class MainActivityContentHostTest {
             val activity = activityController.get()
             val service = PreviewService()
             val owner = ExportPreviewViewModel(service, SavedStateHandle(), backgroundScope)
-            val host = DefaultMainActivityHost(service, java.util.Optional.empty())
+            val host = DefaultMainActivityHost(service, java.util.Optional.empty(), clock = SystemAppClock)
             host.register(activity, createViewModel(), owner)
             activityController.start().resume()
             host.handle(
@@ -563,7 +564,7 @@ class MainActivityContentHostTest {
             val activity = activityController.get()
             val service = PreviewService()
             val owner = ExportPreviewViewModel(service, SavedStateHandle(), backgroundScope)
-            val host = DefaultMainActivityHost(service, java.util.Optional.empty())
+            val host = DefaultMainActivityHost(service, java.util.Optional.empty(), clock = SystemAppClock)
             host.register(activity, createViewModel(), owner)
             activityController.start().resume()
             val blocked = CompletableDeferred<Unit>()
@@ -704,6 +705,7 @@ private fun createViewModel(
                 subscriptionExpiryClock =
                     com.poyka.ripdpi.subscription
                         .SubscriptionExpiryClock { 0L },
+                clock = SystemAppClock,
             ),
         mainLifecycleDependencies =
             createLifecycleDependencies(
@@ -727,7 +729,7 @@ private fun createLifecycleDependencies(
         appLockLifecycleCoordinator =
             MainAppLockLifecycleCoordinator(
                 com.poyka.ripdpi.security
-                    .AppLockLifecycleObserver(RuntimeEnvironment.getApplication()),
+                    .AppLockLifecycleObserver(RuntimeEnvironment.getApplication(), clock = SystemAppClock),
             ),
         startupSideEffectsCoordinator =
             MainStartupSideEffectsCoordinator(

@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.screens.connection.profiles
 
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
 import com.poyka.ripdpi.ui.screens.connection.editors.awg.AwgPeerTestKey
@@ -37,6 +38,7 @@ class SavedAwgProfilesViewModelTest {
                 checked += request
                 result
             },
+            clock = SystemAppClock,
         )
 
     @Test

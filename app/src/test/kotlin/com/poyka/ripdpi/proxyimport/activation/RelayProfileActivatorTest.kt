@@ -15,6 +15,7 @@ import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.subscription.uri.ProxyUriCodec
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.testPauseAuthority
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -41,7 +42,7 @@ class RelayProfileActivatorTest {
                     "tuic://11111111-2222-3333-4444-555555555555:fixture@203.0.113.7:8443/" +
                         "?sni=tls.example&alpn=tuic%2Ch3&congestion_control=cubic#Node",
                 ) as ProxyProfile.Tuic
-            val activator = RelayProfileActivator(storage.coordinator)
+            val activator = RelayProfileActivator(storage.coordinator, clock = SystemAppClock)
             assertTrue(activator.activate(activator.captureMutation(ProfileMutationOrigin.ExplicitActivation), profile))
             val saved = requireNotNull(storage.relayProfiles.load(DefaultRelayProfileId))
             val credentials = requireNotNull(storage.relayCredentials.load(DefaultRelayProfileId))
@@ -79,7 +80,7 @@ class RelayProfileActivatorTest {
             storage.xrayMetadata.save(xrayMetadata)
             storage.xraySecrets.save(xraySecrets)
             storage.xraySelection.update(XrayProviderSelectionRecord("xray", "saved-xray"))
-            val activator = RelayProfileActivator(storage.coordinator)
+            val activator = RelayProfileActivator(storage.coordinator, clock = SystemAppClock)
 
             assertTrue(
                 activator.activate(activator.captureMutation(ProfileMutationOrigin.ExplicitActivation), profile()),
@@ -129,7 +130,7 @@ class RelayProfileActivatorTest {
             val originalSettings = storage.settings.snapshot()
             val selection = XrayProviderSelectionRecord("xray", "saved-xray")
             storage.xraySelection.update(selection)
-            val importer = RelayProfileActivator(storage.coordinator)
+            val importer = RelayProfileActivator(storage.coordinator, clock = SystemAppClock)
             val first = profile().copy(id = "first", displayName = "First relay")
             val second = profile().copy(id = "second", server = "second.example", password = "fixture-second")
             assertTrue(importer.saveImport(first))
@@ -172,7 +173,7 @@ class RelayProfileActivatorTest {
             storage.beforeSeal = { namespace, _ ->
                 if (namespace == "app_settings") error("fixture write failure")
             }
-            val activator = RelayProfileActivator(storage.coordinator)
+            val activator = RelayProfileActivator(storage.coordinator, clock = SystemAppClock)
 
             assertTrue(
                 runCatching {

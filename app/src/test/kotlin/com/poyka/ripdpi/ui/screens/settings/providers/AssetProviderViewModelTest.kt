@@ -8,6 +8,7 @@ import com.poyka.ripdpi.assets.GeoAssetRepository
 import com.poyka.ripdpi.assets.GeoAssetUpdateResult
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.assets.GeoAssetKind
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
@@ -48,7 +49,7 @@ class AssetProviderViewModelTest {
             val repository = FakeGeoAssetRepository()
             val completion = CompletableDeferred<Unit>()
             repository.importAction = { completion.await() }
-            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository)
+            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
             val uri = Uri.parse("content://documents/geosite.db")
@@ -88,7 +89,7 @@ class AssetProviderViewModelTest {
             cases.forEachIndexed { index, (failure, expectedReason) ->
                 val repository = FakeGeoAssetRepository()
                 repository.importAction = { throw failure }
-                val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository)
+                val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository, clock = SystemAppClock)
                 backgroundScope.launch { viewModel.uiState.collect() }
                 runCurrent()
 
@@ -111,7 +112,7 @@ class AssetProviderViewModelTest {
             repository.checkAction = {
                 throw GeoAssetIntegrityException(GeoAssetIntegrityFailure.InstallFailed, storageFailure)
             }
-            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository)
+            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -131,7 +132,7 @@ class AssetProviderViewModelTest {
             val repository = FakeGeoAssetRepository()
             val completion = CompletableDeferred<Unit>()
             repository.checkAction = { completion.await() }
-            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository)
+            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -172,7 +173,7 @@ class AssetProviderViewModelTest {
                     geoAssetGeositeVersionTag = ProviderAGeositeTag
                 }
             }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -222,7 +223,7 @@ class AssetProviderViewModelTest {
                     geoAssetGeositeVersionTag = ProviderBGeositeTag
                 }
             }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -255,7 +256,7 @@ class AssetProviderViewModelTest {
         runTest {
             val initialSettings = configuredSettingsRepository().snapshot()
             val settingsRepository = BlockingAppSettingsRepository(initialSettings)
-            val viewModel = AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository())
+            val viewModel = AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository(), clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -284,7 +285,7 @@ class AssetProviderViewModelTest {
                 repository.observedProviderId = settings.geoAssetProviderId
                 repository.observedCustomBaseUrl = settings.geoAssetCustomBaseUrl
             }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -304,7 +305,7 @@ class AssetProviderViewModelTest {
         runTest {
             val initialSettings = configuredSettingsRepository().snapshot()
             val settingsRepository = FailingAppSettingsRepository(initialSettings, failuresRemaining = 3)
-            val viewModel = AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository())
+            val viewModel = AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository(), clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -328,7 +329,8 @@ class AssetProviderViewModelTest {
     fun `acknowledged exit flush survives ViewModel recreation`() =
         runTest {
             val settingsRepository = configuredSettingsRepository()
-            val firstViewModel = AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository())
+            val firstViewModel =
+                AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository(), clock = SystemAppClock)
             backgroundScope.launch { firstViewModel.uiState.collect() }
             runCurrent()
 
@@ -336,7 +338,8 @@ class AssetProviderViewModelTest {
             firstViewModel.updateCustomBaseUrl("  $ChangedCustomUrl  ")
 
             assertTrue(firstViewModel.persistConfigurationBeforeExit())
-            val recreatedViewModel = AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository())
+            val recreatedViewModel =
+                AssetProviderViewModel(settingsRepository, FakeGeoAssetRepository(), clock = SystemAppClock)
             backgroundScope.launch { recreatedViewModel.uiState.collect() }
             runCurrent()
 
@@ -360,7 +363,7 @@ class AssetProviderViewModelTest {
                     operationCancelled.complete(Unit)
                 }
             }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -403,7 +406,7 @@ class AssetProviderViewModelTest {
                     checkCancelled.complete(Unit)
                 }
             }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -433,7 +436,7 @@ class AssetProviderViewModelTest {
                 operationStarted.complete(Unit)
                 withContext(NonCancellable) { releaseOperation.await() }
             }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -475,7 +478,7 @@ class AssetProviderViewModelTest {
                 operationStarted.complete(Unit)
                 withContext(NonCancellable) { releaseOperation.await() }
             }
-            val viewModel = AssetProviderViewModel(configuredSettingsRepository(), repository)
+            val viewModel = AssetProviderViewModel(configuredSettingsRepository(), repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -507,7 +510,7 @@ class AssetProviderViewModelTest {
             val initialSettings = configuredSettingsRepository().snapshot()
             val settingsRepository = FailingAppSettingsRepository(initialSettings, failuresRemaining = Int.MAX_VALUE)
             val repository = FakeGeoAssetRepository()
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -528,7 +531,7 @@ class AssetProviderViewModelTest {
         runTest {
             val repository = FakeGeoAssetRepository()
             repository.checkResult = repository.checkResult.copy(anyChecked = false)
-            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository)
+            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -548,7 +551,7 @@ class AssetProviderViewModelTest {
             val repository = FakeGeoAssetRepository()
             val completion = CompletableDeferred<Unit>()
             repository.importAction = { completion.await() }
-            val viewModel = AssetProviderViewModel(settingsRepository, repository)
+            val viewModel = AssetProviderViewModel(settingsRepository, repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 
@@ -574,7 +577,7 @@ class AssetProviderViewModelTest {
         runTest {
             val repository = FakeGeoAssetRepository()
             repository.importAction = { throw CancellationException("synthetic cancellation") }
-            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository)
+            val viewModel = AssetProviderViewModel(FakeAppSettingsRepository(), repository, clock = SystemAppClock)
             backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
 

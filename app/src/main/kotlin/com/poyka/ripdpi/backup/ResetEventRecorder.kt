@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.backup
 
 import android.content.Context
+import com.poyka.ripdpi.platform.AppClock
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -45,6 +46,7 @@ class SharedPreferencesResetEventRecorder
     @Inject
     constructor(
         @ApplicationContext context: Context,
+        private val clock: AppClock,
     ) : ResetEventRecorder {
         // A dedicated prefs file, intentionally NOT in the reset's wipe set, so the
         // event row outlives the wipe and the subsequent process restart.
@@ -57,7 +59,7 @@ class SharedPreferencesResetEventRecorder
                 .edit()
                 .putBoolean(PREF_PENDING, true)
                 .putString(PREF_EVENT_NAME, ResetEventName)
-                .putLong(PREF_AT_EPOCH_MILLIS, System.currentTimeMillis())
+                .putLong(PREF_AT_EPOCH_MILLIS, clock.wallMillis())
                 .commit()
         }
 

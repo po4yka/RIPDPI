@@ -48,6 +48,7 @@ import com.poyka.ripdpi.core.detection.community.CommunityStats
 import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
 import com.poyka.ripdpi.core.detection.verdict.Recommendation
 import com.poyka.ripdpi.core.detection.verdict.RecommendationDestination
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.platform.withoutBidiIsolates
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
@@ -78,6 +79,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
+import java.time.Instant
 
 private const val ProtanopiaUnlockTapCount = 10
 
@@ -654,6 +656,7 @@ private fun DetectionExportFormatDialog(
     onExportFailure: (String) -> Unit,
 ) {
     if (!visible) return
+    val clock = LocalAppClock.current
     RipDpiDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.detection_check_share_dialog_title),
@@ -668,6 +671,7 @@ private fun DetectionExportFormatDialog(
                     result,
                     privacyModeEnabled,
                     DetectionExportFormat.MARKDOWN,
+                    Instant.ofEpochMilli(clock.wallMillis()),
                     onExportFailure,
                 )
                 onDismiss()
@@ -683,6 +687,7 @@ private fun DetectionExportFormatDialog(
                     result,
                     privacyModeEnabled,
                     DetectionExportFormat.JSON,
+                    Instant.ofEpochMilli(clock.wallMillis()),
                     onExportFailure,
                 )
                 onDismiss()
@@ -700,6 +705,7 @@ private fun DetectionExportFormatDialog(
                             result = result,
                             privacyModeEnabled = privacyModeEnabled,
                             format = DetectionExportFormat.MARKDOWN,
+                            now = Instant.ofEpochMilli(clock.wallMillis()),
                         )
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(
@@ -722,6 +728,7 @@ private fun shareDetectionExport(
     result: DetectionCheckResult,
     privacyModeEnabled: Boolean,
     format: DetectionExportFormat,
+    now: Instant,
     onFailure: (String) -> Unit,
 ) {
     when (
@@ -731,6 +738,7 @@ private fun shareDetectionExport(
                 result = result,
                 privacyModeEnabled = privacyModeEnabled,
                 format = format,
+                now = now,
             )
     ) {
         is DetectionExportShare.Preparation.Failed -> {

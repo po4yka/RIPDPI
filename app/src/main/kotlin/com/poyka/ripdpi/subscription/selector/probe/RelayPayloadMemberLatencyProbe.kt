@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.mapRelayProfile
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayPayloadProbe
 import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportLedger
@@ -20,6 +21,7 @@ class RelayPayloadMemberLatencyProbe
     constructor(
         private val payloadProbe: CandidateRelayPayloadProbe,
         private val fieldReports: FieldReportLedger,
+        private val clock: AppClock,
     ) : MemberLatencyProbe {
         override suspend fun measure(
             profile: ProxyProfile,
@@ -37,7 +39,7 @@ class RelayPayloadMemberLatencyProbe
                 } else {
                     null
                 }
-            val startedNanos = System.nanoTime()
+            val startedNanos = clock.nanoTime()
             val measured =
                 when (target) {
                     is MemberProbeTarget.Reachability -> {
@@ -56,7 +58,7 @@ class RelayPayloadMemberLatencyProbe
                         )
                     }
                 }
-            val elapsedMillis = (System.nanoTime() - startedNanos) / NanosPerMilli
+            val elapsedMillis = (clock.nanoTime() - startedNanos) / NanosPerMilli
             if (report != null) fieldReportOrNull { fieldReports.recordProbe(report, profile, measured, elapsedMillis) }
             return when (measured) {
                 is CandidateRelayMeasurement.Succeeded -> {

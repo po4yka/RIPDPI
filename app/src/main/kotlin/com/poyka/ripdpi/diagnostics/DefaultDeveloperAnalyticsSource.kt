@@ -26,6 +26,7 @@ import com.poyka.ripdpi.diagnostics.export.redaction.DeveloperReproductionContex
 import com.poyka.ripdpi.diagnostics.export.redaction.DeveloperStageProbeEvidence
 import com.poyka.ripdpi.diagnostics.export.redaction.DeveloperStageTimingEntry
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -81,7 +82,7 @@ class DeveloperBreadcrumbBuffer
         fun record(
             category: String,
             message: String,
-            timestampMs: Long = System.currentTimeMillis(),
+            timestampMs: Long,
         ) {
             if (entries.size >= BreadcrumbRingCapacity) entries.removeFirst()
             entries.addLast(
@@ -106,6 +107,7 @@ class DefaultDeveloperAnalyticsSource
         private val breadcrumbBuffer: DeveloperBreadcrumbBuffer,
         @param:Named("gitCommit") private val gitCommit: String,
         @param:Named("nativeLibVersion") private val nativeLibVersion: String,
+        private val clock: AppClock,
     ) : DeveloperAnalyticsSource {
         override suspend fun collect(context: DeveloperAnalyticsContext): DeveloperAnalyticsPayload =
             withContext(Dispatchers.IO) {
@@ -436,7 +438,8 @@ class DefaultDeveloperAnalyticsSource
                 .filter { keyword -> summary.contains(keyword, ignoreCase = true) }
                 .map { keyword -> "hint: summary mentions '$keyword'" }
 
-        private fun isoNowUtc(): String = DateTimeFormatter.ISO_INSTANT.format(Instant.now().atOffset(ZoneOffset.UTC))
+        private fun isoNowUtc(): String =
+            DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(clock.wallMillis()).atOffset(ZoneOffset.UTC))
     }
 
 private enum class DeveloperFailureKind {

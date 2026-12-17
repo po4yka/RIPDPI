@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.runtime.evidence.StrategyPackStateStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.evidence.runtime.NetworkPathValidationSource
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.PermissionPlatformBridge
 import com.poyka.ripdpi.platform.TrafficStatsReader
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
@@ -68,6 +69,7 @@ class MainControlPlaneDependencies
         val strategyPackStateStore: StrategyPackStateStore,
         val proxyGroupRepository: ProxyGroupRepository,
         val subscriptionExpiryClock: SubscriptionExpiryClock,
+        val clock: AppClock,
     )
 
 class MainLifecycleDependencies

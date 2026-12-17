@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.ui.feature.diagnostics.formatScanDurationMs
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProgressUiModel
 import kotlinx.coroutines.delay
@@ -37,9 +38,10 @@ internal fun rememberScanClockMs(scanStartedAtMs: Long): Long {
     if (pinnedMs != null) {
         return pinnedMs
     }
-    val nowMs by produceState(initialValue = System.currentTimeMillis(), key1 = scanStartedAtMs) {
+    val clock = LocalAppClock.current
+    val nowMs by produceState(initialValue = clock.wallMillis(), key1 = scanStartedAtMs) {
         while (true) {
-            value = System.currentTimeMillis()
+            value = clock.wallMillis()
             delay(ScanClockTickMs)
         }
     }

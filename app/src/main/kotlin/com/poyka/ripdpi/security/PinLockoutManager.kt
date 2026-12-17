@@ -2,8 +2,8 @@ package com.poyka.ripdpi.security
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.SystemClock
 import android.provider.Settings
+import com.poyka.ripdpi.platform.AppClock
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -13,12 +13,13 @@ class PinLockoutManager
     @Inject
     constructor(
         @ApplicationContext context: Context,
+        clock: AppClock,
     ) {
         private val prefs: SharedPreferences =
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        internal var timeSource: () -> Long = System::currentTimeMillis
-        internal var elapsedTimeSource: () -> Long = SystemClock::elapsedRealtime
+        internal var timeSource: () -> Long = clock::wallMillis
+        internal var elapsedTimeSource: () -> Long = clock::elapsedRealtimeMillis
         internal var bootCountSource: () -> Int = {
             Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
         }

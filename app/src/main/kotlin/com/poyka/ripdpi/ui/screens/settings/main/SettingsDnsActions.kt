@@ -13,7 +13,10 @@ import com.poyka.ripdpi.data.dns.dnsProviderById
 import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.AppClock
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.ui.feature.settings.dns.MillisecondsPerSecond
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
 import com.poyka.ripdpi.ui.feature.settings.dns.isValid
 
@@ -29,6 +32,7 @@ internal class SettingsDnsActions(
     private val serviceIntentArbiter: ServiceIntentArbiter,
     private val onReconnectSuccess: () -> Unit = {},
     private val onNotice: (SettingsEffect.Notice) -> Unit = {},
+    private val clock: AppClock = SystemAppClock,
 ) {
     fun selectBuiltInDnsProvider(providerId: String) {
         val resolver = dnsProviderById(providerId) ?: return
@@ -173,7 +177,7 @@ internal class SettingsDnsActions(
         fields: OdohResolverFields,
         bootstrapIps: List<String>,
     ) {
-        require(fields.isValid())
+        require(fields.isValid(clock.wallMillis() / MillisecondsPerSecond))
         val url = java.net.URI(fields.proxyUrl.trim())
         val normalizedBootstrapIps = normalizeDnsBootstrapIps(bootstrapIps)
         updateDnsSetting(

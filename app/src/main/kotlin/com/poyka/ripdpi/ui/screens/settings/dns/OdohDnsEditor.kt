@@ -16,11 +16,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceBundled
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.settings.dns.LegacyOdohConfigSourceCustom
+import com.poyka.ripdpi.ui.feature.settings.dns.MillisecondsPerSecond
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
 import com.poyka.ripdpi.ui.feature.settings.dns.hasFreshConfig
 import com.poyka.ripdpi.ui.feature.settings.dns.hasSupportedConfigWire
@@ -41,6 +43,7 @@ internal fun OdohDnsEditor(
     bootstrapIpsValid: Boolean,
     onSave: (OdohResolverFields) -> Unit,
 ) {
+    val nowSecs = LocalAppClock.current.wallMillis() / MillisecondsPerSecond
     var proxyUrl by rememberSaveable(current.proxyUrl) { mutableStateOf(current.proxyUrl) }
     var proxyOperator by rememberSaveable(current.proxyOperatorId) { mutableStateOf(current.proxyOperatorId) }
     var targetHost by rememberSaveable(current.targetHost) { mutableStateOf(current.targetHost) }
@@ -82,7 +85,7 @@ internal fun OdohDnsEditor(
             configsTtlSecs = ttl.toLongOrNull() ?: 0,
         )
     val canSave =
-        candidate.isValid() && bootstrapIpsValid &&
+        candidate.isValid(nowSecs) && bootstrapIpsValid &&
             (protocolChanged || candidate != current || parseBootstrapIps(bootstrapInput) != currentBootstrapIps)
 
     Text(stringResource(R.string.dns_custom_odoh_title), style = type.bodyEmphasis, color = colors.foreground)
@@ -132,7 +135,7 @@ internal fun OdohDnsEditor(
         retrievedAt = it
     }, R.string.dns_custom_odoh_retrieved_at_label, RipDpiTestTags.DnsOdohRetrievedAt, KeyboardType.Number)
     OdohTextField(ttl, { ttl = it }, R.string.dns_custom_odoh_ttl_label, RipDpiTestTags.DnsOdohTtl, KeyboardType.Number)
-    if (candidate.configsRetrievedAtSecs > 0 && candidate.configsTtlSecs > 0 && !candidate.hasFreshConfig()) {
+    if (candidate.configsRetrievedAtSecs > 0 && candidate.configsTtlSecs > 0 && !candidate.hasFreshConfig(nowSecs)) {
         Text(stringResource(R.string.dns_custom_odoh_config_expired), style = type.caption, color = colors.destructive)
     }
     OdohTextField(

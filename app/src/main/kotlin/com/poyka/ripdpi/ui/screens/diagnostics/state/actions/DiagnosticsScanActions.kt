@@ -70,7 +70,7 @@ internal class DiagnosticsScanActions(
                             scanStartedAt =
                                 runningSession?.startedAt
                                     ?: it.scanStartedAt?.takeIf { prevProgress == null }
-                                    ?: System.currentTimeMillis(),
+                                    ?: mutations.clock.wallMillis(),
                             activeScanPathMode =
                                 runningSession?.pathMode?.let { path ->
                                     ScanPathMode.entries.firstOrNull { mode ->
@@ -551,7 +551,7 @@ private suspend fun DiagnosticsMutationRunner.handleStartedScan(
 ) {
     scanLifecycle.update {
         it.copy(
-            scanStartedAt = System.currentTimeMillis(),
+            scanStartedAt = clock.wallMillis(),
             activeScanPathMode = request.pathMode,
             activeScanKind = request.scanKind,
             pendingAutoOpenAuditSessionId = if (request.isFullAudit) sessionId else null,

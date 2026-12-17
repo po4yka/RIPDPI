@@ -227,7 +227,6 @@ internal fun ConnectionDraft.toRelayCredentialRecord(profileId: String): RelayCr
     val source = sourceRelayCredentials
     return (matchingSourceRelayCredentials(profileId) ?: RelayCredentialRecord(profileId)).copy(
         profileId = profileId,
-        updatedAtEpochMillis = System.currentTimeMillis(),
         vlessUuid = relayVlessUuid.ifBlank { null },
         chainEntryUuid = null,
         chainExitUuid = null,

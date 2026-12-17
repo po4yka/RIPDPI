@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.os.CancellationSignal
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -42,10 +43,11 @@ internal suspend fun readImportText(
     resolver: ContentResolver,
     uri: Uri,
     maxBytes: Int = MaxImportFileBytes,
+    nanoTime: () -> Long = SystemAppClock::nanoTime,
 ): String? =
     withTimeoutOrNull(ImportReadTimeoutMillis) {
         suspendCancellableCoroutine { continuation ->
-            val request = ImportReadRequest(resolver, uri, maxBytes) { continuation.resume(it) }
+            val request = ImportReadRequest(resolver, uri, maxBytes, nanoTime) { continuation.resume(it) }
             continuation.invokeOnCancellation { request.cancel() }
             try {
                 ImportReaderWorkers.reads.execute(request)
@@ -74,20 +76,21 @@ private class ImportReadRequest(
     private val resolver: ContentResolver,
     private val uri: Uri,
     private val maxBytes: Int,
+    private val nanoTime: () -> Long,
     onComplete: (String?) -> Unit,
 ) : Runnable {
     private val cancelled = AtomicBoolean(false)
     private val cancellationSignal = CancellationSignal()
     private val completion = AtomicReference<((String?) -> Unit)?>(onComplete)
-    private val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ImportReadTimeoutMillis)
+    private val deadlineNanos = nanoTime() + TimeUnit.MILLISECONDS.toNanos(ImportReadTimeoutMillis)
 
     override fun run() {
         // Provider failures must not crash the process that also hosts the VPN.
         val text =
             runCatching {
-                if (cancelled.get() || System.nanoTime() >= deadlineNanos) return@runCatching null
+                if (cancelled.get() || nanoTime() >= deadlineNanos) return@runCatching null
                 resolver.openAssetFileDescriptor(uri, "r", cancellationSignal)?.use { descriptor ->
-                    readImportDescriptor(descriptor, deadlineNanos, maxBytes, cancelled::get)
+                    readImportDescriptor(descriptor, deadlineNanos, maxBytes, nanoTime, cancelled::get)
                 }
             }.getOrNull()
         complete(text)

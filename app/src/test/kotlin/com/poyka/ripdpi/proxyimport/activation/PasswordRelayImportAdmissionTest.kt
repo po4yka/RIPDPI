@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.subscription.SingBoxParseResult
 import com.poyka.ripdpi.data.subscription.SingBoxSubscriptionParser
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.testPauseAuthority
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -30,7 +31,7 @@ class PasswordRelayImportAdmissionTest {
     fun `invalid sing-box password relay ports cannot replace the active Room profile`() =
         runTest {
             val storage = storage()
-            val activator = RelayProfileActivator(storage.coordinator)
+            val activator = RelayProfileActivator(storage.coordinator, clock = SystemAppClock)
             activator.activate(
                 activator.captureMutation(ProfileMutationOrigin.ExplicitActivation),
                 ProxyProfile.Trojan("prior", "Prior", "group", "prior.example", 443, "prior-fixture"),

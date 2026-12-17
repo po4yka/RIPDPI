@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.security
 
 import android.content.Context
-import android.os.SystemClock
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.poyka.ripdpi.platform.AppClock
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,11 +14,12 @@ class AppLockLifecycleObserver
     @Inject
     constructor(
         @ApplicationContext context: Context,
+        clock: AppClock,
     ) : DefaultLifecycleObserver {
         private val prefs: android.content.SharedPreferences =
             context.getSharedPreferences("app_lock", Context.MODE_PRIVATE)
-        internal var timeSource: () -> Long = System::currentTimeMillis
-        internal var elapsedTimeSource: () -> Long = SystemClock::elapsedRealtime
+        internal var timeSource: () -> Long = clock::wallMillis
+        internal var elapsedTimeSource: () -> Long = clock::elapsedRealtimeMillis
 
         var onRelockNeeded: (() -> Unit)? = null
         var isAuthenticated: () -> Boolean = { false }

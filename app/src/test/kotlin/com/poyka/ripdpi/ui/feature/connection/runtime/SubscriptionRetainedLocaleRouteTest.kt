@@ -20,6 +20,7 @@ import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
@@ -96,6 +97,7 @@ class SubscriptionRetainedLocaleRouteTest {
                 profileStore,
                 AndroidStringResolver(context),
                 LocalizedTimestampFormatter(context),
+                clock = SystemAppClock,
             )
         val configuration = mutableStateOf(Configuration(context.resources.configuration))
         composeRule.setContent {

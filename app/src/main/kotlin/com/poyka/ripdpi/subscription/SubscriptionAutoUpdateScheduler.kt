@@ -2,6 +2,7 @@ package com.poyka.ripdpi.subscription
 
 import android.content.Context
 import com.poyka.ripdpi.data.ProxyGroup
+import com.poyka.ripdpi.platform.AppClock
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -10,8 +11,9 @@ class SubscriptionAutoUpdateScheduler
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val clock: AppClock,
     ) {
         fun schedule(groups: List<ProxyGroup>) {
-            SubscriptionAutoUpdateWorker.enqueuePeriodic(context, groups)
+            SubscriptionAutoUpdateWorker.enqueuePeriodic(context, groups, clock.wallMillis())
         }
     }

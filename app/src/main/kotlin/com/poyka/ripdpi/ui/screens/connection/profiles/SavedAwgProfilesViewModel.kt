@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheck
 import com.poyka.ripdpi.service.provider.awg.AwgEndpointCheckResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +28,7 @@ internal class SavedAwgProfilesViewModel
     constructor(
         repository: AwgProfileRepository,
         private val endpointCheck: AwgEndpointCheck,
+        private val clock: AppClock,
     ) : ViewModel() {
         private val checks = MutableStateFlow<Map<String, ProfileMeasurementUiState>>(emptyMap())
 
@@ -51,7 +53,7 @@ internal class SavedAwgProfilesViewModel
             if (checks.value[id] == ProfileMeasurementUiState.Checking) return
             checks.update { it + (id to ProfileMeasurementUiState.Checking) }
             viewModelScope.launch {
-                val result = endpointCheck.check(profile.request).toMeasurement(System.currentTimeMillis())
+                val result = endpointCheck.check(profile.request).toMeasurement(clock.wallMillis())
                 checks.update { it + (id to result) }
             }
         }

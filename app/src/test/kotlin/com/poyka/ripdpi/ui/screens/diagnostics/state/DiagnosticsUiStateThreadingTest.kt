@@ -145,7 +145,7 @@ class DiagnosticsUiStateThreadingTest {
                 DiagnosticsApproachesUiStateFactory(support),
                 DiagnosticsEventsUiStateFactory(support),
                 DiagnosticsShareUiStateFactory(support),
-                DiagnosticsPerformanceUiStateFactory(),
+                DiagnosticsPerformanceUiStateFactory(com.poyka.ripdpi.platform.SystemAppClock),
             )
         return DiagnosticsUiStateAssembler(factory, AppCoroutineDispatchers(dispatcher, dispatcher, dispatcher))
     }

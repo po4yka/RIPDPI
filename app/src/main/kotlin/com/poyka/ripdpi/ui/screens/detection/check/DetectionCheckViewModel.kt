@@ -15,6 +15,7 @@ import com.poyka.ripdpi.core.detection.community.CommunityStatsRepository
 import com.poyka.ripdpi.core.detection.presentation.DetectionColorVisionMode
 import com.poyka.ripdpi.core.detection.verdict.Recommendation
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogService
 import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
@@ -70,6 +71,7 @@ class DetectionCheckViewModel
         detectionCheckPreferences: DetectionCheckPreferences,
         detectionCheckPlatform: DetectionCheckPlatform,
         stringResolver: StringResolver,
+        clock: AppClock,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(DetectionCheckUiState())
         val uiState: StateFlow<DetectionCheckUiState> = _uiState.asStateFlow()
@@ -88,6 +90,7 @@ class DetectionCheckViewModel
                 historyStore = historyStore,
                 communityStatsRepository = communityStatsRepository,
                 detectionCheckPreferences = detectionCheckPreferences,
+                clock = clock,
             )
 
         private val permissionStateOwner =

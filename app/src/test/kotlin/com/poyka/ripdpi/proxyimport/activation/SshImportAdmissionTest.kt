@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.screens.connection.imports.ProfileImportConfirmViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -62,6 +63,7 @@ class SshImportAdmissionTest {
                         relayActivator =
                             RelayProfileActivator(
                                 TestDirectRelayProfileMutationCoordinator(profiles, credentials, settings),
+                                clock = SystemAppClock,
                             ),
                     )
 

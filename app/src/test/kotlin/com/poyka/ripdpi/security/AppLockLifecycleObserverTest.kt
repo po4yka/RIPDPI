@@ -2,6 +2,7 @@ package com.poyka.ripdpi.security
 
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import com.poyka.ripdpi.platform.SystemAppClock
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -12,7 +13,7 @@ import org.robolectric.RuntimeEnvironment
 class AppLockLifecycleObserverTest {
     @Test
     fun `moving wall clock backward does not defer relock`() {
-        val observer = AppLockLifecycleObserver(RuntimeEnvironment.getApplication())
+        val observer = AppLockLifecycleObserver(RuntimeEnvironment.getApplication(), clock = SystemAppClock)
         val owner =
             object : LifecycleOwner {
                 override val lifecycle = LifecycleRegistry(this)
@@ -36,7 +37,7 @@ class AppLockLifecycleObserverTest {
 
     @Test
     fun `wall clock at epoch zero does not disable relock`() {
-        val observer = AppLockLifecycleObserver(RuntimeEnvironment.getApplication())
+        val observer = AppLockLifecycleObserver(RuntimeEnvironment.getApplication(), clock = SystemAppClock)
         val owner =
             object : LifecycleOwner {
                 override val lifecycle = LifecycleRegistry(this)

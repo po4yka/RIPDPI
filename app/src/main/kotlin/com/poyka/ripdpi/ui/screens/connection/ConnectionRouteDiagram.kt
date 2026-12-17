@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.StrategyLaneOutcome
@@ -339,12 +340,13 @@ private fun RouteMotionEffect(
 ) {
     val motionTokens = RipDpiThemeTokens.motion
     val frame by rememberUpdatedState(onFrame)
+    val clock = LocalAppClock.current
     LaunchedEffect(state, dragging, motionTokens.animationsEnabled, motionTokens.allowsInfiniteMotion) {
         val target = pathY(state.path)
         val power = state.wantedPower()
         if (!motionTokens.animationsEnabled) {
             if (!dragging) motion.snap(target, power)
-            frame(System.nanoTime())
+            frame(clock.nanoTime())
             return@LaunchedEffect
         }
         // The traffic dots and the dashes of a reconnect keep moving; everything else comes to rest.

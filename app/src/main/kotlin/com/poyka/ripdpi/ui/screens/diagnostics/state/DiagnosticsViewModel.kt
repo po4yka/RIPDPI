@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeCoordinator
 import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeReport
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSnapshot
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.ui.components.foundation.bufferForUiLifecycle
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniToolUiModel
@@ -68,6 +69,7 @@ class DiagnosticsViewModel
         probeDependencies: DiagnosticsProbeDependencies,
         diagnosticsUiStateAssembler: DiagnosticsUiStateAssembler,
         uiStateFactory: DiagnosticsUiStateFactory,
+        clock: AppClock,
     ) : ViewModel() {
         private val autoStartScan: Boolean =
             savedStateHandle.get<Boolean>("auto_start_scan") ?: false
@@ -197,6 +199,7 @@ class DiagnosticsViewModel
                 effects = _effects,
                 hapticFeedbackEnabled = { !appSettingsRepository.snapshot().hapticFeedbackDisabled },
                 currentUiState = { uiState.value },
+                clock = clock,
             )
 
         internal val selectionActions =

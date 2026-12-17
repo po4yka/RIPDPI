@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTextAction
 import com.poyka.ripdpi.ui.feature.connection.StrategyLaneOutcome
 import com.poyka.ripdpi.ui.feature.connection.StrategyLaneStage
@@ -278,10 +279,11 @@ private fun StrategyLaneDetail(
 /** The age of the test, whether it is from another network, and how many candidates the lanes leave out. */
 @Composable
 private fun StrategyLanesFooter(state: StrategyLanesUiState) {
-    val age by produceState(relativeAge(state.finishedAt), state.finishedAt) {
+    val clock = LocalAppClock.current
+    val age by produceState(relativeAge(state.finishedAt, clock.wallMillis()), state.finishedAt) {
         while (true) {
             // First, so a new result does not keep the age of the result before it.
-            value = relativeAge(state.finishedAt)
+            value = relativeAge(state.finishedAt, clock.wallMillis())
             delay(DateUtils.MINUTE_IN_MILLIS)
         }
     }
@@ -300,9 +302,12 @@ private fun StrategyLanesFooter(state: StrategyLanesUiState) {
     }
 }
 
-private fun relativeAge(finishedAt: Long): String =
+private fun relativeAge(
+    finishedAt: Long,
+    nowMillis: Long,
+): String =
     DateUtils
-        .getRelativeTimeSpanString(finishedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+        .getRelativeTimeSpanString(finishedAt, nowMillis, DateUtils.MINUTE_IN_MILLIS)
         .toString()
 
 @Composable
@@ -558,7 +563,7 @@ private fun ConnectionStrategyLanesPreview() {
                             lane("Split at SNI", StrategyLaneOutcome.Blocked, succeeded = 1),
                             lane("QUIC drop", StrategyLaneOutcome.Skipped),
                         ),
-                    finishedAt = System.currentTimeMillis(),
+                    finishedAt = LocalAppClock.current.wallMillis(),
                     hiddenCount = 4,
                 ),
         )

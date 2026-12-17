@@ -14,6 +14,8 @@ import com.poyka.ripdpi.core.detection.presentation.debug.DetectionDebugFormatte
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
+import com.poyka.ripdpi.platform.AppClock
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.ui.screens.detection.DetectionResultPresenter
 import com.poyka.ripdpi.ui.screens.detection.settings.enableRedGreenStatusAlt
@@ -39,6 +41,7 @@ internal class DetectionAuxStateOwner(
     private val historyStore: DetectionHistoryRepository,
     private val communityStatsRepository: CommunityStatsRepository,
     private val detectionCheckPreferences: DetectionCheckPreferenceStore,
+    private val clock: AppClock = SystemAppClock,
 ) {
     fun observeDetectionSettings() {
         scope.launch {
@@ -155,7 +158,7 @@ internal class DetectionAuxStateOwner(
                         .firstOrNull { it.description.startsWith("ISP:") }
                         ?.description
                         ?.removePrefix("ISP: ") ?: "Unknown",
-                timestamp = System.currentTimeMillis(),
+                timestamp = clock.wallMillis(),
                 verdict = result.verdict.name,
                 stealthScore = score,
                 measurementsComplete = !result.hasIncompleteChecks(),

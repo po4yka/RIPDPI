@@ -41,7 +41,7 @@ internal data class DiagnosticsExportSupportContext(
     val occurredAtEpochMs: Long,
 ) {
     companion object {
-        fun current(): DiagnosticsExportSupportContext =
+        fun current(occurredAtEpochMs: Long): DiagnosticsExportSupportContext =
             DiagnosticsExportSupportContext(
                 appVersion = BuildConfig.VERSION_NAME,
                 versionCode = BuildConfig.VERSION_CODE,
@@ -52,7 +52,7 @@ internal data class DiagnosticsExportSupportContext(
                 deviceManufacturer = Build.MANUFACTURER,
                 deviceModel = Build.MODEL,
                 primaryAbi = Build.SUPPORTED_ABIS.firstOrNull().orEmpty(),
-                occurredAtEpochMs = System.currentTimeMillis(),
+                occurredAtEpochMs = occurredAtEpochMs,
             )
     }
 }
@@ -65,7 +65,7 @@ internal data class DiagnosticsExportFeedback(
 
 internal fun diagnosticsArchiveSaveFeedback(
     error: Throwable,
-    context: DiagnosticsExportSupportContext = DiagnosticsExportSupportContext.current(),
+    context: DiagnosticsExportSupportContext,
 ): DiagnosticsExportFeedback {
     val documentFailure = error as? DiagnosticsDocumentExportException
     val failureCode = error.archiveFailureCode()

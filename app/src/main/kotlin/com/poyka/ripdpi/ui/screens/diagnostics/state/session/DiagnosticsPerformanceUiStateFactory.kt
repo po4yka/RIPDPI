@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state.session
 
 import com.poyka.ripdpi.BuildConfig
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsPerformanceUiModel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiStateInput
 import javax.inject.Inject
@@ -9,10 +10,12 @@ private const val NanosPerMillisecond = 1_000_000L
 
 internal class DiagnosticsPerformanceUiStateFactory
     @Inject
-    constructor() {
+    constructor(
+        private val clock: AppClock,
+    ) {
         private var buildSequence = 0L
 
-        fun startTimer(): DiagnosticsUiBuildTimer = DiagnosticsUiBuildTimer(System.nanoTime())
+        fun startTimer(): DiagnosticsUiBuildTimer = DiagnosticsUiBuildTimer(clock)
 
         fun build(
             input: DiagnosticsUiStateInput,
@@ -21,7 +24,7 @@ internal class DiagnosticsPerformanceUiStateFactory
             if (BuildConfig.DEBUG) {
                 DiagnosticsPerformanceUiModel(
                     buildSequence = ++buildSequence,
-                    totalDurationMillis = nanosToMillis(System.nanoTime() - timer.startedAtNs),
+                    totalDurationMillis = nanosToMillis(clock.nanoTime() - timer.startedAtNs),
                     eventMappingDurationMillis = nanosToMillis(timer.eventMappingDurationNs),
                     resolveDurationMillis = nanosToMillis(timer.resolveDurationNs),
                     overviewDurationMillis = nanosToMillis(timer.overviewDurationNs),
@@ -43,8 +46,10 @@ internal class DiagnosticsPerformanceUiStateFactory
     }
 
 internal class DiagnosticsUiBuildTimer(
-    val startedAtNs: Long,
+    val clock: AppClock,
 ) {
+    val startedAtNs: Long = clock.nanoTime()
+
     var eventMappingDurationNs: Long = 0L
         private set
     var resolveDurationNs: Long = 0L
@@ -86,7 +91,7 @@ internal class DiagnosticsUiBuildTimer(
         record: (Long) -> Unit,
         block: () -> T,
     ): T {
-        val startedAt = System.nanoTime()
-        return block().also { record(System.nanoTime() - startedAt) }
+        val startedAt = clock.nanoTime()
+        return block().also { record(clock.nanoTime() - startedAt) }
     }
 }

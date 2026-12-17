@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.ui.feature.logs.LogAggregatorUseCase
 import com.poyka.ripdpi.ui.feature.logs.LogEntry
 import com.poyka.ripdpi.ui.feature.logs.LogEntryMapper
@@ -25,12 +26,14 @@ class LogsViewModelDependencies
         val logAggregatorUseCase: LogAggregatorUseCase,
         val serviceEventObserver: LogsServiceEventObserver,
         val dispatchers: AppCoroutineDispatchers,
+        val clock: AppClock,
     )
 
 class LogsServiceEventObserver
     @Inject
     constructor(
         private val logEntryMapper: LogEntryMapper,
+        private val clock: AppClock,
     ) {
         fun observe(
             scope: CoroutineScope,
@@ -94,7 +97,7 @@ class LogsServiceEventObserver
                 mode = mode,
                 started = started,
                 severity = severity,
-                createdAtMs = System.currentTimeMillis(),
+                createdAtMs = clock.wallMillis(),
             )
 
         private fun failureEntry(
@@ -104,6 +107,6 @@ class LogsServiceEventObserver
             logEntryMapper.failureEntry(
                 sender = sender,
                 reason = reason,
-                createdAtMs = System.currentTimeMillis(),
+                createdAtMs = clock.wallMillis(),
             )
     }

@@ -11,7 +11,7 @@ import java.net.URI
 
 private val DefaultDnsUiSeed = canonicalDefaultEncryptedDnsSettings()
 private const val MaxDnsPort = 65_535
-private const val MillisecondsPerSecond = 1_000
+internal const val MillisecondsPerSecond = 1_000
 internal const val LegacyOdohConfigSourceCustom = "custom"
 
 @Stable
@@ -47,7 +47,7 @@ data class OdohResolverFields(
     val configsTtlSecs: Long = 0L,
 )
 
-fun OdohResolverFields.isValid(nowSecs: Long = System.currentTimeMillis() / MillisecondsPerSecond): Boolean {
+fun OdohResolverFields.isValid(nowSecs: Long): Boolean {
     val url = runCatching { URI(proxyUrl.trim()) }.getOrNull()
     return url != null &&
         url.scheme.equals("https", ignoreCase = true) &&
@@ -66,7 +66,7 @@ fun OdohResolverFields.isValid(nowSecs: Long = System.currentTimeMillis() / Mill
         hasSupportedConfigWire() && hasFreshConfig(nowSecs)
 }
 
-fun OdohResolverFields.hasFreshConfig(nowSecs: Long = System.currentTimeMillis() / MillisecondsPerSecond): Boolean =
+fun OdohResolverFields.hasFreshConfig(nowSecs: Long): Boolean =
     configsRetrievedAtSecs > 0 &&
         configsTtlSecs > 0 &&
         configsRetrievedAtSecs <= Long.MAX_VALUE - configsTtlSecs &&

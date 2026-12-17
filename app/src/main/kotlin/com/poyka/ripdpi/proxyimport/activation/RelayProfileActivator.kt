@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
+import com.poyka.ripdpi.platform.AppClock
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,6 +34,7 @@ class RelayProfileActivator
     @Inject
     constructor(
         private val profileMutations: ProfileMutationCoordinator,
+        private val clock: AppClock,
     ) {
         suspend fun captureMutation(origin: com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin) =
             profileMutations.captureMutation(origin)
@@ -47,7 +49,7 @@ class RelayProfileActivator
                 profileMutations.upsertRelay(
                     preparation,
                     profile = mapped.profile.copy(operatorName = profile.displayName),
-                    credentials = mapped.credentials.copy(updatedAtEpochMillis = System.currentTimeMillis()),
+                    credentials = mapped.credentials.copy(updatedAtEpochMillis = clock.wallMillis()),
                     enabled = false,
                     select = false,
                     expectedState = ExpectedRelayProfileState(profile = null, credentials = null),
@@ -69,7 +71,7 @@ class RelayProfileActivator
                 profileMutations.upsertRelay(
                     preparation,
                     profile = mapped.profile,
-                    credentials = mapped.credentials.copy(updatedAtEpochMillis = System.currentTimeMillis()),
+                    credentials = mapped.credentials.copy(updatedAtEpochMillis = clock.wallMillis()),
                     enabled = true,
                     select = true,
                     modeAfterImage = modeAfterImage,

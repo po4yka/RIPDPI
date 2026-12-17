@@ -38,7 +38,7 @@ internal object DetectionExportShare {
         result: DetectionCheckResult,
         privacyModeEnabled: Boolean,
         format: DetectionExportFormat,
-        now: Instant = Instant.now(),
+        now: Instant,
         exportDirectory: File = File(context.cacheDir, ExportDirectory),
     ): Preparation {
         val metadata =
@@ -94,7 +94,7 @@ internal object DetectionExportShare {
         result: DetectionCheckResult,
         privacyModeEnabled: Boolean,
         format: DetectionExportFormat,
-        now: Instant = Instant.now(),
+        now: Instant,
     ): String =
         format.render(
             result = result,

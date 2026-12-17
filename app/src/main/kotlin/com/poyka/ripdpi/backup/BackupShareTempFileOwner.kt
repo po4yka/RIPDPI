@@ -10,7 +10,7 @@ internal class BackupShareTempFileOwner : AutoCloseable {
     fun createFile(
         cacheDir: File,
         filenamePrefix: String,
-        nowMs: Long = System.currentTimeMillis(),
+        nowMs: Long,
     ): File {
         pruneExpired(cacheDir, nowMs)
         val directory = File(cacheDir, SHARE_CACHE_DIR).apply { mkdirs() }
@@ -21,7 +21,7 @@ internal class BackupShareTempFileOwner : AutoCloseable {
 
     fun pruneExpired(
         cacheDir: File,
-        nowMs: Long = System.currentTimeMillis(),
+        nowMs: Long,
     ) {
         File(cacheDir, SHARE_CACHE_DIR).listFiles()?.forEach { file ->
             val ageMs = nowMs - file.lastModified()

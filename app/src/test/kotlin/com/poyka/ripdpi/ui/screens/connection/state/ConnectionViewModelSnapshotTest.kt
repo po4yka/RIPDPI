@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
@@ -144,6 +145,7 @@ class ConnectionViewModelSnapshotTest {
                                     InMemoryRelayCredentialStore(),
                                     appSettingsRepository,
                                 ),
+                            clock = SystemAppClock,
                         ),
                     relayPresetCatalog = RelayPresetCatalog(RuntimeEnvironment.getApplication()),
                     networkSnapshotProvider = networkSnapshotProvider,
@@ -169,6 +171,7 @@ class ConnectionViewModelSnapshotTest {
                     naiveProxyProfileCheck = { _, _ -> NaiveProxyCheckOutcome.Failed },
                 ),
             stringResolver = ResourceStringResolver(),
+            clock = SystemAppClock,
         )
     }
 }

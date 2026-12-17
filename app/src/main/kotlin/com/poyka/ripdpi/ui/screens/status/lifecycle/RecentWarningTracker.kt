@@ -1,10 +1,10 @@
 package com.poyka.ripdpi.ui.screens.status.lifecycle
 
-import android.os.SystemClock
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.data.status.FailureClass
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.ui.feature.home.StatusConnectionActuatorStage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -74,7 +74,8 @@ class RecentWarningTracker internal constructor(
     constructor(
         serviceStateStore: ServiceStateStore,
         @ApplicationScope scope: CoroutineScope,
-    ) : this(SystemClock::elapsedRealtime) {
+        clock: AppClock,
+    ) : this(clock::elapsedRealtimeMillis) {
         scope.launch {
             serviceStateStore.telemetry.collect { telemetry ->
                 observe(telemetry.serviceStartedAt, telemetryWarningEvidence(telemetry))

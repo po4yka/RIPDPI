@@ -44,6 +44,7 @@ import com.poyka.ripdpi.backup.BackupRestoreUiState
 import com.poyka.ripdpi.backup.BackupRestoreViewModel
 import com.poyka.ripdpi.data.backup.BackupMaxArchiveBytes
 import com.poyka.ripdpi.data.backup.BackupVariant
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.security.BiometricAuthManager
 import com.poyka.ripdpi.service.session.config.StrategyCompatibilityMode
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
@@ -316,10 +317,11 @@ private fun rememberBackupShareController(
     snackbarHostState: SnackbarHostState,
 ): () -> Unit {
     val context = LocalContext.current
+    val clock = LocalAppClock.current
     var showReminder by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
-        viewModel.shareTempFiles.pruneExpired(context.cacheDir)
+        viewModel.shareTempFiles.pruneExpired(context.cacheDir, clock.wallMillis())
     }
 
     val generateAndShare: () -> Unit = {
@@ -327,6 +329,7 @@ private fun rememberBackupShareController(
             viewModel.shareTempFiles.createFile(
                 context.cacheDir,
                 defaultBackupFilename().removeSuffix(".json"),
+                clock.wallMillis(),
             )
         viewModel.prepareShareBackup {
             runCatching { java.io.FileOutputStream(shareFile) }.getOrNull()

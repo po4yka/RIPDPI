@@ -7,6 +7,7 @@ import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeOutcome
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageStatus
 import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsHomeCompositeStageSummary
+import com.poyka.ripdpi.platform.SystemAppClock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -26,6 +27,7 @@ class DefaultDeveloperAnalyticsSourceTest {
                     breadcrumbBuffer = DeveloperBreadcrumbBuffer(),
                     gitCommit = "test-commit",
                     nativeLibVersion = "test-native",
+                    clock = SystemAppClock,
                 )
             val stage =
                 DiagnosticsHomeCompositeStageSummary(

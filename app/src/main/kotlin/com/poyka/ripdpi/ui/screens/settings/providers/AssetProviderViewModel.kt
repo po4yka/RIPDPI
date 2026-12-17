@@ -10,6 +10,7 @@ import com.poyka.ripdpi.assets.GeoAssetUpdateResult
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.assets.DefaultAssetProviderId
 import com.poyka.ripdpi.data.assets.GeoAssetKind
+import com.poyka.ripdpi.platform.AppClock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +96,7 @@ class AssetProviderViewModel
     constructor(
         private val settingsRepository: AppSettingsRepository,
         private val geoAssetRepository: GeoAssetRepository,
+        private val clock: AppClock,
     ) : ViewModel() {
         private val transient = MutableStateFlow(TransientState())
         private val configurationOperationMutex = Mutex()
@@ -312,7 +314,7 @@ class AssetProviderViewModel
             if (lastUpdatedEpochMillis <= 0L) {
                 return GeoAssetStaleness.Never
             }
-            val days = (System.currentTimeMillis() - lastUpdatedEpochMillis) / MILLIS_PER_DAY
+            val days = (clock.wallMillis() - lastUpdatedEpochMillis) / MILLIS_PER_DAY
             return if (days <= 0L) GeoAssetStaleness.Today else GeoAssetStaleness.DaysAgo(days)
         }
 

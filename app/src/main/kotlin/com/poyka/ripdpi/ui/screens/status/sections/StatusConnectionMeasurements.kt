@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.ConnectionQualitySnapshot
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementFreshness
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeMeasurementSource
 import com.poyka.ripdpi.service.telemetry.snapshot.freshness
@@ -56,6 +57,7 @@ internal fun StatusConnectionMeasurements(
     server: StatusConnectedServer? = null,
     uptime: Duration = Duration.ZERO,
 ) {
+    val clock = LocalAppClock.current
     var selectedSnapshot by remember { mutableStateOf<LatencyDetailSnapshot?>(null) }
     var returnFocusRequested by remember { mutableStateOf(false) }
     val latencyFocus = remember { FocusRequester() }
@@ -107,7 +109,7 @@ internal fun StatusConnectionMeasurements(
                                 observed,
                                 source,
                                 connected,
-                                now ?: System.currentTimeMillis(),
+                                now ?: clock.wallMillis(),
                             )
                     },
                 ),

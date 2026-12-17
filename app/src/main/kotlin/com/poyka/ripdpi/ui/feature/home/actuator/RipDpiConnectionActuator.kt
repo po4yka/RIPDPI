@@ -2,7 +2,6 @@
 
 package com.poyka.ripdpi.ui.feature.home.actuator
 
-import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.primaryActionWidth
@@ -317,6 +317,7 @@ private class SessionTraffic {
 @Composable
 private fun rememberSessionTraffic(state: StatusConnectionActuatorUiState): SessionTraffic {
     val traffic = remember { SessionTraffic() }
+    val clock = LocalAppClock.current
     val sentPackets by rememberUpdatedState(state.sentPackets)
     val receivedPackets by rememberUpdatedState(state.receivedPackets)
     val live =
@@ -327,7 +328,7 @@ private fun rememberSessionTraffic(state: StatusConnectionActuatorUiState): Sess
         traffic.sent.floatValue = 0f
         traffic.received.floatValue = 0f
         while (live) {
-            val now = SystemClock.elapsedRealtime()
+            val now = clock.elapsedRealtimeMillis()
             traffic.sent.floatValue = sent.level(sentPackets, now)
             traffic.received.floatValue = received.level(receivedPackets, now)
             delay(TrafficSampleMillis)

@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.status.lifecycle
 
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.security.AppLockLifecycleObserver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,7 +14,7 @@ import org.robolectric.RuntimeEnvironment
 class MainAppLockLifecycleCoordinatorTest {
     @Test
     fun `start wires relock callback and clears authentication`() {
-        val observer = AppLockLifecycleObserver(RuntimeEnvironment.getApplication())
+        val observer = AppLockLifecycleObserver(RuntimeEnvironment.getApplication(), clock = SystemAppClock)
         val coordinator = MainAppLockLifecycleCoordinator(observer)
         var biometricEnabled = true
         var relockCount = 0

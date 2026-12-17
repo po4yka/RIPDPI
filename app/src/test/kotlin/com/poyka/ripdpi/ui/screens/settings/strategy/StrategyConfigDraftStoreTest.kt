@@ -22,7 +22,7 @@ class StrategyConfigDraftStoreTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val directory: File
         get() = File(context.noBackupFilesDir, StrategyConfigDraftDirectoryName)
-    private val store by lazy { FileStrategyConfigDraftStore(context) }
+    private val store by lazy { FileStrategyConfigDraftStore(context, com.poyka.ripdpi.platform.SystemAppClock) }
 
     @Before
     fun setUp() {

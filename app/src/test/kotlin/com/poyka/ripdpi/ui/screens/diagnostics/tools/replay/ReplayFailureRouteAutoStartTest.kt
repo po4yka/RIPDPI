@@ -12,6 +12,7 @@ import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayResultStore
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayStepEvent
 import com.poyka.ripdpi.diagnostics.strategy.replay.ReplayVerdict
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
@@ -59,7 +60,14 @@ class ReplayFailureRouteAutoStartTest {
     private fun newViewModel(
         service: ProbeReplayService,
         store: ReplayResultStore = ReplayResultStore(),
-    ) = ReplayFailureViewModel(service, store, FakeStringResolver(), formatter, serviceStateStore)
+    ) = ReplayFailureViewModel(
+        service,
+        store,
+        FakeStringResolver(),
+        formatter,
+        serviceStateStore,
+        clock = SystemAppClock,
+    )
 
     private class RecordingProbeReplayService : ProbeReplayService {
         val requests = mutableListOf<ReplayProbeRequest>()

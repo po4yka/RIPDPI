@@ -13,6 +13,7 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.SubscriptionKind
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshCoordinator
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshRunResult
 import dagger.assisted.Assisted
@@ -27,7 +28,7 @@ const val WorkManagerMinIntervalMinutes: Long = 15L
 /** Long-lived subscription groups eligible for an automatic refresh pass. */
 fun subscriptionsDueForAutoUpdate(
     groups: List<ProxyGroup>,
-    nowMillis: Long = System.currentTimeMillis(),
+    nowMillis: Long = SystemAppClock.wallMillis(),
 ): List<ProxyGroup> =
     groups.filter { group ->
         val subscription = group.subscription
@@ -40,9 +41,12 @@ fun subscriptionsDueForAutoUpdate(
     }
 
 /** Shortest configured refresh delay, clamped to WorkManager's 15-minute floor. */
-fun autoUpdateIntervalMinutes(groups: List<ProxyGroup>): Long {
+fun autoUpdateIntervalMinutes(
+    groups: List<ProxyGroup>,
+    nowMillis: Long = SystemAppClock.wallMillis(),
+): Long {
     val shortest =
-        subscriptionsDueForAutoUpdate(groups)
+        subscriptionsDueForAutoUpdate(groups, nowMillis)
             .mapNotNull { it.subscription?.autoUpdateDelay?.takeIf { delay -> delay > 0L } }
             .minOrNull()
             ?: WorkManagerMinIntervalMinutes
@@ -57,10 +61,14 @@ fun autoUpdateIntervalMinutes(groups: List<ProxyGroup>): Long {
 suspend fun followSubscriptionAutoUpdates(
     groups: Flow<List<ProxyGroup>>,
     initial: List<ProxyGroup>?,
+    now: () -> Long = SystemAppClock::wallMillis,
     schedule: (List<ProxyGroup>) -> Unit,
 ) {
-    fun key(current: List<ProxyGroup>) =
-        subscriptionsDueForAutoUpdate(current).isEmpty() to autoUpdateIntervalMinutes(current)
+    fun key(current: List<ProxyGroup>): Pair<Boolean, Long> {
+        val nowMillis = now()
+        return subscriptionsDueForAutoUpdate(current, nowMillis).isEmpty() to
+            autoUpdateIntervalMinutes(current, nowMillis)
+    }
     var scheduledKey = initial?.let(::key)
     groups
         .catch { error -> autoUpdateLog.w { "stopped following subscriptions: ${error.javaClass.simpleName}" } }
@@ -116,9 +124,10 @@ class SubscriptionAutoUpdateWorker
             fun enqueuePeriodic(
                 context: Context,
                 groups: List<ProxyGroup>,
+                nowMillis: Long = SystemAppClock.wallMillis(),
             ) {
                 val workManager = WorkManager.getInstance(context)
-                val eligible = subscriptionsDueForAutoUpdate(groups)
+                val eligible = subscriptionsDueForAutoUpdate(groups, nowMillis)
                 if (eligible.isEmpty()) {
                     Logger.withTag("subscription-auto-update").d {
                         "no auto-updating subscriptions; cancelling periodic work"
@@ -133,7 +142,7 @@ class SubscriptionAutoUpdateWorker
                         .build()
                 val request =
                     PeriodicWorkRequestBuilder<SubscriptionAutoUpdateWorker>(
-                        autoUpdateIntervalMinutes(groups),
+                        autoUpdateIntervalMinutes(groups, nowMillis),
                         TimeUnit.MINUTES,
                     ).setConstraints(constraints).build()
                 workManager.enqueueUniquePeriodicWork(

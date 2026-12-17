@@ -19,6 +19,8 @@ import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.FakeAppClock
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
@@ -61,6 +63,7 @@ class ConnectionRelayArtifactRepositoryTest {
                                 credentials,
                                 FailingSettingsRepository(),
                             ),
+                        clock = SystemAppClock,
                     )
                 val profile =
                     RelayProfileRecord(
@@ -219,6 +222,7 @@ class ConnectionRelayArtifactRepositoryTest {
                                 credentials,
                                 FailingSettingsRepository(),
                             ),
+                        clock = SystemAppClock,
                     )
                 val profile =
                     RelayProfileRecord(
@@ -297,6 +301,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             FailingSettingsRepository(),
                         ),
+                    clock = SystemAppClock,
                 )
             profiles.save(RelayProfileRecord(id = "first", server = "first.example"))
             profiles.save(RelayProfileRecord(id = "second", server = "second.example"))
@@ -335,6 +340,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             FailingRelayCredentialRepository(),
                             FailingSettingsRepository(),
                         ),
+                    clock = SystemAppClock,
                 )
             profiles.save(RelayProfileRecord(id = "original", server = "original.example"))
             val draft = repository.hydrate(ConnectionDraft(relayProfileId = "original"))
@@ -360,6 +366,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             FailingSettingsRepository(),
                         ),
+                    clock = SystemAppClock,
                 )
             val profile =
                 RelayProfileRecord(
@@ -397,6 +404,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             FailingSettingsRepository(),
                         ),
+                    clock = SystemAppClock,
                 )
             val profile = RelayProfileRecord(id = "shared", kind = RelayKindAnyTls, server = "old.example")
             val secret = RelayCredentialRecord(profileId = "shared", anyTlsPassword = "old-secret")
@@ -428,6 +436,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             settings,
                         ),
+                    clock = SystemAppClock,
                 )
             val profile = RelayProfileRecord(id = "lost-key", kind = RelayKindTrojan, server = "relay.example")
             profiles.save(profile)
@@ -460,6 +469,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             settings,
                         ),
+                    clock = SystemAppClock,
                 )
             val profile =
                 RelayProfileRecord(
@@ -497,6 +507,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             settings,
                         ),
+                    clock = SystemAppClock,
                 )
             val profile = RelayProfileRecord(id = "saved", kind = RelayKindTrojan, server = "relay.example")
             val secret = RelayCredentialRecord(profileId = profile.id, trojanPassword = "trojan-fixture")
@@ -531,6 +542,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             FailingSettingsRepository(),
                         ),
+                    clock = SystemAppClock,
                 )
             profiles.save(RelayProfileRecord(id = "inactive", kind = RelayKindAnyTls, server = "inactive.example"))
             credentials.save(RelayCredentialRecord(profileId = "inactive", anyTlsPassword = "secret-fixture"))
@@ -594,6 +606,7 @@ class ConnectionRelayArtifactRepositoryTest {
                             credentials,
                             settings,
                         ),
+                    clock = FakeAppClock(wall = 1_800_000_000_000L),
                 )
             val profileId = "anytls-imported"
             val passwordFixture = "anytls-editor-fixture"
@@ -619,7 +632,7 @@ class ConnectionRelayArtifactRepositoryTest {
             repository.persist(draft.copy(relayServerPort = "8443"))
 
             assertEquals(passwordFixture, credentials.load(profileId)?.anyTlsPassword)
-            assertTrue(requireNotNull(credentials.load(profileId)).updatedAtEpochMillis > 1L)
+            assertEquals(1_800_000_000_000L, credentials.load(profileId)?.updatedAtEpochMillis)
             assertEquals(8443, profiles.load(profileId)?.serverPort)
         }
 }
@@ -632,7 +645,14 @@ class ConnectionRelayArtifactPersistenceFailureTest {
             val profiles = FailingRelayProfileStore()
             val credentials = FailingRelayCredentialRepository()
             val profileMutations = RecordingRelayMutationCoordinator(settings, profiles, credentials)
-            val repository = ConnectionRelayArtifactRepository(settings, profiles, credentials, profileMutations)
+            val repository =
+                ConnectionRelayArtifactRepository(
+                    settings,
+                    profiles,
+                    credentials,
+                    profileMutations,
+                    clock = SystemAppClock,
+                )
             val draft =
                 AppSettingsSerializer.defaultValue.toConfigDraft().copy(
                     mode = Mode.Proxy,
@@ -665,6 +685,7 @@ class ConnectionRelayArtifactPersistenceFailureTest {
                             credentials,
                             settings,
                         ),
+                    clock = SystemAppClock,
                 )
             val profileId = "relay-atomic"
             val previousDraft =
@@ -706,6 +727,7 @@ class ConnectionRelayArtifactPersistenceFailureTest {
                             credentials,
                             settings,
                         ),
+                    clock = SystemAppClock,
                 )
             val profileId = "relay-atomic"
             val previousDraft =
@@ -750,6 +772,7 @@ class ConnectionRelayArtifactPersistenceFailureTest {
                             credentials,
                             settings,
                         ),
+                    clock = SystemAppClock,
                 )
             val profileId = "relay-atomic"
             val previousDraft =

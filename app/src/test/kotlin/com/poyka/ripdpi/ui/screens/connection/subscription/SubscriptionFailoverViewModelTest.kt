@@ -24,6 +24,7 @@ import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -151,6 +152,7 @@ class SubscriptionFailoverViewModelTest {
                         ),
                     stringResolver = ResourceStringResolver(),
                     timestamps = FixedTimestampFormatter(),
+                    clock = SystemAppClock,
                 )
 
             viewModel.uiState.test {
@@ -182,6 +184,7 @@ class SubscriptionFailoverViewModelTest {
                     relayProfileStore = FakeRelayProfileStore(emptyList()),
                     stringResolver = ResourceStringResolver(),
                     timestamps = FixedTimestampFormatter(),
+                    clock = SystemAppClock,
                 )
 
             viewModel.uiState.test {

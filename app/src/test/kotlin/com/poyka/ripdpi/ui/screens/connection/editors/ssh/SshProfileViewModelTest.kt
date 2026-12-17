@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.RelaySshAuthTypePrivateKey
 import com.poyka.ripdpi.data.fakes.FakeAppSettingsRepository
 import com.poyka.ripdpi.data.fakes.FakeRelayCredentialStore
 import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.activation.RelayProfileActivator
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservation
 import com.poyka.ripdpi.service.check.ssh.SshHostKeyObservationFailure
@@ -65,6 +66,7 @@ class SshProfileViewModelTest {
                     credentialStore,
                     settings,
                 ),
+                clock = SystemAppClock,
             ),
             ConnectionRelayArtifactRepository(
                 settings,
@@ -76,6 +78,7 @@ class SshProfileViewModelTest {
                         credentialStore,
                         settings,
                     ),
+                clock = SystemAppClock,
             ),
             hostKeyObserver,
         )
