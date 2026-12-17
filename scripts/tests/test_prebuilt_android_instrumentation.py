@@ -99,6 +99,7 @@ INSTRUMENTATION_CODE: -1
             with patch("scripts.ci.prebuilt_android_instrumentation.verify", return_value=manifest), \
                  patch("subprocess.check_output", return_value="List of devices attached\nemulator-5554\tdevice\n"), \
                  patch("scripts.ci.prebuilt_android_instrumentation.CRASH_RETRY_DELAY_SECONDS", 0), \
+                 patch("subprocess.Popen"), \
                  patch("subprocess.run", side_effect=adb) as run_invocations:
                 run(args)
             self.assertEqual(2, len(instrumentations))
@@ -119,9 +120,13 @@ INSTRUMENTATION_CODE: -1
             with patch("scripts.ci.prebuilt_android_instrumentation.verify", return_value=manifest), \
                  patch("subprocess.check_output", return_value="List of devices attached\nemulator-5554\tdevice\n"), \
                  patch("scripts.ci.prebuilt_android_instrumentation.CRASH_RETRY_DELAY_SECONDS", 0), \
+                 patch("subprocess.Popen") as logcat, \
                  patch("subprocess.run", side_effect=adb) as run_invocations:
                 with self.assertRaisesRegex(ValueError, "shortMsg=Process crashed"):
                     run(args)
+            self.assertEqual(["adb", "-s", "emulator-5554", "logcat", "-v", "threadtime"], logcat.call_args.args[0])
+            logcat.return_value.terminate.assert_called_once()
+            self.assertTrue((args.results / "logcat.txt").is_file())
             self.assertEqual(3, len(instrumentations))
             self.assertFalse((args.results / "TEST-instrumentation.xml").exists())
             self.assertEqual(CRASH, (args.results / "instrumentation.txt").read_text())
@@ -143,7 +148,8 @@ INSTRUMENTATION_CODE: -1
                 with patch("scripts.ci.prebuilt_android_instrumentation.verify", return_value=manifest), \
                      patch("subprocess.check_output", return_value="List of devices attached\nemulator-5554\tdevice\n"), \
                      patch("scripts.ci.prebuilt_android_instrumentation.CRASH_RETRY_DELAY_SECONDS", 0), \
-                     patch("subprocess.run", side_effect=adb) as run_invocations:
+                     patch("subprocess.Popen"), \
+                 patch("subprocess.run", side_effect=adb) as run_invocations:
                     with self.assertRaisesRegex(ValueError, message):
                         run(args)
                 self.assertEqual(1, len(instrumentations))

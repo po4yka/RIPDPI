@@ -285,6 +285,21 @@ wait_for_android_boot() {
   return 1
 }
 
+capture_android_host_state() {
+  echo "## time"
+  date -u +%Y-%m-%dT%H:%M:%SZ
+  echo "## emulator processes (pid etime rss args)"
+  ps -ax -o pid=,etime=,rss=,args= | awk '$4 ~ /(^|\/)(emulator|qemu-system[^\/]*)$/' || true
+  echo "## load"
+  uptime || true
+  echo "## memory"
+  free -m || vm_stat || true
+  echo "## disk"
+  df -h || true
+  echo "## kernel log"
+  sudo -n dmesg -T | tail -n 300 || true
+}
+
 capture_android_emulator_diagnostics() {
   local output_dir="$1"
   local avd_name="${2:-}"
@@ -296,6 +311,8 @@ capture_android_emulator_diagnostics() {
   : > "$output_dir/adb-devices.txt"
   : > "$output_dir/device-getprop.txt"
   : > "$output_dir/package-manager-health.txt"
+
+  capture_android_host_state >"$output_dir/host-state.txt" 2>&1
 
   # Preserve host-side boot evidence before querying a potentially wedged ADB.
   if [[ -n "$avd_name" ]]; then

@@ -155,6 +155,15 @@ def orchestrator_command(target, arguments):
     return "CLASSPATH=$(pm path androidx.test.services) app_process / androidx.test.services.shellexecutor.ShellMain " + shlex.join(command)
 
 
+def stop_logcat(logcat):
+    logcat.terminate()
+    try:
+        logcat.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        logcat.kill()
+        logcat.wait()
+
+
 def run(args):
     manifest = verify(args.bundle, args.sha)
     args.results.mkdir(parents=True, exist_ok=True)
@@ -174,6 +183,9 @@ def run(args):
     entry = manifest["variants"][args.variant]
     package = entry["package"]
     packages = [package, package + ".test", "androidx.test.orchestrator", "androidx.test.services"]
+    with (args.results / "logcat.txt").open("w") as stream:
+        logcat = subprocess.Popen(["adb", "-s", serials[0], "logcat", "-v", "threadtime"],
+                                  stdout=stream, stderr=subprocess.STDOUT)
     try:
         install_flags = ["-r", "-t", "-g"] + (["--force-queryable"] if args.api >= 30 else [])
         for name in [entry["app"], entry["test"], *manifest["utilities"]]:
@@ -221,10 +233,13 @@ def run(args):
                 raise ValueError("Instrumentation reported failed tests")
             break
     finally:
-        with (args.results / "cleanup.txt").open("w") as output:
-            for name in reversed(packages):
-                result = adb("uninstall", name, check=False)
-                output.write(f"{name}: {result.returncode}\n{result.stdout}{result.stderr}")
+        try:
+            with (args.results / "cleanup.txt").open("w") as output:
+                for name in reversed(packages):
+                    result = adb("uninstall", name, check=False)
+                    output.write(f"{name}: {result.returncode}\n{result.stdout}{result.stderr}")
+        finally:
+            stop_logcat(logcat)
 
 
 def main():
