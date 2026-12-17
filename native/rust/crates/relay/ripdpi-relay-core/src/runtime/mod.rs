@@ -117,7 +117,7 @@ impl RelayRuntime {
         let listener = TcpListener::bind(&bind_addr).await?;
         let listener_address = listener.local_addr()?.to_string();
         self.state.set_listener_address(listener_address.clone())?;
-        self.state.set_running(true);
+        self.state.mark_running();
         emit_runtime_ready(&listener_address);
         // Push readiness to any installed observer (native readiness event,
         // ADR 0003) at the same point the `runtime_ready` telemetry fires, so
@@ -148,7 +148,7 @@ impl RelayRuntime {
         // owning factories close admission before cleanup so racing opens fail
         // without creating an unowned session. Keep the original drain error.
         let cleanup = backend.shutdown().await;
-        self.state.set_running(false);
+        self.state.mark_stopped();
         if let Some(error) = drain_error {
             if let Err(cleanup_error) = cleanup {
                 self.state.record_listener_error(format!("relay backend cleanup failed: {cleanup_error}"));

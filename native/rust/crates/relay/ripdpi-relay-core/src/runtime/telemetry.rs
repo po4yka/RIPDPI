@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn health_tracks_consecutive_session_failures_and_recovery() {
         let runtime = RelayRuntime::new(chain_config());
-        runtime.state.set_running(true);
+        runtime.state.mark_running();
 
         assert_eq!("running", runtime.telemetry().health);
 

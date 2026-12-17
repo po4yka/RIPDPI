@@ -189,8 +189,12 @@ impl RuntimeState {
         }
     }
 
-    pub(super) fn set_running(&self, running: bool) {
-        self.running.store(running, Ordering::SeqCst);
+    pub(super) fn mark_running(&self) {
+        self.running.store(true, Ordering::SeqCst);
+    }
+
+    pub(super) fn mark_stopped(&self) {
+        self.running.store(false, Ordering::SeqCst);
     }
 
     pub(super) fn is_running(&self) -> bool {
