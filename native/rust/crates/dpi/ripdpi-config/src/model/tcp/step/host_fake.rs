@@ -1,5 +1,5 @@
 use super::{TcpFakeOrdering, TcpFlagOverrides};
-use crate::{OffsetExpr, TcpChainStep};
+use crate::OffsetExpr;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TcpHostFakePayload<'a> {
@@ -9,10 +9,4 @@ pub struct TcpHostFakePayload<'a> {
     pub ordering: TcpFakeOrdering,
     pub fake_flags: TcpFlagOverrides,
     pub original_flags: TcpFlagOverrides,
-}
-
-impl TcpChainStep {
-    pub(crate) fn hostfake_storage_active(&self) -> bool {
-        self.payload.hostfake_storage_active()
-    }
 }

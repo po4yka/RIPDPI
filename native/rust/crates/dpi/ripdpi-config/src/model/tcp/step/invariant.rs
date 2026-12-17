@@ -1,7 +1,6 @@
 use std::fmt;
 
-use super::{TcpFakeOrdering, TcpFlagOverrides, TcpIpv6ExtensionPayload};
-use crate::{TcpChainStep, TcpChainStepKind};
+use crate::TcpChainStepKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TcpStepPayloadInvariantError {
@@ -67,31 +66,3 @@ impl fmt::Display for TcpStepPayloadInvariantError {
 }
 
 impl std::error::Error for TcpStepPayloadInvariantError {}
-
-impl TcpChainStep {
-    pub fn validate_payload_family(&self) -> Result<(), TcpStepPayloadInvariantError> {
-        let kind = self.kind();
-        if self.fake_ordering() != TcpFakeOrdering::before_each_duplicate() {
-            TcpPayloadField::FakeOrdering.check_for(kind)?;
-        }
-        if self.fake_flag_overrides() != TcpFlagOverrides::disabled() {
-            TcpPayloadField::FakeTcpFlags.check_for(kind)?;
-        }
-        if self.original_flag_overrides() != TcpFlagOverrides::disabled() {
-            TcpPayloadField::OriginalTcpFlags.check_for(kind)?;
-        }
-        if self.seq_overlap_storage_active() {
-            TcpPayloadField::SeqOverlap.check_for(kind)?;
-        }
-        if self.hostfake_storage_active() {
-            TcpPayloadField::HostFake.check_for(kind)?;
-        }
-        if self.fragment_storage_active() {
-            TcpPayloadField::Fragmentation.check_for(kind)?;
-        }
-        if self.ipv6_extension_payload() != TcpIpv6ExtensionPayload::default() {
-            TcpPayloadField::Ipv6Fragmentation.check_for(kind)?;
-        }
-        Ok(())
-    }
-}

@@ -1,5 +1,3 @@
-use crate::TcpChainStep;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TcpIpFragPayload {
     pub fragment_count: i32,
@@ -16,19 +14,4 @@ pub struct TcpIpv6ExtensionPayload {
     pub dest_opt2: bool,
     pub routing: bool,
     pub second_frag_next_override: Option<u8>,
-}
-
-impl TcpChainStep {
-    pub fn with_ip_frag_payload(mut self, payload: TcpIpFragPayload) -> Self {
-        self.payload.set_ip_frag_payload(payload);
-        self
-    }
-
-    pub(crate) const fn ipv6_extension_payload(&self) -> TcpIpv6ExtensionPayload {
-        self.payload.ipv6_extension_payload()
-    }
-
-    pub(crate) const fn fragment_storage_active(&self) -> bool {
-        self.payload.fragment_storage_active()
-    }
 }

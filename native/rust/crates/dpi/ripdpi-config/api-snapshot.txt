@@ -501,37 +501,30 @@ pub fn ripdpi_config::startup_env::StartupEnv::from_env_and_cwd(&std::path::Path
 pub struct ripdpi_config::TcpChainStep
 impl ripdpi_config::TcpChainStep
 pub const fn ripdpi_config::TcpChainStep::activation_filter(&self) -> core::option::Option<ripdpi_config::ActivationFilter>
+pub const fn ripdpi_config::TcpChainStep::common(&self) -> ripdpi_config::TcpStepCommon
+pub const fn ripdpi_config::TcpChainStep::fake_flag_overrides(&self) -> ripdpi_config::TcpFlagOverrides
+pub const fn ripdpi_config::TcpChainStep::fake_ordering(&self) -> ripdpi_config::TcpFakeOrdering
+pub fn ripdpi_config::TcpChainStep::fake_payload(&self) -> core::option::Option<ripdpi_config::TcpFakePayload>
+pub fn ripdpi_config::TcpChainStep::from_typed_step(ripdpi_config::TcpTypedChainStep<'_>) -> Self
 pub fn ripdpi_config::TcpChainStep::inherits_multidisorder_settings(&self, &Self) -> bool
 pub const fn ripdpi_config::TcpChainStep::inter_segment_delay_ms(&self) -> u32
 pub const fn ripdpi_config::TcpChainStep::kind(&self) -> ripdpi_config::TcpChainStepKind
 pub const fn ripdpi_config::TcpChainStep::new(ripdpi_config::TcpChainStepKind, ripdpi_config::OffsetExpr) -> Self
 pub const fn ripdpi_config::TcpChainStep::offset(&self) -> ripdpi_config::OffsetExpr
-pub fn ripdpi_config::TcpChainStep::with_activation_filter(self, core::option::Option<ripdpi_config::ActivationFilter>) -> Self
-pub fn ripdpi_config::TcpChainStep::with_fake_host_template(self, core::option::Option<alloc::string::String>) -> Self
-pub fn ripdpi_config::TcpChainStep::with_inter_segment_delay_ms(self, u32) -> Self
-pub fn ripdpi_config::TcpChainStep::with_midhost_offset(self, core::option::Option<ripdpi_config::OffsetExpr>) -> Self
-pub fn ripdpi_config::TcpChainStep::with_offset(self, ripdpi_config::OffsetExpr) -> Self
-pub fn ripdpi_config::TcpChainStep::with_random_fake_host(self, bool) -> Self
-impl ripdpi_config::TcpChainStep
-pub const fn ripdpi_config::TcpChainStep::common(&self) -> ripdpi_config::TcpStepCommon
-pub fn ripdpi_config::TcpChainStep::from_typed_step(ripdpi_config::TcpTypedChainStep<'_>) -> Self
+pub const fn ripdpi_config::TcpChainStep::original_flag_overrides(&self) -> ripdpi_config::TcpFlagOverrides
 pub fn ripdpi_config::TcpChainStep::try_typed_step(&self) -> core::result::Result<ripdpi_config::TcpTypedChainStep<'_>, ripdpi_config::TcpStepPayloadInvariantError>
 pub fn ripdpi_config::TcpChainStep::typed_payload(&self) -> ripdpi_config::TcpStepPayload<'_>
 pub fn ripdpi_config::TcpChainStep::typed_step(&self) -> ripdpi_config::TcpTypedChainStep<'_>
-impl ripdpi_config::TcpChainStep
-pub const fn ripdpi_config::TcpChainStep::fake_flag_overrides(&self) -> ripdpi_config::TcpFlagOverrides
-pub const fn ripdpi_config::TcpChainStep::original_flag_overrides(&self) -> ripdpi_config::TcpFlagOverrides
-impl ripdpi_config::TcpChainStep
-pub const fn ripdpi_config::TcpChainStep::fake_ordering(&self) -> ripdpi_config::TcpFakeOrdering
-pub fn ripdpi_config::TcpChainStep::fake_payload(&self) -> core::option::Option<ripdpi_config::TcpFakePayload>
-pub fn ripdpi_config::TcpChainStep::with_fake_payload(self, ripdpi_config::TcpFakePayload) -> Self
-impl ripdpi_config::TcpChainStep
 pub fn ripdpi_config::TcpChainStep::validate_payload_family(&self) -> core::result::Result<(), ripdpi_config::TcpStepPayloadInvariantError>
-impl ripdpi_config::TcpChainStep
+pub fn ripdpi_config::TcpChainStep::with_activation_filter(self, core::option::Option<ripdpi_config::ActivationFilter>) -> Self
+pub fn ripdpi_config::TcpChainStep::with_fake_host_template(self, core::option::Option<alloc::string::String>) -> Self
+pub fn ripdpi_config::TcpChainStep::with_fake_payload(self, ripdpi_config::TcpFakePayload) -> Self
+pub fn ripdpi_config::TcpChainStep::with_inter_segment_delay_ms(self, u32) -> Self
 pub fn ripdpi_config::TcpChainStep::with_ip_frag_payload(self, ripdpi_config::TcpIpFragPayload) -> Self
-impl ripdpi_config::TcpChainStep
+pub fn ripdpi_config::TcpChainStep::with_midhost_offset(self, core::option::Option<ripdpi_config::OffsetExpr>) -> Self
+pub fn ripdpi_config::TcpChainStep::with_offset(self, ripdpi_config::OffsetExpr) -> Self
+pub fn ripdpi_config::TcpChainStep::with_random_fake_host(self, bool) -> Self
 pub fn ripdpi_config::TcpChainStep::with_seq_overlap_payload(self, ripdpi_config::TcpSeqOverlapPayload) -> Self
-impl ripdpi_config::TcpChainStep
 pub fn ripdpi_config::TcpChainStep::with_tls_randrec_payload(self, ripdpi_config::TcpTlsRandRecPayload) -> Self
 pub struct ripdpi_config::TcpFakeOrdering
 pub ripdpi_config::TcpFakeOrdering::order: ripdpi_config::FakeOrder

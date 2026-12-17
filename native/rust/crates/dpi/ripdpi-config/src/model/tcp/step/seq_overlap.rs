@@ -1,5 +1,5 @@
 use super::TcpFlagOverrides;
-use crate::{SeqOverlapFakeMode, TcpChainStep};
+use crate::SeqOverlapFakeMode;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TcpSeqOverlapPayload {
@@ -11,16 +11,5 @@ pub struct TcpSeqOverlapPayload {
 impl TcpSeqOverlapPayload {
     pub const fn profile(overlap_size: i32) -> Self {
         Self { overlap_size, fake_mode: SeqOverlapFakeMode::Profile, fake_flags: TcpFlagOverrides::disabled() }
-    }
-}
-
-impl TcpChainStep {
-    pub fn with_seq_overlap_payload(mut self, payload: TcpSeqOverlapPayload) -> Self {
-        self.payload.set_seq_overlap_payload(payload);
-        self
-    }
-
-    pub(crate) const fn seq_overlap_storage_active(&self) -> bool {
-        self.payload.seq_overlap_storage_active()
     }
 }

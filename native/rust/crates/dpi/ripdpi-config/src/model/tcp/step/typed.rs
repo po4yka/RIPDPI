@@ -1,8 +1,8 @@
 use super::{
-    TcpFakePayload, TcpFlagOverrides, TcpHostFakePayload, TcpIpFragPayload, TcpSeqOverlapPayload,
-    TcpStepPayloadInvariantError, TcpTlsRandRecPayload,
+    TcpFakeOrdering, TcpFakePayload, TcpFlagOverrides, TcpHostFakePayload, TcpIpFragPayload, TcpSeqOverlapPayload,
+    TcpTlsRandRecPayload,
 };
-use crate::{ActivationFilter, OffsetExpr, TcpChainStep, TcpChainStepKind, TcpFakeOrdering};
+use crate::{ActivationFilter, OffsetExpr, TcpChainStepKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TcpStepPayload<'a> {
@@ -309,86 +309,53 @@ impl TcpStepPayloadStorage {
             _ => false,
         }
     }
-}
 
-impl TcpChainStep {
-    pub fn from_typed_step(step: TcpTypedChainStep<'_>) -> Self {
+    pub(crate) fn from_typed_step(step: TcpTypedChainStep<'_>) -> Self {
         match step {
-            TcpTypedChainStep::Plain { kind, common, original_flags } => {
-                Self { common, payload: TcpStepPayloadStorage::Plain { kind, original_flags } }
-            }
-            TcpTypedChainStep::SeqOverlap { common, payload } => {
-                Self { common, payload: TcpStepPayloadStorage::SeqOverlap(payload) }
-            }
-            TcpTypedChainStep::Fake { kind, common, payload } => {
-                Self { common, payload: TcpStepPayloadStorage::Fake { kind, payload } }
-            }
-            TcpTypedChainStep::HostFake { common, payload } => Self {
-                common,
-                payload: TcpStepPayloadStorage::HostFake(TcpHostFakePayloadStorage {
-                    midhost_offset: payload.midhost_offset,
-                    fake_host_template: payload.fake_host_template.map(str::to_owned),
-                    random_fake_host: payload.random_fake_host,
-                    ordering: payload.ordering,
-                    fake_flags: payload.fake_flags,
-                    original_flags: payload.original_flags,
-                }),
-            },
-            TcpTypedChainStep::TlsRandRec { common, payload } => {
-                Self { common, payload: TcpStepPayloadStorage::TlsRandRec(payload) }
-            }
-            TcpTypedChainStep::IpFrag { common, payload, original_flags } => {
-                Self { common, payload: TcpStepPayloadStorage::IpFrag { payload, original_flags } }
-            }
-            TcpTypedChainStep::FakeRst { common, fake_flags } => {
-                Self { common, payload: TcpStepPayloadStorage::FakeRst { fake_flags } }
-            }
+            TcpTypedChainStep::Plain { kind, original_flags, .. } => Self::Plain { kind, original_flags },
+            TcpTypedChainStep::SeqOverlap { payload, .. } => Self::SeqOverlap(payload),
+            TcpTypedChainStep::Fake { kind, payload, .. } => Self::Fake { kind, payload },
+            TcpTypedChainStep::HostFake { payload, .. } => Self::HostFake(TcpHostFakePayloadStorage {
+                midhost_offset: payload.midhost_offset,
+                fake_host_template: payload.fake_host_template.map(str::to_owned),
+                random_fake_host: payload.random_fake_host,
+                ordering: payload.ordering,
+                fake_flags: payload.fake_flags,
+                original_flags: payload.original_flags,
+            }),
+            TcpTypedChainStep::TlsRandRec { payload, .. } => Self::TlsRandRec(payload),
+            TcpTypedChainStep::IpFrag { payload, original_flags, .. } => Self::IpFrag { payload, original_flags },
+            TcpTypedChainStep::FakeRst { fake_flags, .. } => Self::FakeRst { fake_flags },
         }
     }
 
-    pub fn typed_step(&self) -> TcpTypedChainStep<'_> {
-        let common = self.common();
-        match &self.payload {
-            TcpStepPayloadStorage::Plain { kind, original_flags } => {
+    pub(crate) fn typed_step(&self, common: TcpStepCommon) -> TcpTypedChainStep<'_> {
+        match self {
+            Self::Plain { kind, original_flags } => {
                 TcpTypedChainStep::Plain { kind: *kind, common, original_flags: *original_flags }
             }
-            TcpStepPayloadStorage::SeqOverlap(payload) => TcpTypedChainStep::SeqOverlap { common, payload: *payload },
-            TcpStepPayloadStorage::Fake { kind, payload } => {
-                TcpTypedChainStep::Fake { kind: *kind, common, payload: *payload }
-            }
-            TcpStepPayloadStorage::HostFake(_) => TcpTypedChainStep::HostFake {
+            Self::SeqOverlap(payload) => TcpTypedChainStep::SeqOverlap { common, payload: *payload },
+            Self::Fake { kind, payload } => TcpTypedChainStep::Fake { kind: *kind, common, payload: *payload },
+            Self::HostFake(_) => TcpTypedChainStep::HostFake {
                 common,
-                payload: self.payload.host_fake_payload().expect("hostfake storage variant"),
+                payload: self.host_fake_payload().expect("hostfake storage variant"),
             },
-            TcpStepPayloadStorage::TlsRandRec(payload) => TcpTypedChainStep::TlsRandRec { common, payload: *payload },
-            TcpStepPayloadStorage::IpFrag { payload, original_flags } => {
+            Self::TlsRandRec(payload) => TcpTypedChainStep::TlsRandRec { common, payload: *payload },
+            Self::IpFrag { payload, original_flags } => {
                 TcpTypedChainStep::IpFrag { common, payload: *payload, original_flags: *original_flags }
             }
-            TcpStepPayloadStorage::FakeRst { fake_flags } => {
-                TcpTypedChainStep::FakeRst { common, fake_flags: *fake_flags }
-            }
+            Self::FakeRst { fake_flags } => TcpTypedChainStep::FakeRst { common, fake_flags: *fake_flags },
         }
     }
 
-    pub fn try_typed_step(&self) -> Result<TcpTypedChainStep<'_>, TcpStepPayloadInvariantError> {
-        self.validate_payload_family()?;
-        Ok(self.typed_step())
-    }
-
-    pub fn typed_payload(&self) -> TcpStepPayload<'_> {
-        match &self.payload {
-            TcpStepPayloadStorage::SeqOverlap(payload) => TcpStepPayload::SeqOverlap(*payload),
-            TcpStepPayloadStorage::Fake { payload, .. } => TcpStepPayload::Fake(*payload),
-            TcpStepPayloadStorage::HostFake(_) => {
-                TcpStepPayload::HostFake(self.payload.host_fake_payload().expect("hostfake storage variant"))
-            }
-            TcpStepPayloadStorage::TlsRandRec(payload) => TcpStepPayload::TlsRandRec(*payload),
-            TcpStepPayloadStorage::IpFrag { payload, .. } => TcpStepPayload::IpFrag(*payload),
-            TcpStepPayloadStorage::Plain { .. } | TcpStepPayloadStorage::FakeRst { .. } => TcpStepPayload::Plain,
+    pub(crate) fn typed_payload(&self) -> TcpStepPayload<'_> {
+        match self {
+            Self::SeqOverlap(payload) => TcpStepPayload::SeqOverlap(*payload),
+            Self::Fake { payload, .. } => TcpStepPayload::Fake(*payload),
+            Self::HostFake(_) => TcpStepPayload::HostFake(self.host_fake_payload().expect("hostfake storage variant")),
+            Self::TlsRandRec(payload) => TcpStepPayload::TlsRandRec(*payload),
+            Self::IpFrag { payload, .. } => TcpStepPayload::IpFrag(*payload),
+            Self::Plain { .. } | Self::FakeRst { .. } => TcpStepPayload::Plain,
         }
-    }
-
-    pub const fn common(&self) -> TcpStepCommon {
-        self.common
     }
 }

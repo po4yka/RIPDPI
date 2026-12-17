@@ -1,5 +1,4 @@
 mod fake;
-mod fake_accessors;
 mod flags;
 mod fragments;
 mod host_fake;
@@ -85,6 +84,111 @@ impl TcpChainStep {
         (set == 0 || set == first_flags.set.unwrap_or_default())
             && (unset == 0 || unset == first_flags.unset.unwrap_or_default())
             && (self.inter_segment_delay_ms() == 0 || self.inter_segment_delay_ms() == first.inter_segment_delay_ms())
+    }
+
+    pub fn with_fake_payload(mut self, payload: TcpFakePayload) -> Self {
+        self.apply_fake_payload(payload);
+        self
+    }
+
+    pub(crate) fn apply_fake_payload(&mut self, payload: TcpFakePayload) {
+        self.payload.set_fake_ordering(payload.ordering);
+        self.payload.set_fake_flag_overrides(payload.fake_flags);
+        self.payload.set_original_flag_overrides(payload.original_flags);
+    }
+
+    pub fn fake_payload(&self) -> Option<TcpFakePayload> {
+        self.payload.fake_payload()
+    }
+
+    pub const fn fake_ordering(&self) -> TcpFakeOrdering {
+        self.payload.fake_ordering()
+    }
+
+    pub const fn fake_flag_overrides(&self) -> TcpFlagOverrides {
+        self.payload.fake_flag_overrides()
+    }
+
+    pub const fn original_flag_overrides(&self) -> TcpFlagOverrides {
+        self.payload.original_flag_overrides()
+    }
+
+    pub fn with_seq_overlap_payload(mut self, payload: TcpSeqOverlapPayload) -> Self {
+        self.payload.set_seq_overlap_payload(payload);
+        self
+    }
+
+    pub(crate) const fn seq_overlap_storage_active(&self) -> bool {
+        self.payload.seq_overlap_storage_active()
+    }
+
+    pub(crate) fn hostfake_storage_active(&self) -> bool {
+        self.payload.hostfake_storage_active()
+    }
+
+    pub fn with_tls_randrec_payload(mut self, payload: TcpTlsRandRecPayload) -> Self {
+        self.payload.set_tls_randrec_payload(payload);
+        self
+    }
+
+    pub fn with_ip_frag_payload(mut self, payload: TcpIpFragPayload) -> Self {
+        self.payload.set_ip_frag_payload(payload);
+        self
+    }
+
+    pub(crate) const fn ipv6_extension_payload(&self) -> TcpIpv6ExtensionPayload {
+        self.payload.ipv6_extension_payload()
+    }
+
+    pub(crate) const fn fragment_storage_active(&self) -> bool {
+        self.payload.fragment_storage_active()
+    }
+
+    pub fn validate_payload_family(&self) -> Result<(), TcpStepPayloadInvariantError> {
+        let kind = self.kind();
+        if self.fake_ordering() != TcpFakeOrdering::before_each_duplicate() {
+            TcpPayloadField::FakeOrdering.check_for(kind)?;
+        }
+        if self.fake_flag_overrides() != TcpFlagOverrides::disabled() {
+            TcpPayloadField::FakeTcpFlags.check_for(kind)?;
+        }
+        if self.original_flag_overrides() != TcpFlagOverrides::disabled() {
+            TcpPayloadField::OriginalTcpFlags.check_for(kind)?;
+        }
+        if self.seq_overlap_storage_active() {
+            TcpPayloadField::SeqOverlap.check_for(kind)?;
+        }
+        if self.hostfake_storage_active() {
+            TcpPayloadField::HostFake.check_for(kind)?;
+        }
+        if self.fragment_storage_active() {
+            TcpPayloadField::Fragmentation.check_for(kind)?;
+        }
+        if self.ipv6_extension_payload() != TcpIpv6ExtensionPayload::default() {
+            TcpPayloadField::Ipv6Fragmentation.check_for(kind)?;
+        }
+        Ok(())
+    }
+
+    pub fn from_typed_step(step: TcpTypedChainStep<'_>) -> Self {
+        Self { common: step.common(), payload: TcpStepPayloadStorage::from_typed_step(step) }
+    }
+
+    pub fn typed_step(&self) -> TcpTypedChainStep<'_> {
+        self.payload.typed_step(self.common)
+    }
+
+    pub fn try_typed_step(&self) -> Result<TcpTypedChainStep<'_>, TcpStepPayloadInvariantError> {
+        self.validate_payload_family()?;
+        Ok(self.typed_step())
+    }
+
+    pub fn typed_payload(&self) -> TcpStepPayload<'_> {
+        self.payload.typed_payload()
+    }
+
+    pub const fn common(&self) -> TcpStepCommon {
+        self.common
     }
 }
 
