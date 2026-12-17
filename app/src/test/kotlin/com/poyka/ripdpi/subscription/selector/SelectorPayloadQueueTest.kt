@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.subscription.selector
 
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,6 +44,7 @@ class SelectorPayloadQueueTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
 
@@ -81,6 +83,7 @@ class SelectorPayloadQueueTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             val running = launch { prober.runProbePass(first, "unused", 0) }
@@ -121,6 +124,7 @@ class SelectorPayloadQueueTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
 

@@ -28,6 +28,7 @@ import com.poyka.ripdpi.data.subscription.delivery.BootstrapConsumer
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.evidence.runtime.exit.LastExitInspector
 import com.poyka.ripdpi.diagnostics.evidence.runtime.memory.MemoryProfilingRegistrar
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.launcher.AppShortcutsPublisher
 import com.poyka.ripdpi.platform.launcher.SelectorShortcutCapability
 import com.poyka.ripdpi.proto.AppSettings
@@ -46,6 +47,7 @@ import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetworkContext
 import com.poyka.ripdpi.services.fieldreport.FieldReportConsentFollower
 import com.poyka.ripdpi.strategy.StrategyPackService
 import com.poyka.ripdpi.subscription.PendingBootstrapProvisioner
+import com.poyka.ripdpi.subscription.SubscriptionAutoUpdateScheduler
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
 import kotlinx.coroutines.CancellationException
@@ -970,12 +972,14 @@ private fun createInitializer(
 ): AppStartupInitializer =
     AppStartupInitializer(
         context = application,
-        startupDataRecovery = StartupDataRecovery(compatibilityResetter, startupOverrides.profileMutations),
+        startupDataRecovery =
+            StartupDataRecovery(compatibilityResetter, startupOverrides.profileMutations, proxyGroupRepository),
         diagnosticsBootstrapperProvider = constantProvider(diagnosticsBootstrapper),
         strategyPackService = strategyPackService,
         dnsPathPreferenceInvalidator = dnsPathPreferenceInvalidator,
         cdnEchSeedFromCache = CdnEchSeedFromCache(EmptyCdnEchPersistedCache),
-        proxyGroupRepository = proxyGroupRepository,
+        subscriptionAutoUpdateScheduler =
+            SubscriptionAutoUpdateScheduler(application, proxyGroupRepository, SystemAppClock),
         bootSessionRecorder = bootSessionRecorder,
         startupDiagnosticsProbes =
             StartupDiagnosticsProbes(

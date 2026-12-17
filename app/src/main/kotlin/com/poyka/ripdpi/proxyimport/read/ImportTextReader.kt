@@ -4,7 +4,6 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.os.CancellationSignal
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -42,8 +41,8 @@ internal fun isWithinLocalBundleLimit(text: String): Boolean = isWithinImportTex
 internal suspend fun readImportText(
     resolver: ContentResolver,
     uri: Uri,
+    nanoTime: () -> Long,
     maxBytes: Int = MaxImportFileBytes,
-    nanoTime: () -> Long = SystemAppClock::nanoTime,
 ): String? =
     withTimeoutOrNull(ImportReadTimeoutMillis) {
         suspendCancellableCoroutine { continuation ->

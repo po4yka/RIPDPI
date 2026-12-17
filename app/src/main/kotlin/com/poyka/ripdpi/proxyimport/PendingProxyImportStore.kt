@@ -23,7 +23,7 @@ import java.util.UUID
 internal class PendingProxyImportStore(
     private val capacity: Int = DefaultCapacity,
     private val ttlNanos: Long = DefaultTtlNanos,
-    private val nanoTime: () -> Long = SystemAppClock::nanoTime,
+    private val nanoTime: () -> Long,
     private val expiryScope: CoroutineScope? = null,
 ) {
     private data class Entry(
@@ -139,7 +139,8 @@ internal class PendingProxyImportStore(
         private val processExpiryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
         /** Single store shared by activities, navigation, and destination ViewModels. */
-        val process: PendingProxyImportStore = PendingProxyImportStore(expiryScope = processExpiryScope)
+        val process: PendingProxyImportStore =
+            PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime, expiryScope = processExpiryScope)
     }
 }
 

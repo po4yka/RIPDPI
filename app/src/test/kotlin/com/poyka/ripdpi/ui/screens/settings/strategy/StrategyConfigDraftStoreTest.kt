@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.screens.settings.strategy
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.poyka.ripdpi.platform.SystemAppClock
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -186,7 +187,7 @@ class StrategyConfigDraftStoreTest {
                 val replacement = dirtySession("tcp: replacement")
                 store.persist(sessionId, complete)
                 val failingStore =
-                    FileStrategyConfigDraftStore(directory) { file ->
+                    FileStrategyConfigDraftStore(directory, clock = SystemAppClock) { file ->
                         FailingStrategyConfigAtomicFile(file, failurePoint)
                     }
 
@@ -205,7 +206,7 @@ class StrategyConfigDraftStoreTest {
             val complete = dirtySession("tcp: complete")
             store.persist(sessionId, complete)
             val failingStore =
-                FileStrategyConfigDraftStore(directory) { file ->
+                FileStrategyConfigDraftStore(directory, clock = SystemAppClock) { file ->
                     OpenReadFailingStrategyConfigAtomicFile(file)
                 }
 

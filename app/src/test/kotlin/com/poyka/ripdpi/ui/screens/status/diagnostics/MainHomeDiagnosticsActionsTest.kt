@@ -31,6 +31,7 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsManualScanStartResult
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectedException
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanStartRejectionReason
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.permissions.PermissionIssueUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionRecovery
@@ -154,6 +155,7 @@ class MainHomeDiagnosticsActionsTest {
                             scope = backgroundScope,
                             effects = effects,
                             currentUiState = { MainUiState() },
+                            clock = SystemAppClock,
                         ),
                     diagnosticsTimelineSource = diagnosticsTimelineSource,
                     diagnosticsScanController = diagnosticsScanController,
@@ -1214,6 +1216,7 @@ private fun createActions(
                 scope = scope,
                 effects = effects,
                 currentUiState = { MainUiState() },
+                clock = SystemAppClock,
             ),
         diagnosticsTimelineSource = diagnosticsTimelineSource,
         diagnosticsScanController = diagnosticsScanController,

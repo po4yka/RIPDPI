@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.proxyimport
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.serialization.RipDpiJson
 import com.poyka.ripdpi.ui.navigation.Route
 import org.junit.Assert.assertEquals
@@ -15,7 +16,7 @@ class PendingProxyImportStoreTest {
         val privateKey = "synthetic-key-material-" + "x".repeat(64)
         val passphrase = "correct horse battery staple"
         val profile = sshProfile(privateKey = privateKey, passphrase = passphrase)
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
 
         val route = Route.ProfileImportConfirm(importToken = store.stage(profile))
         val serializedRoute = RipDpiJson.encodeToString(Route.ProfileImportConfirm.serializer(), route)
@@ -38,7 +39,7 @@ class PendingProxyImportStoreTest {
                 groupId = "",
                 config = rawConfig,
             )
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
 
         val route = Route.ProfileImportConfirm(importToken = store.stage(profile))
         val serializedRoute = RipDpiJson.encodeToString(Route.ProfileImportConfirm.serializer(), route)
@@ -50,7 +51,7 @@ class PendingProxyImportStoreTest {
 
     @Test
     fun `amneziawg conf is claimed once and only by its own kind`() {
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
         val conf = "[Interface]\nPrivateKey = secret=="
         val token = checkNotNull(store.stageAmneziaWgConf(conf))
 
@@ -61,14 +62,14 @@ class PendingProxyImportStoreTest {
 
     @Test
     fun `oversized amneziawg conf is not staged`() {
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
 
         assertNull(store.stageAmneziaWgConf("x".repeat(PendingProxyImportStore.MaxAmneziaWgConfBytes + 1)))
     }
 
     @Test
     fun `claim is one-shot`() {
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
         val profile = sshProfile()
         val token = store.stage(profile)
 
@@ -79,7 +80,7 @@ class PendingProxyImportStoreTest {
 
     @Test
     fun `credential bearing subscription stays outside serialized route`() {
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
         val request =
             PendingSubscriptionImportRequest(
                 url = "https://user:password@sub.example/sub/bearer-token",
@@ -99,7 +100,7 @@ class PendingProxyImportStoreTest {
 
     @Test
     fun `oversized subscription request is rejected before staging`() {
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
         val request = PendingSubscriptionImportRequest("https://example/" + "x".repeat(9_000), "", false)
 
         assertNull(store.stageSubscription(request))
@@ -107,7 +108,7 @@ class PendingProxyImportStoreTest {
 
     @Test
     fun `store evicts oldest profile when capacity is exceeded`() {
-        val store = PendingProxyImportStore(capacity = 2)
+        val store = PendingProxyImportStore(capacity = 2, nanoTime = SystemAppClock::nanoTime)
         val firstToken = store.stage(sshProfile(id = "first"))
         val secondToken = store.stage(sshProfile(id = "second"))
         val thirdToken = store.stage(sshProfile(id = "third"))

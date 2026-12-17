@@ -1,5 +1,5 @@
 {
- "total": 44594,
+ "total": 44533,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -148,7 +148,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/security/PinVerifier.kt": 4,
   "app/src/main/kotlin/com/poyka/ripdpi/services/QuickTileController.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/services/QuickTileService.kt": 1,
-  "app/src/main/kotlin/com/poyka/ripdpi/startup/AppStartupInitializer.kt": 18,
+  "app/src/main/kotlin/com/poyka/ripdpi/startup/AppStartupInitializer.kt": 17,
   "app/src/main/kotlin/com/poyka/ripdpi/startup/PresetApplier.kt": 13,
   "app/src/main/kotlin/com/poyka/ripdpi/startup/StartupDataRecovery.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/startup/StartupDiagnosticsProbes.kt": 5,

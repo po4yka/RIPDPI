@@ -38,6 +38,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.data.xray.XrayProfile
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
@@ -1113,6 +1114,7 @@ private class Fixture(
                 .ProfileQualityStore(),
             groups,
             selectionStore,
+            SystemAppClock,
         )
     private val viewModels = ViewModelStore().apply { put("profiles", vm) }
 

@@ -11,6 +11,7 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
@@ -435,7 +436,7 @@ private class ConnectionFeedbackFixture(
     val state = MutableStateFlow(ConnectionRuntimeState())
     val actions =
         MainConnectionActions(
-            mutations = MainMutationRunner(scope, effects) { MainUiState() },
+            mutations = MainMutationRunner(scope, effects, clock = SystemAppClock) { MainUiState() },
             serviceController = controller,
             serviceStateStore = store,
             trafficStatsReader = FakeTrafficStatsReader(),

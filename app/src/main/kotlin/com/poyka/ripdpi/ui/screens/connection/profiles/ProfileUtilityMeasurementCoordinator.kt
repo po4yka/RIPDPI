@@ -10,7 +10,6 @@ import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.platform.network.PhysicalNetworkObserver
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
@@ -21,7 +20,6 @@ import javax.inject.Singleton
 internal sealed interface ProfileUtilityCheckResult {
     data class Measured(
         val latencyMillis: Long,
-        val observedAtMillis: Long,
         val lease: com.poyka.ripdpi.service.session.config.MeasuredProfileSelectionLease,
     ) : ProfileUtilityCheckResult
 
@@ -257,7 +255,6 @@ internal class ProfileUtilityMeasurementCoordinator
                     if (lease.matches()) {
                         ProfileUtilityCheckResult.Measured(
                             measured.latencyMillis,
-                            SystemAppClock.wallMillis(),
                             VerifiedMeasurementLease(lease, measured.configurationProof),
                         )
                     } else {

@@ -6,6 +6,7 @@ import com.poyka.ripdpi.activities.FakeStringResolver
 import com.poyka.ripdpi.activities.FakeTrafficStatsReader
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.MainEffect
@@ -31,7 +32,12 @@ class MainConnectionActionsPassageTest {
             val settings = AppSettingsSerializer.defaultValue
             val actions = { hasProvider: Boolean ->
                 MainConnectionActions(
-                    mutations = MainMutationRunner(this, MutableSharedFlow<MainEffect>()) { MainUiState() },
+                    mutations =
+                        MainMutationRunner(
+                            this,
+                            MutableSharedFlow<MainEffect>(),
+                            clock = SystemAppClock,
+                        ) { MainUiState() },
                     serviceController = FakeServiceController(),
                     serviceStateStore = FakeServiceStateStore(),
                     trafficStatsReader = FakeTrafficStatsReader(),

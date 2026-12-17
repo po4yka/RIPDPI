@@ -14,7 +14,6 @@ import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AppClock
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.ui.feature.settings.dns.MillisecondsPerSecond
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
@@ -32,7 +31,7 @@ internal class SettingsDnsActions(
     private val serviceIntentArbiter: ServiceIntentArbiter,
     private val onReconnectSuccess: () -> Unit = {},
     private val onNotice: (SettingsEffect.Notice) -> Unit = {},
-    private val clock: AppClock = SystemAppClock,
+    private val clock: AppClock,
 ) {
     fun selectBuiltInDnsProvider(providerId: String) {
         val resolver = dnsProviderById(providerId) ?: return

@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.proxyimport.link.ImportPayloadClassifier
@@ -22,12 +23,18 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun rememberAwgConfFileImport(onOpenEditor: (Route) -> Unit): () -> Unit {
     val context = LocalContext.current
+    val clock = LocalAppClock.current
     val scope = rememberCoroutineScope()
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
                 scope.launch {
-                    val text = readImportText(context.applicationContext.contentResolver, uri).orEmpty()
+                    val text =
+                        readImportText(
+                            context.applicationContext.contentResolver,
+                            uri,
+                            clock::nanoTime,
+                        ).orEmpty()
                     val conf = (ImportPayloadClassifier.classify(text) as? ImportPayload.WireGuardConf)?.conf ?: text
                     val token = PendingProxyImportStore.process.stageAmneziaWgConf(conf) ?: return@launch
                     onOpenEditor(Route.AmneziaWgProfile(importToken = token))

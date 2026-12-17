@@ -68,6 +68,7 @@ class SubscriptionAutoUpdateWorkerTest {
             followSubscriptionAutoUpdates(
                 groups = flowOf(noSubscription, imported, refreshed, shortened, noSubscription),
                 initial = noSubscription,
+                now = { 0L },
             ) { scheduled += it }
 
             assertEquals(listOf(imported, shortened, noSubscription), scheduled)
@@ -82,7 +83,7 @@ class SubscriptionAutoUpdateWorkerTest {
                 basicGroup("basic"),
             )
 
-        val due = subscriptionsDueForAutoUpdate(groups)
+        val due = subscriptionsDueForAutoUpdate(groups, nowMillis = 0L)
 
         assertEquals(listOf("ll-on"), due.map(ProxyGroup::id))
     }
@@ -95,7 +96,7 @@ class SubscriptionAutoUpdateWorkerTest {
                 subscriptionGroup("boot", autoUpdate = true, kind = SubscriptionKind.BOOTSTRAP),
             )
 
-        val due = subscriptionsDueForAutoUpdate(groups)
+        val due = subscriptionsDueForAutoUpdate(groups, nowMillis = 0L)
 
         assertEquals(listOf("ll"), due.map(ProxyGroup::id))
         assertTrue(due.none { it.subscription?.kind == SubscriptionKind.BOOTSTRAP })
@@ -110,14 +111,14 @@ class SubscriptionAutoUpdateWorkerTest {
                 subscriptionGroup("c", autoUpdateDelayMinutes = 120L),
             )
 
-        assertEquals(45L, autoUpdateIntervalMinutes(groups))
+        assertEquals(45L, autoUpdateIntervalMinutes(groups, nowMillis = 0L))
     }
 
     @Test
     fun `interval clamp never goes below the WorkManager 15 minute floor`() {
         val groups = listOf(subscriptionGroup("fast", autoUpdateDelayMinutes = 5L))
 
-        assertEquals(15L, autoUpdateIntervalMinutes(groups))
+        assertEquals(15L, autoUpdateIntervalMinutes(groups, nowMillis = 0L))
     }
 
     @Test
@@ -128,12 +129,12 @@ class SubscriptionAutoUpdateWorkerTest {
                 subscriptionGroup("ll", kind = SubscriptionKind.LONG_LIVED, autoUpdateDelayMinutes = 90L),
             )
 
-        assertEquals(90L, autoUpdateIntervalMinutes(groups))
+        assertEquals(90L, autoUpdateIntervalMinutes(groups, nowMillis = 0L))
     }
 
     @Test
     fun `interval clamp falls back to the floor when no eligible groups exist`() {
-        assertEquals(15L, autoUpdateIntervalMinutes(emptyList()))
+        assertEquals(15L, autoUpdateIntervalMinutes(emptyList(), nowMillis = 0L))
     }
 
     @Test

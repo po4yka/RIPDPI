@@ -6,6 +6,7 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.poyka.ripdpi.platform.SystemAppClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,7 +29,7 @@ class ImportFileDescriptorInstrumentedTest {
             val started = System.nanoTime()
             val result =
                 AssetFileDescriptor(reader, 0, AssetFileDescriptor.UNKNOWN_LENGTH).use { asset ->
-                    readImportDescriptor(asset, deadline(200)) { false }
+                    readImportDescriptor(asset, deadline(200), nanoTime = SystemAppClock::nanoTime) { false }
                 }
             assertNull(result)
             assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started) < 1_000)
@@ -42,7 +43,10 @@ class ImportFileDescriptorInstrumentedTest {
         val text = "[Interface]\nPrivateKey = import-fixture\n"
         ParcelFileDescriptor.AutoCloseOutputStream(writer).use { it.write(text.toByteArray()) }
         AssetFileDescriptor(reader, 0, AssetFileDescriptor.UNKNOWN_LENGTH).use { asset ->
-            assertEquals(text, readImportDescriptor(asset, deadline(1_000)) { false })
+            assertEquals(
+                text,
+                readImportDescriptor(asset, deadline(1_000), nanoTime = SystemAppClock::nanoTime) { false },
+            )
         }
     }
 
@@ -55,7 +59,7 @@ class ImportFileDescriptorInstrumentedTest {
             val result =
                 CompletableFuture.supplyAsync {
                     AssetFileDescriptor(reader, 0, AssetFileDescriptor.UNKNOWN_LENGTH).use { asset ->
-                        readImportDescriptor(asset, deadline(3_000)) {
+                        readImportDescriptor(asset, deadline(3_000), nanoTime = SystemAppClock::nanoTime) {
                             entered.countDown()
                             cancelled.get()
                         }
@@ -81,7 +85,10 @@ class ImportFileDescriptorInstrumentedTest {
             val reader = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
             Os.lseek(reader.fileDescriptor, 2, OsConstants.SEEK_SET)
             AssetFileDescriptor(reader, 6, 11).use { asset ->
-                assertEquals("[Interface]", readImportDescriptor(asset, deadline(1_000)) { false })
+                assertEquals(
+                    "[Interface]",
+                    readImportDescriptor(asset, deadline(1_000), nanoTime = SystemAppClock::nanoTime) { false },
+                )
             }
         } finally {
             file.delete()
@@ -105,7 +112,7 @@ class ImportFileDescriptorInstrumentedTest {
     private fun readFile(file: File): String? {
         val reader = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
         return AssetFileDescriptor(reader, 0, AssetFileDescriptor.UNKNOWN_LENGTH).use { asset ->
-            readImportDescriptor(asset, deadline(1_000)) { false }
+            readImportDescriptor(asset, deadline(1_000), nanoTime = SystemAppClock::nanoTime) { false }
         }
     }
 

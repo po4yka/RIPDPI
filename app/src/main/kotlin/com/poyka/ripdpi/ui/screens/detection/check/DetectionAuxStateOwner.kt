@@ -15,7 +15,6 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.platform.AppClock
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.userMessageRes
 import com.poyka.ripdpi.ui.screens.detection.DetectionResultPresenter
 import com.poyka.ripdpi.ui.screens.detection.settings.enableRedGreenStatusAlt
@@ -41,7 +40,7 @@ internal class DetectionAuxStateOwner(
     private val historyStore: DetectionHistoryRepository,
     private val communityStatsRepository: CommunityStatsRepository,
     private val detectionCheckPreferences: DetectionCheckPreferenceStore,
-    private val clock: AppClock = SystemAppClock,
+    private val clock: AppClock,
 ) {
     fun observeDetectionSettings() {
         scope.launch {

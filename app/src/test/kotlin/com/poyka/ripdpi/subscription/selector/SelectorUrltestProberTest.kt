@@ -6,6 +6,7 @@ import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.EndpointHealthStatus
 import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestGroupImport
 import com.poyka.ripdpi.data.subscription.selector.SelectorUrltestImportResult
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScope
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -92,6 +93,8 @@ class SelectorUrltestProberTest {
                         MemberProbeResult(if (profile.id == "fast") 1L else 100L)
                     },
                     SelectorProbeScopeProvider { scope },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "https://probe", 0)
@@ -113,6 +116,8 @@ class SelectorUrltestProberTest {
                         MemberProbeResult(if (profile.id == "fast") 1L else 100L)
                     },
                     SelectorProbeScopeProvider { scope },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "https://probe", 0)
@@ -138,6 +143,8 @@ class SelectorUrltestProberTest {
                         MemberProbeResult(if (profile.id == "fast") 1L else 100L)
                     },
                     SelectorProbeScopeProvider { scope },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "https://probe", 0)
@@ -159,6 +166,8 @@ class SelectorUrltestProberTest {
                         MemberProbeResult(1L)
                     },
                     SelectorProbeScopeProvider { current },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "https://probe", 0)
@@ -180,6 +189,8 @@ class SelectorUrltestProberTest {
                         MemberProbeResult(if (profile.id == "fast") 1L else 100L)
                     },
                     SelectorProbeScopeProvider { scope },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "https://probe", 0)
@@ -315,6 +326,7 @@ class SelectorUrltestProberTest {
                     FixedMemberLatencyProbe(mapOf("slow" to 300L, "fast" to 100L)),
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     wallClockMillis = { wallClock },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
                     reserveBudget = ::admitTestPayloadPass,
                 )
 
@@ -346,6 +358,7 @@ class SelectorUrltestProberTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     wallClockMillis = { 1_000_000L },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
                     reserveBudget = ::admitTestPayloadPass,
                 )
 
@@ -374,6 +387,7 @@ class SelectorUrltestProberTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     wallClockMillis = { 1_000_000L },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
                     reserveBudget = ::admitTestPayloadPass,
                 )
 
@@ -397,6 +411,7 @@ class SelectorUrltestProberTest {
                     FixedMemberLatencyProbe(mapOf("degraded" to 100L, "neutral" to 100L)),
                     SelectorProbeScopeProvider { selectorTestScope(it) },
                     wallClockMillis = { 1_000_000L },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
                     reserveBudget = ::admitTestPayloadPass,
                 )
 

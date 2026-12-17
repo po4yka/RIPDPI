@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.data.profile.selector.DefaultSelectorSelectionStore
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.relay.health.RelayProbeEndpoint
 import com.poyka.ripdpi.service.relay.health.StrictPayloadSocksFixture
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayProbeEnvironment
@@ -205,6 +206,7 @@ class OfflineReservePayloadIntegrationTest {
             },
             SelectorProbeScopeProvider { scope },
             monotonicMillis = { probeTimeMillis },
+            wallClockMillis = SystemAppClock::wallMillis,
             reserveBudget = ::admitTestPayloadPass,
         )
     }

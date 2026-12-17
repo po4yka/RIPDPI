@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.platform.network.ConnectivityCheckProbeUrl
 import com.poyka.ripdpi.service.runtime.activation.CandidateRelayMeasurements
 import com.poyka.ripdpi.service.runtime.activation.CandidateXrayMeasurements
@@ -51,6 +52,7 @@ internal class ProfileUtilityViewModel
         quality: com.poyka.ripdpi.data.profile.quality.ProfileQualityStore,
         groups: ProxyGroupRepository,
         private val selectorSelections: SelectorSelectionStore,
+        private val clock: AppClock,
     ) : ViewModel() {
         private val failure = MutableStateFlow<ProfileUtilityFailure?>(null)
         private val results = MutableStateFlow<Map<ProfileUtilityReference, ProfileMeasurementUiState>>(emptyMap())
@@ -190,7 +192,7 @@ internal class ProfileUtilityViewModel
                         }
                         try {
                             val rejected =
-                                ProfileFastestSelectionOperation(measurement, selection).run(
+                                ProfileFastestSelectionOperation(measurement, selection, clock).run(
                                     catalog.entries.map { it.reference },
                                     capturedUrl,
                                     current,
@@ -236,6 +238,7 @@ internal class ProfileUtilityViewModel
 
                             is ProfileUtilityCheckResult.Measured -> {
                                 if (token !== operationToken) return@command
+                                val observedAtMillis = clock.wallMillis()
                                 val rejected =
                                     if (select) {
                                         selection.select(checked.lease)?.let { domain ->
@@ -258,7 +261,7 @@ internal class ProfileUtilityViewModel
                                     if (rejected == null) {
                                         ProfileMeasurementUiState.Measured(
                                             checked.latencyMillis,
-                                            checked.observedAtMillis,
+                                            observedAtMillis,
                                         )
                                     } else {
                                         ProfileMeasurementUiState.Failed(rejected)

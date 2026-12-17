@@ -9,7 +9,6 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.AppClock
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import com.poyka.ripdpi.subscription.selector.probe.CurrentSelectorProbeScopeProvider
 import com.poyka.ripdpi.subscription.selector.probe.RelayPayloadMemberLatencyProbe
@@ -35,10 +34,6 @@ import javax.inject.Singleton
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class SelectorReloadScope
-
-private const val NanosecondsPerMillisecond = 1_000_000L
-
-internal val SystemMonotonicMillis: () -> Long = { SystemAppClock.nanoTime() / NanosecondsPerMillisecond }
 
 /** Hilt wiring for the urltest latency prober and its lifecycle coordinator. */
 @Module

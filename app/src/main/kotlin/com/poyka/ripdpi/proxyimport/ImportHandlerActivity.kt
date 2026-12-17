@@ -11,6 +11,7 @@ import androidx.core.content.IntentCompat
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.launcher.mainActivityIntent
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.proxyimport.link.ImportPayloadClassifier
@@ -216,7 +217,7 @@ class ImportHandlerActivity : Activity() {
         importScope.launch {
             val resolver = applicationContext.contentResolver
             // The larger bundle bound; the classifier keeps the import-text bound for every other format.
-            val text = readImportText(resolver, uri, MaxLocalBundleBytes)
+            val text = readImportText(resolver, uri, SystemAppClock::nanoTime, MaxLocalBundleBytes)
             val payload =
                 text?.let {
                     withContext(

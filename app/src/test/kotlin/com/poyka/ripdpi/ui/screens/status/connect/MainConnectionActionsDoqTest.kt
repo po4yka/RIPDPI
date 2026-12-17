@@ -9,6 +9,7 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoq
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.home.ConnectionRuntimeState
 import com.poyka.ripdpi.ui.feature.home.ConnectionState
@@ -43,7 +44,7 @@ class MainConnectionActionsDoqTest {
             val state = MutableStateFlow(ConnectionRuntimeState())
             val actions =
                 MainConnectionActions(
-                    mutations = MainMutationRunner(this, effects) { MainUiState() },
+                    mutations = MainMutationRunner(this, effects, clock = SystemAppClock) { MainUiState() },
                     serviceController = controller,
                     serviceStateStore = FakeServiceStateStore(),
                     trafficStatsReader = FakeTrafficStatsReader(),

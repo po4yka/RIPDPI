@@ -2,6 +2,7 @@ package com.poyka.ripdpi.subscription.selector
 
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.SelectorFailover
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -46,6 +47,7 @@ class TcpPayloadReservesTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(group) },
                     { now },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
 

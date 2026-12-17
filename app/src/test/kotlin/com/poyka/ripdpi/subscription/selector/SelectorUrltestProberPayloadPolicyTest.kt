@@ -3,6 +3,7 @@ package com.poyka.ripdpi.subscription.selector
 import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.subscription.EndpointHealth
 import com.poyka.ripdpi.data.subscription.EndpointHealthStatus
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
@@ -31,6 +32,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(group) },
                     { now },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -57,6 +59,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     MemberLatencyProbe { member, _ -> if (member.id == "reserve") MemberProbeResult(20L) else null },
                     SelectorProbeScopeProvider { scope },
                     { now },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -88,6 +91,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     },
                     SelectorProbeScopeProvider { scope },
                     { now },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -122,6 +126,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(group) },
                     { now },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -173,6 +178,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(group) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -204,6 +210,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(group) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             repeat(3) {
@@ -246,6 +253,7 @@ class SelectorUrltestProberPayloadPolicyTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(group) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)

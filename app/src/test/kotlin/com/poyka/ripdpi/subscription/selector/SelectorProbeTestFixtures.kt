@@ -10,6 +10,7 @@ import com.poyka.ripdpi.data.profile.quality.ProfileQualityBudget
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScope
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -149,6 +150,8 @@ internal fun selectorTestProber(
     store,
     probe,
     SelectorProbeScopeProvider { group -> selectorTestScope(group) },
+    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+    wallClockMillis = SystemAppClock::wallMillis,
     reserveBudget = ::admitTestPayloadPass,
 )
 

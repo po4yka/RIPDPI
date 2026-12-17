@@ -7,7 +7,6 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsResolverActions
 import com.poyka.ripdpi.diagnostics.DiagnosticsScanController
 import com.poyka.ripdpi.diagnostics.DiagnosticsTimelineSource
 import com.poyka.ripdpi.platform.AppClock
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEffect
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.state.DiagnosticsUiStateFactory
@@ -28,7 +27,7 @@ internal class DiagnosticsMutationRunner(
     private val effects: MutableSharedFlow<DiagnosticsEffect>,
     private val hapticFeedbackEnabled: suspend () -> Boolean = { true },
     val currentUiState: () -> DiagnosticsUiState,
-    val clock: AppClock = SystemAppClock,
+    val clock: AppClock,
 ) {
     fun launch(block: suspend DiagnosticsMutationRunner.() -> Unit) {
         scope.launch {

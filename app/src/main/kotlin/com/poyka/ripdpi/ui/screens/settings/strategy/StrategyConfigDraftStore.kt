@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.screens.settings.strategy
 import android.content.Context
 import android.util.AtomicFile
 import com.poyka.ripdpi.platform.AppClock
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
 import dagger.Module
@@ -66,7 +65,7 @@ internal sealed interface StrategyConfigDraftRestoreResult {
 internal class FileStrategyConfigDraftStore
     internal constructor(
         private val directory: File,
-        private val clock: AppClock = SystemAppClock,
+        private val clock: AppClock,
         private val atomicFileFactory: (File) -> StrategyConfigAtomicFile = ::AndroidStrategyConfigAtomicFile,
     ) : StrategyConfigDraftStore {
         @Inject

@@ -13,6 +13,7 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.FakeServiceStateStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,6 +51,7 @@ class SelectorRecoveryScheduleTest {
                     },
                     { selectorTestScope(group).copy(networkScope = network) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             backgroundScope.launch { prober.run(group, requests) }
@@ -82,6 +84,7 @@ class SelectorRecoveryScheduleTest {
                     { _, _ -> MemberProbeResult(20L) },
                     { selectorTestScope(group) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, configured, purpose ->
                         attempts += testScheduler.currentTime to purpose
                         admitTestPayloadPass(id, configured, purpose)
@@ -123,6 +126,7 @@ class SelectorRecoveryScheduleTest {
                     },
                     { selectorTestScope(group) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, configured, purpose ->
                         val admitted = admitTestPayloadPass(id, configured, purpose)
                         if (deny) {
@@ -180,6 +184,7 @@ class SelectorRecoveryScheduleTest {
                     },
                     { selectorTestScope(group).copy(networkScope = network) },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, configured, purpose ->
                         attempts += testScheduler.currentTime to purpose
                         admitTestPayloadPass(id, configured, purpose)

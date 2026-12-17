@@ -5,7 +5,6 @@ import android.database.SQLException
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.backup.ResetEventName
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsRetentionWorker
@@ -19,8 +18,7 @@ import com.poyka.ripdpi.services.SharedPriorsRefreshWorker
 import com.poyka.ripdpi.services.fieldreport.FieldReportConsentFollower
 import com.poyka.ripdpi.strategy.StrategyPackService
 import com.poyka.ripdpi.subscription.PendingBootstrapProvisioner
-import com.poyka.ripdpi.subscription.SubscriptionAutoUpdateWorker
-import com.poyka.ripdpi.subscription.followSubscriptionAutoUpdates
+import com.poyka.ripdpi.subscription.SubscriptionAutoUpdateScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -67,7 +65,7 @@ class AppStartupInitializer
         private val strategyPackService: StrategyPackService,
         private val dnsPathPreferenceInvalidator: DnsPathPreferenceInvalidator,
         private val cdnEchSeedFromCache: CdnEchSeedFromCache,
-        private val proxyGroupRepository: ProxyGroupRepository,
+        private val subscriptionAutoUpdateScheduler: SubscriptionAutoUpdateScheduler,
         private val bootSessionRecorder: BootSessionRecorder,
         private val appShortcutsPublisher: AppShortcutsPublisher,
         private val startupDiagnosticsProbes: StartupDiagnosticsProbes,
@@ -163,7 +161,7 @@ class AppStartupInitializer
         private suspend fun recoverBeforeReadiness(): AppStartupRecovery =
             withContext(Dispatchers.IO) {
                 // Unreadable reserves must gate startup before recovery can replace saved state.
-                proxyGroupRepository.list()
+                startupDataRecovery.proxyGroupRepository.list()
                 AppStartupRecovery(
                     profileMutationRecovery = recoverProfileMutations(),
                     compatibilityReset = recoverCompatibilityReset(),
@@ -294,14 +292,7 @@ class AppStartupInitializer
                 }
             val subscriptionWorkerEnqueue =
                 runSubsystem(AppStartupSubsystem.SubscriptionAutoUpdateWorkerEnqueue) {
-                    val groups = proxyGroupRepository.list()
-                    SubscriptionAutoUpdateWorker.enqueuePeriodic(context, groups)
-                    // Imports, edits and deletes later in this process must reschedule (or cancel) the work too.
-                    applicationScope.launch {
-                        followSubscriptionAutoUpdates(proxyGroupRepository.groups(), initial = groups) { current ->
-                            SubscriptionAutoUpdateWorker.enqueuePeriodic(context, current)
-                        }
-                    }
+                    subscriptionAutoUpdateScheduler.scheduleStoredAndFollow(applicationScope)
                 }
             val fieldReportConsent =
                 runSubsystem(AppStartupSubsystem.FieldReportConsentFollower) {

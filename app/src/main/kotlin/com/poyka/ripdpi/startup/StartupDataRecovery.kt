@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.startup
 
+import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -11,4 +12,5 @@ class StartupDataRecovery
     constructor(
         val appCompatibilityResetter: AppCompatibilityResetter,
         val profileMutations: ProfileMutationCoordinator,
+        val proxyGroupRepository: ProxyGroupRepository,
     )

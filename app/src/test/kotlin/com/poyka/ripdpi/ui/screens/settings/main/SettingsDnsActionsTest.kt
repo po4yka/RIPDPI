@@ -15,6 +15,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
@@ -489,6 +490,7 @@ class SettingsDnsActionsTest {
             onReconnectFailure = {},
             serviceIntentArbiter = serviceIntentArbiter,
             onNotice = { notices += it },
+            clock = SystemAppClock,
         )
 
     private suspend fun withPersistentRepository(block: suspend (AppSettingsRepository) -> Unit) {

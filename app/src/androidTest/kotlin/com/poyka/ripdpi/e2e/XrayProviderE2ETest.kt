@@ -68,6 +68,7 @@ import com.poyka.ripdpi.e2e.xray.logRecoveryObservation
 import com.poyka.ripdpi.e2e.xray.observeXrayRecoveryCounters
 import com.poyka.ripdpi.e2e.xray.ownedHysteriaMembers
 import com.poyka.ripdpi.e2e.xray.ownedXrayMembers
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
@@ -574,6 +575,7 @@ class XrayProviderE2ETest {
                                     utilityQuality,
                                     selectorGroups,
                                     selectorSelections,
+                                    SystemAppClock,
                                 )
                             kotlinx.coroutines.withContext(Dispatchers.Main) { models.put("owned-xray-utility", vm) }
                             collector = observeUtility(vm, phase, reference)

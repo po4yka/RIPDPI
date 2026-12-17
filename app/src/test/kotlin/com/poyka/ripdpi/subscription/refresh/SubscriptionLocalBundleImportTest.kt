@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.data.subscription.SingBoxSkipReason
 import com.poyka.ripdpi.data.subscription.SingBoxSkippedNode
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import com.poyka.ripdpi.proxyimport.PendingSubscriptionImportRequest
 import com.poyka.ripdpi.subscription.subscriptionsDueForAutoUpdate
@@ -40,7 +41,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                         error("commit failed")
                     },
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val token = store.stageSubscription(PendingSubscriptionImportRequest("", "", false, bundle = bundle()))!!
             assertTrue(viewModel.claimRequest(token, store))
             assertEquals("RIPDPI", viewModel.uiState.value.name)
@@ -210,7 +211,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                     repository = fixture.repository,
                     importLocalBundle = fixture.coordinator::importLocalBundle,
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Home", false, bundle = bundle())
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
 
@@ -249,7 +250,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                     repository = fixture.repository,
                     importLocalBundle = fixture.coordinator::importLocalBundle,
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Other", false, bundle = relayBundle(usable = true))
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
             viewModel.confirm()
@@ -270,7 +271,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                         ImportedServerSelectionResult.Selected
                     },
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Home", false, bundle = relayBundle(usable = true))
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
 
@@ -304,7 +305,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                     importLocalBundle = fixture.coordinator::importLocalBundle,
                     serverSelection = { ImportedServerSelectionResult.AppliedToRunningService },
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Home", false, bundle = relayBundle(usable = true))
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
             viewModel.confirm()
@@ -331,7 +332,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                     importLocalBundle = fixture.coordinator::importLocalBundle,
                     serverSelection = { ImportedServerSelectionResult.Failed },
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Home", false, bundle = relayBundle(usable = true))
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
             viewModel.confirm()
@@ -361,7 +362,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
             val fresh =
                 """{"type":"shadowsocks","tag":"Fresh","server":"fresh.example","server_port":443,""" +
                     """"method":"aes-256-gcm","password":"fixture"}"""
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Home", false, bundle = bundle(outbounds = fresh))
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
 
@@ -400,7 +401,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
                     repository = fixture.repository,
                     importLocalBundle = fixture.coordinator::importLocalBundle,
                 )
-            val store = PendingProxyImportStore()
+            val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             val request = PendingSubscriptionImportRequest("", "Home", false, bundle = relayBundle(usable = false))
             assertTrue(viewModel.claimRequest(store.stageSubscription(request)!!, store))
             viewModel.confirm()

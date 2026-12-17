@@ -5,7 +5,6 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
-import com.poyka.ripdpi.platform.SystemAppClock
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -20,7 +19,7 @@ internal fun readImportDescriptor(
     asset: AssetFileDescriptor,
     deadlineNanos: Long,
     maxBytes: Int = MaxImportFileBytes,
-    nanoTime: () -> Long = SystemAppClock::nanoTime,
+    nanoTime: () -> Long,
     // Last, so callers can pass it as a trailing lambda.
     cancelled: () -> Boolean,
 ): String? {

@@ -85,7 +85,7 @@ class ImportConfirmViewModelTest {
                         ),
                 )
 
-            val pending = PendingProxyImportStore()
+            val pending = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             assertTrue(viewModel.loadProfile(pending.stage(profile), pending))
             assertEquals(R.string.import_error_unsupported, viewModel.uiState.value.admissionErrorRes)
             viewModel.confirm()
@@ -121,7 +121,7 @@ class ImportConfirmViewModelTest {
                         ),
                 )
 
-            val pending = PendingProxyImportStore()
+            val pending = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
             assertTrue(viewModel.loadProfile(pending.stage(profile), pending))
             assertEquals(R.string.import_error_unsupported, viewModel.uiState.value.admissionErrorRes)
             viewModel.confirm()

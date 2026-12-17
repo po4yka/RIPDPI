@@ -13,7 +13,6 @@ import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.SubscriptionKind
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshCoordinator
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshRunResult
 import dagger.assisted.Assisted
@@ -28,7 +27,7 @@ const val WorkManagerMinIntervalMinutes: Long = 15L
 /** Long-lived subscription groups eligible for an automatic refresh pass. */
 fun subscriptionsDueForAutoUpdate(
     groups: List<ProxyGroup>,
-    nowMillis: Long = SystemAppClock.wallMillis(),
+    nowMillis: Long,
 ): List<ProxyGroup> =
     groups.filter { group ->
         val subscription = group.subscription
@@ -43,7 +42,7 @@ fun subscriptionsDueForAutoUpdate(
 /** Shortest configured refresh delay, clamped to WorkManager's 15-minute floor. */
 fun autoUpdateIntervalMinutes(
     groups: List<ProxyGroup>,
-    nowMillis: Long = SystemAppClock.wallMillis(),
+    nowMillis: Long,
 ): Long {
     val shortest =
         subscriptionsDueForAutoUpdate(groups, nowMillis)
@@ -61,7 +60,7 @@ fun autoUpdateIntervalMinutes(
 suspend fun followSubscriptionAutoUpdates(
     groups: Flow<List<ProxyGroup>>,
     initial: List<ProxyGroup>?,
-    now: () -> Long = SystemAppClock::wallMillis,
+    now: () -> Long,
     schedule: (List<ProxyGroup>) -> Unit,
 ) {
     fun key(current: List<ProxyGroup>): Pair<Boolean, Long> {
@@ -124,7 +123,7 @@ class SubscriptionAutoUpdateWorker
             fun enqueuePeriodic(
                 context: Context,
                 groups: List<ProxyGroup>,
-                nowMillis: Long = SystemAppClock.wallMillis(),
+                nowMillis: Long,
             ) {
                 val workManager = WorkManager.getInstance(context)
                 val eligible = subscriptionsDueForAutoUpdate(groups, nowMillis)

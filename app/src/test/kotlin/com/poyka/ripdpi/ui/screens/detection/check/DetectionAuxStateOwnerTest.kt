@@ -7,6 +7,7 @@ import com.poyka.ripdpi.core.detection.CheckExecutionStatus
 import com.poyka.ripdpi.core.detection.Verdict
 import com.poyka.ripdpi.core.detection.community.CommunityStats
 import com.poyka.ripdpi.core.detection.community.CommunityStatsRefreshResult
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -67,6 +68,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = FakeDetectionHistoryRepository(),
                     communityStatsRepository = FakeCommunityStatsRepository(),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.observeDetectionSettings()
@@ -92,6 +94,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = FakeDetectionHistoryRepository(),
                     communityStatsRepository = FakeCommunityStatsRepository(),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.observeDetectionSettings()
@@ -114,6 +117,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = FakeDetectionHistoryRepository(),
                     communityStatsRepository = FakeCommunityStatsRepository(cachedOrLocal = null),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
             withNull.loadCommunityState()
             advanceUntilIdle()
@@ -130,6 +134,7 @@ class DetectionAuxStateOwnerTest {
                     communityStatsRepository =
                         FakeCommunityStatsRepository(cachedOrLocal = CommunityStats(totalReports = 3)),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
             withStats.loadCommunityState()
             advanceUntilIdle()
@@ -157,6 +162,7 @@ class DetectionAuxStateOwnerTest {
                                 ),
                         ),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.refreshCommunityStats()
@@ -189,6 +195,7 @@ class DetectionAuxStateOwnerTest {
                                 ),
                         ),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.refreshCommunityStats()
@@ -212,6 +219,7 @@ class DetectionAuxStateOwnerTest {
                     communityStatsRepository =
                         FakeCommunityStatsRepository(refreshThrows = IllegalStateException()),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.refreshCommunityStats()
@@ -236,6 +244,7 @@ class DetectionAuxStateOwnerTest {
                     communityStatsRepository =
                         FakeCommunityStatsRepository(refreshThrows = CancellationException("cancel")),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.refreshCommunityStats()
@@ -259,6 +268,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = FakeDetectionHistoryRepository(),
                     communityStatsRepository = FakeCommunityStatsRepository(),
                     detectionCheckPreferences = prefs,
+                    clock = SystemAppClock,
                 )
 
             owner.dismissOnboarding()
@@ -282,6 +292,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = history,
                     communityStatsRepository = FakeCommunityStatsRepository(),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.saveToHistory(detectionResult(Verdict.NOT_DETECTED), score = 80)
@@ -309,6 +320,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = history,
                     communityStatsRepository = FakeCommunityStatsRepository(),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
 
             owner.saveToHistory(detectionResult(Verdict.NOT_DETECTED), score = 10)
@@ -332,6 +344,7 @@ class DetectionAuxStateOwnerTest {
                     historyStore = history,
                     communityStatsRepository = FakeCommunityStatsRepository(),
                     detectionCheckPreferences = FakeDetectionCheckPreferenceStore(),
+                    clock = SystemAppClock,
                 )
             val missing =
                 CategoryResult(

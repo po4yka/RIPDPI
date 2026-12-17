@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
+import com.poyka.ripdpi.platform.SystemAppClock
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -54,7 +55,7 @@ class ImportTextReaderTest {
                     runBlocking {
                         List(
                             20,
-                        ) { readImportText(resolver(), uri) }
+                        ) { readImportText(resolver(), uri, nanoTime = SystemAppClock::nanoTime) }
                     }
                 }
             assertEquals(List<String?>(20) { null }, rejected.get(1, TimeUnit.SECONDS))
@@ -91,7 +92,15 @@ class ImportTextReaderTest {
     private fun resolver() = ApplicationProvider.getApplicationContext<Context>().contentResolver
 
     private fun readAsync(uri: Uri): CompletableFuture<String?> =
-        CompletableFuture.supplyAsync { runBlocking { readImportText(resolver(), uri) } }
+        CompletableFuture.supplyAsync {
+            runBlocking {
+                readImportText(
+                    resolver(),
+                    uri,
+                    nanoTime = SystemAppClock::nanoTime,
+                )
+            }
+        }
 }
 
 internal class StalledImportProvider(

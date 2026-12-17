@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.connection.profiles
 
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
+import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationCoordinator
 import com.poyka.ripdpi.service.runtime.activation.MeasuredProfileActivationFailure
 import kotlinx.coroutines.currentCoroutineContext
@@ -10,6 +11,7 @@ import kotlinx.coroutines.ensureActive
 internal class ProfileFastestSelectionOperation(
     private val measurement: ProfileUtilityMeasurementCoordinator,
     private val selection: MeasuredProfileActivationCoordinator,
+    private val clock: AppClock,
 ) {
     suspend fun run(
         references: List<ProfileUtilityReference>,
@@ -40,7 +42,7 @@ internal class ProfileFastestSelectionOperation(
                 is ProfileUtilityCheckResult.Measured -> {
                     publish(
                         reference,
-                        ProfileMeasurementUiState.Measured(checked.latencyMillis, checked.observedAtMillis),
+                        ProfileMeasurementUiState.Measured(checked.latencyMillis, clock.wallMillis()),
                     )
                     if (winner == null || checked.latencyMillis < winner.latencyMillis) winner = checked
                 }

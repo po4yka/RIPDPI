@@ -20,6 +20,7 @@ import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationDns
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationStrategy
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScope
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import com.poyka.ripdpi.subscription.selector.probe.SelectorVpnPath
@@ -53,6 +54,7 @@ class SelectorLiveVpnPayloadTest {
                     },
                     { scope },
                     { now },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                     measureVpnPayload = {
                         _,
@@ -86,6 +88,7 @@ class SelectorLiveVpnPayloadTest {
                     { _, _ -> error("Isolated candidate is unnecessary") },
                     { scope },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, configured, purpose ->
                         charged += purpose
                         admitTestPayloadPass(id, configured, purpose)
@@ -121,6 +124,7 @@ class SelectorLiveVpnPayloadTest {
                     { _, _ -> MemberProbeResult(20L) },
                     { scope },
                     { testScheduler.currentTime },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, configured, purpose ->
                         attempts += testScheduler.currentTime to purpose
                         val admitted = admitTestPayloadPass(id, configured, purpose)
@@ -204,6 +208,7 @@ class SelectorLiveVpnPayloadTest {
                         liveProbes++
                         MemberProbeResult(null, reason = ProfileQualityReason.TransferFailed)
                     },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -243,6 +248,7 @@ class SelectorLiveVpnPayloadTest {
                             null
                         }
                     },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -278,6 +284,7 @@ class SelectorLiveVpnPayloadTest {
                         ->
                         MemberProbeResult(null, reason = ProfileQualityReason.TransferFailed)
                     },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             prober.runProbePass(group, "unused", 0)
@@ -328,6 +335,7 @@ class SelectorLiveVpnPayloadTest {
                     { scope },
                     { now },
                     qualityStore = quality,
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, value, _ ->
                         ProfileQualityBudget(
                             id,

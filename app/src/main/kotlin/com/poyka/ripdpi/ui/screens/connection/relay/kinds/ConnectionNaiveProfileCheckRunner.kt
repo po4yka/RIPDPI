@@ -3,7 +3,6 @@ package com.poyka.ripdpi.ui.screens.connection.relay.kinds
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyCheckOutcome
 import com.poyka.ripdpi.service.runtime.activation.NaiveProxyProfileCheck
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
@@ -22,7 +21,7 @@ internal class ConnectionNaiveProfileCheckRunner(
     private val check: NaiveProxyProfileCheck,
     private val effects: MutableSharedFlow<ConnectionEffect>,
     private val strings: StringResolver,
-    private val clock: AppClock = SystemAppClock,
+    private val clock: AppClock,
 ) {
     private val running = AtomicBoolean(false)
 

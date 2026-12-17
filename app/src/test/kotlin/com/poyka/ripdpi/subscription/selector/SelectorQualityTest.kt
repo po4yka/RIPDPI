@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.profile.quality.ProfileQualityPolicy
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityStatus
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityStore
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -39,6 +40,7 @@ class SelectorQualityTest {
             SelectorProbeScopeProvider { scope },
             monotonicMillis = { now },
             qualityStore = quality,
+            wallClockMillis = SystemAppClock::wallMillis,
             reserveBudget = { id, value, _ ->
                 ProfileQualityBudget(
                     id,
@@ -80,6 +82,7 @@ class SelectorQualityTest {
                     },
                     SelectorProbeScopeProvider { selectorTestScope(mixed) },
                     { clock },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, value, _ ->
                         ProfileQualityBudget(
                             id,
@@ -272,6 +275,7 @@ class SelectorQualityTest {
                         },
                         SelectorProbeScopeProvider { selectorTestScope(multi) },
                         monotonicMillis = { time },
+                        wallClockMillis = SystemAppClock::wallMillis,
                         reserveBudget = { id, value, _ ->
                             ProfileQualityBudget(
                                 id,
@@ -320,6 +324,7 @@ class SelectorQualityTest {
                     SelectorProbeScopeProvider { scope },
                     monotonicMillis = { time },
                     qualityStore = quality,
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = { id, value, _ ->
                         ProfileQualityBudget(
                             id,

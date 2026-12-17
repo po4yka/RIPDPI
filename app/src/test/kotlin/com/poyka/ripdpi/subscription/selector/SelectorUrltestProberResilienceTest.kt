@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.subscription.selector
 
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -26,6 +27,8 @@ class SelectorUrltestProberResilienceTest {
                         check(!captureFails) { "network capture failed" }
                         selectorTestScope(group)
                     },
+                    monotonicMillis = { SystemAppClock.nanoTime() / 1_000_000L },
+                    wallClockMillis = SystemAppClock::wallMillis,
                     reserveBudget = ::admitTestPayloadPass,
                 )
             val group =

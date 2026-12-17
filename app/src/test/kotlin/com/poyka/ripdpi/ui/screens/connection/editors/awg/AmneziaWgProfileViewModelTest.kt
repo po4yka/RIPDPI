@@ -6,6 +6,7 @@ import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgProfileForm
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proxyimport.PendingProxyImportStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -155,7 +156,7 @@ class AmneziaWgProfileViewModelTest {
     @Test
     fun `a staged conf token prefills the editor once`() {
         val viewModel = fixture.viewModel()
-        val store = PendingProxyImportStore()
+        val store = PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime)
         val conf = "[Interface]\nPrivateKey = k==\nJc = 4\n\n[Peer]\nPublicKey = p==\nEndpoint = vpn.example.com:51820"
         val token = checkNotNull(store.stageAmneziaWgConf(conf))
 
@@ -172,7 +173,10 @@ class AmneziaWgProfileViewModelTest {
     fun `a conf token lost with the process leaves the editor without a parse error`() {
         val viewModel = fixture.viewModel()
 
-        viewModel.onImportToken(UUID.randomUUID().toString(), PendingProxyImportStore())
+        viewModel.onImportToken(
+            UUID.randomUUID().toString(),
+            PendingProxyImportStore(nanoTime = SystemAppClock::nanoTime),
+        )
 
         assertNull(viewModel.uiState.value.confImportFailure)
     }

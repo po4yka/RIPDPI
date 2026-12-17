@@ -10,6 +10,7 @@ import com.poyka.ripdpi.activities.StubDiagnosticsTimelineSource
 import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
+import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
@@ -48,6 +49,7 @@ class MainHomeDiagnosticsManualSessionTest {
                             scope = backgroundScope,
                             effects = MutableSharedFlow(replay = 16, extraBufferCapacity = 16),
                             currentUiState = { MainUiState() },
+                            clock = SystemAppClock,
                         ),
                     diagnosticsTimelineSource = diagnosticsTimelineSource,
                     diagnosticsScanController = StubDiagnosticsScanController(),

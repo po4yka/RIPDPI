@@ -16,7 +16,6 @@ import com.poyka.ripdpi.data.profile.quality.ProfileQualityStore
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionSnapshot
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfiguration
-import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScope
 import com.poyka.ripdpi.subscription.selector.probe.SelectorProbeScopeProvider
 import com.poyka.ripdpi.subscription.selector.probe.SelectorVpnPath
@@ -61,11 +60,11 @@ class SelectorUrltestProber internal constructor(
     private val selectionStore: SelectorSelectionStore,
     private val probe: MemberLatencyProbe,
     private val scopeProvider: SelectorProbeScopeProvider,
-    private val monotonicMillis: () -> Long = SystemMonotonicMillis,
+    private val monotonicMillis: () -> Long,
     private val qualityStore: ProfileQualityStore = ProfileQualityStore(),
     private val reserveBudget: (String, PayloadFailoverPolicy, PayloadProbePurpose) -> ProfileQualityBudget,
     /** Wall clock for bundle health expiry (`observed_at + ttl_seconds` is an absolute instant). */
-    private val wallClockMillis: () -> Long = SystemAppClock::wallMillis,
+    private val wallClockMillis: () -> Long,
     private val measureVpnPayload: suspend (
         SelectorVpnPath,
         PayloadFailoverPolicy,
