@@ -256,9 +256,6 @@ impl RuntimeState {
         }
         Some(trigger)
     }
-    pub(in crate::runtime) fn should_track_strategy_target(target: SocketAddr) -> bool {
-        runtime_should_track_strategy_target(target)
-    }
     pub(in crate::runtime) fn note_block_signal_for_failure(
         &self,
         host: Option<&str>,

@@ -19,7 +19,7 @@ pub(crate) fn record_stream_relay_success(
     attempts: AdaptiveFeedbackAttempts,
 ) -> io::Result<()> {
     let AdaptiveFeedbackAttempts { fake_ttl: fake_ttl_attempt, server_ttl, evolution: evolution_attempt } = attempts;
-    if !RuntimeState::should_track_strategy_target(target) {
+    if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) {
         state.discard_evolver_attempt(evolution_attempt);
         return Ok(());
     }

@@ -81,7 +81,7 @@ fn run_udp_associate_handshake(
     state.negotiate_upstream_socks_auth(control, upstream)?;
 
     control.write_all(&encode_udp_associate_request())?;
-    let reply = RuntimeState::read_upstream_socks_reply(control)?;
+    let reply = ripdpi_proxy_runtime_adapter::model::session::read_upstream_socks_reply(control)?;
     if !RuntimeState::upstream_socks_connect_succeeded(&reply) {
         return Err(io::Error::new(io::ErrorKind::ConnectionRefused, "upstream socks udp associate failed"));
     }

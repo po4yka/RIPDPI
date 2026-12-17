@@ -4,8 +4,8 @@ use std::net::SocketAddr;
 
 use ripdpi_proxy_runtime_adapter::model::config::{WsTunnelSettings, ws_tunnel_config_with};
 use ripdpi_proxy_runtime_adapter::ws_bootstrap::{
-    EncryptedDnsIpAnswers, MtprotoSeedClassification, TelegramDc, WsTransport, WsTunnelConfig, detect_telegram_dc,
-    should_tunnel_fallback_with, should_tunnel_first_with, telegram_dc_host,
+    EncryptedDnsIpAnswers, MtprotoSeedClassification, TelegramDc, WsTransport, WsTunnelConfig,
+    should_tunnel_fallback_with, should_tunnel_first_with,
 };
 
 pub(in crate::runtime) type RuntimeEncryptedDnsIpAnswers = EncryptedDnsIpAnswers;
@@ -31,18 +31,10 @@ pub(in crate::runtime) fn runtime_ws_tunnel_config(
     RuntimeWsTunnelConfig::from_adapter(ws_tunnel_config_with(settings, resolved_addr))
 }
 
-pub(in crate::runtime) fn runtime_detect_telegram_dc(target: SocketAddr) -> Option<u8> {
-    detect_telegram_dc(target)
-}
-
 /// DC of `target` only when it is one of Telegram's exact bootstrap
 /// addresses; never a subnet guess.
 pub(in crate::runtime) fn runtime_exact_telegram_dc(target: SocketAddr) -> Option<RuntimeTelegramDc> {
     ripdpi_ws_transport_port::TelegramDc::exact_from_ip(target.ip()).map(RuntimeTelegramDc::from_adapter)
-}
-
-pub(in crate::runtime) fn runtime_telegram_dc_host(dc: u8) -> String {
-    telegram_dc_host(dc)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -195,16 +187,6 @@ mod tests {
         let ws_config = runtime_ws_tunnel_config(&settings, Some(resolved));
         assert_eq!(ws_config.resolved_addr, Some(resolved));
         assert_eq!(ws_config.connect_timeout, Some(Duration::from_millis(1_250)));
-        assert_eq!(runtime_detect_telegram_dc(SocketAddr::from((Ipv4Addr::new(149, 154, 167, 91), 443))), Some(4));
-        assert_eq!(
-            runtime_detect_telegram_dc(SocketAddr::new(
-                "2001:b28:f23f::1".parse::<IpAddr>().expect("parse Telegram v6"),
-                443,
-            )),
-            Some(3),
-        );
-        assert_eq!(runtime_telegram_dc_host(4), "telegram-dc4");
-
         let dc = RuntimeTelegramDc::from_raw(10_002).expect("test dc");
         assert_eq!(dc.raw(), 10_002);
         assert_eq!(dc.number(), 2);

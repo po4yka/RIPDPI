@@ -19,7 +19,7 @@ pub(in crate::runtime) fn advance_route_for_failure(
     fake_ttl_attempt: Option<FakeTtlAttempt>,
     evolution_attempt: Option<EvolutionAttempt>,
 ) -> io::Result<Option<RuntimeConnectionRoute>> {
-    if !RuntimeState::should_track_strategy_target(target) {
+    if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) {
         state.discard_evolver_attempt(evolution_attempt);
         return Ok(None);
     }

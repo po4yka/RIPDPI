@@ -19,7 +19,7 @@ use crate::runtime::state::model::types::RuntimeConnectionRoute;
 /// `Ok(false)` if the connection succeeded on the first group.
 pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<bool> {
     let target = resolve_probe_target(state, domain)?;
-    let payload = RuntimeState::build_probe_client_hello(domain);
+    let payload = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello(domain);
     let (upstream, route, cap_guard) = connect_target(target, state, Some(&payload), false, Some(domain.to_owned()))?;
     let _cap_guard = cap_guard;
     let mut upstream = upstream;
@@ -47,7 +47,7 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
 
     if let Err(err) = send_result {
         let io_err = err.into_io_error();
-        let failure = RuntimeState::classify_warmup_send_error(&io_err);
+        let failure = ripdpi_proxy_runtime_adapter::failure::classify_warmup_send_error(&io_err);
         emit_failure_classified(state, target, &failure, Some(domain));
         return advance_after_failure(state, target, &route, domain, &payload, &failure, fake_ttl_attempt);
     }
@@ -63,7 +63,7 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
             &route,
             domain,
             &payload,
-            RuntimeState::classify_warmup_closed_before_response(),
+            ripdpi_proxy_runtime_adapter::failure::classify_warmup_closed_before_response(),
             fake_ttl_attempt,
         ),
         Ok(n) => {
@@ -76,7 +76,7 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
             }
         }
         Err(err) => {
-            let failure = RuntimeState::classify_warmup_first_response_error(&err);
+            let failure = ripdpi_proxy_runtime_adapter::failure::classify_warmup_first_response_error(&err);
             handle_blocked_response(state, target, &route, domain, &payload, failure, fake_ttl_attempt)
         }
     }

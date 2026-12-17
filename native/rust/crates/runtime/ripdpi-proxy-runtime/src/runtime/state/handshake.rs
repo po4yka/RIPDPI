@@ -75,12 +75,6 @@ impl RuntimeState {
     pub(in crate::runtime) fn delayed_connect_buffer_size(&self) -> usize {
         self.handshake.delayed_connect.buffer_size
     }
-    pub(in crate::runtime) fn encode_upstream_socks_connect(target: SocketAddr) -> Vec<u8> {
-        encode_upstream_socks_connect(target)
-    }
-    pub(in crate::runtime) fn read_upstream_socks_reply(reader: &mut impl Read) -> io::Result<Vec<u8>> {
-        read_upstream_socks_reply(reader)
-    }
     /// RFC 1928 method negotiation with the upstream SOCKS5 listener at `upstream`, followed by the RFC 1929
     /// username/password exchange when the configuration carries that listener's credentials. Only the
     /// method that matches the configuration is offered, so a listener that requires credentials never
@@ -168,12 +162,6 @@ impl RuntimeState {
     pub(in crate::runtime) fn is_socks5_version(version: u8) -> bool {
         version == S_VER5
     }
-    pub(in crate::runtime) fn socks5_command_unsupported_code() -> u8 {
-        S_ER_CMD
-    }
-    pub(in crate::runtime) fn socks5_general_failure_code() -> u8 {
-        S_ER_GEN
-    }
     pub(in crate::runtime) fn socks5_fixed_address_tail_len(address_type: u8) -> Option<usize> {
         match address_type {
             S_ATP_I4 => Some(6),
@@ -187,15 +175,6 @@ impl RuntimeState {
     pub(in crate::runtime) fn is_socks5_resolved_domain_address_type(address_type: u8) -> bool {
         // RIPDPI-private local TUN -> proxy address type; see ripdpi-session.
         address_type == 0x05
-    }
-    pub(in crate::runtime) fn encode_socks4_reply(granted: bool) -> ProxyReply {
-        ProxyReply::socks4(granted)
-    }
-    pub(in crate::runtime) fn encode_socks5_reply(code: u8, addr: SocketAddr) -> ProxyReply {
-        ProxyReply::socks5(code, addr)
-    }
-    pub(in crate::runtime) fn encode_http_connect_reply(success: bool) -> ProxyReply {
-        ProxyReply::http_connect(success)
     }
     pub(in crate::runtime) fn encode_http_connect_failure(failure: HttpConnectFailure) -> ProxyReply {
         failure.reply()

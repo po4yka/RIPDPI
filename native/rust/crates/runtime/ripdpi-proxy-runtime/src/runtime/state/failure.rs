@@ -1,9 +1,6 @@
 use super::*;
 
 impl RuntimeState {
-    pub(in crate::runtime) fn failure_penalizes_strategy(failure: &RuntimeClassifiedFailure) -> bool {
-        runtime_failure_penalizes_strategy(failure)
-    }
     #[cfg(test)]
     pub(in crate::runtime) fn failure_trigger_mask(failure: &RuntimeClassifiedFailure) -> u32 {
         runtime_failure_trigger_mask(failure)
@@ -18,24 +15,6 @@ impl RuntimeState {
     }
     pub(in crate::runtime) fn udp_flow_timeout_failure() -> Option<RuntimeClassifiedFailure> {
         runtime_classify_quic_probe("quic_timeout", Some("UDP flow expired before first response"))
-    }
-    pub(in crate::runtime) fn silent_drop_failure_class() -> RuntimeFailureClass {
-        RuntimeFailureClass::SilentDrop
-    }
-    pub(in crate::runtime) fn connect_failure_trigger() -> u32 {
-        DETECT_CONNECT
-    }
-    pub(in crate::runtime) fn classify_connect_transport_error(source: &io::Error) -> RuntimeClassifiedFailure {
-        runtime_classify_transport_error(RuntimeFailureStage::Connect, source)
-    }
-    pub(in crate::runtime) fn classify_first_response_transport_error(source: &io::Error) -> RuntimeClassifiedFailure {
-        runtime_classify_transport_error(RuntimeFailureStage::FirstResponse, source)
-    }
-    pub(in crate::runtime) fn classify_first_response_closed_before_response() -> RuntimeClassifiedFailure {
-        runtime_classify_first_response_closed_before_response()
-    }
-    pub(in crate::runtime) fn classify_first_response_partial_tls_timeout() -> RuntimeClassifiedFailure {
-        runtime_classify_first_response_partial_tls_timeout()
     }
     pub(in crate::runtime) fn classify_first_write_failure(error: &OutboundSendError) -> RuntimeClassifiedFailure {
         Self::classify_first_write_failure_with_bound(error, false)
@@ -83,15 +62,6 @@ impl RuntimeState {
             failure.action = RuntimeFailureAction::SurfaceOnly;
         }
         failure
-    }
-    pub(in crate::runtime) fn classify_warmup_send_error(source: &io::Error) -> RuntimeClassifiedFailure {
-        runtime_classify_warmup_send_error(source)
-    }
-    pub(in crate::runtime) fn classify_warmup_first_response_error(source: &io::Error) -> RuntimeClassifiedFailure {
-        runtime_classify_warmup_first_response_error(source)
-    }
-    pub(in crate::runtime) fn classify_warmup_closed_before_response() -> RuntimeClassifiedFailure {
-        runtime_classify_warmup_closed_before_response()
     }
     pub(in crate::runtime) fn classify_probe_connect_error(source: &io::Error) -> RuntimeProbeResult {
         runtime_classify_probe_connect_error(source)

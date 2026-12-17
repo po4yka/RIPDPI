@@ -42,7 +42,7 @@ impl LearnedHostProbe for HostRecheck {
 
 impl HostRecheck {
     fn check_learned_targets(&self, host: &str, targets: &[SocketAddr], deadline: Instant) -> io::Result<usize> {
-        let payload = RuntimeState::build_probe_client_hello(host);
+        let payload = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello(host);
         let mut last_error = io::ErrorKind::NotFound.into();
         for (index, &target) in targets.iter().enumerate() {
             let remaining = deadline.checked_duration_since(Instant::now()).ok_or(io::ErrorKind::TimedOut)?;

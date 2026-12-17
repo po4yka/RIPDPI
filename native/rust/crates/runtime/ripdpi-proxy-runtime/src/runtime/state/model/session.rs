@@ -5,11 +5,11 @@ pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::session::encode_
 pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::session::{
     ClientRequest, FirstOutboundPayloadPolicy, HttpConnectFailure, HttpConnectHead, OutboundPayloadInfo,
     ParsedSocks5UdpPacket, PayloadHostExtractor, ProxyReply, S_ATP_I4, S_ATP_I6, S_AUTH_BAD, S_AUTH_NONE,
-    S_AUTH_USERPASS, S_ER_CMD, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser,
-    UdpPayloadClassifier, UdpPayloadInfo, encode_upstream_socks_connect, extract_payload_host_with,
-    has_inbound_payload, new_session_state, observe_datagram_outbound_payload, observe_first_response_payload,
-    observe_inbound_payload, observe_outbound_payload, observe_retry_response_payload,
-    outbound_payload_count_this_round, parse_shadowsocks_target, read_upstream_socks_reply,
+    S_AUTH_USERPASS, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser,
+    UdpPayloadClassifier, UdpPayloadInfo, extract_payload_host_with, has_inbound_payload, new_session_state,
+    observe_datagram_outbound_payload, observe_first_response_payload, observe_inbound_payload,
+    observe_outbound_payload, observe_retry_response_payload, outbound_payload_count_this_round,
+    parse_shadowsocks_target,
 };
 
 use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;

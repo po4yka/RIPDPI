@@ -86,7 +86,11 @@ pub(super) fn pump_udp_upstream_responses(
                         response,
                     );
                 } else {
-                    RuntimeState::encode_socks5_udp_packet_into(encode_buffer, entry.logical_target, response);
+                    ripdpi_proxy_runtime_adapter::model::session::encode_socks5_udp_packet_into(
+                        encode_buffer,
+                        entry.logical_target,
+                        response,
+                    );
                 }
                 if ensure_udp_flow_active(state, entry).is_err() {
                     state.discard_evolver_attempt(entry.evolution_attempt);

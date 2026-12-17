@@ -142,14 +142,14 @@ fn handle_transparent(mut client: ClientStream, state: &RuntimeState) -> io::Res
 
 fn handle_socks4(mut client: ClientStream, state: &RuntimeState, version: u8, deadline: Instant) -> io::Result<()> {
     if state.proxy_auth_token().is_some() {
-        client.write_all(RuntimeState::encode_socks4_reply(false).as_bytes())?;
+        client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?;
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "socks4 cannot authenticate"));
     }
     let request = match read_socks4_request(&mut client, version, deadline) {
         Ok(request) => request,
         Err(error) => {
             if error.kind() == io::ErrorKind::InvalidData {
-                client.write_all(RuntimeState::encode_socks4_reply(false).as_bytes())?;
+                client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?;
             }
             return Err(error);
         }
@@ -170,11 +170,11 @@ fn handle_socks4(mut client: ClientStream, state: &RuntimeState, version: u8, de
             }
         }
         Ok(_) => {
-            client.write_all(RuntimeState::encode_socks4_reply(false).as_bytes())?;
+            client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?;
             Ok(())
         }
         Err(_) => {
-            client.write_all(RuntimeState::encode_socks4_reply(false).as_bytes())?;
+            client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?;
             Ok(())
         }
     }
@@ -229,7 +229,11 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
             if !state.udp_associate_enabled() {
                 let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
                 client.write_all(
-                    RuntimeState::encode_socks5_reply(RuntimeState::socks5_command_unsupported_code(), fail).as_bytes(),
+                    ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(
+                        ripdpi_proxy_runtime_adapter::model::session::S_ER_CMD,
+                        fail,
+                    )
+                    .as_bytes(),
                 )?;
                 return Ok(());
             }
@@ -241,13 +245,18 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
         Ok(_) => {
             let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
             client.write_all(
-                RuntimeState::encode_socks5_reply(RuntimeState::socks5_general_failure_code(), fail).as_bytes(),
+                ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(
+                    ripdpi_proxy_runtime_adapter::model::session::S_ER_GEN,
+                    fail,
+                )
+                .as_bytes(),
             )?;
             Ok(())
         }
         Err(RuntimeSessionError { code }) => {
             let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
-            client.write_all(RuntimeState::encode_socks5_reply(code, fail).as_bytes())?;
+            client
+                .write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(code, fail).as_bytes())?;
             Ok(())
         }
     }
@@ -337,7 +346,8 @@ fn handle_socks5_udp_associate(
     if client.peer()? == ClientPeer::LocalPrivate {
         let Some(nonce) = &feedback_nonce else { return udp_feedback::reject(&mut client) };
         let unspecified = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
-        client.write_all(RuntimeState::encode_socks5_reply(0, unspecified).as_bytes())?;
+        client
+            .write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(0, unspecified).as_bytes())?;
         client.write_all(&udp_feedback::encode_preface(nonce))?;
         let relay = UnixDatagram::from(receive_client_datagram_socket(&mut client, deadline)?);
         relay.set_nonblocking(true)?;
@@ -358,7 +368,7 @@ fn handle_socks5_udp_associate(
     };
     let relay = super::udp::build_udp_relay_sockets(local.ip())?;
     let reply_addr = relay.client.local_addr()?;
-    client.write_all(RuntimeState::encode_socks5_reply(0, reply_addr).as_bytes())?;
+    client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(0, reply_addr).as_bytes())?;
     if let Some(nonce) = &feedback_nonce {
         client.write_all(&udp_feedback::encode_preface(nonce))?;
     }
@@ -462,7 +472,7 @@ fn forbidden_target_reason(
 
 fn handle_socks4_connect_error(client: &mut ClientStream, err: ConnectRelayError) -> io::Result<()> {
     if !err.success_reply_sent() {
-        client.write_all(RuntimeState::encode_socks4_reply(false).as_bytes())?;
+        client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?;
     }
     Err(err.into_io_error())
 }
@@ -475,7 +485,7 @@ fn handle_socks5_connect_error(client: &mut ClientStream, err: ConnectRelayError
         let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
         let code =
             if policy_rejection.is_some() { S_ER_DENY } else { RuntimeState::socks5_reply_code_for_error(&error) };
-        client.write_all(RuntimeState::encode_socks5_reply(code, fail).as_bytes())?;
+        client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(code, fail).as_bytes())?;
     }
     Err(error)
 }

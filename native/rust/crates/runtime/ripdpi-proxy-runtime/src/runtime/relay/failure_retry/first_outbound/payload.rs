@@ -74,7 +74,7 @@ pub(in crate::runtime) fn read_first_client_payload(
 ) -> io::Result<FirstOutboundRead<Vec<u8>>> {
     let original_timeout = client.read_timeout()?;
     let mut buffer = vec![0u8; buffer_size];
-    let mut assembler = RuntimeState::first_outbound_request_assembler(hostname_policy);
+    let mut assembler = ripdpi_proxy_runtime_adapter::protocol_payload::OutboundRequestAssembler::new(hostname_policy);
     let mut watch_upstream = true;
     let deferred = upstream.is_some_and(ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred);
     let result = (|| {

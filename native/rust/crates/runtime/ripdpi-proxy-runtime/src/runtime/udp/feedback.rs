@@ -55,7 +55,8 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         state.note_direct_path_udp_failure(entry.host.as_deref(), &entry.target_candidates);
     }
     state.note_adaptive_udp_failure(failed_target, entry.route.group_index, entry.host.as_deref(), payload)?;
-    state.note_evolver_failure(entry.evolution_attempt, RuntimeState::silent_drop_failure_class());
+    state
+        .note_evolver_failure(entry.evolution_attempt, ripdpi_proxy_runtime_adapter::failure::FailureClass::SilentDrop);
     let retry_penalties = state.build_retry_selection_penalties(
         failed_target,
         entry.host.as_deref(),
@@ -68,7 +69,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
             dest: failed_target,
             payload: Some(payload),
             transport: RuntimeTransportProtocol::Udp,
-            trigger: RuntimeState::connect_failure_trigger(),
+            trigger: ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT,
             can_reconnect: true,
             host: entry.host.clone(),
             penalize_strategy_failure: false,
@@ -83,7 +84,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
             failed_target,
             entry.route.group_index,
             next.group_index,
-            RuntimeState::connect_failure_trigger(),
+            ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT,
             entry.host.as_deref(),
         );
     } else {

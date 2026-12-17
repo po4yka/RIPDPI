@@ -532,7 +532,7 @@ fn handle_client_refuses_socks5_udp_associate_for_a_unix_client() {
     client.read_exact(&mut reply).expect("read auth and command replies");
     assert_eq!(reply[..2], [S_VER5, 0]);
     assert_eq!(reply[2], S_VER5);
-    assert_eq!(reply[3], RuntimeState::socks5_command_unsupported_code());
+    assert_eq!(reply[3], ripdpi_proxy_runtime_adapter::model::session::S_ER_CMD);
     proxy_thread.join().expect("proxy thread finished").expect("refusal is a protocol reply");
 }
 
@@ -620,7 +620,7 @@ fn handle_client_sends_socks5_command_unsupported_when_udp_disabled() {
     let mut failure = [0u8; 10];
     client.read_exact(&mut failure).expect("read socks5 failure reply");
     assert_eq!(failure[0], S_VER5);
-    assert_eq!(failure[1], RuntimeState::socks5_command_unsupported_code());
+    assert_eq!(failure[1], ripdpi_proxy_runtime_adapter::model::session::S_ER_CMD);
 }
 
 #[test]

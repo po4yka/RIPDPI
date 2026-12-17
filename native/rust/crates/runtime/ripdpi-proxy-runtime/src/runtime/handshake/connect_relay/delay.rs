@@ -107,7 +107,7 @@ pub(super) fn maybe_delay_connect(
                 Some(&payload),
                 host.as_deref(),
                 RuntimeTransportProtocol::Tcp,
-                RuntimeState::connect_failure_trigger(),
+                ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT,
                 true,
                 None,
             )
@@ -133,7 +133,7 @@ fn read_first_request(
 ) -> io::Result<FirstRequestRead> {
     let original_timeout = client.read_timeout()?;
     let mut buffer = vec![0u8; buffer_size];
-    let mut assembler = RuntimeState::first_outbound_request_assembler(hostname_policy);
+    let mut assembler = ripdpi_proxy_runtime_adapter::protocol_payload::OutboundRequestAssembler::new(hostname_policy);
     let result = (|| {
         loop {
             let now = Instant::now();
@@ -255,7 +255,7 @@ mod tests {
     }
     #[test]
     fn hostless_flow_reassembles_a_client_hello_split_across_reads() {
-        let hello = RuntimeState::build_probe_client_hello("direct.example");
+        let hello = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello("direct.example");
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind client listener");
         let client_addr = listener.local_addr().expect("client listener addr");
         let sent = hello.clone();
@@ -299,7 +299,7 @@ mod tests {
     }
     #[test]
     fn payload_group_still_routes_a_client_that_writes_after_the_server_first_probe() {
-        let hello = RuntimeState::build_probe_client_hello("late.example");
+        let hello = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello("late.example");
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind client listener");
         let client_addr = listener.local_addr().expect("client listener addr");
         let sent = hello.clone();
@@ -357,7 +357,7 @@ mod tests {
     fn unfiltered_syndata_group_reads_the_client_payload_before_connect() {
         use ripdpi_proxy_runtime_adapter::model::config::{OffsetExpr, TcpChainStep, TcpChainStepKind};
 
-        let hello = RuntimeState::build_probe_client_hello("syndata.example");
+        let hello = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello("syndata.example");
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind client listener");
         let client_addr = listener.local_addr().expect("client listener addr");
         let sent = hello.clone();

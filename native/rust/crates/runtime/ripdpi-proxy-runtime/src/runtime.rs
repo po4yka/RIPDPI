@@ -288,7 +288,7 @@ mod tests {
     #[test]
     fn encode_upstream_socks_connect_encodes_ipv6_targets() {
         let target = SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), 8080);
-        let encoded = RuntimeState::encode_upstream_socks_connect(target);
+        let encoded = ripdpi_proxy_runtime_adapter::model::session::encode_upstream_socks_connect(target);
 
         assert_eq!(encoded[..4], [S_VER5, S_CMD_CONN, 0, S_ATP_I6]);
         assert_eq!(&encoded[4..20], &Ipv6Addr::LOCALHOST.octets());
@@ -410,12 +410,18 @@ mod tests {
         for class in penalizing {
             let failure =
                 ClassifiedFailure::new(class, FailureStage::FirstResponse, FailureAction::RetryWithMatchingGroup, "");
-            assert!(RuntimeState::failure_penalizes_strategy(&failure), "{class:?} should penalize");
+            assert!(
+                ripdpi_proxy_runtime_adapter::response_triggers::failure_penalizes_strategy(&failure),
+                "{class:?} should penalize"
+            );
         }
         for class in non_penalizing {
             let failure =
                 ClassifiedFailure::new(class, FailureStage::FirstResponse, FailureAction::RetryWithMatchingGroup, "");
-            assert!(!RuntimeState::failure_penalizes_strategy(&failure), "{class:?} should not penalize");
+            assert!(
+                !ripdpi_proxy_runtime_adapter::response_triggers::failure_penalizes_strategy(&failure),
+                "{class:?} should not penalize"
+            );
         }
     }
 
@@ -446,7 +452,7 @@ mod tests {
             "CapabilitySkipped must not trigger any block-detection signal"
         );
         assert!(
-            !RuntimeState::failure_penalizes_strategy(&failure),
+            !ripdpi_proxy_runtime_adapter::response_triggers::failure_penalizes_strategy(&failure),
             "CapabilitySkipped must not penalise the strategy"
         );
         assert_eq!(failure.class.as_str(), "capability_skipped", "CapabilitySkipped string form must be stable");

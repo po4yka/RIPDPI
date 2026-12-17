@@ -87,7 +87,8 @@ pub(super) fn relay(
         Ok(None) => return Ok(false),
         Err(error) => {
             match reply {
-                SuccessReply::Socks4 => client.write_all(RuntimeState::encode_socks4_reply(false).as_bytes())?,
+                SuccessReply::Socks4 => client
+                    .write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?,
                 SuccessReply::Socks5 => {
                     let code = match error.kind() {
                         io::ErrorKind::PermissionDenied => 2,

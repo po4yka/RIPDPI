@@ -1,12 +1,10 @@
 use ripdpi_proxy_runtime_adapter::model::config::FirstResponseSettings;
+use ripdpi_proxy_runtime_adapter::protocol_payload::FirstResponseBoundaryTracker;
 pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::protocol_payload::tls_server_hello_version;
 #[cfg(test)]
 use ripdpi_proxy_runtime_adapter::protocol_payload::{
     DEFAULT_FAKE_TLS, FIRST_TLS_CLIENT_HELLO_ASSEMBLY_TIMEOUT, FIRST_TLS_CLIENT_HELLO_BYTES_LIMIT,
     OutboundTlsClientHelloAssembler, TlsRecordBoundaryTracker,
-};
-use ripdpi_proxy_runtime_adapter::protocol_payload::{
-    FirstResponseBoundaryTracker, OutboundRequestAssembler, build_probe_client_hello,
 };
 
 pub(in crate::runtime) type RuntimeFirstResponseBoundaryTracker = FirstResponseBoundaryTracker;
@@ -27,12 +25,4 @@ pub(in crate::runtime) fn runtime_first_response_boundary_tracker(
     settings: FirstResponseSettings,
 ) -> RuntimeFirstResponseBoundaryTracker {
     FirstResponseBoundaryTracker::for_request(request, settings)
-}
-
-pub(in crate::runtime) fn runtime_outbound_request_assembler(hostname_policy: bool) -> OutboundRequestAssembler {
-    OutboundRequestAssembler::new(hostname_policy)
-}
-
-pub(in crate::runtime) fn runtime_build_probe_client_hello(domain: &str) -> Vec<u8> {
-    build_probe_client_hello(domain)
 }

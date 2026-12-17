@@ -22,7 +22,7 @@ pub(crate) fn probe_tls_handshake(target: SocketAddr, sni: &str, protect_path: O
         return RuntimeProbeResult::NetworkError("set_timeout_failed");
     }
 
-    let client_hello = RuntimeState::build_probe_client_hello(sni);
+    let client_hello = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello(sni);
     let mut stream = stream;
     if let Err(err) = stream.write_all(&client_hello) {
         return RuntimeState::classify_probe_write_error(&err);

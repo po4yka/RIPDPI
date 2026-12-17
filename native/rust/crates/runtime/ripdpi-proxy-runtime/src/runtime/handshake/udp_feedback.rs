@@ -31,6 +31,11 @@ pub(super) fn new_nonce() -> io::Result<Nonce> {
 
 pub(super) fn reject(client: &mut ClientStream) -> io::Result<()> {
     let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
-    client
-        .write_all(RuntimeState::encode_socks5_reply(RuntimeState::socks5_command_unsupported_code(), fail).as_bytes())
+    client.write_all(
+        ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(
+            ripdpi_proxy_runtime_adapter::model::session::S_ER_CMD,
+            fail,
+        )
+        .as_bytes(),
+    )
 }

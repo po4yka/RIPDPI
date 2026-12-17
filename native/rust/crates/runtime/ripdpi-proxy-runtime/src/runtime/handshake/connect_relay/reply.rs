@@ -3,7 +3,6 @@ use std::io::{self, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
 
 use super::super::protocol_io::HandshakeKind;
-use crate::runtime::state::RuntimeState;
 
 /// Protocol-specific reply sent to the client on successful upstream connect.
 #[derive(Clone)]
@@ -43,14 +42,18 @@ pub(super) fn write_success_reply(
 ) -> io::Result<()> {
     match reply {
         SuccessReply::None | SuccessReply::PlainAddress => Ok(()),
-        SuccessReply::Socks4 => client.write_all(RuntimeState::encode_socks4_reply(true).as_bytes()),
+        SuccessReply::Socks4 => {
+            client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(true).as_bytes())
+        }
         SuccessReply::Socks5 => {
             let reply_addr = upstream
                 .and_then(|u| u.local_addr().ok())
                 .unwrap_or_else(|| SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0));
-            client.write_all(RuntimeState::encode_socks5_reply(0, reply_addr).as_bytes())
+            client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(0, reply_addr).as_bytes())
         }
-        SuccessReply::HttpConnect => client.write_all(RuntimeState::encode_http_connect_reply(true).as_bytes()),
+        SuccessReply::HttpConnect => {
+            client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::http_connect(true).as_bytes())
+        }
     }
 }
 

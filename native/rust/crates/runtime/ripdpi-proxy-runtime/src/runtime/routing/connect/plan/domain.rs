@@ -81,7 +81,10 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
                                 } else {
                                     &err.source
                                 };
-                                let _ = failure.set(RuntimeState::classify_connect_transport_error(source));
+                                let _ = failure.set(ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                                    ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+                                    source,
+                                ));
                             },
                         )?;
                     Ok(Some((stream, start, permit)))
@@ -107,7 +110,10 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
         if error.is_local_failure(false) {
             return Err(error.into_io_error());
         }
-        let failure = RuntimeState::classify_connect_transport_error(&error.source);
+        let failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+            ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+            &error.source,
+        );
         note_block_signal_for_failure(state, host, &failure, error.tcp_total_retransmissions);
         let mut next = HashMap::new();
         for &addr in &addresses {

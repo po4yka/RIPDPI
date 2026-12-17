@@ -157,7 +157,7 @@ pub(super) fn connect_with(
                 Some(&payload),
                 host.as_deref(),
                 RuntimeTransportProtocol::Tcp,
-                RuntimeState::connect_failure_trigger(),
+                ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT,
                 true,
                 None,
             )

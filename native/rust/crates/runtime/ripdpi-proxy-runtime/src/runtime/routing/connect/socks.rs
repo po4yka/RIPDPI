@@ -27,7 +27,7 @@ pub(in crate::runtime::routing::connect) fn connect_via_socks(
         tfo,
         connect_timeout,
         state,
-        RuntimeState::encode_upstream_socks_connect(target),
+        ripdpi_proxy_runtime_adapter::model::session::encode_upstream_socks_connect(target),
         cancelled,
     )
 }
@@ -99,7 +99,7 @@ fn connect_via_socks_request(
 
         refuse_after_shutdown(state)?;
         setup.write_all(&request)?;
-        let reply = RuntimeState::read_upstream_socks_reply(&mut setup)?;
+        let reply = ripdpi_proxy_runtime_adapter::model::session::read_upstream_socks_reply(&mut setup)?;
         setup.check_deadline()?;
         refuse_after_shutdown(state)?;
         if !RuntimeState::upstream_socks_connect_succeeded(&reply) {

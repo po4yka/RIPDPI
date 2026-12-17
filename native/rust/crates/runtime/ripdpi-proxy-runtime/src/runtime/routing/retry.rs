@@ -113,7 +113,10 @@ fn connect_target_with_route_and_egress_mode(
                 if err.is_local_failure(state.shutdown_requested()) {
                     return Err(err.into_io_error());
                 }
-                let mut failure = RuntimeState::classify_connect_transport_error(&err.source);
+                let mut failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                    ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+                    &err.source,
+                );
                 if !state.automatic_retries_paused()
                     && RuntimeState::connect_failure_retries_without_tfo(err.tcp_fast_open_enabled, &failure)
                 {
@@ -134,7 +137,10 @@ fn connect_target_with_route_and_egress_mode(
                                 return Err(fallback_err.into_io_error());
                             }
                             err = fallback_err;
-                            failure = RuntimeState::classify_connect_transport_error(&err.source);
+                            failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                                ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+                                &err.source,
+                            );
                         }
                     }
                 }
@@ -206,7 +212,10 @@ fn reconnect_target_with_tfo_mode(
                 if err.is_local_failure(state.shutdown_requested()) {
                     return Err(err.into_io_error());
                 }
-                let mut failure = RuntimeState::classify_connect_transport_error(&err.source);
+                let mut failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                    ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+                    &err.source,
+                );
                 if allow_tfo
                     && !state.automatic_retries_paused()
                     && RuntimeState::connect_failure_retries_without_tfo(err.tcp_fast_open_enabled, &failure)
@@ -228,7 +237,10 @@ fn reconnect_target_with_tfo_mode(
                                 return Err(fallback_err.into_io_error());
                             }
                             err = fallback_err;
-                            failure = RuntimeState::classify_connect_transport_error(&err.source);
+                            failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                                ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+                                &err.source,
+                            );
                         }
                     }
                 }
@@ -339,8 +351,10 @@ mod tests {
 
     #[test]
     fn retry_without_tfo_depends_on_attempt_using_tfo() {
-        let connect_failure =
-            RuntimeState::classify_connect_transport_error(&io::Error::new(io::ErrorKind::ConnectionRefused, "boom"));
+        let connect_failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+            ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+            &io::Error::new(io::ErrorKind::ConnectionRefused, "boom"),
+        );
         let reset_failure = RuntimeClassifiedFailure::new(
             RuntimeFailureClass::TcpReset,
             RuntimeFailureStage::Connect,
@@ -356,7 +370,10 @@ mod tests {
 
     #[test]
     fn silent_drop_after_tfo_retries_without_tfo_once() {
-        let drop_failure = RuntimeState::classify_connect_transport_error(&io::Error::from(io::ErrorKind::TimedOut));
+        let drop_failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+            ripdpi_proxy_runtime_adapter::failure::FailureStage::Connect,
+            &io::Error::from(io::ErrorKind::TimedOut),
+        );
         assert_eq!(drop_failure.class, RuntimeFailureClass::SilentDrop);
 
         assert!(RuntimeState::connect_failure_retries_without_tfo(true, &drop_failure));

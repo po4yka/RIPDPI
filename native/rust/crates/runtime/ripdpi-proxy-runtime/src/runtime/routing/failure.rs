@@ -36,9 +36,21 @@ mod tests {
 
     #[test]
     fn synthetic_tunnel_dns_targets_do_not_participate_in_strategy_tracking() {
-        assert!(!RuntimeState::should_track_strategy_target(SocketAddr::from(([198, 18, 0, 53], 853))));
-        assert!(!RuntimeState::should_track_strategy_target(SocketAddr::from(([198, 19, 42, 7], 853))));
-        assert!(RuntimeState::should_track_strategy_target(SocketAddr::from(([198, 18, 0, 53], 443))));
-        assert!(RuntimeState::should_track_strategy_target(SocketAddr::from(([142, 251, 127, 84], 443))));
+        assert!(!ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(SocketAddr::from((
+            [198, 18, 0, 53],
+            853
+        ))));
+        assert!(!ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(SocketAddr::from((
+            [198, 19, 42, 7],
+            853
+        ))));
+        assert!(ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(SocketAddr::from((
+            [198, 18, 0, 53],
+            443
+        ))));
+        assert!(ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(SocketAddr::from((
+            [142, 251, 127, 84],
+            443
+        ))));
     }
 }

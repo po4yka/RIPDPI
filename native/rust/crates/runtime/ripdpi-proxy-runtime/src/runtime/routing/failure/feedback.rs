@@ -18,7 +18,7 @@ pub(super) fn record_failure_feedback(
     evolution_attempt: Option<EvolutionAttempt>,
 ) -> io::Result<bool> {
     state.note_retry_failure(target, route.group_index, host, payload, RuntimeTransportProtocol::Tcp)?;
-    let penalize = RuntimeState::failure_penalizes_strategy(failure);
+    let penalize = ripdpi_proxy_runtime_adapter::response_triggers::failure_penalizes_strategy(failure);
     if !penalize {
         state.discard_evolver_attempt(evolution_attempt);
         return Ok(false);

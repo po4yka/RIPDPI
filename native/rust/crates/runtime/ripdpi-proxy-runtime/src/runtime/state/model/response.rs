@@ -5,7 +5,7 @@ use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
 #[cfg(test)]
 use ripdpi_proxy_runtime_adapter::model::session::TriggerEvent;
 use ripdpi_proxy_runtime_adapter::response_triggers::{
-    FirstResponseExchangePolicy, failure_penalizes_strategy, failure_trigger_mask, first_response_exchange_policy,
+    FirstResponseExchangePolicy, failure_trigger_mask, first_response_exchange_policy,
     first_response_exchange_required_with,
 };
 #[cfg(test)]
@@ -28,10 +28,6 @@ pub(in crate::runtime) fn runtime_first_response_exchange_required(
     trigger_supported: impl FnMut(u32) -> io::Result<bool>,
 ) -> io::Result<bool> {
     first_response_exchange_required_with(policy, trigger_supported)
-}
-
-pub(in crate::runtime) fn runtime_failure_penalizes_strategy(failure: &ClassifiedFailure) -> bool {
-    failure_penalizes_strategy(failure)
 }
 
 pub(in crate::runtime) fn runtime_failure_trigger_mask(failure: &ClassifiedFailure) -> u32 {

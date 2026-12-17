@@ -184,7 +184,7 @@ impl FirstResponseReader {
                     Ok(self.finish_collected(state, target, request, host, expired))
                 }
                 Ok(0) => Ok(FirstResponse::Failure {
-                    failure: RuntimeState::classify_first_response_closed_before_response(),
+                    failure: ripdpi_proxy_runtime_adapter::failure::classify_first_response_closed_before_response(),
                     response_bytes: None,
                 }),
                 Ok(n) => {
@@ -208,13 +208,17 @@ impl FirstResponseReader {
                         Ok(self.finish_collected(state, target, request, host, true))
                     } else if self.tls_partial.inspecting_response(&self.collected) {
                         // A socket I/O timeout is a transport source, not an inspection deadline.
-                        let failure = RuntimeState::classify_first_response_transport_error(&err);
+                        let failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                            ripdpi_proxy_runtime_adapter::failure::FailureStage::FirstResponse,
+                            &err,
+                        );
                         Ok(FirstResponse::Failure { failure, response_bytes: None })
                     } else if self.tls_partial.waiting_for_tls_record() {
                         self.timeout_count += 1;
                         if self.timeout_count >= state.relay_first_response_timeout_count_limit() {
                             Ok(FirstResponse::Failure {
-                                failure: RuntimeState::classify_first_response_partial_tls_timeout(),
+                                failure:
+                                    ripdpi_proxy_runtime_adapter::failure::classify_first_response_partial_tls_timeout(),
                                 response_bytes: None,
                             })
                         } else {
@@ -226,7 +230,10 @@ impl FirstResponseReader {
                         // silent drop so the no-TFO retry can run.
                         || ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred(upstream)
                     {
-                        let failure = RuntimeState::classify_first_response_transport_error(&err);
+                        let failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                            ripdpi_proxy_runtime_adapter::failure::FailureStage::FirstResponse,
+                            &err,
+                        );
                         Ok(FirstResponse::Failure { failure, response_bytes: None })
                     } else {
                         Ok(FirstResponse::NoData)
@@ -244,7 +251,10 @@ impl FirstResponseReader {
                             | io::ErrorKind::HostUnreachable
                     ) =>
                 {
-                    let failure = RuntimeState::classify_first_response_transport_error(&err);
+                    let failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+                        ripdpi_proxy_runtime_adapter::failure::FailureStage::FirstResponse,
+                        &err,
+                    );
                     Ok(FirstResponse::Failure { failure, response_bytes: None })
                 }
                 Err(err) => Err(err),

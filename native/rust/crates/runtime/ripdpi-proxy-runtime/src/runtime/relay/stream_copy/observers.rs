@@ -108,7 +108,10 @@ pub(super) fn observe_rotation_transport_failure(
         Err(_) => return,
     };
     let host = remembered_host_value(remembered_host);
-    let failure = RuntimeState::classify_first_response_transport_error(&err);
+    let failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
+        ripdpi_proxy_runtime_adapter::failure::FailureStage::FirstResponse,
+        &err,
+    );
     let retrans_delta = relay_platform::relay_tcp_total_retransmissions(reader)
         .ok()
         .flatten()

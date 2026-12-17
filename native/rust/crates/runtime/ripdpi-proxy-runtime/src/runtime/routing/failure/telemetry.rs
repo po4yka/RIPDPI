@@ -12,7 +12,7 @@ pub(in crate::runtime) fn emit_failure_classified(
     failure: &RuntimeClassifiedFailure,
     host: Option<&str>,
 ) {
-    if !RuntimeState::should_track_strategy_target(target) || !state.reports_failures() {
+    if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) || !state.reports_failures() {
         return;
     }
     state.note_failure_classified(target, failure, host);

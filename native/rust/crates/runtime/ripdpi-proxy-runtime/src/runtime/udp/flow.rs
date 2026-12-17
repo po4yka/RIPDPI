@@ -131,7 +131,11 @@ pub(super) fn udp_flow_at_capacity<T>(
     flow_key: &UdpFlowKey,
     flow_limit: usize,
 ) -> bool {
-    RuntimeState::udp_flow_at_capacity(flow_state.contains_key(flow_key), flow_state.len(), flow_limit)
+    ripdpi_proxy_runtime_adapter::model::config::udp_flow_at_capacity(
+        flow_state.contains_key(flow_key),
+        flow_state.len(),
+        flow_limit,
+    )
 }
 
 pub(super) fn drain_errors(

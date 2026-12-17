@@ -152,16 +152,10 @@ impl RuntimeState {
             telemetry.on_telegram_dc_detected(target, dc);
         }
     }
-    pub(in crate::runtime) fn detect_telegram_dc(target: SocketAddr) -> Option<u8> {
-        runtime_detect_telegram_dc(target)
-    }
-    pub(in crate::runtime) fn telegram_dc_host(dc: u8) -> String {
-        runtime_telegram_dc_host(dc)
-    }
     pub(in crate::runtime) fn telegram_dc_host_hint(&self, target: SocketAddr) -> Option<String> {
-        let dc = Self::detect_telegram_dc(target)?;
+        let dc = ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(target)?;
         self.note_telegram_dc_detected(target, dc);
-        Some(Self::telegram_dc_host(dc))
+        Some(ripdpi_proxy_runtime_adapter::ws_bootstrap::telegram_dc_host(dc))
     }
     pub(in crate::runtime) fn note_ws_tunnel_escalation(&self, target: SocketAddr, dc: u8, success: bool) {
         if let Some(telemetry) = self.control.telemetry() {
@@ -197,14 +191,6 @@ impl RuntimeState {
     }
     pub(in crate::runtime) fn classify_first_outbound_payload(&self, payload: &[u8]) -> OutboundPayloadInfo {
         runtime_classify_first_outbound_payload(&self.relay.first_outbound_payload_policy, payload)
-    }
-    pub(in crate::runtime) fn first_outbound_request_assembler(
-        hostname_policy: bool,
-    ) -> ripdpi_proxy_runtime_adapter::protocol_payload::OutboundRequestAssembler {
-        runtime_outbound_request_assembler(hostname_policy)
-    }
-    pub(in crate::runtime) fn build_probe_client_hello(domain: &str) -> Vec<u8> {
-        runtime_build_probe_client_hello(domain)
     }
     pub(in crate::runtime) fn new_session_state() -> RuntimeSessionState {
         RuntimeSessionState(new_session_state())

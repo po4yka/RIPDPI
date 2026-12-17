@@ -417,7 +417,7 @@ fn ipv6_payload_group_is_selected_after_the_ipv4_candidate_refuses() {
         config.groups.push(payload_group);
         let host = "dual.test";
         let state = RuntimeState::test(config).with_domain_candidates(vec![first, winner], Some(host.into()));
-        let hello = RuntimeState::build_probe_client_hello(host);
+        let hello = ripdpi_proxy_runtime_adapter::protocol_payload::build_probe_client_hello(host);
         let (mut peer, client) = pair();
         peer.write_all(&hello).unwrap();
         let mut client = ClientStream::Tcp(client);

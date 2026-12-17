@@ -433,19 +433,19 @@ pub(super) mod tests {
     fn detect_telegram_dc_extracts_dc_number_from_known_ipv4_target() {
         let target = SocketAddr::from((Ipv4Addr::new(149, 154, 167, 91), 443));
 
-        assert_eq!(RuntimeState::detect_telegram_dc(target), Some(4));
+        assert_eq!(ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(target), Some(4));
     }
 
     #[test]
     fn detect_telegram_dc_extracts_dc_number_from_known_ipv6_target() {
         let target = SocketAddr::new("2001:67c:4e8::1".parse::<IpAddr>().expect("parse Telegram v6"), 443);
 
-        assert_eq!(RuntimeState::detect_telegram_dc(target), Some(2));
+        assert_eq!(ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(target), Some(2));
     }
 
     #[test]
     fn telegram_dc_host_formats_virtual_hostname() {
-        assert_eq!(RuntimeState::telegram_dc_host(4), "telegram-dc4");
+        assert_eq!(ripdpi_proxy_runtime_adapter::ws_bootstrap::telegram_dc_host(4), "telegram-dc4");
     }
 
     #[test]
