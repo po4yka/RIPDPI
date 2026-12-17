@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-exclude = ["vendor/shadowsocks", "vendor/quinn-proto", "vendor/russh", "vendor/tungstenite"]
+exclude = ["vendor/shadowsocks", "vendor/quinn-proto", "vendor/russh", "vendor/tungstenite", "vendor/boringtun", "vendor/smoltcp"]
 members = [
     "vendor/paste",
     "crates/android/android-support",
@@ -241,7 +241,7 @@ ripdpi-network-time = { path = "crates/foundation/ripdpi-network-time" }
 ripdpi-wireguard-ws = { path = "crates/wireguard/ripdpi-wireguard-ws" }
 ripdpi-ssh = { path = "crates/protocols/ripdpi-ssh" }
 # Exact pin: vendor/russh carries local patches against this release (README.ripdpi.md).
-russh = "=0.66.2"
+russh = { path = "vendor/russh", version = "=0.66.2" }
 criterion = { version = "0.8", features = ["html_reports"] }
 enum-map = "3"
 arti-client = { version = "0.49.0", default-features = false, features = ["tokio", "rustls", "pt-client", "bridge-client", "onion-service-client", "static-sqlite"] }
@@ -297,7 +297,7 @@ rustix = { version = "1.1", default-features = false, features = ["std", "net"] 
 # hickory-dns/hickory-dns#3743. Return to crates.io when the fix is released.
 hickory-proto = { git = "https://github.com/hickory-dns/hickory-dns.git", rev = "ac6cc706d9641ce8440bd20e2da20d51b522555f", default-features = false, features = ["std"] }
 hickory-resolver = { git = "https://github.com/hickory-dns/hickory-dns.git", rev = "ac6cc706d9641ce8440bd20e2da20d51b522555f", default-features = false, features = ["tls-ring", "https-ring", "tokio", "webpki-roots"] }
-smoltcp = { version = "0.14", default-features = false, features = ["std", "async", "medium-ip", "proto-ipv4", "proto-ipv6", "socket-tcp", "socket-udp"] }
+smoltcp = { path = "vendor/smoltcp", version = "0.14", default-features = false, features = ["std", "async", "medium-ip", "proto-ipv4", "proto-ipv6", "socket-tcp", "socket-udp"] }
 thiserror = "2"
 data-encoding = "2.11"
 subtle = "2.6"
@@ -641,14 +641,11 @@ crates = [
 
 [patch.crates-io]
 paste = { path = "vendor/paste" }
-russh = { path = "vendor/russh" }
 tor-dirmgr = { path = "vendor/tor-dirmgr" }
 tor-ptmgr = { path = "vendor/tor-ptmgr" }
 h3 = { path = "vendor/h3" }
 quinn-proto = { path = "vendor/quinn-proto" }
 boring-sys = { path = "vendor/boring-sys" }
-boringtun = { path = "vendor/boringtun" }
-smoltcp = { path = "vendor/smoltcp" }
 sysinfo = { path = "vendor/sysinfo" }
 
 tungstenite = { path = "vendor/tungstenite" }

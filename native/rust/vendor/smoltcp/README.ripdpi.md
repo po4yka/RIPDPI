@@ -7,7 +7,7 @@ This directory contains the published smoltcp 0.14.0 package.
 - Upstream revision: `cbfe05f835cfc75bf781addc1c0eb2e1a0df1ea3`
 - License: 0BSD. See [LICENSE-0BSD.txt](LICENSE-0BSD.txt).
 
-The application uses this source through its root `[patch.crates-io]` entry.
+The application uses this source as a path dependency of the workspace.
 The package version and production dependency requirements are unchanged.
 The standalone workspace keeps upstream test dependencies outside the application
 workspace. Its lockfile is copied from the published archive.
