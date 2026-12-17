@@ -126,3 +126,27 @@ impl CandidateRefusalTrials {
         }
     }
 }
+
+pub(in crate::runtime) struct ClientSlotGuard {
+    active: Arc<AtomicUsize>,
+}
+
+impl ClientSlotGuard {
+    pub(in crate::runtime) fn acquire(active: Arc<AtomicUsize>, limit: usize) -> Option<Self> {
+        loop {
+            let current = active.load(Ordering::Relaxed);
+            if current >= limit {
+                return None;
+            }
+            if active.compare_exchange(current, current + 1, Ordering::AcqRel, Ordering::Relaxed).is_ok() {
+                return Some(Self { active });
+            }
+        }
+    }
+}
+
+impl Drop for ClientSlotGuard {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::AcqRel);
+    }
+}

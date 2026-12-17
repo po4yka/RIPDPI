@@ -57,6 +57,12 @@ impl RuntimeState {
     pub(in crate::runtime) fn proxy_auth_token(&self) -> Option<&str> {
         self.handshake.settings.auth_token.as_deref()
     }
+    pub(in crate::runtime) fn resolved_domain_targets_allowed(&self) -> bool {
+        self.listener_is_private_endpoint() && self.proxy_auth_token().is_some()
+    }
+    fn local_lookup_allowed(&self) -> bool {
+        self.remote_dns_upstream().is_none() && !self.listener_is_unix()
+    }
     pub(in crate::runtime) fn udp_associate_enabled(&self) -> bool {
         self.handshake.settings.udp_associate_enabled
     }
@@ -215,9 +221,13 @@ impl RuntimeState {
             return None;
         }
         let session_config = self.handshake.settings.session_config;
-        if let Some(addresses) =
-            self.client_local_addresses(host, session_config.ipv6, session_config.resolve, &cancelled)
-        {
+        if let Some(addresses) = self.client_local_addresses(
+            host,
+            session_config.ipv6,
+            session_config.resolve,
+            self.local_lookup_allowed(),
+            &cancelled,
+        ) {
             return addresses.into_iter().next().map(|ip| SocketAddr::new(ip, 0));
         }
         let protect_path = self.handshake_protect_path();
@@ -295,7 +305,9 @@ impl RuntimeState {
             return Vec::new();
         }
         let config = self.handshake.settings.session_config;
-        if let Some(addresses) = self.client_local_addresses(host, config.ipv6, config.resolve, &cancelled) {
+        if let Some(addresses) =
+            self.client_local_addresses(host, config.ipv6, config.resolve, self.local_lookup_allowed(), &cancelled)
+        {
             return addresses;
         }
         self.dns_lookup(host, self.handshake_protect_path().as_deref())

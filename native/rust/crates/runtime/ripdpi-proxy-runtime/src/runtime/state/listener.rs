@@ -99,10 +99,10 @@ impl RuntimeState {
     pub(in crate::runtime) fn set_unix_listener_binding(&mut self) {
         self.listener.binding = Some(ListenerBinding::Unix);
     }
-    pub(in crate::runtime) fn listener_is_unix(&self) -> bool {
+    pub(super) fn listener_is_unix(&self) -> bool {
         matches!(self.listener.binding, Some(ListenerBinding::Unix))
     }
-    pub(in crate::runtime) fn listener_bound_to_loopback(&self) -> bool {
+    fn listener_bound_to_loopback(&self) -> bool {
         match self.listener.binding {
             Some(ListenerBinding::Unix) => true,
             Some(ListenerBinding::Tcp { addr, .. }) => addr.ip().to_canonical().is_loopback(),
@@ -143,10 +143,8 @@ impl RuntimeState {
         }
         Ok(())
     }
-    pub(in crate::runtime) fn resolved_domain_targets_allowed(&self) -> bool {
-        self.listener_bound_to_loopback()
-            && (self.listener_is_unix() || self.listener.settings.bind_addr.port() == 0)
-            && self.proxy_auth_token().is_some()
+    pub(super) fn listener_is_private_endpoint(&self) -> bool {
+        self.listener_bound_to_loopback() && (self.listener_is_unix() || self.listener.settings.bind_addr.port() == 0)
     }
     pub(in crate::runtime) fn listener_client_capacity(&self) -> usize {
         self.listener.settings.client_capacity
@@ -217,30 +215,6 @@ impl RuntimeState {
         if let Some(telemetry) = self.control.telemetry() {
             telemetry.on_client_error(error);
         }
-    }
-}
-
-pub(in crate::runtime) struct ClientSlotGuard {
-    active: Arc<AtomicUsize>,
-}
-
-impl ClientSlotGuard {
-    pub(in crate::runtime) fn acquire(active: Arc<AtomicUsize>, limit: usize) -> Option<Self> {
-        loop {
-            let current = active.load(Ordering::Relaxed);
-            if current >= limit {
-                return None;
-            }
-            if active.compare_exchange(current, current + 1, Ordering::AcqRel, Ordering::Relaxed).is_ok() {
-                return Some(Self { active });
-            }
-        }
-    }
-}
-
-impl Drop for ClientSlotGuard {
-    fn drop(&mut self) {
-        self.active.fetch_sub(1, Ordering::AcqRel);
     }
 }
 

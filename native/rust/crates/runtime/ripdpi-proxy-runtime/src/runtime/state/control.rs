@@ -354,6 +354,7 @@ impl RuntimeState {
         host: &str,
         ipv6: bool,
         resolve: bool,
+        lookup_allowed: bool,
         cancelled: &dyn Fn() -> bool,
     ) -> Option<Vec<IpAddr>> {
         if let Ok(ip) = host.parse() {
@@ -376,7 +377,7 @@ impl RuntimeState {
                     && label.len() <= 63
                     && label.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
             });
-        if !valid || self.remote_dns_upstream().is_some() || self.listener_is_unix() {
+        if !valid || !lookup_allowed {
             return Some(Vec::new());
         }
         Some(self.lookup_on_selected_network(host, ipv6, cancelled).unwrap_or_default())

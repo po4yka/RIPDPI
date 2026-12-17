@@ -143,7 +143,8 @@ mod route_selection;
 mod silent_retries;
 mod udp;
 
-pub(super) use listener::{ClientSlotGuard, close_rejected_client, is_device_local_target_for};
+pub(super) use limits::ClientSlotGuard;
+pub(super) use listener::{close_rejected_client, is_device_local_target_for};
 
 pub(in crate::runtime) fn now_epoch_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or_default(|duration| duration.as_millis() as u64)
