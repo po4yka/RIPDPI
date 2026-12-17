@@ -80,6 +80,7 @@ done
 
 # RIPDPI_CROSS_CHECK_TARGETS narrows the checked ABIs. CI checks one 64-bit
 # and one 32-bit ABI, because rust-native-packaging builds all four.
+cd "$repo_root/native/rust"
 read -r -a check_targets <<< "${RIPDPI_CROSS_CHECK_TARGETS:-aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android}"
 for target in "${check_targets[@]}"; do
   if [[ -z "${CLANG_TARGETS[$target]+x}" ]]; then
