@@ -1,7 +1,7 @@
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use tokio::sync::{Notify, RwLock, RwLockWriteGuard};
+use tokio::sync::{Notify, RwLock};
 
 use crate::RelayOpenError;
 
@@ -64,7 +64,8 @@ impl PoolLifecycle {
 
     /// # Cancel safety:
     /// cancel-safe: closure persists and unfinished operations keep their read guards.
-    pub(crate) async fn drain(&self) -> RwLockWriteGuard<'_, ()> {
-        self.opens.write().await
+    pub(crate) async fn drain<T>(&self, cleanup: impl Future<Output = T>) -> T {
+        let _drained = self.opens.write().await;
+        cleanup.await
     }
 }

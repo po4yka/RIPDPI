@@ -78,10 +78,14 @@ where
             permits.close();
         }
         self.inner.openings.close();
-        let _cleanup = self.inner.lifecycle.drain().await;
-        self.inner.factory.shutdown().await?;
-        self.inner.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).cached_session = None;
-        Ok(())
+        self.inner
+            .lifecycle
+            .drain(async {
+                self.inner.factory.shutdown().await?;
+                self.inner.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).cached_session = None;
+                Ok(())
+            })
+            .await
     }
 
     pub fn capabilities(&self) -> RelayCapabilities {
