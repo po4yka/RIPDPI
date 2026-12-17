@@ -28,6 +28,12 @@ and the `native/rust/crates/` tree.
   calls `configure_builder`, `build_connector`, `apply_kem_groups`,
   `install_cert_blocklist`, or the `*_boring` ECH methods enables it. See
   [ADR 0037](../adr/0037-tls-profiles-boring-feature.md).
+- `ripdpi-relay-tls-transports`, `ripdpi-relay-core`, and
+  `ripdpi-relay-session` compile the Tor backend (`ripdpi-tor`, Arti) only with
+  their `tor` cargo feature (off by default). `ripdpi-relay-android` enables
+  it. Without the feature a Tor configuration fails at backend construction
+  with an `io::Error` whose source has `io::ErrorKind::Unsupported`. See
+  [ADR 0038](../adr/0038-tor-relay-cargo-feature.md).
 - `[workspace.metadata.ripdpi.group-dependencies]` is the one table of allowed
   dependency edges between crate groups (see [§3](#3-dependency-direction)).
 

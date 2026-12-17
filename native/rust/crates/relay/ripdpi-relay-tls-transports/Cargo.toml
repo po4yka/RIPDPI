@@ -13,7 +13,7 @@ ripdpi-anytls = { workspace = true }
 ripdpi-shadowtls = { workspace = true }
 ripdpi-shadowsocks = { workspace = true }
 ripdpi-snell = { workspace = true }
-ripdpi-tor = { workspace = true }
+ripdpi-tor = { workspace = true, optional = true }
 ripdpi-trojan = { workspace = true }
 ripdpi-mieru = { workspace = true }
 ripdpi-network-time = { workspace = true }
@@ -22,6 +22,9 @@ ripdpi-vless = { workspace = true }
 ripdpi-native-protect = { workspace = true }
 rand = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "net", "sync", "time"] }
+
+[features]
+tor = ["dep:ripdpi-tor"]
 
 [lints]
 workspace = true

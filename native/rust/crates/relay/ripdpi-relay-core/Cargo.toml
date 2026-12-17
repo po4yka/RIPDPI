@@ -21,7 +21,11 @@ tokio-util = { workspace = true, features = ["rt"] }
 tracing = { workspace = true }
 url = { workspace = true }
 
+[features]
+tor = ["ripdpi-relay-tls-transports/tor"]
+
 [dev-dependencies]
+ripdpi-relay-core = { workspace = true, features = ["tor"] }
 ripdpi-native-log = { workspace = true }
 local-network-fixture = { workspace = true }
 ripdpi-native-protect = { workspace = true }

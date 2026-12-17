@@ -6489,6 +6489,7 @@ dependencies = [
  "ripdpi-masque",
  "ripdpi-native-log",
  "ripdpi-native-protect",
+ "ripdpi-relay-core",
  "ripdpi-relay-mux",
  "ripdpi-relay-tls-transports",
  "ripdpi-shadowtls",

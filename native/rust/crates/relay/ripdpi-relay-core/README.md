@@ -48,7 +48,7 @@ for the privileged path it does not use.
 The Tor relay backend landed as `RelayBackendConfig::Tor`, `RelayKind::Tor`,
 `RelayBackend::Tor`, and the `ripdpi-tor` crate. It wraps Arti (`arti-client`)
 and adapts `TorClient::connect((host, port)) -> DataStream` to relay-core's
-`connect_tcp(target) -> BoxedIo`.
+`connect_tcp(target) -> BoxedIo`. The backend is compiled only with the `tor` cargo feature (off by default, enabled by `ripdpi-relay-android` through `ripdpi-relay-session`); without it a Tor configuration fails at backend construction with an `io::Error` whose source has `io::ErrorKind::Unsupported` ([ADR 0038](../../../../../docs/adr/0038-tor-relay-cargo-feature.md)). The tests of this crate enable the feature through a dev-dependency on the crate itself.
 
 Non-goals for this backend are UDP over Tor (`udp_capable=false`), running a Tor relay or onion service, replacing the fast proxy relays as the default, custom Tor path policy, and bundling PT implementations inside Arti. In censored profiles, Tor bootstrap must start through configured bridges plus external PT binaries; direct directory bootstrap is not an acceptable fallback for the bridge+PT profile path.
 

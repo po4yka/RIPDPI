@@ -1694,6 +1694,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-tls-profiles --locked
 
+      - name: Check relay crates (tor OFF)
+        if: ${{ !cancelled() }}
+        run: |
+          cargo test --manifest-path native/rust/Cargo.toml -p ripdpi-relay-tls-transports --locked
+          cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-relay-core --locked
+          cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-relay-session --locked
+
       - uses: ./.github/actions/upload-build-observability
         if: always()
         with:

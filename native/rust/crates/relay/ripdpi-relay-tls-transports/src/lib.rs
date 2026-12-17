@@ -9,6 +9,10 @@ mod shadowsocks;
 mod shadowtls;
 mod snell;
 mod ssh;
+#[cfg(feature = "tor")]
+mod tor;
+#[cfg(not(feature = "tor"))]
+#[path = "tor_disabled.rs"]
 mod tor;
 mod trojan;
 mod util;
