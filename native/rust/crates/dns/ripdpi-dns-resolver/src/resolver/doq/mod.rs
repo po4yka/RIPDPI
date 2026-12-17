@@ -7,6 +7,7 @@ use rustls::ClientConfig;
 use tokio::time::{Instant as Deadline, timeout};
 
 use super::EncryptedDnsResolver;
+use super::state::DoqState;
 use crate::types::{
     DoqErrorKind, EncryptedDnsConnectHooks, EncryptedDnsEndpoint, EncryptedDnsError, EncryptedDnsTransport,
 };
@@ -19,14 +20,6 @@ use errors::{connection_error, read_error, read_exact_error, write_error};
 const DOQ_CONNECT_FAILURE_BACKOFF: Duration = Duration::from_secs(2);
 const DOQ_REQUEST_CANCELLED: quinn::VarInt = quinn::VarInt::from_u32(3);
 const DOQ_STREAM_RECEIVE_WINDOW: u32 = 2 + 65_535;
-
-#[derive(Debug)]
-pub(crate) struct DoqState {
-    pub(crate) runtime: tokio::runtime::Id,
-    pub(crate) endpoint: quinn::Endpoint,
-    pub(crate) connection: Option<quinn::Connection>,
-    pub(crate) connect_failed_at: Option<tokio::time::Instant>,
-}
 
 struct DoqQueryStreams {
     send: quinn::SendStream,
@@ -306,12 +299,8 @@ fn build_doq_endpoint(
 }
 
 fn bind_doq_endpoint(bind_addr: SocketAddr, connect_hooks: &EncryptedDnsConnectHooks) -> io::Result<quinn::Endpoint> {
-    if let Some(binder) = &connect_hooks.direct_udp_binder {
-        let socket = binder(bind_addr)?;
+    if let Some(socket) = connect_hooks.bind_direct_udp(bind_addr)? {
         return quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, Arc::new(quinn::TokioRuntime));
-    }
-    if connect_hooks.requires_direct_udp_binder() {
-        return Err(io::Error::new(io::ErrorKind::NotConnected, "direct UDP binder is required"));
     }
     // allow: hook-gated fallback — binds an unprotected UDP socket only when no
     // protected binder is supplied AND none is required (non-VPN / no active TUN

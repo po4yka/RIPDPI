@@ -138,8 +138,8 @@ impl EncryptedDnsResolver {
 }
 
 fn build_dot_connector_builder(hooks: &EncryptedDnsConnectHooks) -> Result<SslConnectorBuilder, EncryptedDnsError> {
-    if let Some(factory) = &hooks.dot_tls_connector_builder {
-        return factory().map_err(|error| EncryptedDnsError::Tls(format!("DoT TLS builder: {error}")));
+    if let Some(built) = hooks.dot_tls_builder() {
+        return built.map_err(|error| EncryptedDnsError::Tls(format!("DoT TLS builder: {error}")));
     }
 
     let builder = ripdpi_tls_profiles::configure_builder("chrome_stable")

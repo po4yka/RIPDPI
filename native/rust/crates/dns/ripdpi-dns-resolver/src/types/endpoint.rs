@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use crate::odoh::OdohConfigSource;
 
-pub const DOT_DEFAULT_PORT: u16 = 853;
-pub const DOQ_DEFAULT_PORT: u16 = 853;
+const DOT_DEFAULT_PORT: u16 = 853;
+const DOQ_DEFAULT_PORT: u16 = 853;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EncryptedDnsProtocol {

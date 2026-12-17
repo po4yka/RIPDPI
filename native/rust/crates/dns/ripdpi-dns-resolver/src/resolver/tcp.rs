@@ -76,11 +76,8 @@ impl<'a> TcpDialer<'a> {
         ips: Vec<IpAddr>,
         record_success: bool,
     ) -> Result<TokioTcpStream, EncryptedDnsError> {
-        if let Some(connector) = &self.inner.connect_hooks.direct_tcp_connector {
+        if let Some(connector) = self.inner.connect_hooks.direct_tcp()? {
             return hooks::connect_tokio_tcp_with_hook(self.inner, ips, record_success, connector.clone()).await;
-        }
-        if self.inner.connect_hooks.requires_direct_tcp_connector() {
-            return Err(EncryptedDnsError::Request("direct TCP connector is required".to_string()));
         }
         bootstrap::connect_direct_tcp_with(self.inner, ips, record_success, tokio_connect::connect).await
     }
@@ -90,10 +87,8 @@ impl<'a> TcpDialer<'a> {
     pub(super) async fn connect_doh_tcp(&self) -> Result<BoxedDnsTcpStream, EncryptedDnsError> {
         match &self.inner.transport {
             EncryptedDnsTransport::Direct => {
-                if let Some(connector) = &self.inner.connect_hooks.direct_tcp_connector {
+                if let Some(connector) = self.inner.connect_hooks.direct_tcp()? {
                     hooks::connect_boxed_tcp_with_hook(self.inner, connector.clone()).await
-                } else if self.inner.connect_hooks.requires_direct_tcp_connector() {
-                    Err(EncryptedDnsError::Request("direct TCP connector is required".to_string()))
                 } else {
                     self.connect_plain_tcp().await.map(|stream| Box::new(stream) as BoxedDnsTcpStream)
                 }
@@ -133,18 +128,21 @@ impl<'a> TcpDialer<'a> {
             .map_err(|err| EncryptedDnsError::Request(err.to_string()))?
             .next()
             .ok_or_else(|| EncryptedDnsError::Request("no socket addresses resolved".to_string()))?;
-        if let Some(connector) = &self.inner.connect_hooks.direct_tcp_connector {
-            let connector = connector.clone();
-            let timeout = self.inner.timeout;
-            return socks5::connect_socks5_tcp_with(self.inner, ips, record_success, proxy_target, move |target| {
-                hooks::connect_tokio_tcp_target_with_hook(connector.clone(), target, timeout)
-            })
-            .await;
-        }
-        if self.inner.connect_hooks.requires_direct_tcp_connector() && !proxy_target.ip().is_loopback() {
-            return Err(EncryptedDnsError::Request(
-                "direct TCP connector is required for non-loopback SOCKS5 proxy".to_string(),
-            ));
+        match self.inner.connect_hooks.direct_tcp() {
+            Ok(Some(connector)) => {
+                let connector = connector.clone();
+                let timeout = self.inner.timeout;
+                return socks5::connect_socks5_tcp_with(self.inner, ips, record_success, proxy_target, move |target| {
+                    hooks::connect_tokio_tcp_target_with_hook(connector.clone(), target, timeout)
+                })
+                .await;
+            }
+            Err(_) if !proxy_target.ip().is_loopback() => {
+                return Err(EncryptedDnsError::Request(
+                    "direct TCP connector is required for non-loopback SOCKS5 proxy".to_string(),
+                ));
+            }
+            _ => {}
         }
         socks5::connect_socks5_tcp_with(self.inner, ips, record_success, proxy_target, tokio_connect::connect).await
     }

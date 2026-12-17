@@ -10,7 +10,6 @@ use tokio::runtime::Runtime;
 use tokio::sync::Mutex as AsyncMutex;
 
 use super::connection::ConnectionPool;
-use super::doq::DoqState;
 use super::dot_connection::DotConnection;
 use crate::health::HealthRegistry;
 use crate::transport::{
@@ -54,6 +53,14 @@ impl DohH2Connection {
     }
 }
 
+#[derive(Debug)]
+pub(in crate::resolver) struct DoqState {
+    pub(in crate::resolver) runtime: tokio::runtime::Id,
+    pub(in crate::resolver) endpoint: quinn::Endpoint,
+    pub(in crate::resolver) connection: Option<quinn::Connection>,
+    pub(in crate::resolver) connect_failed_at: Option<tokio::time::Instant>,
+}
+
 /// A DNSCrypt certificate and its fetch time as (monotonic, Unix seconds).
 pub(crate) type DnsCryptCacheEntry = (DnsCryptCachedCertificate, Option<(Instant, u32)>);
 
@@ -92,7 +99,7 @@ pub(crate) struct ResolverInner {
     pub(crate) health: Option<HealthRegistry>,
     pub(crate) network_scope: ResolverNetworkScope,
     /// Built on first use inside the runtime that drives it, and rebuilt when a query runs on another one.
-    pub(crate) doq: AsyncMutex<Option<DoqState>>,
+    pub(super) doq: AsyncMutex<Option<DoqState>>,
     /// Runtime reused by every blocking exchange, so state such as the DoQ endpoint outlives one call.
     pub(crate) blocking_runtime: OnceLock<BlockingRuntime>,
 }
@@ -208,7 +215,7 @@ fn build_doh_client_for_endpoint(
     if !matches!(endpoint.protocol, EncryptedDnsProtocol::Doh | EncryptedDnsProtocol::Odoh) {
         return Ok((None, None));
     }
-    let hooked = connect_hooks.has_direct_tcp_connector() || connect_hooks.requires_direct_tcp_connector();
+    let hooked = !matches!(connect_hooks.direct_tcp(), Ok(None));
     let needs_hook = match transport {
         EncryptedDnsTransport::Direct => true,
         EncryptedDnsTransport::Socks5 { host, .. } => {
