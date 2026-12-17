@@ -5,6 +5,8 @@ use super::{
     UdpChainStep, UpstreamSocksConfig, WsizeConfig,
 };
 
+mod action_defaults;
+
 /// Largest accepted DummyPrepend count per step and across one UDP chain.
 pub const MAX_DUMMY_PREPEND_COUNT: i32 = 64;
 
