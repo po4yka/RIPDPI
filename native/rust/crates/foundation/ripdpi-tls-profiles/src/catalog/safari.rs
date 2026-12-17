@@ -10,9 +10,7 @@
 //! Its captured extension set and order equal `firefox_stable`'s, so its name
 //! must not be used as evidence of Safari browser parity.
 
-use boring::ssl::SslVersion;
-
-use crate::profile::ProfileConfig;
+use crate::profile::{ProfileConfig, TlsVersion};
 
 /// Safari-labelled TLS profile: AES-GCM prioritized, includes P-521,
 /// no GREASE (unlike real Safari), no extension permutation.
@@ -41,8 +39,8 @@ pub const SAFARI_LATEST: ProfileConfig = ProfileConfig {
     alpn: &[b"h2", b"http/1.1"],
     grease_enabled: false,
     permute_extensions: false,
-    min_version: SslVersion::TLS1_2,
-    max_version: SslVersion::TLS1_3,
+    min_version: TlsVersion::Tls12,
+    max_version: TlsVersion::Tls13,
     client_hello_size_hint: 498,
     ja3_parity_target: "safari-stable",
     ja4_parity_target: "safari-stable",

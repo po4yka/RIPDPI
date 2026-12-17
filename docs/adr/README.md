@@ -40,6 +40,7 @@ This directory indexes protocol and architecture decisions that should be treate
 | [ADR 0034: dpi model payload projections](0034-dpi-model-payload-projections.md) | Accepted | 2026-12-05 | `TcpChainStep::typed_payload()` is the one read projection of a step's payload family and `from_typed_step` the one production write entry; the per-family getters are removed and the default-value constructors are crate-private. |
 | [ADR 0035: living specs and a plain backlog replace OpenSpec and taskctl](0035-living-specs-replace-openspec.md) | Accepted | 2026-12-14 | Behavior lives in `docs/specs/`, updated in the commit that changes it; tasks are status-free files deleted when done. |
 | [ADR 0036: rustls uses the aws-lc-rs crypto provider](0036-rustls-aws-lc-rs-provider.md) | Accepted | 2026-12-16 | All rustls and quinn configurations use the aws-lc-rs provider with its default groups, so rustls ClientHellos send an X25519MLKEM768 key share first. ring stays only for non-TLS digests, HMAC, and AEAD. |
+| [ADR 0037: ripdpi-tls-profiles gates BoringSSL behind a cargo feature](0037-tls-profiles-boring-feature.md) | Accepted | 2026-12-17 | `ripdpi-tls-profiles` stays one crate; its BoringSSL connector code compiles only with the `boring` feature, so crates that read profile data, ECH policy, or the rustls blocklist do not build `boring-sys`. |
 
 ## Cross-Link Rules
 

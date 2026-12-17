@@ -1,4 +1,8 @@
-use boring::ssl::SslVersion;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TlsVersion {
+    Tls12,
+    Tls13,
+}
 
 /// Configuration for a browser-labelled TLS preset. Fields describe the intended
 /// template, not verified browser parity or effective consumer output.
@@ -26,8 +30,8 @@ pub struct ProfileConfig {
     pub alpn: &'static [&'static [u8]],
     pub grease_enabled: bool,
     pub permute_extensions: bool,
-    pub min_version: SslVersion,
-    pub max_version: SslVersion,
+    pub min_version: TlsVersion,
+    pub max_version: TlsVersion,
     /// Reference value for static profile checks, not a measured TLS record size.
     pub client_hello_size_hint: usize,
     pub ja3_parity_target: &'static str,

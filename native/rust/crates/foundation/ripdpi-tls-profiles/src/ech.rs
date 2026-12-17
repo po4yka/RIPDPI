@@ -195,6 +195,7 @@ impl EchSetup {
         }
     }
 
+    #[cfg(feature = "boring")]
     pub fn configure_boring(&self, config: &mut boring::ssl::ConnectConfiguration) -> Result<(), EchFacadeError> {
         match self {
             EchSetup::Real(ech_config) => ech_config.configure_boring(config)?,
@@ -237,6 +238,7 @@ impl EchSetup {
     }
 }
 
+#[cfg(feature = "boring")]
 impl OutboundEchConfig {
     pub fn configure_boring(&self, config: &mut boring::ssl::ConnectConfiguration) -> Result<(), EchOutboundError> {
         config
@@ -267,6 +269,7 @@ impl EchRetryState {
     }
 }
 
+#[cfg(feature = "boring")]
 impl EchRejectedHandshake {
     pub fn from_boring<S>(failed: &boring::ssl::MidHandshakeSslStream<S>) -> Option<Self> {
         let retry_config_list = failed.ssl().get_ech_retry_configs()?.to_vec();

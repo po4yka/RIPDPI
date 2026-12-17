@@ -1,7 +1,14 @@
-use boring::ssl::SslConnectorBuilder;
+use boring::ssl::{SslConnectorBuilder, SslVersion};
 
 use crate::Error;
-use crate::profile::ProfileConfig;
+use crate::profile::{ProfileConfig, TlsVersion};
+
+fn ssl_version(version: TlsVersion) -> SslVersion {
+    match version {
+        TlsVersion::Tls12 => SslVersion::TLS1_2,
+        TlsVersion::Tls13 => SslVersion::TLS1_3,
+    }
+}
 
 pub fn apply_profile(builder: &mut SslConnectorBuilder, config: &ProfileConfig) -> Result<(), Error> {
     builder.set_cipher_list(config.cipher_list_tls12)?;
@@ -11,8 +18,8 @@ pub fn apply_profile(builder: &mut SslConnectorBuilder, config: &ProfileConfig) 
     // config.ciphersuites_tls13 remains reference metadata.
     builder.set_curves_list(config.curves)?;
     builder.set_sigalgs_list(config.sigalgs)?;
-    builder.set_min_proto_version(Some(config.min_version))?;
-    builder.set_max_proto_version(Some(config.max_version))?;
+    builder.set_min_proto_version(Some(ssl_version(config.min_version)))?;
+    builder.set_max_proto_version(Some(ssl_version(config.max_version)))?;
 
     // Build ALPN wire format: each protocol is prefixed with its length byte.
     let mut alpn_wire = Vec::new();

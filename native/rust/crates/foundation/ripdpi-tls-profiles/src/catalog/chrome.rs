@@ -1,6 +1,4 @@
-use boring::ssl::SslVersion;
-
-use crate::profile::ProfileConfig;
+use crate::profile::{ProfileConfig, TlsVersion};
 
 pub const CHROME_LATEST: ProfileConfig = ProfileConfig {
     name: "chrome_stable",
@@ -27,8 +25,8 @@ pub const CHROME_LATEST: ProfileConfig = ProfileConfig {
     alpn: &[b"h2", b"http/1.1"],
     grease_enabled: true,
     permute_extensions: true,
-    min_version: SslVersion::TLS1_2,
-    max_version: SslVersion::TLS1_3,
+    min_version: TlsVersion::Tls12,
+    max_version: TlsVersion::Tls13,
     client_hello_size_hint: 512,
     ja3_parity_target: "chrome-stable",
     ja4_parity_target: "chrome-stable",
@@ -59,8 +57,8 @@ pub const CHROME_DESKTOP_STABLE: ProfileConfig = ProfileConfig {
     alpn: &[b"h2", b"http/1.1"],
     grease_enabled: true,
     permute_extensions: true,
-    min_version: SslVersion::TLS1_2,
-    max_version: SslVersion::TLS1_3,
+    min_version: TlsVersion::Tls12,
+    max_version: TlsVersion::Tls13,
     client_hello_size_hint: 509,
     ja3_parity_target: "chrome-desktop-stable",
     ja4_parity_target: "chrome-desktop-stable",

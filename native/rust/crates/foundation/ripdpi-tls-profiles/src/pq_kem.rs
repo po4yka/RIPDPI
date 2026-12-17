@@ -29,6 +29,7 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
+#[cfg(feature = "boring")]
 use boring::ssl::SslConnectorBuilder;
 
 use crate::Error;
@@ -123,6 +124,7 @@ pub fn normalize_kem_groups(groups: &[String]) -> Result<String, Error> {
 /// # Errors
 /// Returns [`Error::Invariant`] if `groups` is empty or contains an unknown
 /// token, or [`Error::Ssl`] if BoringSSL rejects the resulting curve list.
+#[cfg(feature = "boring")]
 pub fn apply_kem_groups(builder: &mut SslConnectorBuilder, groups: &[String]) -> Result<(), Error> {
     let list = normalize_kem_groups(groups)?;
     builder.set_curves_list(&list)?;

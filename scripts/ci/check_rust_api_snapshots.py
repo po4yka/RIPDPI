@@ -28,6 +28,7 @@ PUBLIC_API_NORMALIZATIONS = {
     "core::io::error::Result": "std::io::error::Result",
 }
 LINUX_ONLY_SNAPSHOT_CRATES = frozenset({"ripdpi-runtime-platform"})
+ALL_FEATURES_SNAPSHOT_CRATES = frozenset({"ripdpi-tls-profiles"})
 
 
 @dataclass(frozen=True)
@@ -137,7 +138,14 @@ def should_check_snapshot_on_host(target: SnapshotTarget, platform: str = sys.pl
 def cargo_public_api(crate: WorkspaceCrate) -> str:
     manifest_path = crate.manifest_path.relative_to(RUST_ROOT)
     result = subprocess.run(
-        ["cargo", "public-api", *PUBLIC_API_ARGS, "--manifest-path", manifest_path.as_posix()],
+        [
+            "cargo",
+            "public-api",
+            *PUBLIC_API_ARGS,
+            *(("--all-features",) if crate.name in ALL_FEATURES_SNAPSHOT_CRATES else ()),
+            "--manifest-path",
+            manifest_path.as_posix(),
+        ],
         cwd=RUST_ROOT,
         capture_output=True,
         text=True,

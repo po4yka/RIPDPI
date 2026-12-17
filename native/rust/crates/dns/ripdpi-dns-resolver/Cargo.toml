@@ -23,7 +23,7 @@ odoh-rs = { workspace = true }
 rand = { workspace = true }
 ring = { workspace = true }
 reqwest = { workspace = true }
-ripdpi-tls-profiles = { workspace = true }
+ripdpi-tls-profiles = { workspace = true, features = ["boring"] }
 ripdpi-socks5-core = { workspace = true }
 rustls = { workspace = true }
 thiserror = { workspace = true }

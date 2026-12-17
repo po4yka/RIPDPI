@@ -105,6 +105,7 @@ fn spki_sha256(cert: &CertificateDer<'_>) -> Option<SpkiHash> {
 }
 
 /// Whether a DER certificate's SPKI hash is in `blocked`.
+#[cfg(feature = "boring")]
 fn der_cert_blocked_by(der: &[u8], blocked: &[SpkiHash]) -> bool {
     spki_der(der).is_some_and(|spki| blocked.contains(&Sha256::digest(spki).into()))
 }
@@ -113,10 +114,12 @@ fn der_cert_blocked_by(der: &[u8], blocked: &[SpkiHash]) -> bool {
 /// runs for every certificate of the chain BoringSSL built, after BoringSSL's
 /// own check. A later `set_verify` on the builder replaces the callback and
 /// removes the check, so callers must not call it.
+#[cfg(feature = "boring")]
 pub fn install_cert_blocklist(builder: &mut boring::ssl::SslContextBuilder) {
     install_cert_blocklist_with(builder, BLOCKED_SPKI_SHA256.to_vec());
 }
 
+#[cfg(feature = "boring")]
 fn install_cert_blocklist_with(builder: &mut boring::ssl::SslContextBuilder, blocked: Vec<SpkiHash>) {
     builder.set_verify_callback(boring::ssl::SslVerifyMode::PEER, move |preverified, context| {
         if !preverified {

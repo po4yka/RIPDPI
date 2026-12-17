@@ -137,6 +137,15 @@ class RustApiSnapshotTests(unittest.TestCase):
             command = run.call_args.args[0]
             self.assertEqual(output, "pub struct ripdpi_example::Example\n")
             self.assertIn("-sss", command)
+            self.assertNotIn("--all-features", command)
+
+            sut.cargo_public_api(
+                sut.WorkspaceCrate(
+                    name="ripdpi-tls-profiles",
+                    manifest_path=sut.RUST_ROOT / "crates" / "foundation" / "ripdpi-tls-profiles" / "Cargo.toml",
+                )
+            )
+            self.assertIn("--all-features", run.call_args.args[0])
 
     def test_normalize_public_api_canonicalizes_rustdoc_path_aliases(self) -> None:
         output = sut.normalize_public_api(

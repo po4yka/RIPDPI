@@ -6913,6 +6913,7 @@ dependencies = [
  "golden-test-support",
  "rcgen",
  "ripdpi-packets",
+ "ripdpi-tls-profiles",
  "rustls",
  "serde_json",
  "sha2 0.11.3",

@@ -158,6 +158,9 @@ pub ripdpi_tls_profiles::RecordChoreography::SniEchTailAdaptive
 pub ripdpi_tls_profiles::RecordChoreography::SniTailTwoRecord
 impl ripdpi_tls_profiles::RecordChoreography
 pub const fn ripdpi_tls_profiles::RecordChoreography::as_str(self) -> &'static str
+pub enum ripdpi_tls_profiles::TlsVersion
+pub ripdpi_tls_profiles::TlsVersion::Tls12
+pub ripdpi_tls_profiles::TlsVersion::Tls13
 pub struct ripdpi_tls_profiles::EchLookupRequest<'a>
 pub ripdpi_tls_profiles::EchLookupRequest::backend: ripdpi_tls_profiles::ech::OutboundEchBackend
 pub ripdpi_tls_profiles::EchLookupRequest::inner_name: &'a str
@@ -215,8 +218,8 @@ pub ripdpi_tls_profiles::ProfileConfig::grease_style: &'static str
 pub ripdpi_tls_profiles::ProfileConfig::ja3_parity_target: &'static str
 pub ripdpi_tls_profiles::ProfileConfig::ja4_parity_target: &'static str
 pub ripdpi_tls_profiles::ProfileConfig::key_share_profile: &'static str
-pub ripdpi_tls_profiles::ProfileConfig::max_version: boring::ssl::SslVersion
-pub ripdpi_tls_profiles::ProfileConfig::min_version: boring::ssl::SslVersion
+pub ripdpi_tls_profiles::ProfileConfig::max_version: ripdpi_tls_profiles::TlsVersion
+pub ripdpi_tls_profiles::ProfileConfig::min_version: ripdpi_tls_profiles::TlsVersion
 pub ripdpi_tls_profiles::ProfileConfig::name: &'static str
 pub ripdpi_tls_profiles::ProfileConfig::permute_extensions: bool
 pub ripdpi_tls_profiles::ProfileConfig::record_choreography: &'static str

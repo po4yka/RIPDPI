@@ -5,9 +5,7 @@
 //! distinct wire fingerprint or parity with a browser release. The phase11
 //! fixture checks metadata consistency, not an independent Edge capture.
 
-use boring::ssl::SslVersion;
-
-use crate::profile::ProfileConfig;
+use crate::profile::{ProfileConfig, TlsVersion};
 
 /// Edge-labelled preset with the Chrome builder settings.
 pub const EDGE_LATEST: ProfileConfig = ProfileConfig {
@@ -35,8 +33,8 @@ pub const EDGE_LATEST: ProfileConfig = ProfileConfig {
     alpn: &[b"h2", b"http/1.1"],
     grease_enabled: true,
     permute_extensions: true,
-    min_version: SslVersion::TLS1_2,
-    max_version: SslVersion::TLS1_3,
+    min_version: TlsVersion::Tls12,
+    max_version: TlsVersion::Tls13,
     client_hello_size_hint: 509,
     ja3_parity_target: "edge-stable",
     ja4_parity_target: "edge-stable",

@@ -18,7 +18,7 @@ hyper-util = { workspace = true }
 ripdpi-http1-framing = { workspace = true }
 ripdpi-dns-resolver = { workspace = true }
 ripdpi-runtime-platform = { workspace = true }
-ripdpi-tls-profiles = { workspace = true }
+ripdpi-tls-profiles = { workspace = true, features = ["boring"] }
 rustls = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

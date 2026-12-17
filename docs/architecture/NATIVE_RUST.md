@@ -22,6 +22,12 @@ and the `native/rust/crates/` tree.
   vendored, pinned patch crate. It is **not** under `crates/` and **not** a
   workspace member; the BoringSSL ABI pin is load-bearing (see the comment on
   `boring`/`tokio-boring` in `Cargo.toml`).
+- `ripdpi-tls-profiles` compiles BoringSSL only with its `boring` cargo
+  feature (off by default). A crate that reads profile data, ECH policy, or the
+  rustls blocklist declares the dependency without the feature; a crate that
+  calls `configure_builder`, `build_connector`, `apply_kem_groups`,
+  `install_cert_blocklist`, or the `*_boring` ECH methods enables it. See
+  [ADR 0037](../adr/0037-tls-profiles-boring-feature.md).
 - `[workspace.metadata.ripdpi.group-dependencies]` is the one table of allowed
   dependency edges between crate groups (see [§3](#3-dependency-direction)).
 

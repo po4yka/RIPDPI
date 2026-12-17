@@ -4,8 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+boring = ["dep:boring"]
+
 [dependencies]
-boring = { workspace = true }
+boring = { workspace = true, optional = true }
 rustls = { workspace = true }
 tracing = { workspace = true }
 thiserror = { workspace = true }
@@ -13,9 +16,11 @@ sha2 = { workspace = true }
 ripdpi-packets = { workspace = true }
 
 [dev-dependencies]
+boring = { workspace = true }
 golden-test-support = { workspace = true }
 rcgen = { workspace = true }
 ripdpi-packets = { workspace = true }
+ripdpi-tls-profiles = { workspace = true, features = ["boring"] }
 serde_json = { workspace = true }
 webpki-roots = { workspace = true }
 

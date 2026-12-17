@@ -18,7 +18,7 @@ hyper-util = { workspace = true }
 rustls = { workspace = true }
 boring = { workspace = true }
 tokio-boring = { workspace = true }
-ripdpi-tls-profiles = { workspace = true }
+ripdpi-tls-profiles = { workspace = true, features = ["boring"] }
 ring = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 tracing = { workspace = true }

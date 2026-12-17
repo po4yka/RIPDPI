@@ -1,6 +1,4 @@
-use boring::ssl::SslVersion;
-
-use crate::profile::ProfileConfig;
+use crate::profile::{ProfileConfig, TlsVersion};
 
 pub const FIREFOX_LATEST: ProfileConfig = ProfileConfig {
     name: "firefox_stable",
@@ -27,8 +25,8 @@ pub const FIREFOX_LATEST: ProfileConfig = ProfileConfig {
     alpn: &[b"h2", b"http/1.1"],
     grease_enabled: false,
     permute_extensions: false,
-    min_version: SslVersion::TLS1_2,
-    max_version: SslVersion::TLS1_3,
+    min_version: TlsVersion::Tls12,
+    max_version: TlsVersion::Tls13,
     client_hello_size_hint: 505,
     ja3_parity_target: "firefox-stable",
     ja4_parity_target: "firefox-stable",
@@ -59,8 +57,8 @@ pub const FIREFOX_ECH_STABLE: ProfileConfig = ProfileConfig {
     alpn: &[b"h2", b"http/1.1"],
     grease_enabled: true,
     permute_extensions: false,
-    min_version: SslVersion::TLS1_3,
-    max_version: SslVersion::TLS1_3,
+    min_version: TlsVersion::Tls13,
+    max_version: TlsVersion::Tls13,
     client_hello_size_hint: 526,
     ja3_parity_target: "firefox-ech-stable",
     ja4_parity_target: "firefox-ech-stable",

@@ -1690,6 +1690,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-diagnostics-probes --no-default-features --features compat-facade --locked
 
+      - name: Check ripdpi-tls-profiles (boring OFF)
+        if: ${{ !cancelled() }}
+        run: cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-tls-profiles --locked
+
       - uses: ./.github/actions/upload-build-observability
         if: always()
         with:

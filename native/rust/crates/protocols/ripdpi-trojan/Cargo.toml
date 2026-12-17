@@ -12,7 +12,7 @@ hex = { workspace = true }
 thiserror = { workspace = true }
 boring = { workspace = true }
 tokio-boring = { workspace = true }
-ripdpi-tls-profiles = { workspace = true }
+ripdpi-tls-profiles = { workspace = true, features = ["boring"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["io-util", "rt", "rt-multi-thread", "macros", "test-util"] }

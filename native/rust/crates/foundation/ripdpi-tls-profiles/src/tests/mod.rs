@@ -1,4 +1,4 @@
-use boring::ssl::{SslVerifyMode, SslVersion};
+use boring::ssl::SslVerifyMode;
 use golden_test_support::repo_root;
 use serde_json::Value;
 use std::fs;
@@ -8,7 +8,7 @@ use std::thread;
 use std::time::Duration;
 
 use crate::{
-    AVAILABLE_PROFILES, ProfileInvariantStatus, build_connector, catalog, configure_builder,
+    AVAILABLE_PROFILES, ProfileInvariantStatus, TlsVersion, build_connector, catalog, configure_builder,
     invariants::validate_profile_config, plan_first_flight, profile_catalog, profile_catalog_version,
     select_rotated_profile_with_set, selected_profile_metadata,
 };
@@ -87,8 +87,8 @@ fn chrome_profile_matches_phase_zero_invariants() {
 
     assert_eq!("chrome_stable", profile.name);
     assert_eq!("android-stable", profile.browser_track);
-    assert_eq!(SslVersion::TLS1_2, profile.min_version);
-    assert_eq!(SslVersion::TLS1_3, profile.max_version);
+    assert_eq!(TlsVersion::Tls12, profile.min_version);
+    assert_eq!(TlsVersion::Tls13, profile.max_version);
     assert_eq!(&[b"h2".as_slice(), b"http/1.1".as_slice()], profile.alpn);
     assert!(profile.grease_enabled);
     assert!(profile.permute_extensions);
