@@ -13,6 +13,9 @@ use crate::error::Code;
 pub use crate::proto::stream::{InvalidStreamId, StreamId};
 pub use crate::stream::WriteBuf;
 
+/// QUIC transport close code indicating graceful shutdown.
+pub const QUIC_NO_ERROR: u64 = 0;
+
 /// Error type to communicate that the quic connection was closed
 ///
 /// This is used by to implement the quic abstraction traits
@@ -21,6 +24,11 @@ pub enum ConnectionErrorIncoming {
     /// Error from the http3 layer
     ApplicationClose {
         /// http3 error code
+        error_code: u64,
+    },
+    /// QUIC connection was closed by peer
+    ConnectionClosed {
+        /// QUIC transport error code
         error_code: u64,
     },
     /// Quic connection timeout
@@ -41,6 +49,9 @@ impl Debug for ConnectionErrorIncoming {
             Self::ApplicationClose { error_code } => {
                 let error_code = Code::from(*error_code);
                 write!(f, "ApplicationClose({})", error_code)
+            }
+            Self::ConnectionClosed { error_code } => {
+                write!(f, "ConnectionClosed({:#x})", error_code)
             }
             Self::Timeout => write!(f, "Timeout"),
             Self::InternalError(arg0) => f.debug_tuple("InternalError").field(arg0).finish(),
@@ -99,6 +110,9 @@ impl Display for ConnectionErrorIncoming {
             ConnectionErrorIncoming::ApplicationClose { error_code } => {
                 let error_code = Code::from(*error_code);
                 write!(f, "ApplicationClose: {}", error_code)
+            }
+            ConnectionErrorIncoming::ConnectionClosed { error_code } => {
+                write!(f, "ConnectionClosed: {:#x}", error_code)
             }
             ConnectionErrorIncoming::Timeout => write!(f, "Timeout"),
             ConnectionErrorIncoming::InternalError(error) => {
@@ -229,4 +243,20 @@ pub trait BidiStream<B: Buf>: SendStream<B> + RecvStream {
 
     /// Split this stream into two halves.
     fn split(self) -> (Self::SendStream, Self::RecvStream);
+}
+
+/// Trait for QUIC streams that support 0-RTT detection.
+///
+/// This allows detection of streams opened during the 0-RTT phase of a QUIC connection.
+/// 0-RTT data is vulnerable to replay attacks, so applications should be cautious when
+/// processing non-idempotent requests on such streams.
+///
+/// See [RFC 8470 Section 5.2](https://www.rfc-editor.org/rfc/rfc8470.html#section-5.2)
+/// for guidance on handling 0-RTT data in HTTP/3.
+pub trait Is0rtt {
+    /// Check if this stream was opened during 0-RTT.
+    ///
+    /// Returns `true` if the stream was opened during the 0-RTT phase,
+    /// `false` otherwise.
+    fn is_0rtt(&self) -> bool;
 }

@@ -7,6 +7,7 @@ use std::{
     future::poll_fn,
     option::Option,
     result::Result,
+    sync::Arc,
     task::{ready, Context, Poll},
 };
 
@@ -96,7 +97,10 @@ where
 {
     #[cfg(feature = "i-implement-a-third-party-backend-and-opt-into-breaking-changes")]
     /// Create a [`RequestResolver`] to handle an incoming request.
-    pub fn create_resolver(&self, stream: FrameStream<C::BidiStream, B>) -> RequestResolver<C, B> {
+    pub fn create_resolver(
+        &mut self,
+        stream: FrameStream<C::BidiStream, B>,
+    ) -> RequestResolver<C, B> {
         self.create_resolver_internal(stream)
     }
 
@@ -134,20 +138,24 @@ where
 
         let resolver = self.create_resolver_internal(stream);
 
-        // send the grease frame only once
-        self.inner.send_grease_frame = false;
-
         Ok(Some(resolver))
     }
 
     fn create_resolver_internal(
-        &self,
-        stream: FrameStream<C::BidiStream, B>,
+        &mut self,
+        mut stream: FrameStream<C::BidiStream, B>,
     ) -> RequestResolver<C, B> {
+        stream.set_shared(self.inner.shared.clone());
+        let send_grease_frame = self.inner.send_grease_frame;
+        // send the grease frame only once per connection
+        self.inner.send_grease_frame = false;
         RequestResolver {
+            request_end: Arc::new(RequestEnd {
+                request_end: self.request_end_send.clone(),
+                stream_id: stream.id(),
+            }),
             frame_stream: stream,
-            request_end_send: self.request_end_send.clone(),
-            send_grease_frame: self.inner.send_grease_frame,
+            send_grease_frame,
             max_field_section_size: self.max_field_section_size,
             shared: self.inner.shared.clone(),
         }
@@ -237,12 +245,18 @@ where
             Frame::Settings(_setting) => {
                 #[cfg(feature = "tracing")]
                 trace!("Got settings > {:?}", _setting);
-                ()
             }
             &Frame::Goaway(id) => self.inner.process_goaway(&mut self.recv_closing, id)?,
             _frame @ Frame::MaxPushId(_) | _frame @ Frame::CancelPush(_) => {
                 #[cfg(feature = "tracing")]
                 warn!("Control frame ignored {:?}", _frame);
+
+                //= https://www.rfc-editor.org/rfc/rfc9114#section-7.2.3
+                //= type=TODO
+                //# If a CANCEL_PUSH frame is received that
+                //# references a push ID greater than currently allowed on the
+                //# connection, this MUST be treated as a connection error of type
+                //# H3_ID_ERROR.
 
                 //= https://www.rfc-editor.org/rfc/rfc9114#section-7.2.3
                 //= type=TODO
@@ -328,4 +342,81 @@ where
 pub(super) struct RequestEnd {
     pub(super) request_end: mpsc::UnboundedSender<StreamId>,
     pub(super) stream_id: StreamId,
+}
+
+#[cfg(test)]
+mod cancellation_tests {
+    use super::*;
+    use crate::tests::Pair;
+    use std::time::Duration;
+
+    #[tokio::test]
+    async fn cancelled_request_resolver_releases_ongoing_stream() {
+        check_resolver_cleanup(ResolverExit::Cancelled).await;
+    }
+
+    #[tokio::test]
+    async fn dropped_request_resolver_releases_ongoing_stream() {
+        check_resolver_cleanup(ResolverExit::Dropped).await;
+    }
+
+    #[tokio::test]
+    async fn incomplete_request_resolver_releases_ongoing_stream() {
+        check_resolver_cleanup(ResolverExit::Incomplete).await;
+    }
+
+    #[derive(Clone, Copy)]
+    enum ResolverExit {
+        Cancelled,
+        Dropped,
+        Incomplete,
+    }
+
+    async fn check_resolver_cleanup(exit: ResolverExit) {
+        let mut pair = Pair::default();
+        let mut server = pair.server();
+        let (done_tx, done_rx) = tokio::sync::oneshot::channel();
+        let client = async {
+            let connection = pair.client_inner().await;
+            let mut control = connection.open_uni().await.unwrap();
+            control.write_all(&[0, 4, 0]).await.unwrap(); // Control stream, empty SETTINGS.
+            let (mut send, _recv) = connection.open_bi().await.unwrap();
+            send.write_all(&[1, 0x40]).await.unwrap(); // HEADERS with incomplete length.
+            if matches!(exit, ResolverExit::Incomplete) {
+                send.finish().unwrap();
+            }
+            let _ = done_rx.await;
+        };
+        let server = async {
+            let mut incoming: Connection<_, bytes::Bytes> =
+                Connection::new(server.next().await).await.unwrap();
+            let resolver = incoming.accept().await.unwrap().unwrap();
+            assert_eq!(incoming.ongoing_streams.len(), 1);
+            match exit {
+                ResolverExit::Cancelled => assert!(tokio::time::timeout(
+                    Duration::from_millis(50),
+                    resolver.resolve_request()
+                )
+                .await
+                .is_err()),
+                ResolverExit::Dropped => drop(resolver),
+                ResolverExit::Incomplete => assert!(resolver.resolve_request().await.is_err()),
+            }
+            std::future::poll_fn(|cx| {
+                let _ = incoming.poll_requests_completion(cx);
+                Poll::Ready(())
+            })
+            .await;
+            assert!(
+                incoming.ongoing_streams.is_empty(),
+                "finished resolver retained in ongoing_streams"
+            );
+            let _ = done_tx.send(());
+        };
+        tokio::time::timeout(Duration::from_secs(5), async {
+            tokio::join!(client, server);
+        })
+        .await
+        .unwrap();
+    }
 }

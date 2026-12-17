@@ -1,5 +1,5 @@
 {
- "total": 44248,
+ "total": 44247,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2480,7 +2480,7 @@
   "native/rust/crates/protocols/ripdpi-masque/src/tests/mod.rs": 52,
   "native/rust/crates/protocols/ripdpi-masque/src/transport/h2/mod.rs": 30,
   "native/rust/crates/protocols/ripdpi-masque/src/transport/h2/tunnel.rs": 6,
-  "native/rust/crates/protocols/ripdpi-masque/src/transport/h3/connect_udp.rs": 13,
+  "native/rust/crates/protocols/ripdpi-masque/src/transport/h3/connect_udp.rs": 12,
   "native/rust/crates/protocols/ripdpi-masque/src/transport/h3/settings_tests.rs": 2,
   "native/rust/crates/protocols/ripdpi-masque/src/transport/h3/socket.rs": 15,
   "native/rust/crates/protocols/ripdpi-masque/src/transport/h3/transport.rs": 1,

@@ -5,6 +5,7 @@
 // Having a dev-dependency on h3_quinn would work as far as cargo is
 // concerned, but quic traits wouldn't match between the "h3" crate that
 // comes before h3_quinn and the one that comes after and runs the tests
+#[allow(unexpected_cfgs)]
 #[path = "../../../h3-quinn/src/lib.rs"]
 mod h3_quinn;
 
@@ -155,6 +156,6 @@ pub fn build_certs() -> (CertificateDer<'static>, PrivateKeyDer<'static>) {
     let cert = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
     (
         cert.cert.into(),
-        PrivateKeyDer::Pkcs8(cert.key_pair.serialize_der().into()),
+        PrivateKeyDer::Pkcs8(cert.signing_key.serialize_der().into()),
     )
 }

@@ -134,8 +134,7 @@ pub(crate) async fn attempt_h3_connect_udp(
                     // RFC 9297 3.3 and RFC 9114 4.1.2 require H3_MESSAGE_ERROR for malformed capsules.
                     Err(error) if from_capsules => {
                         tracing::debug!(error = %error, "aborting MASQUE UDP flow on a malformed capsule");
-                        // Reset only our side: h3-quinn 0.0.10 panics on stop_sending while h3's
-                        // read-ahead holds the receive stream; dropping it stops the receive side.
+                        // Reset only our side; dropping the stream stops the receive side.
                         stream.stop_stream(Code::H3_MESSAGE_ERROR);
                         break 'flow;
                     }

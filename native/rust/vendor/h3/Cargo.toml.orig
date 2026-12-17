@@ -1,7 +1,7 @@
 [package]
 name = "h3"
-version = "0.0.8"
-rust-version = "1.70"
+version = "0.0.9"
+rust-version = "1.74"
 authors = [
     "Sean McArthur <sean@seanmonstar.com>",
     "Jean-Christophe BEGUE <jc.begue@pm.me>",
@@ -26,7 +26,7 @@ tracing = ["dep:tracing"]
 [dependencies]
 bytes = "1"
 futures-util = { version = "0.3", default-features = false, features = ["io"] }
-http = "1"
+http = "1.1"
 tokio = { version = "1", features = ["sync"] }
 pin-project-lite = { version = "0.2", default-features = false }
 tracing = {version = "0.1.40", optional = true}
@@ -42,7 +42,7 @@ quinn = { version = "0.11", default-features = false, features = [
     "ring",
 ] }
 quinn-proto = { version = "0.11", default-features = false }
-rcgen = "0.13"
+rcgen = "0.14"
 rustls = { version = "0.23", default-features = false, features = ["logging", "ring", "std"] }
 tokio = { version = "1", features = ["rt", "macros", "io-util", "io-std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = [

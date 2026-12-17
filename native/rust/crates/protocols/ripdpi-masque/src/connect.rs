@@ -134,7 +134,7 @@ fn h3_tcp_unsupported() -> io::Error {
     io::Error::new(
         io::ErrorKind::Unsupported,
         format!(
-            "{H3_TCP_UNSUPPORTED_TOKEN}: HTTP/3 TCP requires RFC 9114 classic CONNECT, which the pinned H3 encoder cannot emit; select HTTP/2"
+            "{H3_TCP_UNSUPPORTED_TOKEN}: HTTP/3 TCP requires RFC 9114 classic CONNECT, which this client does not implement; select HTTP/2"
         ),
     )
 }

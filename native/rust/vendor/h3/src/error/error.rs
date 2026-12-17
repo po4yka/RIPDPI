@@ -1,5 +1,5 @@
 //! This is the public facing error types for the h3 crate
-use crate::quic::ConnectionErrorIncoming;
+use crate::quic::{ConnectionErrorIncoming, QUIC_NO_ERROR};
 
 use super::{codes::Code, internal_error::InternalConnectionError};
 
@@ -48,6 +48,11 @@ impl ConnectionError {
             } => true,
             ConnectionError::Remote(ConnectionErrorIncoming::ApplicationClose { error_code })
                 if *error_code == Code::H3_NO_ERROR.value() =>
+            {
+                true
+            }
+            ConnectionError::Remote(ConnectionErrorIncoming::ConnectionClosed { error_code })
+                if *error_code == QUIC_NO_ERROR =>
             {
                 true
             }
@@ -143,6 +148,9 @@ impl StreamError {
             StreamError::StreamError {
                 code: Code::H3_NO_ERROR,
                 ..
+            }
+            | StreamError::RemoteTerminate {
+                code: Code::H3_NO_ERROR,
             } => true,
             StreamError::ConnectionError(conn_error) => conn_error.is_h3_no_error(),
             _ => false,

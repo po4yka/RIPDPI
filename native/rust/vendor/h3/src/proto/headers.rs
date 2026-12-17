@@ -29,7 +29,7 @@ impl Header {
         fields: HeaderMap,
         ext: Extensions,
     ) -> Result<Self, HeaderError> {
-        match (uri.authority(), fields.get("host")) {
+        match (uri.authority(), single_host(&fields)?) {
             (None, None) => Err(HeaderError::MissingAuthority),
             (Some(a), Some(h)) if a.as_str() != h => Err(HeaderError::ContradictedAuthority),
             _ => Ok(Self {
@@ -83,7 +83,7 @@ impl Header {
         //# If the scheme does not have a mandatory authority component and none
         //# is provided in the request target, the request MUST NOT contain the
         //# :authority pseudo-header or Host header fields.
-        match (self.pseudo.authority, self.fields.get("host")) {
+        match (self.pseudo.authority, single_host(&self.fields)?) {
             (None, None) => return Err(HeaderError::MissingAuthority),
             (Some(a), None) => uri = uri.authority(a.as_str().as_bytes()),
             (None, Some(h)) => uri = uri.authority(h.as_bytes()),
@@ -219,53 +219,56 @@ impl Iterator for HeaderIter {
 impl TryFrom<Vec<HeaderField>> for Header {
     type Error = HeaderError;
     fn try_from(headers: Vec<HeaderField>) -> Result<Self, Self::Error> {
-        let mut fields = HeaderMap::with_capacity(headers.len());
+        let mut fields = HeaderMap::try_with_capacity(headers.len())
+            .map_err(|_| HeaderError::HeaderMapCapacityExceeded)?;
         let mut pseudo = Pseudo::default();
+        let mut regular_field_seen = false;
 
         for field in headers.into_iter() {
             let (name, value) = field.into_inner();
-            let parsed = Field::parse(&name, &value)?;
-            if !matches!(parsed, Field::Header(_)) && !fields.is_empty() {
-                return Err(HeaderError::invalid_name(name));
-            }
-            match parsed {
+            match Field::parse(name, value)? {
+                //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3
+                //# Any request or response that contains a
+                //# pseudo-header field that appears in a header section after a regular
+                //# header field MUST be treated as malformed.
+                Field::Method(_)
+                | Field::Scheme(_)
+                | Field::Authority(_)
+                | Field::Path(_)
+                | Field::Status(_)
+                | Field::Protocol(_)
+                    if regular_field_seen =>
+                {
+                    return Err(HeaderError::PseudoAfterRegularField)
+                }
                 Field::Method(m) => {
-                    if pseudo.method.replace(m).is_some() {
-                        return Err(HeaderError::invalid_name(name));
-                    }
+                    set_pseudo(&mut pseudo.method, m, ":method")?;
                     pseudo.len += 1;
                 }
                 Field::Scheme(s) => {
-                    if pseudo.scheme.replace(s).is_some() {
-                        return Err(HeaderError::invalid_name(name));
-                    }
+                    set_pseudo(&mut pseudo.scheme, s, ":scheme")?;
                     pseudo.len += 1;
                 }
                 Field::Authority(a) => {
-                    if pseudo.authority.replace(a).is_some() {
-                        return Err(HeaderError::invalid_name(name));
-                    }
+                    set_pseudo(&mut pseudo.authority, a, ":authority")?;
                     pseudo.len += 1;
                 }
                 Field::Path(p) => {
-                    if pseudo.path.replace(p).is_some() {
-                        return Err(HeaderError::invalid_name(name));
-                    }
+                    set_pseudo(&mut pseudo.path, p, ":path")?;
                     pseudo.len += 1;
                 }
                 Field::Status(s) => {
-                    if pseudo.status.replace(s).is_some() {
-                        return Err(HeaderError::invalid_name(name));
-                    }
+                    set_pseudo(&mut pseudo.status, s, ":status")?;
                     pseudo.len += 1;
                 }
                 Field::Header((n, v)) => {
-                    fields.append(n, v);
+                    regular_field_seen = true;
+                    fields
+                        .try_append(n, v)
+                        .map_err(|_| HeaderError::HeaderMapCapacityExceeded)?;
                 }
                 Field::Protocol(p) => {
-                    if pseudo.protocol.replace(p).is_some() {
-                        return Err(HeaderError::invalid_name(name));
-                    }
+                    set_pseudo(&mut pseudo.protocol, p, ":protocol")?;
                     pseudo.len += 1;
                 }
             }
@@ -273,6 +276,24 @@ impl TryFrom<Vec<HeaderField>> for Header {
 
         Ok(Header { pseudo, fields })
     }
+}
+
+fn single_host(fields: &HeaderMap) -> Result<Option<&HeaderValue>, HeaderError> {
+    let values = fields.get_all(header::HOST);
+    let mut values = values.iter();
+    let host = values.next();
+    if values.next().is_some() {
+        return Err(HeaderError::DuplicateHost);
+    }
+    Ok(host)
+}
+
+fn set_pseudo<T>(slot: &mut Option<T>, value: T, name: &'static str) -> Result<(), HeaderError> {
+    if slot.is_some() {
+        return Err(HeaderError::DuplicatePseudoHeader(name));
+    }
+    *slot = Some(value);
+    Ok(())
 }
 
 enum Field {
@@ -348,6 +369,9 @@ impl Field {
                     .map_err(|_| HeaderError::invalid_value(name, value))?,
             ),
             b":protocol" => Field::Protocol(try_value(name, value)?),
+            //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3
+            //# Endpoints MUST treat a request or response that contains
+            //# undefined or invalid pseudo-header fields as malformed.
             _ => return Err(HeaderError::invalid_name(name)),
         })
     }
@@ -427,6 +451,14 @@ impl Pseudo {
             None
         };
 
+        // For standard CONNECT (that is, without :protocol pseudo-header) scheme and path
+        // are not set. See: [https://www.rfc-editor.org/rfc/rfc9114#section-4.4]
+        let (scheme, path) = if method == Method::CONNECT && protocol.is_none() {
+            (None, None)
+        } else {
+            (scheme.or(Some(Scheme::HTTPS)), Some(path))
+        };
+
         let len = 3 + authority.is_some() as usize + protocol.is_some() as usize;
 
         //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3
@@ -442,9 +474,9 @@ impl Pseudo {
         //# CONNECT request; see Section 4.4.
         Self {
             method: Some(method),
-            scheme: scheme.or(Some(Scheme::HTTPS)),
+            scheme,
             authority,
-            path: Some(path),
+            path,
             status: None,
             protocol,
             len,
@@ -475,6 +507,7 @@ impl Pseudo {
 
 #[derive(Debug)]
 pub enum HeaderError {
+    HeaderMapCapacityExceeded,
     InvalidHeaderName(String),
     InvalidHeaderValue(String),
     InvalidRequest(http::Error),
@@ -482,6 +515,9 @@ pub enum HeaderError {
     MissingStatus,
     MissingAuthority,
     ContradictedAuthority,
+    PseudoAfterRegularField,
+    DuplicatePseudoHeader(&'static str),
+    DuplicateHost,
 }
 
 impl HeaderError {
@@ -510,6 +546,7 @@ impl std::error::Error for HeaderError {}
 impl fmt::Display for HeaderError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            HeaderError::HeaderMapCapacityExceeded => write!(f, "header map capacity exceeded"),
             HeaderError::InvalidHeaderName(h) => write!(f, "invalid header name: {}", h),
             HeaderError::InvalidHeaderValue(v) => write!(f, "invalid header value: {}", v),
             HeaderError::InvalidRequest(r) => write!(f, "invalid request: {}", r),
@@ -519,6 +556,16 @@ impl fmt::Display for HeaderError {
             HeaderError::ContradictedAuthority => {
                 write!(f, "uri and authority field are in contradiction")
             }
+            HeaderError::DuplicatePseudoHeader(name) => {
+                write!(f, "duplicate pseudo-header field: {}", name)
+            }
+            HeaderError::DuplicateHost => write!(f, "multiple host header fields"),
+            HeaderError::PseudoAfterRegularField => {
+                write!(
+                    f,
+                    "pseudo-header field appears after a regular header field"
+                )
+            }
         }
     }
 }
@@ -527,6 +574,15 @@ impl fmt::Display for HeaderError {
 mod tests {
     use super::*;
     use assert_matches::assert_matches;
+
+    #[test]
+    fn rejects_too_many_header_fields() {
+        let fields = vec![(b"x-test", b"value").into(); 1 << 16];
+        assert_matches!(
+            Header::try_from(fields),
+            Err(HeaderError::HeaderMapCapacityExceeded)
+        );
+    }
 
     #[test]
     fn request_has_no_authority_nor_host() {
@@ -676,6 +732,87 @@ mod tests {
                 name: std::borrow::Cow::Borrowed(b"other-header"),
                 value: std::borrow::Cow::Borrowed(b"other-header-value")
             },]
+        );
+    }
+
+    #[test]
+    fn rejects_duplicate_pseudo_headers() {
+        //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3.1
+        //= type=test
+        //# All HTTP/3 requests MUST include exactly one value for the :method,
+        //# :scheme, and :path pseudo-header fields, unless the request is a
+        //# CONNECT request; see Section 4.4.
+
+        //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3.2
+        //= type=test
+        //# For responses, a single ":status" pseudo-header field is defined that
+        //# carries the HTTP status code; see Section 15 of [HTTP].
+        for (name, value) in [
+            (":method", "GET"),
+            (":scheme", "https"),
+            (":authority", "test.com"),
+            (":path", "/"),
+            (":status", "200"),
+            (":protocol", "webtransport"),
+        ] {
+            assert_matches!(
+                Header::try_from(vec![(name, value).into(), (name, value).into()]),
+                Err(HeaderError::DuplicatePseudoHeader(duplicate)) if duplicate == name
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_duplicate_host_in_requests() {
+        for second_host in ["test.com", "other.com"] {
+            let headers = Header::try_from(vec![
+                (":method", "GET").into(),
+                (":authority", "test.com").into(),
+                ("host", "test.com").into(),
+                ("host", second_host).into(),
+            ])
+            .unwrap();
+            assert_matches!(
+                headers.clone().into_request_parts(),
+                Err(HeaderError::DuplicateHost)
+            );
+            assert_matches!(
+                Header::request(
+                    Method::GET,
+                    Uri::from_static("https://test.com/"),
+                    headers.into_fields(),
+                    Extensions::new(),
+                ),
+                Err(HeaderError::DuplicateHost)
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_undefined_pseudo_header() {
+        //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3
+        //= type=test
+        //# Endpoints MUST treat a request or response that contains
+        //# undefined or invalid pseudo-header fields as malformed.
+        assert_matches!(
+            Header::try_from(vec![(b":unknown", b"value").into()]),
+            Err(HeaderError::InvalidHeaderName(_))
+        );
+    }
+
+    #[test]
+    fn rejects_pseudo_header_after_regular_header() {
+        //= https://www.rfc-editor.org/rfc/rfc9114#section-4.3
+        //= type=test
+        //# Any request or response that contains a
+        //# pseudo-header field that appears in a header section after a regular
+        //# header field MUST be treated as malformed.
+        assert_matches!(
+            Header::try_from(vec![
+                (b"regular", b"value").into(),
+                (b":method", b"GET").into(),
+            ]),
+            Err(HeaderError::PseudoAfterRegularField)
         );
     }
 }

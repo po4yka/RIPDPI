@@ -1,6 +1,7 @@
 {
   "git": {
-    "sha1": "22c1aa3f44d1463cd7644c8f654fffc9a6da305c"
+    "sha1": "e67c8802a56c3763a42ffdd888d30506580b4a24",
+    "dirty": true
   },
   "path_in_vcs": "h3"
 }

@@ -31,7 +31,11 @@ impl InternalConnectionError {
         match value {
             FrameProtocolError::ExcessiveLoad => InternalConnectionError {
                 code: Code::H3_EXCESSIVE_LOAD,
-                message: "frame payload exceeds the local storage limit".to_string(),
+                message: "received frame exceeds local processing limits".to_string(),
+            },
+            FrameProtocolError::MissingSettings => InternalConnectionError {
+                code: Code::H3_MISSING_SETTINGS,
+                message: "control stream did not start with SETTINGS".to_string(),
             },
             FrameProtocolError::InvalidStreamId(id) => InternalConnectionError {
                 code: Code::H3_ID_ERROR,

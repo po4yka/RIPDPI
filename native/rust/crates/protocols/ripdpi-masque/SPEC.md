@@ -31,7 +31,7 @@ Provider extensions:
 
 - UDP attempts HTTP/3 CONNECT-UDP (`transport/h3/mod.rs`) and may fall back to HTTP/2 CONNECT-UDP capsules when `use_http2_fallback` is true.
 - TCP uses the independent `tcp_protocol` policy. `http2` selects HTTP/2 classic CONNECT (`transport/h2/mod.rs`) directly; it is not a fallback from a defective H3 attempt.
-- TCP configurations that request HTTP/3 are rejected with `Unsupported` before DNS, socket creation, or QUIC establishment. The pinned H3 encoder emits scheme and path pseudo-fields for every request and therefore cannot encode the RFC 9114 classic CONNECT request shape.
+- TCP configurations that request HTTP/3 are rejected with `Unsupported` before DNS, socket creation, or QUIC establishment. The client has no HTTP/3 classic CONNECT stream implementation. The h3 0.0.9 encoder emits the RFC 9114 classic CONNECT request shape, so the encoder no longer blocks this path.
 
 ## URL validation
 
@@ -39,7 +39,7 @@ Non-HTTPS URLs are rejected before native startup. CONNECT-UDP derives its URI-t
 
 ## Known unsupported modes
 
-- HTTP/3 TCP is intentionally unsupported until the client has an encoder that can emit RFC 9114 classic CONNECT without scheme, path, or an Extended CONNECT protocol token.
+- HTTP/3 TCP is unsupported until the client implements the RFC 9114 classic CONNECT stream. The encoder emits the request without scheme, path, or an Extended CONNECT protocol token since h3 0.0.9.
 
 ## Non-goals
 

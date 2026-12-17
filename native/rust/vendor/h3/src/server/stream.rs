@@ -65,13 +65,17 @@ where
     S: quic::RecvStream,
     B: Buf,
 {
-    /// Receive data sent from the client
+    /// Receive data sent from the client.
+    ///
+    /// This returns a chunk of the request body, or `None` if the request body is finished.
     #[cfg_attr(feature = "tracing", instrument(skip_all, level = "trace"))]
     pub async fn recv_data(&mut self) -> Result<Option<impl Buf>, StreamError> {
         future::poll_fn(|cx| self.poll_recv_data(cx)).await
     }
 
-    /// Poll for data sent from the client
+    /// Poll for data sent from the client.
+    ///
+    /// This returns a chunk of the request body, or `None` if the request body is finished.
     #[cfg_attr(feature = "tracing", instrument(skip_all, level = "trace"))]
     pub fn poll_recv_data(
         &mut self,
@@ -104,6 +108,28 @@ where
     /// Returns the underlying stream id
     pub fn id(&self) -> StreamId {
         self.inner.stream.id()
+    }
+
+    /// Check if this stream was opened during 0-RTT.
+    ///
+    /// See [RFC 8470 Section 5.2](https://www.rfc-editor.org/rfc/rfc8470.html#section-5.2).
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// # use h3::server::RequestStream;
+    /// # async fn example(mut stream: RequestStream<impl h3::quic::BidiStream<bytes::Bytes> + h3::quic::Is0rtt, bytes::Bytes>) {
+    /// if stream.is_0rtt() {
+    ///     // Reject non-idempotent methods (e.g., POST, PUT, DELETE)
+    ///     // to prevent replay attacks
+    /// }
+    /// # }
+    /// ```
+    pub fn is_0rtt(&self) -> bool
+    where
+        S: quic::Is0rtt,
+    {
+        self.inner.stream.is_0rtt()
     }
 }
 

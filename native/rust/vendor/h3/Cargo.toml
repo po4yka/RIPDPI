@@ -11,9 +11,9 @@
 
 [package]
 edition = "2021"
-rust-version = "1.70"
+rust-version = "1.74"
 name = "h3"
-version = "0.0.8"
+version = "0.0.9"
 authors = [
     "Sean McArthur <sean@seanmonstar.com>",
     "Jean-Christophe BEGUE <jc.begue@pm.me>",
@@ -60,7 +60,7 @@ features = ["io"]
 default-features = false
 
 [dependencies.http]
-version = "1"
+version = "1.1"
 
 [dependencies.pin-project-lite]
 version = "0.2"
@@ -102,7 +102,7 @@ version = "0.11"
 default-features = false
 
 [dev-dependencies.rcgen]
-version = "0.13"
+version = "0.14"
 
 [dev-dependencies.rustls]
 version = "0.23"

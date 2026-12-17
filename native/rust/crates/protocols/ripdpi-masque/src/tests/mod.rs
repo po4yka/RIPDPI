@@ -1121,7 +1121,7 @@ async fn h3_tcp_selection_fails_unsupported_before_quic_dial() {
     let error = MasqueClient::connect(&config, fixture.tcp_target())
         .await
         .err()
-        .expect("H3 TCP must fail until classic CONNECT can be encoded");
+        .expect("H3 TCP must fail until the client implements classic CONNECT over HTTP/3");
 
     assert_eq!(error.kind(), io::ErrorKind::Unsupported);
     assert!(error.to_string().contains("masque_h3_tcp_unsupported"));
@@ -1130,7 +1130,7 @@ async fn h3_tcp_selection_fails_unsupported_before_quic_dial() {
 }
 
 #[tokio::test]
-async fn h3_classic_connect_fixture_rejects_scheme_and_path_from_pinned_encoder() {
+async fn h3_encoder_emits_rfc9114_classic_connect_that_the_fixture_accepts() {
     let fixture = MasqueH3ClassicConnectFixture::start().await.expect("start H3 classic CONNECT fixture");
     let mut endpoint =
         quinn::Endpoint::client("127.0.0.1:0".parse().expect("client address")).expect("create QUIC client endpoint");
@@ -1145,21 +1145,21 @@ async fn h3_classic_connect_fixture_rejects_scheme_and_path_from_pinned_encoder(
         .method("CONNECT")
         .uri(format!("https://{}/", fixture.tcp_target()))
         .body(())
-        .expect("request representable by h3 0.0.8");
-    let mut stream = sender.send_request(request).await.expect("send nonconforming H3 request");
+        .expect("classic CONNECT request");
+    let mut stream = sender.send_request(request).await.expect("send classic CONNECT");
     let response = tokio::time::timeout(std::time::Duration::from_secs(3), stream.recv_response())
         .await
         .expect("H3 response timeout")
         .expect("H3 response");
 
-    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(response.status(), StatusCode::NOT_IMPLEMENTED);
     let observed = fixture.observed_requests();
     assert_eq!(observed.len(), 1);
     assert_eq!(observed[0].method, "CONNECT");
-    assert_eq!(observed[0].scheme.as_deref(), Some("https"));
-    assert_eq!(observed[0].path_and_query.as_deref(), Some("/"));
+    assert_eq!(observed[0].scheme, None);
+    assert_eq!(observed[0].path_and_query, None);
     assert_eq!(observed[0].protocol, None);
-    assert!(!observed[0].accepted);
+    assert!(observed[0].accepted);
 
     endpoint.close(0_u32.into(), b"test complete");
     let _ = std::future::poll_fn(|cx| driver.poll_close(cx)).await;

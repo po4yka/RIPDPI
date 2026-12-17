@@ -60,7 +60,7 @@ The relay layer is keyed by the Kotlin `RelayKindDescriptors` table and the Rust
 - `native/rust/crates/protocols/ripdpi-shadowtls` implements ShadowTLS v3 stream camouflage.
 - `native/rust/crates/protocols/ripdpi-trojan`, `native/rust/crates/protocols/ripdpi-anytls`, and `native/rust/crates/protocols/ripdpi-shadowsocks` implement native relay-core backends for their matching `relay_kind` values.
 - `native/rust/crates/protocols/ripdpi-tor` implements the opt-in Arti-backed Tor relay backend with bridge and pluggable-transport bootstrap support.
-- `native/rust/crates/protocols/ripdpi-masque` implements HTTP/2 classic CONNECT for MASQUE TCP and HTTP/3 CONNECT-UDP for MASQUE UDP; HTTP/3 TCP fails closed until a conformant classic-CONNECT encoder is available.
+- `native/rust/crates/protocols/ripdpi-masque` implements HTTP/2 classic CONNECT for MASQUE TCP and HTTP/3 CONNECT-UDP for MASQUE UDP; HTTP/3 TCP fails closed until the client implements classic CONNECT over HTTP/3.
 - `native/rust/crates/helpers/ripdpi-naiveproxy` is a standalone helper binary used through the Android subprocess manager rather than JNI embedding.
 - `native/rust/crates/protocols/ripdpi-apps-script-core` provides the Rust Apps Script relay runtime used by the `google_apps_script` profile path.
 - `native/rust/crates/wireguard/ripdpi-warp-core` and `native/rust/crates/android/ripdpi-warp-android` provide the native WARP runtime used by the Kotlin service and settings stack.

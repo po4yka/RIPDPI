@@ -164,6 +164,12 @@ where
 
         let qpack::Decoded { fields, .. } = decoded;
 
+        //= https://www.rfc-editor.org/rfc/rfc9114#section-4.1.2
+        //# Malformed requests or responses that are
+        //# detected MUST be treated as a stream error of type H3_MESSAGE_ERROR.
+        //= https://www.rfc-editor.org/rfc/rfc9114#section-4.1.2
+        //# Clients MUST NOT
+        //# accept a malformed response.
         let (status, headers) = Header::try_from(fields)
             .map_err(|_e| {
                 self.inner.stream.stop_sending(Code::H3_MESSAGE_ERROR);
@@ -188,14 +194,18 @@ where
         Ok(resp)
     }
 
-    /// Receive some of the request body.
+    /// Receive some of the response body.
+    ///
+    /// This returns a chunk of the response body, or `None` if the response body is finished.
     // TODO what if called before recv_response ?
     #[cfg_attr(feature = "tracing", instrument(skip_all, level = "trace"))]
     pub async fn recv_data(&mut self) -> Result<Option<impl Buf>, StreamError> {
         future::poll_fn(|cx| self.poll_recv_data(cx)).await
     }
 
-    /// Receive request body
+    /// Receive some of the response body.
+    ///
+    /// This returns a chunk of the response body, or `None` if the response body is finished.
     pub fn poll_recv_data(
         &mut self,
         cx: &mut Context<'_>,
@@ -220,10 +230,8 @@ where
         cx: &mut Context<'_>,
     ) -> Poll<Result<Option<HeaderMap>, StreamError>> {
         let res = self.inner.poll_recv_trailers(cx);
-        if let Poll::Ready(Err(e)) = &res {
-            if let StreamError::HeaderTooBig { .. } = e {
-                self.inner.stream.stop_sending(Code::H3_REQUEST_CANCELLED);
-            }
+        if let Poll::Ready(Err(StreamError::HeaderTooBig { .. })) = &res {
+            self.inner.stream.stop_sending(Code::H3_REQUEST_CANCELLED);
         }
         res
     }

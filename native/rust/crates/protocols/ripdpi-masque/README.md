@@ -4,7 +4,7 @@
 
 ## Stable identifiers / contracts
 
-Selected by `relay_kind = "masque"`. The MASQUE / CONNECT-UDP exchange is governed by RFC 9298 and RFC 9297. `masqueTcpProtocol` selects the TCP carrier independently of the CONNECT-UDP fallback flag: `http2` uses RFC 9113 classic CONNECT, while `http3` is rejected before dialing because the pinned H3 encoder cannot emit the RFC 9114 classic CONNECT request shape. Provider auth failures are classified by cause. Current auth modes include bearer/token, preshared, Privacy Pass provider retry, and Cloudflare mTLS/geohash metadata paths.
+Selected by `relay_kind = "masque"`. The MASQUE / CONNECT-UDP exchange is governed by RFC 9298 and RFC 9297. `masqueTcpProtocol` selects the TCP carrier independently of the CONNECT-UDP fallback flag: `http2` uses RFC 9113 classic CONNECT, while `http3` is rejected before dialing because the client does not implement RFC 9114 classic CONNECT over HTTP/3. Provider auth failures are classified by cause. Current auth modes include bearer/token, preshared, Privacy Pass provider retry, and Cloudflare mTLS/geohash metadata paths.
 
 ## Dependency direction
 
