@@ -7,7 +7,7 @@ use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 use ripdpi_runtime_platform as platform;
 
 pub(crate) fn build_direct_connect_hooks(protect_path: Option<&str>) -> EncryptedDnsConnectHooks {
-    let hooks = encrypted_dns_connect_hooks();
+    let hooks = EncryptedDnsConnectHooks::new();
     let Some(protect_path) = protect_path else {
         return hooks;
     };
@@ -19,12 +19,6 @@ pub(crate) fn build_direct_connect_hooks(protect_path: Option<&str>) -> Encrypte
         .require_direct_udp_binder()
         .with_direct_tcp_socket(move |target| create_protected_tcp_socket(target, &tcp_protect_path))
         .with_direct_udp_binder(move |bind_addr| bind_protected_udp_socket(bind_addr, &udp_protect_path))
-}
-
-fn encrypted_dns_connect_hooks() -> EncryptedDnsConnectHooks {
-    EncryptedDnsConnectHooks::new().with_dot_tls_connector_builder(|| {
-        ripdpi_tls_profiles::configure_builder("chrome_stable").map_err(|error| error.to_string())
-    })
 }
 
 fn create_protected_tcp_socket(target: SocketAddr, protect_path: &str) -> io::Result<TcpStream> {

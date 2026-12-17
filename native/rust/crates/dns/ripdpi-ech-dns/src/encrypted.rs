@@ -228,7 +228,7 @@ impl<'a> EncryptedDnsLookup<'a> {
             self.endpoint.clone(),
             self.transport.clone(),
             timeout,
-            encrypted_dns_connect_hooks(self.connect_hooks.clone()),
+            self.connect_hooks.clone(),
         )
         .map_err(|err| err.to_string())?;
         let now_ms = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
@@ -313,13 +313,6 @@ fn alias_chain_too_long() -> EchResolutionOutcome {
     EchResolutionOutcome::ResolutionFailed("HTTPS AliasMode chain is too long".to_string())
 }
 
-/// Add the DoT TLS profile without replacing caller-owned socket hooks.
-fn encrypted_dns_connect_hooks(hooks: EncryptedDnsConnectHooks) -> EncryptedDnsConnectHooks {
-    hooks.with_dot_tls_connector_builder(|| {
-        ripdpi_tls_profiles::configure_builder("chrome_stable").map_err(|error| error.to_string())
-    })
-}
-
 /// The ECHConfigList of the highest-priority ServiceMode binding for the query
 /// name. An AliasMode answer yields `None`: this helper does not query again.
 pub fn extract_ech_config_list_from_https_response(packet: &[u8]) -> Result<Option<Vec<u8>>, String> {
@@ -367,32 +360,6 @@ mod tests {
         0x9b, 0x93, 0x60, 0x6c, 0x5a, 0x62, 0x48, 0x00, 0x08, 0x00, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x03, 0x00,
         0x07, 0x65, 0x63, 0x68, 0x2e, 0x63, 0x6f, 0x6d, 0x00, 0x00,
     ];
-
-    #[test]
-    fn encrypted_dns_connect_hooks_install_dot_tls_builder() {
-        let hooks = encrypted_dns_connect_hooks(EncryptedDnsConnectHooks::new());
-
-        assert!(hooks.dot_tls_connector_builder.is_some());
-        assert!(hooks.direct_tcp_connector.is_none());
-        assert!(hooks.direct_udp_binder.is_none());
-    }
-
-    #[test]
-    fn encrypted_dns_connect_hooks_preserve_required_socket_hooks() {
-        let hooks = encrypted_dns_connect_hooks(
-            EncryptedDnsConnectHooks::new()
-                .require_direct_tcp_connector()
-                .require_direct_udp_binder()
-                .with_direct_tcp_connector(|_, _| async {
-                    Err::<std::net::TcpStream, _>(std::io::Error::other("denied"))
-                })
-                .with_direct_udp_binder(|_| Err(std::io::Error::other("denied"))),
-        );
-
-        assert!(hooks.dot_tls_connector_builder.is_some());
-        assert!(hooks.direct_tcp_connector.is_some());
-        assert!(hooks.direct_udp_binder.is_some());
-    }
 
     fn encode_name(name: &str, out: &mut Vec<u8>) {
         for label in name.trim_end_matches('.').split('.').filter(|label| !label.is_empty()) {

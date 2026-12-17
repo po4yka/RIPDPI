@@ -1,5 +1,5 @@
 {
- "total": 44595,
+ "total": 44594,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2020,7 +2020,7 @@
   "native/rust/crates/dns/ripdpi-dns-resolver/tests/odoh_non_collusion.rs": 1,
   "native/rust/crates/dns/ripdpi-dns-resolver/tests/odoh_response_contract.rs": 6,
   "native/rust/crates/dns/ripdpi-dns-resolver/tests/vpn_protect_invariant.rs": 30,
-  "native/rust/crates/dns/ripdpi-ech-dns/src/encrypted.rs": 43,
+  "native/rust/crates/dns/ripdpi-ech-dns/src/encrypted.rs": 42,
   "native/rust/crates/dns/ripdpi-ech-dns/src/encrypted/ech_selection_tests.rs": 6,
   "native/rust/crates/dns/ripdpi-ech-dns/src/lib.rs": 10,
   "native/rust/crates/dns/ripdpi-ech-dns/src/wire.rs": 1,

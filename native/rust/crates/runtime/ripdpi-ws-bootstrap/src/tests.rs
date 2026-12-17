@@ -64,12 +64,10 @@ fn build_direct_connect_hooks_only_installs_protected_connectors_when_path_prese
     let empty = build_direct_connect_hooks(None);
     assert!(empty.direct_tcp_connector.is_none());
     assert!(empty.direct_udp_binder.is_none());
-    assert!(empty.dot_tls_connector_builder.is_some());
 
     let protected = build_direct_connect_hooks(Some("/tmp/ripdpi-protect.sock"));
     assert!(protected.direct_tcp_connector.is_some());
     assert!(protected.direct_udp_binder.is_some());
-    assert!(protected.dot_tls_connector_builder.is_some());
 }
 
 #[test]
