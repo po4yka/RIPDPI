@@ -114,9 +114,10 @@ ADB
   echo "Checking diagnostics with unresponsive ADB"
   capture_android_emulator_diagnostics "$tmpdir/offline-diagnostics"
   assert_equals 2 "$(wc -l < "$EMULATOR_TEST_TIMEOUT_LOG" | tr -d ' ')" "Offline ADB commands must be bounded"
-  for artifact in android-logcat.txt android-logcat-crash.txt adb-devices.txt device-getprop.txt package-manager-health.txt emulator.log avd-config.ini avdmanager-create.log; do
+  for artifact in android-logcat.txt android-logcat-crash.txt adb-devices.txt device-getprop.txt package-manager-health.txt emulator.log avd-config.ini avdmanager-create.log host-state.txt; do
     [[ -f "$tmpdir/offline-diagnostics/$artifact" ]] || { echo "Missing diagnostic artifact: $artifact" >&2; exit 1; }
   done
+  grep -q '^## kernel log$' "$tmpdir/offline-diagnostics/host-state.txt" || { echo "Host state must reach the kernel log section" >&2; exit 1; }
 
   : > "$EMULATOR_TEST_TIMEOUT_LOG"
   export EMULATOR_TEST_CONNECTED=true
