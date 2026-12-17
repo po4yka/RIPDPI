@@ -26,15 +26,6 @@ impl<'de> Deserialize<'de> for ResolvedRelayRuntimeConfig {
     }
 }
 
-impl Serialize for ResolvedRelayRuntimeConfig {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        self.to_flat().serialize(serializer)
-    }
-}
-
 impl ResolvedRelayRuntimeConfig {
     pub(crate) fn kind_id(&self) -> &str {
         self.backend.kind_id()

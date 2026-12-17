@@ -1,4 +1,13 @@
 pub(crate) use super::*;
+impl Serialize for ResolvedRelayRuntimeConfig {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        self.to_flat().serialize(serializer)
+    }
+}
+
 impl From<FlatResolvedRelayRuntimeConfig> for ResolvedRelayRuntimeConfig {
     fn from(flat: FlatResolvedRelayRuntimeConfig) -> Self {
         let vless_flow = normalize_vless_flow(flat.vless_flow);
