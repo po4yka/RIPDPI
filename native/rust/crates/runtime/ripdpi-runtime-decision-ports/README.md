@@ -5,7 +5,7 @@
 ## Dependencies
 
 - **Upstream:** `ripdpi-config`, `ripdpi-desync`, `ripdpi-failure-classifier`, `ripdpi-proxy-config`.
-- **Downstream:** decision engine, runtime services, proxy-runtime adapters, and runtime execution code.
+- **Downstream:** runtime services, proxy-runtime adapters, and runtime execution code.
 
 ## Boundaries
 

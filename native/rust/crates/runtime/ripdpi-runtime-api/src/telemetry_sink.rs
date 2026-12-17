@@ -180,8 +180,7 @@ pub trait RuntimeTelemetrySink: Send + Sync {
     }
 
     /// Called once per runtime construction with the
-    /// [`RuntimeDecisionSnapshot`] the `RuntimeDecisionEngine` produced
-    /// from the current config / context / network-scope inputs. Sinks may
+    /// [`RuntimeDecisionSnapshot`] derived from the current runtime context. Sinks may
     /// project it into structured telemetry, dump for debug, or ignore.
     /// Default body is empty so adding this hook is non-breaking — existing
     /// sinks continue to compile and emit no decision-snapshot event.

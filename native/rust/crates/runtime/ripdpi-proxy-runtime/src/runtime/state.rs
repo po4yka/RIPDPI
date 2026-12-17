@@ -46,7 +46,7 @@ use crate::runtime::state::model::payload::{
 };
 use crate::runtime::state::model::ports::{
     AdaptiveContextPort, AdaptiveFeedbackPort, DirectPathLearningObserver, DirectPathLearningPort, PolicyLearningPort,
-    PolicySelectionPort, PreferredTargetSuppressionReason, RetryPacingPort,
+    PolicySelectionPort, PreferredTargetSuppressionReason, RetryPacingPort, RuntimeDecisionSnapshot,
 };
 use crate::runtime::state::model::response::{
     RuntimeFirstResponseExchangePolicy, RuntimeResponseProjection, runtime_failure_trigger_mask,
@@ -84,8 +84,7 @@ use ripdpi_proxy_runtime_adapter::model::runtime_api::{
 };
 use ripdpi_proxy_runtime_adapter::model::services::GeoMatcher;
 use ripdpi_proxy_runtime_adapter::model::services::{
-    ReprobeResetHandle, RuntimeDecisionInputs, ServicesStateHandle, new_decision_engine, new_services_handle,
-    reprobe_reset_handle,
+    ReprobeResetHandle, ServicesStateHandle, new_services_handle, reprobe_reset_handle,
 };
 use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
 use ripdpi_proxy_runtime_adapter::raw_packet_requirements::{
@@ -225,20 +224,11 @@ impl RuntimeState {
             ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies::load(runtime_context.as_ref())?;
 
         let handle = new_services_handle(config.clone(), telemetry.clone(), runtime_context.clone());
-        let decision_engine = new_decision_engine(&handle);
-        // Compute the per-runtime decision snapshot once at startup. The
-        // snapshot derivation today is byte-identical to the previous
-        // direct call (the engine is a delegating facade) — see the engine
-        // crate's parity test. Telemetry sinks observe it via
-        // `on_runtime_decision_snapshot`; pre-versioned sinks fall through
-        // to the trait's default no-op.
-        let runtime_decision = decision_engine.decide_runtime(&RuntimeDecisionInputs {
-            config: None,
-            context: runtime_context.as_ref(),
-            network_scope_key: None,
-        });
+        // Compute the per-runtime decision snapshot once at startup.
+        // Telemetry sinks observe it via `on_runtime_decision_snapshot`;
+        // pre-versioned sinks fall through to the trait's default no-op.
         if let Some(ref sink) = telemetry {
-            sink.on_runtime_decision_snapshot(&runtime_decision.snapshot);
+            sink.on_runtime_decision_snapshot(&RuntimeDecisionSnapshot::from_context(runtime_context.as_ref()));
         }
         Ok(Self::compose(&config, handle, telemetry, runtime_context, control, lua_strategies, ws_transport))
     }

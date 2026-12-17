@@ -42,7 +42,6 @@ members = [
     "crates/host/ripdpi-monitor-session",
     "crates/runtime/ripdpi-runtime-api",
     "crates/runtime/ripdpi-runtime-adaptive",
-    "crates/runtime/ripdpi-runtime-decision-engine",
     "crates/runtime/ripdpi-runtime-decision-ports",
     "crates/runtime/ripdpi-runtime-policy",
     "crates/runtime/ripdpi-runtime-services",
@@ -175,7 +174,6 @@ ripdpi-relay-session = { path = "crates/host/ripdpi-relay-session" }
 ripdpi-monitor-session = { path = "crates/host/ripdpi-monitor-session" }
 ripdpi-runtime-api = { path = "crates/runtime/ripdpi-runtime-api" }
 ripdpi-runtime-adaptive = { path = "crates/runtime/ripdpi-runtime-adaptive" }
-ripdpi-runtime-decision-engine = { path = "crates/runtime/ripdpi-runtime-decision-engine" }
 ripdpi-runtime-decision-ports = { path = "crates/runtime/ripdpi-runtime-decision-ports" }
 ripdpi-runtime-policy = { path = "crates/runtime/ripdpi-runtime-policy" }
 ripdpi-runtime-services = { path = "crates/runtime/ripdpi-runtime-services", default-features = false }

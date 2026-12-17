@@ -27,7 +27,6 @@ native/rust/crates/runtime/ripdpi-proxy-runtime-adapter
 native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter
 native/rust/crates/runtime/ripdpi-runtime-adaptive
 native/rust/crates/runtime/ripdpi-runtime-api
-native/rust/crates/runtime/ripdpi-runtime-decision-engine
 native/rust/crates/runtime/ripdpi-runtime-decision-ports
 native/rust/crates/runtime/ripdpi-runtime-policy
 native/rust/crates/runtime/ripdpi-runtime-services
