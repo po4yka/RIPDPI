@@ -13,9 +13,8 @@ use android_support::SharedJvm;
 use jni::objects::{JObject, JValue};
 use jni::refs::Global;
 use jni::{EnvUnowned, JavaVM, Outcome};
-use ripdpi_native_protect::{
-    ProtectCallback, ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
-};
+use ripdpi_native_protect::ProtectCallback;
+use ripdpi_protect_registry::{ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if};
 use ripdpi_warp_core::WarpPlatform;
 
 struct JniProtectCallback {
@@ -81,7 +80,7 @@ impl ProtectCallback for JniProtectCallback {
 /// process-global protect callback. `ripdpi-warp-core` shares the `WarpPlatform`
 /// protector abstraction across both the WARP and AmneziaWG runtimes.
 pub(crate) fn amneziawg_platform() -> WarpPlatform {
-    WarpPlatform::new().with_socket_protector(ripdpi_native_protect::protect_socket_via_callback)
+    WarpPlatform::new().with_socket_protector(ripdpi_protect_registry::protect_socket_via_callback)
 }
 
 /// JNI entry for `jniRegisterVpnProtect`. Returns the generation token the

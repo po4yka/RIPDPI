@@ -22,6 +22,7 @@ RUNTIME_API_FORBIDDEN_PROD_DEPS = {
     "ripdpi-ipfrag",
     "ripdpi-native-protect",
     "ripdpi-privileged-ops",
+    "ripdpi-protect-registry",
     "ripdpi-proxy-runtime",
     "ripdpi-root-helper-protocol",
     "ripdpi-runtime-platform",
@@ -35,6 +36,7 @@ RUNTIME_PLATFORM_ALLOWED_PROD_DEPS = {
     "ripdpi-native-protect",
     "ripdpi-packets",
     "ripdpi-privileged-ops",
+    "ripdpi-protect-registry",
     "ripdpi-root-helper-protocol",
 }
 

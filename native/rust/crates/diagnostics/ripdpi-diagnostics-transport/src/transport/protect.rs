@@ -7,10 +7,10 @@ use ripdpi_runtime_platform::socket::{Interest, OsError, PollFd, poll};
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
 pub(crate) fn protect_for_target<S: AsRawFd>(socket: &S, target: SocketAddr) -> io::Result<()> {
-    if target.ip().is_loopback() || !ripdpi_native_protect::has_protect_callback() {
+    if target.ip().is_loopback() || !ripdpi_runtime_platform::protect::has_protect_callback() {
         return Ok(());
     }
-    ripdpi_native_protect::protect_socket_via_callback(socket.as_raw_fd())
+    ripdpi_runtime_platform::protect::protect_socket_via_callback(socket.as_raw_fd())
 }
 
 pub fn protected_tcp_socket(target: SocketAddr) -> io::Result<TcpStream> {
@@ -139,7 +139,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_runtime_platform::protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
 
     use super::*;
 

@@ -91,6 +91,7 @@ members = [
     "crates/dev/ripdpi-bench",
     "crates/platform/ripdpi-capabilities",
     "crates/platform/ripdpi-privileged-ops",
+    "crates/platform/ripdpi-protect-registry",
     "crates/dpi/ripdpi-protocol-detect",
     "crates/dev/ripdpi-protocol-loopback",
     "crates/platform/ripdpi-root-helper-protocol",
@@ -185,6 +186,7 @@ ripdpi-ws-bootstrap = { path = "crates/runtime/ripdpi-ws-bootstrap" }
 ripdpi-ws-transport-port = { path = "crates/foundation/ripdpi-ws-transport-port" }
 ripdpi-telemetry = { path = "crates/runtime/ripdpi-telemetry" }
 ripdpi-native-protect = { path = "crates/foundation/ripdpi-native-protect" }
+ripdpi-protect-registry = { path = "crates/platform/ripdpi-protect-registry" }
 ripdpi-flow-app-attribution = { path = "crates/tunnel/ripdpi-flow-app-attribution" }
 ripdpi-android-bridge-support = { path = "crates/android/ripdpi-android-bridge-support" }
 ripdpi-proxy-telemetry = { path = "crates/host/ripdpi-proxy-telemetry" }

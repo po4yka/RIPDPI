@@ -432,7 +432,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
     use ripdpi_diagnostics_contracts::util::with_scan_io_deadline;
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_runtime_platform::protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
 
     use crate::transport::protect::TEST_LOCK;
 

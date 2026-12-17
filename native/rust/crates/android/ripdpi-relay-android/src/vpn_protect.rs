@@ -7,9 +7,8 @@ use android_support::SharedJvm;
 use jni::objects::{JObject, JObjectArray, JString, JValue};
 use jni::refs::Global;
 use jni::{EnvUnowned, JavaVM, Outcome};
-use ripdpi_native_protect::{
-    ProtectCallback, ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
-};
+use ripdpi_native_protect::ProtectCallback;
+use ripdpi_protect_registry::{ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if};
 
 #[cfg(all(test, not(target_os = "android")))]
 mod tests;

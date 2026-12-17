@@ -19,7 +19,7 @@ one interface:
 | --- | --- | --- |
 | `capability` | `capabilities`, `process` | TTL capability probes; process, thread, and signal helpers |
 | `name_lookup` | — | host-name and interface-index lookup |
-| `protect` | — | re-export of the `ripdpi-native-protect` callback registry |
+| `protect` | — | re-export of the `ripdpi-native-protect` port and the `ripdpi-protect-registry` callback registry |
 | `raw_packet` | `experimental`, `fake_send`, `ip_fragmentation`, `ipv4_ids`, `retransmit` | fake-packet and IP-fragment emission, tier-3 raw IP, SYN-hide, and ICMP-wrapped UDP (`experimental`; each through the root helper or local), IPv4 ID allocation, seqovl capability |
 | `socket` | `bpf_timestamp`, `original_destination`, `os_error`, `readiness`, `socket_options` | socket-option syscalls, TCP Fast Open state, `MSG_PEEK` reads, `poll` readiness and the nonblocking flag, and `OsError`: named outcomes of an `io::Error` in place of errno numbers |
 | `tcp` | — | `TCP_INFO` introspection and receive-side TTL; re-exports the retransmit capability from `raw_packet` |
@@ -43,7 +43,7 @@ helper and a local path at call time.
 
 - **Upstream:** `ripdpi-capabilities`, `ripdpi-ipfrag`,
   `ripdpi-native-protect`, `ripdpi-packets`, `ripdpi-privileged-ops`,
-  `ripdpi-root-helper-protocol`; plus `libc`, `nix`,
+  `ripdpi-protect-registry`, `ripdpi-root-helper-protocol`; plus `libc`, `nix`,
   `serde`, `serde_json`, `tracing`.
 - **Downstream (10 direct consumers):** `ripdpi-proxy-runtime-adapter`,
   `ripdpi-proxy-runtime-desync-adapter`, `ripdpi-tunnel-session`,

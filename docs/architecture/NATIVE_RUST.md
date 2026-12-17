@@ -76,9 +76,9 @@ First-level composition of each artifact root (direct internal dependencies):
   native in-process relay backends from the `protocols` crates; NaiveProxy and
   pluggable transports remain subprocess/helper paths.
 - **`ripdpi-warp-android`** → `ripdpi-warp-core`, `ripdpi-native-protect`,
-  `ripdpi-tls-profiles`, `ripdpi-quality`, `android-support`.
+  `ripdpi-protect-registry`, `ripdpi-tls-profiles`, `ripdpi-quality`, `android-support`.
 - **`ripdpi-amneziawg-android`** → `ripdpi-warp-core`, `ripdpi-native-protect`,
-  `android-support`. Drives a user-configured AmneziaWG peer over the shared
+  `ripdpi-protect-registry`, `android-support`. Drives a user-configured AmneziaWG peer over the shared
   `ripdpi-warp-core` WireGuard + AmneziaWG data plane (no Cloudflare WARP
   provisioning); see [JNI_CONTRACT.md](JNI_CONTRACT.md).
 - **`ripdpi-root-helper`** → `ripdpi-privileged-ops`, `ripdpi-ipfrag`,
@@ -155,10 +155,10 @@ Rules:
    ports. Core and runtime crates depend on the port; the `android` adapters and
    the privileged binary supply the implementation. The `protocols` and `relay`
    crates receive socket protection as a `SocketProtectionPolicy` value that
-   carries its `ProtectCallback`. They do not call the process-global callback
-   registry in `ripdpi-native-protect`. The registry serves the composition
-   roots only: the `android` adapters, `ripdpi-runtime-platform`, and the
-   diagnostics probes.
+   carries its `ProtectCallback`. The process-global callback registry is
+   `ripdpi-protect-registry` in the `platform` group, so the network groups
+   cannot depend on it. The registry serves the composition roots only: the
+   `android` adapters, `ripdpi-runtime-platform`, and the diagnostics probes.
 8. **Contracts are a stable ABI.** A crate that carries a wire contract or a
    port (`ripdpi-runtime-api`, `ripdpi-strategy-trait`,
    `ripdpi-diagnostics-contracts`, `ripdpi-root-helper-protocol`, the config
@@ -261,7 +261,8 @@ into a small set of crates:
 Closely related platform crates (capability-gated, **not** themselves
 privileged binaries): `ripdpi-capabilities` (decides whether a privileged
 emitter may run), `ripdpi-runtime-platform` (dispatches to the helper or to
-local calls), `ripdpi-native-protect` (`VpnService.protect`). All non-root
+local calls), `ripdpi-native-protect` (the `VpnService.protect` port) and
+`ripdpi-protect-registry` (the slot that holds the registered callback). All non-root
 features must degrade gracefully when root is unavailable — see
 [AGENTS.md](../../AGENTS.md) § Project Rules and
 [`.claude/rules/vpnservice-protect-invariant.md`](../../.claude/rules/vpnservice-protect-invariant.md).

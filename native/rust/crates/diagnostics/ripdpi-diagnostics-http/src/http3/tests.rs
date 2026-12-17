@@ -292,7 +292,8 @@ fn failed_protection_closes_socket_before_any_attempt() {
         assert!(status.success());
         return;
     }
-    use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::ProtectCallback;
+    use ripdpi_protect_registry::{register_protect_callback, unregister_protect_callback};
     use std::os::fd::RawFd;
     use std::sync::atomic::AtomicI32;
     struct Refuse(AtomicI32);

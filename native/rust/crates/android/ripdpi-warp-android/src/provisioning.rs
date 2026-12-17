@@ -218,7 +218,7 @@ async fn connect_transport(
 ///
 /// This mirrors the create-protect-connect ordering in
 /// `ripdpi-warp-core::wireguard::socket::bind_tunnel_socket`: the socket fd is
-/// handed to [`ripdpi_native_protect::protect_socket_via_callback`] BEFORE
+/// handed to [`ripdpi_protect_registry::protect_socket_via_callback`] BEFORE
 /// `connect()` so the kernel binds it to the underlying network rather than
 /// looping its traffic back into the TUN device. See
 /// `.claude/rules/vpnservice-protect-invariant.md`.
@@ -252,7 +252,7 @@ async fn connect_protected_addr(addr: SocketAddr) -> io::Result<TcpStream> {
         // Protect BEFORE connect: bind the fd to the underlying network so its
         // traffic is not captured by the VPN's own TUN route. NotConnected means
         // no callback is registered (off-TUN provisioning) — proceed best-effort.
-        match ripdpi_native_protect::protect_socket_via_callback(socket.as_raw_fd()) {
+        match ripdpi_protect_registry::protect_socket_via_callback(socket.as_raw_fd()) {
             Ok(()) => {}
             Err(error) if error.kind() == io::ErrorKind::NotConnected => {}
             Err(error) => return Err(error),

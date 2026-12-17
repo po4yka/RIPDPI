@@ -1,23 +1,14 @@
 # ripdpi-native-protect
 
-`ripdpi-native-protect` owns the process-global VPN socket-protection callback registry used to route upstream sockets through Android `VpnService.protect`.
+`ripdpi-native-protect` defines the VPN socket-protection contract for network code: the `ProtectCallback` port and the `SocketProtectionPolicy` value that carries it.
 
 ## Boundaries
 
-- The registry and generation-token behavior belong here.
-- JNI callback installation belongs in Android adapter crates.
-- The canonical seam for runtime consumers is the `ripdpi-runtime-platform`
-  `protect` facade; `ripdpi-relay-core` consumes `SocketProtectionPolicy` only
-  through the `ripdpi-relay-tls-transports` re-export so it holds no direct
-  registry dependency.
-- `protocols` and `relay` crates never call the registry. They receive a
-  `SocketProtectionPolicy` whose `VpnRequired` variant carries the
-  `ProtectCallback`; an Android composition root passes `RegisteredProtector`.
-- Relay transport crates currently declare direct dependencies for the policy
-  type (and for test fakes). New crates should not add further direct edges;
-  follow the `relay-core` re-export pattern or use the facade, and update this
-  section plus `docs/architecture/NATIVE_RUST.md` if the grouping changes.
+- This crate holds no protector and no process-global protect state. The registry that stores the Android `VpnService.protect` callback is `ripdpi-protect-registry` in the `platform` group.
+- `protocols` and `relay` crates receive a `SocketProtectionPolicy` from their composition root. `VpnRequired` carries the `ProtectCallback`; a root with no protector passes `MissingProtector`, which fails closed with `NotConnected`.
+- `ripdpi-relay-core` consumes `SocketProtectionPolicy` through the `ripdpi-relay-tls-transports` re-export. Relay transport crates declare direct dependencies for the policy type and for test fakes; new crates should follow the `relay-core` re-export pattern instead of adding direct edges.
+- `SocketProtectionPolicy::resolve_host` caps concurrent protected lookups at four threads and times out after 10 s, because the platform lookup cannot be cancelled.
 
 ## Checks
 
-Run focused checks with `cargo test -p ripdpi-native-protect`.
+Run focused checks with `cargo test -p ripdpi-native-protect --locked`.

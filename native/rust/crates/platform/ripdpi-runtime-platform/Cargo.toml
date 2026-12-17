@@ -16,6 +16,7 @@ ripdpi-capabilities = { workspace = true }
 ripdpi-packets = { workspace = true }
 ripdpi-ipfrag = { workspace = true }
 ripdpi-native-protect = { workspace = true }
+ripdpi-protect-registry = { workspace = true }
 ripdpi-privileged-ops = { workspace = true }
 ripdpi-root-helper-protocol = { workspace = true, optional = true }
 serde = { workspace = true }

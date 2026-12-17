@@ -5473,6 +5473,7 @@ dependencies = [
  "ripdpi-ffi-support",
  "ripdpi-native-log",
  "ripdpi-native-protect",
+ "ripdpi-protect-registry",
  "ripdpi-warp-core",
  "serde",
  "serde_json",
@@ -5577,6 +5578,7 @@ dependencies = [
  "android-support",
  "jni",
  "ripdpi-native-protect",
+ "ripdpi-protect-registry",
  "tracing",
 ]
 
@@ -5819,6 +5821,7 @@ dependencies = [
  "ripdpi-diagnostics-transport",
  "ripdpi-failure-classifier",
  "ripdpi-native-protect",
+ "ripdpi-protect-registry",
  "ripdpi-tls-profiles",
  "rustls",
  "tokio",
@@ -5908,7 +5911,6 @@ name = "ripdpi-diagnostics-transport"
 version = "0.1.0"
 dependencies = [
  "ripdpi-diagnostics-contracts",
- "ripdpi-native-protect",
  "ripdpi-runtime-platform",
  "ripdpi-socks5-core",
  "ripdpi-tls-profiles",
@@ -6231,7 +6233,6 @@ name = "ripdpi-native-protect"
 version = "0.1.0"
 dependencies = [
  "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -6304,6 +6305,14 @@ dependencies = [
  "ripdpi-packets",
  "serde",
  "socket2",
+ "tracing",
+]
+
+[[package]]
+name = "ripdpi-protect-registry"
+version = "0.1.0"
+dependencies = [
+ "ripdpi-native-protect",
  "tracing",
 ]
 
@@ -6468,6 +6477,7 @@ dependencies = [
  "ripdpi-ffi-support",
  "ripdpi-native-log",
  "ripdpi-native-protect",
+ "ripdpi-protect-registry",
  "ripdpi-relay-core",
  "ripdpi-relay-session",
  "ripdpi-ssh",
@@ -6642,6 +6652,7 @@ dependencies = [
  "ripdpi-native-protect",
  "ripdpi-packets",
  "ripdpi-privileged-ops",
+ "ripdpi-protect-registry",
  "ripdpi-root-helper-protocol",
  "serde",
  "serde_json",
@@ -7127,6 +7138,7 @@ dependencies = [
  "ripdpi-http1-framing",
  "ripdpi-native-log",
  "ripdpi-native-protect",
+ "ripdpi-protect-registry",
  "ripdpi-quality",
  "ripdpi-tls-profiles",
  "ripdpi-warp-core",

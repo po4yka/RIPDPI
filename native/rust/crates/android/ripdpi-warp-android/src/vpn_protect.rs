@@ -6,9 +6,9 @@ use android_support::SharedJvm;
 use jni::objects::{JObject, JValue};
 use jni::refs::Global;
 use jni::{EnvUnowned, JavaVM, Outcome};
-use ripdpi_native_protect::{
-    ProtectCallback, ProtectGeneration, RegisteredProtector, SocketProtectionPolicy,
-    register_protect_callback_versioned, unregister_protect_callback_if,
+use ripdpi_native_protect::{ProtectCallback, SocketProtectionPolicy};
+use ripdpi_protect_registry::{
+    ProtectGeneration, RegisteredProtector, register_protect_callback_versioned, unregister_protect_callback_if,
 };
 use ripdpi_warp_core::WarpPlatform;
 

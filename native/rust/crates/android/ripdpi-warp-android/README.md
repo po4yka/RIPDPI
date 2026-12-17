@@ -16,7 +16,7 @@ telemetry projection. WARP ships as its own `.so`, separate from
 ## Rust crates it calls
 
 `ripdpi-warp-core` (the native WARP runtime + AmneziaWG codec),
-`ripdpi-native-protect` (the `VpnService.protect` callback registry, used by
+`ripdpi-native-protect` and `ripdpi-protect-registry` (the `VpnService.protect` port and callback registry, used by
 `src/vpn_protect.rs`), `ripdpi-quality`, `ripdpi-tls-profiles`, `android-support`.
 
 ## JNI handle / error / panic / lifecycle expectations

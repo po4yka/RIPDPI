@@ -31,3 +31,4 @@ webpki-roots = { workspace = true }
 quic-mtu-test-util = { workspace = true }
 rcgen = { workspace = true }
 ripdpi-native-protect = { workspace = true }
+ripdpi-protect-registry = { workspace = true }

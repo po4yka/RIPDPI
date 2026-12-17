@@ -15,7 +15,7 @@ use jni::JavaVM;
 use jni::objects::JObject;
 use jni::refs::Global;
 
-use ripdpi_native_protect::{ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if};
+use ripdpi_protect_registry::{ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if};
 
 pub use entry::{register_entry, unregister_entry};
 use protect_callback::JniProtectCallback;

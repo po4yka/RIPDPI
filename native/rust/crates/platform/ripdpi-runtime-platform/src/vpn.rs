@@ -241,7 +241,7 @@ mod tests {
     }
 
     fn vpn_protect_outcome_when_unregistered() -> CapabilityOutcome<()> {
-        use ripdpi_native_protect::protect_socket_via_callback;
+        use crate::protect::protect_socket_via_callback;
 
         match protect_socket_via_callback(-1) {
             Ok(()) => CapabilityOutcome::Available(()),
@@ -263,8 +263,8 @@ mod tests {
         static PROTECT_TEST_MUTEX: Mutex<()> = Mutex::new(());
         let _guard = PROTECT_TEST_MUTEX.lock().expect("protect test mutex");
 
-        ripdpi_native_protect::unregister_protect_callback();
-        assert!(!ripdpi_native_protect::has_protect_callback(), "precondition: no callback registered");
+        crate::protect::unregister_protect_callback();
+        assert!(!crate::protect::has_protect_callback(), "precondition: no callback registered");
 
         let outcome = vpn_protect_outcome_when_unregistered();
         match outcome {

@@ -17,6 +17,7 @@ android-support = { workspace = true }
 jni = { workspace = true }
 log = { workspace = true }
 ripdpi-native-protect = { workspace = true }
+ripdpi-protect-registry = { workspace = true }
 ripdpi-warp-core = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

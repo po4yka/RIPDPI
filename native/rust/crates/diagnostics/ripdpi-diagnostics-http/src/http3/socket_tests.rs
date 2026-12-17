@@ -1,5 +1,6 @@
 use super::*;
-use ripdpi_native_protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+use ripdpi_native_protect::ProtectCallback;
+use ripdpi_protect_registry::{register_protect_callback, unregister_protect_callback};
 use std::os::fd::RawFd;
 
 #[test]

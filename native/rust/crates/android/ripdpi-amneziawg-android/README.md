@@ -8,7 +8,7 @@
 
 ## Native composition
 
-The adapter composes `ripdpi-warp-core`'s shared WireGuard/AmneziaWG data plane with `ripdpi-native-protect` and `android-support`. It does not perform Cloudflare WARP enrollment and is shipped separately from `libripdpi-warp.so`.
+The adapter composes `ripdpi-warp-core`'s shared WireGuard/AmneziaWG data plane with `ripdpi-native-protect`, `ripdpi-protect-registry`, and `android-support`. It does not perform Cloudflare WARP enrollment and is shipped separately from `libripdpi-warp.so`.
 
 ## Invariants
 

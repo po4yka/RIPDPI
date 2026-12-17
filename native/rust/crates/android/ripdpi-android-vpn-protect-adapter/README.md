@@ -11,8 +11,9 @@ The `VpnService.protect()` callback path. It backs the
 
 ## Rust crates it calls
 
-`ripdpi-native-protect` — it registers a `JniProtectCallback` (which implements
-the `ProtectCallback` trait) into that crate's global protect-callback registry.
+`ripdpi-native-protect` and `ripdpi-protect-registry` — it registers a
+`JniProtectCallback` (which implements the `ProtectCallback` trait) into the
+registry crate's global protect-callback slot.
 
 ## JNI handle / error / panic / lifecycle expectations
 

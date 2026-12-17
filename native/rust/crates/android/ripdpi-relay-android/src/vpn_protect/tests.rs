@@ -5,7 +5,8 @@ use std::sync::OnceLock;
 
 use jni::objects::{JClass, JClassLoader};
 use jni::{InitArgsBuilder, JNIVersion};
-use ripdpi_native_protect::{RegisteredProtector, SocketProtectionPolicy};
+use ripdpi_native_protect::SocketProtectionPolicy;
+use ripdpi_protect_registry::RegisteredProtector;
 
 use super::*;
 

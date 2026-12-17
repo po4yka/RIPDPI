@@ -436,7 +436,7 @@ a deliberate follow-up rather than a mechanical refactor:
 ### Stale-unregister guard — VPN protect registry
 
 The VPN protect callback lives in a single process-global slot
-(`ripdpi-native-protect`, one slot per `.so`). If a VPN session is torn down
+(`ripdpi-protect-registry`, one slot per `.so`). If a VPN session is torn down
 and a new one starts before the old session's unregister runs, an
 *unconditional* unregister would clear the **new** session's callback —
 outbound sockets would then fail `protect_socket_via_callback` and risk a
@@ -524,7 +524,7 @@ Two mechanisms exist; selection is automatic.
 `ripdpi_android_vpn_protect_adapter::register_entry(env, vpn_service)`. The
 adapter calls `env.get_java_vm()` and `env.new_global_ref(&vpn_service)`, then
 builds a `JniProtectCallback { vm, vpn_service: Global<JObject<'static>> }` and
-registers it via `ripdpi_native_protect::register_protect_callback_versioned`,
+registers it via `ripdpi_protect_registry::register_protect_callback_versioned`,
 returning the generation token (see
 [§8](#8-callback-registration--unregistration-rules)).
 `JniProtectCallback::protect(fd)` (`ripdpi-android-vpn-protect-adapter/src/lib.rs`)
@@ -539,13 +539,15 @@ binds a filesystem-namespace UDS, accepts on a `vpn-protect-socket` thread,
 receives fds via `SCM_RIGHTS`, calls `VpnService::protect`, and writes a 1-byte
 ack.
 
-**Registry & selection.** `ripdpi_native_protect`
-(`native/rust/crates/foundation/ripdpi-native-protect/src/lib.rs`) holds a global
+**Registry & selection.** `ripdpi_protect_registry`
+(`native/rust/crates/platform/ripdpi-protect-registry/src/lib.rs`) holds a global
 `RwLock<Option<Arc<dyn ProtectCallback>>>` with `register_protect_callback`,
 `unregister_protect_callback`, `has_protect_callback`, and
 `protect_socket_via_callback`. `ripdpi-runtime-platform` picks Mechanism A when
-`has_protect_callback()` is true, else Mechanism B. Relay and protocol crates do
-not read the registry. `ripdpi-relay-android` passes `RegisteredProtector`, a
+`has_protect_callback()` is true, else Mechanism B. Relay and protocol crates
+cannot read the registry: it is in the `platform` group, which their groups may
+not depend on. `ripdpi-native-protect` holds only the `ProtectCallback` port and
+`SocketProtectionPolicy`. `ripdpi-relay-android` passes `RegisteredProtector`, a
 `ProtectCallback` that reads the slot on each call, to
 `ripdpi_relay_session::create_session`; the relay runtime carries it to each
 dialer inside `SocketProtectionPolicy::VpnRequired`.

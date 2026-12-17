@@ -23,6 +23,7 @@ pub fn ripdpi_runtime_platform::name_lookup::interface_index(&str) -> core::opti
 pub fn ripdpi_runtime_platform::name_lookup::lookup_host(&str, u16, ripdpi_runtime_platform::name_lookup::AddressFamily, bool) -> core::result::Result<alloc::vec::Vec<core::net::socket_addr::SocketAddr>, ripdpi_runtime_platform::name_lookup::LookupError>
 pub mod ripdpi_runtime_platform::protect
 pub use ripdpi_runtime_platform::protect::<<ripdpi_native_protect::*>>
+pub use ripdpi_runtime_platform::protect::<<ripdpi_protect_registry::*>>
 pub mod ripdpi_runtime_platform::raw_packet
 pub use ripdpi_runtime_platform::raw_packet::FakeTcpOptions
 pub use ripdpi_runtime_platform::raw_packet::IpFragmentSendError
