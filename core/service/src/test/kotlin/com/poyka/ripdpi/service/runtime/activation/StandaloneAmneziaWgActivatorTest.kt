@@ -232,7 +232,7 @@ class StandaloneAmneziaWgActivatorTest {
                 FakeSelectionStore().apply {
                     set(
                         com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
-                            com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray,
+                            com.poyka.ripdpi.data.status.VpnProviderKind.Xray,
                             "xray-old",
                         ),
                     )
@@ -250,7 +250,7 @@ class StandaloneAmneziaWgActivatorTest {
             check(controller.tracker.recordApplied(controller.requestId))
             controller.tracker.releaseRuntimeOwnership(controller.requestId)
             activation.join()
-            assertEquals(com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native, provider.snapshotRecord().kind)
+            assertEquals(com.poyka.ripdpi.data.status.VpnProviderKind.Native, provider.snapshotRecord().kind)
         }
 
     @Test
@@ -265,7 +265,7 @@ class StandaloneAmneziaWgActivatorTest {
             val provider = FakeSelectionStore()
             val previousProvider =
                 com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
-                    com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray,
+                    com.poyka.ripdpi.data.status.VpnProviderKind.Xray,
                     "xray-old",
                 )
             provider.set(previousProvider)
@@ -471,7 +471,7 @@ class StandaloneAmneziaWgActivatorTest {
             activator.activate(sampleRequest("awg-old"))
             val other =
                 com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
-                    com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray,
+                    com.poyka.ripdpi.data.status.VpnProviderKind.Xray,
                     "xray-new",
                 )
             provider.set(other)
@@ -716,7 +716,7 @@ class StandaloneAmneziaWgActivatorTest {
             assertEquals(mutations.activationReceipts.last().authority, activation.authority)
             assertEquals(expectedTarget.profileId, mutations.store.awgProfileId)
             assertEquals(
-                com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native,
+                com.poyka.ripdpi.data.status.VpnProviderKind.Native,
                 mutations.provider.snapshotRecord().kind,
             )
             dispatchedReceipts += activation
@@ -815,7 +815,7 @@ class StandaloneAmneziaWgActivatorTest {
                         store.awgProfileId = profileId
                         provider.set(
                             com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord.of(
-                                com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native,
+                                com.poyka.ripdpi.data.status.VpnProviderKind.Native,
                                 null,
                             ),
                         )
@@ -835,7 +835,7 @@ class StandaloneAmneziaWgActivatorTest {
                 compensations += receipt
                 compensationFailure?.let { throw it }
                 if (!authority.isCurrent(receipt) || store.awgProfileId != expectedProfileId ||
-                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native
+                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.status.VpnProviderKind.Native
                 ) {
                     return@linearize false
                 }
@@ -871,7 +871,7 @@ class StandaloneAmneziaWgActivatorTest {
                 clears += receipt
                 clearFailure?.let { throw it }
                 if (!authority.isCurrent(receipt) || store.awgProfileId != expectedProfileId ||
-                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Native
+                    provider.snapshotRecord().kind != com.poyka.ripdpi.data.status.VpnProviderKind.Native
                 ) {
                     return@linearize false
                 }

@@ -7,10 +7,10 @@ import com.poyka.ripdpi.data.XrayProviderMutationCoordinator
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionProfiles
 import com.poyka.ripdpi.data.xray.XrayProfile

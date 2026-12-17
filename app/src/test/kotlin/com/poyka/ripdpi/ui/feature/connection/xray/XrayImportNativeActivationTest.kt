@@ -22,11 +22,11 @@ import com.poyka.ripdpi.data.fakes.FakeRelayProfileStore
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.DefaultXrayProfileId
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.subscription.format.XrayConfigImportParser
 import com.poyka.ripdpi.data.subscription.format.XrayConfigImportResult
 import com.poyka.ripdpi.data.xray.XrayProfile

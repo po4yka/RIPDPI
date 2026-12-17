@@ -11,12 +11,12 @@ import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.WarpCredentialStore
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import com.poyka.ripdpi.data.secret.logUnreadableCredential
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.data.xray.XrayProviderBuildInfo
 import com.poyka.ripdpi.proto.AppSettings

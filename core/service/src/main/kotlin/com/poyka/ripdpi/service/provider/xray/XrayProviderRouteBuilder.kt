@@ -3,9 +3,9 @@ package com.poyka.ripdpi.service.provider.xray
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.xray.ProviderRoute
 import com.poyka.ripdpi.data.network.NumericIp
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayConfigValidationFinding
-import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
+import com.poyka.ripdpi.data.status.VpnProviderKind
+import com.poyka.ripdpi.data.status.XrayProviderConfig
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProviderBuildInfo

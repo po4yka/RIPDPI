@@ -52,8 +52,8 @@ auto-generated Mermaid graph at
 |--------|------|
 | `:app` | Jetpack Compose UI (Material 3), navigation, ViewModels |
 | `:core:service` | Android VPN + proxy foreground services; relay orchestration, DNS failover, connection-policy resolution, root-helper lifecycle, subprocess relay supervision |
-| `:core:engine` | Rust native libraries + JNI bridge; Kotlin↔native config codecs |
-| `:core:engine-api` | Kotlin interfaces, native runtime DTOs, and schema-versioned wire contracts shared without exposing the JNI implementation |
+| `:core:engine` | Rust native libraries + JNI bridge; Kotlin↔native config codecs; data dependencies: `:core:data:settings`, `:core:data:catalog`, `:core:data:runtime-state` (not the `:core:data` aggregator) |
+| `:core:engine-api` | Kotlin interfaces, native runtime DTOs, and schema-versioned wire contracts shared without exposing the JNI implementation; data dependencies: `:core:data:model` (`api`) and `:core:data:settings` |
 | `:core:pcap-export` | Explicit opt-in PCAP capture controller, reader, and export support |
 | `:core:diagnostics` | Active diagnostics, passive telemetry collection, diagnostics UI logic |
 | `:core:diagnostics-data` | Room database, entities, DAOs, migrations, and persistence contracts for diagnostics, telemetry, snapshots, and policies |

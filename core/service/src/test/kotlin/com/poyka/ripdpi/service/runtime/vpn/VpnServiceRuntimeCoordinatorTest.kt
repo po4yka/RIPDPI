@@ -31,7 +31,6 @@ import com.poyka.ripdpi.data.dns.DnsProviderGoogle
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.network.LocalNetworkPermission
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
@@ -41,6 +40,7 @@ import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.status.setBlocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.warp.WarpRouteModeRules
 import com.poyka.ripdpi.data.xray.XrayProfile
@@ -2943,7 +2943,7 @@ class VpnServiceRuntimeCoordinatorTest {
                 XraySelectedProfile(
                     selection,
                     if (selection.kind ==
-                        com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray
+                        com.poyka.ripdpi.data.status.VpnProviderKind.Xray
                     ) {
                         profileStore.load(selection.activeProfileId)
                     } else {

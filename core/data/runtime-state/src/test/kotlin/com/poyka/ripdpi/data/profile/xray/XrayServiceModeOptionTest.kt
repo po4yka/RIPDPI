@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data.profile.xray
 
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

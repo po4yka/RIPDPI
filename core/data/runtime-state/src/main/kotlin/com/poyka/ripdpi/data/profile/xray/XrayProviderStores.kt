@@ -3,6 +3,7 @@ package com.poyka.ripdpi.data.profile.xray
 import android.content.Context
 import com.poyka.ripdpi.data.profile.KeystoreEncryptedPreferences
 import com.poyka.ripdpi.data.secret.commitOrThrow
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor

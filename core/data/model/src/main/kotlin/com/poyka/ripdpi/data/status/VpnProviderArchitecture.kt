@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.data.profile.xray
+package com.poyka.ripdpi.data.status
 
 /**
  * Enumerates the first supported VPN provider kinds.

@@ -7,12 +7,12 @@ import com.poyka.ripdpi.core.xray.XrayProviderOrchestrator
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderProbeCoordinator
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionStore
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceRecoveryReceiptCollector

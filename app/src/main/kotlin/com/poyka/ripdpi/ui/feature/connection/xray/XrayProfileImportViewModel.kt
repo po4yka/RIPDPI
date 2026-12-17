@@ -3,9 +3,9 @@ package com.poyka.ripdpi.ui.feature.connection.xray
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.ProxyProfile
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayServiceModeOption
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionProfiles
 import com.poyka.ripdpi.data.subscription.format.XrayConfigImportParser

@@ -405,7 +405,7 @@ class ServiceSessionModuleTest {
                 XraySelectedProfile(
                     selection,
                     if (selection.kind ==
-                        com.poyka.ripdpi.data.profile.xray.VpnProviderKind.Xray
+                        com.poyka.ripdpi.data.status.VpnProviderKind.Xray
                     ) {
                         profileStore.load(selection.activeProfileId)
                     } else {

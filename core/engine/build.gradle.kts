@@ -165,7 +165,9 @@ if (providers.gradleProperty("ripdpi.exportRelayWire").orNull == "true") {
 
 dependencies {
     api(project(":core:engine-api"))
-    implementation(project(":core:data"))
+    implementation(project(":core:data:catalog"))
+    implementation(project(":core:data:runtime-state"))
+    implementation(project(":core:data:settings"))
     implementation(libs.androidx.datastore)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.data.profile.xray
 
 import com.poyka.ripdpi.data.XrayConfigValidator
+import com.poyka.ripdpi.data.status.VpnProviderState
 import com.poyka.ripdpi.data.xray.XrayProfileRedactor
 import kotlinx.serialization.Serializable
 

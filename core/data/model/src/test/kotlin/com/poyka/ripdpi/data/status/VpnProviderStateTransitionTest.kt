@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.data.profile.xray
+package com.poyka.ripdpi.data.status
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -2,7 +2,7 @@ package com.poyka.ripdpi.service.provider.xray
 
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.data.profile.xray.DurableXrayProfileStore
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayProfile
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.int

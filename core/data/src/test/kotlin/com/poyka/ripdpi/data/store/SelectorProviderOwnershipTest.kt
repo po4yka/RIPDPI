@@ -5,13 +5,13 @@ import com.poyka.ripdpi.data.database.RoomProfileTest
 import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.profile.WarpProfile
 import com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
-import com.poyka.ripdpi.data.profile.xray.VpnProviderKind
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.runtime.state.DesiredRuntimeState
 import com.poyka.ripdpi.data.runtime.state.ProfileActivationReceipt
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerFree
 import com.poyka.ripdpi.data.warp.WarpAccountKindConsumerPlus
 import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic

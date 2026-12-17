@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data.profile.xray
 
+import com.poyka.ripdpi.data.status.VpnProviderKind
 import com.poyka.ripdpi.data.xray.XrayProfile
 
 /**

@@ -16,7 +16,8 @@ extensions.configure<LibraryExtension> {
 }
 
 dependencies {
-    implementation(project(":core:data"))
+    api(project(":core:data:model"))
+    implementation(project(":core:data:settings"))
     implementation(libs.kermit)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

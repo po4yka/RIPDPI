@@ -7,7 +7,7 @@ import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.StopCause
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
-import com.poyka.ripdpi.data.profile.xray.XrayProviderConfig
+import com.poyka.ripdpi.data.status.XrayProviderConfig
 import com.poyka.ripdpi.data.xray.XrayConfigRenderer
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.data.xray.XrayProviderBuildInfo
