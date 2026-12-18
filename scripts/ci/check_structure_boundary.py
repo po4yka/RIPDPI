@@ -32,12 +32,13 @@ from pathlib import Path
 
 from check_structure import (
     ROOT,
-    RUST_ROOT,
+    RUST_ROOTS,
     Module,
     Violation,
     crate_entries,
     emit,
     list_files,
+    rust_root_of,
     read_file,
     top_level,
     under,
@@ -65,11 +66,11 @@ GENERICS = re.compile(r"<[^<>]*>")
 
 
 def group_of(path: str) -> str:
-    return path.split("/")[RUST_ROOT.count("/") + 1]
+    return path[len(rust_root_of(path)) + 1 :].split("/")[0]
 
 
 def area_of(path: str) -> str:
-    return f"{RUST_ROOT}/{group_of(path)}"
+    return f"{rust_root_of(path)}/{group_of(path)}"
 
 
 def manifests(root: Path, files: list[str]) -> dict[str, dict]:
@@ -80,21 +81,18 @@ def manifests(root: Path, files: list[str]) -> dict[str, dict]:
         )
         for path in files
         if posixpath.basename(path) == "Cargo.toml"
-        and under(path, (RUST_ROOT,))
-        and path.count("/") > 4
+        and under(path, RUST_ROOTS)
+        and path.count("/") > rust_root_of(path).count("/") + 2
     }
 
 
 def workspace_packages(root: Path) -> dict[str, str]:
     """Return the package name of each `[workspace.dependencies]` key."""
-    manifest = root / "native/rust/Cargo.toml"
-    if not manifest.is_file():
-        return {}
-    table = (
-        tomllib.loads(manifest.read_text(encoding="utf-8"))
-        .get("workspace", {})
-        .get("dependencies", {})
-    )
+    table = {}
+    for crates in RUST_ROOTS:
+        manifest = root / posixpath.dirname(crates) / "Cargo.toml"
+        if manifest.is_file():
+            table |= tomllib.loads(manifest.read_text(encoding="utf-8")).get("workspace", {}).get("dependencies", {})
     return {
         key: (value.get("package", key) if isinstance(value, dict) else key)
         for key, value in table.items()

@@ -65,7 +65,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                 "test-lab/scripts/android-device-session.py",
                 "scripts/tests/test_android_device_session.py",
             ],
-            ROUTE_RUST_NATIVE: ["native/rust/crates/foundation/ripdpi-packets/src/lib.rs"],
+            ROUTE_RUST_NATIVE: ["native/rust/network/crates/foundation/ripdpi-packets/src/lib.rs"],
             ROUTE_RELEASE_BUILD_LOGIC: ["build-logic/convention/build.gradle.kts"],
             ROUTE_FIXTURES: [
                 "contract-fixtures/phase16_lab_matrix.json",
@@ -156,7 +156,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                 "docs/specs/example.md",
             ],
             ROUTE_RUST_NATIVE: [
-                "native/rust/crates/foundation/ripdpi-packets/src/lib.rs",
+                "native/rust/network/crates/foundation/ripdpi-packets/src/lib.rs",
                 "README.md",
             ],
             ROUTE_RELEASE_BUILD_LOGIC: [
@@ -209,7 +209,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
     def test_coverage_switches_follow_source_ownership(self) -> None:
         cases = {
             "app/src/main/kotlin/com/poyka/ripdpi/MainActivity.kt": ("true", "false"),
-            "native/rust/crates/foundation/ripdpi-packets/src/lib.rs": ("false", "true"),
+            "native/rust/network/crates/foundation/ripdpi-packets/src/lib.rs": ("false", "true"),
             "build-logic/convention/build.gradle.kts": ("true", "true"),
             "scripts/ci/unclassified_new_check.py": ("true", "true"),
             "contract-fixtures/tunnel_config_fields.json": ("true", "true"),

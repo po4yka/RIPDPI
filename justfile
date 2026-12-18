@@ -78,6 +78,7 @@ test-class mod class:
 [group('test')]
 test-rust:
     bash scripts/ci/cargo-guarded.sh cargo nextest run --manifest-path {{rust_dir}}/Cargo.toml --workspace
+    bash scripts/ci/cargo-guarded.sh cargo nextest run --manifest-path {{rust_dir}}/network/Cargo.toml --workspace
 
 # Run Rust native load/stress tests (smoke profile)
 [group('test')]
@@ -183,6 +184,7 @@ fmt:
     echo "Formatting Rust..."
     # No --all: it also formats path dependencies, which include vendored upstream sources.
     (cd {{rust_dir}} && cargo fmt)
+    (cd {{rust_dir}}/network && cargo fmt)
 
 # Check formatting without modifying files
 [group('lint')]
@@ -194,6 +196,7 @@ fmt-check:
     echo "Checking Rust formatting..."
     # No --all: it also formats path dependencies, which include vendored upstream sources.
     (cd {{rust_dir}} && cargo fmt --check)
+    (cd {{rust_dir}}/network && cargo fmt --check)
 
 # Validate agent harness files (AGENTS.md, CLAUDE.md, .agents/, .claude/, .codex/); mirrors the harness-checks workflow
 [group('lint')]

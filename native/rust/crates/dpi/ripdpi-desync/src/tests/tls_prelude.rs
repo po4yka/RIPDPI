@@ -279,7 +279,9 @@ fn tlsrec_offset_zero_skips_only_the_zero_repeat() {
 
 #[test]
 fn tlsrec_repeat_budget_rejects_excess_before_emitting_a_partial_prelude() {
-    let input = include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin");
+    let input = include_bytes!(
+        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
+    );
     let mut group = DesyncGroup::new(0);
     for marker in [0, 64] {
         group.actions.tcp_chain = vec![
@@ -293,7 +295,9 @@ fn tlsrec_repeat_budget_rejects_excess_before_emitting_a_partial_prelude() {
 
 #[test]
 fn tlsrec_repeat_budget_accepts_the_limit_without_duplicate_or_empty_records() {
-    let input = include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin");
+    let input = include_bytes!(
+        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
+    );
     let mut group = DesyncGroup::new(0);
     for (marker, lengths, applied_count) in [(0, vec![203], 0), (64, vec![64, 139], 1)] {
         group.actions.tcp_chain =
@@ -309,7 +313,9 @@ fn tlsrec_repeat_budget_accepts_the_limit_without_duplicate_or_empty_records() {
 
 #[test]
 fn tlsrec_repeat_budget_keeps_a_useful_skip_after_a_duplicate_boundary() {
-    let input = include_bytes!("../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin");
+    let input = include_bytes!(
+        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
+    );
     let mut group = DesyncGroup::new(0);
     group.actions.tcp_chain = vec![
         TcpChainStep::new(TcpChainStepKind::TlsRec, OffsetExpr::absolute(64)),

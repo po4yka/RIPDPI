@@ -37,7 +37,7 @@ This guard enforces a documentation-and-allowlist discipline:
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes
+Scans `.rs` files under `native/rust/{,network/}crates/*/*/src/**`. Excludes
 anything inside `tests/`, `benches/`, `examples/`, `test_*.rs`,
 and `tests.rs`. The intent is to police PRODUCTION teardown
 discipline -- test fixtures may choose simpler patterns.
@@ -59,8 +59,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT, strip_comments
-CRATES_ROOT = REPO_ROOT / "native" / "rust" / "crates"
+from _common import REPO_ROOT, strip_comments, rust_crate_sources
 ALLOWLIST_FILE = REPO_ROOT / "ci" / "drop-order-allowlist.toml"
 
 EXCLUDE_DIRS = {"tests", "benches", "examples"}
@@ -337,7 +336,7 @@ def scan_file(path: Path) -> list[DropCandidate]:
 
 def collect() -> list[DropCandidate]:
     out: list[DropCandidate] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
+    for rs_file in rust_crate_sources():
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))
@@ -381,7 +380,7 @@ def main() -> int:
     undocumented = [c for c in scanned if not c.has_marker_comment]
 
     print(
-        f"Scanned production Rust under {CRATES_ROOT.relative_to(REPO_ROOT)} -- "
+        f"Scanned production Rust under native/rust -- "
         f"{total} struct(s) with `impl Drop` AND 2+ resource fields; "
         f"{len(documented)} carry a `Drop order:` marker comment; "
         f"{len(undocumented)} need a marker or allowlist."

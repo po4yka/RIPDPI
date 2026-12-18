@@ -17,8 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-CODE = re.compile(r"^(app|core/.+?)/src/(?!test|androidTest)[^/]+/(?!res/)|^native/rust/crates/(?!dev/).+/src/")
-TEST = re.compile(r"/src/(test|androidTest)[^/]*/|^native/rust/crates/.+/tests/|_tests?\.rs$|/tests?\.rs$")
+CODE = re.compile(r"^(app|core/.+?)/src/(?!test|androidTest)[^/]+/(?!res/)|^native/rust/(network/)?crates/(?!dev/).+/src/")
+TEST = re.compile(r"/src/(test|androidTest)[^/]*/|^native/rust/(network/)?crates/.+/tests/|_tests?\.rs$|/tests?\.rs$")
 SPEC = re.compile(r"^docs/specs/.+\.md$")
 TRAILER = re.compile(r"^Spec-Impact:\s*none\s*$", re.MULTILINE | re.IGNORECASE)
 

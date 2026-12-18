@@ -3507,7 +3507,6 @@ dependencies = [
  "quinn",
  "rcgen",
  "ring",
- "ripdpi-dns-resolver",
  "ripdpi-vless",
  "rustls",
  "serde",
@@ -3967,28 +3966,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405"
 dependencies = [
  "memchr",
-]
-
-[[package]]
-name = "nom-derive"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ff943d68b88d0b87a6e0d58615e8fa07f9fd5a1319fa0a72efc1f62275c79a7"
-dependencies = [
- "nom 7.1.3",
- "nom-derive-impl",
- "rustversion",
-]
-
-[[package]]
-name = "nom-derive-impl"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd0b9a93a84b0d3ec3e70e02d332dc33ac6dfac9cde63e17fcb77172dededa62"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 1.0.109",
 ]
 
 [[package]]
@@ -4477,42 +4454,13 @@ dependencies = [
 
 [[package]]
 name = "phf"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078"
-dependencies = [
- "phf_shared 0.11.3",
-]
-
-[[package]]
-name = "phf"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6"
 dependencies = [
  "phf_macros",
- "phf_shared 0.14.0",
+ "phf_shared",
  "serde",
-]
-
-[[package]]
-name = "phf_codegen"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aef8048c789fa5e851558d709946d6d79a8ff88c0440c587967f8e94bfb1216a"
-dependencies = [
- "phf_generator 0.11.3",
- "phf_shared 0.11.3",
-]
-
-[[package]]
-name = "phf_generator"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c80231409c20246a13fddb31776fb942c38553c51e871f8cbd687a4cfb5843d"
-dependencies = [
- "phf_shared 0.11.3",
- "rand 0.8.8",
 ]
 
 [[package]]
@@ -4522,7 +4470,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100"
 dependencies = [
  "fastrand",
- "phf_shared 0.14.0",
+ "phf_shared",
 ]
 
 [[package]]
@@ -4531,20 +4479,11 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fa8d0ca26d424d27630da600c6624696e7dec8bf7b3b492b383c5dc49e5e085"
 dependencies = [
- "phf_generator 0.14.0",
- "phf_shared 0.14.0",
+ "phf_generator",
+ "phf_shared",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "phf_shared"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
-dependencies = [
- "siphasher",
 ]
 
 [[package]]
@@ -5585,7 +5524,6 @@ name = "ripdpi-anytls"
 version = "0.1.0"
 dependencies = [
  "boring",
- "local-network-fixture",
  "md5",
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
@@ -5610,7 +5548,6 @@ dependencies = [
  "psl",
  "rcgen",
  "ripdpi-http1-framing",
- "ripdpi-packets",
  "ripdpi-tls-profiles",
  "rustls",
  "serde",
@@ -5944,17 +5881,14 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
- "local-network-fixture",
  "lru",
  "metrics 0.25.1",
  "odoh-rs",
  "quinn",
  "rand 0.10.4",
- "rcgen",
  "reqwest",
  "ring",
  "ripdpi-http1-framing",
- "ripdpi-packets",
  "ripdpi-socks5-core",
  "ripdpi-tls-profiles",
  "rustls",
@@ -5963,7 +5897,6 @@ dependencies = [
  "tokio-boring",
  "tokio-rustls",
  "tokio-util",
- "turmoil",
  "url",
  "webpki-roots",
  "x25519-dalek",
@@ -5975,7 +5908,6 @@ name = "ripdpi-ech-dns"
 version = "0.1.0"
 dependencies = [
  "hickory-proto",
- "proptest",
  "ripdpi-dns-resolver",
  "ripdpi-tls-profiles",
 ]
@@ -5987,7 +5919,6 @@ dependencies = [
  "libc",
  "ripdpi-packets",
  "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -6025,13 +5956,8 @@ dependencies = [
 name = "ripdpi-http1-framing"
 version = "0.1.0"
 dependencies = [
- "bytes",
- "http",
- "http-body-util",
  "httparse",
  "hyper",
- "hyper-util",
- "tokio",
 ]
 
 [[package]]
@@ -6040,18 +5966,13 @@ version = "0.1.0"
 dependencies = [
  "blake2 0.11.0",
  "bytes",
- "golden-test-support",
  "h3",
  "h3-quinn",
  "http",
  "httparse",
- "local-network-fixture",
- "nix 0.32.0",
  "quinn",
  "rand 0.10.4",
- "rcgen",
  "ripdpi-native-protect",
- "ripdpi-protocol-loopback",
  "ripdpi-tls-profiles",
  "rustls",
  "serde_json",
@@ -6099,9 +6020,7 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
- "local-network-fixture",
  "quinn",
- "rcgen",
  "reqwest",
  "ring",
  "ripdpi-ech-dns",
@@ -6231,7 +6150,6 @@ version = "0.1.0"
 dependencies = [
  "crossbeam-queue",
  "flume",
- "golden-test-support",
  "log",
  "tracing",
  "tracing-log",
@@ -6291,9 +6209,7 @@ dependencies = [
  "enum-map",
  "ipnet",
  "nom 8.0.0",
- "proptest",
  "ring",
- "tls-parser",
 ]
 
 [[package]]
@@ -6334,17 +6250,6 @@ dependencies = [
  "cipher 0.5.2",
  "ctr",
  "ripdpi-strategy-trait",
-]
-
-[[package]]
-name = "ripdpi-protocol-loopback"
-version = "0.1.0"
-dependencies = [
- "quinn",
- "rcgen",
- "rustls",
- "thiserror 2.0.21",
- "tokio",
 ]
 
 [[package]]
@@ -6502,25 +6407,18 @@ version = "0.1.0"
 dependencies = [
  "arc-swap",
  "constant_time_eq 0.6.2",
- "local-network-fixture",
  "ripdpi-failure-classifier",
  "ripdpi-hysteria2",
  "ripdpi-masque",
- "ripdpi-native-log",
- "ripdpi-native-protect",
- "ripdpi-relay-core",
  "ripdpi-relay-mux",
  "ripdpi-relay-tls-transports",
- "ripdpi-shadowtls",
  "ripdpi-tuic",
  "ripdpi-vless",
  "ripdpi-xhttp",
  "serde",
- "serde_json",
  "tokio",
  "tokio-util",
  "tracing",
- "tracing-subscriber",
  "url",
 ]
 
@@ -6528,7 +6426,6 @@ dependencies = [
 name = "ripdpi-relay-mux"
 version = "0.1.0"
 dependencies = [
- "golden-test-support",
  "rand 0.10.4",
  "thiserror 2.0.21",
  "tokio",
@@ -6554,7 +6451,6 @@ name = "ripdpi-relay-tls-transports"
 version = "0.1.0"
 dependencies = [
  "libc",
- "nix 0.32.0",
  "rand 0.10.4",
  "ripdpi-anytls",
  "ripdpi-mieru",
@@ -6772,11 +6668,8 @@ dependencies = [
  "anyhow",
  "log",
  "rustix",
- "socket2",
  "thiserror 2.0.21",
  "tokio",
- "tokio-stream",
- "tokio-test",
 ]
 
 [[package]]
@@ -6904,16 +6797,11 @@ name = "ripdpi-tls-profiles"
 version = "0.1.0"
 dependencies = [
  "boring",
- "golden-test-support",
- "rcgen",
  "ripdpi-packets",
- "ripdpi-tls-profiles",
  "rustls",
- "serde_json",
  "sha2 0.11.3",
  "thiserror 2.0.21",
  "tracing",
- "webpki-roots",
 ]
 
 [[package]]
@@ -6922,12 +6810,9 @@ version = "0.1.0"
 dependencies = [
  "arti-client",
  "rustls",
- "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
- "tor-error",
- "tor-ptmgr",
  "tor-rtcompat",
 ]
 
@@ -6937,7 +6822,6 @@ version = "0.1.0"
 dependencies = [
  "boring",
  "hex",
- "local-network-fixture",
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
  "sha2 0.11.3",
@@ -6951,19 +6835,14 @@ name = "ripdpi-tuic"
 version = "0.1.0"
 dependencies = [
  "bytes",
- "local-network-fixture",
- "nix 0.32.0",
  "quinn",
- "rcgen",
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
  "rustls",
  "serde",
- "serde_json",
  "socket2",
  "tokio",
  "tracing",
- "tracing-subscriber",
  "uuid",
  "webpki-roots",
 ]
@@ -7100,10 +6979,8 @@ dependencies = [
  "foreign-types-shared",
  "futures",
  "hex",
- "rcgen",
  "ring",
  "ripdpi-dns-resolver",
- "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-session-limit",
  "ripdpi-tls-profiles",
@@ -7113,7 +6990,6 @@ dependencies = [
  "tokio-boring",
  "tokio-util",
  "tracing",
- "tracing-subscriber",
  "uuid",
  "x25519-dalek",
  "yamux",
@@ -7163,11 +7039,9 @@ dependencies = [
  "chacha20 0.10.2",
  "chacha20poly1305 0.11.0",
  "getrandom 0.4.3",
- "nix 0.32.0",
  "ripdpi-packets",
  "ripdpi-wireguard-ws",
  "serde",
- "serde_json",
  "smoltcp",
  "socket2",
  "subtle",
@@ -7242,7 +7116,6 @@ dependencies = [
  "ctr",
  "futures",
  "nix 0.32.0",
- "rcgen",
  "ripdpi-tls-profiles",
  "ripdpi-ws-transport-port",
  "socket2",
@@ -7250,7 +7123,6 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "tracing",
- "tracing-subscriber",
  "tungstenite",
 ]
 
@@ -7267,7 +7139,6 @@ dependencies = [
  "hyper-util",
  "prost",
  "rand 0.10.4",
- "rcgen",
  "ripdpi-native-protect",
  "ripdpi-tls-profiles",
  "ripdpi-vless",
@@ -8642,20 +8513,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
-name = "tls-parser"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22c36249c6082584b1f224e70f6bdadf5102197be6cfa92b353efe605d9ac741"
-dependencies = [
- "nom 7.1.3",
- "nom-derive",
- "num_enum",
- "phf 0.11.3",
- "phf_codegen",
- "rusticata-macros",
-]
-
-[[package]]
 name = "tokio"
 version = "1.54.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9665,7 +9522,7 @@ dependencies = [
  "itertools 0.15.0",
  "memchr",
  "paste",
- "phf 0.14.0",
+ "phf",
  "rand 0.10.4",
  "rangemap",
  "saturating-time",

@@ -49,7 +49,9 @@ def git_ls_files(repo_root: Path) -> list[str]:
 
 
 def is_rust_source(path: Path) -> bool:
-    return path.suffix == ".rs" and path.parts[:3] == ("native", "rust", "crates")
+    return path.suffix == ".rs" and (
+        path.parts[:3] == ("native", "rust", "crates") or path.parts[:4] == ("native", "rust", "network", "crates")
+    )
 
 
 def is_kotlin_main_source(path: Path) -> bool:

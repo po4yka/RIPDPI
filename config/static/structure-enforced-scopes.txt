@@ -14,13 +14,9 @@ core/service
 native/rust/crates/android
 native/rust/crates/dev
 native/rust/crates/diagnostics
-native/rust/crates/dns
 native/rust/crates/dpi
-native/rust/crates/foundation
 native/rust/crates/helpers
 native/rust/crates/platform
-native/rust/crates/protocols
-native/rust/crates/relay
 native/rust/crates/runtime/ripdpi-geo
 native/rust/crates/runtime/ripdpi-proxy-runtime
 native/rust/crates/runtime/ripdpi-proxy-runtime-adapter
@@ -34,4 +30,9 @@ native/rust/crates/runtime/ripdpi-runtime-strategy
 native/rust/crates/runtime/ripdpi-telemetry
 native/rust/crates/runtime/ripdpi-ws-bootstrap
 native/rust/crates/tunnel
-native/rust/crates/wireguard
+native/rust/network/crates/dev
+native/rust/network/crates/dns
+native/rust/network/crates/foundation
+native/rust/network/crates/protocols
+native/rust/network/crates/relay
+native/rust/network/crates/wireguard

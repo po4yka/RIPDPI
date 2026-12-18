@@ -96,7 +96,11 @@ def run(arguments: list[str] | None = None) -> None:
         test = ["cargo", "test", "--locked", "-p", "ripdpi-relay-core", "--lib", "--jobs", str(args.jobs), args.test]
     else:
         test = ["cargo", "test", "--locked", "-p", f"ripdpi-{args.protocol}", "--test", "upstream_interop", "--jobs", str(args.jobs), args.test]
-    checked(test + ["--no-run"], ROOT / "native/rust", env)
+    package = test[test.index("-p") + 1]
+    workspace = ROOT / "native/rust"
+    if any(workspace.glob(f"network/crates/*/{package}")):
+        workspace /= "network"
+    checked(test + ["--no-run"], workspace, env)
     with tempfile.TemporaryDirectory(prefix="ripdpi-outbound-peer-") as directory:
         binary = Path(directory) / f"{args.protocol}-peer"
         sources = [ROOT / f"scripts/tests/outbound-{args.protocol}-oracle/main.go"]
@@ -139,7 +143,7 @@ def run(arguments: list[str] | None = None) -> None:
                 for key in ("tcp", "udp", "udp2", "stats", "tls", "vision", "minimum", "maximum", "stall", "closed", "stall_relay", "xhttp", "uuid", "public_key", "short_id", "certificate", "fingerprint", "private_key"):
                     if key in endpoints:
                         test_env[f"RIPDPI_OUTBOUND_{key.upper()}"] = endpoints[key]
-                checked(test + ["--", "--ignored", "--exact", "--nocapture"], ROOT / "native/rust", test_env, limit=35, expected_test=args.test)
+                checked(test + ["--", "--ignored", "--exact", "--nocapture"], workspace, test_env, limit=35, expected_test=args.test)
                 peer.stdin.write("stop\n")
                 peer.stdin.flush()
                 if peer.wait(timeout=5):

@@ -4,7 +4,7 @@
 
 1. `ripdpi-vless::reality::connect_reality_tls_inner` builds the SSL connector.
 2. `ripdpi-vless::reality_hook::install_reality_client_hello_hook` installs the BoringSSL `client_hello_cb` on the SSL_CTX.
-3. Inside `ssl_add_client_hello` (vendored patch in `native/rust/vendor/boring-sys/`), the callback fires after the body is serialized but before `add_message` consumes it.
+3. Inside `ssl_add_client_hello` (vendored patch in `native/rust/network/vendor/boring-sys/`), the callback fires after the body is serialized but before `add_message` consumes it.
 4. The callback reads the X25519 key_share private key via the patched `SSL_handshake_get_x25519_private_key`, pulls client_random out of `msg[6..38]`, derives the AuthKey with `ripdpi-vless::reality_seal::derive_auth_key`, and calls `seal_session_id_with_auth_key` to produce the AES-256-GCM sealed session_id.
 5. The 32 sealed bytes overwrite `msg[39..71]` before the transcript hash absorbs them.
 6. The patched handshake driver copies the serialized session ID back into `hs->session_id`, so TLS 1.3 validates the server's echoed value against the bytes that were actually sent.
@@ -39,7 +39,7 @@ The pre-H1 Rust code generated a separate ephemeral X25519 keypair with no relat
 
 ## Constraint — BoringSSL exposes nothing useful
 
-Verified by reading the vendored BoringSSL headers (`native/rust/vendor/boring-sys/deps/boringssl/include/openssl/ssl.h`) and source (`ssl/ssl_key_share.cc`, `ssl/internal.h`):
+Verified by reading the vendored BoringSSL headers (`native/rust/network/vendor/boring-sys/deps/boringssl/include/openssl/ssl.h`) and source (`ssl/ssl_key_share.cc`, `ssl/internal.h`):
 
 - No public C accessor returns the X25519 private key of an active TLS 1.3 client `key_share` entry.
 - `X25519KeyShare::private_key_[32]` is a C++ `private` member at `ssl/ssl_key_share.cc:193`; only `SerializePrivateKey` / `DeserializePrivateKey` virtual methods touch it, and they are C++-internal (used by `handoff.cc` for server-side offloading).
@@ -161,12 +161,12 @@ Total ≈ 470 LOC. Estimated wall-clock: ~10 business days for an engineer famil
 
 ## References
 
-- `native/rust/crates/protocols/ripdpi-vless/src/reality/seal.rs` — current C1/C2 AES-256-GCM session_id sealing primitive
-- `native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs` — current H1 BoringSSL ClientHello hook glue
-- `native/rust/vendor/boring-sys/deps/boringssl/ssl/ssl_key_share.cc:140-194` — `X25519KeyShare`; `private_key_[32]` at L193
-- `native/rust/vendor/boring-sys/deps/boringssl/ssl/extensions.cc:2190` — `ssl_setup_key_shares`
-- `native/rust/vendor/boring-sys/deps/boringssl/ssl/handshake_client.cc:218-234` — `ssl_add_client_hello`; `Array<uint8_t> msg` finalized before `add_message`
-- `native/rust/vendor/boring-sys/deps/boringssl/ssl/handshake_client.cc:671` — `hs->key_shares.clear()` (private key destroyed)
-- `native/rust/vendor/boring-sys/deps/boringssl/ssl/s3_both.cc:137` — existing `ssl_do_msg_callback` (read-only, too late for AAD pre-image)
+- `native/rust/network/crates/protocols/ripdpi-vless/src/reality/seal.rs` — current C1/C2 AES-256-GCM session_id sealing primitive
+- `native/rust/network/crates/protocols/ripdpi-vless/src/reality/hook.rs` — current H1 BoringSSL ClientHello hook glue
+- `native/rust/network/vendor/boring-sys/deps/boringssl/ssl/ssl_key_share.cc:140-194` — `X25519KeyShare`; `private_key_[32]` at L193
+- `native/rust/network/vendor/boring-sys/deps/boringssl/ssl/extensions.cc:2190` — `ssl_setup_key_shares`
+- `native/rust/network/vendor/boring-sys/deps/boringssl/ssl/handshake_client.cc:218-234` — `ssl_add_client_hello`; `Array<uint8_t> msg` finalized before `add_message`
+- `native/rust/network/vendor/boring-sys/deps/boringssl/ssl/handshake_client.cc:671` — `hs->key_shares.clear()` (private key destroyed)
+- `native/rust/network/vendor/boring-sys/deps/boringssl/ssl/s3_both.cc:137` — existing `ssl_do_msg_callback` (read-only, too late for AAD pre-image)
 - xray-core upstream client: `github.com/XTLS/Xray-core/transport/internet/reality/reality.go:139-176`
 - xray-core upstream server: `github.com/XTLS/REALITY/tls.go:214-251`

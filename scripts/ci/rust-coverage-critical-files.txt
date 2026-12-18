@@ -1,7 +1,7 @@
-native/rust/crates/protocols/ripdpi-ws-tunnel/src/connect.rs
-native/rust/crates/protocols/ripdpi-ws-tunnel/src/relay.rs
-native/rust/crates/protocols/ripdpi-ws-tunnel/src/protect.rs
-native/rust/crates/protocols/ripdpi-ws-tunnel/src/lib.rs
+native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/connect.rs
+native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/relay.rs
+native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/protect.rs
+native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/lib.rs
 native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/handshake.rs
 native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/policy.rs
 native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/retry.rs

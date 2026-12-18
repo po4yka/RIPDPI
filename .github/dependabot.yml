@@ -13,7 +13,13 @@ updates:
     open-pull-requests-limit: 10
 
   - package-ecosystem: "cargo"
-    directory: "/native/rust"
+    directories:
+      - "/native/rust"
+      - "/native/rust/network"
+    groups:
+      rust-workspaces:
+        patterns:
+          - "*"
     schedule:
       interval: "weekly"
       day: "monday"

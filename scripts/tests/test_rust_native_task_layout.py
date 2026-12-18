@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RUST_NATIVE_PLUGIN = ROOT / "build-logic/convention/src/main/kotlin/ripdpi.android.rust-native.gradle.kts"
 NATIVE_BUILD_POLICY = ROOT / "build-logic/convention/src/main/kotlin/NativeBuildPolicy.kt"
-BORING_SYS_BUILD_SCRIPT = ROOT / "native/rust/vendor/boring-sys/build/main.rs"
+BORING_SYS_BUILD_SCRIPT = ROOT / "native/rust/network/vendor/boring-sys/build/main.rs"
 NATIVE_PACKAGING_PLUGIN = ROOT / "build-logic/convention/src/main/kotlin/ripdpi.android.native.gradle.kts"
 
 
@@ -127,7 +127,7 @@ class RustNativeTaskLayoutTest(unittest.TestCase):
 
         self.assertIn("abstract val rustSources: ConfigurableFileCollection", source)
         self.assertIn("rustSources.from(rustWorkspaceCrateSources())", task_source)
-        self.assertIn('fileTree(rustWorkspaceDir.resolve("vendor"))', task_source)
+        self.assertIn('fileTree(rustNetworkWorkspaceDir.resolve("vendor"))', task_source)
         self.assertIn('rustSources.from(rustWorkspaceDir.resolve("Cargo.lock"))', task_source)
         self.assertIn('rustSources.from(rustWorkspaceDir.resolve("rust-toolchain.toml"))', task_source)
         self.assertIn('rustSources.from(rustWorkspaceDir.resolve(".cargo/config.toml"))', task_source)

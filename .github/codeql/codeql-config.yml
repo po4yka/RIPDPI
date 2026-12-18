@@ -4,9 +4,11 @@ name: RIPDPI CodeQL config
 # #[cfg(test)] modules cannot be excluded by path.
 paths-ignore:
   - native/rust/crates/*/*/tests
-  - native/rust/vendor/*/tests
+  - native/rust/network/crates/*/*/tests
+  - native/rust/network/vendor/*/tests
   - native/rust/crates/*/*/benches
-  - native/rust/crates/dev/local-network-fixture
+  - native/rust/network/crates/*/*/benches
+  - native/rust/network/crates/dev/local-network-fixture
 
 query-filters:
   # Flags every zero-initialized buffer that later receives RNG or KDF output;

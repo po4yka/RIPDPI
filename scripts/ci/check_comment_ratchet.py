@@ -25,7 +25,7 @@ BASELINE_PATH = "config/comments/comment-ratchet-baseline.json"
 BASELINE = ROOT / BASELINE_PATH
 C_LIKE = {".rs", ".kt", ".kts", ".java"}
 HASH = {".py", ".sh"}
-EXCLUDED_PREFIXES = ("native/rust/vendor/", "native/zapret2/", ".agents/vendor/")
+EXCLUDED_PREFIXES = ("native/rust/network/vendor/", "native/zapret2/", ".agents/vendor/")
 
 EXEMPT = re.compile(
     r"^[/*!#\s]*("

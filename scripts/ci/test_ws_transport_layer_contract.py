@@ -31,16 +31,15 @@ class WsTransportLayerContractTests(unittest.TestCase):
         self.assertTrue(any("dependency-free contract boundary" in message for message in bad_messages))
         self.assertEqual(sum("must not depend on ripdpi-ws-transport-port" in message for message in bad_messages), 3)
 
-        workspace = sut.read_toml(sut.REPO_ROOT / sut.WORKSPACE_MANIFEST)["workspace"]
-        graph, _, manifest_paths = sut.production_dependency_graph(sut.REPO_ROOT, workspace["dependencies"])
+        workspace_dependencies, table, members = sut.merged_workspaces(sut.REPO_ROOT)
+        graph, _, manifest_paths = sut.production_dependency_graph(sut.REPO_ROOT, workspace_dependencies)
 
         violations = sut.ws_transport_layer_violations(graph, manifest_paths)
-        table = workspace["metadata"]["ripdpi"]["group-dependencies"]
         for consumer in ("ripdpi-ws-bootstrap", "ripdpi-diagnostics-telegram"):
             graph[consumer].add("ripdpi-ws-tunnel")
         concrete_coupling = [
             violation.message
-            for violation in sut.group_edge_violations(graph, manifest_paths, table, workspace["members"])
+            for violation in sut.group_edge_violations(graph, manifest_paths, table, members)
         ]
 
         self.assertEqual(

@@ -269,7 +269,7 @@ class RelayKindDescriptorDriftTest {
         val source =
             File(
                 repoRoot(),
-                "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
+                "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
             ).readText()
         val unsupported = source.replaceFirst("tcp: true,", "tcp: capability_expression(),")
 
@@ -282,7 +282,7 @@ class RelayKindDescriptorDriftTest {
         source: String =
             File(
                 repoRoot(),
-                "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
+                "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
             ).readText(),
     ): Map<String, List<Boolean>> {
         val descriptorPattern =

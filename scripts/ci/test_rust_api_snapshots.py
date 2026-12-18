@@ -50,7 +50,7 @@ class RustApiSnapshotTests(unittest.TestCase):
                 "packages": [main_crate, tool_crate],
             }
 
-            crates = sut.workspace_crates_from_metadata(metadata, crates_root=crates_root)
+            crates = sut.workspace_crates_from_metadata(metadata, crates_roots=(crates_root,))
 
             self.assertEqual(set(crates), {"ripdpi-main"})
 
@@ -73,7 +73,7 @@ class RustApiSnapshotTests(unittest.TestCase):
                 "workspace_members": [shared["id"], consumer["id"], test_support["id"]],
                 "packages": [shared, consumer, test_support],
             }
-            crates = sut.workspace_crates_from_metadata(metadata, crates_root=crates_root)
+            crates = sut.workspace_crates_from_metadata(metadata, crates_roots=(crates_root,))
 
             reverse_dependencies = sut.internal_production_reverse_dependencies(metadata, crates)
 
@@ -112,7 +112,7 @@ class RustApiSnapshotTests(unittest.TestCase):
                 metadata,
                 threshold=3,
                 explicit_snapshot_crates=frozenset({"ripdpi-runtime-api", "ripdpi-ws-transport-port"}),
-                crates_root=crates_root,
+                crates_roots=(crates_root,),
             )
 
             reasons = {target.crate.name: target.reason for target in targets}
@@ -142,7 +142,7 @@ class RustApiSnapshotTests(unittest.TestCase):
             sut.cargo_public_api(
                 sut.WorkspaceCrate(
                     name="ripdpi-tls-profiles",
-                    manifest_path=sut.RUST_ROOT / "crates" / "foundation" / "ripdpi-tls-profiles" / "Cargo.toml",
+                    manifest_path=sut.RUST_ROOT / "network" / "crates" / "foundation" / "ripdpi-tls-profiles" / "Cargo.toml",
                 )
             )
             self.assertIn("--all-features", run.call_args.args[0])

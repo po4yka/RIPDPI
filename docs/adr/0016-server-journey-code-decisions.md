@@ -56,11 +56,11 @@ The route change counter is read for display only. It needs no happens-before ed
 
 A DNS sinkhole answers 0.0.0.0, which the kernel dials as 127.0.0.1. The refused dial advances the route at start-up. The test covers this case.
 
-### native/rust/crates/wireguard/ripdpi-warp-core/src/amneziawg_runtime.rs#AmneziaWgRuntime
+### native/rust/network/crates/wireguard/ripdpi-warp-core/src/amneziawg_runtime.rs#AmneziaWgRuntime
 
 The tunnel is published for telemetry only after the last early return in startup. A failed start must not leave a tunnel visible to readers.
 
-### native/rust/crates/wireguard/ripdpi-warp-core/src/wireguard/tunnel.rs#WireGuardTunnel
+### native/rust/network/crates/wireguard/ripdpi-warp-core/src/wireguard/tunnel.rs#WireGuardTunnel
 
 The handshake round trip is a telemetry read. It orders nothing else, so `Ordering::Relaxed` is enough for the load. The writer stores the value before it signals readiness, so a reader woken by readiness sees the round trip.
 

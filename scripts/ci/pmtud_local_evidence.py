@@ -35,7 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT as ROOT
 RUNNER_RELATIVE = Path("scripts/ci/run-pmtud-local-evidence.sh")
 VALIDATOR_RELATIVE = Path("scripts/ci/pmtud_local_evidence.py")
-LOCK_RELATIVE = Path("native/rust/Cargo.lock")
+LOCK_RELATIVES = (Path("native/rust/Cargo.lock"), Path("native/rust/network/Cargo.lock"))
+NETWORK_WORKSPACE_PACKAGES = frozenset({"ripdpi-masque"})
 TOOLCHAIN_RELATIVE = Path("native/rust/rust-toolchain.toml")
 CARGO_CONFIG_RELATIVE = Path("native/rust/.cargo/config.toml")
 
@@ -496,7 +497,7 @@ def validate_manifest(
         expected_provenance = {
             "cargoConfigSha256": sha256_bytes(source_blob(ROOT, expected_source_sha, CARGO_CONFIG_RELATIVE)),
             "cargoLockSha256": sha256_bytes(
-                source_blob(ROOT, expected_source_sha, LOCK_RELATIVE)
+                b"".join(source_blob(ROOT, expected_source_sha, lock) for lock in LOCK_RELATIVES)
             ),
             "runnerSha256": sha256_bytes(
                 source_blob(ROOT, expected_source_sha, RUNNER_RELATIVE)
@@ -998,7 +999,7 @@ def run_evidence(output_dir: Path, *, repo: Path = ROOT) -> Path:
         raise ValueError(
             "runner and validator must match their exact source commit blobs"
         )
-    lock_bytes = source_blob(repo, source_sha, LOCK_RELATIVE)
+    lock_bytes = b"".join(source_blob(repo, source_sha, lock) for lock in LOCK_RELATIVES)
     toolchain_bytes = source_blob(repo, source_sha, TOOLCHAIN_RELATIVE)
     cargo_config_bytes = source_blob(repo, source_sha, CARGO_CONFIG_RELATIVE)
     toolchain_path = repo / TOOLCHAIN_RELATIVE
@@ -1068,7 +1069,7 @@ def run_evidence(output_dir: Path, *, repo: Path = ROOT) -> Path:
         for case in REQUIRED_CASES:
             result, _discarded_raw_output = run_case(
                 toolchain,
-                snapshot_root / "native/rust",
+                snapshot_root / ("native/rust/network" if case.package in NETWORK_WORKSPACE_PACKAGES else "native/rust"),
                 target_dir,
                 cargo_home,
                 run_tmp,

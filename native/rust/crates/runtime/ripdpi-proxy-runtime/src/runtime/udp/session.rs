@@ -174,11 +174,11 @@ mod tests {
 
     const REQUEST: &[u8] = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
     ));
     const RESPONSE: &[u8] = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
     ));
 
     #[test]
@@ -220,11 +220,11 @@ mod tests {
     fn dpi24_neutral_evidence_resets_on_reselection_and_acceptance() {
         let request = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-partial-client.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-partial-client.bin"
         ));
         let response = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
         ));
         let mut session = UdpFlowSession::new();
         session.observe_committed_datagram(request, true);
@@ -239,7 +239,7 @@ mod tests {
         assert!(session.has_unverifiable_client_offer(), "same-CID retransmit keeps evidence");
         let compatible = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-client.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-client.bin"
         ));
         session.observe_committed_datagram(compatible, true);
         assert!(session.has_unverifiable_client_offer(), "compatible version keeps CID identity");

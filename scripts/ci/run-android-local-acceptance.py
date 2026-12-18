@@ -1680,7 +1680,7 @@ def main() -> int:
                         "build",
                         "--locked",
                         "--manifest-path",
-                        str(ROOT / "native/rust/Cargo.toml"),
+                        str(ROOT / "native/rust/network/Cargo.toml"),
                         "-p",
                         "local-network-fixture",
                         "--target-dir",

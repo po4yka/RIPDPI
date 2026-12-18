@@ -90,4 +90,5 @@ for target in "${check_targets[@]}"; do
   echo "  -> $target"
   clean_android_boring_sys_build_cache "${CARGO_TARGET_DIR:-$repo_root/native/rust/target}" "$target"
   cargo check --locked --manifest-path "$workspace_manifest" --workspace --target "$target"
+  cargo check --locked --manifest-path "$repo_root/native/rust/network/Cargo.toml" --workspace --target "$target"
 done

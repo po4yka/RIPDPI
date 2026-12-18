@@ -30,7 +30,7 @@ cargo +nightly miri test --locked -p soundness-canaries
 # Exercises `install_reality_client_hello_hook` → `Box::into_raw`
 # → simulated callback dispatch → `RealityHookGuard::Drop` →
 # `Box::from_raw` round-trip against strict-provenance.
-cargo +nightly miri test --locked -p ripdpi-vless --features miri-stubs reality::hook
+(cd network && cargo +nightly miri test --locked -p ripdpi-vless --features miri-stubs reality::hook)
 
 # Issue #21 zero-init validity regression: `ripdpi-privileged-ops`
 # holds the workspace's only `ptr::write_bytes` site (mmap_region.rs)

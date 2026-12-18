@@ -364,7 +364,9 @@ mod tests {
         for (source, split, expected) in [
             (tls_fake_profile_bytes(TlsFakeProfile::GoogleChrome), 122, true),
             (
-                &include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin")[..],
+                &include_bytes!(
+                    "../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
+                )[..],
                 96,
                 false,
             ),

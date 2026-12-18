@@ -47,7 +47,7 @@ use support::tls::{
 };
 
 #[allow(dead_code)]
-#[path = "../../../foundation/ripdpi-packets/tests/rust_packet_seeds.rs"]
+#[path = "../../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"]
 mod rust_packet_seeds;
 
 static TEST_LOCK: OnceLock<Mutex<()>> = OnceLock::new();

@@ -1601,7 +1601,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-miri
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -1626,7 +1628,9 @@ jobs:
         run: python3 scripts/ci/check_rust_advisory_waivers.py
 
       - name: Run cargo-deny
-        run: cargo deny --locked --manifest-path native/rust/Cargo.toml check
+        run: |
+          cargo deny --locked --manifest-path native/rust/Cargo.toml check
+          cargo deny --locked --manifest-path native/rust/network/Cargo.toml check
 
   cargo-deny-advisories:
     # Daily re-scan of the RustSec advisory DB against the pinned Cargo.lock, so
@@ -1650,7 +1654,9 @@ jobs:
         run: python3 scripts/ci/check_rust_advisory_waivers.py
 
       - name: Run cargo-deny advisories
-        run: cargo deny --locked --manifest-path native/rust/Cargo.toml check advisories
+        run: |
+          cargo deny --locked --manifest-path native/rust/Cargo.toml check advisories
+          cargo deny --locked --manifest-path native/rust/network/Cargo.toml check advisories
 
   rust-lint:
     needs: [change-routing, ci-preflight]
@@ -1672,7 +1678,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-check
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -1692,13 +1700,13 @@ jobs:
 
       - name: Check ripdpi-tls-profiles (boring OFF)
         if: ${{ !cancelled() }}
-        run: cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-tls-profiles --locked
+        run: cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-tls-profiles --locked
 
       - name: Check relay crates (tor OFF)
         if: ${{ !cancelled() }}
         run: |
-          cargo test --manifest-path native/rust/Cargo.toml -p ripdpi-relay-tls-transports --locked
-          cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-relay-core --locked
+          cargo test --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-tls-transports --locked
+          cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-core --locked
           cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-relay-session --locked
 
       - uses: ./.github/actions/upload-build-observability
@@ -1761,7 +1769,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-ios-check
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -1796,7 +1806,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -1816,7 +1828,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rust-nextest-workspace
-          path: ${{ runner.temp }}/nextest-workspace.tar.zst
+          path: ${{ runner.temp }}/nextest-workspace*.tar.zst
           if-no-files-found: error
           compression-level: 0
           # Re-running a failed shard downloads it again.
@@ -1890,7 +1902,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           # Its per-package builds unify features differently from the archive.
           shared-key: rust-network-e2e
@@ -1982,7 +1996,9 @@ jobs:
           toolchain: "1.100.0" # Keep in sync with native/rust/rust-toolchain.toml
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-api-snapshot
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -2127,7 +2143,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           # Builds the same per-package network_e2e binary as rust-network-e2e.
           shared-key: rust-network-e2e
@@ -2179,7 +2197,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
@@ -2359,7 +2379,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-criterion
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -3189,7 +3211,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-loom
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -3217,7 +3241,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
@@ -3267,7 +3293,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
@@ -3724,7 +3752,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
@@ -3767,7 +3797,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
@@ -3855,7 +3887,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: native/rust -> target
+          workspaces: |
+            native/rust -> target
+            native/rust/network -> target
           cache-on-failure: true
           shared-key: rust-host-test
           save-if: false

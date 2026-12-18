@@ -706,7 +706,7 @@ fn quic_markers_are_raw_udp_payload_offsets() {
 fn split_quic_client_hello_selects_host_only_on_the_completing_flow() {
     let flight = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
     ));
     let datagram = |part: &[u8]| {
         let mut packet = part.to_vec();
@@ -735,12 +735,12 @@ fn coalesced_quic_markers_point_into_the_second_initial_packet() {
     for payload in [
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
         ))
         .as_slice(),
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
         ))
         .as_slice(),
     ] {

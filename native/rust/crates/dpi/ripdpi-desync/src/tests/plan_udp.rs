@@ -440,7 +440,7 @@ fn plan_udp_quic_crypto_split_uses_first_flight_ir_boundary() {
 #[test]
 fn quic_crypto_split_keeps_the_original_when_framing_exceeds_its_budget() {
     let mut seed = ripdpi_packets::parse_quic_initial_seed(include_bytes!(
-        "../../../../foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
+        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
     ))
     .expect("independent RFC ClientHello");
     seed.token.clear();
@@ -466,7 +466,7 @@ fn quic_crypto_split_keeps_the_original_when_framing_exceeds_its_budget() {
 #[test]
 fn quic_crypto_split_declines_short_initial_datagrams() {
     let mut seed = ripdpi_packets::parse_quic_initial_seed(include_bytes!(
-        "../../../../foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
+        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
     ))
     .expect("independent complete ClientHello");
     let mut group = DesyncGroup::new(0);

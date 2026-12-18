@@ -14,28 +14,28 @@ const GOLDEN_TLS_FIXTURES: &[(&[u8], &[u8])] = &[
     (
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
         )),
         b"example.com",
     ),
     (
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
         )),
         b"example.com",
     ),
     (
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/curl_auto_cloudflare_com.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_auto_cloudflare_com.bin"
         )),
         b"cloudflare.com",
     ),
     (
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_github_com.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_github_com.bin"
         )),
         b"github.com",
     ),
@@ -119,12 +119,12 @@ fn normalize_coalesced_quic_preserves_later_packet_coordinates() {
     for packet in [
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
         ))
         .as_slice(),
         include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
         ))
         .as_slice(),
     ] {

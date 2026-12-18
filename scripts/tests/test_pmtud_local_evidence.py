@@ -213,7 +213,8 @@ class PmtudLocalEvidenceTest(unittest.TestCase):
         path = self.write_pass_manifest()
         blobs = {
             evidence.CARGO_CONFIG_RELATIVE: b"[build]\n",
-            evidence.LOCK_RELATIVE: b"locked-dependencies\n",
+            evidence.LOCK_RELATIVES[0]: b"locked-dependencies\n",
+            evidence.LOCK_RELATIVES[1]: b"locked-network-dependencies\n",
             evidence.RUNNER_RELATIVE: (
                 evidence.ROOT / evidence.RUNNER_RELATIVE
             ).read_bytes(),
@@ -227,7 +228,7 @@ class PmtudLocalEvidenceTest(unittest.TestCase):
                     blobs[evidence.CARGO_CONFIG_RELATIVE]
                 ).hexdigest(),
                 "cargoLockSha256": hashlib.sha256(
-                    blobs[evidence.LOCK_RELATIVE]
+                    b"".join(blobs[lock] for lock in evidence.LOCK_RELATIVES)
                 ).hexdigest(),
                 "runnerSha256": hashlib.sha256(
                     blobs[evidence.RUNNER_RELATIVE]

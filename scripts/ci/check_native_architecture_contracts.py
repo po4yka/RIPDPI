@@ -15,6 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
 WORKSPACE_MANIFEST = Path("native/rust/Cargo.toml")
 CRATES_ROOT = Path("native/rust/crates")
+NETWORK_ROOT = Path("native/rust/network")
+NETWORK_MANIFEST = NETWORK_ROOT / "Cargo.toml"
+FUZZ_MANIFEST = Path("native/rust/fuzz/Cargo.toml")
+CRATES_ROOTS = (CRATES_ROOT, NETWORK_ROOT / "crates")
+MIRRORED_FILES = ("rust-toolchain.toml", "clippy.toml", "rustfmt.toml", "deny.toml", "mutants.toml", ".config/nextest.toml")
+MIRRORED_TABLES = ("package", "lints")
 ANDROID_GROUP = "android"
 DEV_GROUP = "dev"
 ADAPTER_FILES = (
@@ -224,9 +230,9 @@ def manifest_production_dependencies(manifest: Path, workspace_dependencies: dic
 
 
 def crate_manifests(repo_root: Path) -> list[Path]:
-    crates_root = repo_root / CRATES_ROOT
     return sorted(
         manifest.relative_to(repo_root)
+        for crates_root in (repo_root / root for root in CRATES_ROOTS)
         for manifest in crates_root.rglob("Cargo.toml")
         if "target" not in manifest.relative_to(crates_root).parts[2:-1]
     )
@@ -247,8 +253,9 @@ def production_dependency_graph(
 
 
 def group_of(manifest: Path) -> str | None:
-    """The group of a crate is its directory: `native/rust/crates/<group>/<crate>`."""
-    parts = manifest.relative_to(CRATES_ROOT).parts
+    """The group of a crate is its directory: `<crates root>/<group>/<crate>`, in either workspace."""
+    crates_root = next(root for root in CRATES_ROOTS if manifest.is_relative_to(root))
+    parts = manifest.relative_to(crates_root).parts
     return parts[0] if len(parts) == 3 else None
 
 
@@ -615,9 +622,122 @@ def monitor_engine_dependency_violations(relative_path: Path, source_text: str) 
     return violations
 
 
+def inside_network(manifest_directory: Path, path: str) -> Path | None:
+    """Return a manifest path value relative to the network root, or None when it leaves the root."""
+    parts: list[str] = []
+    for part in (manifest_directory / path).parts:
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+        elif part != ".":
+            parts.append(part)
+    resolved = Path(*parts)
+    return resolved.relative_to(NETWORK_ROOT) if resolved.is_relative_to(NETWORK_ROOT) else None
+
+
+def manifest_path_values(table: object) -> list[str]:
+    if not isinstance(table, dict):
+        return []
+    own = [table["path"]] if isinstance(table.get("path"), str) else []
+    return own + [value for child in table.values() for value in manifest_path_values(child)]
+
+
+def network_containment_violations(manifests: dict[Path, dict]) -> list[Violation]:
+    """No dependency or patch path of a network manifest can leave `native/rust/network`."""
+    return [
+        Violation(path=manifest.as_posix(), message=f"path `{path}` leaves {NETWORK_ROOT}; the network workspace must stay self-contained")
+        for manifest, data in sorted(manifests.items())
+        for key in ("workspace", "patch", "dependencies", "dev-dependencies", "build-dependencies", "target")
+        for path in manifest_path_values(data.get(key))
+        if inside_network(manifest.parent, path) is None
+    ]
+
+
+def locked_versions(lock: dict) -> dict[str, set[str]]:
+    versions: dict[str, set[str]] = {}
+    for package in lock.get("package", []):
+        versions.setdefault(package["name"], set()).add(package["version"])
+    return versions
+
+
+def consumer_patch_violations(manifest: Path, consumer: dict, consumer_lock: dict, network: dict) -> list[Violation]:
+    """Cargo ignores the `[patch]` table of a dependency's workspace. A workspace that
+    consumes network crates must repeat each network entry that its lock file reaches."""
+    network_patch = network.get("patch", {}).get("crates-io", {})
+    consumer_patch = consumer.get("patch", {}).get("crates-io", {})
+    reached = locked_versions(consumer_lock)
+    violations = []
+    for name, spec in sorted(consumer_patch.items()):
+        target = inside_network(manifest.parent, spec.get("path", "")) if isinstance(spec, dict) else None
+        expected = network_patch.get(name, {}).get("path")
+        if target is not None and target.as_posix() != expected:
+            violations.append(
+                Violation(path=manifest.as_posix(), message=f"[patch.crates-io] `{name}` must point to the fork that {NETWORK_MANIFEST} patches: `{expected}`")
+            )
+    for name in sorted(set(network_patch) & set(reached) - set(consumer_patch)):
+        violations.append(
+            Violation(path=manifest.as_posix(), message=f"[patch.crates-io] lacks `{name}`, which {NETWORK_MANIFEST} patches and this lock file holds; without it this workspace builds the unpatched crate")
+        )
+    return violations
+
+
+def normalized_dependency(spec: object, manifest_directory: Path) -> object:
+    if isinstance(spec, dict) and "path" in spec:
+        inside = inside_network(manifest_directory, spec["path"])
+        return {**spec, "path": inside.as_posix() if inside is not None else spec["path"]}
+    return spec
+
+
+def workspace_mirror_violations(application: dict, network: dict, application_lock: dict, network_lock: dict) -> list[Violation]:
+    """The two workspaces build the same crates, so the facts that both state must be equal."""
+    violations = []
+    for table in MIRRORED_TABLES:
+        if application.get(table) != network.get(table):
+            violations.append(Violation(path=NETWORK_MANIFEST.as_posix(), message=f"[workspace.{table}] must equal the table in {WORKSPACE_MANIFEST}"))
+    application_dependencies = application.get("dependencies", {})
+    for name, spec in sorted(network.get("dependencies", {}).items()):
+        if name in application_dependencies and normalized_dependency(spec, NETWORK_ROOT) != normalized_dependency(
+            application_dependencies[name], WORKSPACE_MANIFEST.parent
+        ):
+            violations.append(Violation(path=NETWORK_MANIFEST.as_posix(), message=f"[workspace.dependencies] `{name}` must equal the entry in {WORKSPACE_MANIFEST}"))
+    application_versions = locked_versions(application_lock)
+    for name, versions in sorted(locked_versions(network_lock).items()):
+        if name in application_versions and not versions & application_versions[name]:
+            violations.append(
+                Violation(path=(NETWORK_ROOT / "Cargo.lock").as_posix(), message=f"`{name}` is locked at {sorted(versions)} here and at {sorted(application_versions[name])} in native/rust/Cargo.lock; a crate that both lock files hold must share a version")
+            )
+    groups = network.get("metadata", {}).get("ripdpi", {}).get("group-dependencies", {})
+    for group, row in sorted(groups.items()):
+        if group in application.get("metadata", {}).get("ripdpi", {}).get("group-dependencies", {}):
+            violations.append(Violation(path=NETWORK_MANIFEST.as_posix(), message=f"group `{group}` has a group-dependencies row in both workspaces"))
+        for entry in row:
+            if entry not in groups:
+                violations.append(Violation(path=NETWORK_MANIFEST.as_posix(), message=f"network group `{group}` must not depend on `{entry}`, which is not a network group"))
+    return violations
+
+
+def workspace_split_violations(repo_root: Path) -> list[Violation]:
+    application = read_toml(repo_root / WORKSPACE_MANIFEST)
+    network = read_toml(repo_root / NETWORK_MANIFEST)
+    fuzz = read_toml(repo_root / FUZZ_MANIFEST)
+    lock = {manifest: read_toml((repo_root / manifest).with_name("Cargo.lock")) for manifest in (WORKSPACE_MANIFEST, NETWORK_MANIFEST, FUZZ_MANIFEST)}
+    network_manifests = {
+        manifest: read_toml(repo_root / manifest) for manifest in crate_manifests(repo_root) if manifest.is_relative_to(NETWORK_ROOT)
+    }
+    violations = network_containment_violations({NETWORK_MANIFEST: network, **network_manifests})
+    violations += consumer_patch_violations(WORKSPACE_MANIFEST, application, lock[WORKSPACE_MANIFEST], network)
+    violations += consumer_patch_violations(FUZZ_MANIFEST, fuzz, lock[FUZZ_MANIFEST], network)
+    violations += workspace_mirror_violations(application["workspace"], network["workspace"], lock[WORKSPACE_MANIFEST], lock[NETWORK_MANIFEST])
+    for name in MIRRORED_FILES:
+        if (repo_root / WORKSPACE_MANIFEST.parent / name).read_bytes() != (repo_root / NETWORK_ROOT / name).read_bytes():
+            violations.append(Violation(path=(NETWORK_ROOT / name).as_posix(), message=f"must be a copy of {WORKSPACE_MANIFEST.parent / name}"))
+    return violations
+
+
 TOOLCHAIN_PATH = Path("native/rust/rust-toolchain.toml")
 CLIPPY_CONFIG_PATH = Path("native/rust/clippy.toml")
-PROTECT_SCAN_ROOTS = ("native/rust/crates", "core", "app")
+PROTECT_SCAN_ROOTS = ("native/rust/crates", "native/rust/network/crates", "core", "app")
 PROTECT_SCAN_SUFFIXES = {".rs", ".kt", ".java", ".c", ".cc", ".cpp", ".h"}
 
 
@@ -645,6 +765,17 @@ def protect_from_vpn_violations(relative_path: Path, source_text: str) -> list[V
     ]
 
 
+def merged_workspaces(repo_root: Path) -> tuple[dict[str, object], dict[str, list[str]], list[str]]:
+    """Return the dependency table, the group table and the member list of both workspaces as one."""
+    workspace = read_toml(repo_root / WORKSPACE_MANIFEST)["workspace"]
+    network = read_toml(repo_root / NETWORK_MANIFEST)["workspace"]
+    return (
+        {**network.get("dependencies", {}), **workspace.get("dependencies", {})},
+        {**network["metadata"]["ripdpi"]["group-dependencies"], **workspace["metadata"]["ripdpi"]["group-dependencies"]},
+        workspace["members"] + network["members"],
+    )
+
+
 def collect_violations(repo_root: Path) -> list[Violation]:
     violations: list[Violation] = []
 
@@ -660,16 +791,10 @@ def collect_violations(repo_root: Path) -> list[Violation]:
                 text = source_path.read_text(encoding="utf-8", errors="ignore")
                 violations.extend(protect_from_vpn_violations(source_path.relative_to(repo_root), text))
 
-    workspace = read_toml(repo_root / WORKSPACE_MANIFEST)["workspace"]
-    graph, dependencies, manifest_paths = production_dependency_graph(repo_root, workspace.get("dependencies", {}))
-    violations.extend(
-        group_edge_violations(
-            graph,
-            manifest_paths,
-            workspace["metadata"]["ripdpi"]["group-dependencies"],
-            workspace["members"],
-        )
-    )
+    violations.extend(workspace_split_violations(repo_root))
+    workspace_dependencies, group_table, members = merged_workspaces(repo_root)
+    graph, dependencies, manifest_paths = production_dependency_graph(repo_root, workspace_dependencies)
+    violations.extend(group_edge_violations(graph, manifest_paths, group_table, members))
     violations.extend(dependency_direction_violations(graph, manifest_paths))
     violations.extend(ws_transport_layer_violations(graph, manifest_paths))
     violations.extend(jni_containment_violations(dependencies, manifest_paths))

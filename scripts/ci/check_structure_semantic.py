@@ -73,7 +73,7 @@ from pathlib import Path
 
 from check_structure import (
     ROOT,
-    RUST_ROOT,
+    RUST_ROOTS,
     Edge,
     Module,
     Source,
@@ -85,6 +85,7 @@ from check_structure import (
     list_files,
     load_scopes,
     read_file,
+    rust_root_of,
     strongly_connected,
     under,
 )
@@ -347,7 +348,7 @@ def production_sources(root: Path, files: list[str]) -> tuple[dict[str, Source],
     sources: dict[str, Source] = {}
     crates = []
     for manifest in files:
-        if posixpath.basename(manifest) != "Cargo.toml" or not under(manifest, (RUST_ROOT,)):
+        if posixpath.basename(manifest) != "Cargo.toml" or not under(manifest, RUST_ROOTS):
             continue
         crate = posixpath.dirname(manifest)
         entries = crate_entries(root, crate)
@@ -971,7 +972,7 @@ def default_work_dir(root: Path) -> Path:
 
 
 def group_of(path: str) -> str:
-    return "/".join(path.split("/")[: RUST_ROOT.count("/") + 2])
+    return "/".join(path.split("/")[: rust_root_of(path).count("/") + 2])
 
 
 def build_parser() -> argparse.ArgumentParser:

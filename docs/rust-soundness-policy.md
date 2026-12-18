@@ -780,7 +780,7 @@ Every type pun must satisfy all five preconditions below; missing any one is UB.
 | File | Conversion | Validity source |
 |---|---|---|
 | `crates/platform/ripdpi-privileged-ops/src/linux/fd.rs` | `&sockaddr_storage` → `&sockaddr_in` / `&sockaddr_in6` | Family-tag match on `ss_family` + compile-time `assert!(align_of::<sockaddr_storage>() >= align_of::<sockaddr_in*>())` block in `fd.rs`; only well-defined primitive fields (`sin_addr.s_addr`, `sin_port`, `sin6_addr.s6_addr`, `sin6_port`) read post-cast. |
-| `crates/protocols/ripdpi-vless/src/reality/hook.rs` | `*mut c_void` → `&RealityCallbackState` | The pointer was produced by `Box::into_raw(Box::new(RealityCallbackState { ... }))` (issue #15 ownership audit); the `RealityHookGuard` keeps the Box alive across all callback fires; Miri test under `--features miri-stubs` validates the round-trip (4/4 stages in `run-rust-miri.sh`). |
+| `network/crates/protocols/ripdpi-vless/src/reality/hook.rs` | `*mut c_void` → `&RealityCallbackState` | The pointer was produced by `Box::into_raw(Box::new(RealityCallbackState { ... }))` (issue #15 ownership audit); the `RealityHookGuard` keeps the Box alive across all callback fires; Miri test under `--features miri-stubs` validates the round-trip (4/4 stages in `run-rust-miri.sh`). |
 
 The workspace has ZERO production occurrences of `mem::transmute`, `mem::transmute_copy`, `union` declarations, `bytemuck::*`, or `zerocopy::*`. The CI scanner (`scripts/ci/check_unsafe_boundaries.py`) locks the workspace at that baseline via dedicated patterns; any new adoption requires an allowlist entry with the five-point checklist.
 
@@ -850,11 +850,11 @@ The audit recorded all FFI-bearing types in the workspace; each is correctly rep
 
 | File | Type | Layout |
 |---|---|---|
-| `crates/protocols/ripdpi-vless/src/reality/hook.rs` | `SslCtxHandle`, `SslHandle` | `#[repr(C)] struct H { _opaque: [u8; 0] }` opaque handle |
+| `network/crates/protocols/ripdpi-vless/src/reality/hook.rs` | `SslCtxHandle`, `SslHandle` | `#[repr(C)] struct H { _opaque: [u8; 0] }` opaque handle |
 | `crates/platform/ripdpi-privileged-ops/src/linux/tcp_info.rs` | `LinuxTcpInfo` | `#[repr(C)]` prefix of kernel `tcp_info`; compile-time `assert!(size_of >= 148)` + alignment relation |
 | `crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs` | `TcpMd5Sig` | `#[repr(C)]` matching Linux `tcp_md5sig`; compile-time `assert!(size_of >= sockaddr_storage + 88)` + alignment matches sockaddr_storage |
 | `crates/platform/ripdpi-privileged-ops/src/linux/tcp_repair/sockopt.rs` | `TcpRepairWindow`, `TcpRepairOpt` | `#[repr(C)]` matching Linux `tcp_repair_window` / `tcp_repair_opt`; compile-time `assert!(size_of == 20)` and `assert!(size_of == 8)` respectively |
-| `crates/foundation/ripdpi-packets/src/classify.rs` | `ProtocolId` | `#[repr(u8)]` — does NOT cross FFI; the repr is for `enum_map::Enum` derive efficiency |
+| `network/crates/foundation/ripdpi-packets/src/classify.rs` | `ProtocolId` | `#[repr(u8)]` — does NOT cross FFI; the repr is for `enum_map::Enum` derive efficiency |
 
 The four JNI bridge crates (`ripdpi-android`, `ripdpi-relay-android`, `ripdpi-warp-android`, `ripdpi-tunnel-android`) carry `#[allow(improper_ctypes_definitions)]` at module level because the `jni` crate's `EnvUnowned<'_>` and `JObject<'_>` types use lifetime parameters that rustc's CType check cannot prove are FFI-safe. The actual layout IS FFI-safe (newtypes around raw pointers), validated by the `jni` crate's own test suite.
 
@@ -922,7 +922,7 @@ The workspace has ONE production callback-with-context system: `RealityHookGuard
 
 | File | Pattern | Soundness mechanism |
 |---|---|---|
-| `crates/protocols/ripdpi-vless/src/reality/hook.rs` | `Box::into_raw(RealityCallbackState)` → `SSL_CTX_set_client_hello_cb` → `RealityHookGuard::Drop` reclaims | Per-connection SSL_CTX (single-use callback slot) + RAII guard outlives `connect().await` + null-arg defensive check + `catch_unwind` panic trap. Miri-validated via `--features miri-stubs` (4-stage CI Miri job). |
+| `network/crates/protocols/ripdpi-vless/src/reality/hook.rs` | `Box::into_raw(RealityCallbackState)` → `SSL_CTX_set_client_hello_cb` → `RealityHookGuard::Drop` reclaims | Per-connection SSL_CTX (single-use callback slot) + RAII guard outlives `connect().await` + null-arg defensive check + `catch_unwind` panic trap. Miri-validated via `--features miri-stubs` (4-stage CI Miri job). |
 
 ### CI surface
 

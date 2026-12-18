@@ -26,8 +26,7 @@ CRATES = [
     "ripdpi-ws-tunnel",
 ]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
-CRATES_ROOT = REPO_ROOT / "native" / "rust" / "crates"
+from _common import REPO_ROOT, RUST_CRATES_ROOTS
 REQUIRED_FIELDS = [
     "Upstream repo:",
     "Upstream tag:",
@@ -38,7 +37,10 @@ REQUIRED_FIELDS = [
 
 def check_crate(crate: str) -> list[str]:
     failures: list[str] = []
-    path = next(CRATES_ROOT.glob(f"*/{crate}"), CRATES_ROOT / crate) / "SPEC_VERSION.md"
+    path = next(
+        (path for root in RUST_CRATES_ROOTS for path in root.glob(f"*/{crate}")),
+        RUST_CRATES_ROOTS[0] / crate,
+    ) / "SPEC_VERSION.md"
     if not path.exists():
         failures.append(f"{crate}: missing SPEC_VERSION.md at {path.relative_to(REPO_ROOT)}")
         return failures

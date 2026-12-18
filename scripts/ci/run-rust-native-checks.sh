@@ -9,13 +9,16 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
 source "$repo_root/scripts/ci/android-emulator-helpers.sh"
 
 workspace_manifest="$repo_root/native/rust/Cargo.toml"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repo_root/native/rust/target}"
 export RIPDPI_GOLDEN_ARTIFACT_DIR="${RIPDPI_GOLDEN_ARTIFACT_DIR:-$repo_root/native/rust/target/golden-diffs}"
 
 echo "==> rustfmt"
 (cd "$repo_root/native/rust" && cargo fmt --check)
+(cd "$repo_root/native/rust/network" && cargo fmt --check)
 
 echo "==> clippy"
 bash "$repo_root/scripts/ci/cargo-guarded.sh" cargo clippy --locked --manifest-path "$workspace_manifest" --workspace --all-targets -- -D warnings
+bash "$repo_root/scripts/ci/cargo-guarded.sh" cargo clippy --locked --manifest-path "$repo_root/native/rust/network/Cargo.toml" --workspace --all-targets -- -D warnings
 
 echo "==> REALITY BoringSSL hook vector guard"
 python3 "$repo_root/scripts/ci/check_reality_boring_vector.py"

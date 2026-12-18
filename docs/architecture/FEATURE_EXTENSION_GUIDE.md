@@ -59,7 +59,7 @@ these breaks something downstream:
 | Rust config model | `native/rust/crates/dpi/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
 | Rust planning | `native/rust/crates/dpi/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
 | Rust execution | `native/rust/crates/dpi/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
-| TLS profiles | `native/rust/crates/foundation/ripdpi-tls-profiles` (for a `tls_fake_profile` / `tls_fingerprint_profile` catalog entry) |
+| TLS profiles | `native/rust/network/crates/foundation/ripdpi-tls-profiles` (for a `tls_fake_profile` / `tls_fingerprint_profile` catalog entry) |
 
 ### Current extension path
 

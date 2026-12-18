@@ -7,7 +7,9 @@ on:
   pull_request:
     paths:
       - "native/rust/crates/**/SPEC.md"
+      - "native/rust/network/crates/**/SPEC.md"
       - "native/rust/crates/**/SPEC_VERSION.md"
+      - "native/rust/network/crates/**/SPEC_VERSION.md"
       - "contract-fixtures/**"
       - "scripts/ci/check_protocol_fixture_versions.py"
       - "scripts/ci/verify_spec_md_present.sh"
@@ -63,7 +65,7 @@ jobs:
             echo
             for crate in ripdpi-vless ripdpi-xhttp ripdpi-hysteria2 ripdpi-tuic ripdpi-shadowtls ripdpi-anytls ripdpi-naiveproxy ripdpi-ws-tunnel; do
               echo "### $crate"
-              grep -E '^- \*\*Upstream (repo|tag|commit|reviewed)' native/rust/crates/*/"$crate"/SPEC_VERSION.md || true
+              grep -E '^- \*\*Upstream (repo|tag|commit|reviewed)' native/rust/crates/*/"$crate"/SPEC_VERSION.md native/rust/network/crates/*/"$crate"/SPEC_VERSION.md 2>/dev/null || true
               echo
             done
           } > drift-report.md

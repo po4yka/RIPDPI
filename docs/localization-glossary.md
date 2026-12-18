@@ -62,7 +62,7 @@ Han script.
 
 > Derivation note: the relay-protocol set is the ground-truth `RelayKind` /
 > `RelayBackendConfig` enum in
-> `native/rust/crates/relay/ripdpi-relay-core/src/config/kind.rs` and
+> `native/rust/network/crates/relay/ripdpi-relay-core/src/config/kind.rs` and
 > `…/src/config/backend.rs` (a). WireGuard / AmneziaWG detection is in
 > `native/rust/crates/dpi/ripdpi-protocol-detect/src/lib.rs` (b). Casing for the
 > remaining acronyms (QUIC, SNI, ECH, MTU, DoH, DoT, XHTTP, gRPC, WebSocket,

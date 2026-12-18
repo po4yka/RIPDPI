@@ -172,7 +172,7 @@
         "native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/split.rs",
         "native/rust/crates/host/ripdpi-tunnel-session/src/config/tests.rs",
         "native/rust/crates/android/ripdpi-tunnel-android/src/session/jni_tests.rs",
-        "native/rust/crates/relay/ripdpi-relay-core/src/config/flat.rs",
+        "native/rust/network/crates/relay/ripdpi-relay-core/src/config/flat.rs",
         "native/rust/crates/dpi/ripdpi-proxy-config/tests/round_trip.rs",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/RelayNativeWireExportTest.kt",
         "native/rust/crates/android/ripdpi-relay-android/src/kotlin_contract_tests.rs",
@@ -222,8 +222,8 @@
         },
         {
           "id": "rust-relay-config-schema",
-          "path": "native/rust/crates/relay/ripdpi-relay-core/src/config/flat.rs",
-          "command": "cargo test --locked --manifest-path native/rust/Cargo.toml -p ripdpi-relay-core --lib"
+          "path": "native/rust/network/crates/relay/ripdpi-relay-core/src/config/flat.rs",
+          "command": "cargo test --locked --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-core --lib"
         },
         {
           "id": "live-relay-config-boundary",

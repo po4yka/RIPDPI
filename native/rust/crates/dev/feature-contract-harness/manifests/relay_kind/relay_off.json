@@ -25,7 +25,7 @@
     },
     {
       "id": "rust_transport_descriptor",
-      "path": "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
+      "path": "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
       "marker": "\"off\"",
       "fixHint": "Mirror the Kotlin descriptor row in RELAY_TRANSPORT_REGISTRATIONS with matching capability fields (tcp, udp, reusable, supports_outbound_bind_ip). The 'off' kind has no transport entry — it is the catch-all passthrough; any concrete relay kind needs a row."
     }
@@ -36,8 +36,8 @@
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt — add a RelayKindDescriptor row (kindId, capability bits, finalmask, config-backing).",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindResolverRegistry.kt — register a resolver in buildRelayKindRegistrations(); the drift test fails if a descriptor has no resolver.",
     "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add any new fields to the wire DTO if the kind needs parameters.",
-    "native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs — add a RelayTransportRegistration row whose capability bits match the Kotlin descriptor exactly.",
-    "native/rust/crates/relay/ripdpi-relay-core/src/backend/builder/builders/mod.rs — add a BackendBuilder if the relay runs in-process.",
+    "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs — add a RelayTransportRegistration row whose capability bits match the Kotlin descriptor exactly.",
+    "native/rust/network/crates/relay/ripdpi-relay-core/src/backend/builder/builders/mod.rs — add a BackendBuilder if the relay runs in-process.",
     "Existing tests: RelayKindDescriptorDriftTest, relay_transport_descriptors_cover_every_kind_exactly_once, RelaySettingsSectionSnapshotTest."
   ]
 }

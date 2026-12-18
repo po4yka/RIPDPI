@@ -1,43 +1,43 @@
 {
   "entries": [
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/stack/control.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/stack/control.rs",
       "maxProductionLoc": 62
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/stack/dns.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/stack/dns.rs",
       "maxProductionLoc": 786
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/stack/echo.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/stack/echo.rs",
       "maxProductionLoc": 202
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/event.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/event.rs",
       "maxProductionLoc": 49
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/fault.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/fault.rs",
       "maxProductionLoc": 36
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/stack/http.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/stack/http.rs",
       "maxProductionLoc": 163
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/lib.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/lib.rs",
       "maxProductionLoc": 198
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/stack/socks.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/stack/socks.rs",
       "maxProductionLoc": 407
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/types.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/types.rs",
       "maxProductionLoc": 172
     },
     {
-      "path": "native/rust/crates/dev/local-network-fixture/src/util.rs",
+      "path": "native/rust/network/crates/dev/local-network-fixture/src/util.rs",
       "maxProductionLoc": 25
     },
     {

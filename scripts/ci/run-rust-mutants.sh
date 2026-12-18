@@ -166,6 +166,13 @@ run_workspace_mutants() {
     fi
 }
 
-run_workspace_mutants "main workspace" "$workspace_manifest" "$@"
+status=0
+run_workspace_mutants "main workspace" "$workspace_manifest" "$@" || status=$?
+common_args=(--test-tool "$TEST_TOOL" --output "$OUTPUT_DIR/network")
+if [ -n "$JOBS" ]; then
+    common_args+=(--jobs "$JOBS")
+fi
+run_workspace_mutants "network workspace" "$repo_root/native/rust/network/Cargo.toml" "$@" || status=$?
 
 echo "==> Results: $OUTPUT_DIR/"
+exit "$status"

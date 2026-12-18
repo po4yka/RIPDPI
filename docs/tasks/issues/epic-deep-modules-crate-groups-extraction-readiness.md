@@ -57,7 +57,7 @@ First batch, each writer in its own worktree:
 
 - `native/rust/crates/diagnostics/` (17 cycles, 5 wide directories).
 - `native/rust/crates/runtime/` (9 cycles, 4 wide directories).
-- `native/rust/crates/protocols/`, `relay/`, and `helpers/` (13 cycles, 9 wide directories).
+- `native/rust/network/crates/protocols/`, `relay/`, and `helpers/` (13 cycles, 9 wide directories).
 - `core/service` (1 cycle, 2 wide directories; the largest holds 329 files).
 - Gate lane: `scripts/ci/check_structure.py`, its tests, and the wiring in `justfile`, `lefthook.yml`, and `.github/workflows/`. This lane adds `tangle`, `shallow-module`, and `field-leak` in report mode.
 

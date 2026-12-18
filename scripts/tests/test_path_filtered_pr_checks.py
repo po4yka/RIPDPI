@@ -58,6 +58,8 @@ class PathFilteredPullRequestChecksTest(unittest.TestCase):
             {
                 "native/rust/crates/**/SPEC.md",
                 "native/rust/crates/**/SPEC_VERSION.md",
+                "native/rust/network/crates/**/SPEC.md",
+                "native/rust/network/crates/**/SPEC_VERSION.md",
                 "contract-fixtures/**",
                 "scripts/ci/check_protocol_fixture_versions.py",
                 "scripts/ci/verify_spec_md_present.sh",

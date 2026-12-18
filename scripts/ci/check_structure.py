@@ -3,7 +3,7 @@
 
 Checks, as the deep-modules epic defines them:
 
-- wide-directory: a directory under native/rust/crates, app, or core with more
+- wide-directory: a directory under native/rust/crates, native/rust/network/crates, app, or core with more
   than 15 members. A member is a .rs or .kt file, or a subdirectory that holds
   such files at any depth. Test code counts.
 - module-cycle (Rust): sibling modules of one crate that use each other in a
@@ -55,9 +55,9 @@ from pathlib import Path
 from check_comment_ratchet import scan_c_like
 
 ROOT = Path(__file__).resolve().parents[2]
-RUST_ROOT = "native/rust/crates"
+RUST_ROOTS = ("native/rust/crates", "native/rust/network/crates")
 KOTLIN_ROOTS = ("app", "core")
-ROOTS = (RUST_ROOT, *KOTLIN_ROOTS)
+ROOTS = (*RUST_ROOTS, *KOTLIN_ROOTS)
 MAX_MEMBERS = 15
 SCOPES_DIR = "config/static"
 REPORT_DIR = "build/reports/structure"
@@ -590,7 +590,7 @@ def crate_entries(root: Path, crate: str) -> list[str]:
 def rust_cycles(root: Path, files: list[str]) -> list[Violation]:
     found: dict[tuple[str, str], Violation] = {}
     for manifest in files:
-        if posixpath.basename(manifest) != "Cargo.toml" or not under(manifest, (RUST_ROOT,)):
+        if posixpath.basename(manifest) != "Cargo.toml" or not under(manifest, RUST_ROOTS):
             continue
         crate = posixpath.dirname(manifest)
         for entry in crate_entries(root, crate):
@@ -707,6 +707,11 @@ def load_scopes(root: Path, files: list[str], report: str = "structure") -> tupl
         else:
             scopes.append(scope)
     return scopes, errors
+
+
+def rust_root_of(path: str) -> str:
+    """Return the crates directory of the Cargo workspace that holds the path."""
+    return next((root for root in RUST_ROOTS if under(path, (root,))), RUST_ROOTS[0])
 
 
 def top_area(path: str) -> str:

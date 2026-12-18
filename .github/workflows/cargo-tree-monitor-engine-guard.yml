@@ -17,6 +17,7 @@ on:
     paths:
       - "native/rust/Cargo.toml"
       - "native/rust/Cargo.lock"
+      - "native/rust/network/crates/**"
       - "native/rust/crates/diagnostics/ripdpi-monitor-engine/**"
       - ".github/workflows/cargo-tree-monitor-engine-guard.yml"
   push:
@@ -24,6 +25,7 @@ on:
     paths:
       - "native/rust/Cargo.toml"
       - "native/rust/Cargo.lock"
+      - "native/rust/network/crates/**"
       - "native/rust/crates/diagnostics/ripdpi-monitor-engine/**"
       - ".github/workflows/cargo-tree-monitor-engine-guard.yml"
   workflow_dispatch:

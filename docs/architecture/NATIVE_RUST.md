@@ -5,20 +5,29 @@ way dependencies are allowed to point. This is the ownership map for the Rust
 side of RIPDPI; for the whole-app picture see
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-Derived directly from [`native/rust/Cargo.toml`](../../native/rust/Cargo.toml)
-and the `native/rust/crates/` tree.
+Derived directly from [`native/rust/Cargo.toml`](../../native/rust/Cargo.toml),
+[`native/rust/network/Cargo.toml`](../../native/rust/network/Cargo.toml), and
+the `native/rust/crates/` and `native/rust/network/crates/` trees.
 
 ---
 
 ## Workspace facts
 
-- **All crates** under `native/rust/crates/` are declared as
-  `[workspace]` members — **no orphan directories, no missing members.**
+- There are two workspaces. `native/rust/network/` is the network workspace:
+  the groups `foundation`, `dns`, `protocols`, `wireguard`, and `relay`, three
+  `dev` helpers, `ripdpi-native-log`, and all vendored forks, with its own
+  `Cargo.toml` and `Cargo.lock`. `native/rust/` is the application workspace.
+  It excludes `network` and names the network crates by path. See
+  [§ Two workspaces](#two-workspaces) and
+  [ADR 0040](../adr/0040-network-cargo-workspace.md).
+- **All crates** under `native/rust/crates/` and `native/rust/network/crates/`
+  are declared as `[workspace]` members of their workspace — **no orphan
+  directories, no missing members.**
 - `edition = "2024"`, `version = "0.1.0"`, `license = "AGPL-3.0-only"` (workspace-inherited).
 - Build profiles: `release` (thin LTO, `panic = "abort"`, stripped),
   `android-jni` (inherits `release`, **fat LTO**, `opt-level = "z"`,
   `panic = "unwind"`), `android-jni-dev`, `bench`.
-- `[patch.crates-io] boring-sys` points at `native/rust/vendor/boring-sys` — a
+- `[patch.crates-io] boring-sys` points at `native/rust/network/vendor/boring-sys` — a
   vendored, pinned patch crate. It is **not** under `crates/` and **not** a
   workspace member; the BoringSSL ABI pin is load-bearing (see the comment on
   `boring`/`tokio-boring` in `Cargo.toml`).
@@ -36,6 +45,31 @@ and the `native/rust/crates/` tree.
   [ADR 0038](../adr/0038-tor-relay-cargo-feature.md).
 - `[workspace.metadata.ripdpi.group-dependencies]` is the one table of allowed
   dependency edges between crate groups (see [§3](#3-dependency-direction)).
+  The rows of the five network groups are in `native/rust/network/Cargo.toml`;
+  all other rows are in `native/rust/Cargo.toml`. The gate reads them as one
+  table.
+
+### Two workspaces
+
+- Run a cargo command that names a network crate from `native/rust/network`
+  (or with `--manifest-path native/rust/network/Cargo.toml`). Cargo does not
+  test or lint a path dependency from the application workspace.
+  `scripts/ci/run-rust-lint.sh`, `run-rust-workspace-tests.sh`, and
+  `just fmt` run the two workspaces in turn.
+- Cargo applies only the `[patch.crates-io]` table of the workspace that it
+  resolves. `native/rust/Cargo.toml` and `native/rust/fuzz/Cargo.toml` repeat
+  each network entry that their lock file needs, with a path into
+  `network/vendor/`.
+- These items must stay equal in the two workspaces: `rust-toolchain.toml`,
+  `clippy.toml`, `rustfmt.toml`, `deny.toml`, `.config/nextest.toml`,
+  `[workspace.package]`, `[workspace.lints]`, and each shared
+  `[workspace.dependencies]` entry. A crate in the two lock files must have a
+  version in common. `scripts/ci/check_native_architecture_contracts.py` fails
+  on a difference, on a missing patch entry, and on a network crate manifest
+  path that points out of `native/rust/network/`. It does not read the
+  manifests of the vendored forks or the paths in Rust sources.
+- To change a dependency version, edit the two manifests and update the two
+  lock files in one commit.
 
 ---
 
@@ -143,7 +177,7 @@ Rules:
    any group.
 4. **Each crate has a group.** A workspace crate directly in
    `native/rust/crates/`, or in a directory that the table does not name, fails
-   the gate. The vendored crates in `native/rust/vendor/` are outside the groups.
+   the gate. The vendored crates in `native/rust/network/vendor/` are outside the groups.
 5. **JNI containment.** Only a crate in `android` can have a production
    dependency on `jni`, `android-support`, `android_logger`, or an `ndk-*`
    crate. See [§5](#5-crates-that-must-stay-androidjni-free).
@@ -186,7 +220,11 @@ not machine-checked; verify them in review.
    edge to the table to make one crate fit.
 2. Create the crate at `native/rust/crates/<group>/<crate>`, add it to
    `members` and to `[workspace.dependencies]` in `native/rust/Cargo.toml`, and
-   give it a README that states its responsibility.
+   give it a README that states its responsibility. A crate of a network group
+   goes to `native/rust/network/crates/<group>/<crate>` and to `members` and
+   `[workspace.dependencies]` in `native/rust/network/Cargo.toml`; the
+   application manifest gets a `[workspace.dependencies]` entry with the
+   `network/` path only when an application crate uses it.
 3. To move a crate, move its directory with `git mv` and update each path that
    names it. The gate then checks the crate against the row of its new group.
 4. A change to the table itself is an architecture decision. Record the reason
@@ -215,7 +253,7 @@ group of a crate from its directory, so the script has no list of crate names.
 
 ### Crates that must compile for iOS
 
-`[workspace.metadata.ripdpi.ios-check]` in `native/rust/Cargo.toml` lists the
+`[workspace.metadata.ripdpi.ios-check]` in `native/rust/network/Cargo.toml` lists the
 crates of the `foundation`, `dns`, `protocols`, `wireguard`, and `relay` groups
 that compile for `aarch64-apple-ios`. `scripts/ci/check_ios_crates.py`
 (`just check-ios`, CI job `rust-ios-check`) runs `cargo check --locked` on each
@@ -230,7 +268,7 @@ To add a crate, make `cargo check --locked -p <crate> --target
 aarch64-apple-ios` pass (from `native/rust/`), then add the name to the list.
 `ripdpi-tor` compiles for iOS only with the `[patch.crates-io] sysinfo` entry:
 Arti's `tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS,
-so `native/rust/vendor/sysinfo` carries that release with the upstream iOS fix.
+so `native/rust/network/vendor/sysinfo` carries that release with the upstream iOS fix.
 See [ADR 0039](../adr/0039-vendored-sysinfo-for-ios.md).
 
 ### iOS link and run proof

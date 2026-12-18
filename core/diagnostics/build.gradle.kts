@@ -28,7 +28,7 @@ val blockpageCatalog =
     tasks.register<PackageBlockpageCatalog>("packageBlockpageCatalog") {
         catalog.set(
             rootProject.layout.projectDirectory.file(
-                "native/rust/crates/foundation/ripdpi-failure-classifier/blockpage_fingerprints.csv",
+                "native/rust/network/crates/foundation/ripdpi-failure-classifier/blockpage_fingerprints.csv",
             ),
         )
     }

@@ -23,7 +23,7 @@ use support::proxy::ephemeral_proxy_config;
 use support::socks5::{recv_exact, recv_socks5_reply, udp_proxy_client, udp_proxy_roundtrip_with_socket};
 
 #[allow(dead_code)]
-#[path = "../../../foundation/ripdpi-packets/tests/rust_packet_seeds.rs"]
+#[path = "../../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"]
 mod rust_packet_seeds;
 
 #[test]

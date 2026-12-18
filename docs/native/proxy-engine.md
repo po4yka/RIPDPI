@@ -964,10 +964,10 @@ ws-tunnel escalation event, which fires for all ws-tunnel handshakes.
 
 Relevant sources:
 
-- `native/rust/crates/foundation/ripdpi-ws-transport-port/src/dc.rs`
-- `native/rust/crates/protocols/ripdpi-ws-tunnel/src/mtproto.rs`
-- `native/rust/crates/protocols/ripdpi-ws-tunnel/src/connect.rs`
-- `native/rust/crates/protocols/ripdpi-ws-tunnel/src/relay.rs`
+- `native/rust/network/crates/foundation/ripdpi-ws-transport-port/src/dc.rs`
+- `native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/mtproto.rs`
+- `native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/connect.rs`
+- `native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/relay.rs`
 - `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/handshake/ws_tunnel.rs`
 
 ## Failure Classification and Block Detection
@@ -1078,7 +1078,7 @@ The drained event ring records:
 
 The VLESS + REALITY path in `ripdpi-vless` drives the BoringSSL ClientHello
 hook through three FFI symbols that the `boring` crate does not re-export, so
-`native/rust/crates/protocols/ripdpi-vless/src/reality/hook.rs` declares them by hand:
+`native/rust/network/crates/protocols/ripdpi-vless/src/reality/hook.rs` declares them by hand:
 
 - `SSL_handshake_get_x25519_private_key` — **H1 vendor patch only** (not in
   upstream BoringSSL).
@@ -1093,7 +1093,7 @@ renamed symbol fails the workspace build (`cargo check --locked`) rather than
 mislinking and producing runtime UB. To keep that guarantee load-bearing,
 `boring` / `tokio-boring` are pinned to exact versions in the workspace
 `native/rust/Cargo.toml` (`boring = "=5.1.0"`, `tokio-boring = "=5.1.0"`), and
-`boring-sys` is a vendored path dependency (`vendor/boring-sys`) pinned by
+`boring-sys` is a vendored path dependency (`network/vendor/boring-sys`) pinned by
 construction. A `boring-sys` bump must either carry the H1 patch forward or the
 link will fail loudly.
 

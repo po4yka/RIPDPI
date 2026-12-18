@@ -178,7 +178,7 @@ def run(argv: list[str] | None = None) -> None:
             "--test", "standalone_awg_interop", "--jobs", "2"]
     messages = output / "cargo-artifacts.jsonl"
     with messages.open("w") as log:
-        checked(test + ["--no-run", "--message-format=json"], RUST, env, output=log)
+        checked(test + ["--no-run", "--message-format=json"], RUST / "network", env, output=log)
     executables = []
     for line in messages.read_text().splitlines():
         if not line.startswith("{"): continue

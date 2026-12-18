@@ -1,0 +1,61 @@
+[graph]
+# Check only the targets RIPDPI builds: the four Android ABIs and the CI/developer
+# hosts that run tests. Dependencies gated to other targets (for example chrono,
+# which russh-util pulls only on wasm32) are never compiled.
+targets = [
+    "aarch64-linux-android",
+    "armv7-linux-androideabi",
+    "i686-linux-android",
+    "x86_64-linux-android",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+]
+
+[advisories]
+# Vulnerabilities are denied by default; list specific advisory IDs to ignore.
+# Every entry is mirrored by owner, expiry, rationale, and tracking metadata in
+# advisory-waivers.toml; scripts/ci/check_rust_advisory_waivers.py fails closed
+# when metadata is missing, stale, or expired.
+ignore = [
+    { id = "RUSTSEC-2023-0071", reason = "rsa 0.9.10 enters only via Arti 0.49.0, the latest release: tor-llcrypto and tor-key-forge -> ssh-key-fork-arti 0.6.7. Tor uses it for relay RSA identity signatures and key parsing; RIPDPI exposes no RSA private-key decryption service. The SSH relay uses the fixed rsa 0.10.0 through russh 0.66.2." },
+    { id = "RUSTSEC-2026-0542", reason = "humantime (unmaintained, no vulnerability) enters only via Arti 0.49.0, the latest release, through arti-client, tor-config, tor-circmgr, tor-dirmgr and other tor crates plus humantime-serde. It parses and formats durations in Tor config and directory code. Upstream tracks the migration in tpo/core/arti#2882 and ignores the same advisory." },
+]
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+    "MIT",
+    # RIPDPI workspace crates
+    "AGPL-3.0-only",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    # Additional permissive licenses used by transitive deps
+    "0BSD",
+    "Zlib",
+    "CDLA-Permissive-2.0",
+    "Unicode-3.0",
+    # aws-lc-sys (used by rustls)
+    "OpenSSL",
+]
+exceptions = [
+    { allow = ["Unlicense"], crate = "async_executors@0.7.0" },
+    { allow = ["CC0-1.0"], crate = "notify@8.2.2" },
+    { allow = ["MPL-2.0"], crate = "option-ext@0.2.0" },
+    { allow = ["MPL-2.0"], crate = "priority-queue@2.7.0" },
+    # Port of sagernet/sing-snell; excluded from the commercial license (LICENSING.md).
+    { allow = ["GPL-3.0-or-later"], crate = "ripdpi-snell" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "warn"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/hickory-dns/hickory-dns.git"]

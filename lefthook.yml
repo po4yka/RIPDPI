@@ -16,12 +16,12 @@ pre-commit:
     rust-format:
       glob: "*.rs"
       root: "native/rust/"
-      run: cargo fmt --check
+      run: cargo fmt --check && (cd network && cargo fmt --check)
 
     no-secrets:
       run: |
         git diff --cached --diff-filter=ACM -z --name-only |
-        grep -z -v '^native/rust/vendor/boring-sys/deps/' |
+        grep -z -v '^native/rust/network/vendor/boring-sys/deps/' |
         xargs -0 git diff --cached -- |
         grep -E '^\+' |
         grep -Ev '^\+\+\+' |
@@ -41,7 +41,7 @@ pre-commit:
       run: |
         large=""
         for f in $(git diff --cached --diff-filter=ACM --name-only); do
-          case "$f" in */baseline-prof.txt | native/rust/vendor/boring-sys/deps/*) continue;; esac
+          case "$f" in */baseline-prof.txt | native/rust/network/vendor/boring-sys/deps/*) continue;; esac
           size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
           if [ "$size" -gt 524288 ]; then
             large="$large\n  $f ($(( size / 1024 ))KB)"
@@ -65,8 +65,8 @@ pre-commit:
       run: python3 scripts/ci/check_structure_boundary.py --check
 
     cargo-deny:
-      glob: "{native/rust/Cargo*.toml,native/rust/deny.toml}"
-      run: command -v cargo-deny >/dev/null || exit 0; bash scripts/ci/cargo-guarded.sh cargo deny --locked --manifest-path native/rust/Cargo.toml check advisories bans licenses sources
+      glob: "{native/rust/Cargo*.toml,native/rust/deny.toml,native/rust/network/Cargo*.toml,native/rust/network/deny.toml}"
+      run: command -v cargo-deny >/dev/null || exit 0; for manifest in native/rust/Cargo.toml native/rust/network/Cargo.toml; do bash scripts/ci/cargo-guarded.sh cargo deny --locked --manifest-path "$manifest" check advisories bans licenses sources || exit 1; done
 
     advisory-waivers:
       glob: "{native/rust/deny.toml,native/rust/advisory-waivers.toml,scripts/ci/check_rust_advisory_waivers.py,scripts/ci/test_rust_advisory_waivers.py}"
@@ -80,6 +80,14 @@ pre-commit:
         packages=$(python3 ../../scripts/ci/staged_rust_crates.py {staged_files}) || exit 1
         [ -n "$packages" ] || exit 0
         bash ../../scripts/ci/cargo-guarded.sh cargo clippy --locked $packages --no-deps --all-targets -- -D warnings
+
+    rust-clippy-network:
+      glob: "*.rs"
+      root: "native/rust/network/"
+      run: |
+        packages=$(python3 ../../../scripts/ci/staged_rust_crates.py {staged_files}) || exit 1
+        [ -n "$packages" ] || exit 0
+        bash ../../../scripts/ci/cargo-guarded.sh cargo clippy --locked $packages --no-deps --all-targets -- -D warnings
 
     design-md:
       glob: "DESIGN.md"

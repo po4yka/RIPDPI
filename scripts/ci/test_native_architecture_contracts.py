@@ -173,9 +173,13 @@ class GroupEdgeTests(unittest.TestCase):
         )
 
     def test_repository_table_keeps_the_edges_that_replaced_name_rules(self) -> None:
-        table = sut.read_toml(sut.REPO_ROOT / sut.WORKSPACE_MANIFEST)["workspace"]["metadata"]["ripdpi"][
-            "group-dependencies"
-        ]
+        table = {
+            group: row
+            for manifest in (sut.WORKSPACE_MANIFEST, sut.NETWORK_MANIFEST)
+            for group, row in sut.read_toml(sut.REPO_ROOT / manifest)["workspace"]["metadata"]["ripdpi"][
+                "group-dependencies"
+            ].items()
+        }
         forbidden = {
             "runtime": {"protocols", "relay", "helpers", "wireguard", "tunnel", "diagnostics", "android"},
             "platform": {"runtime", "relay", "wireguard", "tunnel", "diagnostics", "android"},
@@ -482,8 +486,20 @@ class RepoCollectionTests(unittest.TestCase):
                 repo_root / "native/rust/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml",
                 self._manifest("ripdpi-monitor-engine", {"ripdpi-diagnostics-contracts"}),
             )
-            self._write(repo_root / "native/rust/rust-toolchain.toml", '[toolchain]\nchannel = "1.100.0"\n')
-            self._write(repo_root / "native/rust/clippy.toml", 'msrv = "1.100.0"\n')
+            self._write(
+                repo_root / "native/rust/network/Cargo.toml",
+                '[workspace]\nmembers = ["crates/*/*"]\n\n[workspace.metadata.ripdpi.group-dependencies]\nfoundation = []\n',
+            )
+            self._write(repo_root / "native/rust/fuzz/Cargo.toml", '[package]\nname = "fuzz"\n')
+            for workspace in ("native/rust", "native/rust/network", "native/rust/fuzz"):
+                self._write(repo_root / workspace / "Cargo.lock", "version = 4\n")
+            for workspace in ("native/rust", "native/rust/network"):
+                self._write(repo_root / workspace / "rust-toolchain.toml", '[toolchain]\nchannel = "1.100.0"\n')
+                self._write(repo_root / workspace / "clippy.toml", 'msrv = "1.100.0"\n')
+                self._write(repo_root / workspace / "rustfmt.toml", 'edition = "2024"\n')
+                self._write(repo_root / workspace / "deny.toml", "[bans]\n")
+                self._write(repo_root / workspace / "mutants.toml", "timeout_multiplier = 3.0\n")
+                self._write(repo_root / workspace / ".config/nextest.toml", "[profile.ci]\n")
 
             violations = sut.collect_violations(repo_root)
             self.assertEqual(violations, [])
@@ -520,6 +536,67 @@ version = "0.1.0"
 [dependencies]
 {dependency_lines}
 """
+
+
+class WorkspaceSplitTests(unittest.TestCase):
+    NETWORK = {"patch": {"crates-io": {"h3": {"path": "vendor/h3"}, "paste": {"path": "vendor/paste"}}}}
+    LOCK = {"package": [{"name": "h3", "version": "0.0.9"}, {"name": "serde", "version": "1.0.0"}]}
+
+    def _patch(self, manifest: Path, patch: dict[str, str]) -> list[str]:
+        consumer = {"patch": {"crates-io": {name: {"path": path} for name, path in patch.items()}}}
+        return [v.message for v in sut.consumer_patch_violations(manifest, consumer, self.LOCK, self.NETWORK)]
+
+    def test_consumer_must_repeat_each_network_patch_that_its_lock_reaches(self) -> None:
+        self.assertEqual(self._patch(sut.WORKSPACE_MANIFEST, {"h3": "network/vendor/h3"}), [])
+        self.assertEqual(self._patch(sut.FUZZ_MANIFEST, {"h3": "../network/vendor/h3"}), [])
+        missing = self._patch(sut.WORKSPACE_MANIFEST, {})
+        self.assertEqual(len(missing), 1)
+        self.assertIn("lacks `h3`", missing[0])
+
+    def test_consumer_patch_must_point_to_the_fork_the_network_workspace_patches(self) -> None:
+        wrong = self._patch(sut.WORKSPACE_MANIFEST, {"h3": "network/vendor/paste"})
+        self.assertEqual(len(wrong), 1)
+        self.assertIn("`h3` must point to the fork", wrong[0])
+        unknown = self._patch(sut.WORKSPACE_MANIFEST, {"h3": "network/vendor/h3", "serde": "network/vendor/serde"})
+        self.assertEqual(len(unknown), 1)
+        self.assertIn("`serde` must point to the fork", unknown[0])
+
+    def test_network_manifest_path_cannot_leave_the_network_directory(self) -> None:
+        manifest = sut.NETWORK_ROOT / "crates/dns/resolver/Cargo.toml"
+        inside = {"dependencies": {"a": {"path": "../../foundation/a"}, "b": {"path": "../../../vendor/b"}}}
+        outside = {"dev-dependencies": {"fixture": {"path": "../../../../crates/dev/fixture"}}}
+        self.assertEqual(sut.network_containment_violations({manifest: inside}), [])
+        self.assertEqual(len(sut.network_containment_violations({manifest: outside})), 1)
+
+    def test_facts_that_both_workspaces_state_must_be_equal(self) -> None:
+        application = {
+            "package": {"edition": "2024"},
+            "lints": {"rust": {"unsafe_op_in_unsafe_fn": "deny"}},
+            "dependencies": {"serde": "1", "ripdpi-packets": {"path": "network/crates/foundation/ripdpi-packets"}},
+            "metadata": {"ripdpi": {"group-dependencies": {"dpi": ["foundation"]}}},
+        }
+        network = {
+            "package": {"edition": "2024"},
+            "lints": {"rust": {"unsafe_op_in_unsafe_fn": "deny"}},
+            "dependencies": {"serde": "1", "ripdpi-packets": {"path": "crates/foundation/ripdpi-packets"}, "h3": "0.0.9"},
+            "metadata": {"ripdpi": {"group-dependencies": {"foundation": [], "dns": ["foundation"]}}},
+        }
+        self.assertEqual(sut.workspace_mirror_violations(application, network, self.LOCK, self.LOCK), [])
+
+        network["lints"] = {}
+        network["dependencies"]["serde"] = "2"
+        network["metadata"]["ripdpi"]["group-dependencies"] = {"dns": ["runtime"], "dpi": []}
+        other_lock = {"package": [{"name": "h3", "version": "0.0.8"}, {"name": "only-here", "version": "1.0.0"}]}
+        self.assertEqual(
+            [v.message.split(";")[0] for v in sut.workspace_mirror_violations(application, network, self.LOCK, other_lock)],
+            [
+                "[workspace.lints] must equal the table in native/rust/Cargo.toml",
+                "[workspace.dependencies] `serde` must equal the entry in native/rust/Cargo.toml",
+                "`h3` is locked at ['0.0.8'] here and at ['0.0.9'] in native/rust/Cargo.lock",
+                "network group `dns` must not depend on `runtime`, which is not a network group",
+                "group `dpi` has a group-dependencies row in both workspaces",
+            ],
+        )
 
 
 class ToolchainAndProtectTests(unittest.TestCase):

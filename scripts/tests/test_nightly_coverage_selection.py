@@ -91,7 +91,7 @@ class NightlyCoverageSelectionTest(unittest.TestCase):
             path = raw_path.strip()
             if not path or path.startswith("#"):
                 continue
-            parts = Path(path).parts
+            parts = Path(path.replace("native/rust/network/", "native/rust/", 1)).parts
             self.assertGreaterEqual(len(parts), 5, f"unexpected critical path: {path}")
             self.assertEqual(parts[:3], ("native", "rust", "crates"))
             self.assertIn(

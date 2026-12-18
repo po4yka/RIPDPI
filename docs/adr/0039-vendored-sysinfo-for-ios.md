@@ -12,7 +12,7 @@ The network crates must compile for `aarch64-apple-ios` (the `ios-check` gate in
 
 ## Decision
 
-`native/rust/vendor/sysinfo` is the published `sysinfo` 0.38.4 with PR 1679 backported (three files), and `[patch.crates-io] sysinfo` points at it. `ripdpi-tor` is in the `ios-check` list. `vendor/sysinfo/README.ripdpi.md` records the archive hash and the exact change.
+`native/rust/network/vendor/sysinfo` is the published `sysinfo` 0.38.4 with PR 1679 backported (three files), and `[patch.crates-io] sysinfo` points at it. `ripdpi-tor` is in the `ios-check` list. `vendor/sysinfo/README.ripdpi.md` records the archive hash and the exact change.
 
 ## Alternative: vendor tor-memquota and move it to sysinfo 0.40
 

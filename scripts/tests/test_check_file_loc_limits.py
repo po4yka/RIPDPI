@@ -89,7 +89,7 @@ class CheckFileLocLimitsTest(unittest.TestCase):
             "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/HomeScreenTest.kt",
             "core/service/build/generated/Test.kt",
             "native/rust/crates/runtime/ripdpi-proxy-runtime/src/lib.rs",
-            "native/rust/vendor/example/src/runtime.rs",
+            "native/rust/network/vendor/example/src/runtime.rs",
         ]
 
         paths = check_file_loc_limits.iter_source_paths(Path("/repo"), tracked)

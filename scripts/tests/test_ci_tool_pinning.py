@@ -66,7 +66,7 @@ class CiToolPinningTest(unittest.TestCase):
         )
 
         self.assertIn("rust-cache-workspaces:\n    description:", source)
-        self.assertIn('default: "native/rust -> target"', source)
+        self.assertIn("default: |\n      native/rust -> target\n      native/rust/network -> target\n", source)
         self.assertIn(
             "workspaces: ${{ inputs.rust-cache-workspaces }}",
             source,

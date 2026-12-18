@@ -41,9 +41,8 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
+from _common import REPO_ROOT, RUST_CRATES_ROOTS
 RUST_ROOT = REPO_ROOT / "native" / "rust"
-CRATES_ROOT = RUST_ROOT / "crates"
 
 FORBIDDEN_FFI_CRATES = {
     "bindgen",
@@ -135,7 +134,7 @@ def find_reviewed_header_drift() -> list[str]:
 def find_auto_generated_rust_files() -> list[Path]:
     """Scan for Rust files with bindgen-like names."""
     out: list[Path] = []
-    for rs in CRATES_ROOT.rglob("*.rs"):
+    for rs in (path for root in RUST_CRATES_ROOTS for path in root.rglob("*.rs")):
         rel = str(rs.relative_to(REPO_ROOT))
         if AUTO_GENERATED_RUST_NAMES.search(rel):
             out.append(rs.relative_to(REPO_ROOT))

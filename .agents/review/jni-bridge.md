@@ -85,8 +85,8 @@ Audit recipe:
 rg "TcpStream::connect|UdpSocket::bind|mio::net::TcpSocket::connect|tokio::net::TcpStream::connect" \
    native/rust/crates/runtime/ripdpi-proxy-runtime/ \
    native/rust/crates/platform/ripdpi-runtime-platform/ \
-   native/rust/crates/dns/ripdpi-dns-resolver/ \
-   native/rust/crates/protocols/ripdpi-ws-tunnel/ \
+   native/rust/network/crates/dns/ripdpi-dns-resolver/ \
+   native/rust/network/crates/protocols/ripdpi-ws-tunnel/ \
    --type rust -n
 ```
 For each hit, walk up the call chain. If the target is loopback (127.0.0.1, [::1], or matched by the SOCKS5 local-bind address constants), accept silently. Otherwise verify a `protect_socket` / `vpn_protect` / equivalent call precedes it. Missing protect = CRITICAL.

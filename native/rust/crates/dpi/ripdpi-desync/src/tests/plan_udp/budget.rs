@@ -2,7 +2,7 @@ use super::*;
 
 const PAYLOAD: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
+    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
 ));
 
 fn planned_writes(counts: &[i32]) -> Vec<Vec<u8>> {

@@ -1652,6 +1652,7 @@ val rustWorkspaceManifestFile =
         .asFile
 val rustWorkspaceDir = rustWorkspaceManifestFile.parentFile
 val rustWorkspaceCratesDir = rustWorkspaceDir.resolve("crates")
+val rustNetworkWorkspaceDir = rustWorkspaceDir.resolve("network")
 
 fun rustWorkspaceCrateSources() =
     files(
@@ -1660,6 +1661,12 @@ fun rustWorkspaceCrateSources() =
             exclude("**/target/**")
             exclude("**/.git/**")
         },
+        fileTree(rustNetworkWorkspaceDir.resolve("crates")) {
+            include("**/*")
+            exclude("**/target/**")
+            exclude("**/.git/**")
+        },
+        rustNetworkWorkspaceDir.resolve("Cargo.toml"),
         rootProject.layout.projectDirectory.file("core/data/model/src/main/proto/geosite.proto"),
     )
 val generatedJniLibsDir = layout.buildDirectory.dir("generated/jniLibs")
@@ -1753,7 +1760,7 @@ fun registerAppNativeBuild(
         },
     )
     nativeSources.from(
-        fileTree(rustWorkspaceDir.resolve("vendor")) {
+        fileTree(rustNetworkWorkspaceDir.resolve("vendor")) {
             include("**/*")
         },
     )
@@ -1827,7 +1834,7 @@ val buildRustRootHelper =
             },
         )
         nativeSources.from(
-            fileTree(rustWorkspaceDir.resolve("vendor")) {
+            fileTree(rustNetworkWorkspaceDir.resolve("vendor")) {
                 include("**/*")
             },
         )
@@ -1888,7 +1895,7 @@ val buildRustNaiveProxy =
             },
         )
         nativeSources.from(
-            fileTree(rustWorkspaceDir.resolve("vendor")) {
+            fileTree(rustNetworkWorkspaceDir.resolve("vendor")) {
                 include("**/*")
             },
         )
@@ -1936,7 +1943,7 @@ val buildRustCloudflareOrigin =
             },
         )
         nativeSources.from(
-            fileTree(rustWorkspaceDir.resolve("vendor")) {
+            fileTree(rustNetworkWorkspaceDir.resolve("vendor")) {
                 include("**/*")
             },
         )
@@ -1977,7 +1984,7 @@ val buildPluggableTransportAssets =
         rustWorkspaceManifest.set(rustWorkspaceManifestFile)
         rustSources.from(rustWorkspaceCrateSources())
         rustSources.from(
-            fileTree(rustWorkspaceDir.resolve("vendor")) {
+            fileTree(rustNetworkWorkspaceDir.resolve("vendor")) {
                 include("**/*")
             },
         )

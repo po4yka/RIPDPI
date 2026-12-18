@@ -6,7 +6,7 @@
 *.keystore
 *.jks
 *.pem
-!native/rust/crates/foundation/ripdpi-tls-profiles/ca-bundle/mozilla-ca.pem
+!native/rust/network/crates/foundation/ripdpi-tls-profiles/ca-bundle/mozilla-ca.pem
 *.key
 *.p12
 .env
@@ -33,7 +33,7 @@ captures/
 target/
 
 # Vendor build scripts must be tracked despite the build/ ignore above
-!native/rust/vendor/**/build/
+!native/rust/network/vendor/**/build/
 
 # Vendored BoringSSL C source tree — tracked in full so CI cold builds succeed
 # without relying on Swatinem/rust-cache (boring-sys build script needs the

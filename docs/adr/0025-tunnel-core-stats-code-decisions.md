@@ -28,7 +28,7 @@ With no observer installed, `on_inbound` and `on_outbound` cost one gate check a
 
 ## W2-4c relay decisions
 
-Lane W2-4c moved the ShadowTLS version-mismatch check from `ripdpi-relay-core` into `ripdpi-relay-tls-transports` to keep the transport facade within its root-export limit. The comments that explained the check and the removed `ripdpi_shadowtls` re-export had no rename source for the comment ratchet. Paths are under `native/rust/crates/relay/`.
+Lane W2-4c moved the ShadowTLS version-mismatch check from `ripdpi-relay-core` into `ripdpi-relay-tls-transports` to keep the transport facade within its root-export limit. The comments that explained the check and the removed `ripdpi_shadowtls` re-export had no rename source for the comment ratchet. Paths are under `native/rust/network/crates/relay/`.
 
 ### ripdpi-relay-tls-transports/src/shadowtls.rs#is_shadowtls_version_mismatch
 

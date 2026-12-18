@@ -2,9 +2,9 @@
 """Check that every crate listed for iOS still compiles for an iOS target.
 
 The list is `[workspace.metadata.ripdpi.ios-check] crates` in
-native/rust/Cargo.toml. Each crate is checked alone with its default features,
+native/rust/network/Cargo.toml. Each crate is checked alone with its default features,
 because a workspace build unifies features and hides a missing one. Cargo runs
-from native/rust, so rust-toolchain.toml and .cargo/config.toml apply. A listed
+from native/rust/network, so rust-toolchain.toml and .cargo/config.toml apply. A listed
 name that is not a workspace member fails the check, so a rename cannot shrink
 the coverage silently.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
 
-WORKSPACE = REPO_ROOT / "native" / "rust"
+WORKSPACE = REPO_ROOT / "native" / "rust" / "network"
 MANIFEST = WORKSPACE / "Cargo.toml"
 CARGO = ["bash", str(REPO_ROOT / "scripts" / "ci" / "cargo-guarded.sh"), "cargo"]
 TARGET = "aarch64-apple-ios"

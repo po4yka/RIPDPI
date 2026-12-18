@@ -7,7 +7,7 @@ use ripdpi_proxy_runtime_adapter::udp_desync::QuicClientHello;
 
 const COALESCED: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
+    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
 ));
 
 #[test]

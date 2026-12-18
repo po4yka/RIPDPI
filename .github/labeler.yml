@@ -8,7 +8,7 @@ run-tun-e2e:
     - any-glob-to-any-file:
       - 'native/rust/crates/*/ripdpi-tunnel-*/**'
       - 'native/rust/crates/*/ripdpi-tun-*/**'
-      - 'native/rust/crates/foundation/ripdpi-packets/**'
+      - 'native/rust/network/crates/foundation/ripdpi-packets/**'
 
 run-bench:
   - changed-files:

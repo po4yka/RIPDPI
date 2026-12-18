@@ -26,7 +26,7 @@ reason that documents the caller's unwind tolerance.
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes anything
+Scans `.rs` files under `native/rust/{,network/}crates/*/*/src/**`. Excludes anything
 inside `tests/`, `benches/`, `examples/`, `test_*.rs`, `tests.rs`, and
 `macro_rules!` definition bodies (macro-generated `extern fn` bodies are
 checked at the macro definition, not at each call site).
@@ -47,8 +47,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT, strip_comments
-CRATES_ROOT = REPO_ROOT / "native" / "rust" / "crates"
+from _common import REPO_ROOT, strip_comments, rust_crate_sources
 ALLOWLIST_FILE = REPO_ROOT / "ci" / "ffi-panic-boundary-allowlist.toml"
 
 EXCLUDE_DIRS = {"tests", "benches", "examples"}
@@ -261,7 +260,7 @@ def scan_file(path: Path) -> list[ExternFn]:
 
 def collect() -> list[ExternFn]:
     out: list[ExternFn] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
+    for rs_file in rust_crate_sources():
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))
@@ -305,7 +304,7 @@ def main() -> int:
     unwind_abi = [fn for fn in scanned if fn.abi.endswith("-unwind")]
 
     print(
-        f"Scanned production Rust under {CRATES_ROOT.relative_to(REPO_ROOT)} -- "
+        f"Scanned production Rust under native/rust -- "
         f"{total} extern fn definition(s); "
         f"{total - len(unprotected)} contain panic boundary; "
         f"{len(unprotected)} require boundary or allowlist; "

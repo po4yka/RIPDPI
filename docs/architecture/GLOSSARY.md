@@ -98,7 +98,7 @@ iterates **candidates**; the scan pipeline ends in a **verdict**.
 **protect callback** — The mechanism by which native Rust asks the Android side
 to call `VpnService.protect(fd)` on an outbound socket so its traffic bypasses
 the **TUN** device (preventing a routing loop). Defined as the `ProtectCallback`
-trait in `native/rust/crates/foundation/ripdpi-native-protect`; satisfied either by a JNI
+trait in `native/rust/network/crates/foundation/ripdpi-native-protect`; satisfied either by a JNI
 callback (`ripdpi-android-vpn-protect-adapter`) or a Unix-socket fallback
 (`VpnProtectSocketServer.kt`). See
 [`.claude/rules/vpnservice-protect-invariant.md`](../../.claude/rules/vpnservice-protect-invariant.md)
@@ -141,7 +141,7 @@ modes themselves. See [`ARCHITECTURE.md`](ARCHITECTURE.md) §2.
 **SOCKS endpoint** — The local SOCKS5 proxy listener. In proxy mode it is a
 configured localhost port and apps connect to it directly. In VPN mode it is a
 private owner-only Unix socket, and the TUN-to-SOCKS bridge forwards device traffic into it. SOCKS protocol primitives live in
-`native/rust/crates/foundation/ripdpi-socks5-core`.
+`native/rust/network/crates/foundation/ripdpi-socks5-core`.
 
 **strategy** — A single packet-mutation technique. For TCP this is a chain-step
 *kind* (`split`, `disorder`, `tlsrec`, `fake`, `hostfake`, `oob`, `ipfrag2`, …);

@@ -3,7 +3,7 @@ description = "Allow paths and strings that are known false positives"
 
 paths = [
     # BoringSSL vendored source contains binary-looking hex strings
-    "native/rust/vendor/boring-sys/deps/.*",
+    "native/rust/network/vendor/boring-sys/deps/.*",
     # GeoIP binary databases
     ".*GeoIP.*\\.mmdb",
     # Test golden fixtures

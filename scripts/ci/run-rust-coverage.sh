@@ -2,12 +2,10 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+app_manifest="$repo_root/native/rust/Cargo.toml"
+network_manifest="$repo_root/native/rust/network/Cargo.toml"
+workspace_manifest="$app_manifest"
 target_dir="${RIPDPI_RUST_COVERAGE_DIR:-$repo_root/native/rust/target/coverage}"
-html_dir="$target_dir/html"
-lcov_path="$target_dir/lcov.info"
-summary_txt="$target_dir/summary.txt"
-summary_json="$target_dir/summary.json"
 metrics_env="$target_dir/metrics.env"
 ignore_regex="${RIPDPI_RUST_COVERAGE_IGNORE_REGEX:-.*/third_party/.*}"
 critical_file_list="${RIPDPI_RUST_COVERAGE_CRITICAL_FILES:-$repo_root/scripts/ci/rust-coverage-critical-files.txt}"
@@ -34,21 +32,38 @@ else
     test_package_specs="$report_package_specs"
 fi
 
-report_scope_args=()
-if [[ -n "${report_package_specs//[[:space:]]/}" ]]; then
-    for package in $report_package_specs; do
-        report_scope_args+=(--package "$package")
-    done
-fi
+network_packages=" $(cargo metadata --locked --manifest-path "$network_manifest" --format-version 1 --no-deps | jq -r '[.packages[].name] | join(" ")') "
 
-test_scope_args=()
-if [[ -n "${test_package_specs//[[:space:]]/}" ]]; then
-    for package in $test_package_specs; do
-        test_scope_args+=(--package "$package")
+select_workspace_scope() {
+    local manifest="$1"
+    local package
+    report_scope_args=()
+    test_scope_args=()
+    for package in $report_package_specs; do
+        if package_in_workspace "$manifest" "$package"; then
+            report_scope_args+=(--package "$package")
+        fi
     done
-else
-    test_scope_args+=(--workspace)
-fi
+    if [[ -z "${test_package_specs//[[:space:]]/}" ]]; then
+        test_scope_args+=(--workspace)
+        return
+    fi
+    for package in $test_package_specs; do
+        if package_in_workspace "$manifest" "$package"; then
+            test_scope_args+=(--package "$package")
+        fi
+    done
+}
+
+package_in_workspace() {
+    local in_network=0
+    [[ "$network_packages" == *" ${2%%@*} "* ]] && in_network=1
+    if [[ "$1" == "$network_manifest" ]]; then
+        [[ "$in_network" == 1 ]]
+    else
+        [[ "$in_network" == 0 ]]
+    fi
+}
 
 mkdir -p "$target_dir"
 
@@ -143,75 +158,103 @@ run_bpf_coverage() {
     )
 }
 
-echo "==> rust coverage clean"
-cargo llvm-cov --locked clean --manifest-path "$workspace_manifest" --workspace
+summary_jsons=()
 
-echo "==> rust coverage run"
-run_coverage
+coverage_pass() {
+    workspace_manifest="$1"
+    local out_dir="$2"
+    local html_dir="$out_dir/html"
+    local lcov_path="$out_dir/lcov.info"
+    local summary_txt="$out_dir/summary.txt"
+    local summary_json="$out_dir/summary.json"
+    select_workspace_scope "$workspace_manifest"
+    if [[ "${#test_scope_args[@]}" -eq 0 ]]; then
+        return 0
+    fi
+    mkdir -p "$out_dir"
+    echo "==> rust coverage clean"
+    cargo llvm-cov --locked clean --manifest-path "$workspace_manifest" --workspace
 
-echo "==> instrumented socket-filter coverage"
-run_bpf_coverage
+    echo "==> rust coverage run"
+    run_coverage
 
-echo "==> rust coverage reports"
-cargo llvm-cov --locked report \
-    --manifest-path "$workspace_manifest" \
-    "${report_scope_args[@]}" \
-    --ignore-filename-regex "$ignore_regex" \
-    --html \
-    --output-dir "$html_dir"
+    if [[ "$workspace_manifest" == "$app_manifest" ]]; then
+        echo "==> instrumented socket-filter coverage"
+        run_bpf_coverage
+    fi
 
-cargo llvm-cov --locked report \
-    --manifest-path "$workspace_manifest" \
-    "${report_scope_args[@]}" \
-    --ignore-filename-regex "$ignore_regex" \
-    --lcov \
-    --output-path "$lcov_path"
+    echo "==> rust coverage reports"
+    cargo llvm-cov --locked report \
+        --manifest-path "$workspace_manifest" \
+        "${report_scope_args[@]}" \
+        --ignore-filename-regex "$ignore_regex" \
+        --html \
+        --output-dir "$html_dir"
 
-cargo llvm-cov --locked report \
-    --manifest-path "$workspace_manifest" \
-    "${report_scope_args[@]}" \
-    --ignore-filename-regex "$ignore_regex" \
-    --summary-only >"$summary_txt"
+    cargo llvm-cov --locked report \
+        --manifest-path "$workspace_manifest" \
+        "${report_scope_args[@]}" \
+        --ignore-filename-regex "$ignore_regex" \
+        --lcov \
+        --output-path "$lcov_path"
 
-cargo llvm-cov --locked report \
-    --manifest-path "$workspace_manifest" \
-    "${report_scope_args[@]}" \
-    --ignore-filename-regex "$ignore_regex" \
-    --json \
-    --summary-only \
-    --output-path "$summary_json"
+    cargo llvm-cov --locked report \
+        --manifest-path "$workspace_manifest" \
+        "${report_scope_args[@]}" \
+        --ignore-filename-regex "$ignore_regex" \
+        --summary-only >"$summary_txt"
+    grep -q TOTAL "$summary_txt" || { echo "Unable to find TOTAL coverage line in $summary_txt" >&2; exit 1; }
 
-python3 - "$summary_txt" "$summary_json" "$metrics_env" "$min_line" "$enforce" "$repo_root" "$critical_file_list" <<'PY'
+    cargo llvm-cov --locked report \
+        --manifest-path "$workspace_manifest" \
+        "${report_scope_args[@]}" \
+        --ignore-filename-regex "$ignore_regex" \
+        --json \
+        --summary-only \
+        --output-path "$summary_json"
+    summary_jsons+=("$summary_json")
+    echo "Reports for $workspace_manifest:"
+    echo "  HTML: $html_dir"
+    echo "  LCOV: $lcov_path"
+    echo "  Summary: $summary_txt"
+    echo "  JSON: $summary_json"
+}
+
+coverage_pass "$app_manifest" "$target_dir"
+coverage_pass "$network_manifest" "$target_dir/network"
+if [[ "${#summary_jsons[@]}" -eq 0 ]]; then
+    echo "No workspace owns the selected coverage packages" >&2
+    exit 1
+fi
+
+python3 - "$metrics_env" "$min_line" "$enforce" "$repo_root" "$critical_file_list" "${summary_jsons[@]}" <<'PY'
 import json
 import sys
 from pathlib import Path
 
-summary_path = Path(sys.argv[1])
-summary_json_path = Path(sys.argv[2])
-metrics_path = Path(sys.argv[3])
-min_line = float(sys.argv[4])
-enforce = sys.argv[5] == "1"
-repo_root = Path(sys.argv[6]).resolve()
-critical_list_path = Path(sys.argv[7]).resolve()
+metrics_path = Path(sys.argv[1])
+min_line = float(sys.argv[2])
+enforce = sys.argv[3] == "1"
+repo_root = Path(sys.argv[4]).resolve()
+critical_list_path = Path(sys.argv[5]).resolve()
 
-text = summary_path.read_text()
-if "TOTAL" not in text:
-    raise SystemExit("Unable to find TOTAL coverage line in rust summary")
-
-coverage = json.loads(summary_json_path.read_text())
-data = coverage.get("data") or []
-if not data:
-    raise SystemExit("Rust coverage JSON report did not contain any data")
-
-line_totals = data[0].get("totals", {}).get("lines")
-if not isinstance(line_totals, dict):
-    raise SystemExit("Rust coverage JSON report is missing line totals")
-
-line_coverage = float(line_totals.get("percent"))
-file_summaries = {
-    Path(entry["filename"]).resolve(): float(entry["summary"]["lines"]["percent"])
-    for entry in data[0].get("files", [])
-}
+line_count = 0
+line_covered = 0
+file_summaries = {}
+for summary_json_path in map(Path, sys.argv[6:]):
+    data = json.loads(summary_json_path.read_text()).get("data") or []
+    if not data:
+        raise SystemExit(f"Rust coverage JSON report {summary_json_path} did not contain any data")
+    line_totals = data[0].get("totals", {}).get("lines")
+    if not isinstance(line_totals, dict):
+        raise SystemExit(f"Rust coverage JSON report {summary_json_path} is missing line totals")
+    line_count += int(line_totals["count"])
+    line_covered += int(line_totals["covered"])
+    for entry in data[0].get("files", []):
+        file_summaries[Path(entry["filename"]).resolve()] = float(entry["summary"]["lines"]["percent"])
+if line_count == 0:
+    raise SystemExit("Rust coverage reports measured no lines")
+line_coverage = 100.0 * line_covered / line_count
 
 critical_paths = []
 for raw_line in critical_list_path.read_text().splitlines():
@@ -245,9 +288,3 @@ if enforce and zero_critical:
         + "\n".join(str(path) for path in zero_critical)
     )
 PY
-
-echo "Reports:"
-echo "  HTML: $html_dir"
-echo "  LCOV: $lcov_path"
-echo "  Summary: $summary_txt"
-echo "  JSON: $summary_json"

@@ -11,8 +11,8 @@ on:
       - "scripts/ci/android_owned_installation.py"
       - "scripts/ci/android_udp_bridge.py"
       - "scripts/tests/test_android_*.py"
-      - "native/rust/crates/protocols/ripdpi-hysteria2/**"
-      - "native/rust/crates/relay/ripdpi-relay-core/**"
+      - "native/rust/network/crates/protocols/ripdpi-hysteria2/**"
+      - "native/rust/network/crates/relay/ripdpi-relay-core/**"
       - ".github/workflows/local-acceptance.yml"
   workflow_dispatch:
     inputs:
@@ -116,7 +116,7 @@ jobs:
           rust-targets: ""
           rust-cache-shared-key: hysteria-hopping-peers
       - name: Check Linux UDP GRO capabilities across hops
-        working-directory: native/rust
+        working-directory: native/rust/network
         run: |
           set -euo pipefail
           cargo test --locked --jobs 4 -p ripdpi-hysteria2 --lib \

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+workspace_manifest="$repo_root/native/rust/network/Cargo.toml"
 
 log_file="${1:-$repo_root/build/local-network-fixture/fixture.log}"
 manifest_file="${2:-$repo_root/build/local-network-fixture/fixture-manifest.json}"

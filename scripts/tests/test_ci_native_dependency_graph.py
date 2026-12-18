@@ -42,15 +42,15 @@ class NativeDependencyGraphTest(unittest.TestCase):
     def test_rust_test_lanes_keep_one_owner_for_unit_tests(self) -> None:
         scripts = ROOT / "scripts/ci"
         workspace = (scripts / "run-rust-workspace-tests.sh").read_text()
-        self.assertEqual(2, workspace.count("cargo nextest run --locked"))
+        self.assertEqual(3, workspace.count("cargo nextest run --locked"))
         self.assertIn("--run-ignored ignored-only", workspace)
         self.assertIn("test(startup_latency_smoke)", workspace)
-        self.assertIn(
-            "not ((package(=ripdpi-tunnel-core) or package(=ripdpi-dns-resolver)) and test(turmoil_))",
-            workspace,
-        )
+        self.assertIn("not (package(=ripdpi-tunnel-core) and test(turmoil_))", workspace)
+        self.assertIn("not (package(=ripdpi-dns-resolver) and test(turmoil_))", workspace)
         turmoil = (scripts / "run-rust-turmoil-tests.sh").read_text()
-        self.assertIn("-p ripdpi-tunnel-core -p ripdpi-dns-resolver", turmoil)
+        self.assertEqual(2, turmoil.count("-p ripdpi-dns-resolver"))
+        self.assertEqual(2, turmoil.count('--manifest-path "$network_manifest"'))
+        self.assertNotIn("-p ripdpi-tunnel-core -p ripdpi-dns-resolver", turmoil)
         self.assertIn("binary(=tun_e2e) or test(turmoil_)", turmoil)
         self.assertIn("--lib turmoil_", turmoil)
         self.assertIn("--test tun_e2e", turmoil)
@@ -92,8 +92,15 @@ class NativeDependencyGraphTest(unittest.TestCase):
                 return [line.rstrip("\x1f").split("\x1f") for line in log.read_text().splitlines()]
 
             archive = calls("archive", "a.tar.zst")
-            self.assertEqual([["nextest", "archive", "--locked"]], [call[:3] for call in archive])
+            self.assertEqual([["nextest", "archive", "--locked"]] * 2, [call[:3] for call in archive])
             self.assertIn("--workspace", archive[0])
+            self.assertEqual(
+                [str(ROOT / "native/rust/Cargo.toml"), str(ROOT / "native/rust/network/Cargo.toml")],
+                [call[call.index("--manifest-path") + 1] for call in archive],
+            )
+            self.assertEqual(
+                ["a.tar.zst", "a-network.tar.zst"], [call[call.index("--archive-file") + 1] for call in archive]
+            )
 
             first, second = calls("shard", "a.tar.zst", "1/2"), calls("shard", "a.tar.zst", "2/2")
         extract_to = str(ROOT / "native/rust")
@@ -107,10 +114,14 @@ class NativeDependencyGraphTest(unittest.TestCase):
                 self.assertNotIn("--locked", call)
         self.assertEqual(slices[0][slices[0].index("-E") + 1], slices[1][slices[1].index("-E") + 1])
         # The ignored startup smoke test runs once, in the first slice only.
-        self.assertEqual(2, len(first))
-        self.assertEqual(1, len(second))
-        self.assertIn("--run-ignored", first[1])
-        self.assertNotIn("--partition", first[1])
+        self.assertEqual(3, len(first))
+        self.assertEqual(2, len(second))
+        for call in (first[1], second[1]):
+            self.assertEqual(["nextest", "run", "--archive-file", "a-network.tar.zst"], call[:4])
+            self.assertEqual(str(ROOT / "native/rust/network"), call[call.index("--workspace-remap") + 1])
+            self.assertEqual(extract_to, call[call.index("--extract-to") + 1])
+        self.assertIn("--run-ignored", first[2])
+        self.assertNotIn("--partition", first[2])
 
     def test_jni_symbol_guard_builds_only_the_consumed_abi(self) -> None:
         source = (ROOT / ".github/workflows/jni-symbol-diff.yml").read_text()

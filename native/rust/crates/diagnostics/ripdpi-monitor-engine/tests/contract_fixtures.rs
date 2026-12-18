@@ -268,7 +268,7 @@ fn emitted_native_outcome_tokens() -> BTreeSet<String> {
     );
     tokens.extend(quoted_outcome_tokens(&upload).into_iter().filter(|token| token.starts_with("verified_upload_")));
     tokens.extend(quoted_outcome_tokens(&section(
-        &repo.join("native/rust/crates/foundation/ripdpi-failure-classifier/src/types.rs"),
+        &repo.join("native/rust/network/crates/foundation/ripdpi-failure-classifier/src/types.rs"),
         "impl FailureClass",
         "impl FailureStage",
     )));

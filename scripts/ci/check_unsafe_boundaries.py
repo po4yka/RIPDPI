@@ -23,7 +23,7 @@ The correct response to a guard failure is to:
 
 SCOPE
 -----
-Scans .rs files under native/rust/crates/*/*/src/**.
+Scans .rs files under native/rust/{,network/}crates/*/*/src/**.
 Excludes anything inside `tests/`, `benches/`, `examples/`, or matching
 `tests.rs` / `test_*.rs`.
 
@@ -44,8 +44,7 @@ from pathlib import Path
 from typing import Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT, strip_comments
-CRATES_ROOT = REPO_ROOT / "native" / "rust" / "crates"
+from _common import REPO_ROOT, strip_comments, rust_crate_sources
 ALLOWLIST_FILE = REPO_ROOT / "ci" / "unsafe-boundary-allowlist.toml"
 
 # Pattern -> regex. Each pattern flags a class of unsafe operation that, if
@@ -1061,7 +1060,7 @@ def scan_file(path: Path) -> list[Finding]:
 
 def collect_findings() -> list[Finding]:
     out: list[Finding] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
+    for rs_file in rust_crate_sources():
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))
@@ -1144,7 +1143,7 @@ def main() -> int:
 
     pattern_total = sum(len(lines) for lines in grouped.values())
     print(
-        f"Scanned production Rust under {CRATES_ROOT.relative_to(REPO_ROOT)} -- "
+        f"Scanned production Rust under native/rust -- "
         f"{pattern_total} pattern occurrence(s) across {len(grouped)} (file, pattern) pair(s)."
     )
 

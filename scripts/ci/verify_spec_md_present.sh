@@ -15,11 +15,11 @@ CRATES=(
 )
 
 ROOT="$(git -c core.fsmonitor=false rev-parse --show-toplevel)"
-CRATES_ROOT="${ROOT}/native/rust/crates"
+RUST_ROOT="${ROOT}/native/rust"
 
 fail=0
 for c in "${CRATES[@]}"; do
-  f="$(echo "${CRATES_ROOT}"/*/"${c}"/SPEC.md)"
+  f="$(ls "${RUST_ROOT}"/crates/*/"${c}"/SPEC.md "${RUST_ROOT}"/network/crates/*/"${c}"/SPEC.md 2>/dev/null | head -n 1 || true)"
   if [ ! -f "$f" ]; then
     echo "  - ${c}: missing SPEC.md"
     fail=1

@@ -9,11 +9,11 @@ use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 
 const REQUEST: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
+    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
 ));
 const RESPONSE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
+    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
 ));
 
 fn fixture(active_round: i64) -> (RuntimeState, RuntimeConfig, UdpFlowActivationState, UdpSocket) {

@@ -92,7 +92,10 @@ mod tests {
     };
 
     mod rust_packet_seeds {
-        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../foundation/ripdpi-packets/tests/rust_packet_seeds.rs"));
+        include!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"
+        ));
     }
 
     #[test]

@@ -11,8 +11,10 @@ use ripdpi_proxy_runtime_desync_adapter::udp_desync::{UdpActionExecContext, exec
 #[test]
 fn maximum_ipv4_initial_sends_its_decoy_and_unchanged_original() {
     for source in [
-        include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin").as_slice(),
-        include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v2.bin").as_slice(),
+        include_bytes!("../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin")
+            .as_slice(),
+        include_bytes!("../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v2.bin")
+            .as_slice(),
     ] {
         let seed = parse_quic_initial_seed(source).expect("independent Initial seed");
         let input = packetize_quic_initial(&seed, &QuicInitialPacketLayout::contiguous(65_507)).expect("large Initial");

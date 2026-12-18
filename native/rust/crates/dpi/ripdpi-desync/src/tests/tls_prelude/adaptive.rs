@@ -4,8 +4,18 @@ use ripdpi_packets::TcpSegmentHint;
 pub(in crate::tests) fn captured_hellos() -> [(&'static [u8], usize); 2] {
     // Payload coordinates from the captured ClientHello field layouts.
     [
-        (include_bytes!("../../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"), 105),
-        (include_bytes!("../../../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"), 89),
+        (
+            include_bytes!(
+                "../../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
+            ),
+            105,
+        ),
+        (
+            include_bytes!(
+                "../../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
+            ),
+            89,
+        ),
     ]
 }
 

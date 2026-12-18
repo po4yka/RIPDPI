@@ -30,7 +30,7 @@ discipline") is:
 
 SCOPE
 -----
-Scans `.rs` files under `native/rust/crates/*/*/src/**`. Excludes
+Scans `.rs` files under `native/rust/{,network/}crates/*/*/src/**`. Excludes
 `tests/`, `benches/`, `examples/`, `test_*.rs`, `tests.rs`. Test
 fixtures may use `repr(packed)` for parser-input construction;
 production code may not.
@@ -52,8 +52,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
-CRATES_ROOT = REPO_ROOT / "native" / "rust" / "crates"
+from _common import REPO_ROOT, rust_crate_sources
 ALLOWLIST_FILE = REPO_ROOT / "ci" / "packed-allowlist.toml"
 
 EXCLUDE_DIRS = {"tests", "benches", "examples"}
@@ -137,7 +136,7 @@ def scan_file(path: Path) -> list[PackedHit]:
 
 def collect() -> list[PackedHit]:
     out: list[PackedHit] = []
-    for rs_file in sorted(CRATES_ROOT.glob("*/*/src/**/*.rs")):
+    for rs_file in rust_crate_sources():
         if is_excluded(rs_file):
             continue
         out.extend(scan_file(rs_file))
@@ -181,7 +180,7 @@ def main() -> int:
     allowlist = load_allowlist()
     hits = collect()
     print(
-        f"Scanned production Rust under {CRATES_ROOT.relative_to(REPO_ROOT)} -- "
+        f"Scanned production Rust under native/rust -- "
         f"{len(hits)} struct(s) with `#[repr(packed)]`; "
         f"{len(allowlist)} allowlisted."
     )

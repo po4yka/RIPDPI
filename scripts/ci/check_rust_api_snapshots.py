@@ -14,10 +14,9 @@ from typing import Any
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
+from _common import REPO_ROOT, RUST_CRATES_ROOTS
 RUST_ROOT = REPO_ROOT / "native" / "rust"
-CRATES_ROOT = RUST_ROOT / "crates"
-WORKSPACE_MANIFEST = RUST_ROOT / "Cargo.toml"
+WORKSPACE_MANIFESTS = tuple(root.parent / "Cargo.toml" for root in RUST_CRATES_ROOTS)
 HIGH_INDEGREE_THRESHOLD = 10
 EXPLICIT_SNAPSHOT_CRATES = frozenset({"ripdpi-runtime-api", "ripdpi-ws-transport-port"})
 PUBLIC_API_ARGS = ("-sss",)
@@ -50,17 +49,26 @@ class SnapshotViolation:
     message: str
 
 
-def load_cargo_metadata(manifest_path: Path = WORKSPACE_MANIFEST) -> dict[str, Any]:
-    result = subprocess.run(
-        ["cargo", "metadata", "--locked", "--manifest-path", str(manifest_path), "--format-version", "1", "--no-deps"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return json.loads(result.stdout)
+def load_cargo_metadata(manifest_paths: tuple[Path, ...] = WORKSPACE_MANIFESTS) -> dict[str, Any]:
+    """Merge the members of the application and the network workspace into one metadata view."""
+    merged: dict[str, Any] = {"packages": [], "workspace_members": []}
+    for manifest_path in manifest_paths:
+        result = subprocess.run(
+            ["cargo", "metadata", "--locked", "--manifest-path", str(manifest_path), "--format-version", "1", "--no-deps"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        metadata = json.loads(result.stdout)
+        merged["packages"] += metadata["packages"]
+        merged["workspace_members"] += metadata["workspace_members"]
+    return merged
 
 
-def workspace_crates_from_metadata(metadata: dict[str, Any], crates_root: Path = CRATES_ROOT) -> dict[str, WorkspaceCrate]:
+def workspace_crates_from_metadata(
+    metadata: dict[str, Any],
+    crates_roots: tuple[Path, ...] = RUST_CRATES_ROOTS,
+) -> dict[str, WorkspaceCrate]:
     workspace_member_ids = set(metadata["workspace_members"])
     crates: dict[str, WorkspaceCrate] = {}
 
@@ -69,7 +77,7 @@ def workspace_crates_from_metadata(metadata: dict[str, Any], crates_root: Path =
             continue
 
         manifest_path = Path(package["manifest_path"])
-        if not manifest_path.is_relative_to(crates_root):
+        if not any(manifest_path.is_relative_to(root) for root in crates_roots):
             continue
 
         crates[package["name"]] = WorkspaceCrate(name=package["name"], manifest_path=manifest_path)
@@ -103,9 +111,9 @@ def snapshot_targets(
     metadata: dict[str, Any],
     threshold: int = HIGH_INDEGREE_THRESHOLD,
     explicit_snapshot_crates: frozenset[str] = EXPLICIT_SNAPSHOT_CRATES,
-    crates_root: Path = CRATES_ROOT,
+    crates_roots: tuple[Path, ...] = RUST_CRATES_ROOTS,
 ) -> list[SnapshotTarget]:
-    crates = workspace_crates_from_metadata(metadata, crates_root=crates_root)
+    crates = workspace_crates_from_metadata(metadata, crates_roots=crates_roots)
     reverse_dependencies = internal_production_reverse_dependencies(metadata, crates)
     targets: list[SnapshotTarget] = []
 

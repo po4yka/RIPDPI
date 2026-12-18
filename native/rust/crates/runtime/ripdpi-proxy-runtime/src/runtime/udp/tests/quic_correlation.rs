@@ -6,30 +6,30 @@ fn rfc_packets(v2: bool) -> (&'static [u8], &'static [u8], &'static [u8]) {
         (
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin"
             )),
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin"
             )),
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-retry.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-retry.bin"
             )),
         )
     } else {
         (
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
             )),
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
             )),
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-retry.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-retry.bin"
             )),
         )
     }
@@ -170,24 +170,24 @@ fn dpi24_declared_compatible_initial_is_accepted() {
         (
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-client.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-client.bin"
             ))
             .as_slice(),
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
             ))
             .as_slice(),
         ),
         (
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-client.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-client.bin"
             ))
             .as_slice(),
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-server.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-server.bin"
             ))
             .as_slice(),
         ),
@@ -200,22 +200,22 @@ fn dpi24_declared_compatible_initial_is_accepted() {
 fn dpi24_unverifiable_expiry_is_neutral_but_hard_errors_keep_fallback() {
     let request = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-partial-client.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-partial-client.bin"
     ))
     .as_slice();
     let response = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
     ))
     .as_slice();
     assert_neutral_expiry_and_fallback(request, response);
     let request = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-grease-partial-client.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-grease-partial-client.bin"
     ));
     let response = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-grease-retry.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-grease-retry.bin"
     ));
     assert_neutral_expiry_and_fallback(request, response);
 }
@@ -279,7 +279,7 @@ fn assert_neutral_expiry_and_fallback(request: &[u8], response: &[u8]) {
         let expected_request = if new_connection {
             let next = include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
             ))
             .as_slice();
             let entry = flows.get_mut(&key).unwrap();
@@ -389,7 +389,7 @@ fn dpi24_declared_fixed_bit_grease_initial_and_retry_are_accepted() {
         ($name:literal) => {
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/",
+                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/",
                 $name,
                 ".bin"
             ))
@@ -431,7 +431,7 @@ fn dpi24_multiplexed_later_initial_keeps_earlier_valid_response() {
     let (request, response, _) = rfc_packets(false);
     let next = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
     ));
     assert_accounting_with_second_initial(request, &[(response, Progress)], true, Some(next));
 }
@@ -453,7 +453,7 @@ fn dpi24_failed_initial_write_falls_back_with_attempted_initial() {
     std::thread::sleep(Duration::from_millis(50));
     let next = include_bytes!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
+        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
     ));
     assert!(
         super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, next, Instant::now(), None).is_err()

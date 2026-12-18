@@ -17,7 +17,9 @@ inputs:
   rust-cache-workspaces:
     description: Cargo workspace-to-target mappings passed to Swatinem/rust-cache
     required: false
-    default: "native/rust -> target"
+    default: |
+      native/rust -> target
+      native/rust/network -> target
   rust-cache-save:
     description: Whether to save the Rust cache (set false for restore-only)
     required: false

@@ -875,7 +875,7 @@ mod tests {
     async fn forwarded_udp_association_reports_a_split_quic_name_after_completion() {
         let flight = include_bytes!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
+            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
         ));
         let handler = RecordingEgressHandler::new(false, Arc::default());
         let mut state = test_loop_state(Box::new(handler));

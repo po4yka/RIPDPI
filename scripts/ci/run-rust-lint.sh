@@ -5,10 +5,13 @@ set -euo pipefail
 # Split from run-rust-native-checks.sh for parallel CI execution.
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+manifests=("$repo_root/native/rust/Cargo.toml" "$repo_root/native/rust/network/Cargo.toml")
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repo_root/native/rust/target}"
 
 echo "==> rustfmt"
-(cd "$repo_root/native/rust" && cargo fmt --check)
+for manifest in "${manifests[@]}"; do
+  (cd "$(dirname "$manifest")" && cargo fmt --check)
+done
 
 echo "==> runtime crate boundaries"
 python3 "$repo_root/scripts/ci/check_runtime_crate_boundaries.py"
@@ -89,7 +92,9 @@ echo "==> PhantomData / variance guard (issues 45-46)"
 python3 "$repo_root/scripts/ci/check_phantomdata_variance.py"
 
 echo "==> clippy"
-bash "$repo_root/scripts/ci/cargo-guarded.sh" cargo clippy --locked --manifest-path "$workspace_manifest" --workspace --all-targets -- -D warnings
+for manifest in "${manifests[@]}"; do
+  bash "$repo_root/scripts/ci/cargo-guarded.sh" cargo clippy --locked --manifest-path "$manifest" --workspace --all-targets -- -D warnings
+done
 
 echo "==> rustdoc"
 # `cargo doc --locked` is run without `-D warnings` because the workspace has a small
@@ -97,4 +102,6 @@ echo "==> rustdoc"
 # into errors would block this guard from landing. The rustdoc build still
 # fails on real compile errors and on `#[doc(deny(...))]` directives, so it
 # is meaningful as a CI gate even at the default warn level.
-cargo doc --locked --manifest-path "$workspace_manifest" --workspace --all-features --no-deps
+for manifest in "${manifests[@]}"; do
+  cargo doc --locked --manifest-path "$manifest" --workspace --all-features --no-deps
+done

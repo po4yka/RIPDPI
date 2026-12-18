@@ -81,6 +81,14 @@ def checked(command, cwd=ROOT, env=None, timeout=900):
             hysteria.stop_group(process)
 
 
+def crate_root(package):
+    return next(RUST.glob(f"crates/*/{package}"), None) or next(RUST.glob(f"network/crates/*/{package}"))
+
+
+def workspace_manifest(package):
+    return str(crate_root(package).parents[2] / "Cargo.toml")
+
+
 def cargo_command(case, prepare=False):
     command = [
         "bash",
@@ -88,6 +96,8 @@ def cargo_command(case, prepare=False):
         "cargo",
         "test",
         "--locked",
+        "--manifest-path",
+        workspace_manifest(case["package"]),
         "--jobs",
         "2",
         "-p",
@@ -250,6 +260,8 @@ def prepare(case, args):
                 "cargo",
                 "test",
                 "--locked",
+                "--manifest-path",
+                workspace_manifest("ripdpi-warp-core"),
                 "--jobs",
                 "2",
                 "-p",

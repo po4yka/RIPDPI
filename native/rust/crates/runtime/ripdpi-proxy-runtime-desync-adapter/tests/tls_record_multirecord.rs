@@ -14,10 +14,22 @@ use ripdpi_session::OutboundProgress;
 #[test]
 fn tls_record_split_reaches_a_real_loopback_peer_with_unchanged_handshake_bytes() {
     let cases: &[(&[u8], usize)] = &[
-        (include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"), 111),
-        (include_bytes!("../../../foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"), 95),
         (
-            include_bytes!("../../../foundation/ripdpi-packets/src/fake_profiles/tls_clienthello_www_google_com.bin"),
+            include_bytes!(
+                "../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
+            ),
+            111,
+        ),
+        (
+            include_bytes!(
+                "../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
+            ),
+            95,
+        ),
+        (
+            include_bytes!(
+                "../../../../network/crates/foundation/ripdpi-packets/src/fake_profiles/tls_clienthello_www_google_com.bin"
+            ),
             121,
         ),
     ];

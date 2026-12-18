@@ -37,7 +37,7 @@ fn relay_kind_manifest_wire_ids_resolve_in_the_rust_descriptor_table() {
             (id, None) => {
                 panic!(
                     "relay_kind manifest {} declares wireId `{id}` that does not resolve in \
-                     RELAY_TRANSPORT_REGISTRATIONS (native/rust/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs).\n\
+                     RELAY_TRANSPORT_REGISTRATIONS (native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs).\n\
                      If you just added a manifest, mirror it with a RelayTransportRegistration row.\n\
                      If you intend an unsupported / passthrough kind, document the exception alongside `off`.",
                     path.display(),

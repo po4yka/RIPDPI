@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print `-p <package>` arguments for the workspace packages that own the given Rust files.
+"""Print `-p <package>` arguments for the packages of the current Cargo workspace that own the given Rust files.
 
 Pre-commit clippy uses this to lint only the crates a commit touches; CI's
 workspace-wide clippy still covers dependents. Paths may be relative to the
@@ -17,13 +17,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
-WORKSPACE_MANIFEST = REPO_ROOT / "native" / "rust" / "Cargo.toml"
 
 
 def package_roots() -> list[tuple[Path, str]]:
     metadata = subprocess.run(
-        ["cargo", "metadata", "--no-deps", "--locked", "--format-version", "1",
-         "--manifest-path", str(WORKSPACE_MANIFEST)],
+        ["cargo", "metadata", "--no-deps", "--locked", "--format-version", "1"],
         check=True, capture_output=True, text=True,
     ).stdout
     roots = [(Path(package["manifest_path"]).parent.resolve(), package["name"])

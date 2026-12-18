@@ -172,7 +172,7 @@ def git_staged_paths(repo_root: Path) -> list[str]:
 
 def git_index_manifest_paths(repo_root: Path) -> list[str]:
     completed = subprocess.run(
-        ["git", "ls-files", "--cached", "--", ":(glob)native/rust/crates/*/*/Cargo.toml"],
+        ["git", "ls-files", "--cached", "--", ":(glob)native/rust/crates/*/*/Cargo.toml", ":(glob)native/rust/network/crates/*/*/Cargo.toml"],
         cwd=repo_root,
         check=True,
         capture_output=True,
@@ -274,7 +274,11 @@ def crate_name(manifest: Path) -> str:
 
 
 def iter_crate_manifests(repo_root: Path, tracked_paths: Sequence[str] | None) -> list[Path]:
-    all_manifests = sorted((repo_root / "native/rust/crates").glob("*/*/Cargo.toml"))
+    all_manifests = sorted(
+        manifest
+        for crates in ("native/rust/crates", "native/rust/network/crates")
+        for manifest in (repo_root / crates).glob("*/*/Cargo.toml")
+    )
     if tracked_paths is None:
         return all_manifests
     changed = {Path(path) for path in tracked_paths}
