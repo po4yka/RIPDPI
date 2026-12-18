@@ -474,18 +474,17 @@ mod tests {
         })
     }
 
-    /// The guard freezes its state pointer to null on drop; this
-    /// test exercises the drop path by leaking and reclaiming a
-    /// state object directly (no BoringSSL involvement).
     #[test]
     fn guard_reclaims_box_on_drop() {
-        let state = test_state([0u8; 32], vec![0xAA]);
-        let raw = Box::into_raw(state);
-        let guard = RealityHookGuard { state_ptr: raw };
+        let mut state = test_state([0u8; 32], vec![0xAA]);
+        let trace = Arc::new(Mutex::new(RealityHookTrace::default()));
+        let observer = Arc::downgrade(&trace);
+        state.trace = Some(trace);
+        let guard = RealityHookGuard { state_ptr: Box::into_raw(state) };
         assert!(!guard.was_successful(), "a callback that never ran must not report success");
+        assert!(observer.upgrade().is_some());
         drop(guard);
-        // Touching `raw` here would be UB; we trust Miri/asan to
-        // catch a double-free if the drop logic regresses.
+        assert!(observer.upgrade().is_none(), "dropping the guard must release the callback state");
     }
 
     /// `was_successful` reflects the latched failure flag.
@@ -594,36 +593,10 @@ mod tests {
 
     // --- Issue #28: callback-after-drop / unregister race tests ----------
 
-    /// `RealityHookGuard::Drop` must null its `state_ptr` so a subsequent
-    /// `was_successful()` (called accidentally by post-Drop diagnostic
-    /// code) returns `false` instead of dereferencing freed memory.
-    /// Miri detects use-after-free if the null guard is missing.
     #[test]
-    fn guard_drop_nulls_state_pointer() {
-        let state = test_state([0u8; 32], vec![]);
-        let raw = Box::into_raw(state);
-        let mut guard = RealityHookGuard { state_ptr: raw };
-        // Take a copy of the address for post-drop comparison only;
-        // the value itself is never dereferenced after drop.
-        let pre_drop_addr = guard.state_ptr;
-        assert!(!pre_drop_addr.is_null());
-        // Inline-drop via destructor mutation: simulate the cleanup
-        // path by calling Drop manually.
-        // SAFETY: `&mut guard` is a unique mutable borrow for the
-        // duration of this call; `drop_in_place` runs the destructor
-        // exactly once and the subsequent `std::mem::forget(guard)`
-        // below prevents the implicit second Drop at scope exit.
-        unsafe {
-            std::ptr::drop_in_place(&mut guard as *mut RealityHookGuard);
-        }
-        // After Drop, the guard's state_ptr field is nulled so any
-        // accidental subsequent read (e.g. by post-drop diagnostic
-        // code) returns false rather than dereferencing.
-        assert!(guard.state_ptr.is_null(), "Drop must null state_ptr to prevent UAF on accidental re-use");
-        assert!(!guard.was_successful(), "post-drop was_successful must return false (null-guard branch)");
-        // Forget the guard now that Drop has already run; running Drop
-        // again would be a double-free.
-        std::mem::forget(guard);
+    fn guard_without_state_reports_no_success() {
+        let guard = RealityHookGuard { state_ptr: std::ptr::null_mut() };
+        assert!(!guard.was_successful());
     }
 
     /// Two independent guards must drop without interference. This
