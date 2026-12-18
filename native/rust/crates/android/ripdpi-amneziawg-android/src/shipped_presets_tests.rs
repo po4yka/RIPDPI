@@ -1,5 +1,3 @@
-//! Parity between the AmneziaWG cohort presets that the application ships and the native runtime.
-
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -41,8 +39,10 @@ fn rtk_south_obfuscation() -> AmneziaWgObfuscation {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn shipped_rtk_south_cohort_handshakes_with_a_synthetic_awg_endpoint() {
     let amnezia = rtk_south_obfuscation();
-    // The endpoint below is plain WireGuard plus junk, so the cohort must send junk and no padding.
-    assert!(amnezia.jc > 0 && amnezia.jmin <= amnezia.jmax && (amnezia.s1, amnezia.s2) == (0, 0));
+    assert!(
+        amnezia.jc > 0 && amnezia.jmin <= amnezia.jmax && (amnezia.s1, amnezia.s2) == (0, 0),
+        "the plain WireGuard endpoint of this test needs a cohort with junk and no padding"
+    );
     let (junk_count, junk_sizes) = (amnezia.jc as usize, amnezia.jmin as usize..=amnezia.jmax as usize);
     let client_private = StaticSecret::from([0x31; 32]);
     let endpoint_private = StaticSecret::from([0x47; 32]);
@@ -64,8 +64,6 @@ async fn shipped_rtk_south_cohort_handshakes_with_a_synthetic_awg_endpoint() {
     };
     let mut endpoint = Tunn::new(endpoint_private, PublicKey::from(&client_private), None, None, 1, None);
 
-    // The endpoint applies the cohort's receive rules: Jc junk datagrams sized in [Jmin, Jmax],
-    // then an unpadded (S1=0) initiation with the standard H1=1 header, then authenticated transport.
     let endpoint_task = tokio::spawn(async move {
         let mut datagram = [0u8; 2048];
         let mut out = [0u8; 2048];

@@ -1,5 +1,3 @@
-//! Parity between the WARP obfuscation presets that the application ships and the native runtime.
-
 use std::io;
 use std::sync::Arc;
 use std::time::Duration;
