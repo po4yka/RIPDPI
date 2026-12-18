@@ -75,7 +75,7 @@ review_date = "2026-11-17"
 [[entries]]
 file = "native/rust/network/crates/protocols/ripdpi-vless/src/reality/hook.rs"
 pattern = "from_raw_parts_mut"
-line = 386
+line = 382
 reason = "Constructs `&mut [u8]` view over a buffer BoringSSL passes through a callback."
 soundness_argument = """
 Pointer = `msg` -- raw `*mut u8` argument from a BoringSSL TLS
