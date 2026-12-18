@@ -218,16 +218,12 @@ impl RealityHookGuard {
     }
 
     fn state(&self) -> Option<&RealityCallbackState> {
-        if self.state_ptr.is_null() {
-            return None;
-        }
-        // SAFETY: `state_ptr` is non-null (checked above) and comes from
-        // `Box::into_raw` in `install_reality_client_hello_hook_with_state`.
+        // SAFETY: A non-null pointer comes from Box::into_raw during hook installation.
         // The box stays alive until `Drop`, which cannot run while `&self`
         // is borrowed. The callback only creates shared references to the
         // state and mutates it through atomics and the `auth_key` Mutex, so
         // this shared reference does not alias a `&mut`.
-        Some(unsafe { &*self.state_ptr })
+        unsafe { self.state_ptr.as_ref() }
     }
 }
 
