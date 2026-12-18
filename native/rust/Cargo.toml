@@ -210,7 +210,7 @@ log = "0.4"
 loom = "0.7"
 metrics = "0.25"
 lru = "0.19"
-maxminddb = "0.33"
+maxminddb = "0.34"
 memmap2 = "0.9.12"
 mlua = "0.12"
 nix = { version = "0.32", features = ["net", "ioctl", "fs", "mman", "signal", "process", "uio", "zerocopy"] }
